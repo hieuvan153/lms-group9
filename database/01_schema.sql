@@ -54,16 +54,21 @@ CREATE TYPE notification_event_type AS ENUM (
 -- -----------------------------------------------------------------------------
 -- 1. Danh tính, vai trò, tổ chức (ER1 + tab Notes)
 -- -----------------------------------------------------------------------------
+-- Đăng nhập (BR22): sinh viên và giảng viên dùng tài khoản Microsoft của trường, khớp theo email,
+-- nên không có mật khẩu cục bộ. Chỉ Admin và tài khoản thử có mật khẩu; mật khẩu cấp lúc tạo là
+-- mật khẩu tạm, phải đổi ở lần đăng nhập đầu.
 CREATE TABLE users (
-    id            uuid         PRIMARY KEY DEFAULT uuidv7(),
-    email         varchar(254) NOT NULL,
-    password_hash text         NOT NULL,                 -- chuỗi Argon2id đã mã hóa
-    full_name     varchar(150) NOT NULL,
-    status        user_status  NOT NULL DEFAULT 'active',
-    created_at    timestamptz  NOT NULL DEFAULT now(),
-    updated_at    timestamptz  NOT NULL DEFAULT now(),
+    id                   uuid         PRIMARY KEY DEFAULT uuidv7(),
+    email                varchar(254) NOT NULL,
+    password_hash        text,                            -- chuỗi Argon2id; NULL = đăng nhập bằng Microsoft
+    must_change_password boolean      NOT NULL DEFAULT false,   -- true = mật khẩu tạm, phải đổi khi đăng nhập
+    full_name            varchar(150) NOT NULL,
+    status               user_status  NOT NULL DEFAULT 'active',
+    created_at           timestamptz  NOT NULL DEFAULT now(),
+    updated_at           timestamptz  NOT NULL DEFAULT now(),
     CONSTRAINT uq_users_email UNIQUE (email),
-    CONSTRAINT ck_users_email CHECK (email = lower(email) AND email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$')
+    CONSTRAINT ck_users_email CHECK (email = lower(email) AND email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+    CONSTRAINT ck_users_must_change_password CHECK (NOT must_change_password OR password_hash IS NOT NULL)
 );
 
 CREATE TABLE roles (
@@ -362,7 +367,9 @@ CREATE TABLE question_versions (
     CONSTRAINT uq_question_versions_id_question UNIQUE (id, question_id),   -- đích FK ghép
     CONSTRAINT ck_question_versions_no       CHECK (version_no > 0),
     CONSTRAINT ck_question_versions_reviewer CHECK ((reviewed_by IS NULL) = (reviewed_at IS NULL)),
-    CONSTRAINT ck_question_versions_approved CHECK (status = 'draft' OR reviewed_by IS NOT NULL)
+    CONSTRAINT ck_question_versions_approved CHECK (status = 'draft' OR reviewed_by IS NOT NULL),
+    -- Người duyệt phải là giảng viên khác người soạn (BR17); reviewed_by NULL (chưa duyệt) thì qua
+    CONSTRAINT ck_question_versions_reviewer_not_author CHECK (reviewed_by <> created_by)
 );
 
 -- Phương án cho single_choice và true_false (đúng/sai = 2 phương án)
@@ -433,8 +440,8 @@ CREATE TABLE assessments (
         OR (open_at IS NOT NULL AND close_at IS NOT NULL AND duration_minutes IS NOT NULL)),
     CONSTRAINT ck_assessments_exam_window  CHECK (
         status <> 'published' OR purpose NOT IN ('midterm', 'final') OR window_starts_at IS NOT NULL),
-    CONSTRAINT ck_assessments_practice_no_approval CHECK (
-        kind = 'assessed' OR status NOT IN ('pending_approval', 'approved')),
+    CONSTRAINT ck_assessments_approval_scope CHECK (          -- chỉ đề GK/CK qua bước duyệt (BR21)
+        purpose IN ('midterm', 'final') OR status NOT IN ('pending_approval', 'approved')),
     CONSTRAINT ck_assessments_published_by CHECK (
         (published_by IS NULL) = (published_at IS NULL)
         AND (status <> 'published' OR published_at IS NOT NULL)),
@@ -445,7 +452,7 @@ CREATE TABLE assessments (
 );
 CREATE INDEX ix_assessments_class ON assessments (class_id, open_at);
 
--- Mỗi lần trình duyệt đề cho trưởng bộ môn là một dòng (giữ lịch sử từ chối/duyệt)
+-- Mỗi lần trình duyệt đề GK/CK cho trưởng bộ môn là một dòng (giữ lịch sử từ chối/duyệt)
 CREATE TABLE assessment_approvals (
     id            uuid            PRIMARY KEY DEFAULT uuidv7(),
     assessment_id uuid            NOT NULL REFERENCES assessments (id),
@@ -522,7 +529,9 @@ CREATE TABLE responses (
 ) WITH (fillfactor = 80);
 CREATE INDEX ix_responses_item ON responses (assessment_item_id);
 
--- Ngoại lệ: gia hạn, thêm lượt, hủy bài cho một enrollment trong một đề
+-- Ngoại lệ: gia hạn, thêm lượt, hủy bài cho một enrollment trong một đề.
+-- Thi bù (BR18) chỉ cấp bằng extra_attempt có khung giờ riêng (effective_from/effective_until);
+-- time_extension chỉ cộng phút cho lượt bắt đầu trong giờ mở/đóng bình thường của đề.
 CREATE TABLE assessment_exceptions (
     id              uuid           PRIMARY KEY DEFAULT uuidv7(),
     assessment_id   uuid           NOT NULL REFERENCES assessments (id),

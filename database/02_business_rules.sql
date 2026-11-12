@@ -285,23 +285,34 @@ CREATE CONSTRAINT TRIGGER enrollment_status_history_in_sync
 -- -----------------------------------------------------------------------------
 -- R3. Học liệu công bố cho lớp phải thuộc cùng học phần với lớp (ER4).
 --     (class_id, material_id) bất biến nên chỉ cần kiểm khi INSERT.
+--     Lớp đã đóng chỉ đọc: publication không được chuyển sang published (tạo mới hay cập nhật).
+--     Khóa FOR SHARE dòng lớp như R7, nên đóng lớp chạy song song không lọt.
 --     Mỗi lần gán/đổi phiên bản công bố phải ghi một dòng material_publication_versions;
 --     phiên bản đang công bố luôn khớp dòng lịch sử mới nhất (kiểm tại COMMIT).
 -- -----------------------------------------------------------------------------
 CREATE FUNCTION trg_material_publications_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
+DECLARE
+    v_class_status class_status;
 BEGIN
-    IF NOT EXISTS (
+    IF TG_OP = 'INSERT' AND NOT EXISTS (
         SELECT 1 FROM classes c JOIN materials m ON m.course_id = c.course_id
         WHERE c.id = NEW.class_id AND m.id = NEW.material_id) THEN
         PERFORM raise_rule('material_publications_same_course',
             'Học liệu phải thuộc cùng học phần với lớp được công bố');
     END IF;
+    IF NEW.status = 'published' AND (TG_OP = 'INSERT' OR OLD.status <> 'published') THEN
+        SELECT status INTO v_class_status FROM classes WHERE id = NEW.class_id FOR SHARE;
+        IF v_class_status = 'closed' THEN
+            PERFORM raise_rule('material_publications_class_closed',
+                'Lớp đã đóng chỉ đọc: không công bố thêm học liệu');
+        END IF;
+    END IF;
     RETURN NEW;
 END $$;
 
 CREATE TRIGGER material_publications_guard
-    BEFORE INSERT ON material_publications
+    BEFORE INSERT OR UPDATE OF status ON material_publications
     FOR EACH ROW EXECUTE FUNCTION trg_material_publications_guard();
 
 -- Lịch sử phiên bản công bố (ER4): giờ đổi do server gán; phiên bản phải thuộc đúng học liệu
@@ -397,6 +408,12 @@ BEGIN
         RETURN NEW;
     END IF;
 
+    -- BR17: người soạn là bất biến ngay từ draft; nếu không, có thể gán người soạn khác rồi tự duyệt
+    IF NEW.created_by IS DISTINCT FROM OLD.created_by THEN
+        PERFORM raise_rule('question_versions_author_immutable',
+            'Không được đổi người soạn của phiên bản câu hỏi');
+    END IF;
+
     IF NEW.status = 'approved' THEN
         SELECT count(*), count(*) FILTER (WHERE is_correct)
           INTO v_options, v_correct
@@ -453,23 +470,28 @@ CREATE TRIGGER question_accepted_answers_lock
 
 -- -----------------------------------------------------------------------------
 -- R5. Vòng đời đề kiểm tra (ER6, ER7, tab Notes)
---     assessed: draft → pending_approval → approved → published (trưởng bộ môn duyệt)
---     practice: draft → published;  published → cancelled;  không quay ngược sau công bố.
+--     Đề GK/CK (purpose midterm, final): draft → pending_approval → approved → published,
+--       do trưởng bộ môn duyệt (BR21).
+--     Đề khác (quiz tuần, luyện tập, other): draft → published, không qua bước duyệt.
+--     published → cancelled;  không quay ngược sau công bố.
+--     Lớp đã đóng chỉ đọc: không công bố đề (khóa FOR SHARE dòng lớp như R7).
 --     Mỗi lần vào pending_approval phải có yêu cầu duyệt đang chờ; quyết định chỉ
 --     được đưa ra khi đề đang chờ duyệt → không thể dùng lại một lần duyệt cũ.
 --     Giờ trình duyệt do server gán và tăng dần theo từng đề; yêu cầu duyệt không xóa được (R0).
 --     Đang chờ duyệt/đã duyệt: khóa tiêu đề, hướng dẫn, giờ mở/đóng, thời lượng.
 --     published_by/published_at gán một lần lúc công bố. Đề thay thế: cùng lớp, không tạo vòng.
---     Mở đáp án đề tính điểm: không còn lượt đang làm, không còn khung thi bù chưa hết hạn.
+--     Mở đáp án đề tính điểm: không còn lượt đang làm, không còn khung thi bù (extra_attempt)
+--     chưa hết hạn.
 -- -----------------------------------------------------------------------------
 CREATE FUNCTION trg_assessments_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 DECLARE
-    v_transition text;
-    v_latest     approval_status;
-    v_class      uuid;
-    v_next       uuid;
-    v_hops       integer := 0;
+    v_transition   text;
+    v_latest       approval_status;
+    v_class        uuid;
+    v_class_status class_status;
+    v_next         uuid;
+    v_hops         integer := 0;
 BEGIN
     -- Đề thay thế (ER7) phải cùng lớp với đề gốc và chuỗi thay thế không tạo vòng
     IF NEW.replaces_assessment_id IS NOT NULL
@@ -526,6 +548,8 @@ BEGIN
     END IF;
     -- Mở đáp án đề tính điểm (ER7): mọi lượt phải đã chốt và không còn khung thi bù chưa hết hạn.
     -- CHECK chỉ so với close_at, trong khi gia hạn/thi bù đẩy deadline của lượt qua giờ đóng.
+    -- Chỉ extra_attempt mở được khung thi bù (BR18); time_extension không cho bắt đầu lượt sau
+    -- giờ đóng, còn lượt đang được gia hạn thì đã tính ở điều kiện "còn lượt đang làm".
     -- UPDATE này giữ khóa dòng đề; lượt mới bắt đầu song song (FOR SHARE dòng đề trong R7) phải chờ,
     -- rồi bị chặn bởi luật attempts_answers_released.
     IF NEW.kind = 'assessed' AND NEW.answers_released_at IS NOT NULL
@@ -533,7 +557,7 @@ BEGIN
        AND (EXISTS (SELECT 1 FROM attempts WHERE assessment_id = NEW.id AND status = 'in_progress')
             OR EXISTS (SELECT 1 FROM assessment_exceptions
                         WHERE assessment_id = NEW.id
-                          AND exception_type IN ('time_extension', 'extra_attempt')
+                          AND exception_type = 'extra_attempt'
                           AND effective_until > statement_timestamp())) THEN
         PERFORM raise_rule('assessments_answers_sittings_open',
             'Chưa mở đáp án được: còn lượt đang làm hoặc còn khung thi bù chưa hết hạn');
@@ -567,9 +591,15 @@ BEGIN
             END IF;
         END IF;
         IF NEW.status = 'published' THEN
-            IF NEW.kind = 'assessed' AND OLD.status <> 'approved' THEN
+            IF NEW.purpose IN ('midterm', 'final') AND OLD.status <> 'approved' THEN
                 PERFORM raise_rule('assessments_need_approval',
-                    'Đề tính điểm phải được trưởng bộ môn duyệt trước khi công bố');
+                    'Đề giữa kỳ/cuối kỳ phải được trưởng bộ môn duyệt trước khi công bố');
+            END IF;
+            -- Lớp đã đóng chỉ đọc: không công bố thêm đề. FOR SHARE dòng lớp: đóng lớp chạy song song
+            -- phải chờ (hoặc câu lệnh này chờ rồi đọc trạng thái mới nhất).
+            SELECT status INTO v_class_status FROM classes WHERE id = NEW.class_id FOR SHARE;
+            IF v_class_status = 'closed' THEN
+                PERFORM raise_rule('assessments_class_closed', 'Lớp đã đóng chỉ đọc: không công bố thêm đề');
             END IF;
             NEW.published_at := statement_timestamp();
         END IF;
@@ -581,15 +611,16 @@ CREATE TRIGGER assessments_guard
     BEFORE INSERT OR UPDATE ON assessments
     FOR EACH ROW EXECUTE FUNCTION trg_assessments_guard();
 
--- Yêu cầu duyệt sinh ra ở pending khi đề còn draft/chờ duyệt; chỉ trưởng bộ môn quản lý
--- học phần được quyết định, và chỉ khi đề đang chờ duyệt; quyết định đã chốt là bất biến.
+-- Yêu cầu duyệt sinh ra ở pending khi đề còn draft/chờ duyệt và chỉ cho đề GK/CK (BR21); chỉ trưởng
+-- bộ môn quản lý học phần được quyết định, và chỉ khi đề đang chờ duyệt; quyết định đã chốt là bất biến.
 CREATE FUNCTION trg_assessment_approvals_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 DECLARE
-    v_status assessment_status;
-    v_leader uuid;
+    v_status  assessment_status;
+    v_purpose assessment_purpose;
+    v_leader  uuid;
 BEGIN
-    SELECT a.status, d.leader_id INTO v_status, v_leader
+    SELECT a.status, a.purpose, d.leader_id INTO v_status, v_purpose, v_leader
       FROM assessments a
       JOIN classes c     ON c.id = a.class_id
       JOIN courses co    ON co.id = c.course_id
@@ -600,6 +631,10 @@ BEGIN
     IF TG_OP = 'INSERT' THEN
         IF NEW.status <> 'pending' THEN
             PERFORM raise_rule('assessment_approvals_initial_status', 'Yêu cầu duyệt mới phải ở trạng thái pending');
+        END IF;
+        IF v_purpose NOT IN ('midterm', 'final') THEN
+            PERFORM raise_rule('assessment_approvals_exam_only',
+                'Chỉ đề giữa kỳ/cuối kỳ mới trình trưởng bộ môn duyệt; đề khác công bố thẳng');
         END IF;
         IF v_status NOT IN ('draft', 'pending_approval') THEN
             PERFORM raise_rule('assessment_approvals_state', 'Chỉ trình duyệt đề đang draft hoặc đang chờ duyệt');
@@ -685,6 +720,7 @@ CREATE TRIGGER assessment_items_guard
 -- R7. Lượt làm bài (ER8, ER11, BR5, BR6, mục 5 tài liệu pipeline). Server giữ đồng hồ:
 --     started_at = giờ server; deadline = min(bắt đầu + thời lượng, giờ đóng hoặc hạn
 --     của khung thi bù), sau đó cộng các ngoại lệ gia hạn (qua exception_attempts).
+--     Khung thi bù chỉ đến từ ngoại lệ extra_attempt (BR18); time_extension không mở lượt ngoài giờ.
 --     Deadline chỉ đổi qua ngoại lệ; lượt đã chốt thì finalized_at không đổi nữa.
 --     Khi bắt đầu lượt: khóa FOR SHARE dòng ghi danh, dòng lớp và dòng đề; đề tính điểm
 --     đã mở đáp án thì không bắt đầu lượt mới.
@@ -780,11 +816,12 @@ BEGIN
     IF NEW.started_at >= v_open AND NEW.started_at < v_close THEN
         v_bound := v_close;
     ELSE
-        -- Ngoài giờ mở đề: chỉ được bắt đầu trong khung thi bù có thời hạn rõ ràng
+        -- Ngoài giờ mở đề: chỉ được bắt đầu trong khung thi bù có thời hạn rõ ràng. Thi bù chỉ cấp
+        -- bằng ngoại lệ extra_attempt (BR18); time_extension chỉ cộng phút cho lượt bắt đầu trong giờ mở đề.
         SELECT max(effective_until) INTO v_bound
           FROM assessment_exceptions
          WHERE assessment_id = NEW.assessment_id AND enrollment_id = NEW.enrollment_id
-           AND exception_type IN ('time_extension', 'extra_attempt')
+           AND exception_type = 'extra_attempt'
            AND effective_from <= NEW.started_at AND effective_until > NEW.started_at;
         IF v_bound IS NULL THEN
             PERFORM raise_rule('attempts_window', 'Ngoài thời gian mở đề và không có khung thi bù hiệu lực');
@@ -881,7 +918,7 @@ CREATE TRIGGER responses_guard
 
 -- -----------------------------------------------------------------------------
 -- R9. Ngoại lệ (ER11). Liên kết exception_attempts có hiệu lực theo loại:
---       time_extension → cộng extra_minutes vào deadline của lượt đang làm;
+--       time_extension → cộng extra_minutes vào deadline của lượt đang làm (không mở khung thi bù);
 --       cancellation   → hủy lượt (in_progress/đã nộp → cancelled);
 --       extra_attempt  → lượt được liên kết là lượt bị thay thế (không tính điểm).
 -- -----------------------------------------------------------------------------

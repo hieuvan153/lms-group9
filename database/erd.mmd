@@ -3,7 +3,8 @@ erDiagram
     users {
         uuid id PK
         varchar email UK "lowercase"
-        text password_hash "Argon2id"
+        text password_hash "Argon2id, NULL = signs in with Microsoft"
+        boolean must_change_password "true only with a local password"
         varchar full_name
         user_status status "active | suspended | deactivated"
         timestamptz created_at
@@ -188,7 +189,7 @@ erDiagram
         question_version_status status "draft | approved | retired"
         uuid created_by FK
         timestamptz created_at
-        uuid reviewed_by FK
+        uuid reviewed_by FK "a lecturer other than created_by"
         timestamptz reviewed_at
     }
     question_options {
@@ -212,7 +213,7 @@ erDiagram
         text instructions
         assessment_kind kind "practice | assessed"
         assessment_purpose purpose "weekly_quiz | midterm | final | other"
-        assessment_status status "draft | pending_approval | approved | published | cancelled"
+        assessment_status status "draft | pending_approval | approved | published | cancelled, approval only for midterm and final"
         timestamptz open_at
         timestamptz close_at
         int duration_minutes
@@ -278,7 +279,7 @@ erDiagram
         text reason
         int extra_minutes
         score_policy score_policy
-        timestamptz effective_from
+        timestamptz effective_from "make-up window, extra_attempt only"
         timestamptz effective_until
         uuid approved_by FK
         timestamptz approved_at

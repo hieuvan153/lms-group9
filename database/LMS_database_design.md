@@ -2,7 +2,7 @@
 
 **Phạm vi.** Thiết kế dựa trên tab **Business Description** (ER1–ER13, nguồn chính thức), tài liệu **Pipeline và tech stack** (PostgreSQL, Prisma, autosave, deadline do server quyết định, nộp bài idempotent) và tab **Notes**: *một giảng viên làm trưởng nhóm chuyên môn, đề thi do giảng viên soạn và trưởng nhóm duyệt*. Quy trình làm theo slide *Entity Relationship Model*: tìm tập thực thể từ danh từ, tìm quan hệ từ động từ (loại và bậc), ánh xạ ERD sang lược đồ quan hệ, rồi kiểm tra chuẩn hóa.
 
-**Kết quả.** Lược đồ có 37 bảng nghiệp vụ, 21 kiểu ENUM, 68 trigger cho luật liên bảng và 6 view cho dữ liệu dẫn xuất, đạt **3NF**. Script đã chạy trên PostgreSQL 18.6 với 162/162 ca kiểm thử đạt. Các kịch bản tranh chấp hai phiên đều cho kết quả đúng: autosave với nộp bài, công bố đề với thêm câu, kích hoạt lớp với bỏ giảng viên phụ trách, bắt đầu lượt với đình chỉ ghi danh hoặc đóng lớp, mở đáp án với bắt đầu lượt. Bản này đã qua hai lượt review độc lập và đã sửa theo review (mục 4).
+**Kết quả.** Lược đồ có 37 bảng nghiệp vụ, 21 kiểu ENUM, 68 trigger cho luật liên bảng và 6 view cho dữ liệu dẫn xuất, đạt **3NF**. Script đã chạy trên PostgreSQL 18.6 với 182/182 ca kiểm thử đạt. Các kịch bản tranh chấp hai phiên đều cho kết quả đúng: autosave với nộp bài, công bố đề với thêm câu, kích hoạt lớp với bỏ giảng viên phụ trách, bắt đầu lượt với đình chỉ ghi danh hoặc đóng lớp, mở đáp án với bắt đầu lượt, công bố đề hoặc học liệu với đóng lớp. Bản này đã qua hai lượt review độc lập, đã sửa theo review và đã cập nhật theo sáu quyết định nghiệp vụ nhóm chốt ngày 2026-11-12 (mục 4).
 
 ---
 
@@ -117,9 +117,9 @@ Ngoài ra có bảng hạ tầng `session` (connect-pg-simple), không thuộc E
 
 ### 1.4 Bổ sung từ tab Notes
 
-Bảng `departments` (có `leader_id`), cột `courses.department_id`, `lecturer_profiles.department_id` và bảng `assessment_approvals` hiện thực ghi chú *trưởng nhóm duyệt đề*. Vòng đời của đề **tính điểm** là `draft → pending_approval → approved → published`. Đề **luyện tập** đi thẳng `draft → published`. Mỗi lần chuyển sang `pending_approval` cần một yêu cầu duyệt mới (`pending`), và trưởng bộ môn chỉ quyết định được khi đề đang chờ duyệt. Vì vậy một lần duyệt cũ không thể dùng lại cho bộ câu hỏi đã sửa: giờ trình duyệt do server gán và tăng dần theo từng đề, yêu cầu duyệt không xóa được, và trong lúc chờ duyệt hoặc đã duyệt thì tiêu đề, hướng dẫn, giờ mở/đóng, thời lượng của đề bị khóa.
+Bảng `departments` (có `leader_id`), cột `courses.department_id`, `lecturer_profiles.department_id` và bảng `assessment_approvals` hiện thực ghi chú *trưởng nhóm duyệt đề*. Theo quyết định ngày 2026-11-12 (BR21), chỉ đề **giữa kỳ và cuối kỳ** (`purpose` là `midterm` hoặc `final`) cần trưởng nhóm duyệt, với vòng đời `draft → pending_approval → approved → published`. Mọi đề khác (quiz tuần, đề luyện tập, `other`, kể cả khi tính điểm) đi thẳng `draft → published`, không tạo được yêu cầu duyệt và không bao giờ ở trạng thái `pending_approval` hay `approved`. Mỗi lần chuyển sang `pending_approval` cần một yêu cầu duyệt mới (`pending`), và trưởng bộ môn chỉ quyết định được khi đề đang chờ duyệt. Vì vậy một lần duyệt cũ không thể dùng lại cho bộ câu hỏi đã sửa: giờ trình duyệt do server gán và tăng dần theo từng đề, yêu cầu duyệt không xóa được, và trong lúc chờ duyệt hoặc đã duyệt thì tiêu đề, hướng dẫn, giờ mở/đóng, thời lượng của đề bị khóa.
 
-Yêu cầu này chưa được khách hàng xác nhận. Nếu nhóm quyết định bỏ, phần phải gỡ gồm: bảng `assessment_approvals` và `departments`; cột `courses.department_id`, `lecturer_profiles.department_id` (đang `NOT NULL`) cùng UNIQUE `(user_id, department_id)` và FK trưởng nhóm; hai giá trị `pending_approval`, `approved` của `assessment_status` và kiểu `approval_status`; CHECK `ck_assessments_practice_no_approval`; phần duyệt đề trong trigger R5 (`assessments_guard`, `assessment_approvals_guard`); các ca kiểm thử mục 8. Các nhóm bảng khác không bị ảnh hưởng. Hiện trạng cần lưu ý: bộ môn chưa có trưởng nhóm thì không đề tính điểm nào của bộ môn đó công bố được, và CSDL không cấm trưởng nhóm duyệt đề do chính mình trình.
+Yêu cầu này chưa được khách hàng xác nhận. Nếu nhóm quyết định bỏ, phần phải gỡ gồm: bảng `assessment_approvals` và `departments`; cột `courses.department_id`, `lecturer_profiles.department_id` (đang `NOT NULL`) cùng UNIQUE `(user_id, department_id)` và FK trưởng nhóm; hai giá trị `pending_approval`, `approved` của `assessment_status` và kiểu `approval_status`; CHECK `ck_assessments_approval_scope`; phần duyệt đề trong trigger R5 (`assessments_guard`, `assessment_approvals_guard`); các ca kiểm thử mục 8. Các nhóm bảng khác không bị ảnh hưởng. Hiện trạng cần lưu ý: bộ môn chưa có trưởng nhóm thì không đề giữa kỳ hay cuối kỳ nào của bộ môn đó công bố được, và CSDL không cấm trưởng nhóm duyệt đề do chính mình trình.
 
 ---
 
@@ -237,10 +237,13 @@ Ký hiệu: **PK** khóa chính, **FK →** khóa ngoại, **UQ** duy nhất, **
 |---|---|---|---|
 | id | uuid | PK | DF uuidv7() |
 | email | varchar(254) | UQ | NN; CK viết thường và đúng dạng email |
-| password_hash | text | | NN (chuỗi Argon2id) |
+| password_hash | text | | Chuỗi Argon2id; NULL nghĩa là không có mật khẩu cục bộ, đăng nhập bằng tài khoản Microsoft của trường |
+| must_change_password | boolean | | NN DF false; CK chỉ true khi có `password_hash` (mật khẩu tạm, phải đổi ở lần đăng nhập đầu) |
 | full_name | varchar(150) | | NN |
 | status | user_status | | NN DF 'active' |
 | created_at, updated_at | timestamptz | | NN DF now() |
+
+Đăng nhập (BR22): sinh viên và giảng viên dùng tài khoản Microsoft của trường, hệ thống khớp theo `email`, nên `password_hash` của họ là NULL. Chỉ Admin và tài khoản thử có mật khẩu cục bộ; mật khẩu cấp lúc tạo là mật khẩu tạm (`must_change_password = true`) và service hạ cờ khi người dùng đổi mật khẩu. CSDL không biết vai trò của tài khoản nên việc "ai được có mật khẩu cục bộ" do service kiểm.
 
 **roles** (dữ liệu khởi tạo: STUDENT, LECTURER, ADMIN)
 
@@ -440,6 +443,7 @@ Ràng buộc bảng: UQ `(class_id, material_id)`.
 
 Trigger:
 - học liệu phải cùng học phần với lớp; `class_id` và `material_id` bất biến;
+- lớp đã đóng (`closed`) chỉ đọc: publication không được chuyển sang `published`, dù là tạo mới hay cập nhật (luật `material_publications_class_closed`, khóa `FOR SHARE` dòng lớp); gỡ sang `hidden` thì vẫn được;
 - muốn đổi phiên bản thì cập nhật `material_version_id` một cách tường minh và ghi một dòng `material_publication_versions` trong cùng giao dịch; trigger hoãn kiểm tại COMMIT rằng phiên bản đang công bố khớp dòng lịch sử mới nhất (publication mới cũng cần dòng lịch sử đầu tiên);
 - không xóa: muốn gỡ thì chuyển `status` sang `hidden`.
 
@@ -509,10 +513,10 @@ Ràng buộc bảng: UQ một phần `(bank_id, lecturer_id) WHERE revoked_at IS
 | status | question_version_status | | NN DF 'draft' |
 | created_by | uuid | FK → users | NN |
 | created_at | timestamptz | | |
-| reviewed_by | uuid | FK → users | Bắt buộc khi status ≠ draft |
+| reviewed_by | uuid | FK → users | Bắt buộc khi status ≠ draft; CK khác `created_by` |
 | reviewed_at | timestamptz | | Đi cặp với reviewed_by |
 
-Ràng buộc bảng: UQ `(question_id, version_no)`; UQ `(id, question_id)` (đích FK ghép). Trigger: phiên bản mới phải ở `draft`; khi duyệt, kiểm đáp án hợp lệ với dạng câu (một đáp án: ≥ 2 phương án và đúng 1 phương án đúng; đúng/sai: 2 phương án; điền khuyết: ≥ 1 đáp án chấp nhận). Phiên bản đã duyệt thì bất biến, chỉ được chuyển `approved → retired`.
+Ràng buộc bảng: UQ `(question_id, version_no)`; UQ `(id, question_id)` (đích FK ghép); CK `reviewed_by <> created_by`: phiên bản câu hỏi do một giảng viên khác người soạn duyệt (BR17). Trigger: phiên bản mới phải ở `draft`; khi duyệt, kiểm đáp án hợp lệ với dạng câu (một đáp án: ≥ 2 phương án và đúng 1 phương án đúng; đúng/sai: 2 phương án; điền khuyết: ≥ 1 đáp án chấp nhận). Phiên bản đã duyệt thì bất biến, chỉ được chuyển `approved → retired`.
 
 **question_options**
 
@@ -564,7 +568,7 @@ CK cấp dòng:
 - giờ mở và đóng đề nằm trong khung thi;
 - đề `published` phải có open_at, close_at, duration_minutes;
 - đề midterm/final ở trạng thái `published` phải có khung thi;
-- đề `practice` không qua trạng thái duyệt;
+- chỉ đề midterm/final mới ở trạng thái `pending_approval` hoặc `approved` (`ck_assessments_approval_scope`, BR21);
 - đề `assessed` chỉ mở đáp án sau giờ đóng.
 
 Trigger:
@@ -572,10 +576,12 @@ Trigger:
 - trình duyệt hoặc công bố phải có ≥ 1 câu;
 - vào `pending_approval` phải có yêu cầu duyệt `pending`;
 - `approved` khi lần trình duyệt gần nhất được duyệt;
+- đề midterm/final chỉ công bố từ `approved`; đề khác công bố thẳng từ `draft`;
+- lớp đã đóng (`closed`) chỉ đọc: không công bố đề (luật `assessments_class_closed`, khóa `FOR SHARE` dòng lớp nên đóng lớp chạy song song không lọt);
 - `published_at` do server gán; `published_by`, `published_at` chỉ gán trong câu lệnh chuyển sang `published` và sau đó không sửa;
 - sau khi rời `draft` thì khóa kind, purpose, max_attempts, score_policy;
 - khi đề đang `pending_approval` hoặc `approved` thì khóa thêm title, instructions, open_at, close_at, duration_minutes (kể cả ngay trong câu lệnh công bố); muốn sửa phải đưa đề về `draft` và trình duyệt lại. Khung thi `window_*` do Admin ghi vẫn sửa được;
-- mở đáp án (`answers_released_at`) của đề tính điểm bị từ chối khi còn lượt `in_progress` hoặc còn ngoại lệ gia hạn/thêm lượt có `effective_until` chưa qua;
+- mở đáp án (`answers_released_at`) của đề tính điểm bị từ chối khi còn lượt `in_progress` hoặc còn khung thi bù (ngoại lệ `extra_attempt`) có `effective_until` chưa qua; ngoại lệ gia hạn chưa dùng không chặn, vì nó không mở được lượt sau giờ đóng;
 - đề thay thế phải cùng lớp với đề gốc và không tạo vòng;
 - không xóa: muốn bỏ thì chuyển sang `cancelled`.
 
@@ -593,7 +599,7 @@ Trigger:
 | decision_note | text | | CK bắt buộc khi rejected |
 
 Trigger:
-- yêu cầu mới phải ở `pending` và chỉ tạo được khi đề đang draft hoặc chờ duyệt;
+- yêu cầu mới phải ở `pending`, chỉ tạo được cho đề midterm/final (luật `assessment_approvals_exam_only`) và khi đề đang draft hoặc chờ duyệt;
 - chỉ quyết định được khi đề đang `pending_approval`;
 - quyết định đã chốt thì không sửa được;
 - không xóa.
@@ -632,9 +638,10 @@ Trigger:
 - ghi danh và đề cùng lớp, lớp đang active (khóa `FOR SHARE` dòng ghi danh, dòng lớp và dòng đề, nên đình chỉ ghi danh, đóng lớp hay mở đáp án chạy song song không lọt);
 - chỉ ghi danh active và đề published mới tạo được lượt;
 - đề tính điểm đã mở đáp án thì không bắt đầu lượt mới;
-- `attempt_no ≤ max_attempts + số ngoại lệ extra_attempt`;
-- bắt đầu trong giờ mở đề, hoặc trong khung thi bù có đủ `effective_from` và `effective_until`;
+- `attempt_no ≤ max_attempts + số ngoại lệ extra_attempt`; lượt bị hủy vẫn giữ số thứ tự nên vẫn tính là một lượt đã dùng;
+- bắt đầu trong giờ mở đề, hoặc trong khung thi bù của một ngoại lệ `extra_attempt` có đủ `effective_from` và `effective_until` (BR18); ngoại lệ `time_extension` không mở được lượt ngoài giờ mở đề;
 - gia hạn được duyệt trước sẽ tự áp khi bắt đầu lượt;
+- lượt đang làm không phụ thuộc trạng thái ghi danh sau khi đã bắt đầu: ghi danh thôi `active` thì lượt vẫn lưu và nộp được, chỉ không bắt đầu được lượt mới;
 - deadline chỉ đổi qua ngoại lệ gia hạn và chỉ khi lượt đang làm;
 - `finalized_at` chỉ gán một lần; job chỉ tự nộp lượt đã quá deadline;
 - các chuyển trạng thái hợp lệ;
@@ -672,9 +679,11 @@ Trigger:
 | reason | text | | NN |
 | extra_minutes | integer | | CK > 0; CK có giá trị khi và chỉ khi time_extension |
 | score_policy | score_policy | | CK có giá trị khi và chỉ khi extra_attempt |
-| effective_from, effective_until | timestamptz | | Điều kiện hiệu lực; CK until > from; khung thi bù cần đủ cả hai |
+| effective_from, effective_until | timestamptz | | Điều kiện hiệu lực; CK until > from; với `extra_attempt`, đủ cả hai là khung thi bù |
 | approved_by | uuid | FK → users | NN |
 | approved_at | timestamptz | | NN DF now() |
+
+Thi bù (BR18) chỉ cấp bằng ngoại lệ `extra_attempt` có khung giờ riêng. Ngoại lệ `time_extension` chỉ cộng phút cho lượt đã bắt đầu trong giờ mở/đóng bình thường của đề; khung hiệu lực của nó chỉ quyết định lượt nào được tự áp gia hạn.
 
 Trigger: enrollment thuộc lớp của đề; mọi cột của quyết định (kể cả `reason`, `effective_from`, `effective_until`) bất biến sau khi tạo, muốn đổi thì tạo ngoại lệ mới; không xóa.
 
@@ -824,14 +833,19 @@ Trigger: chặn mọi UPDATE và DELETE (chỉ ghi thêm).
 | Tối đa một lượt đang làm cho mỗi (enrollment, đề) | Unique index một phần `uq_attempts_one_active` |
 | Chốt bài một lần, không tạo hai Result ban đầu | `UPDATE … WHERE status='in_progress'` (cập nhật có điều kiện); trigger gán `finalized_at` một lần và chặn ghi lại; `UNIQUE(attempt_id, version_no)` |
 | Lượt không bắt đầu sau khi ghi danh bị đình chỉ hoặc lớp đã đóng, kể cả khi hai việc chạy song song | Trigger `attempts_guard` khóa `FOR SHARE` dòng ghi danh, dòng lớp và dòng đề rồi mới kiểm trạng thái |
+| Lượt đang làm vẫn tiếp tục khi ghi danh thôi active | Không cần cơ chế riêng: trạng thái ghi danh chỉ được kiểm lúc bắt đầu lượt; autosave (`responses_guard`) và nộp bài chỉ xét trạng thái và deadline của lượt |
+| Lượt bị hủy vẫn tính là một lượt đã dùng | Lượt không xóa được, số thứ tự bất biến và `UNIQUE(enrollment_id, assessment_id, attempt_no)`; giới hạn tính theo `attempt_no ≤ max_attempts + số ngoại lệ extra_attempt` |
+| Lớp đã đóng chỉ đọc: không công bố thêm đề hay học liệu | Trigger `assessments_guard` (chuyển sang `published`) và `material_publications_guard` (INSERT hoặc UPDATE sang `published`) khóa `FOR SHARE` dòng lớp rồi từ chối khi lớp `closed`; bắt đầu lượt trong lớp không active đã bị `attempts_guard` chặn |
+| Đăng nhập: sinh viên, giảng viên dùng tài khoản Microsoft; chỉ Admin và tài khoản thử có mật khẩu cục bộ, tạm lúc tạo (BR22) | `users.password_hash` được NULL; `must_change_password` với CHECK `ck_users_must_change_password`. Khớp tài khoản theo `email` (UNIQUE, viết thường); loại tài khoản nào được có mật khẩu do service kiểm |
+| Phiên bản câu hỏi do giảng viên khác người soạn duyệt (BR17) | CHECK `ck_question_versions_reviewer_not_author` (`reviewed_by <> created_by`); người soạn không đổi được (luật `question_versions_author_immutable`) |
 | Request autosave cũ đến muộn không ghi đè | `revision` cùng upsert `ON CONFLICT … DO UPDATE`; trigger bỏ qua nếu revision không tăng; không cho xóa câu trả lời |
 | Không lưu sau deadline hoặc sau khi nộp, kể cả khi job chạy trễ | Trigger `responses_guard` dùng giờ server và khóa `FOR SHARE` |
 | Thời gian làm bài do server quyết định | Trigger gán `started_at`, `deadline_at`, `finalized_at` theo giờ server; deadline chỉ đổi qua ngoại lệ gia hạn; CSDL đặt múi giờ UTC |
-| Ngoại lệ có hiệu lực thật | `exception_attempts`: gia hạn cộng phút vào deadline, hủy bài chuyển lượt sang cancelled, thêm lượt loại lượt bị thay thế khỏi điểm; gia hạn duyệt trước tự áp khi bắt đầu; khung thi bù cần thời hạn rõ ràng |
+| Ngoại lệ có hiệu lực thật | `exception_attempts`: gia hạn cộng phút vào deadline, hủy bài chuyển lượt sang cancelled, thêm lượt loại lượt bị thay thế khỏi điểm; gia hạn duyệt trước tự áp khi bắt đầu; thi bù chỉ cấp bằng `extra_attempt` có khung thời hạn rõ ràng, gia hạn không mở được lượt ngoài giờ mở đề (BR18) |
 | Lớp active có đúng một giảng viên phụ trách | Unique index một phần (≤ 1) và trigger hoãn tới COMMIT (≥ 1), nên vẫn đổi người trong một giao dịch được; khóa dòng lớp nên kích hoạt lớp và bỏ người phụ trách chạy song song cũng không lọt |
 | Một câu hỏi không lặp trong đề | `UNIQUE(assessment_id, question_id)` và FK ghép tới `(id, question_id)` |
 | Công bố thì bộ câu và cơ sở chấm cố định | Trigger khóa `assessment_items` (khóa `FOR SHARE` dòng đề); phiên bản câu hỏi sinh ra ở draft, đã duyệt thì bất biến |
-| Đề tính điểm cần trưởng bộ môn duyệt; GK/CK nằm trong khung Admin ghi | Trigger vòng đời đề (mỗi lần trình duyệt cần yêu cầu mới; chỉ quyết định khi đề đang chờ duyệt), trigger người duyệt, CHECK khung thi |
+| Chỉ đề GK/CK cần trưởng bộ môn duyệt, đề khác công bố thẳng (BR21); GK/CK nằm trong khung Admin ghi | Trigger vòng đời đề (GK/CK chỉ công bố từ `approved`; mỗi lần trình duyệt cần yêu cầu mới; chỉ quyết định khi đề đang chờ duyệt), trigger yêu cầu duyệt (chỉ nhận đề GK/CK, người duyệt là trưởng bộ môn), CHECK `ck_assessments_approval_scope`, CHECK khung thi |
 | Không dùng lại một lần duyệt cũ cho nội dung đã sửa | `requested_at` do server gán và phải sau mọi yêu cầu trước của đề (luật `assessment_approvals_order`), nên "lần trình duyệt gần nhất" luôn xác định duy nhất; yêu cầu duyệt không xóa được; đề đang chờ duyệt/đã duyệt thì khóa bộ câu, tiêu đề, hướng dẫn, giờ mở/đóng, thời lượng |
 | Đề thay thế liên kết đúng đề gốc | `replaces_assessment_id` UNIQUE; trigger: cùng lớp với đề gốc, chuỗi thay thế không tạo vòng |
 | Sửa điểm tạo phiên bản mới, giữ lý do | `results` chỉ ghi thêm, CK `change_reason`, `result_item_marks` bất biến; trigger hoãn kiểm đủ điểm mọi câu và tổng khớp |
@@ -844,7 +858,7 @@ Trigger: chặn mọi UPDATE và DELETE (chỉ ghi thêm).
 | Trạng thái ghi danh khớp lịch sử | Trigger hoãn so với dòng `enrollment_status_history` mới nhất |
 | Đổi phiên bản học liệu công bố thì giữ lịch sử (ER4) | `material_publication_versions` chỉ ghi thêm; trigger hoãn so `material_publications.material_version_id` với dòng lịch sử mới nhất; trigger kiểm phiên bản thuộc đúng học liệu |
 | Công bố điểm và mở đáp án là hai thao tác riêng | `results.published_*` và `assessments.answers_released_*`; đề tính điểm chỉ mở đáp án sau giờ đóng |
-| Mở đáp án khi mọi lần thi được bảo vệ đã kết thúc (ER7) | Trigger `assessments_guard`: từ chối khi còn lượt `in_progress` hoặc còn ngoại lệ gia hạn/thêm lượt có `effective_until` chưa qua; trigger `attempts_guard`: đề tính điểm đã mở đáp án thì không bắt đầu lượt mới. Hai trigger cùng khóa dòng đề nên hai thao tác chạy song song không lọt |
+| Mở đáp án khi mọi lần thi được bảo vệ đã kết thúc (ER7) | Trigger `assessments_guard`: từ chối khi còn lượt `in_progress` hoặc còn khung thi bù (ngoại lệ `extra_attempt`) có `effective_until` chưa qua; trigger `attempts_guard`: đề tính điểm đã mở đáp án thì không bắt đầu lượt mới. Hai trigger cùng khóa dòng đề nên hai thao tác chạy song song không lọt |
 | Sinh viên chỉ thấy điểm đã công bố | `v_published_results`, `v_published_assessment_scores`; `v_current_results` và `v_assessment_scores` (tính cả bản chưa công bố) chỉ dùng cho giảng viên |
 | Tối đa một yêu cầu xem xét đang mở cho mỗi mục tiêu | Unique một phần `NULLS NOT DISTINCT` |
 | Admin không tự xem đáp án hay bài làm; hạn phúc khảo 7 ngày; xung đột lợi ích; vai trò của người thực hiện (ví dụ `window_recorded_by` phải là Admin) | Service NestJS (guard và policy): đây là luật phân quyền và tham số cấu hình. CSDL chỉ lưu ai đã làm gì, nên NestJS phải là nơi duy nhất ghi dữ liệu |
@@ -886,7 +900,7 @@ Các FK chỉ người thực hiện (`*_by`) không đánh index: `users` khôn
 | `01_schema.sql` | 21 ENUM, 37 bảng nghiệp vụ và bảng `session`, khóa, CHECK, 110 chỉ mục (kể cả chỉ mục của PK và UNIQUE), dữ liệu khởi tạo `roles` |
 | `02_business_rules.sql` | Luật R0–R12 với 68 trigger (29 hàm trigger). Lỗi trả SQLSTATE 23514; tên luật nằm ở CONSTRAINT, DETAIL và đầu thông báo `[tên_luật]`, để backend ánh xạ sang HTTP 409/422 |
 | `03_views.sql` | `v_current_results`, `v_published_results`, `v_assessment_totals`, `v_assessment_scores`, `v_published_assessment_scores`, `v_enrollment_progress` |
-| `tests/smoke_test.sql` | 162 ca kiểm thử tự kiểm, chạy trong một giao dịch rồi ROLLBACK; có một ca chờ thật 2,5 giây để thử hết giờ |
+| `tests/smoke_test.sql` | 183 ca kiểm thử tự kiểm, chạy trong một giao dịch rồi ROLLBACK; có một ca chờ thật 2,5 giây để thử hết giờ |
 | `erd.mmd` | ERD đầy đủ |
 
 **Chạy:**
@@ -901,7 +915,7 @@ psql -v ON_ERROR_STOP=1 -d lms -f tests/smoke_test.sql
 
 **Kết quả kiểm chứng trên PostgreSQL 18.6:**
 - Cả ba file nạp không lỗi.
-- **162/162 ca kiểm thử PASS**, bao gồm:
+- **183/183 ca kiểm thử PASS**, bao gồm:
   - đổi giảng viên phụ trách trong một giao dịch;
   - request autosave cũ đến muộn; lưu sau deadline; job tự nộp; nộp lại idempotent;
   - server bỏ qua giờ client gửi;
@@ -912,13 +926,15 @@ psql -v ON_ERROR_STOP=1 -d lms -f tests/smoke_test.sql
   - cấm xóa bản ghi học vụ và quyết định; công bố, rà soát, thu hồi quyền chỉ một lần;
   - lịch sử phiên bản công bố; cơ sở chấm và chuỗi quyết định chấm lại;
   - mở đáp án khi còn lượt đang làm hoặc còn khung thi bù; đề thay thế cùng lớp, không tạo vòng;
-  - điểm được chọn phía sinh viên chỉ tính kết quả đã công bố.
+  - điểm được chọn phía sinh viên chỉ tính kết quả đã công bố;
+  - sáu quyết định ngày 2026-11-12: tài khoản không có mật khẩu cục bộ và cờ buộc đổi mật khẩu; người soạn không tự duyệt câu hỏi; quiz tuần tính điểm công bố thẳng, không tạo được yêu cầu duyệt; gia hạn không mở lượt thi bù và không chặn mở đáp án; lớp đã đóng không công bố thêm đề hay học liệu; lượt bị hủy vẫn tính vào số lượt, lượt đang làm vẫn lưu được khi ghi danh bị đình chỉ.
 - Bảy kịch bản tranh chấp chạy bằng hai phiên song song đều đúng (phiên sau chờ phiên trước COMMIT rồi bị từ chối):
   - autosave đến khi đang nộp bài thì bị từ chối;
   - thêm câu khi đang công bố đề thì bị từ chối;
   - bỏ giảng viên phụ trách khi lớp vừa được kích hoạt thì bị từ chối;
   - bắt đầu lượt khi ghi danh đang bị đình chỉ, hoặc khi lớp đang bị đóng, thì bị từ chối;
   - mở đáp án khi một lượt đang được bắt đầu thì bị từ chối; bắt đầu lượt khi đáp án đang được mở thì bị từ chối.
+- Thêm ngày 2026-11-12, cũng chạy bằng hai phiên: công bố đề, hoặc chuyển publication sang `published`, khi lớp đang bị đóng thì chờ rồi bị từ chối; chiều ngược lại (công bố trước, đóng lớp sau) thì lệnh đóng lớp chờ và cả hai đều thành công.
 
 **Review độc lập.** Một lượt review riêng đã tìm ra các lỗ hổng mà bộ kiểm thử đầu chưa phủ, và tất cả đã được sửa cùng với ca kiểm thử tương ứng:
 - lách quy trình duyệt đề;
@@ -943,7 +959,20 @@ Theo review, lược đồ không có vi phạm 3NF nào.
 - cơ sở chấm nhận cả phiên bản nháp; quyết định chấm lại nhận phiên bản gốc chưa từng giao;
 - điểm được chọn phía sinh viên tính cả kết quả chưa công bố; đề thay thế trỏ sang lớp khác hoặc tạo vòng.
 
-Các điểm review nêu nhưng **chưa sửa vì chờ nhóm quyết định**: phạm vi và tính bắt buộc của việc trưởng bộ môn duyệt đề (mục 1.4); chưa có cấu trúc ghi "quyết định sự cố" khi ghi danh đổi trạng thái lúc lượt đang làm (lượt vẫn lưu và nộp được); ngữ nghĩa ngoại lệ (gia hạn có khung hiệu lực cũng mở được lượt ngoài giờ, lượt bị hủy vẫn tính vào số lượt); hủy lượt trực tiếp không cần ngoại lệ; chưa kiểm vai trò Student/Lecturer khi ghi danh hoặc phân công; `updated_at` không có trigger duy trì; một số mốc thời gian quyết định vẫn do service gửi.
+**Quyết định nghiệp vụ ngày 2026-11-12.** Nhóm chốt sáu điểm; ba điểm đầu trả lời các câu review còn để ngỏ. Thay đổi trong lược đồ:
+
+| Quyết định | Thay đổi |
+|---|---|
+| Đăng nhập (BR22): sinh viên, giảng viên dùng tài khoản Microsoft của trường, khớp theo email; chỉ Admin và tài khoản thử có mật khẩu cục bộ, tạm lúc tạo | `users.password_hash` được NULL; thêm `users.must_change_password` và CHECK `ck_users_must_change_password` |
+| Duyệt câu hỏi (BR17): người duyệt khác người soạn | CHECK `ck_question_versions_reviewer_not_author`; luật `question_versions_author_immutable` giữ nguyên người soạn từ lúc draft |
+| Phạm vi duyệt đề (BR21): chỉ đề giữa kỳ, cuối kỳ | CHECK `ck_assessments_practice_no_approval` đổi thành `ck_assessments_approval_scope`, xét theo `purpose` thay cho `kind`; luật `assessments_need_approval` xét theo `purpose`; luật mới `assessment_approvals_exam_only` |
+| Thi bù (BR18): chỉ bằng ngoại lệ `extra_attempt` có khung riêng | `attempts_guard` (luật `attempts_window`) và điều kiện mở đáp án `assessments_answers_sittings_open` chỉ còn xét `extra_attempt`; `time_extension` chỉ cộng phút |
+| Lớp đã đóng chỉ đọc | Luật mới `assessments_class_closed` và `material_publications_class_closed`; trigger `material_publications_guard` chạy thêm khi UPDATE cột `status` |
+| Lượt bị hủy vẫn tính là lượt đã dùng; lượt đang làm tiếp tục khi ghi danh thôi active; không xóa tự động | Không đổi lược đồ: các trigger hiện có đã cho đúng hành vi này (mục 3.3), chỉ thêm ca kiểm thử. CSDL không có job hay trigger nào tự xóa dữ liệu nghiệp vụ; `CASCADE` duy nhất là đáp án của phiên bản câu hỏi nháp khi chính phiên bản đó bị xóa tay. Bảng hạ tầng `session` do connect-pg-simple tự dọn phiên hết hạn, không phải dữ liệu nghiệp vụ |
+
+Số bảng, view, chỉ mục và trigger không đổi (37, 6, 110, 68). Đổi mục đích của đề khi còn `draft` vẫn được, nên một yêu cầu duyệt `pending` tạo lúc đề còn là giữa kỳ có thể nằm lại sau khi đề đổi thành quiz; yêu cầu đó không quyết định được và không ảnh hưởng việc công bố.
+
+Các điểm review nêu nhưng **chưa sửa vì chờ nhóm quyết định**: chưa có cấu trúc ghi "quyết định sự cố" khi ghi danh đổi trạng thái lúc lượt đang làm (theo quyết định ngày 2026-11-12, lượt vẫn lưu và nộp được); hủy lượt trực tiếp không cần ngoại lệ; chưa kiểm vai trò Student/Lecturer khi ghi danh hoặc phân công; `updated_at` không có trigger duy trì; một số mốc thời gian quyết định vẫn do service gửi. Lớp đã đóng: đổi `material_version_id` của một publication đang `published` vẫn được ở CSDL (luật chỉ chặn việc chuyển sang `published`), service cần chặn nếu nhóm muốn cấm cả thao tác này.
 
 **Mẫu SQL cho các thao tác quan trọng** (dùng `prisma.$queryRaw` hoặc `$executeRaw`):
 
@@ -987,7 +1016,7 @@ RETURNING published_at;
 - **Dùng các file SQL làm nguồn migration và không bao giờ chạy `prisma db push`.** DDL do Prisma sinh sẽ làm mất CHECK, trigger, view và `NULLS NOT DISTINCT`. Hãy tạo migration bằng `prisma migrate dev --create-only` rồi dán SQL của các file 01/02/03 vào.
 - Unique index một phần cần Prisma ORM từ 7.4 trở lên và bật `previewFeatures = ["partialIndexes"]`. Bản cũ hơn đọc chúng thành UNIQUE thường và `migrate dev` sẽ đề xuất tạo lại không có `WHERE`, làm hỏng các luật "một dòng đang hiệu lực".
 - Các cột do trigger gán (`started_at`, `deadline_at`, `finalized_at`, `saved_at`, `published_at`, `reviewed_at`, `closed_at`, `requested_at`, `changed_at`) phải đọc lại từ kết quả trả về (`RETURNING`), không dùng giá trị service đã gửi.
-- Tên luật mới mà backend cần ánh xạ: `*_no_delete`, `*_revoked_once`, `results_published_once`, `results_reviewed_once`, `review_requests_final`, `review_requests_initial_status`, `assessments_published_once`, `assessments_under_approval_locked`, `assessments_answers_sittings_open`, `assessments_replaces_same_class`, `assessments_replaces_cycle`, `assessment_approvals_order`, `attempts_answers_released`, `material_publications_history_in_sync`, `material_publication_versions_same_material`, `result_item_marks_marking_basis`, `regrade_decisions_from_version`.
+- Tên luật mới mà backend cần ánh xạ: `*_no_delete`, `*_revoked_once`, `results_published_once`, `results_reviewed_once`, `review_requests_final`, `review_requests_initial_status`, `assessments_published_once`, `assessments_under_approval_locked`, `assessments_answers_sittings_open`, `assessments_replaces_same_class`, `assessments_replaces_cycle`, `assessment_approvals_order`, `attempts_answers_released`, `material_publications_history_in_sync`, `material_publication_versions_same_material`, `result_item_marks_marking_basis`, `regrade_decisions_from_version`. Thêm ngày 2026-11-12: `assessment_approvals_exam_only`, `assessments_class_closed`, `material_publications_class_closed`, và ba CHECK `ck_users_must_change_password`, `ck_question_versions_reviewer_not_author`, `ck_assessments_approval_scope` (thay `ck_assessments_practice_no_approval`).
 - Composite FK tới `(id, question_id)`, `(id, material_id)`, `(user_id, department_id)` khai báo bằng `@relation(fields: [...], references: [...])` cùng `@@unique`.
 - Lỗi từ trigger hoãn chỉ xuất hiện lúc COMMIT. Khi cần báo lỗi sớm, chạy `SET CONSTRAINTS ALL IMMEDIATE` trước câu lệnh cuối của giao dịch.
 - Autosave nên dùng `$queryRaw` với câu upsert ở trên. Với request cũ, `upsert` của Prisma trả về null và `update` báo P2025, nên không phân biệt được request cũ với lỗi thật.

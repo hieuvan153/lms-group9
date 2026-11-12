@@ -49,19 +49,37 @@ BEGIN
 END $$;
 
 -- ---------------------------------------------------------------- 1. Người dùng, vai trò
+-- BR22: sinh viên và giảng viên đăng nhập bằng tài khoản Microsoft của trường (khớp theo email) nên
+-- không có mật khẩu cục bộ; chỉ Admin và tài khoản thử có mật khẩu.
 INSERT INTO users (id, email, password_hash, full_name) VALUES
     ('a1000000-0000-7000-8000-000000000000', 'admin@lms.test',      '$argon2id$placeholder', 'Quản trị viên'),
-    ('a1000000-0000-7000-8000-000000000001', 'truong.bm@lms.test',  '$argon2id$placeholder', 'GV Trưởng bộ môn'),
-    ('a1000000-0000-7000-8000-000000000002', 'gv.hai@lms.test',     '$argon2id$placeholder', 'GV Hai'),
-    ('a1000000-0000-7000-8000-000000000003', 'gv.ba@lms.test',      '$argon2id$placeholder', 'GV Ba'),
-    ('a1000000-0000-7000-8000-000000000011', 'sv.mot@lms.test',     '$argon2id$placeholder', 'SV Một'),
-    ('a1000000-0000-7000-8000-000000000012', 'sv.hai@lms.test',     '$argon2id$placeholder', 'SV Hai'),
-    ('a1000000-0000-7000-8000-000000000013', 'sv.ba@lms.test',      '$argon2id$placeholder', 'SV Ba');
+    ('a1000000-0000-7000-8000-000000000001', 'truong.bm@lms.test',  NULL, 'GV Trưởng bộ môn'),
+    ('a1000000-0000-7000-8000-000000000002', 'gv.hai@lms.test',     NULL, 'GV Hai'),
+    ('a1000000-0000-7000-8000-000000000003', 'gv.ba@lms.test',      NULL, 'GV Ba'),
+    ('a1000000-0000-7000-8000-000000000011', 'sv.mot@lms.test',     NULL, 'SV Một'),
+    ('a1000000-0000-7000-8000-000000000012', 'sv.hai@lms.test',     NULL, 'SV Hai'),
+    ('a1000000-0000-7000-8000-000000000013', 'sv.ba@lms.test',      NULL, 'SV Ba');
+CALL pg_temp.expect($q$SELECT count(*) = 6 AND bool_and(NOT must_change_password) FROM users WHERE password_hash IS NULL$q$,
+    'SV và GV không có mật khẩu cục bộ (đăng nhập bằng Microsoft), must_change_password mặc định false');
 
 CALL pg_temp.expect_fail($$INSERT INTO users (email, password_hash, full_name) VALUES ('Admin@LMS.test', 'h', 'x')$$,
     'email phải viết thường', 'ck_users_email');
 CALL pg_temp.expect_fail($$INSERT INTO users (email, password_hash, full_name) VALUES ('admin@lms.test', 'h', 'x')$$,
     'email là duy nhất', 'uq_users_email');
+
+-- Tài khoản thử được cấp mật khẩu tạm, phải đổi ở lần đăng nhập đầu; đổi xong thì hạ cờ
+INSERT INTO users (id, email, password_hash, must_change_password, full_name) VALUES
+    ('a1000000-0000-7000-8000-0000000000f1', 'thu.nghiem@lms.test', '$argon2id$temporary', true, 'Tài khoản thử');
+UPDATE users SET password_hash = '$argon2id$changed', must_change_password = false
+ WHERE id = 'a1000000-0000-7000-8000-0000000000f1';
+CALL pg_temp.expect($q$SELECT NOT must_change_password AND password_hash = '$argon2id$changed' FROM users
+    WHERE id = 'a1000000-0000-7000-8000-0000000000f1'$q$,
+    'tài khoản có mật khẩu tạm: tạo với must_change_password, đổi mật khẩu thì hạ cờ');
+CALL pg_temp.expect_fail($$INSERT INTO users (email, must_change_password, full_name) VALUES ('sv.bon@lms.test', true, 'x')$$,
+    'không có mật khẩu cục bộ thì không thể bị buộc đổi mật khẩu', 'ck_users_must_change_password');
+CALL pg_temp.expect_fail($$UPDATE users SET must_change_password = true, password_hash = NULL
+    WHERE id = 'a1000000-0000-7000-8000-0000000000f1'$$,
+    'không gỡ mật khẩu cục bộ khi cờ buộc đổi mật khẩu còn bật', 'ck_users_must_change_password');
 
 INSERT INTO user_roles (user_id, role_code, granted_by) VALUES
     ('a1000000-0000-7000-8000-000000000000', 'ADMIN',    NULL),
@@ -299,10 +317,20 @@ CALL pg_temp.expect_fail($$INSERT INTO question_options (question_version_id, po
     ('a8200000-0000-7000-8000-000000000011', 3, 'Cả hai', true)$$,
     'câu một đáp án chỉ có 1 phương án đúng', 'uq_question_options_one_correct');
 
+-- BR17: người duyệt phải là giảng viên khác người soạn
+CALL pg_temp.expect_fail($$UPDATE question_versions SET status = 'approved', reviewed_by = created_by, reviewed_at = now()
+    WHERE id = 'a8200000-0000-7000-8000-000000000021'$$,
+    'người soạn không tự duyệt phiên bản câu hỏi của mình', 'ck_question_versions_reviewer_not_author');
+CALL pg_temp.expect_fail($$UPDATE question_versions SET created_by = 'a1000000-0000-7000-8000-000000000001'
+    WHERE id = 'a8200000-0000-7000-8000-000000000021'$$,
+    'không đổi được người soạn của phiên bản câu hỏi đang draft', 'question_versions_author_immutable');
 UPDATE question_versions SET status = 'approved', reviewed_by = 'a1000000-0000-7000-8000-000000000001', reviewed_at = now()
  WHERE id IN ('a8200000-0000-7000-8000-000000000011', 'a8200000-0000-7000-8000-000000000021', 'a8200000-0000-7000-8000-000000000041');
-UPDATE question_versions SET status = 'approved', reviewed_by = 'a1000000-0000-7000-8000-000000000003', reviewed_at = now()
+-- Câu của GV Ba (ngân hàng CTDL) do một giảng viên khác duyệt
+UPDATE question_versions SET status = 'approved', reviewed_by = 'a1000000-0000-7000-8000-000000000001', reviewed_at = now()
  WHERE id = 'a8200000-0000-7000-8000-000000000031';
+CALL pg_temp.expect($q$SELECT count(*) = 4 AND bool_and(reviewed_by <> created_by) FROM question_versions WHERE status = 'approved'$q$,
+    'phiên bản câu hỏi được duyệt bởi giảng viên khác người soạn');
 
 CALL pg_temp.expect_fail($$UPDATE question_options SET is_correct = NOT is_correct
     WHERE question_version_id = 'a8200000-0000-7000-8000-000000000011'$$,
@@ -358,7 +386,7 @@ CALL pg_temp.expect_fail($$INSERT INTO assessment_items (assessment_id, question
 
 CALL pg_temp.expect_fail($$UPDATE assessments SET status = 'published', published_by = 'a1000000-0000-7000-8000-000000000001', published_at = now()
     WHERE id = 'a9000000-0000-7000-8000-000000000001'$$,
-    'đề tính điểm phải được duyệt trước khi công bố', 'assessments_need_approval');
+    'đề giữa kỳ phải được trưởng bộ môn duyệt trước khi công bố', 'assessments_need_approval');
 CALL pg_temp.expect_fail($$UPDATE assessments SET status = 'pending_approval' WHERE id = 'a9000000-0000-7000-8000-000000000001'$$,
     'chuyển sang chờ duyệt phải có yêu cầu duyệt', 'assessments_need_request');
 CALL pg_temp.expect_fail($$INSERT INTO assessment_approvals (assessment_id, requested_by, status, decided_by, decided_at) VALUES
@@ -453,6 +481,37 @@ UPDATE assessments SET status = 'published', published_by = 'a1000000-0000-7000-
  WHERE id = 'a9000000-0000-7000-8000-000000000002';
 CALL pg_temp.expect('SELECT true', 'quiz luyện tập công bố thẳng; đề giữa kỳ công bố sau khi duyệt');
 
+-- BR21: chỉ đề giữa kỳ/cuối kỳ qua bước duyệt. Quiz tuần tính điểm (assessed) cũng công bố thẳng,
+-- không tạo được yêu cầu duyệt và không vào pending_approval/approved.
+INSERT INTO assessments (id, class_id, title, kind, purpose, open_at, close_at, duration_minutes, max_attempts, created_by) VALUES
+    ('a9000000-0000-7000-8000-000000000005', 'a5000000-0000-7000-8000-000000000002', 'Quiz tuần 2 (tính điểm)', 'assessed', 'weekly_quiz',
+     now() - interval '1 hour', now() + interval '1 day', 15, 1, 'a1000000-0000-7000-8000-000000000001');
+INSERT INTO assessment_items (id, assessment_id, question_id, question_version_id, position, max_mark) VALUES
+    ('a9200000-0000-7000-8000-000000000051', 'a9000000-0000-7000-8000-000000000005', 'a8100000-0000-7000-8000-000000000004',
+     'a8200000-0000-7000-8000-000000000041', 1, 10.00);
+CALL pg_temp.expect_fail($$INSERT INTO assessment_approvals (assessment_id, requested_by) VALUES
+    ('a9000000-0000-7000-8000-000000000005', 'a1000000-0000-7000-8000-000000000001')$$,
+    'không tạo yêu cầu duyệt cho đề không phải giữa kỳ/cuối kỳ', 'assessment_approvals_exam_only');
+CALL pg_temp.expect_fail($$UPDATE assessments SET status = 'pending_approval' WHERE id = 'a9000000-0000-7000-8000-000000000005'$$,
+    'quiz tuần không vào chờ duyệt (không có yêu cầu duyệt nào để dùng)', 'assessments_need_request');
+-- Thử lách: trình duyệt khi còn là đề giữa kỳ, đổi mục đích sang "other" lúc còn draft, rồi chuyển chờ duyệt
+CALL pg_temp.expect_fail($$INSERT INTO assessments (id, class_id, title, kind, purpose, created_by) VALUES
+        ('a9000000-0000-7000-8000-0000000000b1', 'a5000000-0000-7000-8000-000000000002', 'Đề đổi mục đích', 'assessed', 'midterm',
+         'a1000000-0000-7000-8000-000000000001');
+    INSERT INTO assessment_items (assessment_id, question_id, question_version_id, position, max_mark) VALUES
+        ('a9000000-0000-7000-8000-0000000000b1', 'a8100000-0000-7000-8000-000000000004', 'a8200000-0000-7000-8000-000000000041', 1, 10);
+    INSERT INTO assessment_approvals (assessment_id, requested_by) VALUES
+        ('a9000000-0000-7000-8000-0000000000b1', 'a1000000-0000-7000-8000-000000000001');
+    UPDATE assessments SET purpose = 'other' WHERE id = 'a9000000-0000-7000-8000-0000000000b1';
+    UPDATE assessments SET status = 'pending_approval' WHERE id = 'a9000000-0000-7000-8000-0000000000b1'$$,
+    'đề không phải giữa kỳ/cuối kỳ không ở trạng thái chờ duyệt/đã duyệt', 'ck_assessments_approval_scope');
+UPDATE assessments SET status = 'published', published_by = 'a1000000-0000-7000-8000-000000000001'
+ WHERE id = 'a9000000-0000-7000-8000-000000000005';
+CALL pg_temp.expect($q$SELECT status = 'published' AND published_at IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM assessment_approvals p WHERE p.assessment_id = a.id)
+    FROM assessments a WHERE id = 'a9000000-0000-7000-8000-000000000005'$q$,
+    'quiz tuần tính điểm công bố thẳng draft → published, không cần duyệt');
+
 CALL pg_temp.expect_fail($$UPDATE assessments SET status = 'draft' WHERE id = 'a9000000-0000-7000-8000-000000000001'$$,
     'không quay về draft sau khi công bố', 'assessments_status_transition');
 CALL pg_temp.expect_fail($$UPDATE assessments SET max_attempts = 2 WHERE id = 'a9000000-0000-7000-8000-000000000001'$$,
@@ -513,7 +572,46 @@ UPDATE classes SET status = 'closed' WHERE id = 'a5000000-0000-7000-8000-0000000
 CALL pg_temp.expect_fail($$INSERT INTO attempts (enrollment_id, assessment_id, attempt_no) VALUES
     ('a6000000-0000-7000-8000-000000000012', 'a9000000-0000-7000-8000-000000000001', 1)$$,
     'lớp đã đóng không tạo lượt mới', 'attempts_class_active');
+-- Lớp đã đóng chỉ đọc: không công bố thêm đề hay học liệu; gỡ học liệu (hidden) thì vẫn được
+CALL pg_temp.expect_fail($$INSERT INTO assessments (id, class_id, title, kind, purpose, open_at, close_at, duration_minutes, created_by) VALUES
+        ('a9000000-0000-7000-8000-0000000000c1', 'a5000000-0000-7000-8000-000000000001', 'Quiz sau khi đóng lớp', 'practice', 'weekly_quiz',
+         now(), now() + interval '1 day', 15, 'a1000000-0000-7000-8000-000000000002');
+    INSERT INTO assessment_items (assessment_id, question_id, question_version_id, position, max_mark) VALUES
+        ('a9000000-0000-7000-8000-0000000000c1', 'a8100000-0000-7000-8000-000000000004', 'a8200000-0000-7000-8000-000000000041', 1, 10);
+    UPDATE assessments SET status = 'published', published_by = 'a1000000-0000-7000-8000-000000000002'
+     WHERE id = 'a9000000-0000-7000-8000-0000000000c1'$$,
+    'lớp đã đóng: không công bố đề', 'assessments_class_closed');
+UPDATE material_publications SET status = 'hidden' WHERE id = 'a7200000-0000-7000-8000-000000000001';
+CALL pg_temp.expect($q$SELECT status = 'hidden' FROM material_publications WHERE id = 'a7200000-0000-7000-8000-000000000001'$q$,
+    'lớp đã đóng: vẫn gỡ (hidden) được học liệu đã công bố');
+CALL pg_temp.expect_fail($$UPDATE material_publications SET status = 'published' WHERE id = 'a7200000-0000-7000-8000-000000000001'$$,
+    'lớp đã đóng: không công bố lại học liệu (cập nhật sang published)', 'material_publications_class_closed');
+CALL pg_temp.expect_fail($$INSERT INTO materials (id, course_id, title, category, created_by) VALUES
+        ('a7000000-0000-7000-8000-000000000003', 'a4000000-0000-7000-8000-000000000001', 'Bài đọc thêm', 'reading',
+         'a1000000-0000-7000-8000-000000000001');
+    INSERT INTO material_versions (id, material_id, version_no, external_url, created_by) VALUES
+        ('a7100000-0000-7000-8000-000000000031', 'a7000000-0000-7000-8000-000000000003', 1, 'https://example.edu/doc-them',
+         'a1000000-0000-7000-8000-000000000001');
+    INSERT INTO material_publications (class_id, material_id, material_version_id, unit_type, unit_no, status, published_by, published_at) VALUES
+        ('a5000000-0000-7000-8000-000000000001', 'a7000000-0000-7000-8000-000000000003', 'a7100000-0000-7000-8000-000000000031',
+         'week', 2, 'published', 'a1000000-0000-7000-8000-000000000001', now())$$,
+    'lớp đã đóng: không tạo publication ở trạng thái published', 'material_publications_class_closed');
 UPDATE classes SET status = 'active' WHERE id = 'a5000000-0000-7000-8000-000000000001';
+UPDATE material_publications SET status = 'published' WHERE id = 'a7200000-0000-7000-8000-000000000001';
+CALL pg_temp.expect($q$SELECT status = 'published' FROM material_publications WHERE id = 'a7200000-0000-7000-8000-000000000001'$q$,
+    'lớp hoạt động trở lại: công bố lại học liệu được');
+-- Lượt đang làm vẫn tiếp tục khi ghi danh thôi active: SV Một bị đình chỉ nhưng lượt quiz đang làm vẫn lưu được
+UPDATE enrollments SET status = 'suspended' WHERE id = 'a6000000-0000-7000-8000-000000000011';
+CALL pg_temp.expect($q$WITH saved AS (
+        INSERT INTO responses (attempt_id, assessment_item_id, selected_option_id) VALUES
+            ('b1000000-0000-7000-8000-000000000002', 'a9200000-0000-7000-8000-000000000021', 'a8300000-0000-7000-8000-000000000412')
+        RETURNING 1)
+    SELECT count(*) = 1 FROM saved$q$,
+    'ghi danh bị đình chỉ: lượt đang làm vẫn lưu được câu trả lời');
+UPDATE enrollments SET status = 'active' WHERE id = 'a6000000-0000-7000-8000-000000000011';
+INSERT INTO enrollment_status_history (enrollment_id, status, changed_by, reason) VALUES
+    ('a6000000-0000-7000-8000-000000000011', 'suspended', 'a1000000-0000-7000-8000-000000000000', 'Tạm đình chỉ'),
+    ('a6000000-0000-7000-8000-000000000011', 'active',    'a1000000-0000-7000-8000-000000000000', 'Khôi phục');
 UPDATE enrollments SET status = 'suspended' WHERE id = 'a6000000-0000-7000-8000-000000000012';
 CALL pg_temp.expect_fail($$INSERT INTO attempts (enrollment_id, assessment_id, attempt_no) VALUES
     ('a6000000-0000-7000-8000-000000000012', 'a9000000-0000-7000-8000-000000000001', 1)$$,
@@ -588,6 +686,9 @@ INSERT INTO assessment_items (id, assessment_id, question_id, question_version_i
      'a8200000-0000-7000-8000-000000000041', 1, 10.00);
 UPDATE assessments SET status = 'published', published_by = 'a1000000-0000-7000-8000-000000000002', published_at = now()
  WHERE id = 'a9000000-0000-7000-8000-000000000003';
+CALL pg_temp.expect($q$SELECT a.status = 'published' AND c.status = 'active' FROM assessments a JOIN classes c ON c.id = a.class_id
+    WHERE a.id = 'a9000000-0000-7000-8000-000000000003'$q$,
+    'lớp hoạt động trở lại (từng đóng ở mục 9): công bố đề được');
 INSERT INTO attempts (id, enrollment_id, assessment_id, attempt_no) VALUES
     ('b1000000-0000-7000-8000-000000000004', 'a6000000-0000-7000-8000-000000000012', 'a9000000-0000-7000-8000-000000000003', 1);
 CALL pg_temp.expect($q$SELECT t.deadline_at = a.close_at FROM attempts t JOIN assessments a ON a.id = t.assessment_id
@@ -796,6 +897,10 @@ INSERT INTO exception_attempts (exception_id, attempt_id) VALUES
     ('b2000000-0000-7000-8000-000000000005', 'b1000000-0000-7000-8000-000000000006');
 CALL pg_temp.expect($q$SELECT status = 'cancelled' AND finalized_at IS NOT NULL FROM attempts WHERE id = 'b1000000-0000-7000-8000-000000000006'$q$,
     'ngoại lệ hủy bài chuyển lượt sang cancelled');
+-- Lượt bị hủy vẫn tính là một lượt đã dùng: đề cho 1 lượt, lượt 1 đã hủy thì không có lượt 2
+CALL pg_temp.expect_fail($$INSERT INTO attempts (enrollment_id, assessment_id, attempt_no) VALUES
+    ('a6000000-0000-7000-8000-000000000012', 'a9000000-0000-7000-8000-000000000001', 2)$$,
+    'lượt bị hủy vẫn tính vào số lượt đã dùng', 'attempts_limit');
 
 -- Khung thi bù: đề đã đóng; chỉ vào được trong khung có thời hạn rõ ràng của ngoại lệ
 INSERT INTO assessments (id, class_id, title, kind, purpose, open_at, close_at, duration_minutes, max_attempts, created_by) VALUES
@@ -809,6 +914,14 @@ UPDATE assessments SET status = 'published', published_by = 'a1000000-0000-7000-
 CALL pg_temp.expect_fail($$INSERT INTO attempts (enrollment_id, assessment_id, attempt_no) VALUES
     ('a6000000-0000-7000-8000-000000000012', 'a9000000-0000-7000-8000-000000000004', 1)$$,
     'đề đã đóng: không bắt đầu được nếu không có khung thi bù', 'attempts_window');
+-- BR18: thi bù chỉ cấp bằng extra_attempt; time_extension có khung hiệu lực cũng không mở được lượt ngoài giờ
+CALL pg_temp.expect_fail($$INSERT INTO assessment_exceptions (assessment_id, enrollment_id, exception_type, reason, extra_minutes,
+                                               effective_from, effective_until, approved_by) VALUES
+        ('a9000000-0000-7000-8000-000000000004', 'a6000000-0000-7000-8000-000000000012', 'time_extension', 'Gia hạn có khung giờ', 30,
+         now() - interval '1 minute', now() + interval '20 minutes', 'a1000000-0000-7000-8000-000000000002');
+    INSERT INTO attempts (enrollment_id, assessment_id, attempt_no) VALUES
+        ('a6000000-0000-7000-8000-000000000012', 'a9000000-0000-7000-8000-000000000004', 1)$$,
+    'gia hạn (time_extension) không mở được lượt thi bù ngoài giờ mở đề', 'attempts_window');
 INSERT INTO assessment_exceptions (id, assessment_id, enrollment_id, exception_type, reason, score_policy,
                                    effective_from, effective_until, approved_by) VALUES
     ('b2000000-0000-7000-8000-000000000007', 'a9000000-0000-7000-8000-000000000004', 'a6000000-0000-7000-8000-000000000012',
@@ -817,7 +930,7 @@ INSERT INTO assessment_exceptions (id, assessment_id, enrollment_id, exception_t
 INSERT INTO attempts (id, enrollment_id, assessment_id, attempt_no) VALUES
     ('b1000000-0000-7000-8000-000000000007', 'a6000000-0000-7000-8000-000000000012', 'a9000000-0000-7000-8000-000000000004', 1);
 CALL pg_temp.expect($q$SELECT deadline_at = now() + interval '20 minutes' FROM attempts WHERE id = 'b1000000-0000-7000-8000-000000000007'$q$,
-    'làm bù: deadline = min(bắt đầu + 30 phút, hết khung bù)');
+    'làm bù bằng extra_attempt có khung riêng: deadline = min(bắt đầu + 30 phút, hết khung bù)');
 CALL pg_temp.expect_fail($$UPDATE assessment_exceptions SET effective_until = now() + interval '30 days'
     WHERE id = 'b2000000-0000-7000-8000-000000000007'$$,
     'không nới khung thi bù sau khi đã duyệt (phải tạo ngoại lệ mới)', 'assessment_exceptions_immutable');
@@ -917,10 +1030,21 @@ CALL pg_temp.expect_fail($$INSERT INTO assessment_exceptions (assessment_id, enr
     UPDATE assessments SET answers_released_by = 'a1000000-0000-7000-8000-000000000001', answers_released_at = clock_timestamp()
      WHERE id = 'a9000000-0000-7000-8000-000000000001'$$,
     'không mở đáp án khi còn khung thi bù chưa hết hạn', 'assessments_answers_sittings_open');
+-- BR18: gia hạn chưa dùng, còn hiệu lực không phải khung thi bù (không mở được lượt sau giờ đóng) nên không chặn mở đáp án
+INSERT INTO assessment_exceptions (id, assessment_id, enrollment_id, exception_type, reason, extra_minutes,
+                                   effective_from, effective_until, approved_by) VALUES
+    ('b2000000-0000-7000-8000-000000000008', 'a9000000-0000-7000-8000-000000000001', 'a6000000-0000-7000-8000-000000000012',
+     'time_extension', 'Gia hạn duyệt trước nhưng chưa dùng', 10,
+     now() - interval '1 minute', now() + interval '20 minutes', 'a1000000-0000-7000-8000-000000000001');
 UPDATE assessments SET answers_released_by = 'a1000000-0000-7000-8000-000000000001', answers_released_at = clock_timestamp()
  WHERE id = 'a9000000-0000-7000-8000-000000000001';
 CALL pg_temp.expect($q$SELECT answers_released_at >= close_at FROM assessments WHERE id = 'a9000000-0000-7000-8000-000000000001'$q$,
     'mở đáp án được khi mọi lượt đã chốt và không còn khung thi bù');
+CALL pg_temp.expect($q$SELECT a.answers_released_at IS NOT NULL AND EXISTS (
+        SELECT 1 FROM assessment_exceptions x WHERE x.assessment_id = a.id AND x.exception_type = 'time_extension'
+           AND x.effective_until > now())
+    FROM assessments a WHERE a.id = 'a9000000-0000-7000-8000-000000000001'$q$,
+    'gia hạn (time_extension) còn hiệu lực không chặn mở đáp án; chỉ khung thi bù extra_attempt mới chặn');
 CALL pg_temp.expect_fail($$INSERT INTO assessment_exceptions (assessment_id, enrollment_id, exception_type, reason, score_policy,
                                                effective_from, effective_until, approved_by) VALUES
         ('a9000000-0000-7000-8000-000000000001', 'a6000000-0000-7000-8000-000000000012', 'extra_attempt', 'Làm bù sau khi đã mở đáp án', 'latest',
