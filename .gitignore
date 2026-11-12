@@ -1,0 +1,52 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test output
+playwright-report/
+test-results/
+k6-results/
+
+# Python (diagram generator)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Data that must stay local
+uploads/
+storage/
+pgdata/
+*.dump
+*.sql.gz
+*.bak
+
+# Editors and OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Diagram generators: local tooling, not part of the repository
+database/diagrams/
+docs/diagrams/
