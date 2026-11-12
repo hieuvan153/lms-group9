@@ -9,8 +9,13 @@ Documents change through pull requests, like code. Create a folder when its firs
 | System-wide requirements outline | [requirements/requirements-outline.md](requirements/requirements-outline.md) | 0.5 |
 | Product backlog and release plan | [requirements/product-backlog.md](requirements/product-backlog.md) | 0.6 |
 | Definition of Done and sprint calendar | [process/definition-of-done.md](process/definition-of-done.md) | 0.8 |
-
-The SRS, architecture, design diagrams, database design, test plans, API documentation, guides and the final report are added in the sprint that produces them.
+| SRS version 1 (Sprint 1 scope) | [requirements/srs-v1.md](requirements/srs-v1.md) | 1.3 |
+| System architecture | [architecture/architecture.md](architecture/architecture.md) | 1.5 |
+| Use case, class and sequence diagrams, ERD, relational schema | [design/](design/README.md) | 1.3, 1.5, 1.6 |
+| Database scripts and design document | [`database/`](../database/README.md) | 1.6, 2.5, 3.5 |
+| Test plan and test cases, Sprint 1 | [testing/test-plan-sprint-1.md](testing/test-plan-sprint-1.md) | 1.8 |
+| API documentation | `docs/api/` | with each module |
+| User and installation guides, final report | `docs/reports/` | 4.x |
 
 ## Source documents
 
