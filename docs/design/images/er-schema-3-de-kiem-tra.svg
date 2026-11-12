@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2040" height="1320" viewBox="0 0 2040 1320" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#111111">
+<title>ERD 3: assessments</title>
+<rect width="2040" height="1320" fill="#ffffff"/>
+<polyline points="1280,150 1060,355" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="840,560 1060,355" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="840,560 1180,840" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="840,560 840,840 1180,840" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="840,560 1380,445" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1740,330 1380,445" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="840,560 1380,660" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1740,760 1380,660" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1740,1070 1740,915" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1740,760 1740,915" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="840,560 815,465" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="840,560 690,352" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="840,560 562,330" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="840,560 600,422" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="600,422 440,405" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="600,422 440,442" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="840,560 588,497" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="588,497 430,480" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="588,497 430,517" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="840,560 578,572" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="578,572 395,555" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="578,572 395,592" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="840,560 590,652" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="590,652 390,627" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="590,652 390,664" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="590,652 390,701" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="840,560 612,740" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="612,740 432,737" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="612,740 410,774" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="612,740 432,811" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="840,560 652,828" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="840,560 765,855" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1740,330 1820.4,181.7" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1740,330 1883.7,241.6" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1740,330 1907.2,307.6" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1740,330 1902.9,374.1" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1740,330 1842.2,464.2" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1740,760 1864.5,698.5" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1740,760 1878.6,751.3" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1740,760 1868.1,813.6" fill="none" stroke="#444444" stroke-width="1"/>
+<rect x="778" y="537" width="124" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="840" y="560" text-anchor="middle" dominant-baseline="central" font-weight="bold">Assessment</text>
+<rect x="1218" y="127" width="124" height="46" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="1280" y="143" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#475569">Class</text>
+<text x="1280" y="161" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#475569">see ERD 1</text>
+<polygon points="1060,324 1122,355 1060,386 998,355" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1060" y="355" text-anchor="middle" dominant-baseline="central">has</text>
+<polygon points="1180,809 1242,840 1180,871 1118,840" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1180" y="840" text-anchor="middle" dominant-baseline="central">replaces</text>
+<rect x="1652" y="307" width="176" height="46" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1740" y="330" text-anchor="middle" dominant-baseline="central" font-weight="bold">AssessmentApproval</text>
+<polygon points="1380,414 1455.5,445 1380,476 1304.5,445" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1380" y="445" text-anchor="middle" dominant-baseline="central">submitted for</text>
+<rect x="1668.5" y="737" width="143" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1740" y="760" text-anchor="middle" dominant-baseline="central" font-weight="bold">AssessmentItem</text>
+<polygon points="1380,629 1442,660 1380,691 1318,660" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1380" y="660" text-anchor="middle" dominant-baseline="central">includes</text>
+<polygon points="1740,884 1802,915 1740,946 1678,915" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1740" y="915" text-anchor="middle" dominant-baseline="central">uses</text>
+<rect x="1668.5" y="1047" width="143" height="46" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="1740" y="1063" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#475569">QuestionVersion</text>
+<text x="1740" y="1081" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#475569">see ERD 2</text>
+<ellipse cx="815" cy="465" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="815" y="465" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="690" cy="352" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="690" y="352" text-anchor="middle" dominant-baseline="central">title</text>
+<ellipse cx="562" cy="330" rx="51" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="562" y="330" text-anchor="middle" dominant-baseline="central">instructions</text>
+<ellipse cx="600" cy="422" rx="55" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="600" y="422" text-anchor="middle" dominant-baseline="central">classification</text>
+<ellipse cx="440" cy="405" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="440" y="405" text-anchor="middle" dominant-baseline="central">kind</text>
+<ellipse cx="440" cy="442" rx="41" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="440" y="442" text-anchor="middle" dominant-baseline="central">purpose</text>
+<ellipse cx="588" cy="497" rx="43.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="588" y="497" text-anchor="middle" dominant-baseline="central">schedule</text>
+<ellipse cx="430" cy="480" rx="41" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="430" y="480" text-anchor="middle" dominant-baseline="central">open_at</text>
+<ellipse cx="430" cy="517" rx="41.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="430" y="517" text-anchor="middle" dominant-baseline="central">close_at</text>
+<ellipse cx="578" cy="572" rx="60" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="578" y="572" text-anchor="middle" dominant-baseline="central">exam_window</text>
+<ellipse cx="395" cy="555" rx="70" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="395" y="555" text-anchor="middle" dominant-baseline="central">window_starts_at</text>
+<ellipse cx="395" cy="592" rx="68" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="395" y="592" text-anchor="middle" dominant-baseline="central">window_ends_at</text>
+<ellipse cx="590" cy="652" rx="61" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="590" y="652" text-anchor="middle" dominant-baseline="central">attempt_policy</text>
+<ellipse cx="390" cy="627" rx="70" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="390" y="627" text-anchor="middle" dominant-baseline="central">duration_minutes</text>
+<ellipse cx="390" cy="664" rx="60" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="390" y="664" text-anchor="middle" dominant-baseline="central">max_attempts</text>
+<ellipse cx="390" cy="701" rx="54.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="390" y="701" text-anchor="middle" dominant-baseline="central">score_policy</text>
+<ellipse cx="612" cy="740" rx="38.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="612" y="740" text-anchor="middle" dominant-baseline="central">release</text>
+<ellipse cx="432" cy="737" rx="55.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="432" y="737" text-anchor="middle" dominant-baseline="central">published_at</text>
+<ellipse cx="410" cy="774" rx="89.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="410" y="774" text-anchor="middle" dominant-baseline="central">responses_released_at</text>
+<ellipse cx="432" cy="811" rx="83" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="432" y="811" text-anchor="middle" dominant-baseline="central">answers_released_at</text>
+<ellipse cx="652" cy="828" rx="34" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="652" y="828" text-anchor="middle" dominant-baseline="central">status</text>
+<ellipse cx="765" cy="855" rx="46" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="765" y="855" text-anchor="middle" dominant-baseline="central">max_total</text>
+<ellipse cx="1820.4" cy="181.7" rx="29" ry="15" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1820.4" y="181.7" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="1883.7" cy="241.6" rx="57" ry="15" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1883.7" y="241.6" text-anchor="middle" dominant-baseline="central">requested_at</text>
+<ellipse cx="1907.2" cy="307.6" rx="34" ry="15" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1907.2" y="307.6" text-anchor="middle" dominant-baseline="central">status</text>
+<ellipse cx="1902.9" cy="374.1" rx="50" ry="15" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1902.9" y="374.1" text-anchor="middle" dominant-baseline="central">decided_at</text>
+<ellipse cx="1842.2" cy="464.2" rx="59" ry="15" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1842.2" y="464.2" text-anchor="middle" dominant-baseline="central">decision_note</text>
+<ellipse cx="1864.5" cy="698.5" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1864.5" y="698.5" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="1878.6" cy="751.3" rx="39.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1878.6" y="751.3" text-anchor="middle" dominant-baseline="central">position</text>
+<ellipse cx="1868.1" cy="813.6" rx="48.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1868.1" y="813.6" text-anchor="middle" dominant-baseline="central">max_mark</text>
+<text x="1222" y="184.1" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="866.4" y="515.4" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="908.1" y="597.1" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="975.1" y="625.9" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">replacement</text>
+<text x="850.5" y="597" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="867.5" y="619" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">original</text>
+<text x="914.7" y="529.8" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1640.8" y="346.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="943.9" y="565.1" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1649.3" y="749.5" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1750.5" y="1031" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1750.5" y="799" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<rect x="30" y="898" width="1000" height="402" fill="#fafafa" stroke="#bbbbbb"/>
+<text x="44" y="920" font-weight="bold">ERD 3: assessments (BP3, ER6, ER7, Notes tab)</text>
+<text x="44" y="942" font-size="13">Rectangle: entity set. Diamond: relationship. Oval: attribute</text>
+<text x="44" y="964" font-size="13">Underline: key (version and history entities: key within the owner)</text>
+<text x="44" y="986" font-size="13">Oval with sub-ovals: composite attribute</text>
+<text x="44" y="1008" font-size="13">1, n, m: one row at the 1 end relates to many rows at the n end</text>
+<text x="44" y="1030" font-size="13">Unless listed below, a row at the n end always has its 1-end row</text>
+<text x="44" y="1052" font-size="13">Blue: added from the Notes tab (departments, head approves exams)</text>
+<text x="44" y="1074" font-size="13">Grey dashed box: entity drawn in detail in another ERD</text>
+<text x="44" y="1096" font-size="13">Not drawn: created_at, updated_at and &quot;done by&quot; links to User</text>
+<text x="44" y="1118" font-size="13">Dashed oval: derived attribute (computed by a view, not stored)</text>
+<text x="44" y="1140" font-size="13">Recursive relationship (replaces): role names at the two ends</text>
+<text x="44" y="1174" font-size="13">Constraints the ERD cannot show:</text>
+<text x="44" y="1196" font-size="13">1. Graded assessment: draft → pending approval → approved → published; each submission needs a new request</text>
+<text x="44" y="1218" font-size="13">2. Only the head of the course&#x27;s department approves; midterms and finals must fit the window set by Admin</text>
+<text x="44" y="1240" font-size="13">3. Publishing locks the items; a question appears once per assessment; changes need a replacement assessment</text>
+<text x="44" y="1262" font-size="13">4. max_total = sum of the items&#x27; max_mark (view v_assessment_totals)</text>
+<text x="44" y="1284" font-size="13">5. replaces is optional and 1 - 1: an assessment replaces at most one and is replaced by at most one</text>
+</svg>

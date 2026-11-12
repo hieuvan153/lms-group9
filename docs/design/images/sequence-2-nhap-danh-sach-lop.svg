@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="787" height="966" viewBox="0 0 787 966" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>Sequence 2: Import class roster</title>
+<rect width="787" height="966" fill="#ffffff"/>
+<line x1="82" y1="143" x2="82" y2="916" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="269" y1="146" x2="269" y2="916" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="449" y1="146" x2="449" y2="916" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="703" y1="146" x2="703" y2="916" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<rect x="24" y="313" width="739" height="583" fill="none" stroke="#78716c"/>
+<polygon points="24,313 58,313 58,325 50,333 24,333" fill="#f5f5f4" stroke="#78716c"/>
+<line x1="24" y1="405" x2="763" y2="405" stroke="#78716c" stroke-dasharray="6 4"/>
+<rect x="381" y="476" width="372" height="281" fill="none" stroke="#78716c"/>
+<polygon points="381,476 425,476 425,488 417,496 381,496" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="391" y="586" width="352" height="155" fill="none" stroke="#78716c"/>
+<polygon points="391,586 425,586 425,598 417,606 391,606" fill="#f5f5f4" stroke="#78716c"/>
+<line x1="391" y1="654" x2="743" y2="654" stroke="#78716c" stroke-dasharray="6 4"/>
+<rect x="444" y="213" width="10" height="147" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="264" y="181" width="10" height="211" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="698" y="450" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="698" y="539" width="10" height="32" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="698" y="715" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="698" y="790" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="444" y="423" width="10" height="426" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="264" y="423" width="10" height="458" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="449" y="247" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="449" y="287" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="449" y="630" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<circle cx="82" cy="84" r="7" fill="#f5f5f4" stroke="#78716c" stroke-width="1.4"/>
+<path d="M82 91V107M70 97H94M82 107L72 120M82 107L92 120" fill="none" stroke="#78716c" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="209" y="98" width="120" height="48" rx="6" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="389" y="98" width="120" height="48" rx="6" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="643" y="98" width="120" height="48" rx="6" fill="#f5f5f4" stroke="#78716c"/>
+<line x1="82" y1="181" x2="256" y2="181" stroke="#57534e" stroke-width="1.4"/><path d="M264 181l-9 -4.5v9z" fill="#57534e"/>
+<line x1="274" y1="213" x2="436" y2="213" stroke="#57534e" stroke-width="1.4"/><path d="M444 213l-9 -4.5v9z" fill="#57534e"/>
+<line x1="444" y1="360" x2="274" y2="360" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M283 355.5L274 360L283 364.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="264" y1="392" x2="82" y2="392" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M91 387.5L82 392L91 396.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="454" y1="450" x2="690" y2="450" stroke="#57534e" stroke-width="1.4"/><path d="M698 450l-9 -4.5v9z" fill="#57534e"/>
+<line x1="454" y1="539" x2="690" y2="539" stroke="#57534e" stroke-width="1.4"/><path d="M698 539l-9 -4.5v9z" fill="#57534e"/>
+<line x1="698" y1="571" x2="454" y2="571" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M463 566.5L454 571L463 575.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="454" y1="715" x2="690" y2="715" stroke="#57534e" stroke-width="1.4"/><path d="M698 715l-9 -4.5v9z" fill="#57534e"/>
+<line x1="454" y1="790" x2="690" y2="790" stroke="#57534e" stroke-width="1.4"/><path d="M698 790l-9 -4.5v9z" fill="#57534e"/>
+<line x1="444" y1="849" x2="274" y2="849" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M283 844.5L274 849L283 853.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="264" y1="881" x2="82" y2="881" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M91 876.5L82 881L91 885.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M454 233H487V251H467" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M459 251l9 -4.5v9z" fill="#57534e"/>
+<path d="M454 273H487V291H467" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M459 291l9 -4.5v9z" fill="#57534e"/>
+<path d="M454 616H487V634H467" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M459 634l9 -4.5v9z" fill="#57534e"/>
+<line x1="24" y1="942" x2="60" y2="942" stroke="#57534e" stroke-width="1.4"/><path d="M68 942l-9 -4.5v9z" fill="#57534e"/>
+<line x1="125" y1="942" x2="169" y2="942" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M160 937.5L169 942L160 946.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M241 936H267V948H249" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M241 948l9 -4.5v9z" fill="#57534e"/>
+<rect x="349" y="933" width="10" height="18" fill="#e7e5e4" stroke="#78716c"/>
+<text x="175.5" y="168" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">choose class, upload .xlsx</text>
+<text x="359" y="200" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">POST /classes/{id}/roster</text>
+<text x="495" y="234" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">check role: Admin, or responsible</text>
+<text x="495" y="250" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">lecturer with roster delegation</text>
+<text x="495" y="282" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">parse and validate file</text>
+<text x="98" y="324" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[file invalid]</text>
+<text x="38" y="323" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">alt</text>
+<text x="359" y="347" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">400 with row errors</text>
+<text x="175.5" y="379" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">show row errors</text>
+<text x="98" y="417" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[file valid]</text>
+<text x="576" y="437" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">begin transaction</text>
+<text x="465" y="487" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[each row]</text>
+<text x="400" y="486" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">loop</text>
+<text x="576" y="510" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">find student by student code;</text>
+<text x="576" y="526" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">enrolled or teaching in this class?</text>
+<text x="576" y="558" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">student, current status</text>
+<text x="465" y="597" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[student is teaching this class]</text>
+<text x="405" y="596" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">alt</text>
+<text x="495" y="625" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">skip, record conflict</text>
+<text x="465" y="666" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[not yet enrolled]</text>
+<text x="576" y="686" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">insert enrollment (active)</text>
+<text x="576" y="702" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">+ status history</text>
+<text x="576" y="777" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">write audit log; commit</text>
+<text x="359" y="820" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">200 summary</text>
+<text x="359" y="836" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">(created, skipped, errors)</text>
+<text x="175.5" y="868" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">show summary</text>
+<text x="24" y="30" text-anchor="start" dominant-baseline="central" font-size="18" font-weight="bold" fill="#1c1917">Sequence 2: Import class roster</text>
+<text x="24" y="53" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">F1.4 Import the approved roster from an Excel file (BR1, BR2, BR15)</text>
+<text x="82" y="132" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Admin</text>
+<text x="269" y="114" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Browser</text>
+<text x="269" y="132" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">(React)</text>
+<text x="449" y="114" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">API</text>
+<text x="449" y="132" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">(NestJS)</text>
+<text x="703" y="114" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Database</text>
+<text x="703" y="132" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">(PostgreSQL)</text>
+<text x="76" y="942" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">call</text>
+<text x="177" y="942" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">return</text>
+<text x="277" y="942" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">self-call</text>
+<text x="367" y="942" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">activation</text>
+</svg>

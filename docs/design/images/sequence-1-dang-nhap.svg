@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="709" height="831" viewBox="0 0 709 831" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>Sequence 1: Log in</title>
+<rect width="709" height="831" fill="#ffffff"/>
+<line x1="82" y1="143" x2="82" y2="781" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="284" y1="146" x2="284" y2="781" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="440" y1="146" x2="440" y2="781" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="625" y1="146" x2="625" y2="781" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<rect x="24" y="337" width="641" height="424" fill="none" stroke="#78716c"/>
+<polygon points="24,337 58,337 58,349 50,357 24,357" fill="#f5f5f4" stroke="#78716c"/>
+<line x1="24" y1="669" x2="665" y2="669" stroke="#78716c" stroke-dasharray="6 4"/>
+<rect x="620" y="245" width="10" height="32" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="620" y="400" width="10" height="32" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="435" y="213" width="10" height="267" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="620" y="560" width="10" height="32" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="435" y="512" width="10" height="112" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="279" y="181" width="10" height="475" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="435" y="687" width="10" height="27" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="279" y="687" width="10" height="59" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="440" y="311" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<circle cx="82" cy="84" r="7" fill="#f5f5f4" stroke="#78716c" stroke-width="1.4"/>
+<path d="M82 91V107M70 97H94M82 107L72 120M82 107L92 120" fill="none" stroke="#78716c" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="224" y="98" width="120" height="48" rx="6" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="380" y="98" width="120" height="48" rx="6" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="565" y="98" width="120" height="48" rx="6" fill="#f5f5f4" stroke="#78716c"/>
+<line x1="82" y1="181" x2="271" y2="181" stroke="#57534e" stroke-width="1.4"/><path d="M279 181l-9 -4.5v9z" fill="#57534e"/>
+<line x1="289" y1="213" x2="427" y2="213" stroke="#57534e" stroke-width="1.4"/><path d="M435 213l-9 -4.5v9z" fill="#57534e"/>
+<line x1="445" y1="245" x2="612" y2="245" stroke="#57534e" stroke-width="1.4"/><path d="M620 245l-9 -4.5v9z" fill="#57534e"/>
+<line x1="620" y1="277" x2="445" y2="277" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M454 272.5L445 277L454 281.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="445" y1="400" x2="612" y2="400" stroke="#57534e" stroke-width="1.4"/><path d="M620 400l-9 -4.5v9z" fill="#57534e"/>
+<line x1="620" y1="432" x2="445" y2="432" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M454 427.5L445 432L454 436.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="435" y1="480" x2="289" y2="480" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M298 475.5L289 480L298 484.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="289" y1="512" x2="427" y2="512" stroke="#57534e" stroke-width="1.4"/><path d="M435 512l-9 -4.5v9z" fill="#57534e"/>
+<line x1="445" y1="560" x2="612" y2="560" stroke="#57534e" stroke-width="1.4"/><path d="M620 560l-9 -4.5v9z" fill="#57534e"/>
+<line x1="620" y1="592" x2="445" y2="592" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M454 587.5L445 592L454 596.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="435" y1="624" x2="289" y2="624" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M298 619.5L289 624L298 628.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="279" y1="656" x2="82" y2="656" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M91 651.5L82 656L91 660.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="435" y1="714" x2="289" y2="714" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M298 709.5L289 714L298 718.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="279" y1="746" x2="82" y2="746" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M91 741.5L82 746L91 750.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M445 297H478V315H458" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M450 315l9 -4.5v9z" fill="#57534e"/>
+<line x1="24" y1="807" x2="60" y2="807" stroke="#57534e" stroke-width="1.4"/><path d="M68 807l-9 -4.5v9z" fill="#57534e"/>
+<line x1="125" y1="807" x2="169" y2="807" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M160 802.5L169 807L160 811.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M241 801H267V813H249" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M241 813l9 -4.5v9z" fill="#57534e"/>
+<rect x="349" y="798" width="10" height="18" fill="#e7e5e4" stroke="#78716c"/>
+<text x="183" y="168" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">enter email and password</text>
+<text x="362" y="200" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">POST /auth/login</text>
+<text x="532.5" y="232" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">find user by email</text>
+<text x="532.5" y="264" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">user row, if any</text>
+<text x="486" y="298" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">verify Argon2 hash,</text>
+<text x="486" y="314" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">check account status</text>
+<text x="98" y="348" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[valid and active]</text>
+<text x="38" y="347" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">alt</text>
+<text x="532.5" y="371" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">create session row;</text>
+<text x="532.5" y="387" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">load active roles</text>
+<text x="532.5" y="419" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">active roles</text>
+<text x="362" y="451" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">200, Set-Cookie</text>
+<text x="362" y="467" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">(HttpOnly session id)</text>
+<text x="362" y="499" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">GET /me/classes</text>
+<text x="532.5" y="531" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">enrollments / teaching</text>
+<text x="532.5" y="547" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">assignments of the user</text>
+<text x="532.5" y="579" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">class list</text>
+<text x="362" y="611" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">200 class list</text>
+<text x="183" y="643" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">home page for the role</text>
+<text x="98" y="681" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[wrong password or suspended]</text>
+<text x="362" y="701" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">401 generic message</text>
+<text x="183" y="733" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">show error</text>
+<text x="24" y="30" text-anchor="start" dominant-baseline="central" font-size="18" font-weight="bold" fill="#1c1917">Sequence 1: Log in</text>
+<text x="24" y="53" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">F7.1 Log in, F1.7 View my classes</text>
+<text x="82" y="132" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">User</text>
+<text x="284" y="114" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Browser</text>
+<text x="284" y="132" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">(React)</text>
+<text x="440" y="114" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">API</text>
+<text x="440" y="132" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">(NestJS)</text>
+<text x="625" y="114" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Database</text>
+<text x="625" y="132" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">(PostgreSQL)</text>
+<text x="76" y="807" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">call</text>
+<text x="177" y="807" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">return</text>
+<text x="277" y="807" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">self-call</text>
+<text x="367" y="807" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">activation</text>
+</svg>

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1088" height="1005" viewBox="0 0 1088 1005" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>Sequence 3: Publish material and student download</title>
+<rect width="1088" height="1005" fill="#ffffff"/>
+<line x1="74" y1="159" x2="74" y2="955" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="230" y1="143" x2="230" y2="955" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="380" y1="162" x2="380" y2="955" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="596" y1="162" x2="596" y2="955" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="854" y1="162" x2="854" y2="955" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="1004" y1="162" x2="1004" y2="955" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<rect x="172" y="687" width="872" height="248" fill="none" stroke="#78716c"/>
+<polygon points="172,687 206,687 206,699 198,707 172,707" fill="#f5f5f4" stroke="#78716c"/>
+<line x1="172" y1="843" x2="1044" y2="843" stroke="#78716c" stroke-dasharray="6 4"/>
+<rect x="849" y="333" width="10" height="32" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="849" y="413" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="591" y="285" width="10" height="171" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="375" y="253" width="10" height="235" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="849" y="640" width="10" height="32" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="999" y="734" width="10" height="32" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="591" y="592" width="10" height="206" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="375" y="560" width="10" height="270" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="591" y="861" width="10" height="27" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="375" y="861" width="10" height="59" fill="#e7e5e4" stroke="#78716c"/>
+<polygon points="24,180 1045,180 1054,189 1054,206 24,206" fill="#eeedfe" stroke="#534ab7"/>
+<polyline points="1045,180 1045,189 1054,189" fill="none" stroke="#534ab7"/>
+<polygon points="24,503 1045,503 1054,512 1054,529 24,529" fill="#eeedfe" stroke="#534ab7"/>
+<polyline points="1045,503 1045,512 1054,512" fill="none" stroke="#534ab7"/>
+<circle cx="74" cy="84" r="7" fill="#f5f5f4" stroke="#78716c" stroke-width="1.4"/>
+<path d="M74 91V107M62 97H86M74 107L64 120M74 107L84 120" fill="none" stroke="#78716c" stroke-width="1.4" stroke-linecap="round"/>
+<circle cx="230" cy="84" r="7" fill="#f5f5f4" stroke="#78716c" stroke-width="1.4"/>
+<path d="M230 91V107M218 97H242M230 107L220 120M230 107L240 120" fill="none" stroke="#78716c" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="320" y="114" width="120" height="48" rx="6" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="536" y="114" width="120" height="48" rx="6" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="794" y="114" width="120" height="48" rx="6" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="944" y="114" width="120" height="48" rx="6" fill="#f5f5f4" stroke="#78716c"/>
+<line x1="74" y1="253" x2="367" y2="253" stroke="#57534e" stroke-width="1.4"/><path d="M375 253l-9 -4.5v9z" fill="#57534e"/>
+<line x1="385" y1="285" x2="583" y2="285" stroke="#57534e" stroke-width="1.4"/><path d="M591 285l-9 -4.5v9z" fill="#57534e"/>
+<line x1="601" y1="333" x2="841" y2="333" stroke="#57534e" stroke-width="1.4"/><path d="M849 333l-9 -4.5v9z" fill="#57534e"/>
+<line x1="849" y1="365" x2="601" y2="365" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M610 360.5L601 365L610 369.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="601" y1="413" x2="841" y2="413" stroke="#57534e" stroke-width="1.4"/><path d="M849 413l-9 -4.5v9z" fill="#57534e"/>
+<line x1="591" y1="456" x2="385" y2="456" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M394 451.5L385 456L394 460.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="375" y1="488" x2="74" y2="488" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M83 483.5L74 488L83 492.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="230" y1="560" x2="367" y2="560" stroke="#57534e" stroke-width="1.4"/><path d="M375 560l-9 -4.5v9z" fill="#57534e"/>
+<line x1="385" y1="592" x2="583" y2="592" stroke="#57534e" stroke-width="1.4"/><path d="M591 592l-9 -4.5v9z" fill="#57534e"/>
+<line x1="601" y1="640" x2="841" y2="640" stroke="#57534e" stroke-width="1.4"/><path d="M849 640l-9 -4.5v9z" fill="#57534e"/>
+<line x1="849" y1="672" x2="601" y2="672" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M610 667.5L601 672L610 676.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="601" y1="734" x2="991" y2="734" stroke="#57534e" stroke-width="1.4"/><path d="M999 734l-9 -4.5v9z" fill="#57534e"/>
+<line x1="999" y1="766" x2="601" y2="766" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M610 761.5L601 766L610 770.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="591" y1="798" x2="385" y2="798" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M394 793.5L385 798L394 802.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="375" y1="830" x2="230" y2="830" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M239 825.5L230 830L239 834.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="591" y1="888" x2="385" y2="888" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M394 883.5L385 888L394 892.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="375" y1="920" x2="230" y2="920" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M239 915.5L230 920L239 924.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="24" y1="981" x2="60" y2="981" stroke="#57534e" stroke-width="1.4"/><path d="M68 981l-9 -4.5v9z" fill="#57534e"/>
+<line x1="125" y1="981" x2="169" y2="981" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M160 976.5L169 981L160 985.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M241 975H267V987H249" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M241 987l9 -4.5v9z" fill="#57534e"/>
+<rect x="349" y="972" width="10" height="18" fill="#e7e5e4" stroke="#78716c"/>
+<text x="539" y="193" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">Part 1: the responsible lecturer publishes a material version to the class</text>
+<text x="152" y="224" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">pick material version,</text>
+<text x="152" y="240" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">unit, release time</text>
+<text x="488" y="272" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">POST /classes/{id}/publications</text>
+<text x="725" y="304" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">current responsible assignment?</text>
+<text x="725" y="320" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">material belongs to the class&#x27;s course?</text>
+<text x="725" y="352" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">assignment, course match</text>
+<text x="725" y="384" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">insert publication + version history;</text>
+<text x="725" y="400" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">notification event</text>
+<text x="488" y="443" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">201 Created</text>
+<text x="152" y="475" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">publication listed</text>
+<text x="539" y="516" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">Part 2 (later): a student opens the material</text>
+<text x="305" y="547" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">open material</text>
+<text x="488" y="579" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">GET /publications/{id}/file</text>
+<text x="725" y="611" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">active enrollment? status published</text>
+<text x="725" y="627" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">and release time reached?</text>
+<text x="725" y="659" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">allowed or not</text>
+<text x="246" y="698" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[allowed]</text>
+<text x="186" y="697" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">alt</text>
+<text x="725" y="721" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">read file</text>
+<text x="725" y="753" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">file stream</text>
+<text x="488" y="785" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">200 file stream</text>
+<text x="305" y="817" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">preview or download</text>
+<text x="246" y="855" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[not allowed]</text>
+<text x="488" y="875" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">403 (also for a direct link)</text>
+<text x="305" y="907" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">access denied</text>
+<text x="24" y="30" text-anchor="start" dominant-baseline="central" font-size="18" font-weight="bold" fill="#1c1917">Sequence 3: Publish material and student download</text>
+<text x="24" y="53" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">F2.3 Publish a material version in a class, F2.4 Browse and download released materials (BR3)</text>
+<text x="74" y="132" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Responsible</text>
+<text x="74" y="148" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Lecturer</text>
+<text x="230" y="132" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Student</text>
+<text x="380" y="130" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Browser</text>
+<text x="380" y="148" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">(React)</text>
+<text x="596" y="130" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">API</text>
+<text x="596" y="148" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">(NestJS)</text>
+<text x="854" y="130" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Database</text>
+<text x="854" y="148" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">(PostgreSQL)</text>
+<text x="1004" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">File storage</text>
+<text x="76" y="981" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">call</text>
+<text x="177" y="981" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">return</text>
+<text x="277" y="981" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">self-call</text>
+<text x="367" y="981" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">activation</text>
+</svg>

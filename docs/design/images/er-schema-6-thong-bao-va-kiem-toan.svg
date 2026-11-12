@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1820" height="1180" viewBox="0 0 1820 1180" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#111111">
+<title>ERD 6: notifications and audit</title>
+<rect width="1820" height="1180" fill="#ffffff"/>
+<polyline points="100,300 300,300" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="480,300 300,300" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,620 670,460" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="480,300 670,460" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="480,300 670,300" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,300 670,300" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1260,300 1050,300" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,300 1050,300" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,620 860,460" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,300 860,460" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,620 1060,460" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1260,300 1060,460" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,620 860,780" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,940 860,780" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="480,300 362.5,204.3" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="480,300 423.4,159.5" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="480,300 501.5,150" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="480,300 585.7,191.5" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,300 754.6,112.9" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,300 850.6,85.5" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,300 957.1,108.5" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1260,300 1297.5,117" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1260,300 1380.5,157.3" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1260,300 1436.3,238.2" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1260,300 1446.7,306.6" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1260,300 1435.6,363.6" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,940 741.3,1070.6" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,940 699.5,1013.4" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,940 684.7,960.8" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,940 687.4,903.3" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,940 728.8,822" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,940 975.4,833.7" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,940 1012.7,904.1" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,940 1014.4,967.8" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="860,940 978.9,1042.4" fill="none" stroke="#444444" stroke-width="1"/>
+<rect x="38" y="277" width="124" height="46" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="100" y="293" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#475569">Class</text>
+<text x="100" y="311" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#475569">see ERD 1</text>
+<polygon points="300,269 363,300 300,331 237,300" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="300" y="300" text-anchor="middle" dominant-baseline="central">posted in</text>
+<rect x="412.5" y="277" width="135" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="480" y="300" text-anchor="middle" dominant-baseline="central" font-weight="bold">Announcement</text>
+<polygon points="670,269 732,300 670,331 608,300" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="670" y="300" text-anchor="middle" dominant-baseline="central">triggers</text>
+<rect x="798" y="277" width="124" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="860" y="300" text-anchor="middle" dominant-baseline="central" font-weight="bold">Notification</text>
+<polygon points="1050,269 1112,300 1050,331 988,300" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1050" y="300" text-anchor="middle" dominant-baseline="central">triggers</text>
+<rect x="1185.5" y="277" width="149" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1260" y="300" text-anchor="middle" dominant-baseline="central" font-weight="bold">NotificationEvent</text>
+<rect x="798" y="597" width="124" height="46" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="860" y="613" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#475569">User</text>
+<text x="860" y="631" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#475569">see ERD 1</text>
+<polygon points="670,429 732,460 670,491 608,460" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="670" y="460" text-anchor="middle" dominant-baseline="central">writes</text>
+<polygon points="860,429 922,460 860,491 798,460" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="860" y="460" text-anchor="middle" dominant-baseline="central">receives</text>
+<polygon points="1060,429 1122,460 1060,491 998,460" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1060" y="460" text-anchor="middle" dominant-baseline="central">causes</text>
+<polygon points="860,749 922.5,780 860,811 797.5,780" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="860" y="780" text-anchor="middle" dominant-baseline="central">performs</text>
+<rect x="798" y="917" width="124" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="860" y="940" text-anchor="middle" dominant-baseline="central" font-weight="bold">AuditLog</text>
+<ellipse cx="362.5" cy="204.3" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="362.5" y="204.3" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="423.4" cy="159.5" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="423.4" y="159.5" text-anchor="middle" dominant-baseline="central">title</text>
+<ellipse cx="501.5" cy="150" rx="30.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="501.5" y="150" text-anchor="middle" dominant-baseline="central">body</text>
+<ellipse cx="585.7" cy="191.5" rx="55.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="585.7" y="191.5" text-anchor="middle" dominant-baseline="central">published_at</text>
+<ellipse cx="754.6" cy="112.9" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="754.6" y="112.9" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="850.6" cy="85.5" rx="54" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="850.6" y="85.5" text-anchor="middle" dominant-baseline="central">delivered_at</text>
+<ellipse cx="957.1" cy="108.5" rx="39.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="957.1" y="108.5" text-anchor="middle" dominant-baseline="central">read_at</text>
+<ellipse cx="1297.5" cy="117" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1297.5" y="117" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="1380.5" cy="157.3" rx="50" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1380.5" y="157.3" text-anchor="middle" dominant-baseline="central">event_type</text>
+<ellipse cx="1436.3" cy="238.2" rx="49.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1436.3" y="238.2" text-anchor="middle" dominant-baseline="central">entity_type</text>
+<ellipse cx="1446.7" cy="306.6" rx="41.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1446.7" y="306.6" text-anchor="middle" dominant-baseline="central">entity_id</text>
+<ellipse cx="1435.6" cy="363.6" rx="40" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1435.6" y="363.6" text-anchor="middle" dominant-baseline="central">payload</text>
+<ellipse cx="741.3" cy="1070.6" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="741.3" y="1070.6" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="699.5" cy="1013.4" rx="34" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="699.5" y="1013.4" text-anchor="middle" dominant-baseline="central">action</text>
+<ellipse cx="684.7" cy="960.8" rx="49.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="684.7" y="960.8" text-anchor="middle" dominant-baseline="central">entity_type</text>
+<ellipse cx="687.4" cy="903.3" rx="41.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="687.4" y="903.3" text-anchor="middle" dominant-baseline="central">entity_id</text>
+<ellipse cx="728.8" cy="822" rx="53" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="728.8" y="822" text-anchor="middle" dominant-baseline="central">occurred_at</text>
+<ellipse cx="975.4" cy="833.7" rx="42.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="975.4" y="833.7" text-anchor="middle" dominant-baseline="central">old_data</text>
+<ellipse cx="1012.7" cy="904.1" rx="46" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1012.7" y="904.1" text-anchor="middle" dominant-baseline="central">new_data</text>
+<ellipse cx="1014.4" cy="967.8" rx="37" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1014.4" y="967.8" text-anchor="middle" dominant-baseline="central">reason</text>
+<ellipse cx="978.9" cy="1042.4" rx="50" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="978.9" y="1042.4" text-anchor="middle" dominant-baseline="central">ip_address</text>
+<text x="178" y="287" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="396.5" y="287" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="829.9" y="575.5" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="544.3" y="335" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="563.5" y="287" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="782" y="287" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1169.5" y="287" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="938" y="287" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="870.5" y="581" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="870.5" y="339" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="926" y="586" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1194" y="334" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="849.5" y="659" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="849.5" y="901" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<rect x="1180" y="560" width="610" height="358" fill="#fafafa" stroke="#bbbbbb"/>
+<text x="1194" y="582" font-weight="bold">ERD 6: notifications and audit (BP6, BP7, ER12)</text>
+<text x="1194" y="604" font-size="13">Rectangle: entity set. Diamond: relationship. Oval: attribute</text>
+<text x="1194" y="626" font-size="13">Underline: key (version and history entities: key within the owner)</text>
+<text x="1194" y="648" font-size="13">Oval with sub-ovals: composite attribute</text>
+<text x="1194" y="670" font-size="13">1, n, m: one row at the 1 end relates to many rows at the n end</text>
+<text x="1194" y="692" font-size="13">Unless listed below, a row at the n end always has its 1-end row</text>
+<text x="1194" y="714" font-size="13">Blue: added from the Notes tab (departments, head approves exams)</text>
+<text x="1194" y="736" font-size="13">Grey dashed box: entity drawn in detail in another ERD</text>
+<text x="1194" y="758" font-size="13">Not drawn: created_at, updated_at and &quot;done by&quot; links to User</text>
+<text x="1194" y="792" font-size="13">Constraints the ERD cannot show:</text>
+<text x="1194" y="814" font-size="13">1. A Notification has exactly one source: an announcement or an event</text>
+<text x="1194" y="836" font-size="13">2. Each recipient gets at most one notification per source</text>
+<text x="1194" y="858" font-size="13">3. Read status is stored per recipient</text>
+<text x="1194" y="880" font-size="13">4. AuditLog is append-only; an empty actor means the system</text>
+<text x="1194" y="902" font-size="13">5. Optional end: an event may have no causing user (system event)</text>
+</svg>

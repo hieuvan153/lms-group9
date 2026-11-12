@@ -1,0 +1,304 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1220" viewBox="0 0 1800 1220" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#111111">
+<title>Relational schema 2: learning materials and question banks</title>
+<defs><marker id="fk" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444444"/></marker></defs>
+<rect width="1800" height="1220" fill="#ffffff"/>
+<rect x="30" y="160" width="200" height="54" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="30" y="160" width="200" height="30" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="40" y="175" dominant-baseline="central" font-weight="bold" fill="#475569">courses</text>
+<text x="220" y="175" text-anchor="end" dominant-baseline="central" font-size="11" fill="#475569">schema 1</text>
+<text x="36" y="202" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="74" y="202" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="102" y="202" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<rect x="320" y="136" width="240" height="222" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<rect x="320" y="136" width="240" height="30" fill="#f1f5f9" stroke="#222222" stroke-width="1.2"/>
+<text x="440" y="151" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">materials</text>
+<text x="326" y="178" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="364" y="178" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="449" y="178" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="326" y="202" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="364" y="202" dominant-baseline="central" fill="#1d4ed8">course_id</text>
+<text x="449" y="202" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="364" y="226" dominant-baseline="central">title</text>
+<text x="449" y="226" dominant-baseline="central" font-size="12" fill="#555555">varchar(200)</text>
+<text x="364" y="250" dominant-baseline="central">category</text>
+<text x="449" y="250" dominant-baseline="central" font-size="12" fill="#555555">material_category</text>
+<text x="364" y="274" dominant-baseline="central">description</text>
+<text x="449" y="274" dominant-baseline="central" font-size="12" fill="#555555">text?</text>
+<text x="326" y="298" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="364" y="298" dominant-baseline="central" fill="#1d4ed8">created_by</text>
+<text x="449" y="298" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="364" y="322" dominant-baseline="central">created_at</text>
+<text x="449" y="322" dominant-baseline="central" font-size="12" fill="#555555">timestamptz</text>
+<text x="364" y="346" dominant-baseline="central">archived_at</text>
+<text x="449" y="346" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<rect x="320" y="398" width="240" height="224" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<rect x="320" y="398" width="240" height="30" fill="#f1f5f9" stroke="#222222" stroke-width="1.2"/>
+<text x="440" y="413" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">question_banks</text>
+<text x="326" y="440" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="364" y="440" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="449" y="440" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="326" y="464" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="364" y="464" dominant-baseline="central" fill="#1d4ed8">course_id</text>
+<text x="449" y="464" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="364" y="488" dominant-baseline="central">name</text>
+<text x="449" y="488" dominant-baseline="central" font-size="12" fill="#555555">varchar(150)</text>
+<text x="364" y="512" dominant-baseline="central">description</text>
+<text x="449" y="512" dominant-baseline="central" font-size="12" fill="#555555">text?</text>
+<text x="326" y="536" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="364" y="536" dominant-baseline="central" fill="#1d4ed8">created_by</text>
+<text x="449" y="536" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="364" y="560" dominant-baseline="central">created_at</text>
+<text x="449" y="560" dominant-baseline="central" font-size="12" fill="#555555">timestamptz</text>
+<text x="364" y="584" dominant-baseline="central">archived_at</text>
+<text x="449" y="584" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<line x1="320" y1="596" x2="560" y2="596" stroke="#cccccc"/>
+<text x="326" y="609" dominant-baseline="central" font-size="12" fill="#555555">UQ (course_id, name)</text>
+<rect x="320" y="778" width="200" height="54" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="320" y="778" width="200" height="30" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="330" y="793" dominant-baseline="central" font-weight="bold" fill="#475569">lecturer_profiles</text>
+<text x="510" y="793" text-anchor="end" dominant-baseline="central" font-size="11" fill="#475569">schema 1</text>
+<text x="326" y="820" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="364" y="820" dominant-baseline="central" text-decoration="underline">user_id</text>
+<text x="424" y="820" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<rect x="650" y="112" width="240" height="364" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<rect x="650" y="112" width="240" height="30" fill="#f1f5f9" stroke="#222222" stroke-width="1.2"/>
+<text x="770" y="127" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">material_versions</text>
+<text x="656" y="154" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="694" y="154" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="786" y="154" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="656" y="178" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="694" y="178" dominant-baseline="central" fill="#1d4ed8">material_id</text>
+<text x="786" y="178" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="694" y="202" dominant-baseline="central">version_no</text>
+<text x="786" y="202" dominant-baseline="central" font-size="12" fill="#555555">int</text>
+<text x="694" y="226" dominant-baseline="central">storage_key</text>
+<text x="786" y="226" dominant-baseline="central" font-size="12" fill="#555555">varchar(500)?</text>
+<text x="694" y="250" dominant-baseline="central">file_name</text>
+<text x="786" y="250" dominant-baseline="central" font-size="12" fill="#555555">varchar(255)?</text>
+<text x="694" y="274" dominant-baseline="central">mime_type</text>
+<text x="786" y="274" dominant-baseline="central" font-size="12" fill="#555555">varchar(100)?</text>
+<text x="694" y="298" dominant-baseline="central">size_bytes</text>
+<text x="786" y="298" dominant-baseline="central" font-size="12" fill="#555555">int?</text>
+<text x="694" y="322" dominant-baseline="central">external_url</text>
+<text x="786" y="322" dominant-baseline="central" font-size="12" fill="#555555">varchar(2048)?</text>
+<text x="694" y="346" dominant-baseline="central">change_note</text>
+<text x="786" y="346" dominant-baseline="central" font-size="12" fill="#555555">text?</text>
+<text x="656" y="370" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="694" y="370" dominant-baseline="central" fill="#1d4ed8">created_by</text>
+<text x="786" y="370" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="694" y="394" dominant-baseline="central">created_at</text>
+<text x="786" y="394" dominant-baseline="central" font-size="12" fill="#555555">timestamptz</text>
+<line x1="650" y1="406" x2="890" y2="406" stroke="#cccccc"/>
+<text x="656" y="419" dominant-baseline="central" font-size="12" fill="#555555">UQ (id, material_id): composite FK target</text>
+<text x="656" y="441" dominant-baseline="central" font-size="12" fill="#555555">UQ (material_id, version_no)</text>
+<text x="656" y="463" dominant-baseline="central" font-size="12" fill="#555555">UQ (storage_key)</text>
+<rect x="650" y="516" width="240" height="174" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<rect x="650" y="516" width="240" height="30" fill="#f1f5f9" stroke="#222222" stroke-width="1.2"/>
+<text x="770" y="531" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">questions</text>
+<text x="656" y="558" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="694" y="558" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="779" y="558" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="656" y="582" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="694" y="582" dominant-baseline="central" fill="#1d4ed8">bank_id</text>
+<text x="779" y="582" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="694" y="606" dominant-baseline="central">topic</text>
+<text x="779" y="606" dominant-baseline="central" font-size="12" fill="#555555">varchar(150)?</text>
+<text x="656" y="630" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="694" y="630" dominant-baseline="central" fill="#1d4ed8">created_by</text>
+<text x="779" y="630" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="694" y="654" dominant-baseline="central">created_at</text>
+<text x="779" y="654" dominant-baseline="central" font-size="12" fill="#555555">timestamptz</text>
+<text x="694" y="678" dominant-baseline="central">archived_at</text>
+<text x="779" y="678" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<rect x="650" y="730" width="257" height="248" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<rect x="650" y="730" width="257" height="30" fill="#dbeafe" stroke="#222222" stroke-width="1.2"/>
+<text x="778.5" y="745" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">question_bank_grants</text>
+<text x="656" y="772" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="694" y="772" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="779" y="772" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="656" y="796" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="694" y="796" dominant-baseline="central" fill="#1d4ed8">bank_id</text>
+<text x="779" y="796" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="656" y="820" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="694" y="820" dominant-baseline="central" fill="#1d4ed8">lecturer_id</text>
+<text x="779" y="820" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="694" y="844" dominant-baseline="central">permission</text>
+<text x="779" y="844" dominant-baseline="central" font-size="12" fill="#555555">bank_permission</text>
+<text x="656" y="868" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="694" y="868" dominant-baseline="central" fill="#1d4ed8">granted_by</text>
+<text x="779" y="868" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="694" y="892" dominant-baseline="central">granted_at</text>
+<text x="779" y="892" dominant-baseline="central" font-size="12" fill="#555555">timestamptz</text>
+<text x="656" y="916" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="694" y="916" dominant-baseline="central" fill="#1d4ed8">revoked_by</text>
+<text x="779" y="916" dominant-baseline="central" font-size="12" fill="#555555">uuid?</text>
+<text x="694" y="940" dominant-baseline="central">revoked_at</text>
+<text x="779" y="940" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<line x1="650" y1="952" x2="907" y2="952" stroke="#cccccc"/>
+<text x="656" y="965" dominant-baseline="central" font-size="12" fill="#555555">UQ (bank_id, lecturer_id) where not revoked</text>
+<rect x="997" y="40" width="283" height="416" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<rect x="997" y="40" width="283" height="30" fill="#dbeafe" stroke="#222222" stroke-width="1.2"/>
+<text x="1138.5" y="55" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">material_publications</text>
+<text x="1003" y="82" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="1041" y="82" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="1171" y="82" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1003" y="106" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="1041" y="106" dominant-baseline="central" fill="#1d4ed8">class_id</text>
+<text x="1171" y="106" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1003" y="130" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="1041" y="130" dominant-baseline="central" fill="#1d4ed8">material_id</text>
+<text x="1171" y="130" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1003" y="154" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="1041" y="154" dominant-baseline="central" fill="#1d4ed8">material_version_id</text>
+<text x="1171" y="154" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1041" y="178" dominant-baseline="central">unit_type</text>
+<text x="1171" y="178" dominant-baseline="central" font-size="12" fill="#555555">unit_type</text>
+<text x="1041" y="202" dominant-baseline="central">unit_no</text>
+<text x="1171" y="202" dominant-baseline="central" font-size="12" fill="#555555">smallint</text>
+<text x="1041" y="226" dominant-baseline="central">sort_order</text>
+<text x="1171" y="226" dominant-baseline="central" font-size="12" fill="#555555">smallint</text>
+<text x="1041" y="250" dominant-baseline="central">status</text>
+<text x="1171" y="250" dominant-baseline="central" font-size="12" fill="#555555">publication_status</text>
+<text x="1041" y="274" dominant-baseline="central">release_at</text>
+<text x="1171" y="274" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<text x="1041" y="298" dominant-baseline="central">available_until</text>
+<text x="1171" y="298" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<text x="1041" y="322" dominant-baseline="central">allow_download</text>
+<text x="1171" y="322" dominant-baseline="central" font-size="12" fill="#555555">bool</text>
+<text x="1003" y="346" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="1041" y="346" dominant-baseline="central" fill="#1d4ed8">published_by</text>
+<text x="1171" y="346" dominant-baseline="central" font-size="12" fill="#555555">uuid?</text>
+<text x="1041" y="370" dominant-baseline="central">published_at</text>
+<text x="1171" y="370" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<text x="1041" y="394" dominant-baseline="central">created_at</text>
+<text x="1171" y="394" dominant-baseline="central" font-size="12" fill="#555555">timestamptz</text>
+<text x="1041" y="418" dominant-baseline="central">updated_at</text>
+<text x="1171" y="418" dominant-baseline="central" font-size="12" fill="#555555">timestamptz</text>
+<line x1="997" y1="430" x2="1280" y2="430" stroke="#cccccc"/>
+<text x="1003" y="443" dominant-baseline="central" font-size="12" fill="#555555">UQ (class_id, material_id)</text>
+<rect x="997" y="492" width="333" height="390" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<rect x="997" y="492" width="333" height="30" fill="#f1f5f9" stroke="#222222" stroke-width="1.2"/>
+<text x="1163.5" y="507" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">question_versions</text>
+<text x="1003" y="534" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="1041" y="534" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="1187" y="534" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1003" y="558" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="1041" y="558" dominant-baseline="central" fill="#1d4ed8">question_id</text>
+<text x="1187" y="558" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1041" y="582" dominant-baseline="central">version_no</text>
+<text x="1187" y="582" dominant-baseline="central" font-size="12" fill="#555555">int</text>
+<text x="1041" y="606" dominant-baseline="central">question_type</text>
+<text x="1187" y="606" dominant-baseline="central" font-size="12" fill="#555555">question_type</text>
+<text x="1041" y="630" dominant-baseline="central">prompt</text>
+<text x="1187" y="630" dominant-baseline="central" font-size="12" fill="#555555">text</text>
+<text x="1041" y="654" dominant-baseline="central">feedback</text>
+<text x="1187" y="654" dominant-baseline="central" font-size="12" fill="#555555">text?</text>
+<text x="1041" y="678" dominant-baseline="central">case_sensitive</text>
+<text x="1187" y="678" dominant-baseline="central" font-size="12" fill="#555555">bool</text>
+<text x="1041" y="702" dominant-baseline="central">normalize_whitespace</text>
+<text x="1187" y="702" dominant-baseline="central" font-size="12" fill="#555555">bool</text>
+<text x="1041" y="726" dominant-baseline="central">status</text>
+<text x="1187" y="726" dominant-baseline="central" font-size="12" fill="#555555">question_version_status</text>
+<text x="1003" y="750" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="1041" y="750" dominant-baseline="central" fill="#1d4ed8">created_by</text>
+<text x="1187" y="750" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1041" y="774" dominant-baseline="central">created_at</text>
+<text x="1187" y="774" dominant-baseline="central" font-size="12" fill="#555555">timestamptz</text>
+<text x="1003" y="798" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="1041" y="798" dominant-baseline="central" fill="#1d4ed8">reviewed_by</text>
+<text x="1187" y="798" dominant-baseline="central" font-size="12" fill="#555555">uuid?</text>
+<text x="1041" y="822" dominant-baseline="central">reviewed_at</text>
+<text x="1187" y="822" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<line x1="997" y1="834" x2="1330" y2="834" stroke="#cccccc"/>
+<text x="1003" y="847" dominant-baseline="central" font-size="12" fill="#555555">UQ (id, question_id): composite FK target</text>
+<text x="1003" y="869" dominant-baseline="central" font-size="12" fill="#555555">UQ (question_id, version_no)</text>
+<rect x="1420" y="40" width="249" height="174" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<rect x="1420" y="40" width="249" height="30" fill="#f1f5f9" stroke="#222222" stroke-width="1.2"/>
+<text x="1544.5" y="55" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">material_publication_versions</text>
+<text x="1426" y="82" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="1464" y="82" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="1594" y="82" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1426" y="106" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="1464" y="106" dominant-baseline="central" fill="#1d4ed8">publication_id</text>
+<text x="1594" y="106" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1426" y="130" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="1464" y="130" dominant-baseline="central" fill="#1d4ed8">material_version_id</text>
+<text x="1594" y="130" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1426" y="154" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="1464" y="154" dominant-baseline="central" fill="#1d4ed8">changed_by</text>
+<text x="1594" y="154" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1464" y="178" dominant-baseline="central">changed_at</text>
+<text x="1594" y="178" dominant-baseline="central" font-size="12" fill="#555555">timestamptz</text>
+<text x="1464" y="202" dominant-baseline="central">note</text>
+<text x="1594" y="202" dominant-baseline="central" font-size="12" fill="#555555">text?</text>
+<rect x="1420" y="290" width="200" height="54" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="1420" y="290" width="200" height="30" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="1430" y="305" dominant-baseline="central" font-weight="bold" fill="#475569">classes</text>
+<text x="1610" y="305" text-anchor="end" dominant-baseline="central" font-size="11" fill="#475569">schema 1</text>
+<text x="1426" y="332" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="1464" y="332" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="1492" y="332" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<rect x="1420" y="468" width="249" height="198" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<rect x="1420" y="468" width="249" height="30" fill="#f1f5f9" stroke="#222222" stroke-width="1.2"/>
+<text x="1544.5" y="483" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">question_options</text>
+<text x="1426" y="510" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="1464" y="510" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="1597" y="510" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1426" y="534" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="1464" y="534" dominant-baseline="central" fill="#1d4ed8">question_version_id</text>
+<text x="1597" y="534" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1464" y="558" dominant-baseline="central">position</text>
+<text x="1597" y="558" dominant-baseline="central" font-size="12" fill="#555555">smallint</text>
+<text x="1464" y="582" dominant-baseline="central">content</text>
+<text x="1597" y="582" dominant-baseline="central" font-size="12" fill="#555555">text</text>
+<text x="1464" y="606" dominant-baseline="central">is_correct</text>
+<text x="1597" y="606" dominant-baseline="central" font-size="12" fill="#555555">bool</text>
+<line x1="1420" y1="618" x2="1669" y2="618" stroke="#cccccc"/>
+<text x="1426" y="631" dominant-baseline="central" font-size="12" fill="#555555">UQ (question_version_id) where is_correct</text>
+<text x="1426" y="653" dominant-baseline="central" font-size="12" fill="#555555">UQ (question_version_id, position)</text>
+<rect x="1420" y="706" width="257" height="128" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<rect x="1420" y="706" width="257" height="30" fill="#f1f5f9" stroke="#222222" stroke-width="1.2"/>
+<text x="1548.5" y="721" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">question_accepted_answers</text>
+<text x="1426" y="748" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="1464" y="748" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="1597" y="748" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1426" y="772" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="1464" y="772" dominant-baseline="central" fill="#1d4ed8">question_version_id</text>
+<text x="1597" y="772" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1464" y="796" dominant-baseline="central">answer_text</text>
+<text x="1597" y="796" dominant-baseline="central" font-size="12" fill="#555555">varchar(500)</text>
+<line x1="1420" y1="808" x2="1677" y2="808" stroke="#cccccc"/>
+<text x="1426" y="821" dominant-baseline="central" font-size="12" fill="#555555">UQ (question_version_id, answer_text)</text>
+<polyline points="320,202 230,202" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="320,464 285,464 285,202 230,202" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="650,178 560,178" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="650,582 620,582 620,440 560,440" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="650,796 590,796 590,440 560,440" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="650,820 520,820" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="997,154 890,154" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<text x="931.5" y="142" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#333333">composite FK</text>
+<polyline points="1280,106 1304,106 1304,332 1420,332" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="997,558 890,558" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="1669,130 1695,130 1695,18 983.5,18 983.5,154 890,154" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="1420,106 1396,106 1396,82 1280,82" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="1420,534 1330,534" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="1420,772 1385,772 1385,534 1330,534" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<rect x="1000" y="920" width="450" height="214" fill="#fafafa" stroke="#bbbbbb"/>
+<text x="1014" y="942" font-weight="bold">How to read</text>
+<text x="1014" y="964" font-size="13">Underlined PK: primary key</text>
+<text x="1014" y="986" font-size="13">Blue FK: comes from a relationship, not drawn on the ERD</text>
+<text x="1014" y="1008" font-size="13">UQ: UNIQUE constraint (&quot;where&quot;: only rows matching the condition)</text>
+<text x="1014" y="1030" font-size="13">? after a type: nullable</text>
+<text x="1014" y="1052" font-size="13">Arrow: from the FK column to the referenced column</text>
+<text x="1014" y="1074" font-size="13">Blue header: table from an associative entity or N:M relationship</text>
+<text x="1014" y="1096" font-size="13">Dashed table: drawn in full in another schema</text>
+<text x="1014" y="1118" font-size="13">*_by → users.id columns: FK exists, arrow not drawn</text>
+<rect x="30" y="1000" width="620" height="170" fill="#fafafa" stroke="#bbbbbb"/>
+<text x="44" y="1022" font-weight="bold">Schema 2: 10 tables, 13 business foreign keys</text>
+<text x="44" y="1044" font-size="13">Versions (weak entities): surrogate id + UQ (owner, version_no)</text>
+<text x="44" y="1066" font-size="13">material_publications: composite FK (version, material) keeps</text>
+<text x="44" y="1088" font-size="13">the right material; UQ (class_id, material_id) keeps identity</text>
+<text x="44" y="1110" font-size="13">material_publication_versions: append-only history; its latest</text>
+<text x="44" y="1132" font-size="13">row equals material_publications.material_version_id</text>
+<text x="44" y="1154" font-size="13">Options and answers cascade when a draft version is deleted</text>
+</svg>

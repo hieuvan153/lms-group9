@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2030" height="1250" viewBox="0 0 2030 1250" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#111111">
+<title>ERD 5: results and reviews</title>
+<rect width="2030" height="1250" fill="#ffffff"/>
+<polyline points="850,130 850,295" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,460 850,295" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,130 490,250" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="300,460 490,250" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="300,460 540,460" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,460 540,460" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1400,460 1150,460" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,460 1150,460" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,460 850,625" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,790 850,625" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1400,790 1130,790" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,790 1130,790" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1400,460 1220,625" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1400,790 1220,625" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1400,460 1400,625" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1400,790 1400,625" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,1110 850,950" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,790 850,950" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="300,460 300,900" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,1110 300,900" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1400,460 1730,960" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,1110 1730,960" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,460 700,355" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,460 685,392" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,460 675,428" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,460 700,522" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,460 765,568" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,460 1015,388" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,460 1025,426" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="850,790 665,790" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1400,460 1583.5,420" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1400,460 1573.5,460" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1400,460 1583.5,500" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="300,460 103,360" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="300,460 113,400" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="300,460 123,440" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="300,460 123,480" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="300,460 113,520" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="300,460 103,560" fill="none" stroke="#444444" stroke-width="1"/>
+<rect x="788" y="107" width="124" height="46" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="850" y="123" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#475569">Attempt</text>
+<text x="850" y="141" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#475569">see ERD 4</text>
+<polygon points="850,264 920.5,295 850,326 779.5,295" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="850" y="295" text-anchor="middle" dominant-baseline="central">has version</text>
+<rect x="788" y="437" width="124" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="850" y="460" text-anchor="middle" dominant-baseline="central" font-weight="bold">Result</text>
+<rect x="232" y="437" width="136" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="300" y="460" text-anchor="middle" dominant-baseline="central" font-weight="bold">ReviewRequest</text>
+<polygon points="490,219 574,250 490,281 406,250" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="490" y="250" text-anchor="middle" dominant-baseline="central">requests review</text>
+<polygon points="540,429 602,460 540,491 478,460" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="540" y="460" text-anchor="middle" dominant-baseline="central">leads to</text>
+<rect x="1326.5" y="437" width="147" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1400" y="460" text-anchor="middle" dominant-baseline="central" font-weight="bold">RegradeDecision</text>
+<polygon points="1150,429 1213.5,460 1150,491 1086.5,460" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1150" y="460" text-anchor="middle" dominant-baseline="central">produces</text>
+<rect x="782" y="767" width="136" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="850" y="790" text-anchor="middle" dominant-baseline="central" font-weight="bold">ResultItemMark</text>
+<polygon points="850,594 913.5,625 850,656 786.5,625" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="850" y="625" text-anchor="middle" dominant-baseline="central">has mark</text>
+<rect x="1328.5" y="767" width="143" height="46" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="1400" y="783" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#475569">QuestionVersion</text>
+<text x="1400" y="801" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#475569">see ERD 2</text>
+<polygon points="1130,759 1201,790 1130,821 1059,790" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1130" y="790" text-anchor="middle" dominant-baseline="central">graded with</text>
+<polygon points="1220,594 1293.5,625 1220,656 1146.5,625" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1220" y="625" text-anchor="middle" dominant-baseline="central">from version</text>
+<polygon points="1400,594 1465,625 1400,656 1335,625" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1400" y="625" text-anchor="middle" dominant-baseline="central">to version</text>
+<rect x="779.5" y="1087" width="141" height="46" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="850" y="1103" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#475569">AssessmentItem</text>
+<text x="850" y="1121" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#475569">see ERD 3</text>
+<polygon points="850,919 912,950 850,981 788,950" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="850" y="950" text-anchor="middle" dominant-baseline="central">for item</text>
+<polygon points="300,869 362,900 300,931 238,900" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="300" y="900" text-anchor="middle" dominant-baseline="central">cites</text>
+<polygon points="1730,929 1792.5,960 1730,991 1667.5,960" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1730" y="960" text-anchor="middle" dominant-baseline="central">regrades</text>
+<ellipse cx="700" cy="355" rx="50" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="700" y="355" text-anchor="middle" dominant-baseline="central" text-decoration="underline">version_no</text>
+<ellipse cx="685" cy="392" rx="34" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="685" y="392" text-anchor="middle" dominant-baseline="central">status</text>
+<ellipse cx="675" cy="428" rx="52" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="675" y="428" text-anchor="middle" dominant-baseline="central">total_marks</text>
+<ellipse cx="700" cy="522" rx="31.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="700" y="522" text-anchor="middle" dominant-baseline="central">basis</text>
+<ellipse cx="765" cy="568" rx="64.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="765" y="568" text-anchor="middle" dominant-baseline="central">change_reason</text>
+<ellipse cx="1015" cy="388" rx="53.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1015" y="388" text-anchor="middle" dominant-baseline="central">reviewed_at</text>
+<ellipse cx="1025" cy="426" rx="55.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1025" y="426" text-anchor="middle" dominant-baseline="central">published_at</text>
+<ellipse cx="665" cy="790" rx="62.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="665" y="790" text-anchor="middle" dominant-baseline="central">awarded_mark</text>
+<ellipse cx="1583.5" cy="420" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1583.5" y="420" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="1573.5" cy="460" rx="37" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1573.5" y="460" text-anchor="middle" dominant-baseline="central">reason</text>
+<ellipse cx="1583.5" cy="500" rx="50" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1583.5" y="500" text-anchor="middle" dominant-baseline="central">decided_at</text>
+<ellipse cx="103" cy="360" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="103" y="360" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="113" cy="400" rx="37" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="113" y="400" text-anchor="middle" dominant-baseline="central">reason</text>
+<ellipse cx="123" cy="440" rx="34" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="123" y="440" text-anchor="middle" dominant-baseline="central">status</text>
+<ellipse cx="123" cy="480" rx="56" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="123" y="480" text-anchor="middle" dominant-baseline="central">submitted_at</text>
+<ellipse cx="113" cy="520" rx="45.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="113" y="520" text-anchor="middle" dominant-baseline="central">closed_at</text>
+<ellipse cx="103" cy="560" rx="59" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="103" y="560" text-anchor="middle" dominant-baseline="central">decision_note</text>
+<text x="860.5" y="169" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="860.5" y="421" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="768.3" y="142.1" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="320.8" y="415.4" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="384" y="447" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="772" y="473" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1310.5" y="447" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="928" y="473" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="860.5" y="499" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="860.5" y="751" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1312.5" y="777" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="934" y="777" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1338.5" y="496.6" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1338.5" y="753.4" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1389.5" y="499" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1410.5" y="751" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="860.5" y="1071" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="860.5" y="829" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="310.5" y="499" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="780" y="1067.8" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1412.3" y="504.1" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="934" y="1081.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<rect x="1470" y="12" width="540" height="380" fill="#fafafa" stroke="#bbbbbb"/>
+<text x="1484" y="34" font-weight="bold">ERD 5: results and reviews (BP5, ER9, ER10)</text>
+<text x="1484" y="56" font-size="13">Rectangle: entity set. Diamond: relationship. Oval: attribute</text>
+<text x="1484" y="78" font-size="13">Underline: key (version and history entities: key within the owner)</text>
+<text x="1484" y="100" font-size="13">Oval with sub-ovals: composite attribute</text>
+<text x="1484" y="122" font-size="13">1, n, m: one row at the 1 end relates to many rows at the n end</text>
+<text x="1484" y="144" font-size="13">Unless listed below, a row at the n end always has its 1-end row</text>
+<text x="1484" y="166" font-size="13">Blue: added from the Notes tab (departments, head approves exams)</text>
+<text x="1484" y="188" font-size="13">Grey dashed box: entity drawn in detail in another ERD</text>
+<text x="1484" y="210" font-size="13">Not drawn: created_at, updated_at and &quot;done by&quot; links to User</text>
+<text x="1484" y="244" font-size="13">Constraints the ERD cannot show:</text>
+<text x="1484" y="266" font-size="13">1. Changing a score creates a new Result; old versions are kept</text>
+<text x="1484" y="288" font-size="13">2. Every graded Result has a mark for every item and a matching total</text>
+<text x="1484" y="310" font-size="13">3. One open request per target (attempt, item)</text>
+<text x="1484" y="332" font-size="13">4. Students see the latest published version</text>
+<text x="1484" y="354" font-size="13">5. Optional ends: a Result may come from no review request</text>
+<text x="1484" y="376" font-size="13">   and no regrade; a request may cite no item (whole attempt)</text>
+</svg>

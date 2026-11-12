@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="1172" viewBox="0 0 680 1172" role="img">
+<title>Luồng hoạt động tổng thể của LMS theo vai trò</title>
+<desc>Sơ đồ làn gồm Admin, Lecturer, Hệ thống và Student, đi từ mở lớp, học liệu, soạn đề, làm bài đến chấm, công bố và xử lý review.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#57534e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#1c1917}
+.th{font-size:14px;font-weight:600}
+.ts{font-size:12px;fill:#57534e}
+.box{fill:#f5f5f4;stroke:#78716c}
+.arr{fill:none;stroke:#57534e;stroke-width:1.5}
+.leader{fill:none;stroke:#a8a29e;stroke-width:.5;stroke-dasharray:4 3}
+.c-purple rect,rect.c-purple{fill:#eeedfe;stroke:#534ab7}
+.c-purple .th{fill:#3c3489}
+.c-purple .ts{fill:#534ab7}
+.c-teal rect,rect.c-teal{fill:#e1f5ee;stroke:#0f6e56}
+.c-teal .th{fill:#085041}
+.c-teal .ts{fill:#0f6e56}
+</style>
+<rect width="680" height="1172" fill="#ffffff"/>
+
+<text class="th" x="88" y="22" text-anchor="middle" dominant-baseline="central">Admin</text>
+<text class="th" x="256" y="22" text-anchor="middle" dominant-baseline="central">Lecturer</text>
+<text class="th" x="424" y="22" text-anchor="middle" dominant-baseline="central">Hệ thống</text>
+<text class="th" x="592" y="22" text-anchor="middle" dominant-baseline="central">Student</text>
+
+<text class="th" x="18" y="50" dominant-baseline="central">BP1 Mở lớp</text>
+<line class="leader" x1="102" y1="50" x2="662" y2="50"/>
+<rect class="box" x="18" y="62" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="88" y="79" text-anchor="middle" dominant-baseline="central">Mở lớp</text>
+<text class="ts" x="88" y="96" text-anchor="middle" dominant-baseline="central">Class, gán lecturer</text>
+<line class="arr" x1="88" y1="110" x2="88" y2="128" marker-end="url(#arrow)"/>
+<rect class="box" x="18" y="130" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="88" y="147" text-anchor="middle" dominant-baseline="central">Import roster</text>
+<text class="ts" x="88" y="164" text-anchor="middle" dominant-baseline="central">Tạo Enrollment</text>
+
+<text class="th" x="18" y="198" dominant-baseline="central">BP2 Học liệu</text>
+<line class="leader" x1="117" y1="198" x2="662" y2="198"/>
+<path class="arr" fill="none" d="M158 154 L256 154 L256 208" marker-end="url(#arrow)"/>
+<rect class="box" x="186" y="210" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="256" y="227" text-anchor="middle" dominant-baseline="central">Soạn material</text>
+<text class="ts" x="256" y="244" text-anchor="middle" dominant-baseline="central">Version, theo tuần</text>
+<line class="arr" x1="256" y1="258" x2="256" y2="276" marker-end="url(#arrow)"/>
+<g class="c-purple"><rect x="186" y="278" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="256" y="295" text-anchor="middle" dominant-baseline="central">Publish học liệu</text>
+<text class="ts" x="256" y="312" text-anchor="middle" dominant-baseline="central">Kèm điều kiện mở</text></g>
+<line class="arr" x1="326" y1="302" x2="352" y2="302" marker-end="url(#arrow)"/>
+<g class="c-teal"><rect x="354" y="278" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="424" y="295" text-anchor="middle" dominant-baseline="central">Kiểm tra quyền</text>
+<text class="ts" x="424" y="312" text-anchor="middle" dominant-baseline="central">Enrollment, giờ mở</text></g>
+<line class="arr" x1="494" y1="302" x2="520" y2="302" marker-end="url(#arrow)"/>
+<rect class="box" x="522" y="278" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="592" y="295" text-anchor="middle" dominant-baseline="central">Xem học liệu</text>
+<text class="ts" x="592" y="312" text-anchor="middle" dominant-baseline="central">Preview hoặc tải</text>
+
+<text class="th" x="18" y="346" dominant-baseline="central">BP3 Soạn đề</text>
+<text class="ts" x="112" y="346" dominant-baseline="central">song song với BP2</text>
+<line class="leader" x1="234" y1="346" x2="662" y2="346"/>
+<rect class="box" x="186" y="358" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="256" y="375" text-anchor="middle" dominant-baseline="central">Question bank</text>
+<text class="ts" x="256" y="392" text-anchor="middle" dominant-baseline="central">Version đã review</text>
+<line class="arr" x1="256" y1="406" x2="256" y2="424" marker-end="url(#arrow)"/>
+<rect class="box" x="18" y="426" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="88" y="443" text-anchor="middle" dominant-baseline="central">Ghi cửa sổ thi</text>
+<text class="ts" x="88" y="460" text-anchor="middle" dominant-baseline="central">Giữa kỳ, cuối kỳ</text>
+<line class="arr" x1="158" y1="450" x2="184" y2="450" marker-end="url(#arrow)"/>
+<rect class="box" x="186" y="426" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="256" y="443" text-anchor="middle" dominant-baseline="central">Tạo assessment</text>
+<text class="ts" x="256" y="460" text-anchor="middle" dominant-baseline="central">Chọn câu, điểm, giờ</text>
+<line class="arr" x1="256" y1="474" x2="256" y2="492" marker-end="url(#arrow)"/>
+<g class="c-purple"><rect x="186" y="494" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="256" y="511" text-anchor="middle" dominant-baseline="central">Publish đề</text>
+<text class="ts" x="256" y="528" text-anchor="middle" dominant-baseline="central">Khóa câu và đáp án</text></g>
+<line class="arr" x1="326" y1="518" x2="352" y2="518" marker-end="url(#arrow)"/>
+<g class="c-teal"><rect x="354" y="494" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="424" y="511" text-anchor="middle" dominant-baseline="central">Báo lịch thi</text>
+<text class="ts" x="424" y="528" text-anchor="middle" dominant-baseline="central">Notification</text></g>
+<line class="arr" x1="494" y1="518" x2="520" y2="518" marker-end="url(#arrow)"/>
+<rect class="box" x="522" y="494" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="592" y="511" text-anchor="middle" dominant-baseline="central">Xem lịch thi</text>
+<text class="ts" x="592" y="528" text-anchor="middle" dominant-baseline="central">Quy định, giờ mở</text>
+
+<text class="th" x="18" y="562" dominant-baseline="central">BP4 Làm bài</text>
+<line class="leader" x1="110" y1="562" x2="662" y2="562"/>
+<line class="arr" x1="592" y1="542" x2="592" y2="572" marker-end="url(#arrow)"/>
+<g class="c-purple"><rect x="186" y="574" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="256" y="591" text-anchor="middle" dominant-baseline="central">Ghi exception</text>
+<text class="ts" x="256" y="608" text-anchor="middle" dominant-baseline="central">Thêm giờ, thêm lượt</text></g>
+<line class="arr" x1="326" y1="598" x2="352" y2="598" marker-end="url(#arrow)"/>
+<g class="c-teal"><rect x="354" y="574" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="424" y="591" text-anchor="middle" dominant-baseline="central">Tạo attempt</text>
+<text class="ts" x="424" y="608" text-anchor="middle" dominant-baseline="central">Chốt deadline</text></g>
+<line class="arr" x1="522" y1="598" x2="496" y2="598" marker-end="url(#arrow)"/>
+<rect class="box" x="522" y="574" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="592" y="591" text-anchor="middle" dominant-baseline="central">Start / resume</text>
+<text class="ts" x="592" y="608" text-anchor="middle" dominant-baseline="central">Khi đủ điều kiện</text>
+<line class="arr" x1="424" y1="622" x2="424" y2="640" marker-end="url(#arrow)"/>
+<line class="arr" x1="592" y1="622" x2="592" y2="640" marker-end="url(#arrow)"/>
+<g class="c-teal"><rect x="354" y="642" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="424" y="659" text-anchor="middle" dominant-baseline="central">Autosave</text>
+<text class="ts" x="424" y="676" text-anchor="middle" dominant-baseline="central">Từng câu, giữ giờ</text></g>
+<line class="arr" x1="520" y1="666" x2="496" y2="666" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<rect class="box" x="522" y="642" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="592" y="659" text-anchor="middle" dominant-baseline="central">Làm bài</text>
+<text class="ts" x="592" y="676" text-anchor="middle" dominant-baseline="central">Thấy trạng thái lưu</text>
+<line class="arr" x1="424" y1="690" x2="424" y2="708" marker-end="url(#arrow)"/>
+<line class="arr" x1="592" y1="690" x2="592" y2="708" marker-end="url(#arrow)"/>
+<g class="c-teal"><rect x="354" y="710" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="424" y="727" text-anchor="middle" dominant-baseline="central">Chốt attempt</text>
+<text class="ts" x="424" y="744" text-anchor="middle" dominant-baseline="central">Nộp hoặc hết giờ</text></g>
+<line class="arr" x1="522" y1="734" x2="496" y2="734" marker-end="url(#arrow)"/>
+<rect class="box" x="522" y="710" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="592" y="727" text-anchor="middle" dominant-baseline="central">Nộp bài</text>
+<text class="ts" x="592" y="744" text-anchor="middle" dominant-baseline="central">Nhận xác nhận</text>
+
+<text class="th" x="18" y="778" dominant-baseline="central">BP5 Chấm và công bố</text>
+<line class="leader" x1="170" y1="778" x2="662" y2="778"/>
+<line class="arr" x1="424" y1="758" x2="424" y2="788" marker-end="url(#arrow)"/>
+<rect class="box" x="186" y="790" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="256" y="807" text-anchor="middle" dominant-baseline="central">Xem lại kết quả</text>
+<text class="ts" x="256" y="824" text-anchor="middle" dominant-baseline="central">Lecturer được gán</text>
+<line class="arr" x1="354" y1="814" x2="328" y2="814" marker-end="url(#arrow)"/>
+<g class="c-teal"><rect x="354" y="790" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="424" y="807" text-anchor="middle" dominant-baseline="central">Chấm tự động</text>
+<text class="ts" x="424" y="824" text-anchor="middle" dominant-baseline="central">Result chưa công bố</text></g>
+<line class="arr" x1="256" y1="838" x2="256" y2="856" marker-end="url(#arrow)"/>
+<g class="c-purple"><rect x="186" y="858" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="256" y="875" text-anchor="middle" dominant-baseline="central">Publish kết quả</text>
+<text class="ts" x="256" y="892" text-anchor="middle" dominant-baseline="central">Export Excel</text></g>
+<line class="arr" x1="326" y1="882" x2="352" y2="882" marker-end="url(#arrow)"/>
+<g class="c-teal"><rect x="354" y="858" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="424" y="875" text-anchor="middle" dominant-baseline="central">Báo kết quả</text>
+<text class="ts" x="424" y="892" text-anchor="middle" dominant-baseline="central">Notification</text></g>
+<line class="arr" x1="494" y1="882" x2="520" y2="882" marker-end="url(#arrow)"/>
+<rect class="box" x="522" y="858" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="592" y="875" text-anchor="middle" dominant-baseline="central">Xem điểm</text>
+<text class="ts" x="592" y="892" text-anchor="middle" dominant-baseline="central">Chỉ của mình</text>
+<line class="arr" x1="592" y1="906" x2="592" y2="924" marker-end="url(#arrow)"/>
+<g class="c-purple"><rect x="186" y="926" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="256" y="943" text-anchor="middle" dominant-baseline="central">Xử lý review</text>
+<text class="ts" x="256" y="960" text-anchor="middle" dominant-baseline="central">Ghi lý do</text></g>
+<line class="arr" x1="522" y1="950" x2="328" y2="950" marker-end="url(#arrow)"/>
+<rect class="box" x="522" y="926" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="592" y="943" text-anchor="middle" dominant-baseline="central">Gửi review</text>
+<text class="ts" x="592" y="960" text-anchor="middle" dominant-baseline="central">Trong 7 ngày</text>
+<path class="arr" fill="none" d="M256 974 L256 1018 L352 1018" marker-end="url(#arrow)"/>
+<g class="c-teal"><rect x="354" y="994" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="424" y="1011" text-anchor="middle" dominant-baseline="central">Lưu quyết định</text>
+<text class="ts" x="424" y="1028" text-anchor="middle" dominant-baseline="central">Có sửa: Result mới</text></g>
+<line class="arr" x1="494" y1="1018" x2="520" y2="1018" marker-end="url(#arrow)"/>
+<rect class="box" x="522" y="994" width="140" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="592" y="1011" text-anchor="middle" dominant-baseline="central">Nhận quyết định</text>
+<text class="ts" x="592" y="1028" text-anchor="middle" dominant-baseline="central">Notification</text>
+
+<text class="th" x="18" y="1062" dominant-baseline="central">Xuyên suốt</text>
+<line class="leader" x1="102" y1="1062" x2="662" y2="1062"/>
+<g class="c-teal"><rect x="18" y="1074" width="308" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="172" y="1091" text-anchor="middle" dominant-baseline="central">BP6 Thông báo và tiến độ</text>
+<text class="ts" x="172" y="1108" text-anchor="middle" dominant-baseline="central">Announcement, notification, calendar</text></g>
+<g class="c-teal"><rect x="354" y="1074" width="308" height="48" rx="6" stroke-width="0.5"/>
+<text class="th" x="508" y="1091" text-anchor="middle" dominant-baseline="central">BP7 Audit và vận hành</text>
+<text class="ts" x="508" y="1108" text-anchor="middle" dominant-baseline="central">Ghi thay đổi quyền, đề, điểm; backup</text></g>
+
+<rect class="box" x="18" y="1142" width="12" height="12" rx="2" stroke-width="0.5"/>
+<text class="ts" x="36" y="1148" dominant-baseline="central">Người dùng thao tác</text>
+<rect class="c-purple" x="180" y="1142" width="12" height="12" rx="2" stroke-width="0.5"/>
+<text class="ts" x="198" y="1148" dominant-baseline="central">Chỉ responsible lecturer</text>
+<rect class="c-teal" x="372" y="1142" width="12" height="12" rx="2" stroke-width="0.5"/>
+<text class="ts" x="390" y="1148" dominant-baseline="central">Hệ thống tự làm</text>
+</svg>

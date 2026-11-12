@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1040" viewBox="0 0 1500 1040" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#111111">
+<title>Relational schema 3: assessments</title>
+<defs><marker id="fk" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444444"/></marker></defs>
+<rect width="1500" height="1040" fill="#ffffff"/>
+<rect x="30" y="60" width="200" height="54" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="30" y="60" width="200" height="30" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="40" y="75" dominant-baseline="central" font-weight="bold" fill="#475569">classes</text>
+<text x="220" y="75" text-anchor="end" dominant-baseline="central" font-size="11" fill="#475569">schema 1</text>
+<text x="36" y="102" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="74" y="102" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="102" y="102" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<rect x="340" y="40" width="333" height="656" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<rect x="340" y="40" width="333" height="30" fill="#f1f5f9" stroke="#222222" stroke-width="1.2"/>
+<text x="506.5" y="55" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">assessments</text>
+<text x="346" y="82" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="384" y="82" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="546" y="82" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="346" y="106" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="384" y="106" dominant-baseline="central" fill="#1d4ed8">class_id</text>
+<text x="546" y="106" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="384" y="130" dominant-baseline="central">title</text>
+<text x="546" y="130" dominant-baseline="central" font-size="12" fill="#555555">varchar(200)</text>
+<text x="384" y="154" dominant-baseline="central">instructions</text>
+<text x="546" y="154" dominant-baseline="central" font-size="12" fill="#555555">text?</text>
+<text x="384" y="178" dominant-baseline="central">kind</text>
+<text x="546" y="178" dominant-baseline="central" font-size="12" fill="#555555">assessment_kind</text>
+<text x="384" y="202" dominant-baseline="central">purpose</text>
+<text x="546" y="202" dominant-baseline="central" font-size="12" fill="#555555">assessment_purpose</text>
+<text x="384" y="226" dominant-baseline="central">status</text>
+<text x="546" y="226" dominant-baseline="central" font-size="12" fill="#555555">assessment_status</text>
+<text x="384" y="250" dominant-baseline="central">open_at</text>
+<text x="546" y="250" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<text x="384" y="274" dominant-baseline="central">close_at</text>
+<text x="546" y="274" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<text x="384" y="298" dominant-baseline="central">duration_minutes</text>
+<text x="546" y="298" dominant-baseline="central" font-size="12" fill="#555555">int?</text>
+<text x="384" y="322" dominant-baseline="central">max_attempts</text>
+<text x="546" y="322" dominant-baseline="central" font-size="12" fill="#555555">smallint</text>
+<text x="384" y="346" dominant-baseline="central">score_policy</text>
+<text x="546" y="346" dominant-baseline="central" font-size="12" fill="#555555">score_policy</text>
+<text x="384" y="370" dominant-baseline="central">window_starts_at</text>
+<text x="546" y="370" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<text x="384" y="394" dominant-baseline="central">window_ends_at</text>
+<text x="546" y="394" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<text x="346" y="418" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="384" y="418" dominant-baseline="central" fill="#1d4ed8">window_recorded_by</text>
+<text x="546" y="418" dominant-baseline="central" font-size="12" fill="#555555">uuid?</text>
+<text x="346" y="442" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="384" y="442" dominant-baseline="central" fill="#1d4ed8">replaces_assessment_id</text>
+<text x="546" y="442" dominant-baseline="central" font-size="12" fill="#555555">uuid?</text>
+<text x="346" y="466" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="384" y="466" dominant-baseline="central" fill="#1d4ed8">created_by</text>
+<text x="546" y="466" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="384" y="490" dominant-baseline="central">created_at</text>
+<text x="546" y="490" dominant-baseline="central" font-size="12" fill="#555555">timestamptz</text>
+<text x="384" y="514" dominant-baseline="central">updated_at</text>
+<text x="546" y="514" dominant-baseline="central" font-size="12" fill="#555555">timestamptz</text>
+<text x="346" y="538" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="384" y="538" dominant-baseline="central" fill="#1d4ed8">published_by</text>
+<text x="546" y="538" dominant-baseline="central" font-size="12" fill="#555555">uuid?</text>
+<text x="384" y="562" dominant-baseline="central">published_at</text>
+<text x="546" y="562" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<text x="346" y="586" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="384" y="586" dominant-baseline="central" fill="#1d4ed8">responses_released_by</text>
+<text x="546" y="586" dominant-baseline="central" font-size="12" fill="#555555">uuid?</text>
+<text x="384" y="610" dominant-baseline="central">responses_released_at</text>
+<text x="546" y="610" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<text x="346" y="634" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="384" y="634" dominant-baseline="central" fill="#1d4ed8">answers_released_by</text>
+<text x="546" y="634" dominant-baseline="central" font-size="12" fill="#555555">uuid?</text>
+<text x="384" y="658" dominant-baseline="central">answers_released_at</text>
+<text x="546" y="658" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<line x1="340" y1="670" x2="673" y2="670" stroke="#cccccc"/>
+<text x="346" y="683" dominant-baseline="central" font-size="12" fill="#555555">UQ (replaces_assessment_id)</text>
+<rect x="783" y="40" width="257" height="248" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<rect x="783" y="40" width="257" height="30" fill="#f1f5f9" stroke="#222222" stroke-width="1.2"/>
+<text x="911.5" y="55" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">assessment_approvals</text>
+<text x="789" y="82" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="827" y="82" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="933" y="82" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="789" y="106" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="827" y="106" dominant-baseline="central" fill="#1d4ed8">assessment_id</text>
+<text x="933" y="106" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="789" y="130" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="827" y="130" dominant-baseline="central" fill="#1d4ed8">requested_by</text>
+<text x="933" y="130" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="827" y="154" dominant-baseline="central">requested_at</text>
+<text x="933" y="154" dominant-baseline="central" font-size="12" fill="#555555">timestamptz</text>
+<text x="827" y="178" dominant-baseline="central">status</text>
+<text x="933" y="178" dominant-baseline="central" font-size="12" fill="#555555">approval_status</text>
+<text x="789" y="202" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="827" y="202" dominant-baseline="central" fill="#1d4ed8">decided_by</text>
+<text x="933" y="202" dominant-baseline="central" font-size="12" fill="#555555">uuid?</text>
+<text x="827" y="226" dominant-baseline="central">decided_at</text>
+<text x="933" y="226" dominant-baseline="central" font-size="12" fill="#555555">timestamptz?</text>
+<text x="827" y="250" dominant-baseline="central">decision_note</text>
+<text x="933" y="250" dominant-baseline="central" font-size="12" fill="#555555">text?</text>
+<line x1="783" y1="262" x2="1040" y2="262" stroke="#cccccc"/>
+<text x="789" y="275" dominant-baseline="central" font-size="12" fill="#555555">UQ (assessment_id) where status = pending</text>
+<rect x="783" y="380" width="256" height="222" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<rect x="783" y="380" width="256" height="30" fill="#dbeafe" stroke="#222222" stroke-width="1.2"/>
+<text x="911" y="395" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">assessment_items</text>
+<text x="789" y="422" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="827" y="422" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="960" y="422" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="789" y="446" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="827" y="446" dominant-baseline="central" fill="#1d4ed8">assessment_id</text>
+<text x="960" y="446" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="789" y="470" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="827" y="470" dominant-baseline="central" fill="#1d4ed8">question_id</text>
+<text x="960" y="470" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="789" y="494" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
+<text x="827" y="494" dominant-baseline="central" fill="#1d4ed8">question_version_id</text>
+<text x="960" y="494" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="827" y="518" dominant-baseline="central">position</text>
+<text x="960" y="518" dominant-baseline="central" font-size="12" fill="#555555">smallint</text>
+<text x="827" y="542" dominant-baseline="central">max_mark</text>
+<text x="960" y="542" dominant-baseline="central" font-size="12" fill="#555555">numeric(6,2)</text>
+<line x1="783" y1="554" x2="1039" y2="554" stroke="#cccccc"/>
+<text x="789" y="567" dominant-baseline="central" font-size="12" fill="#555555">UQ (assessment_id, position)</text>
+<text x="789" y="589" dominant-baseline="central" font-size="12" fill="#555555">UQ (assessment_id, question_id)</text>
+<rect x="1150" y="380" width="200" height="78" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="1150" y="380" width="200" height="30" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="1160" y="395" dominant-baseline="central" font-weight="bold" fill="#475569">question_versions</text>
+<text x="1340" y="395" text-anchor="end" dominant-baseline="central" font-size="11" fill="#475569">schema 2</text>
+<text x="1156" y="422" dominant-baseline="central" font-size="11" font-weight="bold">PK</text>
+<text x="1194" y="422" dominant-baseline="central" text-decoration="underline">id</text>
+<text x="1278" y="422" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<text x="1194" y="446" dominant-baseline="central">question_id</text>
+<text x="1278" y="446" dominant-baseline="central" font-size="12" fill="#555555">uuid</text>
+<polyline points="340,106 285,106 285,102 230,102" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="673,442 695,442 695,82 673,82" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="783,106 743,106 743,82 673,82" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="783,446 719,446 719,82 673,82" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="1039,494 1094.5,494 1094.5,422 1150,422" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<text x="1106.5" y="410" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#333333">composite FK</text>
+<rect x="783" y="680" width="450" height="214" fill="#fafafa" stroke="#bbbbbb"/>
+<text x="797" y="702" font-weight="bold">How to read</text>
+<text x="797" y="724" font-size="13">Underlined PK: primary key</text>
+<text x="797" y="746" font-size="13">Blue FK: comes from a relationship, not drawn on the ERD</text>
+<text x="797" y="768" font-size="13">UQ: UNIQUE constraint (&quot;where&quot;: only rows matching the condition)</text>
+<text x="797" y="790" font-size="13">? after a type: nullable</text>
+<text x="797" y="812" font-size="13">Arrow: from the FK column to the referenced column</text>
+<text x="797" y="834" font-size="13">Blue header: table from an associative entity or N:M relationship</text>
+<text x="797" y="856" font-size="13">Dashed table: drawn in full in another schema</text>
+<text x="797" y="878" font-size="13">*_by → users.id columns: FK exists, arrow not drawn</text>
+<rect x="30" y="820" width="330" height="126" fill="#fafafa" stroke="#bbbbbb"/>
+<text x="44" y="842" font-weight="bold">Schema 3: 3 tables, 5 foreign keys</text>
+<text x="44" y="864" font-size="13">replaces_assessment_id: self-reference</text>
+<text x="44" y="886" font-size="13">(replacement assessment, UQ)</text>
+<text x="44" y="908" font-size="13">assessment_items: composite FK to</text>
+<text x="44" y="930" font-size="13">question_versions (id, question_id)</text>
+</svg>

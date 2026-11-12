@@ -1,0 +1,438 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3070" height="2140" viewBox="0 0 3070 2140" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#111111">
+<title>ERD 0: overview of all entity sets and relationships</title>
+<rect width="3070" height="2140" fill="#ffffff"/>
+<polyline points="630,110 865,110" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,110 865,110" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,110 678.4,246.4" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="420,330 678.4,246.4" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,110 1300,220" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1500,330 1300,220" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1500,330 1756.7,317.5" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2000,400 1756.7,317.5" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1500,330 1743.3,412.5" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2000,400 1743.3,412.5" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2000,400 2000,600" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2000,800 2000,600" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="420,330 420,545" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="420,760 420,545" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1500,330 1500,515" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1500,700 1500,515" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="420,760 275,875" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="130,990 275,875" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1500,700 1300,815" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,930 1300,815" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="420,760 760,845" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,930 760,845" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2000,800 1550,865" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,930 1550,865" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,930 1215,1065" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1330,1200 1215,1065" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2000,800 2150,900" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2300,1000 2150,900" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2300,1000 2125,1030" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1950,1060 2125,1030" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1950,1060 1725,1060" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1500,1060 1725,1060" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1500,1060 1300,995" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,930 1300,995" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1500,1060 1612.5,1135" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1725,1210 1612.5,1135" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1725,1210 1837.5,1135" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1950,1060 1837.5,1135" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2000,800 2300,800" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,800 2300,800" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,800 2350,475" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2100,150 2350,475" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1500,330 1800,240" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2100,150 1800,240" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,800 2600,950" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,1100 2600,950" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,1100 2600,1250" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,1400 2600,1250" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,1400 2265,1320" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1930,1240 2265,1320" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,1400 2785,1400" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2970,1400 2785,1400" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,930 1100,1165" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,1400 1100,1165" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,1400 1250,1520" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,1400 1100,1520 1250,1520" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,1400 1290,1345" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1480,1290 1290,1345" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,1400 1500,1400" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1900,1400 1500,1400" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,1400 2250,1400" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1900,1400 2250,1400" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,1400 940,1275" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="780,1150 940,1275" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="420,760 600,955" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="780,1150 600,955" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,1400 850,1575" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="600,1750 850,1575" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="780,1150 690,1450" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="600,1750 690,1450" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="420,760 510,1255" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="600,1750 510,1255" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="600,1750 1015,1700" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1430,1650 1015,1700" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1900,1400 1759,1475" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1430,1650 1759,1475" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1930,1240 1820,1330.2" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1430,1650 1820,1330.2" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="600,1750 1350,1900" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2100,2050 1350,1900" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="600,1750 1100,1775" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1600,1800 1100,1775" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1600,1800 1850,1925" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2100,2050 1850,1925" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,1800 2350,1925" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2100,2050 2350,1925" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2100,2050 2100,1925" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2100,1800 2100,1925" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,1400 2475,1500" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2100,1800 2475,1500" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,1800 2515,1600" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,1400 2515,1600" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,1800 2685,1600" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,1400 2685,1600" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1900,1400 2000,1600" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2100,1800 2000,1600" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1600,1800 1750,1600" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1900,1400 1750,1600" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="2600,1800 2075,1500" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1900,1400 2075,1500" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,930 1100,725" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,520 1100,725" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,520 930,580" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="760,640 930,580" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="650,420 705,530" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="760,640 705,530" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,110 1100,315" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,520 1100,315" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,110 930,375" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="760,640 930,375" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,110 875,265" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="650,420 875,265" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1100,110 1335,110" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1570,110 1335,110" fill="none" stroke="#444444" stroke-width="1"/>
+<rect x="1038" y="87" width="124" height="46" fill="#fef3c7" stroke="#222222" stroke-width="1.2"/>
+<text x="1100" y="110" text-anchor="middle" dominant-baseline="central" font-weight="bold">User</text>
+<rect x="568" y="87" width="124" height="46" fill="#fef3c7" stroke="#222222" stroke-width="1.2"/>
+<text x="630" y="110" text-anchor="middle" dominant-baseline="central" font-weight="bold">Role</text>
+<rect x="358" y="307" width="124" height="46" fill="#fef3c7" stroke="#222222" stroke-width="1.2"/>
+<text x="420" y="330" text-anchor="middle" dominant-baseline="central" font-weight="bold">Student</text>
+<rect x="1438" y="307" width="124" height="46" fill="#fef3c7" stroke="#222222" stroke-width="1.2"/>
+<text x="1500" y="330" text-anchor="middle" dominant-baseline="central" font-weight="bold">Lecturer</text>
+<rect x="1938" y="377" width="124" height="46" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="2000" y="400" text-anchor="middle" dominant-baseline="central" font-weight="bold">Department</text>
+<rect x="1938" y="777" width="124" height="46" fill="#fef3c7" stroke="#222222" stroke-width="1.2"/>
+<text x="2000" y="800" text-anchor="middle" dominant-baseline="central" font-weight="bold">Course</text>
+<rect x="358" y="737" width="124" height="46" fill="#fef3c7" stroke="#222222" stroke-width="1.2"/>
+<text x="420" y="760" text-anchor="middle" dominant-baseline="central" font-weight="bold">Enrollment</text>
+<rect x="1412" y="677" width="176" height="46" fill="#fef3c7" stroke="#222222" stroke-width="1.2"/>
+<text x="1500" y="700" text-anchor="middle" dominant-baseline="central" font-weight="bold">TeachingAssignment</text>
+<rect x="31.5" y="967" width="197" height="46" fill="#fef3c7" stroke="#222222" stroke-width="1.2"/>
+<text x="130" y="990" text-anchor="middle" dominant-baseline="central" font-weight="bold">EnrollmentStatusHistory</text>
+<rect x="1038" y="907" width="124" height="46" fill="#fef3c7" stroke="#222222" stroke-width="1.2"/>
+<text x="1100" y="930" text-anchor="middle" dominant-baseline="central" font-weight="bold">Class</text>
+<rect x="1264.5" y="1177" width="131" height="46" fill="#fef3c7" stroke="#222222" stroke-width="1.2"/>
+<text x="1330" y="1200" text-anchor="middle" dominant-baseline="central" font-weight="bold">AcademicTerm</text>
+<rect x="2238" y="977" width="124" height="46" fill="#dcfce7" stroke="#222222" stroke-width="1.2"/>
+<text x="2300" y="1000" text-anchor="middle" dominant-baseline="central" font-weight="bold">Material</text>
+<rect x="1882" y="1037" width="136" height="46" fill="#dcfce7" stroke="#222222" stroke-width="1.2"/>
+<text x="1950" y="1060" text-anchor="middle" dominant-baseline="central" font-weight="bold">MaterialVersion</text>
+<rect x="1419" y="1037" width="162" height="46" fill="#dcfce7" stroke="#222222" stroke-width="1.2"/>
+<text x="1500" y="1060" text-anchor="middle" dominant-baseline="central" font-weight="bold">MaterialPublication</text>
+<rect x="1645" y="1187" width="160" height="46" fill="#dcfce7" stroke="#222222" stroke-width="1.2"/>
+<text x="1725" y="1210" text-anchor="middle" dominant-baseline="central" font-weight="bold">PublicationVersion</text>
+<rect x="2536" y="777" width="128" height="46" fill="#dcfce7" stroke="#222222" stroke-width="1.2"/>
+<text x="2600" y="800" text-anchor="middle" dominant-baseline="central" font-weight="bold">QuestionBank</text>
+<rect x="2017" y="127" width="166" height="46" fill="#dcfce7" stroke="#222222" stroke-width="1.2"/>
+<text x="2100" y="150" text-anchor="middle" dominant-baseline="central" font-weight="bold">QuestionBankGrant</text>
+<rect x="2538" y="1077" width="124" height="46" fill="#dcfce7" stroke="#222222" stroke-width="1.2"/>
+<text x="2600" y="1100" text-anchor="middle" dominant-baseline="central" font-weight="bold">Question</text>
+<rect x="2527.5" y="1377" width="145" height="46" fill="#dcfce7" stroke="#222222" stroke-width="1.2"/>
+<text x="2600" y="1400" text-anchor="middle" dominant-baseline="central" font-weight="bold">QuestionVersion</text>
+<rect x="1860" y="1217" width="140" height="46" fill="#dcfce7" stroke="#222222" stroke-width="1.2"/>
+<text x="1930" y="1240" text-anchor="middle" dominant-baseline="central" font-weight="bold">QuestionOption</text>
+<rect x="2897" y="1377" width="146" height="46" fill="#dcfce7" stroke="#222222" stroke-width="1.2"/>
+<text x="2970" y="1400" text-anchor="middle" dominant-baseline="central" font-weight="bold">AcceptedAnswer</text>
+<rect x="1038" y="1377" width="124" height="46" fill="#ffedd5" stroke="#222222" stroke-width="1.2"/>
+<text x="1100" y="1400" text-anchor="middle" dominant-baseline="central" font-weight="bold">Assessment</text>
+<rect x="1392" y="1267" width="176" height="46" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1480" y="1290" text-anchor="middle" dominant-baseline="central" font-weight="bold">AssessmentApproval</text>
+<rect x="1828.5" y="1377" width="143" height="46" fill="#ffedd5" stroke="#222222" stroke-width="1.2"/>
+<text x="1900" y="1400" text-anchor="middle" dominant-baseline="central" font-weight="bold">AssessmentItem</text>
+<rect x="688.5" y="1127" width="183" height="46" fill="#ede9fe" stroke="#222222" stroke-width="1.2"/>
+<text x="780" y="1150" text-anchor="middle" dominant-baseline="central" font-weight="bold">AssessmentException</text>
+<rect x="538" y="1727" width="124" height="46" fill="#ede9fe" stroke="#222222" stroke-width="1.2"/>
+<text x="600" y="1750" text-anchor="middle" dominant-baseline="central" font-weight="bold">Attempt</text>
+<rect x="1368" y="1627" width="124" height="46" fill="#ede9fe" stroke="#222222" stroke-width="1.2"/>
+<text x="1430" y="1650" text-anchor="middle" dominant-baseline="central" font-weight="bold">Response</text>
+<rect x="2038" y="2027" width="124" height="46" fill="#fce7f3" stroke="#222222" stroke-width="1.2"/>
+<text x="2100" y="2050" text-anchor="middle" dominant-baseline="central" font-weight="bold">Result</text>
+<rect x="1532" y="1777" width="136" height="46" fill="#fce7f3" stroke="#222222" stroke-width="1.2"/>
+<text x="1600" y="1800" text-anchor="middle" dominant-baseline="central" font-weight="bold">ReviewRequest</text>
+<rect x="2526.5" y="1777" width="147" height="46" fill="#fce7f3" stroke="#222222" stroke-width="1.2"/>
+<text x="2600" y="1800" text-anchor="middle" dominant-baseline="central" font-weight="bold">RegradeDecision</text>
+<rect x="2032" y="1777" width="136" height="46" fill="#fce7f3" stroke="#222222" stroke-width="1.2"/>
+<text x="2100" y="1800" text-anchor="middle" dominant-baseline="central" font-weight="bold">ResultItemMark</text>
+<rect x="1032.5" y="497" width="135" height="46" fill="#e5e7eb" stroke="#222222" stroke-width="1.2"/>
+<text x="1100" y="520" text-anchor="middle" dominant-baseline="central" font-weight="bold">Announcement</text>
+<rect x="698" y="617" width="124" height="46" fill="#e5e7eb" stroke="#222222" stroke-width="1.2"/>
+<text x="760" y="640" text-anchor="middle" dominant-baseline="central" font-weight="bold">Notification</text>
+<rect x="575.5" y="397" width="149" height="46" fill="#e5e7eb" stroke="#222222" stroke-width="1.2"/>
+<text x="650" y="420" text-anchor="middle" dominant-baseline="central" font-weight="bold">NotificationEvent</text>
+<rect x="1508" y="87" width="124" height="46" fill="#e5e7eb" stroke="#222222" stroke-width="1.2"/>
+<text x="1570" y="110" text-anchor="middle" dominant-baseline="central" font-weight="bold">AuditLog</text>
+<polygon points="865,79 931.5,110 865,141 798.5,110" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="865" y="110" text-anchor="middle" dominant-baseline="central">granted to</text>
+<polygon points="678.4,215.4 740.4,246.4 678.4,277.4 616.4,246.4" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="678.4" y="246.4" text-anchor="middle" dominant-baseline="central">is a</text>
+<polygon points="1300,189 1362,220 1300,251 1238,220" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1300" y="220" text-anchor="middle" dominant-baseline="central">is a</text>
+<polygon points="1756.7,286.5 1823.7,317.5 1756.7,348.5 1689.7,317.5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1756.7" y="317.5" text-anchor="middle" dominant-baseline="central">belongs to</text>
+<polygon points="1743.3,381.5 1805.3,412.5 1743.3,443.5 1681.3,412.5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1743.3" y="412.5" text-anchor="middle" dominant-baseline="central">heads</text>
+<polygon points="2000,569 2063.5,600 2000,631 1936.5,600" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="2000" y="600" text-anchor="middle" dominant-baseline="central">manages</text>
+<polygon points="420,514 482,545 420,576 358,545" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="420" y="545" text-anchor="middle" dominant-baseline="central">enrolls</text>
+<polygon points="1500,484 1562,515 1500,546 1438,515" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1500" y="515" text-anchor="middle" dominant-baseline="central">holds</text>
+<polygon points="275,844 343.5,875 275,906 206.5,875" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="275" y="875" text-anchor="middle" dominant-baseline="central">has history</text>
+<polygon points="1300,784 1370.5,815 1300,846 1229.5,815" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1300" y="815" text-anchor="middle" dominant-baseline="central">assigned to</text>
+<polygon points="760,814 827,845 760,876 693,845" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="760" y="845" text-anchor="middle" dominant-baseline="central">enrolled in</text>
+<polygon points="1550,834 1616,865 1550,896 1484,865" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1550" y="865" text-anchor="middle" dominant-baseline="central">offered as</text>
+<polygon points="1215,1034 1277,1065 1215,1096 1153,1065" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1215" y="1065" text-anchor="middle" dominant-baseline="central">runs in</text>
+<polygon points="2150,869 2212,900 2150,931 2088,900" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2150" y="900" text-anchor="middle" dominant-baseline="central">has</text>
+<polygon points="2125,999 2195.5,1030 2125,1061 2054.5,1030" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2125" y="1030" text-anchor="middle" dominant-baseline="central">has version</text>
+<polygon points="1725,1029 1799,1060 1725,1091 1651,1060" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1725" y="1060" text-anchor="middle" dominant-baseline="central">published as</text>
+<polygon points="1300,964 1372.5,995 1300,1026 1227.5,995" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1300" y="995" text-anchor="middle" dominant-baseline="central">published to</text>
+<polygon points="1612.5,1104 1681,1135 1612.5,1166 1544,1135" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1612.5" y="1135" text-anchor="middle" dominant-baseline="central">has history</text>
+<polygon points="1837.5,1104 1899.5,1135 1837.5,1166 1775.5,1135" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1837.5" y="1135" text-anchor="middle" dominant-baseline="central">records</text>
+<polygon points="2300,769 2362,800 2300,831 2238,800" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2300" y="800" text-anchor="middle" dominant-baseline="central">has</text>
+<polygon points="2350,444 2417,475 2350,506 2283,475" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2350" y="475" text-anchor="middle" dominant-baseline="central">shared via</text>
+<polygon points="1800,209 1866.5,240 1800,271 1733.5,240" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1800" y="240" text-anchor="middle" dominant-baseline="central">granted to</text>
+<polygon points="2600,919 2662,950 2600,981 2538,950" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2600" y="950" text-anchor="middle" dominant-baseline="central">contains</text>
+<polygon points="2600,1219 2670.5,1250 2600,1281 2529.5,1250" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2600" y="1250" text-anchor="middle" dominant-baseline="central">has version</text>
+<polygon points="2265,1289 2332,1320 2265,1351 2198,1320" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2265" y="1320" text-anchor="middle" dominant-baseline="central">has option</text>
+<polygon points="2785,1369 2855.5,1400 2785,1431 2714.5,1400" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2785" y="1400" text-anchor="middle" dominant-baseline="central">has answer</text>
+<polygon points="1100,1134 1162,1165 1100,1196 1038,1165" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1100" y="1165" text-anchor="middle" dominant-baseline="central">has</text>
+<polygon points="1250,1489 1312,1520 1250,1551 1188,1520" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1250" y="1520" text-anchor="middle" dominant-baseline="central">replaces</text>
+<polygon points="1290,1314 1365.5,1345 1290,1376 1214.5,1345" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1290" y="1345" text-anchor="middle" dominant-baseline="central">submitted for</text>
+<polygon points="1500,1369 1562,1400 1500,1431 1438,1400" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1500" y="1400" text-anchor="middle" dominant-baseline="central">includes</text>
+<polygon points="2250,1369 2312,1400 2250,1431 2188,1400" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2250" y="1400" text-anchor="middle" dominant-baseline="central">uses</text>
+<polygon points="940,1244 1018,1275 940,1306 862,1275" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="940" y="1275" text-anchor="middle" dominant-baseline="central">has exception</text>
+<polygon points="600,924 666.5,955 600,986 533.5,955" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="600" y="955" text-anchor="middle" dominant-baseline="central">granted to</text>
+<polygon points="850,1544 921.5,1575 850,1606 778.5,1575" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="850" y="1575" text-anchor="middle" dominant-baseline="central">has attempt</text>
+<polygon points="690,1419 754.5,1450 690,1481 625.5,1450" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="690" y="1450" text-anchor="middle" dominant-baseline="central">applies to</text>
+<polygon points="510,1224 572,1255 510,1286 448,1255" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="510" y="1255" text-anchor="middle" dominant-baseline="central">takes</text>
+<polygon points="1015,1669 1077,1700 1015,1731 953,1700" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1015" y="1700" text-anchor="middle" dominant-baseline="central">records</text>
+<polygon points="1759,1444 1821,1475 1759,1506 1697,1475" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1759" y="1475" text-anchor="middle" dominant-baseline="central">answers</text>
+<polygon points="1820,1299.2 1882,1330.2 1820,1361.2 1758,1330.2" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1820" y="1330.2" text-anchor="middle" dominant-baseline="central">selects</text>
+<polygon points="1350,1869 1420.5,1900 1350,1931 1279.5,1900" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1350" y="1900" text-anchor="middle" dominant-baseline="central">has version</text>
+<polygon points="1100,1744 1184,1775 1100,1806 1016,1775" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1100" y="1775" text-anchor="middle" dominant-baseline="central">requests review</text>
+<polygon points="1850,1894 1912,1925 1850,1956 1788,1925" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1850" y="1925" text-anchor="middle" dominant-baseline="central">leads to</text>
+<polygon points="2350,1894 2413.5,1925 2350,1956 2286.5,1925" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2350" y="1925" text-anchor="middle" dominant-baseline="central">produces</text>
+<polygon points="2100,1894 2163.5,1925 2100,1956 2036.5,1925" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2100" y="1925" text-anchor="middle" dominant-baseline="central">has mark</text>
+<polygon points="2475,1469 2546,1500 2475,1531 2404,1500" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2475" y="1500" text-anchor="middle" dominant-baseline="central">graded with</text>
+<polygon points="2515,1569 2588.5,1600 2515,1631 2441.5,1600" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2515" y="1600" text-anchor="middle" dominant-baseline="central">from version</text>
+<polygon points="2685,1569 2750,1600 2685,1631 2620,1600" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2685" y="1600" text-anchor="middle" dominant-baseline="central">to version</text>
+<polygon points="2000,1569 2062,1600 2000,1631 1938,1600" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2000" y="1600" text-anchor="middle" dominant-baseline="central">for item</text>
+<polygon points="1750,1569 1812,1600 1750,1631 1688,1600" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1750" y="1600" text-anchor="middle" dominant-baseline="central">cites</text>
+<polygon points="2075,1469 2137.5,1500 2075,1531 2012.5,1500" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="2075" y="1500" text-anchor="middle" dominant-baseline="central">regrades</text>
+<polygon points="1100,694 1163,725 1100,756 1037,725" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1100" y="725" text-anchor="middle" dominant-baseline="central">posted in</text>
+<polygon points="930,549 992,580 930,611 868,580" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="930" y="580" text-anchor="middle" dominant-baseline="central">triggers</text>
+<polygon points="705,499 767,530 705,561 643,530" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="705" y="530" text-anchor="middle" dominant-baseline="central">triggers</text>
+<polygon points="1100,284 1162,315 1100,346 1038,315" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1100" y="315" text-anchor="middle" dominant-baseline="central">writes</text>
+<polygon points="930,344 992,375 930,406 868,375" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="930" y="375" text-anchor="middle" dominant-baseline="central">receives</text>
+<polygon points="875,234 937,265 875,296 813,265" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="875" y="265" text-anchor="middle" dominant-baseline="central">causes</text>
+<polygon points="1335,79 1397.5,110 1335,141 1272.5,110" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1335" y="110" text-anchor="middle" dominant-baseline="central">performs</text>
+<text x="708" y="123" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1022" y="97" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">m</text>
+<text x="1018.4" y="121.4" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="501.6" y="318.6" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1148.8" y="153.6" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1451.2" y="286.4" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1578.6" y="339.4" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1927.5" y="360.2" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1572.5" y="369.8" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1921.4" y="390.6" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1989.5" y="439" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2010.5" y="761" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="409.5" y="369" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="430.5" y="721" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1489.5" y="369" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1510.5" y="661" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="350.5" y="796.3" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="199.5" y="953.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1411.1" y="734.2" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1171.6" y="905.8" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="494.1" y="793.1" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1025.9" y="896.9" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1920.2" y="797.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1179.8" y="932.3" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1119" y="974.5" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1311" y="1155.5" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2039.7" y="844.1" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2260.3" y="955.9" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="2219.9" y="999.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2036.1" y="1059.3" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1866" y="1047" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1597" y="1073" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1418.4" y="1018.4" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1172.8" y="968.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1539.7" y="1104.1" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1685.3" y="1165.9" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1804.3" y="1174.8" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1870.7" y="1095.2" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2078" y="813" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2520" y="787" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="2583.8" y="755.6" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2116.2" y="194.4" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1573.2" y="293.2" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2003.9" y="164" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="2589.5" y="839" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2610.5" y="1061" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="2589.5" y="1139" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2610.5" y="1361" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="2515.2" y="1365.3" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2012.3" y="1274.1" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="2688.5" y="1413" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2881" y="1387" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1089.5" y="969" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1110.5" y="1361" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1169.2" y="1436.5" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1228.5" y="1458.4" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">replacement</text>
+<text x="1110.5" y="1437" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1127.5" y="1459" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">original</text>
+<text x="1173.4" y="1364" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1381.2" y="1303.8" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1178" y="1413" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1812.5" y="1387" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="2511.5" y="1413" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1987.5" y="1413" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1067" y="1355.6" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="813" y="1194.4" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="441.5" y="804.6" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="758.5" y="1105.4" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1029.2" y="1431.6" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="670.8" y="1718.4" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="756.5" y="1184.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="623.5" y="1715.3" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="415.4" y="800.9" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="581.3" y="1713.4" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="729.9" y="1720.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1350.5" y="1645.9" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1818.1" y="1427" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1501.3" y="1628.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1864.8" y="1274.5" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1461.1" y="1605.5" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="675" y="1779.2" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2019.6" y="2048.1" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="831.1" y="1774.8" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1516.7" y="1782.6" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1653.8" y="1843.2" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2046.2" y="2006.8" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="2515.3" y="1826" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2174" y="2029.3" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="2110.5" y="2011" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2089.5" y="1839" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="2534" y="1434" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2166" y="1766" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="2596.1" y="1757.1" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="2596.1" y="1442.9" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2629.7" y="1763.8" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="2614.8" y="1468.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1906.6" y="1443.3" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2093.4" y="1756.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1645.4" y="1763.1" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1884.5" y="1444.3" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="2553.1" y="1756.3" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1946.9" y="1443.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1110.5" y="891" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1089.5" y="559" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1015" y="534.8" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="841.9" y="626.3" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="656.6" y="463.3" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="753.4" y="596.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1089.5" y="149" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1110.5" y="481" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1051.9" y="159.1" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="799.5" y="604.3" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1000.8" y="196.2" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="728" y="384.2" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1178" y="123" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1492" y="97" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<rect x="30" y="1700" width="500" height="170" fill="#fafafa" stroke="#bbbbbb"/>
+<text x="44" y="1722" font-weight="bold">ERD 0: all entity sets and relationships, no attributes</text>
+<text x="44" y="1744" font-size="13">Rectangle: entity set. Diamond: relationship</text>
+<text x="44" y="1766" font-size="13">1, n, m: one row at the 1 end relates to many rows at the n end</text>
+<text x="44" y="1788" font-size="13">Fill colour: the ERD (1 - 6) that draws the entity with its attributes</text>
+<text x="44" y="1810" font-size="13">Blue: added from the Notes tab (departments, exam approval)</text>
+<text x="44" y="1832" font-size="13">replaces: recursive relationship, role names at the two ends</text>
+<text x="44" y="1854" font-size="13">The model is not planar: two pairs of lines have to cross</text>
+<rect x="44" y="1890" width="26" height="16" fill="#fef3c7" stroke="#222222"/>
+<text x="80" y="1898" dominant-baseline="central" font-size="13">ERD 1: users, organization and classes</text>
+<rect x="44" y="1916" width="26" height="16" fill="#dcfce7" stroke="#222222"/>
+<text x="80" y="1924" dominant-baseline="central" font-size="13">ERD 2: learning materials and question banks</text>
+<rect x="44" y="1942" width="26" height="16" fill="#ffedd5" stroke="#222222"/>
+<text x="80" y="1950" dominant-baseline="central" font-size="13">ERD 3: assessments</text>
+<rect x="44" y="1968" width="26" height="16" fill="#ede9fe" stroke="#222222"/>
+<text x="80" y="1976" dominant-baseline="central" font-size="13">ERD 4: attempts</text>
+<rect x="44" y="1994" width="26" height="16" fill="#fce7f3" stroke="#222222"/>
+<text x="80" y="2002" dominant-baseline="central" font-size="13">ERD 5: results and reviews</text>
+<rect x="44" y="2020" width="26" height="16" fill="#e5e7eb" stroke="#222222"/>
+<text x="80" y="2028" dominant-baseline="central" font-size="13">ERD 6: notifications and audit</text>
+</svg>
