@@ -4,7 +4,7 @@ Map từ [ERD](erd.md) ngày 2026-11-03; nhóm chưa duyệt. Dùng được cho
 
 SQL và tài liệu đầy đủ nằm ở thư mục code `database/`: `01_schema.sql` (bảng, khóa, CHECK, index), `02_business_rules.sql` (68 trigger), `03_views.sql` (6 view), `tests/smoke_test.sql` và `LMS_database_design.md` (phân tích đầy đủ, lý do từng quyết định).
 
-Tổng cộng 37 bảng, 287 cột (85 cột được NULL), 21 kiểu ENUM và 89 khóa ngoại. 59 khóa ngoại nghiệp vụ có mũi tên trên hình; 30 cột `*_by` (người thực hiện) cũng là FK tới `users.id` nhưng không vẽ mũi tên cho gọn.
+Tổng cộng 37 bảng, 288 cột (86 cột được NULL), 21 kiểu ENUM và 89 khóa ngoại. 59 khóa ngoại nghiệp vụ có mũi tên trên hình; 30 cột `*_by` (người thực hiện) cũng là FK tới `users.id` nhưng không vẽ mũi tên cho gọn.
 
 ## Cách map
 
@@ -52,6 +52,8 @@ Cột "Khóa ngoại" chỉ liệt kê FK nghiệp vụ, kèm số cột `*_by` 
 | `enrollments` | Enrollment | `id` | `class_id` → `classes.id`; `student_id` → `student_profiles.user_id`; 1 cột `*_by` | (`class_id`, `student_id`) |
 | `enrollment_status_history` | EnrollmentStatusHistory | `id` | `enrollment_id` → `enrollments.id`; 1 cột `*_by` |  |
 | `teaching_assignments` | TeachingAssignment | `id` | `class_id` → `classes.id`; `lecturer_id` → `lecturer_profiles.user_id`; 1 cột `*_by` | (`class_id`, `lecturer_id`) khi `valid_to IS NULL`; `class_id` khi `teaching_role = 'responsible' AND valid_to IS NULL` |
+
+Từ 2026-11-12 (BR22) `users.password_hash` được NULL: sinh viên và giảng viên đăng nhập bằng tài khoản Microsoft của trường, khớp theo `email`, nên không có mật khẩu cục bộ. Cột mới `users.must_change_password` (`boolean NOT NULL DEFAULT false`) đánh dấu mật khẩu tạm của Admin và tài khoản thử; CHECK `ck_users_must_change_password` chỉ cho bật khi có `password_hash`. Khóa chính, khóa ngoại và UNIQUE của cả 37 bảng không đổi.
 
 ### Lược đồ 2: học liệu và ngân hàng câu hỏi
 
@@ -144,13 +146,18 @@ Trên lược đồ 1, mũi tên `departments.leader_id` và `lecturer_profiles.
 | Thời gian làm bài do server quyết định, không lưu sau deadline | Trigger gán `started_at`, `deadline_at`, `finalized_at`, `saved_at` theo giờ server; CSDL đặt múi giờ UTC |
 | Request autosave cũ đến muộn không ghi đè | Cột `revision` và upsert có điều kiện; trigger bỏ qua revision không tăng |
 | Ngoại lệ có hiệu lực thật | `exception_attempts`: gia hạn cộng phút vào deadline, hủy bài chuyển lượt sang `cancelled`, thêm lượt loại lượt bị thay thế khỏi điểm |
+| Thi bù chỉ cấp bằng ngoại lệ `extra_attempt` có khung giờ riêng (BR18) | Trigger bắt đầu lượt: ngoài giờ mở đề chỉ nhận khung của `extra_attempt`; `time_extension` chỉ cộng phút cho lượt bắt đầu trong giờ mở đề |
+| Lượt bị hủy vẫn tính là lượt đã dùng; lượt đang làm tiếp tục khi ghi danh thôi active | Không cần thêm gì: số thứ tự lượt bất biến, không xóa được và giới hạn tính theo số thứ tự; trạng thái ghi danh chỉ được kiểm lúc bắt đầu lượt |
 | Công bố đề thì khóa bộ câu; phiên bản câu hỏi đã duyệt không sửa được | Trigger |
-| Đề tính điểm phải được trưởng bộ môn duyệt, mỗi lần trình duyệt cần yêu cầu mới | Trigger vòng đời đề (R5, theo tab Notes) |
+| Phiên bản câu hỏi do giảng viên khác người soạn duyệt (BR17) | CHECK `ck_question_versions_reviewer_not_author`; luật `question_versions_author_immutable` (người soạn không đổi được) |
+| Chỉ đề giữa kỳ, cuối kỳ phải được trưởng bộ môn duyệt, mỗi lần trình duyệt cần yêu cầu mới; đề khác công bố thẳng (BR21) | Trigger vòng đời đề và trigger yêu cầu duyệt (R5), CHECK `ck_assessments_approval_scope` |
+| Lớp đã đóng chỉ đọc: không công bố thêm đề hay học liệu | Trigger trên `assessments` và `material_publications` khóa dòng lớp rồi từ chối khi lớp `closed`; bắt đầu lượt trong lớp không active đã bị chặn từ trước |
+| Đăng nhập bằng Microsoft, chỉ Admin và tài khoản thử có mật khẩu cục bộ, tạm lúc tạo (BR22) | `users.password_hash` được NULL, `must_change_password` và CHECK; loại tài khoản nào được có mật khẩu do service kiểm |
 | Sửa điểm tạo phiên bản mới; mỗi phiên bản đủ điểm mọi câu, tổng khớp | Trigger chặn sửa cột điểm của `results`; trigger hoãn kiểm `result_item_marks` |
 | Lịch sử không bị sửa hay xóa | Trigger chặn sửa cột định danh; chặn DELETE ở bảng thành viên, quyền, điểm, lượt làm, ngoại lệ, yêu cầu duyệt đề, yêu cầu phúc khảo, đề và publication; chặn UPDATE, DELETE ở bảng nhật ký. TRUNCATE chỉ bị chặn ở 3 bảng, phần còn lại dựa vào việc thu quyền của role ứng dụng |
 | Công bố và quyết định chỉ ghi một lần | Giờ công bố, rà soát kết quả và giờ công bố đề do server gán, không gỡ hay ghi lùi được; yêu cầu phúc khảo chỉ đi từ `open` sang một trạng thái chốt; thu hồi vai trò và quyền ngân hàng không mở lại tại chỗ |
 | Đổi phiên bản học liệu đã công bố thì giữ lịch sử (ER4) | `material_publication_versions` chỉ ghi thêm; trigger hoãn bảo đảm dòng mới nhất khớp phiên bản đang công bố |
-| Không mở đáp án khi còn lượt đang làm hoặc còn khung thi bù (ER7) | Trigger trên `assessments`; đề tính điểm đã mở đáp án thì không bắt đầu lượt mới |
+| Không mở đáp án khi còn lượt đang làm hoặc còn khung thi bù của `extra_attempt` (ER7) | Trigger trên `assessments`; đề tính điểm đã mở đáp án thì không bắt đầu lượt mới |
 | Yêu cầu duyệt đề không ghi lùi được; đề đang chờ duyệt hoặc đã duyệt thì khóa tiêu đề, hướng dẫn, giờ mở, giờ đóng, thời lượng | Trigger gán `requested_at` theo giờ server và ép thứ tự các yêu cầu |
 | Cơ sở chấm phải là phiên bản đã giao hoặc phiên bản sửa của một quyết định chấm lại | Trigger trên `result_item_marks` và `regrade_decisions` |
 | Admin không tự xem đáp án; hạn phúc khảo 7 ngày; vai trò của người thực hiện | Service NestJS (guard, policy); CSDL chỉ lưu ai đã làm gì |
@@ -171,8 +178,21 @@ Dựng lại 36 bảng trên một PostgreSQL 18.6 tạm ngày 2026-11-03:
 Ngày 2026-11-11, sau lượt review thứ hai (Review CSDL và repo 2026-11-11):
 
 - Sửa ở local các lỗi M1–M5 và các mục Minor bắt buộc, viết ca kiểm thử trước rồi mới sửa. Schema giờ có 37 bảng, 6 view, 110 index, 68 trigger; 162/162 ca đạt, đã nạp lại và chạy lại trên một PostgreSQL 18.6 tạm khác
-- Bảy kịch bản hai phiên chạy song song đều bị chặn đúng (thêm mở đáp án khi có lượt đang bắt đầu, bắt đầu lượt khi enrollment đang bị đình chỉ hoặc lớp đang đóng); phần này do agent sửa chạy, chưa chạy lại lần hai
+- Bảy kịch bản hai phiên chạy song song đều bị chặn đúng (thêm mở đáp án khi có lượt đang bắt đầu, bắt đầu lượt khi enrollment đang bị đình chỉ hoặc lớp đang đóng); phần này mới chạy một lần
 - `catalog.json` trùng với catalog xuất lại; script vẽ báo 0 lỗi cho cả 12 sơ đồ, chỉ lược đồ 2 đổi
 - Chưa đụng tới, chờ nhóm chốt: bộ môn và luật duyệt đề (`department_id NOT NULL`, phạm vi duyệt), incident decision khi đổi enrollment lúc đang thi, thi bù qua `time_extension`, hủy lượt không cần ngoại lệ, các cột không có yêu cầu nghiệp vụ
 
-Chưa làm: nhóm chưa duyệt; chưa viết `schema.prisma` từ SQL; các thay đổi ngày 11/11 đã commit ở local trên nhánh `db/review-fixes` (commit `e06814b`), chưa đẩy lên đâu.
+Ngày 2026-11-12, sửa schema theo sáu quyết định nghiệp vụ nhóm chốt cùng ngày (đã chạy lại trên một PostgreSQL 18 tạm):
+
+- Đăng nhập (BR22): `users.password_hash` được NULL, thêm `users.must_change_password` và CHECK `ck_users_must_change_password`
+- Duyệt câu hỏi (BR17): CHECK `ck_question_versions_reviewer_not_author`, kèm luật `question_versions_author_immutable` để không đổi người soạn rồi tự duyệt
+- Phạm vi duyệt đề (BR21): CHECK `ck_assessments_practice_no_approval` đổi tên thành `ck_assessments_approval_scope` và xét theo `purpose`; luật `assessments_need_approval` xét theo `purpose`; luật mới `assessment_approvals_exam_only`
+- Thi bù (BR18): luật `attempts_window` và `assessments_answers_sittings_open` chỉ còn xét `extra_attempt`
+- Lớp đã đóng chỉ đọc: luật mới `assessments_class_closed`, `material_publications_class_closed`
+- Lượt bị hủy vẫn tính lượt, lượt đang làm tiếp tục khi ghi danh thôi active, không xóa tự động: đọc lại trigger thấy đã đúng, không đổi schema, chỉ thêm ca kiểm thử
+- Vẫn 37 bảng, 6 view, 110 index, 68 trigger; 183/183 ca đạt (162 ca cũ và 21 ca mới). Hai kịch bản hai phiên mới (công bố đề hoặc học liệu khi lớp đang bị đóng) bị chặn đúng
+- Xuất lại `catalog.json` từ database vừa kiểm thử: chỉ bảng `users` đổi (thêm một cột, một cột thành NULL được); khóa chính, khóa ngoại, UNIQUE của mọi bảng giữ nguyên nên mục "Các bảng" ở trên không phải sinh lại. Không tìm thấy script sinh mục này trong `database/diagrams` hay trong vault; `gen_diagrams.py` chỉ sinh hình
+- Sinh lại hình: script báo 0 lỗi cho cả 14 hình. Lược đồ 1 đổi (bảng `users` thêm dòng `must_change_password`, `password_hash` thành `text?`; `roles` và `user_roles` dời xuống 24 px, hình rộng thêm 42 px); lược đồ 0, 2–6 không đổi. Đã mở PNG lược đồ 1: chữ đọc được, không có bảng hay mũi tên đè nhau
+- Các mục "chờ nhóm chốt" của ngày 11/11 đã có quyết định: phạm vi duyệt đề, thi bù qua `time_extension`, lượt đang làm khi enrollment đổi trạng thái. Còn để ngỏ: hủy lượt không cần ngoại lệ, các cột không có yêu cầu nghiệp vụ, `department_id NOT NULL`
+
+Chưa làm: nhóm chưa duyệt; chưa viết `schema.prisma` từ SQL; các thay đổi ngày 11/11 đã commit ở local trên nhánh `db/review-fixes` (commit `3baf52a`), chưa đẩy lên đâu; các thay đổi ngày 12/11 mới nằm ở working tree, chưa commit. File `.drawio` sinh lại ngày 12/11 chưa mở lại trong draw.io.

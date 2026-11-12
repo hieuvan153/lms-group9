@@ -27,11 +27,12 @@
 <polyline points="1110,1115 1420,1115" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="1110,1115 1420,1255" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="1710,1255 1420,1255" fill="none" stroke="#444444" stroke-width="1"/>
-<polyline points="790,300 618.5,200" fill="none" stroke="#444444" stroke-width="1"/>
-<polyline points="790,300 669.7,142.1" fill="none" stroke="#444444" stroke-width="1"/>
-<polyline points="790,300 774.9,102.1" fill="none" stroke="#444444" stroke-width="1"/>
-<polyline points="790,300 895.6,131.9" fill="none" stroke="#444444" stroke-width="1"/>
-<polyline points="790,300 960.1,197.6" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="790,300 538.7,170.8" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="790,300 583.3,107.3" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="790,300 677.9,40.6" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="790,300 849.7,23.8" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="790,300 984.9,95.4" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="790,300 1040.1,168.5" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="290,300 194.2,378.7" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="290,300 166.6,312.2" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="290,300 186.9,231.1" fill="none" stroke="#444444" stroke-width="1"/>
@@ -119,16 +120,18 @@
 <text x="1420" y="1255" text-anchor="middle" dominant-baseline="central">runs in</text>
 <rect x="1644.5" y="1232" width="131" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
 <text x="1710" y="1255" text-anchor="middle" dominant-baseline="central" font-weight="bold">AcademicTerm</text>
-<ellipse cx="618.5" cy="200" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
-<text x="618.5" y="200" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
-<ellipse cx="669.7" cy="142.1" rx="32" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
-<text x="669.7" y="142.1" text-anchor="middle" dominant-baseline="central">email</text>
-<ellipse cx="774.9" cy="102.1" rx="65" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
-<text x="774.9" y="102.1" text-anchor="middle" dominant-baseline="central">password_hash</text>
-<ellipse cx="895.6" cy="131.9" rx="46" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
-<text x="895.6" y="131.9" text-anchor="middle" dominant-baseline="central">full_name</text>
-<ellipse cx="960.1" cy="197.6" rx="34" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
-<text x="960.1" y="197.6" text-anchor="middle" dominant-baseline="central">status</text>
+<ellipse cx="538.7" cy="170.8" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="538.7" y="170.8" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="583.3" cy="107.3" rx="32" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="583.3" y="107.3" text-anchor="middle" dominant-baseline="central">email</text>
+<ellipse cx="677.9" cy="40.6" rx="65" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="677.9" y="40.6" text-anchor="middle" dominant-baseline="central">password_hash</text>
+<ellipse cx="849.7" cy="23.8" rx="92.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="849.7" y="23.8" text-anchor="middle" dominant-baseline="central">must_change_password</text>
+<ellipse cx="984.9" cy="95.4" rx="46" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="984.9" y="95.4" text-anchor="middle" dominant-baseline="central">full_name</text>
+<ellipse cx="1040.1" cy="168.5" rx="34" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1040.1" y="168.5" text-anchor="middle" dominant-baseline="central">status</text>
 <ellipse cx="194.2" cy="378.7" rx="30.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
 <text x="194.2" y="378.7" text-anchor="middle" dominant-baseline="central" text-decoration="underline">code</text>
 <ellipse cx="166.6" cy="312.2" rx="33" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
@@ -233,7 +236,7 @@
 <text x="1188" y="1102" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
 <text x="1169.5" y="1157.9" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
 <text x="1628.5" y="1268" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
-<rect x="1190" y="20" width="760" height="358" fill="#fafafa" stroke="#bbbbbb"/>
+<rect x="1190" y="20" width="760" height="380" fill="#fafafa" stroke="#bbbbbb"/>
 <text x="1204" y="42" font-weight="bold">ERD 1: users, organization and classes (BP1, BP7)</text>
 <text x="1204" y="64" font-size="13">Rectangle: entity set. Diamond: relationship. Oval: attribute</text>
 <text x="1204" y="86" font-size="13">Underline: key (version and history entities: key within the owner)</text>
@@ -249,4 +252,5 @@
 <text x="1204" y="318" font-size="13">3. In one class, an active enrollment and a current assignment exclude each other</text>
 <text x="1204" y="340" font-size="13">4. Class code is unique within a term; one Enrollment per (student, class)</text>
 <text x="1204" y="362" font-size="13">5. Every enrollment has at least one status-history row; a department may have no head</text>
+<text x="1204" y="384" font-size="13">6. password_hash is empty for Microsoft sign-in; must_change_password requires a password</text>
 </svg>

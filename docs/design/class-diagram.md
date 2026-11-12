@@ -4,13 +4,22 @@ Vẽ ngày 2026-11-11. Đây là domain model ở mức phân tích, không ph�
 
 Bản để sửa bằng draw.io, mỗi sơ đồ một trang: [class-diagram.drawio](drawio/class-diagram.drawio). Mỗi sơ đồ có bản PNG cùng tên. Chữ trên hình viết bằng tiếng Anh.
 
+Sơ đồ 1 và 2 được vẽ lại ngày 2026-11-12 theo Quyết định; sơ đồ 3 giữ nguyên.
+
 ## Cách đọc
 
 - Hộp ba ngăn: tên lớp, thuộc tính `name: Type`, thao tác. `[0..1]` sau thuộc tính nghĩa là có thể để trống
 - Hình thoi đặc: composition, phần không tồn tại nếu thiếu toàn thể (phiên bản, phương án, câu trong đề, câu trả lời, điểm từng câu)
 - Hộp xám chỉ có tên: lớp vẽ chi tiết ở sơ đồ khác
-- Nét đứt có nhãn «unconfirmed»: phần theo BR21 (bộ môn và duyệt đề), nhóm chưa chốt
+- Không còn nét đứt «unconfirmed»: Department và AssessmentApproval (BR21) đã được chốt ngày 2026-11-12 nên vẽ nét liền
 - Ghi chú màu xanh nêu ràng buộc không vẽ được bằng quan hệ, kèm số BR
+
+## Thay đổi ngày 2026-11-12
+
+- **User (BR22):** `passwordHash: String [0..1]` để trống với sinh viên và giảng viên vì họ đăng nhập bằng Microsoft; thêm `mustChangePassword: Boolean` cho mật khẩu tạm. Cột tương ứng trong CSDL là `password_hash` (cho phép NULL) và `must_change_password`. Thao tác đổi tên thành `signIn()` và `changeLocalPassword()`
+- **Department (BR21):** quan hệ `leader` là trưởng nhóm chuyên môn, người duyệt đề giữa kỳ và cuối kỳ
+- **AssessmentApproval (BR21):** chỉ cần cho đề giữa kỳ và cuối kỳ
+- **QuestionVersion (BR17):** ràng buộc `{reviewer ≠ author}`, phiên bản câu hỏi do một giảng viên không phải tác giả duyệt
 
 ## Chia 3 sơ đồ
 

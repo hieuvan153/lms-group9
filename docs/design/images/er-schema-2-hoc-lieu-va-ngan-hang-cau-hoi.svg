@@ -273,7 +273,7 @@
 <text x="654" y="1113" font-size="13">Not drawn: created_at, updated_at and &quot;done by&quot; links to User</text>
 <text x="654" y="1147" font-size="13">Constraints the ERD cannot show:</text>
 <text x="654" y="1169" font-size="13">1. A published version must belong to a material of the class&#x27;s course</text>
-<text x="654" y="1191" font-size="13">2. An approved question version is immutable; edits create a new version</text>
+<text x="654" y="1191" font-size="13">2. A question version is approved by another lecturer, then immutable</text>
 <text x="654" y="1213" font-size="13">3. Single answer: exactly 1 correct option; true/false: exactly 2 options</text>
 <text x="654" y="1235" font-size="13">4. Bank access is granted explicitly, not derived from class assignments</text>
 <text x="654" y="1257" font-size="13">5. A publication has at least one PublicationVersion row; the latest</text>

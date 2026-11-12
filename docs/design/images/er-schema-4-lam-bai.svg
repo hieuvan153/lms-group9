@@ -121,20 +121,21 @@
 <text x="1670.5" y="501" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
 <text x="1670.5" y="861" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
 <text x="1670.5" y="579" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
-<rect x="30" y="945" width="1000" height="358" fill="#fafafa" stroke="#bbbbbb"/>
-<text x="44" y="967" font-weight="bold">ERD 4: attempts (BP4, ER8, ER11)</text>
-<text x="44" y="989" font-size="13">Rectangle: entity set. Diamond: relationship. Oval: attribute</text>
-<text x="44" y="1011" font-size="13">Underline: key (version and history entities: key within the owner)</text>
-<text x="44" y="1033" font-size="13">Oval with sub-ovals: composite attribute</text>
-<text x="44" y="1055" font-size="13">1, n, m: one row at the 1 end relates to many rows at the n end</text>
-<text x="44" y="1077" font-size="13">Unless listed below, a row at the n end always has its 1-end row</text>
-<text x="44" y="1099" font-size="13">Blue: added from the Notes tab (departments, head approves exams)</text>
-<text x="44" y="1121" font-size="13">Grey dashed box: entity drawn in detail in another ERD</text>
-<text x="44" y="1143" font-size="13">Not drawn: created_at, updated_at and &quot;done by&quot; links to User</text>
-<text x="44" y="1177" font-size="13">Constraints the ERD cannot show:</text>
-<text x="44" y="1199" font-size="13">1. Attempt and assessment must be in the same class; at most 1 in-progress attempt per (enrollment, assessment)</text>
-<text x="44" y="1221" font-size="13">2. deadline_at is set by the server at start; only an extension exception changes it</text>
-<text x="44" y="1243" font-size="13">3. Responses are saved only while the attempt is open; revision stops stale requests overwriting</text>
-<text x="44" y="1265" font-size="13">4. Exception on an attempt: extension adds minutes, cancellation sets cancelled, extra attempt replaces the old one</text>
-<text x="44" y="1287" font-size="13">5. Optional ends: an exception may apply to no attempt yet; a response may select no option (text answer)</text>
+<rect x="30" y="923" width="1000" height="380" fill="#fafafa" stroke="#bbbbbb"/>
+<text x="44" y="945" font-weight="bold">ERD 4: attempts (BP4, ER8, ER11)</text>
+<text x="44" y="967" font-size="13">Rectangle: entity set. Diamond: relationship. Oval: attribute</text>
+<text x="44" y="989" font-size="13">Underline: key (version and history entities: key within the owner)</text>
+<text x="44" y="1011" font-size="13">Oval with sub-ovals: composite attribute</text>
+<text x="44" y="1033" font-size="13">1, n, m: one row at the 1 end relates to many rows at the n end</text>
+<text x="44" y="1055" font-size="13">Unless listed below, a row at the n end always has its 1-end row</text>
+<text x="44" y="1077" font-size="13">Blue: added from the Notes tab (departments, head approves exams)</text>
+<text x="44" y="1099" font-size="13">Grey dashed box: entity drawn in detail in another ERD</text>
+<text x="44" y="1121" font-size="13">Not drawn: created_at, updated_at and &quot;done by&quot; links to User</text>
+<text x="44" y="1155" font-size="13">Constraints the ERD cannot show:</text>
+<text x="44" y="1177" font-size="13">1. Attempt and assessment must be in the same class; at most 1 in-progress attempt per (enrollment, assessment)</text>
+<text x="44" y="1199" font-size="13">2. deadline_at is set by the server at start; only an extension exception changes it</text>
+<text x="44" y="1221" font-size="13">3. Responses are saved only while the attempt is open; revision stops stale requests overwriting</text>
+<text x="44" y="1243" font-size="13">4. Exception on an attempt: extension adds minutes, cancellation sets cancelled, extra attempt replaces the old one</text>
+<text x="44" y="1265" font-size="13">5. Optional ends: an exception may apply to no attempt yet; a response may select no option (text answer)</text>
+<text x="44" y="1287" font-size="13">6. A make-up sitting needs an extra-attempt exception with its own time window; an extension only adds minutes</text>
 </svg>

@@ -1,6 +1,6 @@
 # Design
 
-Draft design of the LMS, not yet reviewed by the team. Notes are in Vietnamese; text inside the diagrams is English. Order of work: use cases, class diagram, sequence diagrams, then the ERD and the relational schema.
+Version 1 of the design (Sprint 1), updated on 12 Nov 2026 for the decided business rules. Draft, not yet reviewed by the team. Notes are in Vietnamese; text inside the diagrams is English. Order of work: use cases, class diagram, sequence diagrams, then the ERD and the relational schema.
 
 | Document | Content |
 |---|---|
@@ -13,4 +13,4 @@ Draft design of the LMS, not yet reviewed by the team. Notes are in Vietnamese; 
 
 `images/` holds the SVG files shown in the notes. `drawio/` holds editable copies, one page per diagram; open them at app.diagrams.net.
 
-The SQL that these diagrams describe is in [`database/`](../../database/README.md). Business rules (BR1–BR21) and system functions (F codes) are in the team's Business Description document.
+The SQL that these diagrams describe is in [`database/`](../../database/README.md). Business rules (BR1–BR23) and system functions (F codes) are in the team's working document (Google Doc).

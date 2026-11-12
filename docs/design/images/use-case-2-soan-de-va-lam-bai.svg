@@ -9,7 +9,7 @@
 <line x1="100" y1="338" x2="335" y2="272" stroke="#57534e" stroke-width="1.25"/>
 <line x1="100" y1="338" x2="335" y2="338" stroke="#57534e" stroke-width="1.25"/>
 <line x1="100" y1="338" x2="335" y2="404" stroke="#57534e" stroke-width="1.25"/>
-<line x1="100" y1="338" x2="335" y2="470" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<line x1="100" y1="338" x2="335" y2="470" stroke="#57534e" stroke-width="1.25"/>
 <line x1="100" y1="642" x2="335" y2="576" stroke="#57534e" stroke-width="1.25"/>
 <line x1="100" y1="642" x2="335" y2="642" stroke="#57534e" stroke-width="1.25"/>
 <line x1="100" y1="642" x2="335" y2="708" stroke="#57534e" stroke-width="1.25"/>
@@ -20,6 +20,7 @@
 <line x1="1130" y1="1078" x2="1037" y2="1078" stroke="#57534e" stroke-width="1.25"/>
 <line x1="80" y1="401" x2="80" y2="609" stroke="#57534e" stroke-width="1.25"/>
 <polygon points="80,390 73.5,401 86.5,401" fill="#ffffff" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<line x1="631" y1="338" x2="741" y2="338" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
 <line x1="631" y1="470" x2="741" y2="470" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
 <line x1="889" y1="945" x2="889" y2="930" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
 <ellipse cx="483" cy="140" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
@@ -37,8 +38,8 @@
 <ellipse cx="483" cy="404" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
 <text x="483" y="398" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Create assessment</text>
 <text x="483" y="412.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F3.4</text>
-<ellipse cx="483" cy="470" rx="148" ry="27" fill="#ffffff" stroke="#534ab7" stroke-width="1.0" stroke-dasharray="6 4"/>
-<text x="483" y="464" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Approve assessed exam</text>
+<ellipse cx="483" cy="470" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="483" y="464" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Approve midterm or final exam</text>
 <text x="483" y="478.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F3.8</text>
 <ellipse cx="483" cy="576" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
 <text x="483" y="570" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Publish assessment</text>
@@ -76,7 +77,8 @@
 <text x="889" y="1086.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F4.4</text>
 <line x1="483" y1="497" x2="483" y2="549" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
 <path d="M487.1 539.9L483 549L478.9 539.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
-<text x="519" y="523" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">«extend»</text>
+<text x="555" y="516.5" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">«extend»</text>
+<text x="555" y="529.5" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">[midterm or final exam]</text>
 <line x1="631" y1="576" x2="741" y2="576" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
 <path d="M731.9 571.9L741 576L731.9 580.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
 <text x="686" y="564" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">«include»</text>
@@ -110,10 +112,14 @@
 <path d="M1150 1065V1087M1136 1074H1164M1150 1087L1138 1107M1150 1087L1162 1107" fill="none" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
 <text x="1150" y="1119" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Scheduler</text>
 <text x="1150" y="1134" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">(system timer)</text>
-<path d="M741 437H1026L1037 448V503H741ZM1026 437V448H1037" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
-<text x="751" y="453.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">«unconfirmed» — drawn with a dashed outline</text>
-<text x="751" y="470.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Approval of assessed exams by the lead</text>
-<text x="751" y="487.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">lecturer (BR21, F3.8) is not agreed yet.</text>
+<path d="M741 313H1012L1023 324V362H741ZM1012 313V324H1023" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="751" y="329.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">A question version is approved by a lecturer</text>
+<text x="751" y="346.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">other than its author (BR17).</text>
+<path d="M741 429H1030L1041 440V512H741ZM1030 429V440H1041" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="751" y="445.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Midterm and final exams only (BR21, F3.8)</text>
+<text x="751" y="462.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">The lead lecturer of the subject group approves</text>
+<text x="751" y="479.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">them before publication. Weekly and practice</text>
+<text x="751" y="496.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">quizzes are published without approval.</text>
 <path d="M741 881H992L1003 892V930H741ZM992 881V892H1003" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
 <text x="751" y="897.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Submission is confirmed to the student</text>
 <text x="751" y="914.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">by a notification (BR20).</text>

@@ -39,6 +39,7 @@ Từ 2026-11-11 hình vẽ đúng ký hiệu trong slide *Entity Relationship Mo
 
 ![ER Schema 1 Người dùng và lớp học](images/er-schema-1-nguoi-dung-va-lop-hoc.svg)
 
+- **User** (đổi ngày 2026-11-12, BR22): sinh viên và giảng viên đăng nhập bằng tài khoản Microsoft của trường, khớp theo `email`, nên `password_hash` để trống. Chỉ Admin và tài khoản thử có mật khẩu cục bộ; `must_change_password` (thuộc tính mới) bật khi mật khẩu còn là mật khẩu tạm và chỉ bật được khi có mật khẩu
 - **Student, Lecturer** là chuyên biệt hóa của User qua quan hệ `is a`, phía User (0,1): một người giữ được nhiều vai trò (ER1)
 - **Role – User** là N:M `granted to`, có `granted_at`, `revoked_at` nên giữ được lịch sử cấp và thu hồi
 - **Enrollment, TeachingAssignment** là thực thể riêng (ER13) vì ghi danh và phân công có trạng thái, ngày hiệu lực (ER3). Đổi trạng thái ghi danh thì thêm một dòng EnrollmentStatusHistory
@@ -48,7 +49,7 @@ Từ 2026-11-11 hình vẽ đúng ký hiệu trong slide *Entity Relationship Mo
 
 ![ER Schema 2 Học liệu và ngân hàng câu hỏi](images/er-schema-2-hoc-lieu-va-ngan-hang-cau-hoi.svg)
 
-- **MaterialVersion, QuestionVersion** là thực thể yếu, khóa riêng phần `version_no`: sửa nội dung thì tạo phiên bản mới (ER4, ER5)
+- **MaterialVersion, QuestionVersion** là thực thể yếu, khóa riêng phần `version_no`: sửa nội dung thì tạo phiên bản mới (ER4, ER5). Phiên bản câu hỏi do một giảng viên khác người soạn duyệt (BR17, chốt ngày 2026-11-12)
 - **MaterialPublication** nối phiên bản với lớp. Danh tính là cặp (lớp, học liệu); phiên bản đang công bố đổi được một cách tường minh
 - **PublicationVersion** (thêm ngày 2026-11-11): thực thể yếu của MaterialPublication, khóa riêng phần `changed_at`. Mỗi lần đổi phiên bản công bố thêm một dòng qua `has history`, dòng đó `records` một MaterialVersion; dòng mới nhất luôn là phiên bản đang công bố (ER4)
 - Một học liệu hay câu hỏi có thể chưa có phiên bản nào, điều này ghi trong hộp ghi chú vì ký hiệu 1–n không thể hiện được
@@ -62,7 +63,8 @@ Từ 2026-11-11 hình vẽ đúng ký hiệu trong slide *Entity Relationship Mo
 
 - **Assessment** có 5 thuộc tính phức hợp: `classification`, `schedule`, `exam_window`, `attempt_policy`, `release`
 - **`replaces`** là quan hệ đệ quy (0,1)–(0,1): đổi bộ câu sau khi công bố phải tạo đề mới trỏ về đề cũ (ER7)
-- **AssessmentApproval** (ô xanh): mỗi lần trình duyệt (`submitted for`) là một dòng, nên giữ được lịch sử từ chối và duyệt lại
+- **AssessmentApproval** (ô xanh): mỗi lần trình duyệt (`submitted for`) là một dòng, nên giữ được lịch sử từ chối và duyệt lại. Từ 2026-11-12 (BR21) chỉ đề giữa kỳ và cuối kỳ mới trình duyệt; quiz tuần, đề luyện tập và `other` công bố thẳng `draft → published`
+- Lớp đã đóng chỉ đọc (chốt ngày 2026-11-12): không công bố thêm đề, cũng không công bố thêm học liệu ở ERD 2
 - **`max_total`** là thuộc tính dẫn xuất (tổng `max_mark` các câu), tính bằng view
 
 ## ERD 4: làm bài
@@ -71,7 +73,8 @@ Từ 2026-11-11 hình vẽ đúng ký hiệu trong slide *Entity Relationship Mo
 
 - **Attempt** nối Enrollment với Assessment (`takes`, `has attempt`). **Response** nối Attempt với AssessmentItem (`records`, `answers`) và chọn tối đa một QuestionOption (`selects`)
 - **AssessmentException** gắn với đề (`has exception`) và ghi danh (`granted to`), áp vào tối đa một lượt (`applies to`). Quan hệ `applies to` thành bảng riêng để không có cột FK rỗng gây phụ thuộc bắc cầu
-- `effective` (`effective_from`, `effective_until`) là khung thi bù của ngoại lệ
+- `effective` (`effective_from`, `effective_until`) là khung hiệu lực của ngoại lệ. Từ 2026-11-12 (BR18) chỉ ngoại lệ thêm lượt (`extra_attempt`) dùng khung này làm khung thi bù; gia hạn (`time_extension`) chỉ cộng phút cho lượt bắt đầu trong giờ mở đề
+- Lượt bị hủy vẫn tính là một lượt đã dùng; lượt đang làm vẫn lưu và nộp được khi ghi danh thôi active (chốt ngày 2026-11-12, mô hình không đổi)
 
 ## ERD 5: kết quả và phúc khảo
 
@@ -97,5 +100,6 @@ Từ 2026-11-11 hình vẽ đúng ký hiệu trong slide *Entity Relationship Mo
 - Script kiểm bố cục: không có hình đè nhau, đường nối cắt nhau hay cắt qua hình, nhãn bản số đè nhau ở cả 6 sơ đồ
 - File `.drawio` hiển thị đúng cả 6 trang trong viewer của draw.io; chưa thử sửa trực tiếp trong app draw.io
 - Ngày 2026-11-05 đổi toàn bộ chữ trên hình sang tiếng Anh, kể cả tên trang trong `.drawio`; quét lại SVG và `.drawio` không còn chữ tiếng Việt
-- Ngày 2026-11-11 vẽ lại cả 6 ERD theo ký hiệu của slide và thêm ERD tổng quan; script báo 0 lỗi cho từng hình. đã xem lại ERD 1 và lược đồ tổng quan
+- Ngày 2026-11-11 vẽ lại cả 6 ERD theo ký hiệu của slide và thêm ERD tổng quan; script báo 0 lỗi cho từng hình. Đã xem lại ERD 1 và lược đồ tổng quan; các hình khác đã được xem
 - Ngày 2026-11-11 sinh lại hình sau khi sửa schema theo Review CSDL và repo 2026-11-11: chỉ ERD 2 đổi (thêm PublicationVersion, Class dời xuống dưới MaterialPublication); script báo 0 lỗi cho cả 12 sơ đồ. File `.drawio` mới chưa mở lại trong draw.io
+- Ngày 2026-11-12 sinh lại hình sau khi sửa schema theo sáu quyết định nghiệp vụ của nhóm (đăng nhập Microsoft, duyệt câu hỏi, phạm vi duyệt đề, thi bù, lớp đã đóng chỉ đọc; chi tiết ở [Lược đồ quan hệ](relational-schema.md)). ERD 1 thêm thuộc tính `must_change_password` cho User và ràng buộc 6 trong hộp ghi chú; ERD 2, 3, 4 chỉ đổi chữ trong hộp ghi chú (ERD 3 cao thêm 22 px, hộp ghi chú ERD 4 dời lên 22 px). ERD 0, 5, 6 không đổi. Script báo 0 lỗi cho cả 14 hình; đã mở PNG của ERD 1, 2, 3, 4 để xem: chữ đọc được, không có hình đè nhau. File `.drawio` mới chưa mở lại trong draw.io

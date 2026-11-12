@@ -18,7 +18,7 @@
 <polyline points="170,596 170,700" fill="none" stroke="#57534e" stroke-width="1.2"/>
 <polyline points="261,817 495,817" fill="none" stroke="#57534e" stroke-width="1.2"/>
 <polyline points="645,817 890,817" fill="none" stroke="#57534e" stroke-width="1.2"/>
-<polyline points="261,935 488,935" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="261,935 488,935" fill="none" stroke="#57534e" stroke-width="1.2"/>
 <polyline points="100.5,962 100.5,1002 200.5,1002 200.5,962" fill="none" stroke="#57534e" stroke-width="1.2"/>
 <rect x="69" y="108" width="202" height="84" fill="#ffffff" stroke="#78716c"/>
 <rect x="69" y="108" width="202" height="30" fill="#f5f5f4" stroke="#78716c"/>
@@ -121,15 +121,14 @@
 <text x="1330" y="865" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AcceptedAnswer</text>
 <text x="1263" y="893" dominant-baseline="central" font-size="12">answerText: String</text>
 <line x1="1255" y1="906" x2="1405" y2="906" stroke="#78716c"/>
-<rect x="488" y="900" width="164" height="134" fill="#ffffff" stroke="#78716c" stroke-dasharray="6 4"/>
-<rect x="488" y="900" width="164" height="44" fill="#f5f5f4" stroke="#78716c" stroke-dasharray="6 4"/>
-<text x="570" y="914" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1c1917">«unconfirmed»</text>
-<text x="570" y="931" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AssessmentApproval</text>
-<text x="496" y="957" dominant-baseline="central" font-size="12">status: ApprovalStatus</text>
-<text x="496" y="975" dominant-baseline="central" font-size="12">requestedAt: DateTime</text>
-<text x="496" y="993" dominant-baseline="central" font-size="12">decidedAt: DateTime [0..1]</text>
-<text x="496" y="1011" dominant-baseline="central" font-size="12">decisionNote: String [0..1]</text>
-<line x1="488" y1="1024" x2="652" y2="1024" stroke="#78716c" stroke-dasharray="6 4"/>
+<rect x="488" y="900" width="164" height="120" fill="#ffffff" stroke="#78716c"/>
+<rect x="488" y="900" width="164" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="570" y="915" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AssessmentApproval</text>
+<text x="496" y="943" dominant-baseline="central" font-size="12">status: ApprovalStatus</text>
+<text x="496" y="961" dominant-baseline="central" font-size="12">requestedAt: DateTime</text>
+<text x="496" y="979" dominant-baseline="central" font-size="12">decidedAt: DateTime [0..1]</text>
+<text x="496" y="997" dominant-baseline="central" font-size="12">decisionNote: String [0..1]</text>
+<line x1="488" y1="1010" x2="652" y2="1010" stroke="#78716c"/>
 <polygon points="170.5,280 175.5,272 170.5,264 165.5,272" fill="#57534e" stroke="#57534e"/>
 <text x="180" y="254" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
 <text x="185.5" y="204" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1..*</text>
@@ -195,15 +194,23 @@
 <polyline points="634,700 634,712 646,712" fill="none" stroke="#0f6e56"/>
 <text x="488" y="714.5" dominant-baseline="central" font-size="12" fill="#085041">published: at least 1 item,</text>
 <text x="488" y="731.5" dominant-baseline="central" font-size="12" fill="#085041">item set frozen (BR4)</text>
-<rect x="1085" y="60" width="381" height="130" fill="#ffffff" stroke="#a8a29e"/>
+<polyline points="690,960 652,960" fill="none" stroke="#0f6e56" stroke-dasharray="3 3"/>
+<polygon points="690,937 934,937 946,949 946,983 690,983" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="934,937 934,949 946,949" fill="none" stroke="#0f6e56"/>
+<text x="698" y="951.5" dominant-baseline="central" font-size="12" fill="#085041">required only for midterm and final exams;</text>
+<text x="698" y="968.5" dominant-baseline="central" font-size="12" fill="#085041">decided by the lead lecturer (BR21)</text>
+<polyline points="980.5,937 980.5,894" fill="none" stroke="#0f6e56" stroke-dasharray="3 3"/>
+<polygon points="962,937 1204,937 1216,949 1216,983 962,983" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="1204,937 1204,949 1216,949" fill="none" stroke="#0f6e56"/>
+<text x="970" y="951.5" dominant-baseline="central" font-size="12" fill="#085041">{reviewer ≠ author}: a version is approved</text>
+<text x="970" y="968.5" dominant-baseline="central" font-size="12" fill="#085041">by a lecturer other than its author (BR17)</text>
+<rect x="1085" y="60" width="345" height="106" fill="#ffffff" stroke="#a8a29e"/>
 <text x="1093" y="75" dominant-baseline="central" font-size="12" font-weight="bold">Legend</text>
-<rect x="1093" y="92" width="34" height="16" fill="#ffffff" stroke="#78716c" stroke-dasharray="6 4"/>
-<text x="1139" y="100" dominant-baseline="central" font-size="12" fill="#57534e">«unconfirmed»: rule not yet confirmed by the client (BR21)</text>
-<rect x="1093" y="116" width="34" height="16" fill="#e7e5e4" stroke="#a8a29e"/>
-<text x="1139" y="124" dominant-baseline="central" font-size="12" fill="#57534e">context class, detailed in another class diagram</text>
-<line x1="1093" y1="148" x2="1127" y2="148" stroke="#57534e" stroke-width="1.2"/>
-<polygon points="1093,148 1101,153 1109,148 1101,143" fill="#57534e" stroke="#57534e"/>
-<text x="1139" y="148" dominant-baseline="central" font-size="12" fill="#57534e">composition: the part cannot exist without the whole</text>
-<text x="1110" y="172" text-anchor="middle" dominant-baseline="central" font-size="12">[0..1]</text>
-<text x="1139" y="172" dominant-baseline="central" font-size="12" fill="#57534e">optional attribute (the value may be empty)</text>
+<rect x="1093" y="92" width="34" height="16" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="1139" y="100" dominant-baseline="central" font-size="12" fill="#57534e">context class, detailed in another class diagram</text>
+<line x1="1093" y1="124" x2="1127" y2="124" stroke="#57534e" stroke-width="1.2"/>
+<polygon points="1093,124 1101,129 1109,124 1101,119" fill="#57534e" stroke="#57534e"/>
+<text x="1139" y="124" dominant-baseline="central" font-size="12" fill="#57534e">composition: the part cannot exist without the whole</text>
+<text x="1110" y="148" text-anchor="middle" dominant-baseline="central" font-size="12">[0..1]</text>
+<text x="1139" y="148" dominant-baseline="central" font-size="12" fill="#57534e">optional attribute (the value may be empty)</text>
 </svg>
