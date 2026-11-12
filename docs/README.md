@@ -11,7 +11,7 @@ Documents change through pull requests, like code. Create a folder when its firs
 | Definition of Done and sprint calendar | [process/definition-of-done.md](process/definition-of-done.md) | 0.8 |
 | SRS version 1 (Sprint 1 scope) | [requirements/srs-v1.md](requirements/srs-v1.md) | 1.3 |
 | System architecture | [architecture/architecture.md](architecture/architecture.md) | 1.5 |
-| Use case, class and sequence diagrams, ERD, relational schema | [design/](design/README.md) | 1.3, 1.5, 1.6 |
+| Use case, activity, state, class and sequence diagrams, architecture diagrams, UI sketches, ERD, relational schema | [design/](design/README.md) | 1.3, 1.4, 1.5, 1.6 |
 | Database scripts and design document | [`database/`](../database/README.md) | 1.6, 2.5, 3.5 |
 | Test plan and test cases, Sprint 1 | [testing/test-plan-sprint-1.md](testing/test-plan-sprint-1.md) | 1.8 |
 | API documentation | `docs/api/` | with each module |

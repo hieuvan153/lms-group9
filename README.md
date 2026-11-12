@@ -11,7 +11,7 @@ Software Engineering course project, Group 9. This is a **web application** (bro
 | `database/` | Schema, business-rule triggers, views and a self-checking smoke test for PostgreSQL 18. Proposed design, pending team review. |
 | `backend/` | Not started. Planned: NestJS + Prisma (project skeleton, plan task 1.7). |
 | `frontend/` | Not started. Planned: React + TypeScript + Vite (project skeleton, plan task 1.7). |
-| `docs/` | Sprint 0 documents and the Sprint 1 drafts: SRS v1, architecture, test plan, and version 1 of the use case, class and sequence diagrams and the ERD in [docs/design/](docs/design/README.md). Index in [docs/README.md](docs/README.md). |
+| `docs/` | Sprint 0 documents and the Sprint 1 drafts: SRS v1 with use case specifications, architecture, test plan, UI sketches, and version 1 of the UML diagrams and the ERD in [docs/design/](docs/design/README.md). Index in [docs/README.md](docs/README.md). |
 
 ## Repository layout
 

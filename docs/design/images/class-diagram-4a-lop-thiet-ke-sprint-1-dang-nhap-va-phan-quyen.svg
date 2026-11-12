@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1450" height="1100" viewBox="0 0 1450 1100" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#1c1917" role="img">
+<title>Class diagram 4a — Sprint 1 solution classes: sign-in, sessions and access control</title>
+<rect width="1450" height="1100" fill="#ffffff"/>
+<text x="344.5" y="34" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="bold" fill="#1c1917">Class diagram 4a — Sprint 1 solution classes: sign-in, sessions and access control</text>
+<polyline points="584.5,170 584.5,240" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="585,376 585,450" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="458,545 303,545" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="713,545 841,545" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="185.5,154 185.5,220" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="279,252 380.5,252 380.5,485 458,485" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="660,640 660,710" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="775,778 955,778" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="1010,613 1010,760" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1179,545 1300.5,545 1300.5,712" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1010,250 1010,168" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1200,250 1200,168" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="485.5,640 485.5,992 792,992" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="1140,613 1140,957 967,957" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="1238,318 1412,318 1412,1027 967,1027" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<rect x="492" y="70" width="185" height="100" fill="#ffffff" stroke="#78716c"/>
+<rect x="492" y="70" width="185" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="584.5" y="85" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">SignInPage</text>
+<line x1="492" y1="108" x2="677" y2="108" stroke="#78716c"/>
+<text x="500" y="121" dominant-baseline="central" font-size="12">+signIn()</text>
+<text x="500" y="139" dominant-baseline="central" font-size="12">+signInLocal(email, password)</text>
+<text x="500" y="157" dominant-baseline="central" font-size="12">+showMessage(text)</text>
+<rect x="470" y="240" width="230" height="136" fill="#ffffff" stroke="#78716c"/>
+<rect x="470" y="240" width="230" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="585" y="255" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AuthController</text>
+<line x1="470" y1="278" x2="700" y2="278" stroke="#78716c"/>
+<text x="478" y="291" dominant-baseline="central" font-size="12">+signIn(): Redirect</text>
+<text x="478" y="309" dominant-baseline="central" font-size="12">+handleCallback(code, state): Redirect</text>
+<text x="478" y="327" dominant-baseline="central" font-size="12">+login(email, password): Redirect</text>
+<text x="478" y="345" dominant-baseline="central" font-size="12">+changePassword(current, next)</text>
+<text x="478" y="363" dominant-baseline="central" font-size="12">+signOut()</text>
+<rect x="458" y="450" width="255" height="190" fill="#ffffff" stroke="#78716c"/>
+<rect x="458" y="450" width="255" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="585.5" y="465" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AuthService</text>
+<line x1="458" y1="488" x2="713" y2="488" stroke="#78716c"/>
+<text x="466" y="501" dominant-baseline="central" font-size="12">+startSignIn(): Url</text>
+<text x="466" y="519" dominant-baseline="central" font-size="12">+completeSignIn(code, state): Session</text>
+<text x="466" y="537" dominant-baseline="central" font-size="12">+loginLocal(email, password): Session</text>
+<text x="466" y="555" dominant-baseline="central" font-size="12">+createSession(user): Session</text>
+<text x="466" y="573" dominant-baseline="central" font-size="12">+findSession(sessionId): Session [0..1]</text>
+<text x="466" y="591" dominant-baseline="central" font-size="12">+endSession(sessionId)</text>
+<text x="466" y="609" dominant-baseline="central" font-size="12">+changeLocalPassword(user, current, next)</text>
+<text x="466" y="627" dominant-baseline="central" font-size="12">-verifyState(state)</text>
+<rect x="67" y="450" width="236" height="190" fill="#ffffff" stroke="#78716c"/>
+<rect x="67" y="450" width="236" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="185" y="465" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">MicrosoftOidcClient</text>
+<text x="75" y="493" dominant-baseline="central" font-size="12">-tenantId: String</text>
+<text x="75" y="511" dominant-baseline="central" font-size="12">-clientId: String</text>
+<text x="75" y="529" dominant-baseline="central" font-size="12">-clientSecret: String</text>
+<text x="75" y="547" dominant-baseline="central" font-size="12">-redirectUri: String</text>
+<text x="75" y="565" dominant-baseline="central" font-size="12">-allowedDomain: String</text>
+<line x1="67" y1="578" x2="303" y2="578" stroke="#78716c"/>
+<text x="75" y="591" dominant-baseline="central" font-size="12">+buildAuthorizationUrl(state, nonce): Url</text>
+<text x="75" y="609" dominant-baseline="central" font-size="12">+exchangeCode(code, nonce): Claims</text>
+<text x="75" y="627" dominant-baseline="central" font-size="12">-verifyIdToken(idToken, nonce): Claims</text>
+<rect x="92" y="90" width="187" height="64" fill="#ffffff" stroke="#78716c"/>
+<rect x="92" y="90" width="187" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="185.5" y="105" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">RolesGuard</text>
+<line x1="92" y1="128" x2="279" y2="128" stroke="#78716c"/>
+<text x="100" y="141" dominant-baseline="central" font-size="12">+canActivate(context): Boolean</text>
+<rect x="92" y="220" width="187" height="64" fill="#ffffff" stroke="#78716c"/>
+<rect x="92" y="220" width="187" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="185.5" y="235" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">SessionGuard</text>
+<line x1="92" y1="258" x2="279" y2="258" stroke="#78716c"/>
+<text x="100" y="271" dominant-baseline="central" font-size="12">+canActivate(context): Boolean</text>
+<rect x="841" y="477" width="338" height="136" fill="#ffffff" stroke="#78716c"/>
+<rect x="841" y="477" width="338" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1010" y="492" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">UsersService</text>
+<line x1="841" y1="515" x2="1179" y2="515" stroke="#78716c"/>
+<text x="849" y="528" dominant-baseline="central" font-size="12">+findByEmail(email): User [0..1]</text>
+<text x="849" y="546" dominant-baseline="central" font-size="12">+findOrCreateStudent(studentCode, fullName, email): User</text>
+<text x="849" y="564" dominant-baseline="central" font-size="12">+getActiveRoles(userId): RoleType[]</text>
+<text x="849" y="582" dominant-baseline="central" font-size="12">+createAccount(dto): User</text>
+<text x="849" y="600" dominant-baseline="central" font-size="12">+setStatus(userId, status)</text>
+<rect x="962" y="250" width="276" height="136" fill="#ffffff" stroke="#78716c"/>
+<rect x="962" y="250" width="276" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1100" y="265" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">ClassPolicy</text>
+<line x1="962" y1="288" x2="1238" y2="288" stroke="#78716c"/>
+<text x="970" y="301" dominant-baseline="central" font-size="12">+canManageRoster(user, classId): Boolean</text>
+<text x="970" y="319" dominant-baseline="central" font-size="12">+isResponsibleLecturer(user, classId): Boolean</text>
+<text x="970" y="337" dominant-baseline="central" font-size="12">+isTeaching(userId, classId): Boolean</text>
+<text x="970" y="355" dominant-baseline="central" font-size="12">+hasActiveEnrollment(userId, classId): Boolean</text>
+<text x="970" y="373" dominant-baseline="central" font-size="12">+canViewMaterial(user, publication): Boolean</text>
+<rect x="955" y="132" width="110" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="1010" y="150" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">Enrollment</text>
+<rect x="1111" y="132" width="178" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="1200" y="150" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">TeachingAssignment</text>
+<rect x="625" y="710" width="150" height="136" fill="#ffffff" stroke="#78716c"/>
+<rect x="625" y="710" width="150" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="700" y="725" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Session</text>
+<text x="633" y="753" dominant-baseline="central" font-size="12">-id: String</text>
+<text x="633" y="771" dominant-baseline="central" font-size="12">-csrfToken: String</text>
+<text x="633" y="789" dominant-baseline="central" font-size="12">-createdAt: DateTime</text>
+<text x="633" y="807" dominant-baseline="central" font-size="12">-expiresAt: DateTime</text>
+<line x1="625" y1="820" x2="775" y2="820" stroke="#78716c"/>
+<text x="633" y="833" dominant-baseline="central" font-size="12">+isExpired(): Boolean</text>
+<rect x="955" y="760" width="110" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="1010" y="778" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">User</text>
+<rect x="1228" y="712" width="145" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="1300.5" y="730" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">RoleAssignment</text>
+<rect x="792" y="915" width="175" height="154" fill="#ffffff" stroke="#78716c"/>
+<rect x="792" y="915" width="175" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="879.5" y="930" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">PrismaService</text>
+<line x1="792" y1="953" x2="967" y2="953" stroke="#78716c"/>
+<text x="800" y="966" dominant-baseline="central" font-size="12">+findUnique(model, where)</text>
+<text x="800" y="984" dominant-baseline="central" font-size="12">+findMany(model, where)</text>
+<text x="800" y="1002" dominant-baseline="central" font-size="12">+create(model, data)</text>
+<text x="800" y="1020" dominant-baseline="central" font-size="12">+update(model, where, data)</text>
+<text x="800" y="1038" dominant-baseline="central" font-size="12">+upsert(model, where, data)</text>
+<text x="800" y="1056" dominant-baseline="central" font-size="12">+transaction(work)</text>
+<polyline points="580,230 584.5,240 589,230" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="580.5,440 585,450 589.5,440" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="594.5" y="430" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="313,540.5 303,545 313,549.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="320.5" y="535" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="831,549.5 841,545 831,540.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="823.5" y="535" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="181,210 185.5,220 190,210" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="448,489.5 458,485 448,480.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="440.5" y="475" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="655.5,700 660,710 664.5,700" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="945,782.5 955,778 945,773.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="790" y="768" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="937.5" y="768" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="865" y="768" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">signed-in user</text>
+<polyline points="1005.5,750 1010,760 1014.5,750" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1296,702 1300.5,712 1305,702" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1014.5,178 1010,168 1005.5,178" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1204.5,178 1200,168 1195.5,178" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="782,996.5 792,992 782,987.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="774.5" y="982" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="977,952.5 967,957 977,961.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="984.5" y="947" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="977,1022.5 967,1027 977,1031.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="984.5" y="1017" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="185.5,330 185.5,284" fill="none" stroke="#0f6e56" stroke-dasharray="3 3"/>
+<polygon points="30,330 288,330 300,342 300,376 30,376" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="288,330 288,342 300,342" fill="none" stroke="#0f6e56"/>
+<text x="38" y="344.5" dominant-baseline="central" font-size="12" fill="#085041">guards run before every controller operation</text>
+<text x="38" y="361.5" dominant-baseline="central" font-size="12" fill="#085041">except signIn(), handleCallback() and login()</text>
+<polyline points="694,1042 792,1042" fill="none" stroke="#0f6e56" stroke-dasharray="3 3"/>
+<polygon points="440,1010 682,1010 694,1022 694,1056 440,1056" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="682,1010 682,1022 694,1022" fill="none" stroke="#0f6e56"/>
+<text x="448" y="1024.5" dominant-baseline="central" font-size="12" fill="#085041">wraps the Prisma client; model names the</text>
+<text x="448" y="1041.5" dominant-baseline="central" font-size="12" fill="#085041">entity, e.g. findUnique(User, where)</text>
+<rect x="30" y="730" width="338" height="154" fill="#ffffff" stroke="#a8a29e"/>
+<text x="38" y="745" dominant-baseline="central" font-size="12" font-weight="bold">Legend</text>
+<text x="55" y="770" text-anchor="middle" dominant-baseline="central" font-size="12">-  +</text>
+<text x="84" y="770" dominant-baseline="central" font-size="12" fill="#57534e">visibility: - private, + public</text>
+<line x1="38" y1="794" x2="72" y2="794" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="62,798.5 72,794 62,789.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="84" y="794" dominant-baseline="central" font-size="12" fill="#57534e">association with navigation: holds a reference to</text>
+<line x1="38" y1="818" x2="72" y2="818" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="62,822.5 72,818 62,813.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="84" y="818" dominant-baseline="central" font-size="12" fill="#57534e">dependency: uses (calls, creates, takes or returns)</text>
+<rect x="38" y="834" width="34" height="16" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="84" y="842" dominant-baseline="central" font-size="12" fill="#57534e">context class, detailed in another class diagram</text>
+<text x="55" y="866" text-anchor="middle" dominant-baseline="central" font-size="12">[0..1]</text>
+<text x="84" y="866" dominant-baseline="central" font-size="12" fill="#57534e">optional value (may be absent)</text>
+</svg>

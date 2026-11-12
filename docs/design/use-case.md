@@ -4,36 +4,81 @@ Vẽ ngày 2026-11-11 từ mục 6 Business Rules và mục 7 System Functions c
 
 Bản để sửa bằng draw.io, mỗi sơ đồ một trang: [use-case.drawio](drawio/use-case.drawio). Mỗi sơ đồ có bản PNG cùng tên. Chữ trên hình viết bằng tiếng Anh.
 
-Sơ đồ 1 và 2 được vẽ lại ngày 2026-11-12 theo Quyết định; sơ đồ 3 giữ nguyên.
+Sơ đồ 1 và 2 được vẽ lại ngày 2026-11-12 theo Quyết định. Cùng ngày, cả ba sơ đồ được chỉnh lần nữa cho đúng quy tắc trong slide bài 10 của môn học (Requirement modeling with scenarios and use cases): xem #Chỉnh theo slide ngày 2026-11-12.
 
 ## Cách đọc
 
-- Actor: Student, Lecturer, Admin. Responsible Lecturer là Lecturer có thêm quyền trong một lớp (mũi tên tổng quát hóa tới Lecturer), không phải role thứ tư
-- User (chữ nghiêng) là actor trừu tượng mà Student, Lecturer và Admin kế thừa; nó giữ các use case chung như đăng nhập và nhận thông báo để các đường nối không cắt nhau
-- Microsoft identity platform là actor phụ của use case đăng nhập: sinh viên và giảng viên xác thực ở đó bằng tài khoản Microsoft của trường (OpenID Connect)
+- Actor: Student, Lecturer, Admin. Responsible Lecturer (giảng viên phụ trách một lớp) và Lead Lecturer (trưởng nhóm chuyên môn) là Lecturer có thêm quyền trong một phạm vi, nên có mũi tên tổng quát hóa tới Lecturer; đây không phải role thứ tư hay thứ năm
+- User (chữ nghiêng) là actor trừu tượng mà Student, Lecturer và Admin kế thừa; nó giữ các use case chung (Sign in, Sign out, xem thông báo) để các đường nối không cắt nhau
+- Microsoft identity platform là actor phụ của use case Sign in: sinh viên và giảng viên xác thực ở đó bằng tài khoản Microsoft của trường (OpenID Connect)
 - Scheduler là actor phụ: job tự nộp bài khi hết giờ
-- Mã F trong ngoặc trỏ tới chức năng ở mục 7 của Doc
-- Không còn nét đứt «unconfirmed» hay «proposed»: duyệt đề (BR21, F3.8) và mật khẩu (F7.2) đã được chốt ngày 2026-11-12
-- Elip xanh lá: use case được «include» hoặc «extend», không có actor gọi trực tiếp
+- Tên use case là một động từ kèm một cụm danh từ; mã F ghi dưới tên trỏ tới chức năng ở mục 7 của Doc. Một chức năng F gồm nhiều thao tác thì tách thành nhiều use case mang cùng mã F
+- Elip tím: use case có actor gọi trực tiếp. Elip xanh lá: use case dùng chung, được «include» hoặc «extend» từ ít nhất hai use case khác (Grade attempt automatically, Correct score, Notify affected users)
+- Ghi chú (hình tờ giấy gấp góc) ghi điều kiện và bước xử lý bên trong của hệ thống: kiểm tra quyền truy cập, kiểm tra cấu hình đề, điều kiện duyệt đề. Các bước này không vẽ thành use case; chi tiết nằm ở đặc tả use case trong SRS v1
 
 ## Thay đổi ngày 2026-11-12
 
 - **Đăng nhập (BR22, F7.1):** "Log in / Log out" đổi thành "Sign in / Sign out". Sinh viên và giảng viên đăng nhập bằng tài khoản Microsoft của trường; Admin và tài khoản test dùng email với mật khẩu riêng. Chỉ nhận email đã có tài khoản LMS đang hoạt động, không có tự đăng ký
 - **Mật khẩu (F7.2):** "Change own password" đổi thành "Change own local password", chuyển từ User sang Admin (và tài khoản test). Mật khẩu tạm phải đổi ở lần đăng nhập đầu; Admin đặt lại được
-- **Duyệt đề (BR21, F3.8):** "Approve assessed exam" đổi thành "Approve midterm or final exam", nét liền. Chỉ đề giữa kỳ và cuối kỳ cần trưởng nhóm chuyên môn duyệt trước khi công bố; quiz tuần và quiz luyện tập công bố không cần duyệt. Mũi tên «extend» tới "Publish assessment" có điều kiện `[midterm or final exam]`
+- **Duyệt đề (BR21, F3.8):** "Approve assessed exam" đổi thành "Approve midterm or final exam", nét liền. Chỉ đề giữa kỳ và cuối kỳ cần trưởng nhóm chuyên môn duyệt trước khi công bố; quiz tuần và quiz luyện tập công bố không cần duyệt. Mũi tên «extend» tới "Publish assessment" có điều kiện `[midterm or final exam]` (mũi tên này đã bỏ ở lượt chỉnh theo slide, xem mục dưới)
 - **Duyệt câu hỏi (BR17):** ghi chú ở "Review question version": phiên bản câu hỏi do một giảng viên không phải tác giả duyệt
+
+## Chỉnh theo slide ngày 2026-11-12
+
+Đối chiếu với slide bài 10 (đặt tên trang 25–26, actor trang 18–22 và 33–36, «extend» và «include» trang 39–50, lời giải sai trang 57).
+
+- **Tên use case:** mỗi tên là một động từ và một cụm danh từ. Tên ghép hai việc được tách thành hai use case hoặc đổi tên; mã F giữ nguyên
+- **Bước xử lý bên trong:** các elip "Check…", "Validate…" chỉ là bước của hệ thống trong một use case, không phải use case. Chúng được chuyển thành ghi chú và đưa vào đặc tả. «include» chỉ còn ở hành vi mà từ hai use case trở lên dùng chung
+- **Sơ đồ 1:** không còn «include». Điều kiện xem học liệu (enrollment đang hoạt động, trong khung thời gian mở, kể cả khi dùng link trực tiếp) và việc thông báo khi công bố học liệu nằm trong ghi chú
+- **Sơ đồ 2, ngân hàng câu hỏi (F3.1):** Admin tạo ngân hàng và cấp quyền; giảng viên có quyền trên ngân hàng soạn, sửa và duyệt câu hỏi (quyền author để soạn, manage để duyệt)
+- **Sơ đồ 2, duyệt đề (BR21, F3.8):** Lead Lecturer là actor riêng, chuyên biệt hóa Lecturer, và là người thực hiện "Approve midterm or final exam". Bỏ mũi tên «extend» giữa duyệt đề và "Publish assessment"; việc đề giữa kỳ và cuối kỳ phải được duyệt trước là điều kiện của công bố, ghi trong ghi chú cạnh "Publish assessment" cùng với kiểm tra cấu hình (BR4) và thông báo (BR20)
+- **Sơ đồ 3:** "Correct score" và "Notify affected users" vẫn là use case dùng chung vì có nhiều use case cùng gọi
+
+### Tên cũ và tên mới
+
+| Sơ đồ | Tên cũ | Tên mới |
+|---|---|---|
+| 1 | Sign in / Sign out (F7.1) | Sign in; Sign out |
+| 1 | Browse and download released materials (F2.4) | View released materials |
+| 1 | Create material / upload version (F2.1) | Create material; Upload material version |
+| 1 | Publish, update or hide material (F2.3) | Publish material; Switch published version; Hide published material |
+| 1 | Create class and change its status (F1.2) | Create class; Change class status |
+| 1 | Manage courses and terms (F1.1) | Manage courses; Manage terms |
+| 1 | Change own local password (F7.2) | Change local password |
+| 1 | Assign and revoke roles (F7.4) | Change user roles |
+| 1 | Back up and restore data (F7.6) | Back up data; Restore data |
+| 1 | Check enrollment and release conditions («include») | bỏ, thành ghi chú ở View released materials |
+| 1 | Notify affected users (BR20) («include») | bỏ, thành ghi chú ở Publish material |
+| 2 | Manage question bank and grants (F3.1) | Create question bank; Grant bank permission (Admin) |
+| 2 | Create or edit question (F3.2) | Create question; Edit question |
+| 2 | View assessment rules and calendar (F4.1) | View upcoming assessments |
+| 2 | Start or resume attempt (F4.2) | Start attempt; Resume attempt |
+| 2 | Answer with autosave (F4.3) | Answer questions |
+| 2 | Auto-submit overdue attempt (F4.4) | Submit overdue attempt |
+| 2 | Validate assessment configuration (BR4) («include») | bỏ, thành ghi chú ở Publish assessment |
+| 2 | Notify affected users (BR20) («include») | bỏ, thành ghi chú ở Publish assessment |
+| 2 | Check eligibility («include») | bỏ, thành ghi chú ở Start attempt |
+| 3 | Receive notifications / mark as read (F6.4) | View notifications; Mark notification as read |
+| 3 | View own progress and deadlines (F6.1) | View own progress |
+| 3 | Review responses and class results (F5.2) | Review class results |
+| 3 | Release responses and answers (F5.4) | Release correct answers |
+| 3 | Correct score (new result version) | Correct score |
+
+Các use case không có trong bảng giữ nguyên tên. Sơ đồ 1 có 25 use case, sơ đồ 2 có 18, sơ đồ 3 có 15.
 
 ## Chia 3 sơ đồ
 
 | Sơ đồ | Nghiệp vụ | Nội dung |
 |---|---|---|
-| 1 Quản trị, lớp học và học liệu | BP7, BP1, BP2 | Đăng nhập (Microsoft hoặc mật khẩu riêng), đổi mật khẩu riêng, tài khoản và vai trò, học phần, lớp, phân công, roster, học liệu |
-| 2 Soạn đề và làm bài | BP3, BP4 | Ngân hàng câu hỏi, soạn và công bố đề, duyệt đề giữa kỳ và cuối kỳ, khung thi, làm bài, tự nộp, ngoại lệ |
+| 1 Quản trị, lớp học và học liệu | BP7, BP1, BP2 | Đăng nhập và đăng xuất (Microsoft hoặc mật khẩu riêng), đổi mật khẩu riêng, tài khoản và vai trò, học phần, học kỳ, lớp, phân công, roster, học liệu, audit log, sao lưu và khôi phục |
+| 2 Soạn đề và làm bài | BP3, BP4 | Tạo ngân hàng câu hỏi và cấp quyền, soạn và duyệt câu hỏi, soạn và công bố đề, duyệt đề giữa kỳ và cuối kỳ, khung thi, làm bài, tự nộp, chấm tự động, ngoại lệ |
 | 3 Kết quả và thông báo | BP5, BP6 | Rà kết quả, công bố điểm, mở đáp án, xuất điểm, phúc khảo, chấm lại, tiến độ, thông báo |
 
 ## 1 Quản trị, lớp học và học liệu
 
 ![Use Case 1 Quản trị, lớp học và học liệu](images/use-case-1-quan-tri-lop-hoc-va-hoc-lieu.svg)
+
+Đây là phạm vi của Sprint 1. Mỗi use case của sơ đồ này có mã UC-1 tới UC-25 và một bảng đặc tả (mục tiêu, actor, trigger, tiền điều kiện, hậu điều kiện, luồng chính, luồng thay thế, ngoại lệ) trong SRS v1 ở thư mục code, `docs/requirements/srs-v1.md`. Luồng hoạt động và trạng thái của các đối tượng chính: [Activity và State Diagram](activity-state-diagram.md).
 
 ## 2 Soạn đề và làm bài
 
