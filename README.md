@@ -19,6 +19,8 @@ Software Engineering course project, Group 9. This is a **web application** (bro
 .
 ├── database/            SQL schema (01 → 02 → 03), ERD, design document, tests
 ├── docs/                Design diagrams and notes; requirements, architecture, API and reports
+├── specs/               Feature specifications, plans and task lists (Spec Kit), one folder per feature
+├── .specify/            Spec Kit templates and the project constitution
 ├── .github/             Pull request and issue templates, CI workflows
 ├── docker-compose.yml   Local PostgreSQL 18 (database only, for now)
 ├── .env.example         Environment variables; copy to .env
