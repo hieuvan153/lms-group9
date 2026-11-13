@@ -169,12 +169,12 @@ For each use case of SRS section 3 that is built in Sprint 1 there is one case f
 | UC-1 Sign in, UC-2 Sign out, UC-20 Change local password | T-7.1-1, T-7.2-7 | T-7.1-2 to T-7.1-5, T-7.2-1 to T-7.2-6 |
 | UC-21 Manage user accounts, UC-22 Change user roles | T-7.4-4 | T-7.4-1 to T-7.4-3 |
 | UC-17 Manage courses, UC-18 Manage terms | T-1.1-3 | T-1.1-1, T-1.1-2 |
-| UC-15 Create class, UC-16 Change class status, UC-4 View my classes | T-1.2-5, T-1.2-3 | T-1.2-1, T-1.2-2, T-1.2-4 |
+| UC-15 Create class, UC-16 Change class status, UC-4 View my classes | T-1.2-5, T-1.2-3 | T-1.2-1, T-1.2-2, T-1.2-4, T-1.2-6 |
 | UC-14 Assign lecturers | T-1.3-2 | T-1.3-1, T-1.3-3 |
-| UC-11 Import class roster, UC-13 Delegate roster management | T-1.4-1 | T-1.4-2 to T-1.4-8 |
+| UC-11 Import class roster, UC-13 Delegate roster management | T-1.4-1 | T-1.4-2 to T-1.4-9 |
 | UC-12 Change enrollment status | T-1.5-1 | T-1.5-2, T-1.5-3 |
 | UC-5 Create material, UC-6 Upload material version, UC-19 Upload course syllabus | T-2.1-1 | T-2.1-2 to T-2.1-5 |
-| UC-8 Publish material, UC-9 Switch published version, UC-10 Hide published material, UC-7 Organize content by chapter or week | T-2.2-2 | T-2.2-1, T-2.2-3, T-2.2-4 |
+| UC-8 Publish material, UC-9 Switch published version, UC-10 Hide published material, UC-7 Organize content by chapter or week | T-2.2-2 | T-2.2-1, T-2.2-3, T-2.2-4, T-2.2-5 |
 | UC-3 View released materials | T-2.3-1 | T-2.3-2 to T-2.3-9 |
 | Access control (applies to every use case) | T-7.3-5 | T-7.3-1 to T-7.3-4 |
 
@@ -222,6 +222,7 @@ T-2.1-4, T-2.1-5, T-2.3-5, T-2.3-6 and T-2.3-7 need an exact file size or an exa
 | T-1.2-3 | US-1.2 | UC basic | S1 is signed in | S1 opens "my classes" | Only class A is listed | | |
 | T-1.2-4 | US-1.2 | UC alternative | Run last in this group. M1 is published to class A | A1 closes class A; S1 opens M1 | Still opens, read-only | | |
 | T-1.2-5 | US-1.2 | EP valid; UC basic | No class `SE101-C` in term `2026-1` | A1 creates a class with code `SE101-C` for course `SE101` in term `2026-1` | Class created as a draft | | |
+| T-1.2-6 | US-1.2 | EP invalid; UC alternative | A1 has created draft class `SE101-D` with S1 enrolled and L2 assigned as supporting lecturer | S1 opens "my classes"; L2 opens "my classes"; A1 opens the class administration | `SE101-D` is not listed for S1 and L2; A1 sees it with status Draft | | |
 | T-1.3-1 | US-1.3 | EP invalid | L1 is the responsible lecturer of class A | A1 assigns L2 as a second responsible lecturer of class A | Refused | | |
 | T-1.3-2 | US-1.3 | UC basic | L1 is the responsible lecturer of class A | A1 replaces L1 by L2 as responsible lecturer. Afterwards A1 replaces L2 by L1 again | Old assignment ended, new one current, both in the history with their dates | | |
 | T-1.3-3 | US-1.3 | EP invalid | S1 is enrolled in class A; A1 has also given S1 the Lecturer role (staff code GV009) | A1 assigns S1 as supporting lecturer of class A | Refused | | |
@@ -233,6 +234,7 @@ T-2.1-4, T-2.1-5, T-2.3-5, T-2.3-6 and T-2.3-7 need an exact file size or an exa
 | T-1.4-6 | US-1.4 | EP valid | A1 has granted L1 roster delegation for class A | L1 imports `roster-delegated.xlsx` into class A | Allowed; summary: 1 enrolled, 1 created | | |
 | T-1.4-7 | US-1.4 | EP invalid | – | A1 imports `roster-bad-email.xlsx` into class A | Row 2 rejected: email badly formed; no account created | | |
 | T-1.4-8 | US-1.4 | EP invalid | `s2@lms.test` belongs to student code 20260002 | A1 imports `roster-other-code.xlsx` into class A | Row 2 rejected: the email belongs to another student code | | |
+| T-1.4-9 | US-1.4 | EP invalid | Student code 20260001 has an account with `s1@lms.test` | A1 imports `roster-email-mismatch.xlsx` (20260001, Student One, `other1@lms.test`) into class B | Row 2 rejected: email differs from the account of this student code; the account keeps `s1@lms.test`; no enrollment in class B | | |
 | T-1.5-1 | US-1.5 | UC basic; DT R5 | S2 is enrolled in class A | A1 suspends S2's enrollment with reason "Long absence"; S2 opens M1 | History row added with who and when; S2 no longer opens class A materials | | |
 | T-1.5-2 | US-1.5 | EP invalid | S1 is enrolled in class A | A1 changes S1's enrollment to withdrawn with an empty reason | Refused | | |
 | T-1.5-3 | US-1.5 | UC alternative | S2's enrollment is suspended (after T-1.5-1) | A1 reactivates S2's enrollment with reason "Returned"; S2 opens M1 | History row added; S2 opens M1 again | | |
@@ -250,6 +252,7 @@ T-2.1-4, T-2.1-5, T-2.3-5, T-2.3-6 and T-2.3-7 need an exact file size or an exa
 | T-2.2-2 | US-2.2 | EP valid; UC basic | Version 1 of M1 is published to class A | L1 switches the publication of M1 from version 1 to version 2 | S1 sees version 2; the history has two rows | | |
 | T-2.2-3 | US-2.2 | DT R2 | M2 is not published | L1 publishes version 1 of M2 to class A in Week 2 with release time tomorrow 08:00; S1 opens the materials of class A | S1 does not see M2 today | | |
 | T-2.2-4 | US-2.2 | UC alternative | M3 belongs to course `DB101` | L1 publishes M3 to class A | Refused | | |
+| T-2.2-5 | US-2.2 | EP invalid; EP valid | M2 has version 1 (PDF) and version 2 (`week2-notes.docx`) | L1 publishes version 2 with download not allowed; then L1 publishes version 1 with download not allowed | The first request is refused: download can be switched off only for PDF files and images. The second is accepted | | |
 | T-2.3-1 | US-2.3 | DT R1; UC basic | M1 is published and visible; S1 is enrolled | S1 opens M1 and copies the file URL | The PDF opens in the browser | | |
 | T-2.3-2 | US-2.3 | DT R4 | L1 has hidden the publication of M1 | S1 requests the file URL copied in T-2.3-1. Afterwards L1 shows M1 again | Not allowed | | |
 | T-2.3-3 | US-2.3 | DT R5 | S3 is not enrolled in class A | S3 requests the file URL of M1 | Not allowed | | |
@@ -267,13 +270,13 @@ Every story of SRS version 1 has at least one positive and one negative case. Ev
 | Story | Cases | Story | Cases |
 |---|---|---|---|
 | US-7.1 | T-7.1-1 to T-7.1-5 | US-1.3 | T-1.3-1 to T-1.3-3 |
-| US-7.2 | T-7.2-1 to T-7.2-7 | US-1.4 | T-1.4-1 to T-1.4-8 |
+| US-7.2 | T-7.2-1 to T-7.2-7 | US-1.4 | T-1.4-1 to T-1.4-9 |
 | US-7.3 | T-7.3-1 to T-7.3-5 | US-1.5 | T-1.5-1 to T-1.5-3 |
 | US-7.4 | T-7.4-1 to T-7.4-4 | US-2.1 | T-2.1-1 to T-2.1-5 |
-| US-1.1 | T-1.1-1 to T-1.1-3 | US-2.2 | T-2.2-1 to T-2.2-4 |
-| US-1.2 | T-1.2-1 to T-1.2-5 | US-2.3 | T-2.3-1 to T-2.3-9 |
+| US-1.1 | T-1.1-1 to T-1.1-3 | US-2.2 | T-2.2-1 to T-2.2-5 |
+| US-1.2 | T-1.2-1 to T-1.2-6 | US-2.3 | T-2.3-1 to T-2.3-9 |
 
-Total: 61 cases.
+Total: 64 cases.
 
 ## 8. Reporting
 

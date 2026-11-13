@@ -30,7 +30,7 @@ Sơ đồ 1 và 2 được vẽ lại ngày 2026-11-12 theo Quyết định. Cù
 - **Tên use case:** mỗi tên là một động từ và một cụm danh từ. Tên ghép hai việc được tách thành hai use case hoặc đổi tên; mã F giữ nguyên
 - **Bước xử lý bên trong:** các elip "Check…", "Validate…" chỉ là bước của hệ thống trong một use case, không phải use case. Chúng được chuyển thành ghi chú và đưa vào đặc tả. «include» chỉ còn ở hành vi mà từ hai use case trở lên dùng chung
 - **Sơ đồ 1:** không còn «include». Điều kiện xem học liệu (enrollment đang hoạt động, trong khung thời gian mở, kể cả khi dùng link trực tiếp) và việc thông báo khi công bố học liệu nằm trong ghi chú
-- **Sơ đồ 2, ngân hàng câu hỏi (F3.1):** Admin tạo ngân hàng và cấp quyền; giảng viên có quyền trên ngân hàng soạn, sửa và duyệt câu hỏi (quyền author để soạn, manage để duyệt)
+- **Sơ đồ 2, ngân hàng câu hỏi (F3.1):** Admin tạo ngân hàng; Admin và giảng viên có quyền manage cấp quyền (quyết định ngày 2026-11-13); giảng viên có quyền trên ngân hàng soạn, sửa và duyệt câu hỏi (quyền author để soạn, manage để duyệt và cấp quyền)
 - **Sơ đồ 2, duyệt đề (BR21, F3.8):** Lead Lecturer là actor riêng, chuyên biệt hóa Lecturer, và là người thực hiện "Approve midterm or final exam". Bỏ mũi tên «extend» giữa duyệt đề và "Publish assessment"; việc đề giữa kỳ và cuối kỳ phải được duyệt trước là điều kiện của công bố, ghi trong ghi chú cạnh "Publish assessment" cùng với kiểm tra cấu hình (BR4) và thông báo (BR20)
 - **Sơ đồ 3:** "Correct score" và "Notify affected users" vẫn là use case dùng chung vì có nhiều use case cùng gọi
 
@@ -49,7 +49,7 @@ Sơ đồ 1 và 2 được vẽ lại ngày 2026-11-12 theo Quyết định. Cù
 | 1 | Back up and restore data (F7.6) | Back up data; Restore data |
 | 1 | Check enrollment and release conditions («include») | bỏ, thành ghi chú ở View released materials |
 | 1 | Notify affected users (BR20) («include») | bỏ, thành ghi chú ở Publish material |
-| 2 | Manage question bank and grants (F3.1) | Create question bank; Grant bank permission (Admin) |
+| 2 | Manage question bank and grants (F3.1) | Create question bank (Admin); Grant bank permission (Admin, Lecturer có quyền manage) |
 | 2 | Create or edit question (F3.2) | Create question; Edit question |
 | 2 | View assessment rules and calendar (F4.1) | View upcoming assessments |
 | 2 | Start or resume attempt (F4.2) | Start attempt; Resume attempt |
