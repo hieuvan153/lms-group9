@@ -20,7 +20,7 @@ Online Learning & Assessment System (LMS), Group 9. Course Milestone 2. Version 
 
 **Sign-in.** Students and lecturers sign in with their university Microsoft account. The LMS only accepts a Microsoft account whose e-mail belongs to the university's domain and already has an active LMS account, created by an Admin or by a roster import. Admin and test accounts sign in with a local password, which is temporary when the account is created and must be changed at the first sign-in.
 
-**Constraints.** No self-registration, no e-mail sending, no integration with other university systems. This version sets no rule that locks an account after failed sign-ins and no rule that ends a session after a time limit.
+**Constraints.** No self-registration, no e-mail sending, no integration with other university systems. This version sets no rule that locks an account after failed sign-ins. A session ends after 12 hours without use or at sign-out.
 
 ## 3. Use cases in this version
 
@@ -397,7 +397,7 @@ One table per use case: goal, actors, trigger, preconditions, postconditions, th
 - Admin creates a class for one course and one term with a class code that is unique in the term. A new class is a draft.
 - Admin activates a class. Activation is refused unless the class has exactly one responsible lecturer.
 - Admin closes a class at the end of the term. In a closed class, students still open published materials and their own results, nobody starts a new attempt, and nothing new is published.
-- Students and lecturers see a list of their own classes with course, term and status.
+- Students and lecturers see a list of their own classes with course, term and status. Draft classes are not listed; only an Admin sees them.
 
 **US-1.3 Teaching assignments.** ER3, BR16.
 - Admin assigns lecturers to a class as responsible or supporting. A class has at most one current responsible lecturer.
@@ -407,7 +407,7 @@ One table per use case: goal, actors, trigger, preconditions, postconditions, th
 **US-1.4 Import roster.** BR2, F1.4.
 - Admin, or the responsible lecturer when roster management has been delegated, uploads an .xlsx file with a header row and the columns student code, full name, email.
 - For each row: if no account has that student code, the system creates one with the Student role and the given email; then it creates an active enrollment in the class.
-- A row is rejected, with the reason shown, when the code or email is missing or badly formed, the email belongs to a different student code, or the user currently teaches the class. A student already enrolled is skipped and reported.
+- A row is rejected, with the reason shown, when the code or email is missing or badly formed, the email belongs to a different student code, the student code already has an account with a different email, or the user currently teaches the class. A student already enrolled is skipped and reported.
 - Valid rows are imported even if other rows fail. The result shows how many were enrolled, created, skipped and rejected, with the row numbers.
 
 **US-1.5 Enrollment status.** ER3, BR2.
@@ -430,7 +430,7 @@ One table per use case: goal, actors, trigger, preconditions, postconditions, th
 
 **US-2.3 Student access.** BR2, BR3.
 - A student with an active enrollment sees the class's published materials whose release time has passed and end time has not, grouped by chapter or week.
-- PDF files and images open in the browser; other files download. When download is not allowed, only the in-browser view is offered.
+- PDF files and images open in the browser; other files download. When download is not allowed, only the in-browser view is offered. Download can be switched off only for PDF files and images; other files are always downloadable.
 - A request for a material that is hidden, not yet released, expired, or of another class is refused, including when the student uses a direct link.
 
 ## 5. Behaviour models
@@ -480,12 +480,22 @@ NFR1–NFR12 of the System-wide Requirements Outline apply. For this version the
 
 The entities of this version are User, Role, Student, Lecturer, Department, AcademicTerm, Course, Class, Enrollment and its status history, TeachingAssignment, Material, MaterialVersion, MaterialPublication and its version history. See ERD 1 and ERD 2 and Database Design schemas 1 and 2.
 
-## 9. Assumptions to confirm
+## 9. Decisions and remaining assumptions
 
-These were chosen by the team so work can start. They are not yet agreed in a sprint review.
+Decided by the Product Owner and the Scrum Master on 13 Nov 2026:
 
 1. A student who was withdrawn from a class and appears again in a roster file is reported, not reactivated automatically.
-2. The file size limit of 50 MB and the list of allowed types are configuration values.
-3. Any lecturer of a class may place a material in a chapter or week as a draft entry (UC-7); only the responsible lecturer publishes it (UC-8).
-4. In a closed class the roster import, the placement of content, the switch of a published version and hiding are refused, because a closed class is read-only.
-5. The stories do not say when an enrollment becomes completed; UC-12 lets the actor set it by hand.
+2. Any lecturer of a class may place a material in a chapter or week as a draft entry (UC-7); only the responsible lecturer publishes it (UC-8).
+3. A closed class is read-only for everything new: roster import, placement of content, publication, switch of a published version and hiding are refused. Reading stays possible.
+4. An enrollment becomes completed only when an Admin or a delegated responsible lecturer sets it by hand (UC-12). Any status may be changed to any other status, with a reason.
+5. Draft classes are not listed in "My classes"; only an Admin sees them.
+6. A roster row whose student code already has an account with a different email is rejected.
+7. An Admin does not open the materials of a class. Lecturers of the class see hidden and not-yet-released publications.
+8. Download can be switched off only for PDF files and images.
+9. The Admin types the temporary password of an account. An Admin cannot suspend the own account or revoke the own Admin role.
+10. A lecturer and a course must each belong to a department.
+11. A session ends after 12 hours without use.
+
+Still an assumption:
+
+1. The file size limit of 50 MB and the list of allowed types are configuration values.

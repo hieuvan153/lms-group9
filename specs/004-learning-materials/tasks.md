@@ -243,3 +243,9 @@ The tester writes the Playwright journeys and the decision-table test from test 
 | US3 | 14 other class, made-up id | `access-decision-table.api-spec.ts` "random id identical" |
 | US3 | 15 current version only | `switch-hide-show.api-spec.ts` "student gets version 2" |
 | US3 | 16 Admin | `access-decision-table.api-spec.ts` "Admin 403" |
+
+## Changes after the decisions of 13 Nov 2026
+
+- [ ] T064 [P] [US2] Add to `backend/test/materials/publication.api-spec.ts`: publish a .docx version with `allowDownload` false → 409 `download_required`; the same for a PDF → 201; switch a view-only PDF publication to a .docx version → 409 `download_required` → verify: fails before T065
+- [ ] T065 [US2] In `backend/src/materials/materials.service.ts` (`publish`, `updatePublication`, `switchVersion`) refuse `allowDownload` false unless the version is a PDF or an image → verify: T064 passes
+- [ ] T066 [US2] In `frontend/src/features/materials/PublishMaterialPage.tsx` hide or disable switching "Allow download" off for versions that are not PDF or image → verify: `e2e/tests/materials-publish.spec.ts` shows the option disabled for the Word file of the seed

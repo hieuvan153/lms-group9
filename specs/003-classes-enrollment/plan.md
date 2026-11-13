@@ -255,3 +255,12 @@ No violation of the constitution; nothing to justify.
 4. **Existing student code with a different e-mail in the file**: enrolled by code (assumption). The Product Owner may prefer a rejection or a warning in the summary.
 5. **Manual single enrollment**: State diagram 2 mentions "ghi danh tay" (enrolling by hand) and the class diagram has `Class.enroll(student)`, but the SRS has no use case for it. Not built.
 6. **Where the delegation switch is**: UC-13 says "opens the teaching assignments of the class"; UI sketch 4 draws the check box on the roster page. The plan follows the sketch and also shows the state in the assignment list.
+
+## Decisions of 13 Nov 2026
+
+From `Questions_Human.md` (B5 to B10). Two answers change the design:
+
+1. **Draft classes (open question 1): not listed.** `ClassesService.listForUser` returns only classes with status `active` or `closed`. `GET /api/classes/:id` answers `not_allowed` to a student or lecturer of a draft class. The Admin list `GET /api/classes` is unchanged.
+2. **Existing student code with a different e-mail (open question 4): the row is rejected.** In `RosterImportService.validateRows`, after the format checks: when an account with the student code exists and its e-mail (lower-cased) differs from the e-mail of the row, the row gets `{ outcome: 'rejected', reason: 'email_mismatch' }` and `findOrCreateStudent` is not called for it. The summary shows "E-mail differs from the account of this student code". Add one fixture file `roster-email-mismatch.xlsx` and one case in `roster-import.api-spec.ts`.
+
+Answered as assumed, no change: open question 2 (any status change), 3 (department of a course), 5 (no manual single enrollment). Open question 6 (place of the delegation switch) follows the sketch.

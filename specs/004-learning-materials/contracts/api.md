@@ -110,7 +110,7 @@ Every refusal is 403 `not_allowed`, also when the id in the address does not exi
 | | |
 |---|---|
 | Who | Responsible lecturer |
-| Body | `materialId` (UUID), `materialVersionId` (UUID), `unitType`, `unitNo` (1–99), `sortOrder` (0–999, default 0), `releaseAt` (optional), `availableUntil` (optional), `allowDownload` (optional, default true) |
+| Body | `materialId` (UUID), `materialVersionId` (UUID), `unitType`, `unitNo` (1–99), `sortOrder` (0–999, default 0), `releaseAt` (optional), `availableUntil` (optional), `allowDownload` (optional, default true; `false` only for a PDF or image version, otherwise 409 `download_required`) |
 | Success | 201 Publication with `status` `published` when the class had no entry for the material; 200 Publication when a `draft` or `hidden` entry was published with these values |
 | Errors | 403 `not_allowed` (supporting lecturer, Admin, anyone else); 400 `validation_failed` (unknown material or version); 409 `already_published`; 409 `material_publications_same_course`; 409 `material_publications_class_closed`; 409 `ck_material_publications_window`; 409 `fk_material_publications_version` |
 

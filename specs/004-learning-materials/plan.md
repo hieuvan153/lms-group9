@@ -253,3 +253,11 @@ No violation of the constitution; nothing to justify.
 4. **Notifications on publication** (BR20, Architecture `materials → notifications`): not built here. Feature 011 adds the call in `publish` and `switchVersion`.
 5. **Switching the version in a closed class**: the Database Design notes that the database allows it and "the service must refuse if the team wants to forbid it". SRS assumption 4 forbids it; the service refuses. If assumption 4 is not confirmed, three checks are removed.
 6. **Content check of uploads**: only the file ending is checked. If the team wants the content inspected, a library must be chosen and justified.
+
+## Decisions of 13 Nov 2026
+
+From `Questions_Human.md` (B11 to B15). One answer changes the design:
+
+- **"View only" (open question 3).** `allowDownload = false` is accepted only when the published version is a file whose ending is in the inline set (PDF and images). In `MaterialsService.publish`, `updatePublication` and `switchVersion`: any other file, or an external link, with `allowDownload` false → 409 `download_required`; switching a view-only publication to such a version is refused until the lecturer allows download. `PublishMaterialPage` hides or disables the option for these versions. The two rows of the download table with `allow_download` false now apply to inline files only.
+
+Answered as assumed, no change: open questions 1 (Admin refused), 2 (lecturers see hidden and unreleased publications), 5 (no version switch in a closed class), 6 (file ending only).

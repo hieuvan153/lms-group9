@@ -12,14 +12,14 @@ The Product Owner owns this list and its order.
 
 Rank is the order inside the sprint: the team takes rank 1 first. Must stories come before Should, Should before Could.
 
-The Should and Could stories are the scope contingency. When a sprint falls behind, the Product Owner removes Could stories first, then Should stories, starting from the lowest rank. If a dropped story leaves a gap in a Must story, the Product Owner writes the simpler rule in the SRS (for example, without US-3.7 only quizzes and practice assessments are published, and midterm and final exams wait until approval is built).
+The Should and Could stories are the scope contingency. When a sprint falls behind, the Product Owner removes Could stories first, then Should stories, starting from the lowest rank. If a dropped story leaves a gap in a Must story, the Product Owner writes the simpler rule in the SRS (for example, without US-6.4 students find changes on the class pages instead of in a notification list).
 
 | Sprint | Must | Should | Could | Total |
 |---|---|---|---|---|
 | 1 | 23 | 1 | 0 | 24 |
-| 2 | 28 | 4 | 2 | 34 |
+| 2 | 33 | 0 | 1 | 34 |
 | 3 | 6 | 13 | 7 | 26 |
-| Total | 57 (68%) | 18 (21%) | 9 (11%) | 84 |
+| Total | 62 (74%) | 14 (17%) | 8 (10%) | 84 |
 
 ## Sprint 1
 
@@ -51,9 +51,9 @@ The Should and Could stories are the scope contingency. When a sprint falls behi
 | 7 | US-4.4 | BP4 | As a student, I want to submit, and to be submitted automatically at the deadline, so that my answers always count | An attempt is finalized once; submitting twice gives the same confirmation | Must | 4 | 2.9 |
 | 8 | US-5.1 | BP5 | As a lecturer, I want objective answers graded automatically on submission so that I do not mark them by hand | Marks match the answer key of the delivered version; unanswered is zero; zero differs from ungraded | Must | 5 | 2.10 |
 | 9 | US-3.3 | BP3 | As a lecturer with manage permission, I want to review and approve question versions I did not write so that every question in an assessment was checked by a second person | The author cannot approve their own version; only approved versions can be used | Must | 2 | 2.7 |
-| 10 | US-4.1 | BP4 | As a student, I want to see the rules and dates of my assessments so that I know when and how I can take them | Opening and closing times, duration and attempts left are shown | Should | 2 | 2.9 |
-| 11 | US-3.7 | BP3 | As a lead lecturer, I want to approve midterm and final exams before publication so that exams of my subject group are checked before students see them | A midterm or final cannot be published without approval; a rejection needs a reason | Should | 2 | 2.8 |
-| 12 | US-3.5 | BP3 | As an Admin, I want to record the midterm or final exam window of a class so that these exams run only inside the official window | The assessment must open and close inside the window | Could | 1 | 2.8 |
+| 10 | US-4.1 | BP4 | As a student, I want to see the rules and dates of my assessments so that I know when and how I can take them | Opening and closing times, duration and attempts left are shown | Must | 2 | 2.9 |
+| 11 | US-3.7 | BP3 | As a lead lecturer, I want to approve midterm and final exams before publication so that exams of my subject group are checked before students see them | A midterm or final cannot be published without approval; a rejection needs a reason | Must | 2 | 2.8 |
+| 12 | US-3.5 | BP3 | As an Admin, I want to record the midterm or final exam window of a class so that these exams run only inside the official window | The assessment must open and close inside the window | Must | 1 | 2.8 |
 | 13 | US-3.8 | BP3 | As a responsible lecturer, I want to replace a published assessment with a corrected one so that a mistake is fixed without touching attempts already made | The replacement is linked to the original; existing attempts stay with the original | Could | 1 | 2.8 |
 
 ## Sprint 3
@@ -81,7 +81,7 @@ The Should and Could stories are the scope contingency. When a sprint falls behi
 | Sprint | Dates (2026) | Sprint goal | Stories | Points (Must / Should / Could) | Increment |
 |---|---|---|---|---|---|
 | 1 | 09 Nov – 20 Nov | Users sign in by role, an Admin sets up a class with its roster, and an enrolled student opens a material published by the responsible lecturer | US-7.1–7.4, US-1.1–1.5, US-2.1–2.3 | 24 (23 / 1 / 0) | Users log in by role; Admin sets up classes and rosters; lecturers publish materials that enrolled students can open |
-| 2 | 23 Nov – 04 Dec | A lecturer publishes a timed assessment built from the question bank, students take it without losing answers, and it is graded automatically | US-3.1–3.8, US-4.1–4.4, US-5.1 | 34 (28 / 4 / 2) | A lecturer publishes a timed assessment; students take it; answers are graded |
+| 2 | 23 Nov – 04 Dec | A lecturer publishes a timed assessment built from the question bank, students take it without losing answers, and it is graded automatically | US-3.1–3.8, US-4.1–4.4, US-5.1 | 34 (33 / 0 / 1) | A lecturer publishes a timed assessment; students take it; answers are graded |
 | 3 | 07 Dec – 18 Dec | The responsible lecturer publishes results and students see their own; reviews, notifications, audit and backup complete the MVP | US-5.2–5.9, US-4.5, US-6.1–6.4, US-7.5–7.6 | 26 (6 / 13 / 7) | Results, reviews, notifications, audit and backup: the complete MVP |
 | Acceptance and demo | 21 Dec – 25 Dec | The release is accepted against the SRS and presented | No new stories | – | Accepted release, final report, final presentation |
 

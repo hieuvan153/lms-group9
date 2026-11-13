@@ -90,7 +90,7 @@ The backend share is the largest: if two people work on the backend, one takes s
 ### Tests for User Story 2
 
 - [ ] T016 [P] [US2] Write `backend/test/classes/classes.api-spec.ts`: create → 201 with `status` `draft`; same code in the same term → 409 `uq_classes_term_code`; same code in another term → 201; unknown `courseId` or `termId` → 400; archived course → 409 `course_archived`; activate a factory draft class with one responsible lecturer → 200 `active`; activate a draft class without one → 409 `classes_active_has_responsible` and the class is still `draft`; activate an active or closed class → 409 `class_status_transition`; close an active class → 200 `closed`, `readOnly` true; close a draft → 409 `class_status_transition`; Admin list with `termId`, `status`, `search` and `responsibleLecturer`; S1, L1 → 403 on create, activate, close and list; no session → 401 → verify: fails with 404
-- [ ] T017 [P] [US2] Write `backend/test/classes/my-classes.api-spec.ts`: S1 → exactly seed class A with `myRole` `student`; L1 → class A `responsible`; L2 → class A `supporting`; S3 and L3 → empty array; A1 → empty array; a factory student with enrollments `suspended`, `withdrawn`, `completed` → none of those classes; a factory lecturer with an ended assignment → not listed; a factory user holding both roles → both classes with the right `myRole`; a draft factory class with an active enrollment → listed with `status` `draft`; a closed factory class → listed with `readOnly` true → verify: fails with 404
+- [ ] T017 [P] [US2] Write `backend/test/classes/my-classes.api-spec.ts`: S1 → exactly seed class A with `myRole` `student`; L1 → class A `responsible`; L2 → class A `supporting`; S3 and L3 → empty array; A1 → empty array; a factory student with enrollments `suspended`, `withdrawn`, `completed` → none of those classes; a factory lecturer with an ended assignment → not listed; a factory user holding both roles → both classes with the right `myRole`; a draft factory class with an active enrollment or a current assignment → not listed for the student and the lecturer (decided 13 Nov 2026); a closed factory class → listed with `readOnly` true → verify: fails with 404
 - [ ] T018 [P] [US2] Add to `backend/test/classes/my-classes.api-spec.ts` the class page cases: `GET /api/classes/:id` as S1 for class A → 200 with `myRole` `student`, `canManageRoster` false; as S3 for class A → 403 `not_allowed`; as S3 for a random UUID → 403 with the same body; as L2 for class B → 403; as L1 for class A → 200 `responsible`; as A1 → 200 for class A and 404 for a random UUID; a factory lecturer whose LECTURER role is revoked → 403 → verify: fails with 404
 
 ### Backend for User Story 2
@@ -269,7 +269,7 @@ The backend share is the largest: if two people work on the backend, one takes s
 | US2 | 10 closed class read-only | `my-classes.api-spec.ts` "readOnly"; `my-classes.spec.ts` "closed class" (first half of T-1.2-4; second half in feature 004) |
 | US2 | 11 class by address | `my-classes.api-spec.ts` "class page cases"; `my-classes.spec.ts` (T-7.3-2, T-7.3-3, T-7.3-5) |
 | US2 | 12 Admin list | `classes.api-spec.ts` "list" |
-| US2 | 13 draft class listed | `my-classes.api-spec.ts` "draft" |
+| US2 | 13 draft class not listed | `my-classes.api-spec.ts` "draft" |
 | US3 | 1 supporting | `teaching-assignments.api-spec.ts` "supporting" |
 | US3 | 2 responsible | `teaching-assignments.api-spec.ts` "responsible" |
 | US3 | 3 second responsible | `teaching-assignments.api-spec.ts` "second responsible"; `class-setup.spec.ts` (T-1.3-1) |
@@ -306,3 +306,11 @@ The backend share is the largest: if two people work on the backend, one takes s
 | US5 | 11 history | `enrollment-status.api-spec.ts` "history newest first" |
 | US5 | 12 any status to any other | `enrollment-status.api-spec.ts` "completed → suspended", "withdrawn → active" |
 | – | FR-030 audit | `audit.api-spec.ts` |
+
+## Changes after the decisions of 13 Nov 2026
+
+- T017 and scenario 13: a draft class is **not** listed in "My classes" (already corrected above).
+- [ ] T073 [US2] In `backend/src/classes/classes.service.ts` filter `listForUser` to status `active` and `closed`, and refuse `GET /api/classes/:id` for a student or lecturer of a draft class → verify: `my-classes.api-spec.ts` "draft" passes
+- [ ] T074 [P] [US4] Add `roster-email-mismatch.xlsx` to the fixtures and a case to `backend/test/classes/roster-import.api-spec.ts`: a row with an existing student code and another e-mail → rejected with `email_mismatch`, no enrollment, the account keeps its e-mail → verify: fails before T075
+- [ ] T075 [US4] In `backend/src/classes/roster-import.service.ts` (`validateRows`) reject such a row with reason `email_mismatch`; show the reason text in `RosterPage` → verify: T074 passes
+- T071 is done for the two open decisions; its answers are in `Questions_Human.md`.

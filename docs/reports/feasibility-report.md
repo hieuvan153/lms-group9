@@ -101,7 +101,7 @@ The plan in the team's Google Sheet totals 184 story points and covers every tas
 
 One story point is taken as about 1.5 person-hours. This is a first guess. It is checked against the real velocity at the end of Sprint 1, and the budget is recalculated. The plan still fits the capacity as long as a point costs no more than about 2.4 hours (448 / 184).
 
-**Scope contingency.** The product backlog marks every story Must, Should or Could. Must stories (57 of 84 points) cover the end-to-end flow: sign in, class, material, question bank, exam, automatic grading, results. Should stories (18 points) and Could stories (9 points) can be left out without breaking that flow. Together they are 27 points, 32% of the backlog, and most of them are in Sprint 3.
+**Scope contingency.** The product backlog marks every story Must, Should or Could. Must stories (62 of 84 points) cover the end-to-end flow: sign in, class, material, question bank, exam, automatic grading, results. Should stories (14 points) and Could stories (8 points) can be left out without breaking that flow. Together they are 22 points, 26% of the backlog, and most of them are in Sprint 3.
 
 **Tools.** GitHub, Trello, Google Docs and Sheets, Docker Desktop. No paid service.
 
@@ -159,4 +159,4 @@ One story point is taken as about 1.5 person-hours. This is a first guess. It is
 
 ## 10. Recommendation
 
-Go. The planned work is 276 of 448 available hours, and 32% of the backlog can be dropped without breaking the main flow. The scope fits three sprints if the team keeps the exclusions above, accepts 30 concurrent users as the acceptance target, and drops Could stories and then Should stories before any Must story when a sprint falls behind.
+Go. The planned work is 276 of 448 available hours, and 26% of the backlog can be dropped without breaking the main flow. The scope fits three sprints if the team keeps the exclusions above, accepts 30 concurrent users as the acceptance target, and drops Could stories and then Should stories before any Must story when a sprint falls behind.

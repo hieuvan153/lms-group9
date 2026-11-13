@@ -281,3 +281,7 @@ No violation of the constitution; nothing to justify.
 5. **Registration with the university tenant.** Until it exists, US-7.1 is accepted against the stub (test plan 2.6). The redirect address to register is `https://<site address>/api/auth/callback`.
 6. **Session lifetime** of 12 hours without use (assumption in the spec).
 7. **Self-protection of the Admin** (FR-028), to be confirmed.
+
+## Decisions of 13 Nov 2026
+
+Open questions 1, 2, 4, 6 and 7 are answered as the plan assumed (`Questions_Human.md` B1, B2, B4, A4, B3). No change to the design. Still open: 3 (location of `UsersService`, question E10) and 5 (registration with the university tenant).

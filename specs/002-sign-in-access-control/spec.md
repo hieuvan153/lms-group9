@@ -165,8 +165,8 @@ A student or lecturer chooses "Sign in with Microsoft", proves who they are on M
 **Accounts and roles**
 
 - **FR-021**: An Admin MUST be able to create an account with e-mail, full name and one or more roles. The Student role requires a student code; the Lecturer role requires a staff code and a department. E-mail, student code and staff code MUST each be unique. (US-7.4; UC-21; department: see Assumptions)
-- **FR-022**: An account created with the Admin role MUST get a temporary local password that has to be changed at the first sign-in. [NEEDS CLARIFICATION: does the Admin type the temporary password, as UI sketch 6 draws it, or does the system generate it and show it once? The plan assumes the Admin types it; the sketch lists this as an open point.] (US-7.4; UC-21 step 5)
-- **FR-023**: Accounts without the Admin role sign in with Microsoft and have no local password, except test accounts. [NEEDS CLARIFICATION: how is a test account designated? The plan assumes: a non-Admin account may be given a local password only on an installation where test accounts are switched on, which is the case on development and test machines.] (BR22; decision 4)
+- **FR-022**: An account created with the Admin role MUST get a temporary local password that has to be changed at the first sign-in. (Decided 13 Nov 2026: the Admin types the temporary password.) (US-7.4; UC-21 step 5)
+- **FR-023**: Accounts without the Admin role sign in with Microsoft and have no local password, except test accounts. (Decided 13 Nov 2026: test accounts are allowed per installation by a setting that is switched on only on development and test machines.) (BR22; decision 4)
 - **FR-024**: An Admin MUST be able to suspend and reactivate an account. A suspended account MUST NOT be able to sign in by either method, and its open sessions MUST be ended. (US-7.4; UC-21 1a, 1b)
 - **FR-025**: An Admin MUST be able to give an account that may have a local password a new temporary one; the next sign-in leads to the forced change. The system MUST never display an existing password. (US-7.4; UC-21 1c)
 - **FR-026**: An Admin MUST be able to grant and revoke roles. A change MUST apply from the user's next request and MUST be recorded with who made it and when; earlier grants stay in the history. (US-7.4; UC-22; BR15)
@@ -215,3 +215,13 @@ A student or lecturer chooses "Sign in with Microsoft", proves who they are on M
 - **Lecturers and hidden material.** A lecturer who currently teaches a class may view its publications in any state (test plan 5.3, rule R6, to be confirmed at backlog refinement).
 - **Not in this feature**: the audit log screen and backup (feature 012), e-mail sending, password reset by the user, changing an account's e-mail, name or codes, and managing departments.
 - **Dependencies**: feature 001 (skeleton, seed data, envelope, error mapping). Features 003 and 004 use the guards and class checks of this feature; feature 003 uses its account service to create student accounts during roster import.
+
+## Decisions of 13 Nov 2026
+
+Answered by the Product Owner and the Scrum Master (`Questions_Human.md`, B1 to B4 and A4):
+
+- The Admin types the temporary password (FR-022).
+- Test accounts are switched on per installation (FR-023).
+- An Admin cannot suspend the own account or revoke the own Admin role (FR-028 confirmed).
+- A lecturer must belong to a department; the account form asks for it.
+- A session ends after 12 hours without use.

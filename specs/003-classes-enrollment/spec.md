@@ -67,7 +67,7 @@ An Admin creates a class for one course and one term, activates it when it has i
 10. **Given** a closed class in a user's list, **Then** it is listed as closed and its action reads "Open (read-only)"; the class page shows a read-only notice.
 11. **Given** S3 is not enrolled in class A and L2 has no assignment in class B, **When** S3 opens the address of class A or L2 the address of class B, **Then** the answer is "not allowed", the same answer as for a class that does not exist; **When** S1 opens class A, **Then** the class page opens. (T-7.3-2, T-7.3-3, T-7.3-5)
 12. **Given** many classes, **When** A1 opens the class administration, **Then** all classes are listed with course, term, status and responsible lecturer, and can be filtered by term and status and searched by class or course code.
-13. **Given** a draft class with enrolled students and assigned lecturers, **When** they open "My classes", **Then** the draft class is listed with the status Draft. [NEEDS CLARIFICATION: should a draft class appear in "My classes" of lecturers and of students? UC-4 lists every class with an active enrollment or a current assignment; UI sketch 2 names the lecturer case as an open point. The plan lists draft classes for both.]
+13. **Given** a draft class with enrolled students and assigned lecturers, **When** they open "My classes", **Then** the draft class is not listed; only an Admin sees draft classes, in the class administration. (Decided 13 Nov 2026)
 
 ---
 
@@ -141,14 +141,14 @@ An Admin, or the delegated responsible lecturer, suspends, withdraws, reactivate
 9. **Given** delegation is on, **When** A1 removes it, **Then** the change is recorded and L1 loses these rights from the next request.
 10. **Given** a class without a responsible lecturer, **When** A1 tries to grant delegation, **Then** nothing changes and the reason is shown.
 11. **Given** an enrollment, **When** A1 or the delegated lecturer opens it, **Then** its status and the full history (status, who, when, reason) are shown, newest first.
-12. **Given** any enrollment, **When** an allowed user chooses a new status, **Then** each of the four statuses can be chosen from any other status. [NEEDS CLARIFICATION: UC-12 lets the actor choose any of the four statuses, while State diagram 2 draws only active → suspended / withdrawn / completed and suspended / withdrawn → active. Are the other changes (for example completed → active, suspended → withdrawn) allowed? The plan allows every change to a different status, as UC-12 and the database do.]
+12. **Given** any enrollment, **When** an allowed user chooses a new status, **Then** each of the four statuses can be chosen from any other status. (Decided 13 Nov 2026: any change to a different status is allowed, with a reason.)
 
 ---
 
 ### Edge Cases
 
 - The same student appears twice in one roster file: the first row enrolls, the second is skipped as already enrolled.
-- A row whose student code already has an account, with a different e-mail in the file that belongs to nobody: the student is enrolled by the code and the e-mail of the file is ignored (see Assumptions).
+- A row whose student code already has an account, with a different e-mail in the file: the row is rejected with the reason "e-mail differs from the account of this student code". (Decided 13 Nov 2026)
 - A row whose e-mail belongs to an existing account without a student code (for example a lecturer who does not teach this class): that account gets the Student role and the student code of the row, and is enrolled.
 - A row whose student code has no account and whose full name is empty: rejected, because an account cannot be created without a name.
 - Completely empty rows in the file, and columns after the third: ignored.
@@ -193,7 +193,7 @@ An Admin, or the delegated responsible lecturer, suspends, withdraws, reactivate
 
 - **FR-015**: An Admin, and the responsible lecturer of the class while roster management is delegated, MUST be able to upload a roster as an .xlsx file with a header row and the columns student code, full name, e-mail; nobody else may. (US-1.4; UC-11; BR2)
 - **FR-016**: For each valid row the system MUST create an account with the Student role and the given e-mail when no account has that student code, and then an active enrollment in the class with a first history row. (US-1.4; UC-11 steps 4, 5)
-- **FR-017**: A row MUST be rejected, with its row number and reason, when the student code or e-mail is missing or badly formed, when the e-mail belongs to a different student code, or when the person currently teaches the class. A rejected row changes nothing. (US-1.4; UC-11 3a)
+- **FR-017**: A row MUST be rejected, with its row number and reason, when the student code or e-mail is missing or badly formed, when the e-mail belongs to a different student code, when the student code already has an account with a different e-mail, or when the person currently teaches the class. A rejected row changes nothing. (US-1.4; UC-11 3a)
 - **FR-018**: A row whose student already has an enrollment in the class MUST be skipped and reported: as "already enrolled" when it is active, otherwise with its current status and without reactivating it. (US-1.4; UC-11 5a; SRS assumption 1)
 - **FR-019**: Valid rows MUST be imported even when other rows are rejected or skipped. (US-1.4)
 - **FR-020**: The import MUST answer with the numbers of rows enrolled, accounts created, rows skipped and rows rejected, and with the list of skipped and rejected rows (row number of the file, student code, reason). (US-1.4; UI 4 notes 7, 8)
@@ -242,7 +242,7 @@ An Admin, or the delegated responsible lecturer, suspends, withdraws, reactivate
 
 - **Department of a course.** The database requires a department for every course; the SRS (UC-17) lists only code, title and credits. The course form therefore has a required department field filled from the existing departments (the seed has one). Managing departments is not part of Sprint 1.
 - **Credits** are required and between 1 and 20, the range the database accepts.
-- **Draft classes in "My classes"** are listed (story 2, scenario 13) until the Product Owner decides otherwise.
+- **Draft classes in "My classes"** are not listed; "My classes" shows active and closed classes only, and draft classes are visible to the Admin alone (Decided 13 Nov 2026).
 - **Status changes** between any two different statuses are allowed (story 5, scenario 12) until decided otherwise. The SRS does not say when an enrollment becomes completed; the actor sets it by hand (SRS assumption 5).
 - **Header row.** The first row of the first worksheet holds, in the first three columns and in this order, the headers "student code", "full name", "email" (capital letters and surrounding spaces do not matter; "e-mail" is also accepted).
 - **Well-formed student code**: 1 to 20 letters and digits without spaces. The SRS gives no format; the test data uses eight digits.
@@ -255,3 +255,16 @@ An Admin, or the delegated responsible lecturer, suspends, withdraws, reactivate
 - **Who sees the roster.** Only the Admin and the delegated responsible lecturer (UI 4). Other lecturers of the class do not see it in Sprint 1.
 - **No single manual enrollment.** The SRS has no use case for enrolling one student by hand; the import of a one-row file covers it.
 - **Dependencies**: feature 001 (skeleton, seed) and feature 002 (session and role guards, class checks, the account service that creates student accounts). Feature 004 adds the Materials tab to the class page.
+
+## Decisions of 13 Nov 2026
+
+Answered by the Product Owner and the Scrum Master (`Questions_Human.md`, B4 to B10 and A5):
+
+- Draft classes are not listed in "My classes"; only the Admin sees them (changed from the first draft).
+- A roster row whose student code exists with a different e-mail is rejected (changed from the first draft).
+- Any enrollment status may be changed to any other status, with a reason.
+- A withdrawn student who appears again in a roster is reported, not reactivated.
+- No single manual enrollment in the MVP.
+- An enrollment becomes completed only by a manual change.
+- A course must belong to a department.
+- A closed class refuses roster import; reading stays possible.
