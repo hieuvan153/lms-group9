@@ -4,7 +4,7 @@ Các câu hỏi này gom từ spec và plan của 12 feature (`specs/001` đến
 
 ## Cách trả lời
 
-- Mỗi câu chỉ cần **tick một ô**: đổi `[ ]` thành `[x]`.
+- Mỗi câu chỉ cần **tick một ô**: trong file này đổi `[ ]` thành `[x]`; trong bản Google Doc thì bấm vào ô vuông (https://docs.google.com/document/d/1u6dWjH1aT0ci75inCJ-AmU0c_M5C1oK6MFibxSVyIHA/edit).
 - Phương án có dấu ★ là phương án spec **đang giả định**. Nếu đồng ý với ★ thì có thể bỏ trống câu đó: không tick nghĩa là giữ ★.
 - Muốn trả lời khác các phương án, ghi vào dòng "Ghi chú" ngay dưới câu.
 - Dòng "Nếu chọn khác" cho biết phải sửa gì khi không chọn ★.

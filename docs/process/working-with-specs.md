@@ -19,7 +19,7 @@ The rules for all features are in `.specify/memory/constitution.md`; the shared 
 
 ## 2. The steps for one feature
 
-1. **Approve.** The Product Owner approves `spec.md`; the Tech Lead approves `plan.md`. Questions are answered in `Questions_Human.md` first. No code before both approvals.
+1. **Approve.** The Product Owner approves `spec.md`; the Tech Lead approves `plan.md`. Questions are answered in `Questions_Human.md` first (a copy to tick online: https://docs.google.com/document/d/1u6dWjH1aT0ci75inCJ-AmU0c_M5C1oK6MFibxSVyIHA/edit). No code before both approvals.
 2. **Make cards.** The Scrum Master turns `tasks.md` into Trello cards: one card per phase (or per task for the long phases), with the task ids in the card title, for example "003 T021–T027 roster import, backend". The "Depends on" line at the top of `tasks.md` gives the order between features.
 3. **Build.** Take a card, create a branch (`feat/bp1-roster-import`), and do the tasks in order. Tests come first: write the test of a task, see it fail, then write the code. Tasks marked `[P]` can be done at the same time by different people.
 4. **Tick.** In the same pull request, change `- [ ]` to `- [x]` for the tasks you finished in `tasks.md`.
