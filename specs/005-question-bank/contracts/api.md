@@ -52,9 +52,9 @@ Who may call:
 | GET `/api/question-banks` | Admin; with `mine=true`: any user with the role LECTURER | Query: `mine` (`true`, optional), `courseId` (UUID, optional), `page`, `limit` | 200 QuestionBank[]; `meta`. Without `mine`: all banks, ordered by course code then name. With `mine=true`: banks on which the caller holds a current grant, with `myPermission` | 403 without `mine` for a non-Admin |
 | POST `/api/question-banks` | Admin | Body: `courseId` (UUID), `name` (1–150 after trimming), `description` (0–2,000, optional) | 201 QuestionBank | 400 unknown course; 409 `course_archived`; 409 `uq_question_banks_course_name` |
 | GET `/api/question-banks/:bankId` | Admin; Use | – | 200 QuestionBank (`myPermission` null for an Admin without a grant) | 404 for the Admin; 403 for others |
-| GET `/api/question-banks/:bankId/grants` | Admin | – | 200 BankGrant[] (not paginated): current grants first, then revoked, newest first | 404 |
-| POST `/api/question-banks/:bankId/grants` | Admin | Body: `lecturerId` (UUID), `permission` (`use` \| `author` \| `manage`) | 201 BankGrant | 404; 409 `lecturer_role_required`; 409 `grant_conflict_of_interest`; 409 `uq_question_bank_grants_active` |
-| POST `/api/question-banks/:bankId/grants/:grantId/revoke` | Admin | none | 200 BankGrant with `revokedAt` and `revokedBy` | 404 unknown bank or grant; 409 `question_bank_grants_revoked_once` |
+| GET `/api/question-banks/:bankId/grants` | Admin; Manage | – | 200 BankGrant[] (not paginated): current grants first, then revoked, newest first | 404 |
+| POST `/api/question-banks/:bankId/grants` | Admin; Manage | Body: `lecturerId` (UUID), `permission` (`use` \| `author` \| `manage`) | 201 BankGrant | 404; 409 `lecturer_role_required`; 409 `grant_conflict_of_interest`; 409 `uq_question_bank_grants_active` |
+| POST `/api/question-banks/:bankId/grants/:grantId/revoke` | Admin; Manage | none | 200 BankGrant with `revokedAt` and `revokedBy` | 404 unknown bank or grant; 409 `question_bank_grants_revoked_once` |
 
 ## Questions and versions (`QuestionsController`)
 

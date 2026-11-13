@@ -235,3 +235,8 @@ General
 - **Audit entries carry no marks** (feature 012, FR-005).
 - **Not in this feature**: appeals above the responsible lecturer, bulk exceptions for a whole class, changing the class's opening and closing times after publication (feature 006 refuses it), proctoring and integrity flags (BR14, Later).
 - **Depends on**: results, their publication and the result pages (feature 009), automatic grading and its marking rule (008), attempts and their deadlines (007), assessments (006), question versions (005), `NotificationsService.notify` (006), classes and enrollments (003), sign-in and class checks (002).
+
+## Decisions of 13 Nov 2026
+
+- Closed class (`Questions_Human.md` A5 confirmed): nothing new is published or released in a closed class; review requests, score corrections and regrading stay possible.
+- The questions of part D for this feature are not answered yet; the assumptions marked in this spec still stand.

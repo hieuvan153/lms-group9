@@ -227,3 +227,8 @@ General
 - **Audit entries carry no marks** (feature 012, FR-005).
 - **Not in this feature**: review requests, score corrections, regrading, exceptions (feature 010); participation counts (feature 011); official transcripts and GPA (outside the MVP); export formats other than .xlsx.
 - **Depends on**: sign-in and class checks (002), classes and enrollments (003), assessments (006), attempts and responses (007), automatic grading (008), `NotificationsService.notify` (created by 006), the spreadsheet library chosen by 003.
+
+## Decisions of 13 Nov 2026
+
+- Closed class (`Questions_Human.md` A5 confirmed): nothing new is published or released in a closed class; review requests, score corrections and regrading stay possible.
+- The questions of part D for this feature are not answered yet; the assumptions marked in this spec still stand.

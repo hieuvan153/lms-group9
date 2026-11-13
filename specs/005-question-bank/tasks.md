@@ -231,3 +231,9 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 | US4 | 4 author or use level | `question-review.api-spec.ts` "retire 403" |
 | – | FR-010 audit | `bank-grants.api-spec.ts` "audit"; T044 |
 | – | FR-027 server-side checks | `question-bank-roles.api-spec.ts` |
+
+## Changes after the decisions of 13 Nov 2026
+
+- [ ] T048 [P] [US1] Add to the grant cases of `backend/test/assessments/question-banks.api-spec.ts`: a lecturer with manage lists, grants and revokes on that bank → 200 / 201; the same lecturer on another bank → 403; a lecturer with author → 403; a manage holder revoking the own grant → 409 `own_grant` → verify: fails before T049
+- [ ] T049 [US1] In the grant endpoints of `backend/src/assessments/` accept the Admin role or `BankPolicy.require(user, bankId, 'manage')`, and refuse revoking the own grant → verify: T048 passes
+- [ ] T050 [US1] Show the grant dialog in `frontend/src/features/assessments/QuestionBankPage.tsx` to holders of manage → verify: the journey of the quickstart works signed in as a lecturer with manage

@@ -150,3 +150,8 @@ A result of 0 marks means "graded, nothing correct". An attempt that has not bee
 - **A cancelled attempt gets no automatic result.** The result state "cancelled" of the schema is written by the cancellation exception of feature 010, not here.
 - **Only the three supported question types exist** (feature 005), so every question of an assessment can be graded automatically.
 - Finalized attempts and responses come from feature 007; assessment items and their frozen versions from features 006 and 005.
+
+## Decisions of 13 Nov 2026
+
+- Grading is separate from submission: a job grades finalized attempts, and a result exists within about 30 seconds (`Questions_Human.md` A3 confirmed).
+- The other questions of this feature (C20 to C22) are not answered yet; the assumptions marked in this spec still stand.

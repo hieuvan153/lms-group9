@@ -219,3 +219,9 @@ Access
 - **A person who holds a bank permission in the course cannot take its assessments** (FR-008). The permission is checked when an attempt starts, not when it is resumed.
 - **The session does not end by a time limit during an attempt** (SRS version 1: no rule ends a session after a time limit; feature 002 assumes 12 hours without use).
 - Sessions, roles and "Not allowed" come from feature 002; enrollments and classes from 003; published assessments and the notification write path from 006; bank permissions from 005; grading of finalized attempts is feature 008.
+
+## Decisions of 13 Nov 2026
+
+- US-4.1 (see the rules and dates of my assessments) is now **Must** in the product backlog (`Questions_Human.md` A2).
+- Submitting only finalizes the attempt; grading runs separately and the result exists within about 30 seconds (A3 confirmed).
+- The other questions of this feature (C15 to C19) are not answered yet; the assumptions marked in this spec still stand.

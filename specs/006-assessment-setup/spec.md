@@ -256,3 +256,9 @@ Access and audit
 - **A cancelled replacement blocks a second replacement of the same original** (one replacement per original in the schema). Accepted for the MVP; the lecturer edits the replacement draft instead of cancelling it.
 - **Notifications are written, not yet shown.** This feature writes the notification for each affected student; the screen that lists notifications is feature 011 (Sprint 3).
 - Sessions, roles and "Not allowed" come from feature 002; classes, teaching assignments and enrollments from 003; banks, approved versions and bank permissions from 005; what students see and do with a published assessment is feature 007.
+
+## Decisions of 13 Nov 2026
+
+- US-3.5 (record the exam window) and US-3.7 (approve midterm and final exams) are now **Must** in the product backlog (`Questions_Human.md` A1). Where this spec or its tasks call them Could or Should, read Must: they are no longer candidates for dropping.
+- A closed class refuses the publication of an assessment (A5 confirmed).
+- The other questions of this feature (C7 to C14) are not answered yet; the assumptions marked in this spec still stand.

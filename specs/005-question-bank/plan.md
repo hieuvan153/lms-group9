@@ -229,3 +229,7 @@ No violation of the constitution; nothing to justify.
 3. **Drafts are never deleted.** The database allows deleting a draft version (rule R4). If lists of stale drafts become a nuisance, a "Delete draft" action for the author is a small addition.
 4. **Existing grant and later enrollment** (BR17). A grant is not withdrawn when its holder is later enrolled in a class of the course; feature 007 refuses the attempt instead. The Product Owner may prefer that the enrollment is refused or the grant revoked.
 5. **Names for the diagrams.** `QuestionBanksController`, `QuestionBanksService`, `QuestionsController`, `QuestionsService` and `BankPolicy` are new; Sequence 4 uses `checkItem()` for the bank check, which becomes `BankPolicy.require` (feature 006).
+
+## Decisions of 13 Nov 2026
+
+Open question 1 is answered (`Questions_Human.md` A6): **a lecturer with manage also grants and revokes.** The three grant endpoints (list, grant, revoke) accept the Admin role or `BankPolicy.require(user, bankId, 'manage')`. A holder of manage cannot revoke the own grant (the bank must keep a way back through the Admin); the conflict-of-interest and lecturer-role checks are unchanged. `QuestionBankPage` shows the grant dialog to holders of manage. The audit row records who granted. Use Case Diagram 2 ("Grant bank permission") needs the lecturer with manage as a second actor when the Sprint 2 diagrams are revised.

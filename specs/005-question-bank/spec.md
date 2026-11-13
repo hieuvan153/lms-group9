@@ -131,7 +131,7 @@ Bank and access
 - **FR-008**: System MUST show a bank and its content only to lecturers who hold a current permission on it; every other request for the bank or its questions MUST be refused without revealing whether the bank exists. (US-3.1 "only granted lecturers see the bank", BR1)
 - **FR-009**: System MUST show an Admin the banks, their courses and their grants, and MUST NOT show an Admin any question, option, accepted answer or feedback unless the same person also holds the Lecturer role and a permission on the bank. (BR12)
 - **FR-010**: System MUST record every grant and every revocation in the audit trail with actor, time, bank, lecturer and permission. (BR15, NFR7)
-- **FR-011**: Granting and revoking permissions MUST be done by [NEEDS CLARIFICATION: US-3.1, Use Case Diagram 2 and decision 5 name only the Admin; function F3.1 and the comment on the permission type in the schema say that a lecturer with the manage permission also grants access. May a lecturer with manage grant and revoke permissions on that bank?]. Until this is answered, only the Admin grants and revokes.
+- **FR-011**: Granting and revoking permissions on a bank MUST be done by an Admin or by a lecturer who holds the manage permission on that bank. (US-3.1; F3.1; decided 13 Nov 2026, `Questions_Human.md` A6)
 
 Questions and versions
 
@@ -192,3 +192,8 @@ Access
 - **The conflict of interest of BR17 is checked at two moments**: when a permission is granted (FR-007, this feature) and when an attempt starts (feature 007). An existing grant is not withdrawn automatically when its holder is enrolled later.
 - **Limits**: bank name 150 characters, topic 150, accepted answer 500 (schema); prompt, feedback and option text 5,000 characters, 2 to 10 options, 1 to 20 accepted answers (chosen for this spec).
 - Sessions, roles and the "Not allowed" answer come from feature 002; courses and enrollments from feature 003. Selecting versions into an assessment is feature 006.
+
+## Decisions of 13 Nov 2026
+
+- A lecturer with the manage permission on a bank may grant and revoke permissions on that bank, in addition to the Admin (`Questions_Human.md` A6; changed from the first draft, which allowed the Admin only).
+- The other questions of this feature (C1 to C6) are not answered yet; the assumptions marked in this spec still stand.
