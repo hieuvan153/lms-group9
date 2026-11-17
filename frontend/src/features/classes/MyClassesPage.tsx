@@ -27,12 +27,16 @@ export const MyClassesPage: React.FC = () => {
   const roleFilteredClasses = useMemo(() => {
     return allClasses.filter((cls) => {
       if (roleView === 'LECTURER') {
+        // Draft classes are strictly hidden from lecturers
+        if (cls.status === 'draft') return false;
         return cls.myRole === 'responsible' || cls.myRole === 'supporting';
       }
       if (roleView === 'STUDENT') {
+        // Draft classes are strictly hidden from students
+        if (cls.status === 'draft') return false;
         return cls.myRole === 'student';
       }
-      // ADMIN sees all classes
+      // ADMIN sees all classes (draft, active, closed)
       return true;
     });
   }, [allClasses, roleView]);
@@ -288,7 +292,11 @@ export const MyClassesPage: React.FC = () => {
                   <th className="py-3.5 px-5 font-semibold">Term</th>
                   <th className="py-3.5 px-5 font-semibold min-w-[130px] w-36 whitespace-nowrap">Status</th>
                   <th className="py-3.5 px-5 font-semibold">
-                    {roleView === 'STUDENT' ? 'Lecturer' : 'My role'}
+                    {roleView === 'STUDENT'
+                      ? 'Lecturer'
+                      : roleView === 'ADMIN'
+                        ? 'Responsible lecturer'
+                        : 'My role'}
                   </th>
                   <th className="py-3.5 px-5 text-right font-semibold"></th>
                 </tr>
@@ -336,7 +344,7 @@ export const MyClassesPage: React.FC = () => {
 
                       {/* Role or Lecturer */}
                       <td className="py-3.5 px-5 text-gray-700 whitespace-nowrap">
-                        {roleView === 'STUDENT'
+                        {roleView === 'STUDENT' || roleView === 'ADMIN'
                           ? cls.responsibleLecturer?.fullName ?? 'Lecturer One'
                           : cls.myRole
                             ? CLASS_ROLE_LABELS[cls.myRole] ?? cls.myRole

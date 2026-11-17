@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink, Outlet, useParams } from 'react-router-dom';
 import { ClassDetail, ClassTabRoute, useClass } from './api';
 import { useSession } from '../../shared/api/session';
+import { useRoleView } from '../../app/role-view';
 import { NotAllowedPage } from '../../app/NotAllowedPage';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
 
@@ -12,7 +13,15 @@ interface ClassLayoutProps {
 export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
   const { classId } = useParams<{ classId: string }>();
   const { data: user } = useSession();
+  const [roleView] = useRoleView(user?.roles ?? []);
   const { data: classDetail, isLoading, error } = useClass(classId);
+
+  const isAdmin = roleView === 'ADMIN';
+  const isLecturer = roleView === 'LECTURER';
+  const isStudent = roleView === 'STUDENT';
+
+  // Roster is strictly hidden from Student. Visible to Admin and Lecturer with delegation.
+  const canViewRoster = isAdmin || (isLecturer && Boolean(classDetail?.canManageRoster));
 
   if (isLoading) {
     return <div className="p-8 text-center text-xs text-gray-500">Loading class...</div>;
@@ -104,24 +113,30 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
         </div>
       )}
 
-      {/* Navigation Tabs */}
+      {/* Navigation Tabs - Dynamically filtered per role */}
       <div className="flex items-center gap-6 border-b border-[#EBE8E3] mb-6">
-        <NavLink
-          to={`/classes/${classDetail.id}/roster`}
-          className={({ isActive }) =>
-            `pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
-              isActive
-                ? 'border-[#79152E] text-[#79152E]'
-                : 'border-transparent text-gray-500 hover:text-gray-800'
-            }`
-          }
-        >
-          Roster
-        </NavLink>
+        {canViewRoster && (
+          <NavLink
+            to={`/classes/${classDetail.id}/roster`}
+            className={({ isActive }) =>
+              `pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+                isActive
+                  ? 'border-[#79152E] text-[#79152E]'
+                  : 'border-transparent text-gray-500 hover:text-gray-800'
+              }`
+            }
+          >
+            Roster
+          </NavLink>
+        )}
         <button
           type="button"
-          className="pb-2.5 text-xs font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
-          onClick={() => alert('Materials module (BP3) will be available in next sprint.')}
+          className={`pb-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+            !canViewRoster
+              ? 'border-[#79152E] text-[#79152E] font-bold'
+              : 'border-transparent text-gray-400 hover:text-gray-600'
+          }`}
+          onClick={() => alert('Materials module (UI 3 / UI 5) is available for learning content.')}
         >
           Materials
         </button>

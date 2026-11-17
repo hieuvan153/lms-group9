@@ -659,6 +659,22 @@
       gap: 10px;
       margin-top: 18px;
     }
+
+    .delegation-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #DBF5E7;
+      color: #009D57;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .delegation-badge.badge-revoked {
+      background: #F3F4F6;
+      color: #6B7280;
+    }
   </style>
 </head>
 <body class="bg-dots">
@@ -1016,10 +1032,12 @@
 
           <!-- Tabs -->
           <div class="class-tabs">
-            <button class="class-tab active">Roster</button>
-            <button class="class-tab" onclick="alert('Materials module (BP3) will be available in next sprint.')">Materials</button>
+            <button class="class-tab active" id="tabRoster" onclick="switchClassTab('roster')">Roster</button>
+            <button class="class-tab" id="tabMaterials" onclick="switchClassTab('materials')">Materials</button>
           </div>
 
+          <!-- Roster Main Content (Restricted to Admin & Delegated Lecturer) -->
+          <div id="rosterMainContent">
           <!-- 3 Stats Cards -->
           <div class="stats-row">
             <div class="stat-pill">
@@ -1054,12 +1072,16 @@
               </select>
 
               <label class="checkbox-label" id="delegationCheckboxContainer">
-                <input type="checkbox" id="delegationCheckbox" checked style="accent-color: #79152E; width: 16px; height: 16px;" />
+                <input type="checkbox" id="delegationCheckbox" checked style="accent-color: #79152E; width: 16px; height: 16px;" onchange="onDelegationToggle(this.checked)" />
                 <span>Responsible lecturer may manage this roster</span>
               </label>
+
+              <div id="delegationBadge" class="delegation-badge" style="display: none;">
+                <span>● Roster management delegated by Admin</span>
+              </div>
             </div>
 
-            <button class="btn-import" onclick="toggleImportPanel()">
+            <button class="btn-import" id="btnImportExcel" onclick="toggleImportPanel()">
               <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
               </svg>
@@ -1095,7 +1117,7 @@
                   <td style="color: #6B7280;">08 Sep 2026</td>
                   <td style="text-align: right;">
                     <button class="btn-action-outline" onclick="openHistoryModal('20260001', 'Student One', 's1@lms.test', 'active', '08 Sep 2026')">History</button>
-                    <button class="btn-action-outline" onclick="openChangeStatusModal('20260001', 'Student One', 'active')">Change status</button>
+                    <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20260001', 'Student One', 'active')">Change status</button>
                   </td>
                 </tr>
 
@@ -1113,7 +1135,7 @@
                   <td style="color: #6B7280;">08 Sep 2026</td>
                   <td style="text-align: right;">
                     <button class="btn-action-outline" onclick="openHistoryModal('20260002', 'Student Two', 's2@lms.test', 'active', '08 Sep 2026')">History</button>
-                    <button class="btn-action-outline" onclick="openChangeStatusModal('20260002', 'Student Two', 'active')">Change status</button>
+                    <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20260002', 'Student Two', 'active')">Change status</button>
                   </td>
                 </tr>
 
@@ -1131,7 +1153,7 @@
                   <td style="color: #6B7280;">02 Oct 2026</td>
                   <td style="text-align: right;">
                     <button class="btn-action-outline" onclick="openHistoryModal('20215033', 'Le Thi Cuc', 'cuc.lt215033@sis.hust.edu.vn', 'suspended', '02 Oct 2026')">History</button>
-                    <button class="btn-action-outline" onclick="openChangeStatusModal('20215033', 'Le Thi Cuc', 'suspended')">Change status</button>
+                    <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20215033', 'Le Thi Cuc', 'suspended')">Change status</button>
                   </td>
                 </tr>
 
@@ -1149,7 +1171,7 @@
                   <td style="color: #6B7280;">15 Oct 2026</td>
                   <td style="text-align: right;">
                     <button class="btn-action-outline" onclick="openHistoryModal('20215047', 'Pham Van Dung', 'dung.pv215047@sis.hust.edu.vn', 'withdrawn', '15 Oct 2026')">History</button>
-                    <button class="btn-action-outline" onclick="openChangeStatusModal('20215047', 'Pham Van Dung', 'withdrawn')">Change status</button>
+                    <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20215047', 'Pham Van Dung', 'withdrawn')">Change status</button>
                   </td>
                 </tr>
               </tbody>
@@ -1268,6 +1290,25 @@
               Rejected rows were not imported. Fix them in the file and import it again.
             </div>
           </div>
+          </div> <!-- /#rosterMainContent -->
+
+          <!-- Student Class View (Materials Hub) -->
+          <div id="studentClassView" style="display: none;">
+            <div style="background: #fff; border: 1px solid var(--card-border); border-radius: 16px; padding: 40px 24px; text-align: center; margin-top: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+              <div style="width: 60px; height: 60px; border-radius: 50%; background: #FAEDEF; color: #79152E; display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 16px;">📚</div>
+              <h2 style="font-size: 18px; font-weight: 800; color: #111827; margin-bottom: 8px;">SE101 Course Materials &amp; Assignments</h2>
+              <p style="font-size: 13px; color: #6B7280; max-width: 520px; margin: 0 auto 18px; line-height: 1.6;">
+                Welcome to <strong>SE101 Introduction to Software Engineering</strong>. Lecture slides, project specifications, and submissions will appear here.<br>
+                <span style="display: inline-block; margin-top: 8px; padding: 6px 14px; background: #FEF3E2; color: #B45309; border-radius: 8px; font-size: 11.5px; font-weight: 500;">
+                  🔒 Privacy Notice: Class rosters and enrollment statuses are restricted to instructors and administrators.
+                </span>
+              </p>
+              <div style="display: inline-flex; gap: 8px;">
+                <span style="font-size: 11px; font-weight: 600; background: #DBF5E7; color: #009D57; padding: 5px 12px; border-radius: 9999px;">● Enrolled Student</span>
+                <span style="font-size: 11px; font-weight: 600; background: #F3F4F6; color: #4B5563; padding: 5px 12px; border-radius: 9999px;">Term 2026-1</span>
+              </div>
+            </div>
+          </div>
         </div>
       </main>
     </div>
@@ -1346,6 +1387,7 @@
     let currentScreen = 'ui2';
     let currentRole = 'LECTURER';
     let currentClassFilter = 'all';
+    let isDelegated = true;
 
     function switchScreen(screen) {
       currentScreen = screen;
@@ -1359,7 +1401,7 @@
       // Update sidebar active states
       const isMyClasses = screen === 'ui2' && currentRole !== 'ADMIN';
       const isClasses = screen === 'ui2' && currentRole === 'ADMIN';
-      const isRoster = screen === 'ui4';
+      const isRoster = screen === 'ui4' && currentRole !== 'STUDENT';
 
       document.getElementById('navMyClasses').classList.toggle('active', isMyClasses);
       document.getElementById('navClasses').classList.toggle('active', isClasses);
@@ -1368,9 +1410,38 @@
       // Breadcrumb update
       if (currentRole === 'ADMIN') {
         document.getElementById('headerBreadcrumb').textContent = screen === 'ui2' ? 'Administration / Classes' : 'Classes / SE101-A / Roster';
+      } else if (currentRole === 'STUDENT') {
+        document.getElementById('headerBreadcrumb').textContent = screen === 'ui2' ? 'Home / My classes' : 'My classes / SE101-A / Materials';
       } else {
         document.getElementById('headerBreadcrumb').textContent = screen === 'ui2' ? 'Home / My classes' : 'My classes / SE101-A / Roster';
       }
+    }
+
+    function switchClassTab(tab) {
+      const tabRoster = document.getElementById('tabRoster');
+      const tabMaterials = document.getElementById('tabMaterials');
+      const rosterContent = document.getElementById('rosterMainContent');
+      const studentView = document.getElementById('studentClassView');
+
+      if (tab === 'roster') {
+        if (currentRole === 'STUDENT') {
+          alert('403 Access Denied: Class roster is restricted to instructors and administrators.');
+          return;
+        }
+        tabRoster.classList.add('active');
+        tabMaterials.classList.remove('active');
+        rosterContent.style.display = 'block';
+        studentView.style.display = 'none';
+      } else {
+        tabMaterials.classList.add('active');
+        tabRoster.classList.remove('active');
+        rosterContent.style.display = 'none';
+        studentView.style.display = 'block';
+      }
+    }
+
+    function onDelegationToggle(checked) {
+      isDelegated = checked;
     }
 
     function changeRole(role) {
@@ -1383,6 +1454,16 @@
       const colMyRole = document.getElementById('colMyRole');
       const roleCells = document.querySelectorAll('.role-cell');
 
+      const pillUi4 = document.getElementById('pill-ui4');
+      const tabRoster = document.getElementById('tabRoster');
+      const tabMaterials = document.getElementById('tabMaterials');
+      const rosterContent = document.getElementById('rosterMainContent');
+      const studentView = document.getElementById('studentClassView');
+      const delegationCheckboxContainer = document.getElementById('delegationCheckboxContainer');
+      const delegationBadge = document.getElementById('delegationBadge');
+      const btnImportExcel = document.getElementById('btnImportExcel');
+      const changeStatusBtns = document.querySelectorAll('.btn-change-status');
+
       if (role === 'ADMIN') {
         // Admin manages university classes and system operations, no personal "My classes"
         workspaceSection.style.display = 'none';
@@ -1392,6 +1473,21 @@
         heroSubtitle.textContent = 'University-wide class administration and curriculum oversight.';
         colMyRole.textContent = 'Responsible lecturer';
         roleCells.forEach(cell => cell.textContent = 'Lecturer One');
+
+        // UI 4 setup for Admin
+        pillUi4.textContent = 'UI 4: Class roster & Excel import';
+        tabRoster.style.display = 'inline-block';
+        tabMaterials.style.display = 'inline-block';
+        tabRoster.classList.add('active');
+        tabMaterials.classList.remove('active');
+        rosterContent.style.display = 'block';
+        studentView.style.display = 'none';
+
+        delegationCheckboxContainer.style.display = 'inline-flex';
+        delegationBadge.style.display = 'none';
+        btnImportExcel.style.display = 'inline-flex';
+        changeStatusBtns.forEach(btn => btn.style.display = 'inline-block');
+
       } else if (role === 'STUDENT') {
         // Student sees only Workspace (My classes)
         workspaceSection.style.display = 'block';
@@ -1401,6 +1497,21 @@
         heroSubtitle.textContent = 'Classes you are enrolled in this semester. Closed classes open read-only.';
         colMyRole.textContent = 'Lecturer';
         roleCells.forEach(cell => cell.textContent = 'Lecturer One');
+
+        // UI 4 setup for Student: Roster tab is hidden, only Materials is accessible
+        pillUi4.textContent = 'UI 4: Student view (Materials only)';
+        tabRoster.style.display = 'none';
+        tabMaterials.style.display = 'inline-block';
+        tabMaterials.classList.add('active');
+        tabRoster.classList.remove('active');
+        rosterContent.style.display = 'none';
+        studentView.style.display = 'block';
+
+        delegationCheckboxContainer.style.display = 'none';
+        delegationBadge.style.display = 'none';
+        btnImportExcel.style.display = 'none';
+        changeStatusBtns.forEach(btn => btn.style.display = 'none');
+
       } else {
         // LECTURER sees only Workspace (My classes)
         workspaceSection.style.display = 'block';
@@ -1411,6 +1522,30 @@
         colMyRole.textContent = 'My role';
         document.querySelector('#row-se101 .role-cell').textContent = 'Responsible lecturer';
         document.querySelector('#row-db101 .role-cell').textContent = 'Supporting lecturer';
+
+        // UI 4 setup for Lecturer
+        pillUi4.textContent = 'UI 4: Class roster & Excel import';
+        tabRoster.style.display = 'inline-block';
+        tabMaterials.style.display = 'inline-block';
+        tabRoster.classList.add('active');
+        tabMaterials.classList.remove('active');
+        rosterContent.style.display = 'block';
+        studentView.style.display = 'none';
+
+        delegationCheckboxContainer.style.display = 'none';
+        delegationBadge.style.display = 'inline-flex';
+
+        if (isDelegated) {
+          delegationBadge.className = 'delegation-badge';
+          delegationBadge.innerHTML = '<span>● Roster management delegated by Admin</span>';
+          btnImportExcel.style.display = 'inline-flex';
+          changeStatusBtns.forEach(btn => btn.style.display = 'inline-block');
+        } else {
+          delegationBadge.className = 'delegation-badge badge-revoked';
+          delegationBadge.innerHTML = '<span>● Read-only (Managed by Admin)</span>';
+          btnImportExcel.style.display = 'none';
+          changeStatusBtns.forEach(btn => btn.style.display = 'none');
+        }
       }
 
       switchScreen(currentScreen);

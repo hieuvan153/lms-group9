@@ -12,6 +12,7 @@ import {
   useSetRosterDelegation,
 } from './api';
 import { useSession } from '../../shared/api/session';
+import { useRoleView } from '../../app/role-view';
 import { NotAllowedPage } from '../../app/NotAllowedPage';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
 import { ErrorBanner } from '../../shared/ui/FormField';
@@ -36,8 +37,17 @@ export const RosterPage: React.FC = () => {
   const classDetail = outletClass ?? fetchedClass;
 
   const { data: user } = useSession();
+  const [roleView] = useRoleView(user?.roles ?? []);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const importSectionRef = useRef<HTMLDivElement | null>(null);
+
+  const isAdmin = roleView === 'ADMIN';
+  const isStudent = roleView === 'STUDENT';
+  const isLecturer = roleView === 'LECTURER';
+
+  if (isStudent) {
+    return <NotAllowedPage />;
+  }
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'' | EnrollmentStatus>('');
@@ -216,9 +226,10 @@ export const RosterPage: React.FC = () => {
   };
 
   const enrollments = enrollmentsData?.items ?? [];
-  const isAdmin = Boolean(user?.roles.includes('ADMIN'));
   const hasResponsibleLecturer = Boolean(classDetail?.responsibleLecturer);
   const isClosed = Boolean(classDetail?.readOnly || classDetail?.status === 'closed');
+  const isDelegated = Boolean(classDetail?.rosterDelegated);
+  const canManageRoster = isAdmin || (isLecturer && isDelegated);
 
   // Compute stat card numbers
   const activeCount = enrollments.filter((e) => e.status === 'active').length;
@@ -300,8 +311,8 @@ export const RosterPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Delegation toggle checkbox */}
-          {isAdmin && (
+          {/* Delegation toggle checkbox - Admin only, or delegation status badge for Lecturer */}
+          {isAdmin ? (
             <label
               className={`inline-flex items-center gap-2 text-xs select-none px-2 py-1 rounded-lg ${
                 hasResponsibleLecturer
@@ -323,11 +334,15 @@ export const RosterPage: React.FC = () => {
               />
               <span className="font-medium">Responsible lecturer may manage this roster</span>
             </label>
-          )}
+          ) : isDelegated ? (
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#DBF5E7] text-[#009D57] text-xs font-semibold">
+              <span>● Roster management delegated by Admin</span>
+            </div>
+          ) : null}
         </div>
 
-        {/* Action Button: Import from Excel */}
-        {!isClosed && (
+        {/* Action Button: Import from Excel - Only for Admin or Delegated Lecturer, when not closed */}
+        {!isClosed && canManageRoster && (
           <div className="flex items-center gap-2">
             <input
               ref={fileInputRef}
@@ -416,13 +431,15 @@ export const RosterPage: React.FC = () => {
                         >
                           History
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => setChangingEnrollment(enr)}
-                          className="px-3 py-1 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                        >
-                          Change status
-                        </button>
+                        {!isClosed && canManageRoster && (
+                          <button
+                            type="button"
+                            onClick={() => setChangingEnrollment(enr)}
+                            className="px-3 py-1 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                          >
+                            Change status
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
