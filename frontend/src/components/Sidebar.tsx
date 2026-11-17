@@ -14,15 +14,19 @@ interface NavSection {
 
 const sections: NavSection[] = [
   {
-    label: 'Học liệu (BP2)',
-    items: [
-      { to: '/class-materials', label: 'Học liệu của lớp', icon: 'book' },
-      { to: '/publish-materials', label: 'Công bố học liệu', icon: 'file' },
-    ],
+    label: 'Workspace',
+    items: [{ to: '/my-classes', label: 'My classes', icon: 'book' }],
   },
   {
-    label: 'Quản trị (BP7)',
-    items: [{ to: '/account-management', label: 'Quản lý tài khoản', icon: 'key' }],
+    label: 'Administration',
+    items: [
+      { to: '/accounts', label: 'Accounts', icon: 'users' },
+      { to: '#', label: 'Courses', icon: 'layers' },
+      { to: '#', label: 'Terms', icon: 'calendar' },
+      { to: '#', label: 'Classes', icon: 'grid' },
+      { to: '#', label: 'Lecturers', icon: 'monitor' },
+      { to: '#', label: 'Roster', icon: 'clipboard' },
+    ],
   },
 ]
 
@@ -30,11 +34,10 @@ export function Sidebar() {
   return (
     <aside className="side">
       <div className="brand">
-        <div className="logomark">
-          <Icon name="cap" />
-        </div>
-        <div>
-          LMS<small>Nhóm 9</small>
+        <div className="logomark">L</div>
+        <div className="brand-text">
+          LMS
+          <small>Learning &amp; Assessment</small>
         </div>
       </div>
       <nav className="nav">
@@ -43,7 +46,7 @@ export function Sidebar() {
             <div className="navlabel">{section.label}</div>
             {section.items.map((item) => (
               <NavLink
-                key={item.to}
+                key={item.label}
                 to={item.to}
                 className={({ isActive }) => (isActive ? 'on' : undefined)}
               >
@@ -55,7 +58,7 @@ export function Sidebar() {
         ))}
       </nav>
       <div className="spacer"></div>
-      <div className="sidenote">Prototype tĩnh · dữ liệu minh họa</div>
+      <div className="sidenote">Prototype · demo data</div>
     </aside>
   )
 }

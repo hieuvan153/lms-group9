@@ -1,17 +1,18 @@
 import { NavLink } from 'react-router-dom'
 
 const pills = [
-  { to: '/', label: '1 · Đăng nhập' },
-  { to: '/class-materials', label: '2 · Học liệu (SV)' },
-  { to: '/publish-materials', label: '3 · Công bố học liệu' },
-  { to: '/account-management', label: '4 · Quản lý tài khoản' },
+  { to: '/', label: '1 · Sign in' },
+  { to: '/set-password', label: '2 · Set password' },
+  { to: '/my-classes', label: '3 · My classes' },
+  { to: '/class/se101-a', label: '4 · Class (Roster/Materials)' },
+  { to: '/accounts', label: '5 · Accounts' },
 ]
 
 export function ProtoBar() {
   return (
     <div className="proto">
       <b>PROTOTYPE</b>
-      <span>LMS · Nhóm 9 · BP2 + BP7</span>
+      <span>LMS · Group 9</span>
       <span style={{ opacity: 0.4 }}>|</span>
       {pills.map((p) => (
         <NavLink

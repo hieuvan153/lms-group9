@@ -1,9 +1,10 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { ProtoBar } from './components/ProtoBar'
 import { Login } from './pages/Login'
-import { ClassMaterials } from './pages/ClassMaterials'
-import { PublishMaterials } from './pages/PublishMaterials'
-import { AccountManagement } from './pages/AccountManagement'
+import { SetPassword } from './pages/SetPassword'
+import { MyClasses } from './pages/MyClasses'
+import { ClassDetail } from './pages/ClassDetail'
+import { Accounts } from './pages/Accounts'
 
 function App() {
   return (
@@ -11,9 +12,10 @@ function App() {
       <ProtoBar />
       <Routes>
         <Route path="/" element={<Login />} />
-        <Route path="/class-materials" element={<ClassMaterials />} />
-        <Route path="/publish-materials" element={<PublishMaterials />} />
-        <Route path="/account-management" element={<AccountManagement />} />
+        <Route path="/set-password" element={<SetPassword />} />
+        <Route path="/my-classes" element={<MyClasses />} />
+        <Route path="/class/:classId" element={<ClassDetail />} />
+        <Route path="/accounts" element={<Accounts />} />
       </Routes>
     </BrowserRouter>
   )
