@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
   --maroon: #8c1d2f;
   --maroon-dark: #6a1220;
