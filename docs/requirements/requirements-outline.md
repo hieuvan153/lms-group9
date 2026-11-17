@@ -34,7 +34,13 @@ Three roles: Student, Lecturer, Admin. One user may hold several roles. Two desi
 
 ## 4. Non-functional requirements
 
-Each line can be tested.
+Each line can be tested. The requirements are grouped as product, organizational and external requirements. The IDs are kept from the earlier version, so other documents still point to the right line; that is why the numbers are not in order inside a group.
+
+These lines say what is required, not how it is built. The mechanisms chosen (sign-in protocol, password storage, session cookie, programming language) are in the [System Architecture](../architecture/architecture.md), sections 2 and 4.
+
+### 4.1 Product requirements
+
+How the running system must behave.
 
 | ID | Requirement | How it is checked |
 |---|---|---|
@@ -42,13 +48,28 @@ Each line can be tested.
 | NFR2 Reliability | No answer that the server confirmed as saved is lost, including after a page reload or a server restart | Scripted test: save, restart, reload |
 | NFR3 Timing | An attempt past its deadline accepts no save and is submitted automatically within 60 seconds | Test with a short deadline |
 | NFR4 Correctness | An attempt is finalized exactly once, even when the student submits while the timer expires | Two concurrent requests in a test |
-| NFR5 Security | Microsoft sign-in uses OpenID Connect with the authorization code flow; local passwords are stored as Argon2 hashes; sessions use an HttpOnly cookie; every request is checked on the server for role, class and publication state | Code review and negative tests per role |
-| NFR6 Privacy | A student can never read another student's responses or results, or an answer key before release, including by direct URL | Negative tests |
+| NFR5 Security | Only a signed-in user reaches any page or data other than the sign-in page. The LMS never receives or stores a Microsoft password. A local password cannot be read back from the stored data, not even by an Admin. A script running in the page cannot read the session identifier. A session ends at sign-out and when the account is suspended. Every request is checked on the server for role, class and publication state. Mechanisms: see Architecture, section 4 | Negative tests per role; inspection of the stored account data and of the session cookie |
 | NFR7 Auditability | Changes to roles, enrollment, publication, assessments and results are logged with actor, time and old and new values | Inspect the log after each action |
-| NFR8 Usability | The main tasks work in current Chrome, Edge and Firefox on a laptop screen; the exam screen always shows time left and save status | Manual test on the three browsers |
-| NFR9 Deployment | The whole system starts from the repository with one documented command on a laptop | Fresh machine, installation guide only |
+| NFR8 Usability | 4 of 5 first-time test users sign in and open a published material within 3 minutes without help. The main tasks work in current Chrome, Edge and Firefox on a laptop screen. The exam screen always shows time left and save status | Timed test with 5 students who have not seen the system; manual test on the three browsers |
 | NFR10 Backup | A backup can be restored to a working system | Restore test once before the demo |
-| NFR11 Maintainability | TypeScript on both sides, automated tests for business rules, checks run on every pull request | CI results |
+
+### 4.2 Organizational requirements
+
+How the system is delivered and maintained by the team.
+
+| ID | Requirement | How it is checked |
+|---|---|---|
+| NFR9 Deployment | The whole system starts from the repository with one documented command on a laptop | Fresh machine, installation guide only |
+| NFR11 Maintainability | Every business rule has an automated test. Unit tests cover at least 80% of the statements of services and permission policies. All automated checks run on every pull request and must pass before merge. Language and tools: see Architecture, section 2 | CI results and coverage report |
+
+### 4.3 External requirements
+
+What comes from outside the system: privacy of student records and the university's sign-in service.
+
+| ID | Requirement | How it is checked |
+|---|---|---|
+| NFR6 Privacy | A student can never read another student's responses or results, or an answer key before release, including by direct URL | Negative tests |
+| NFR12 Interoperability | Students and lecturers sign in with the university's Microsoft account, and only accounts of the university's domain are accepted. The system still works for Admin and test accounts when Microsoft sign-in is not available | Sign-in test with a university account and with an account of another domain; test run with Microsoft sign-in switched off |
 
 ## 5. Constraints and assumptions
 

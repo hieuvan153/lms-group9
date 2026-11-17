@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1703" height="1397" viewBox="0 0 1703 1397" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>Sequence 2: Import class roster</title>
+<rect width="1703" height="1397" fill="#ffffff"/>
+<line x1="82" y1="143" x2="82" y2="1321" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="389" y1="146" x2="389" y2="1321" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="570" y1="146" x2="570" y2="1321" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="803" y1="146" x2="803" y2="1321" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="1055" y1="146" x2="1055" y2="1321" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="1205" y1="146" x2="1205" y2="1321" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="1412" y1="146" x2="1412" y2="1321" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="1614" y1="146" x2="1614" y2="1321" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<rect x="24" y="420" width="1650" height="881" fill="none" stroke="#78716c"/>
+<polygon points="24,420 58,420 58,432 50,440 24,440" fill="#f5f5f4" stroke="#78716c"/>
+<line x1="24" y1="544" x2="1674" y2="544" stroke="#78716c" stroke-dasharray="6 4"/>
+<rect x="735" y="617" width="929" height="513" fill="none" stroke="#78716c"/>
+<polygon points="735,617 779,617 779,629 771,637 735,637" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="745" y="919" width="909" height="195" fill="none" stroke="#78716c"/>
+<polygon points="745,919 779,919 779,931 771,939 745,939" fill="#f5f5f4" stroke="#78716c"/>
+<line x1="745" y1="995" x2="1654" y2="995" stroke="#78716c" stroke-dasharray="6 4"/>
+<rect x="1050" y="317" width="10" height="48" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="798" y="285" width="10" height="182" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="565" y="253" width="10" height="246" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="384" y="221" width="10" height="310" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1200" y="680" width="10" height="48" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1050" y="792" width="10" height="32" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1609" y="872" width="10" height="32" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1407" y="760" width="10" height="222" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1609" y="1056" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1407" y="1013" width="10" height="86" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1609" y="1163" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="798" y="562" width="10" height="660" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="565" y="562" width="10" height="692" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="384" y="562" width="10" height="724" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="803" y="394" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="803" y="591" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<polygon points="32,164 1655,164 1664,173 1664,190 32,190" fill="#eeedfe" stroke="#534ab7"/>
+<polyline points="1655,164 1655,173 1664,173" fill="none" stroke="#534ab7"/>
+<circle cx="82" cy="84" r="7" fill="#f5f5f4" stroke="#78716c" stroke-width="1.4"/>
+<path d="M82 91V107M70 97H94M82 107L72 120M82 107L92 120" fill="none" stroke="#78716c" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="329" y="98" width="120" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="492.5" y="98" width="155" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="717" y="98" width="172" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="995" y="98" width="120" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="1144" y="98" width="122" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="1329.5" y="98" width="165" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="1549.5" y="98" width="129" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<line x1="82" y1="221" x2="376" y2="221" stroke="#57534e" stroke-width="1.4"/><path d="M384 221l-9 -4.5v9z" fill="#57534e"/>
+<line x1="394" y1="253" x2="557" y2="253" stroke="#57534e" stroke-width="1.4"/><path d="M565 253l-9 -4.5v9z" fill="#57534e"/>
+<line x1="575" y1="285" x2="790" y2="285" stroke="#57534e" stroke-width="1.4"/><path d="M798 285l-9 -4.5v9z" fill="#57534e"/>
+<line x1="808" y1="317" x2="1042" y2="317" stroke="#57534e" stroke-width="1.4"/><path d="M1050 317l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1050" y1="365" x2="808" y2="365" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M817 360.5L808 365L817 369.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="798" y1="467" x2="575" y2="467" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M584 462.5L575 467L584 471.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="565" y1="499" x2="394" y2="499" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M403 494.5L394 499L403 503.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="384" y1="531" x2="82" y2="531" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M91 526.5L82 531L91 535.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="808" y1="680" x2="1192" y2="680" stroke="#57534e" stroke-width="1.4"/><path d="M1200 680l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1200" y1="728" x2="808" y2="728" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M817 723.5L808 728L817 732.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="808" y1="760" x2="1399" y2="760" stroke="#57534e" stroke-width="1.4"/><path d="M1407 760l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1407" y1="792" x2="1068" y2="792" stroke="#57534e" stroke-width="1.4"/><path d="M1060 792l9 -4.5v9z" fill="#57534e"/>
+<line x1="1060" y1="824" x2="1407" y2="824" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M1398 819.5L1407 824L1398 828.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1417" y1="872" x2="1601" y2="872" stroke="#57534e" stroke-width="1.4"/><path d="M1609 872l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1609" y1="904" x2="1417" y2="904" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M1426 899.5L1417 904L1426 908.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1407" y1="982" x2="808" y2="982" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M817 977.5L808 982L817 986.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1417" y1="1056" x2="1601" y2="1056" stroke="#57534e" stroke-width="1.4"/><path d="M1609 1056l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1407" y1="1099" x2="808" y2="1099" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M817 1094.5L808 1099L817 1103.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="808" y1="1163" x2="1601" y2="1163" stroke="#57534e" stroke-width="1.4"/><path d="M1609 1163l-9 -4.5v9z" fill="#57534e"/>
+<line x1="798" y1="1222" x2="575" y2="1222" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M584 1217.5L575 1222L584 1226.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="565" y1="1254" x2="394" y2="1254" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M403 1249.5L394 1254L403 1258.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="384" y1="1286" x2="82" y2="1286" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M91 1281.5L82 1286L91 1290.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M808 380H841V398H821" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M813 398l9 -4.5v9z" fill="#57534e"/>
+<path d="M808 577H841V595H821" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M813 595l9 -4.5v9z" fill="#57534e"/>
+<line x1="24" y1="1347" x2="60" y2="1347" stroke="#57534e" stroke-width="1.4"/><path d="M68 1347l-9 -4.5v9z" fill="#57534e"/>
+<line x1="263" y1="1347" x2="307" y2="1347" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M298 1342.5L307 1347L298 1351.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M484 1341H510V1353H492" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M484 1353l9 -4.5v9z" fill="#57534e"/>
+<rect x="592" y="1338" width="10" height="18" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="692" y="1337" width="54" height="20" fill="#f5f5f4" stroke="#78716c"/>
+<text x="719" y="1347" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" text-decoration="underline" fill="#1c1917">:Class</text>
+<rect x="24" y="1365" width="34" height="17" fill="none" stroke="#78716c"/>
+<polygon points="24,1365 46,1365 46,1373 40,1379 24,1379" fill="#f5f5f4" stroke="#78716c"/>
+<text x="848" y="177" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">Every request first passes SessionGuard and RolesGuard; then the controller operation runs (Class Diagram 4a)</text>
+<text x="235.5" y="208" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">importRoster(file)</text>
+<text x="479.5" y="240" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">importRoster(classId, file)</text>
+<text x="686.5" y="272" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">importRoster(classId, file, actor)</text>
+<text x="929" y="304" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">canManageRoster(actor, classId)</text>
+<text x="929" y="336" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">true for the Admin, or the responsible</text>
+<text x="929" y="352" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">lecturer with roster delegation</text>
+<text x="849" y="389" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">parseWorkbook(file)</text>
+<text x="98" y="431" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[not allowed, or not an .xlsx file with the header row]</text>
+<text x="38" y="430" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">alt</text>
+<text x="686.5" y="454" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">refused, with the reason</text>
+<text x="479.5" y="486" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">refused, with the reason</text>
+<text x="235.5" y="518" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">reason shown</text>
+<text x="98" y="556" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[allowed and file readable]</text>
+<text x="849" y="578" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">validateRows(rows): a malformed</text>
+<text x="849" y="594" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">row is rejected, the rest go on</text>
+<text x="819" y="628" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[each well-formed row]</text>
+<text x="754" y="627" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">loop</text>
+<text x="929" y="651" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">findOrCreateStudent(</text>
+<text x="929" y="667" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">studentCode, fullName, email)</text>
+<text x="929" y="699" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">student (new account with the</text>
+<text x="929" y="715" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">Student role), or e-mail conflict</text>
+<text x="929" y="747" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">enroll(classId, studentId)</text>
+<text x="1308.5" y="779" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">isTeaching(studentId, classId)</text>
+<text x="1308.5" y="811" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">true or false</text>
+<text x="1513" y="843" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">findUnique(Enrollment,</text>
+<text x="1513" y="859" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">classId, studentId)</text>
+<text x="1513" y="891" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">enrollment, or none</text>
+<text x="819" y="930" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[teaches this class, or already enrolled]</text>
+<text x="759" y="929" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">alt</text>
+<text x="929" y="953" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">rejected or skipped,</text>
+<text x="929" y="969" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">with the reason</text>
+<text x="819" y="1007" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[not yet enrolled]</text>
+<text x="1513" y="1027" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">transaction(create Enrollment</text>
+<text x="1513" y="1043" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">(active) + status history)</text>
+<text x="929" y="1086" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">enrolled</text>
+<text x="929" y="1150" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">create(AuditLog, import summary)</text>
+<text x="686.5" y="1193" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">ImportSummary: enrolled, created,</text>
+<text x="686.5" y="1209" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">skipped, rejected + row numbers</text>
+<text x="479.5" y="1241" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">ImportSummary</text>
+<text x="235.5" y="1273" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">summary shown</text>
+<text x="24" y="30" text-anchor="start" dominant-baseline="central" font-size="18" font-weight="bold" fill="#1c1917">Sequence 2: Import class roster</text>
+<text x="24" y="53" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">F1.4 Import the approved roster from an Excel file (BR1, BR2, BR15); objects and operations of Class Diagrams 4a and 4b</text>
+<text x="82" y="132" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">Admin</text>
+<text x="389" y="122" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:RosterPage</text>
+<text x="570" y="122" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:ClassesController</text>
+<text x="803" y="122" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:RosterImportService</text>
+<text x="1055" y="122" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:ClassPolicy</text>
+<text x="1205" y="122" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:UsersService</text>
+<text x="1412" y="122" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:EnrollmentsService</text>
+<text x="1614" y="114" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:PrismaService</text>
+<text x="1614" y="132" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">(PostgreSQL)</text>
+<text x="76" y="1347" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">call: operation of the receiver</text>
+<text x="315" y="1347" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">return: the returned value</text>
+<text x="520" y="1347" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">self-call</text>
+<text x="610" y="1347" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">activation</text>
+<text x="754" y="1347" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">object of a class (underlined)</text>
+<text x="68" y="1373" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">frame;  alt: alternatives, one per [condition];  loop: repeated for each [...]</text>
+</svg>

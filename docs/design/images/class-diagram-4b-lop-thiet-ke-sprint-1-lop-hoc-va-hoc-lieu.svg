@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="960" viewBox="0 0 1500 960" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#1c1917" role="img">
+<title>Class diagram 4b — Sprint 1 solution classes: classes, enrollment and learning materials</title>
+<rect width="1500" height="960" fill="#ffffff"/>
+<text x="365.5" y="34" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="bold" fill="#1c1917">Class diagram 4b — Sprint 1 solution classes: classes, enrollment and learning materials</text>
+<polyline points="370,152 370,250" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="612,170 612,250" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1151.5,170 1151.5,250" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1387.5,152 1387.5,250" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="361,336 283,336" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="619,336 706,336" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="490,422 490,510" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="1259.5,422 1259.5,510" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="780,404 780,578 635,578" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="910.5,404 910.5,510" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="165,422 165,510" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="489.5,646 489.5,716" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1113,584 1050,584" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1113,644 1050,644" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1113,704 1050,704" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1260,718 1260,788" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="1033,845 1167,845" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="295" y="70" width="150" height="82" fill="#ffffff" stroke="#78716c"/>
+<rect x="295" y="70" width="150" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="370" y="85" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">MyClassesPage</text>
+<line x1="295" y1="108" x2="445" y2="108" stroke="#78716c"/>
+<text x="303" y="121" dominant-baseline="central" font-size="12">+load()</text>
+<text x="303" y="139" dominant-baseline="central" font-size="12">+openClass(classId)</text>
+<rect x="483" y="70" width="258" height="100" fill="#ffffff" stroke="#78716c"/>
+<rect x="483" y="70" width="258" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="612" y="85" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">RosterPage</text>
+<line x1="483" y1="108" x2="741" y2="108" stroke="#78716c"/>
+<text x="491" y="121" dominant-baseline="central" font-size="12">+importRoster(file)</text>
+<text x="491" y="139" dominant-baseline="central" font-size="12">+changeStatus(enrollmentId, status, reason)</text>
+<text x="491" y="157" dominant-baseline="central" font-size="12">+showSummary(summary)</text>
+<rect x="1048" y="70" width="207" height="100" fill="#ffffff" stroke="#78716c"/>
+<rect x="1048" y="70" width="207" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1151.5" y="85" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">PublishMaterialPage</text>
+<line x1="1048" y1="108" x2="1255" y2="108" stroke="#78716c"/>
+<text x="1056" y="121" dominant-baseline="central" font-size="12">+publish(versionId, unit, releaseAt)</text>
+<text x="1056" y="139" dominant-baseline="central" font-size="12">+switchVersion(versionId)</text>
+<text x="1056" y="157" dominant-baseline="central" font-size="12">+hide()</text>
+<rect x="1300" y="70" width="175" height="82" fill="#ffffff" stroke="#78716c"/>
+<rect x="1300" y="70" width="175" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1387.5" y="85" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">ClassMaterialsPage</text>
+<line x1="1300" y1="108" x2="1475" y2="108" stroke="#78716c"/>
+<text x="1308" y="121" dominant-baseline="central" font-size="12">+load()</text>
+<text x="1308" y="139" dominant-baseline="central" font-size="12">+openMaterial(publicationId)</text>
+<rect x="361" y="250" width="258" height="172" fill="#ffffff" stroke="#78716c"/>
+<rect x="361" y="250" width="258" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="490" y="265" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">ClassesController</text>
+<line x1="361" y1="288" x2="619" y2="288" stroke="#78716c"/>
+<text x="369" y="301" dominant-baseline="central" font-size="12">+listMyClasses(): ClassSummary[]</text>
+<text x="369" y="319" dominant-baseline="central" font-size="12">+createClass(dto): Class</text>
+<text x="369" y="337" dominant-baseline="central" font-size="12">+activate(classId)</text>
+<text x="369" y="355" dominant-baseline="central" font-size="12">+close(classId)</text>
+<text x="369" y="373" dominant-baseline="central" font-size="12">+assignLecturer(classId, dto)</text>
+<text x="369" y="391" dominant-baseline="central" font-size="12">+importRoster(classId, file): ImportSummary</text>
+<text x="369" y="409" dominant-baseline="central" font-size="12">+changeEnrollmentStatus(enrollmentId, dto)</text>
+<rect x="47" y="250" width="236" height="172" fill="#ffffff" stroke="#78716c"/>
+<rect x="47" y="250" width="236" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="165" y="265" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">ClassesService</text>
+<text x="55" y="293" dominant-baseline="central" font-size="12">-prisma: PrismaService</text>
+<text x="55" y="311" dominant-baseline="central" font-size="12">-policy: ClassPolicy</text>
+<line x1="47" y1="324" x2="283" y2="324" stroke="#78716c"/>
+<text x="55" y="337" dominant-baseline="central" font-size="12">+listForUser(userId): ClassSummary[]</text>
+<text x="55" y="355" dominant-baseline="central" font-size="12">+create(dto): Class</text>
+<text x="55" y="373" dominant-baseline="central" font-size="12">+activate(classId)</text>
+<text x="55" y="391" dominant-baseline="central" font-size="12">+close(classId)</text>
+<text x="55" y="409" dominant-baseline="central" font-size="12">+assignLecturer(classId, lecturerId, role)</text>
+<rect x="706" y="268" width="288" height="136" fill="#ffffff" stroke="#78716c"/>
+<rect x="706" y="268" width="288" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="850" y="283" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">RosterImportService</text>
+<text x="714" y="311" dominant-baseline="central" font-size="12">-prisma: PrismaService</text>
+<text x="714" y="329" dominant-baseline="central" font-size="12">-policy: ClassPolicy</text>
+<line x1="706" y1="342" x2="994" y2="342" stroke="#78716c"/>
+<text x="714" y="355" dominant-baseline="central" font-size="12">+importRoster(classId, file, actor): ImportSummary</text>
+<text x="714" y="373" dominant-baseline="central" font-size="12">-parseWorkbook(file): RosterRow[]</text>
+<text x="714" y="391" dominant-baseline="central" font-size="12">-validateRows(rows): RosterRow[]</text>
+<rect x="1104" y="250" width="311" height="172" fill="#ffffff" stroke="#78716c"/>
+<rect x="1104" y="250" width="311" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1259.5" y="265" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">MaterialsController</text>
+<line x1="1104" y1="288" x2="1415" y2="288" stroke="#78716c"/>
+<text x="1112" y="301" dominant-baseline="central" font-size="12">+createMaterial(courseId, dto): Material</text>
+<text x="1112" y="319" dominant-baseline="central" font-size="12">+uploadVersion(materialId, file, note): MaterialVersion</text>
+<text x="1112" y="337" dominant-baseline="central" font-size="12">+publish(classId, dto): MaterialPublication</text>
+<text x="1112" y="355" dominant-baseline="central" font-size="12">+switchVersion(publicationId, versionId)</text>
+<text x="1112" y="373" dominant-baseline="central" font-size="12">+hide(publicationId)</text>
+<text x="1112" y="391" dominant-baseline="central" font-size="12">+listForClass(classId): MaterialPublication[]</text>
+<text x="1112" y="409" dominant-baseline="central" font-size="12">+download(publicationId): FileStream</text>
+<rect x="110" y="510" width="110" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="165" y="528" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">Class</text>
+<rect x="344" y="510" width="291" height="136" fill="#ffffff" stroke="#78716c"/>
+<rect x="344" y="510" width="291" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="489.5" y="525" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">EnrollmentsService</text>
+<text x="352" y="553" dominant-baseline="central" font-size="12">-prisma: PrismaService</text>
+<text x="352" y="571" dominant-baseline="central" font-size="12">-policy: ClassPolicy</text>
+<line x1="344" y1="584" x2="635" y2="584" stroke="#78716c"/>
+<text x="352" y="597" dominant-baseline="central" font-size="12">+enroll(classId, studentId): EnrollResult</text>
+<text x="352" y="615" dominant-baseline="central" font-size="12">+changeStatus(enrollmentId, status, reason, actor)</text>
+<text x="352" y="633" dominant-baseline="central" font-size="12">+findActive(classId, userId): Enrollment [0..1]</text>
+<rect x="850" y="510" width="121" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="910.5" y="528" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">UsersService</text>
+<rect x="1113" y="510" width="294" height="208" fill="#ffffff" stroke="#78716c"/>
+<rect x="1113" y="510" width="294" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1260" y="525" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">MaterialsService</text>
+<text x="1121" y="553" dominant-baseline="central" font-size="12">-prisma: PrismaService</text>
+<text x="1121" y="571" dominant-baseline="central" font-size="12">-policy: ClassPolicy</text>
+<line x1="1113" y1="584" x2="1407" y2="584" stroke="#78716c"/>
+<text x="1121" y="597" dominant-baseline="central" font-size="12">+createMaterial(courseId, dto, actor): Material</text>
+<text x="1121" y="615" dominant-baseline="central" font-size="12">+addVersion(materialId, file, note): MaterialVersion</text>
+<text x="1121" y="633" dominant-baseline="central" font-size="12">+publish(classId, dto, actor): MaterialPublication</text>
+<text x="1121" y="651" dominant-baseline="central" font-size="12">+switchVersion(publicationId, versionId, actor)</text>
+<text x="1121" y="669" dominant-baseline="central" font-size="12">+hide(publicationId, actor)</text>
+<text x="1121" y="687" dominant-baseline="central" font-size="12">+listReleased(classId, user): MaterialPublication[]</text>
+<text x="1121" y="705" dominant-baseline="central" font-size="12">+openFile(publicationId, user): FileStream</text>
+<rect x="860" y="566" width="190" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="955" y="584" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">Material</text>
+<rect x="860" y="626" width="190" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="955" y="644" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">MaterialVersion</text>
+<rect x="860" y="686" width="190" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="955" y="704" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">MaterialPublication</text>
+<rect x="435" y="716" width="110" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="490" y="734" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">Enrollment</text>
+<rect x="1167" y="788" width="186" height="114" fill="#ffffff" stroke="#78716c"/>
+<rect x="1167" y="788" width="186" height="44" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1260" y="802" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1c1917">«interface»</text>
+<text x="1260" y="819" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">FileStorage</text>
+<line x1="1167" y1="840" x2="1353" y2="840" stroke="#78716c"/>
+<text x="1175" y="853" dominant-baseline="central" font-size="12">+save(key, content): StoredFile</text>
+<text x="1175" y="871" dominant-baseline="central" font-size="12">+read(key): FileStream</text>
+<text x="1175" y="889" dominant-baseline="central" font-size="12">+delete(key)</text>
+<rect x="847" y="786" width="186" height="118" fill="#ffffff" stroke="#78716c"/>
+<rect x="847" y="786" width="186" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="940" y="801" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">LocalVolumeStorage</text>
+<text x="855" y="829" dominant-baseline="central" font-size="12">-rootDir: String</text>
+<line x1="847" y1="842" x2="1033" y2="842" stroke="#78716c"/>
+<text x="855" y="855" dominant-baseline="central" font-size="12">+save(key, content): StoredFile</text>
+<text x="855" y="873" dominant-baseline="central" font-size="12">+read(key): FileStream</text>
+<text x="855" y="891" dominant-baseline="central" font-size="12">+delete(key)</text>
+<polyline points="365.5,240 370,250 374.5,240" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="607.5,240 612,250 616.5,240" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1147,240 1151.5,250 1156,240" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1383,240 1387.5,250 1392,240" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="293,331.5 283,336 293,340.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="300.5" y="326" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="696,340.5 706,336 696,331.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="688.5" y="326" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="485.5,500 490,510 494.5,500" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="499.5" y="490" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="1255,500 1259.5,510 1264,500" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="1269" y="490" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="645,573.5 635,578 645,582.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="652.5" y="568" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="906,500 910.5,510 915,500" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="920" y="490" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="160.5,500 165,510 169.5,500" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="485,706 489.5,716 494,706" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1060,579.5 1050,584 1060,588.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1060,639.5 1050,644 1060,648.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1060,699.5 1050,704 1060,708.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1255.5,778 1260,788 1264.5,778" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="1269.5" y="768" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polygon points="1154,852 1167,845 1154,838" fill="#ffffff" stroke="#57534e" stroke-width="1.2"/>
+<polygon points="420,805 753,805 765,817 765,868 420,868" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="753,805 753,817 765,817" fill="none" stroke="#0f6e56"/>
+<text x="428" y="819.5" dominant-baseline="central" font-size="12" fill="#085041">every service gets PrismaService and ClassPolicy injected</text>
+<text x="428" y="836.5" dominant-baseline="central" font-size="12" fill="#085041">(attributes prisma and policy; classes in diagram 4a)</text>
+<text x="428" y="853.5" dominant-baseline="central" font-size="12" fill="#085041">and calls the policy before it touches data</text>
+<rect x="30" y="668" width="338" height="178" fill="#ffffff" stroke="#a8a29e"/>
+<text x="38" y="683" dominant-baseline="central" font-size="12" font-weight="bold">Legend</text>
+<text x="55" y="708" text-anchor="middle" dominant-baseline="central" font-size="12">-  +</text>
+<text x="84" y="708" dominant-baseline="central" font-size="12" fill="#57534e">visibility: - private, + public</text>
+<line x1="38" y1="732" x2="72" y2="732" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="62,736.5 72,732 62,727.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="84" y="732" dominant-baseline="central" font-size="12" fill="#57534e">association with navigation: holds a reference to</text>
+<line x1="38" y1="756" x2="72" y2="756" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="62,760.5 72,756 62,751.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="84" y="756" dominant-baseline="central" font-size="12" fill="#57534e">dependency: uses (calls, creates, takes or returns)</text>
+<line x1="38" y1="780" x2="72" y2="780" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polygon points="59,787 72,780 59,773" fill="#ffffff" stroke="#57534e" stroke-width="1.2"/>
+<text x="84" y="780" dominant-baseline="central" font-size="12" fill="#57534e">realization: the class implements the interface</text>
+<rect x="38" y="796" width="34" height="16" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="84" y="804" dominant-baseline="central" font-size="12" fill="#57534e">context class, detailed in another class diagram</text>
+<text x="55" y="828" text-anchor="middle" dominant-baseline="central" font-size="12">[0..1]</text>
+<text x="84" y="828" dominant-baseline="central" font-size="12" fill="#57534e">optional value (may be absent)</text>
+</svg>

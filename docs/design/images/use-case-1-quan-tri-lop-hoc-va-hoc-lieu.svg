@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1350" height="1853" viewBox="0 0 1350 1853" role="img" font-family="Arial,Helvetica,sans-serif">
+<title>Use Case 1 — Administration, classes and learning content (BP7, BP1, BP2)</title>
+<rect width="1350" height="1853" fill="#ffffff"/>
+<text x="311.5" y="34" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="bold" fill="#1c1917">Use Case 1 — Administration, classes and learning content (BP7, BP1, BP2)</text>
+<rect x="350" y="62" width="850" height="1763" rx="8" fill="#fafaf9" stroke="#78716c" stroke-width="1.0"/>
+<text x="775" y="84" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">LMS Web Application</text>
+<line x1="90" y1="180" x2="460" y2="180" stroke="#57534e" stroke-width="1.25"/>
+<line x1="90" y1="180" x2="460" y2="246" stroke="#57534e" stroke-width="1.25"/>
+<line x1="1255" y1="180" x2="756" y2="180" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="340" x2="460" y2="312" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="340" x2="460" y2="378" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="506" x2="460" y2="378" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="506" x2="460" y2="444" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="506" x2="460" y2="510" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="506" x2="460" y2="576" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="774" x2="460" y2="642" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="774" x2="460" y2="708" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="774" x2="460" y2="774" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="774" x2="885.8" y2="860.5" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="774" x2="460" y2="874" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="974" x2="460" y2="874" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="974" x2="885.8" y2="887.5" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="974" x2="460" y2="974" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="974" x2="460" y2="1040" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="974" x2="460" y2="1106" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="974" x2="460" y2="1172" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="974" x2="460" y2="1238" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="974" x2="460" y2="1304" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="974" x2="460" y2="1370" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="974" x2="460" y2="1436" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="974" x2="460" y2="1502" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="974" x2="460" y2="1568" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="974" x2="460" y2="1634" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="974" x2="460" y2="1700" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="974" x2="460" y2="1766" stroke="#57534e" stroke-width="1.25"/>
+<line x1="205" y1="569" x2="205" y2="741" stroke="#57534e" stroke-width="1.25"/>
+<polygon points="205,558 198.5,569 211.5,569" fill="#ffffff" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<line x1="70" y1="243" x2="70" y2="974" stroke="#57534e" stroke-width="1.25"/>
+<polygon points="70,232 63.5,243 76.5,243" fill="#ffffff" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<line x1="185" y1="340" x2="70" y2="340" stroke="#57534e" stroke-width="1.25"/>
+<line x1="185" y1="506" x2="70" y2="506" stroke="#57534e" stroke-width="1.25"/>
+<line x1="185" y1="974" x2="70" y2="974" stroke="#57534e" stroke-width="1.25"/>
+<line x1="712.7" y1="160.9" x2="866" y2="160.9" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<line x1="756" y1="312" x2="866" y2="312" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<line x1="756" y1="642" x2="866" y2="642" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<line x1="756" y1="1172" x2="866" y2="1172" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<line x1="756" y1="1436" x2="866" y2="1436" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<ellipse cx="608" cy="180" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="174" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Sign in</text>
+<text x="608" y="188.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F7.1</text>
+<ellipse cx="608" cy="246" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="240" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Sign out</text>
+<text x="608" y="254.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F7.1</text>
+<ellipse cx="608" cy="312" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="306" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">View released materials</text>
+<text x="608" y="320.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F2.4</text>
+<ellipse cx="608" cy="378" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="372" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">View my classes</text>
+<text x="608" y="386.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F1.7</text>
+<ellipse cx="608" cy="444" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="438" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Create material</text>
+<text x="608" y="452.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F2.1</text>
+<ellipse cx="608" cy="510" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="504" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Upload material version</text>
+<text x="608" y="518.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F2.1</text>
+<ellipse cx="608" cy="576" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="570" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Organize content by chapter or week</text>
+<text x="608" y="584.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F2.2</text>
+<ellipse cx="608" cy="642" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="636" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Publish material</text>
+<text x="608" y="650.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F2.3</text>
+<ellipse cx="608" cy="708" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="702" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Switch published version</text>
+<text x="608" y="716.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F2.3</text>
+<ellipse cx="608" cy="774" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="768" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Hide published material</text>
+<text x="608" y="782.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F2.3</text>
+<ellipse cx="608" cy="874" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="868" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Import class roster</text>
+<text x="608" y="882.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F1.4</text>
+<ellipse cx="1014" cy="874" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="1014" y="868" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Change enrollment status</text>
+<text x="1014" y="882.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F1.5</text>
+<ellipse cx="608" cy="974" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="968" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Delegate roster management</text>
+<text x="608" y="982.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F1.6</text>
+<ellipse cx="608" cy="1040" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="1034" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Assign lecturers</text>
+<text x="608" y="1048.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F1.3</text>
+<ellipse cx="608" cy="1106" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="1100" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Create class</text>
+<text x="608" y="1114.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F1.2</text>
+<ellipse cx="608" cy="1172" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="1166" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Change class status</text>
+<text x="608" y="1180.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F1.2</text>
+<ellipse cx="608" cy="1238" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="1232" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Manage courses</text>
+<text x="608" y="1246.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F1.1</text>
+<ellipse cx="608" cy="1304" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="1298" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Manage terms</text>
+<text x="608" y="1312.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F1.1</text>
+<ellipse cx="608" cy="1370" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="1364" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Upload course syllabus</text>
+<text x="608" y="1378.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F2.1</text>
+<ellipse cx="608" cy="1436" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="1430" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Change local password</text>
+<text x="608" y="1444.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F7.2</text>
+<ellipse cx="608" cy="1502" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="1496" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Manage user accounts</text>
+<text x="608" y="1510.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F7.3</text>
+<ellipse cx="608" cy="1568" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="1562" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Change user roles</text>
+<text x="608" y="1576.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F7.4</text>
+<ellipse cx="608" cy="1634" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="1628" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">View audit log</text>
+<text x="608" y="1642.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F7.5</text>
+<ellipse cx="608" cy="1700" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="1694" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Back up data</text>
+<text x="608" y="1708.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F7.6</text>
+<ellipse cx="608" cy="1766" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="1760" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Restore data</text>
+<text x="608" y="1774.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F7.6</text>
+<text x="811" y="830" text-anchor="middle" dominant-baseline="central" font-size="11" font-style="italic" fill="#57534e">{when delegated}</text>
+<text x="300" y="841" text-anchor="middle" dominant-baseline="central" font-size="11" font-style="italic" fill="#57534e">{when delegated}</text>
+<circle cx="70" cy="159" r="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M70 167V189M56 176H84M70 189L58 209M70 189L82 209" fill="none" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<text x="70" y="221" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" font-style="italic" fill="#1c1917">User</text>
+<circle cx="205" cy="319" r="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M205 327V349M191 336H219M205 349L193 369M205 349L217 369" fill="none" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<text x="205" y="381" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Student</text>
+<circle cx="205" cy="485" r="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M205 493V515M191 502H219M205 515L193 535M205 515L217 535" fill="none" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<text x="205" y="547" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Lecturer</text>
+<circle cx="205" cy="753" r="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M205 761V783M191 770H219M205 783L193 803M205 783L217 803" fill="none" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<text x="205" y="815" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Responsible</text>
+<text x="205" y="831" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Lecturer</text>
+<circle cx="205" cy="953" r="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M205 961V983M191 970H219M205 983L193 1003M205 983L217 1003" fill="none" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<text x="205" y="1015" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Admin</text>
+<circle cx="1275" cy="159" r="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M1275 167V189M1261 176H1289M1275 189L1263 209M1275 189L1287 209" fill="none" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<text x="1275" y="221" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Microsoft</text>
+<text x="1275" y="237" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">identity platform</text>
+<text x="1275" y="252" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">(OpenID Connect)</text>
+<path d="M866 82H1165L1176 93V165H866ZM1165 82V93H1176" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="876" y="98.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Sign-in (BR22, F7.1)</text>
+<text x="876" y="115.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Students, lecturers: university Microsoft account.</text>
+<text x="876" y="132.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Admin, test accounts: e-mail and local password.</text>
+<text x="876" y="149.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">The e-mail must have an active LMS account.</text>
+<path d="M866 287H1155L1166 298V336H866ZM1155 287V298H1166" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="876" y="303.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Needs an active enrollment and an open release</text>
+<text x="876" y="320.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">window, also for a direct link (BR2, BR3).</text>
+<path d="M866 617H1155L1166 628V666H866ZM1155 617V628H1166" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="876" y="633.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Only materials of the class&#x27;s course (ER4).</text>
+<text x="876" y="650.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Students of the class are notified (BR20).</text>
+<path d="M866 1147H1155L1166 1158V1196H866ZM1155 1147V1158H1166" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="876" y="1163.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Activation needs exactly one responsible</text>
+<text x="876" y="1180.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">lecturer (BR16). A closed class is read-only.</text>
+<path d="M866 1403H1155L1166 1414V1469H866ZM1155 1403V1414H1166" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="876" y="1419.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Admin and test accounts only (BR22). A temporary</text>
+<text x="876" y="1436.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">password must be changed at first login;</text>
+<text x="876" y="1453.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">an Admin can reset it.</text>
+</svg>

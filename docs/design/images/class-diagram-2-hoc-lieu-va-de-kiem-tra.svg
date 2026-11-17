@@ -1,0 +1,267 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1170" viewBox="0 0 1500 1170" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#1c1917" role="img">
+<title>Class diagram 2 — Learning materials and assessments (application classes of the domain)</title>
+<rect width="1500" height="1170" fill="#ffffff"/>
+<text x="376.5" y="34" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="bold" fill="#1c1917">Class diagram 2 — Learning materials and assessments (application classes of the domain)</text>
+<polyline points="170.5,280 170.5,192" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="271,150 495,150" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="866,150 645,150" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="263,384 570,384 570,219" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="170,560 170,488" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="980,290 980,200" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="980,326 980,412" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="1083,453 1242,453" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="979.5,494 979.5,580" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="980,662 980,749" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="1092,785 1270,785" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="1092,901 1270,901" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="170,596 170,700" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="263,817 495,817" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="645,817 868,817" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="263,944 488,944" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="100.5,980 100.5,1020 200.5,1020 200.5,980" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="880,921 880,1071" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="1080,921 1080,1071" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="1100,1089 1466,1089 1466,453 1419,453" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<rect x="69" y="108" width="202" height="84" fill="#ffffff" stroke="#78716c"/>
+<rect x="69" y="108" width="202" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="170" y="123" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">MaterialPublicationVersion</text>
+<text x="77" y="151" dominant-baseline="central" font-size="12">-changedAt: DateTime</text>
+<text x="77" y="169" dominant-baseline="central" font-size="12">-note: String [0..1]</text>
+<line x1="69" y1="182" x2="271" y2="182" stroke="#78716c"/>
+<rect x="495" y="81" width="150" height="138" fill="#ffffff" stroke="#78716c"/>
+<rect x="495" y="81" width="150" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="570" y="96" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">MaterialVersion</text>
+<text x="503" y="124" dominant-baseline="central" font-size="12">-versionNo: Integer</text>
+<text x="503" y="142" dominant-baseline="central" font-size="12">-fileName: String [0..1]</text>
+<text x="503" y="160" dominant-baseline="central" font-size="12">-mimeType: String [0..1]</text>
+<text x="503" y="178" dominant-baseline="central" font-size="12">-sizeBytes: Integer [0..1]</text>
+<text x="503" y="196" dominant-baseline="central" font-size="12">-externalUrl: String [0..1]</text>
+<line x1="495" y1="209" x2="645" y2="209" stroke="#78716c"/>
+<rect x="866" y="100" width="169" height="100" fill="#ffffff" stroke="#78716c"/>
+<rect x="866" y="100" width="169" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="950.5" y="115" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Material</text>
+<text x="874" y="143" dominant-baseline="central" font-size="12">-title: String</text>
+<text x="874" y="161" dominant-baseline="central" font-size="12">-category: MaterialCategory</text>
+<line x1="866" y1="174" x2="1035" y2="174" stroke="#78716c"/>
+<text x="874" y="187" dominant-baseline="central" font-size="12">+addVersion(file, note)</text>
+<rect x="78" y="280" width="185" height="208" fill="#ffffff" stroke="#78716c"/>
+<rect x="78" y="280" width="185" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="170.5" y="295" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">MaterialPublication</text>
+<text x="86" y="323" dominant-baseline="central" font-size="12">-unitType: UnitType</text>
+<text x="86" y="341" dominant-baseline="central" font-size="12">-unitNo: Integer</text>
+<text x="86" y="359" dominant-baseline="central" font-size="12">-status: PublicationStatus</text>
+<text x="86" y="377" dominant-baseline="central" font-size="12">-releaseAt: DateTime [0..1]</text>
+<text x="86" y="395" dominant-baseline="central" font-size="12">-availableUntil: DateTime [0..1]</text>
+<text x="86" y="413" dominant-baseline="central" font-size="12">-allowDownload: Boolean</text>
+<line x1="78" y1="426" x2="263" y2="426" stroke="#78716c"/>
+<text x="86" y="439" dominant-baseline="central" font-size="12">+publish()</text>
+<text x="86" y="457" dominant-baseline="central" font-size="12">+hide()</text>
+<text x="86" y="475" dominant-baseline="central" font-size="12">+switchVersion(version)</text>
+<rect x="355" y="410" width="150" height="106" fill="#ffffff" stroke="#534ab7"/>
+<rect x="355" y="410" width="150" height="44" fill="#eeedfe" stroke="#534ab7"/>
+<text x="430" y="424" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#3c3489">«enumeration»</text>
+<text x="430" y="441" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#3c3489">PublicationStatus</text>
+<text x="363" y="467" dominant-baseline="central" font-size="12">draft</text>
+<text x="363" y="485" dominant-baseline="central" font-size="12">published</text>
+<text x="363" y="503" dominant-baseline="central" font-size="12">hidden</text>
+<rect x="645" y="410" width="150" height="106" fill="#ffffff" stroke="#534ab7"/>
+<rect x="645" y="410" width="150" height="44" fill="#eeedfe" stroke="#534ab7"/>
+<text x="720" y="424" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#3c3489">«enumeration»</text>
+<text x="720" y="441" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#3c3489">ApprovalStatus</text>
+<text x="653" y="467" dominant-baseline="central" font-size="12">pending</text>
+<text x="653" y="485" dominant-baseline="central" font-size="12">approved</text>
+<text x="653" y="503" dominant-baseline="central" font-size="12">rejected</text>
+<rect x="925" y="290" width="110" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="980" y="308" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">Course</text>
+<rect x="876" y="412" width="207" height="82" fill="#ffffff" stroke="#78716c"/>
+<rect x="876" y="412" width="207" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="979.5" y="427" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">QuestionBank</text>
+<text x="884" y="455" dominant-baseline="central" font-size="12">-name: String</text>
+<line x1="876" y1="468" x2="1083" y2="468" stroke="#78716c"/>
+<text x="884" y="481" dominant-baseline="central" font-size="12">+grantAccess(lecturer, permission)</text>
+<rect x="1242" y="394" width="177" height="118" fill="#ffffff" stroke="#78716c"/>
+<rect x="1242" y="394" width="177" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1330.5" y="409" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">BankGrant</text>
+<text x="1250" y="437" dominant-baseline="central" font-size="12">-permission: BankPermission</text>
+<text x="1250" y="455" dominant-baseline="central" font-size="12">-grantedAt: DateTime</text>
+<text x="1250" y="473" dominant-baseline="central" font-size="12">-revokedAt: DateTime [0..1]</text>
+<line x1="1242" y1="486" x2="1419" y2="486" stroke="#78716c"/>
+<text x="1250" y="499" dominant-baseline="central" font-size="12">+revoke()</text>
+<rect x="355" y="540" width="150" height="142" fill="#ffffff" stroke="#534ab7"/>
+<rect x="355" y="540" width="150" height="44" fill="#eeedfe" stroke="#534ab7"/>
+<text x="430" y="554" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#3c3489">«enumeration»</text>
+<text x="430" y="571" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#3c3489">AssessmentStatus</text>
+<text x="363" y="597" dominant-baseline="central" font-size="12">draft</text>
+<text x="363" y="615" dominant-baseline="central" font-size="12">pending_approval</text>
+<text x="363" y="633" dominant-baseline="central" font-size="12">approved</text>
+<text x="363" y="651" dominant-baseline="central" font-size="12">published</text>
+<text x="363" y="669" dominant-baseline="central" font-size="12">cancelled</text>
+<rect x="632" y="560" width="177" height="106" fill="#ffffff" stroke="#534ab7"/>
+<rect x="632" y="560" width="177" height="44" fill="#eeedfe" stroke="#534ab7"/>
+<text x="720.5" y="574" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#3c3489">«enumeration»</text>
+<text x="720.5" y="591" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#3c3489">QuestionVersionStatus</text>
+<text x="640" y="617" dominant-baseline="central" font-size="12">draft</text>
+<text x="640" y="635" dominant-baseline="central" font-size="12">approved</text>
+<text x="640" y="653" dominant-baseline="central" font-size="12">retired</text>
+<rect x="115" y="560" width="110" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="170" y="578" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">Class</text>
+<rect x="905" y="580" width="150" height="82" fill="#ffffff" stroke="#78716c"/>
+<rect x="905" y="580" width="150" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="980" y="595" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Question</text>
+<text x="913" y="623" dominant-baseline="central" font-size="12">-topic: String [0..1]</text>
+<line x1="905" y1="636" x2="1055" y2="636" stroke="#78716c"/>
+<text x="913" y="649" dominant-baseline="central" font-size="12">+addVersion()</text>
+<rect x="78" y="700" width="185" height="280" fill="#ffffff" stroke="#78716c"/>
+<rect x="78" y="700" width="185" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="170.5" y="715" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Assessment</text>
+<text x="86" y="743" dominant-baseline="central" font-size="12">-title: String</text>
+<text x="86" y="761" dominant-baseline="central" font-size="12">-kind: AssessmentKind</text>
+<text x="86" y="779" dominant-baseline="central" font-size="12">-purpose: AssessmentPurpose</text>
+<text x="86" y="797" dominant-baseline="central" font-size="12">-status: AssessmentStatus</text>
+<text x="86" y="815" dominant-baseline="central" font-size="12">-openAt: DateTime [0..1]</text>
+<text x="86" y="833" dominant-baseline="central" font-size="12">-closeAt: DateTime [0..1]</text>
+<text x="86" y="851" dominant-baseline="central" font-size="12">-durationMinutes: Integer [0..1]</text>
+<text x="86" y="869" dominant-baseline="central" font-size="12">-maxAttempts: Integer</text>
+<text x="86" y="887" dominant-baseline="central" font-size="12">-scorePolicy: ScorePolicy</text>
+<line x1="78" y1="900" x2="263" y2="900" stroke="#78716c"/>
+<text x="86" y="913" dominant-baseline="central" font-size="12">+submitForApproval()</text>
+<text x="86" y="931" dominant-baseline="central" font-size="12">+publish()</text>
+<text x="86" y="949" dominant-baseline="central" font-size="12">+releaseAnswers()</text>
+<text x="86" y="967" dominant-baseline="central" font-size="12">+replace()</text>
+<rect x="868" y="749" width="224" height="172" fill="#ffffff" stroke="#78716c"/>
+<rect x="868" y="749" width="224" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="980" y="764" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">QuestionVersion</text>
+<text x="876" y="792" dominant-baseline="central" font-size="12">-versionNo: Integer</text>
+<text x="876" y="810" dominant-baseline="central" font-size="12">-questionType: QuestionType</text>
+<text x="876" y="828" dominant-baseline="central" font-size="12">-prompt: String</text>
+<text x="876" y="846" dominant-baseline="central" font-size="12">-feedback: String [0..1]</text>
+<text x="876" y="864" dominant-baseline="central" font-size="12">-status: QuestionVersionStatus</text>
+<line x1="868" y1="877" x2="1092" y2="877" stroke="#78716c"/>
+<text x="876" y="890" dominant-baseline="central" font-size="12">+approve(reviewer)</text>
+<text x="876" y="908" dominant-baseline="central" font-size="12">+retire()</text>
+<rect x="495" y="775" width="150" height="84" fill="#ffffff" stroke="#78716c"/>
+<rect x="495" y="775" width="150" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="570" y="790" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AssessmentItem</text>
+<text x="503" y="818" dominant-baseline="central" font-size="12">-position: Integer</text>
+<text x="503" y="836" dominant-baseline="central" font-size="12">-maxMark: Decimal</text>
+<line x1="495" y1="849" x2="645" y2="849" stroke="#78716c"/>
+<rect x="1270" y="734" width="150" height="102" fill="#ffffff" stroke="#78716c"/>
+<rect x="1270" y="734" width="150" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1345" y="749" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">QuestionOption</text>
+<text x="1278" y="777" dominant-baseline="central" font-size="12">-position: Integer</text>
+<text x="1278" y="795" dominant-baseline="central" font-size="12">-content: String</text>
+<text x="1278" y="813" dominant-baseline="central" font-size="12">-isCorrect: Boolean</text>
+<line x1="1270" y1="826" x2="1420" y2="826" stroke="#78716c"/>
+<rect x="1270" y="868" width="150" height="66" fill="#ffffff" stroke="#78716c"/>
+<rect x="1270" y="868" width="150" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1345" y="883" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AcceptedAnswer</text>
+<text x="1278" y="911" dominant-baseline="central" font-size="12">-answerText: String</text>
+<line x1="1270" y1="924" x2="1420" y2="924" stroke="#78716c"/>
+<rect x="488" y="900" width="165" height="154" fill="#ffffff" stroke="#78716c"/>
+<rect x="488" y="900" width="165" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="570.5" y="915" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AssessmentApproval</text>
+<text x="496" y="943" dominant-baseline="central" font-size="12">-status: ApprovalStatus</text>
+<text x="496" y="961" dominant-baseline="central" font-size="12">-requestedAt: DateTime</text>
+<text x="496" y="979" dominant-baseline="central" font-size="12">-decidedAt: DateTime [0..1]</text>
+<text x="496" y="997" dominant-baseline="central" font-size="12">-decisionNote: String [0..1]</text>
+<line x1="488" y1="1010" x2="653" y2="1010" stroke="#78716c"/>
+<text x="496" y="1023" dominant-baseline="central" font-size="12">+approve(note)</text>
+<text x="496" y="1041" dominant-baseline="central" font-size="12">+reject(note)</text>
+<rect x="860" y="1071" width="240" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="980" y="1089" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">LecturerProfile</text>
+<polygon points="170.5,280 175.5,272 170.5,264 165.5,272" fill="#57534e" stroke="#57534e"/>
+<text x="180" y="254" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="185.5" y="204" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1..*</text>
+<text x="124" y="236" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">version history</text>
+<text x="286" y="140" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="485.5" y="140" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="383" y="140" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">version shown</text>
+<polygon points="866,150 858,145 850,150 858,155" fill="#57534e" stroke="#57534e"/>
+<text x="842.5" y="140" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="660" y="140" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="755.5" y="140" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">versions</text>
+<text x="278" y="374" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="579.5" y="231" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="416.5" y="374" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">current version</text>
+<text x="179.5" y="548" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="185" y="500" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="129.5" y="524" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">published in</text>
+<text x="989.5" y="278" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="995" y="212" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="949.5" y="245" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">provides</text>
+<text x="989.5" y="338" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="995" y="400" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="958.5" y="369" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">owns</text>
+<text x="1092.5" y="443" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="1227" y="443" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="1162.5" y="443" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">access grants</text>
+<text x="989" y="506" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="994.5" y="568" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="949.5" y="537" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">contains</text>
+<polygon points="980,662 975,670 980,678 985,670" fill="#57534e" stroke="#57534e"/>
+<text x="989.5" y="688" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="995" y="737" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="950" y="705.5" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">versions</text>
+<polygon points="1092,785 1100,790 1108,785 1100,780" fill="#57534e" stroke="#57534e"/>
+<text x="1115.5" y="775" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="1255" y="775" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="1181" y="775" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">options</text>
+<polygon points="1092,901 1100,906 1108,901 1100,896" fill="#57534e" stroke="#57534e"/>
+<text x="1115.5" y="891" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="1255" y="891" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="1181" y="891" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">accepted answers</text>
+<text x="179.5" y="608" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="185" y="688" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="135" y="648" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">schedules</text>
+<polygon points="263,817 271,822 279,817 271,812" fill="#57534e" stroke="#57534e"/>
+<text x="286.5" y="807" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="480" y="807" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="379" y="807" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">items</text>
+<text x="660" y="807" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="858.5" y="807" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="756.5" y="807" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">reviewed version</text>
+<text x="272.5" y="934" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="473" y="934" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="375.5" y="934" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">submitted for</text>
+<text x="84.5" y="992" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..1</text>
+<text x="216.5" y="992" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..1</text>
+<text x="150.5" y="1030" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">replaces</text>
+<text x="895" y="933" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="889.5" y="1059" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="855.5" y="996" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">author</text>
+<text x="1095" y="933" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="1096" y="1059" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..1</text>
+<text x="1110.5" y="996" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">reviewer</text>
+<text x="1109.5" y="1079" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<text x="1434" y="443" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
+<text x="1283" y="1079" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">receives</text>
+<polyline points="570,746 570,775" fill="none" stroke="#0f6e56" stroke-dasharray="3 3"/>
+<polygon points="480,700 634,700 646,712 646,746 480,746" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="634,700 634,712 646,712" fill="none" stroke="#0f6e56"/>
+<text x="488" y="714.5" dominant-baseline="central" font-size="12" fill="#085041">published: at least 1 item,</text>
+<text x="488" y="731.5" dominant-baseline="central" font-size="12" fill="#085041">item set frozen (BR4)</text>
+<polyline points="570.5,1100 570.5,1054" fill="none" stroke="#0f6e56" stroke-dasharray="3 3"/>
+<polygon points="430,1100 674,1100 686,1112 686,1146 430,1146" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="674,1100 674,1112 686,1112" fill="none" stroke="#0f6e56"/>
+<text x="438" y="1114.5" dominant-baseline="central" font-size="12" fill="#085041">required only for midterm and final exams;</text>
+<text x="438" y="1131.5" dominant-baseline="central" font-size="12" fill="#085041">decided by the lead lecturer (BR21)</text>
+<polyline points="903,996 880,996" fill="none" stroke="#0f6e56" stroke-dasharray="3 3"/>
+<polyline points="1034,996 1080,996" fill="none" stroke="#0f6e56" stroke-dasharray="3 3"/>
+<polygon points="903,973 1022,973 1034,985 1034,1019 903,1019" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="1022,973 1022,985 1034,985" fill="none" stroke="#0f6e56"/>
+<text x="911" y="987.5" dominant-baseline="central" font-size="12" fill="#085041">{reviewer ≠ author}</text>
+<text x="911" y="1004.5" dominant-baseline="central" font-size="12" fill="#085041">(BR17)</text>
+<rect x="1100" y="60" width="346" height="154" fill="#ffffff" stroke="#a8a29e"/>
+<text x="1108" y="75" dominant-baseline="central" font-size="12" font-weight="bold">Legend</text>
+<text x="1125" y="100" text-anchor="middle" dominant-baseline="central" font-size="12">-  +</text>
+<text x="1154" y="100" dominant-baseline="central" font-size="12" fill="#57534e">visibility: - private, + public</text>
+<rect x="1108" y="116" width="34" height="16" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="1154" y="124" dominant-baseline="central" font-size="12" fill="#57534e">context class, detailed in another class diagram</text>
+<line x1="1108" y1="148" x2="1142" y2="148" stroke="#57534e" stroke-width="1.2"/>
+<polygon points="1108,148 1116,153 1124,148 1116,143" fill="#57534e" stroke="#57534e"/>
+<text x="1154" y="148" dominant-baseline="central" font-size="12" fill="#57534e">composition: the part cannot exist without the whole</text>
+<rect x="1108" y="164" width="34" height="16" fill="#eeedfe" stroke="#534ab7"/>
+<text x="1154" y="172" dominant-baseline="central" font-size="12" fill="#57534e">enumeration: the allowed values of an attribute type</text>
+<text x="1125" y="196" text-anchor="middle" dominant-baseline="central" font-size="12">[0..1]</text>
+<text x="1154" y="196" dominant-baseline="central" font-size="12" fill="#57534e">optional attribute (the value may be empty)</text>
+</svg>

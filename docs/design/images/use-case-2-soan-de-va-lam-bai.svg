@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1350" height="1323" viewBox="0 0 1350 1323" role="img" font-family="Arial,Helvetica,sans-serif">
+<title>Use Case 2 — Assessment preparation and participation (BP3, BP4)</title>
+<rect width="1350" height="1323" fill="#ffffff"/>
+<text x="281.5" y="34" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="bold" fill="#1c1917">Use Case 2 — Assessment preparation and participation (BP3, BP4)</text>
+<rect x="350" y="62" width="850" height="1233" rx="8" fill="#fafaf9" stroke="#78716c" stroke-width="1.0"/>
+<text x="775" y="84" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">LMS Web Application</text>
+<line x1="225" y1="206" x2="460" y2="140" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="206" x2="460" y2="206" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="206" x2="460" y2="272" stroke="#57534e" stroke-width="1.25"/>
+<line x1="90" y1="437" x2="460" y2="272" stroke="#57534e" stroke-width="1.25"/>
+<line x1="90" y1="437" x2="460" y2="338" stroke="#57534e" stroke-width="1.25"/>
+<line x1="90" y1="437" x2="460" y2="404" stroke="#57534e" stroke-width="1.25"/>
+<line x1="90" y1="437" x2="460" y2="470" stroke="#57534e" stroke-width="1.25"/>
+<line x1="90" y1="437" x2="460" y2="536" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="602" x2="460" y2="602" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="734" x2="460" y2="668" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="734" x2="460" y2="734" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="734" x2="460" y2="800" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="1031" x2="460" y2="866" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="1031" x2="460" y2="932" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="1031" x2="460" y2="998" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="1031" x2="460" y2="1064" stroke="#57534e" stroke-width="1.25"/>
+<line x1="225" y1="1031" x2="460" y2="1130" stroke="#57534e" stroke-width="1.25"/>
+<line x1="1255" y1="1236" x2="1162" y2="1236" stroke="#57534e" stroke-width="1.25"/>
+<line x1="70" y1="500" x2="70" y2="734" stroke="#57534e" stroke-width="1.25"/>
+<polygon points="70,489 63.5,500 76.5,500" fill="#ffffff" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<line x1="185" y1="602" x2="70" y2="602" stroke="#57534e" stroke-width="1.25"/>
+<line x1="185" y1="734" x2="70" y2="734" stroke="#57534e" stroke-width="1.25"/>
+<line x1="756" y1="338" x2="866" y2="338" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<line x1="756" y1="470" x2="866" y2="470" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<line x1="756" y1="668" x2="866" y2="668" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<line x1="756" y1="932" x2="866" y2="932" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<line x1="1014" y1="1103" x2="1014" y2="1088" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<ellipse cx="608" cy="140" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="134" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Record exam window</text>
+<text x="608" y="148.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F3.5</text>
+<ellipse cx="608" cy="206" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="200" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Create question bank</text>
+<text x="608" y="214.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F3.1</text>
+<ellipse cx="608" cy="272" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="266" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Grant bank permission</text>
+<text x="608" y="280.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F3.1</text>
+<ellipse cx="608" cy="338" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="332" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Create question</text>
+<text x="608" y="346.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F3.2</text>
+<ellipse cx="608" cy="404" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="398" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Edit question</text>
+<text x="608" y="412.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F3.2</text>
+<ellipse cx="608" cy="470" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="464" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Review question version</text>
+<text x="608" y="478.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F3.3</text>
+<ellipse cx="608" cy="536" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="530" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Create assessment</text>
+<text x="608" y="544.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F3.4</text>
+<ellipse cx="608" cy="602" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="596" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Approve midterm or final exam</text>
+<text x="608" y="610.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F3.8</text>
+<ellipse cx="608" cy="668" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="662" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Publish assessment</text>
+<text x="608" y="676.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F3.6</text>
+<ellipse cx="608" cy="734" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="728" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Replace published assessment</text>
+<text x="608" y="742.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F3.7</text>
+<ellipse cx="608" cy="800" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="794" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Record assessment exception</text>
+<text x="608" y="808.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F4.5</text>
+<ellipse cx="608" cy="866" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="860" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">View upcoming assessments</text>
+<text x="608" y="874.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F4.1</text>
+<ellipse cx="608" cy="932" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="926" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Start attempt</text>
+<text x="608" y="940.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F4.2</text>
+<ellipse cx="608" cy="998" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="992" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Resume attempt</text>
+<text x="608" y="1006.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F4.2</text>
+<ellipse cx="608" cy="1064" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="1058" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Answer questions</text>
+<text x="608" y="1072.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F4.3</text>
+<ellipse cx="608" cy="1130" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="608" y="1124" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Submit attempt</text>
+<text x="608" y="1138.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F4.4</text>
+<ellipse cx="1014" cy="1130" rx="148" ry="27" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1.0"/>
+<text x="1014" y="1124" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#085041">Grade attempt automatically</text>
+<text x="1014" y="1138.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#0f6e56">F5.1</text>
+<ellipse cx="1014" cy="1236" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="1014" y="1230" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Submit overdue attempt</text>
+<text x="1014" y="1244.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F4.4</text>
+<line x1="756" y1="1130" x2="866" y2="1130" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M856.9 1125.9L866 1130L856.9 1134.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="811" y="1118" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">«include»</text>
+<line x1="1014" y1="1209" x2="1014" y2="1157" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M1009.9 1166.1L1014 1157L1018.1 1166.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="1050" y="1183" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">«include»</text>
+<circle cx="205" cy="185" r="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M205 193V215M191 202H219M205 215L193 235M205 215L217 235" fill="none" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<text x="205" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Admin</text>
+<circle cx="70" cy="416" r="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M70 424V446M56 433H84M70 446L58 466M70 446L82 466" fill="none" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<text x="70" y="478" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Lecturer</text>
+<circle cx="205" cy="581" r="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M205 589V611M191 598H219M205 611L193 631M205 611L217 631" fill="none" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<text x="205" y="643" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Lead</text>
+<text x="205" y="659" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Lecturer</text>
+<text x="205" y="674" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">(subject group)</text>
+<circle cx="205" cy="713" r="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M205 721V743M191 730H219M205 743L193 763M205 743L217 763" fill="none" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<text x="205" y="775" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Responsible</text>
+<text x="205" y="791" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Lecturer</text>
+<circle cx="205" cy="1010" r="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M205 1018V1040M191 1027H219M205 1040L193 1060M205 1040L217 1060" fill="none" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<text x="205" y="1072" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Student</text>
+<circle cx="1275" cy="1215" r="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M1275 1223V1245M1261 1232H1289M1275 1245L1263 1265M1275 1245L1287 1265" fill="none" stroke="#1c1917" stroke-width="1.3" stroke-linecap="round"/>
+<text x="1275" y="1277" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Scheduler</text>
+<text x="1275" y="1292" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">(system timer)</text>
+<path d="M866 313H1155L1166 324V379H866ZM1155 313V324H1166" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="876" y="329.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Lecturers work in a bank with a granted</text>
+<text x="876" y="346.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">permission: author to write; manage to</text>
+<text x="876" y="363.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">review and to grant permissions.</text>
+<path d="M866 445H1137L1148 456V494H866ZM1137 445V456H1148" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="876" y="461.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">A question version is approved by a lecturer</text>
+<text x="876" y="478.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">other than its author (BR17).</text>
+<path d="M866 627H1161L1172 638V710H866ZM1161 627V638H1172" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="876" y="643.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Conditions of publishing (F3.6)</text>
+<text x="876" y="660.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Midterm and final exams must be approved</text>
+<text x="876" y="677.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">first (BR21); the configuration must be</text>
+<text x="876" y="694.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">complete (BR4). Students are notified (BR20).</text>
+<path d="M866 907H1155L1166 918V956H866ZM1155 907V918H1166" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="876" y="923.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Needs an active enrollment, an open window</text>
+<text x="876" y="940.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">and an attempt left.</text>
+<path d="M866 1039H1117L1128 1050V1088H866ZM1117 1039V1050H1128" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="876" y="1055.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Submission is confirmed to the student</text>
+<text x="876" y="1072.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">by a notification (BR20).</text>
+</svg>

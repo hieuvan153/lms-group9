@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="445" viewBox="0 0 1170 445" role="img" font-family="Arial,Helvetica,sans-serif">
+<title>State 3 — Material publication</title>
+<rect width="1170" height="445" fill="#ffffff"/>
+<text x="24" y="34" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="bold" fill="#1c1917">State 3 — Material publication</text>
+<text x="24" y="56" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">material_publications.status: draft, published, hidden (F2.2, F2.3, US-2.2, US-2.3); one publication per class and material</text>
+<rect x="40" y="78" width="1090" height="342" rx="8" fill="#fafaf9" stroke="#78716c" stroke-width="1.0"/>
+<text x="585" y="100" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Material publication</text>
+<path d="M108 240L235 240" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M225.9 235.9L235 240L225.9 244.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="171" y="213" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">place in chapter</text>
+<text x="171" y="227" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">or week</text>
+<path d="M365 240L560 240" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M550.9 235.9L560 240L550.9 244.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="462" y="213" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">publish</text>
+<text x="462" y="227" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[class not closed]</text>
+<path d="M600 218L600 160L680 160L680 218" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M684.1 208.9L680 218L675.9 208.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="640" y="148" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">switch version</text>
+<path d="M720 230L915 230" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M905.9 225.9L915 230L905.9 234.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="817" y="218" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">hide</text>
+<path d="M915 250L720 250" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M729.1 254.1L720 250L729.1 245.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="817" y="263" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">show again</text>
+<text x="817" y="277" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[class not closed]</text>
+<circle cx="100" cy="240" r="8" fill="#1c1917"/>
+<rect x="235" y="218" width="130" height="44" rx="10" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="300" y="240" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">Draft</text>
+<rect x="560" y="218" width="160" height="44" rx="10" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="640" y="240" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">Published</text>
+<rect x="915" y="218" width="130" height="44" rx="10" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="980" y="240" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">Hidden</text>
+<path d="M60 310H289L300 321V376H60ZM289 310V321H300" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="70" y="326.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Only the responsible lecturer</text>
+<text x="70" y="343.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">publishes, hides, shows again and</text>
+<text x="70" y="360.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">switches the version (BR16).</text>
+<line x1="640" y1="262" x2="640" y2="310" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M485 310H784L795 321V393H485ZM784 310V321H795" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="495" y="326.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Release window (while Published)</text>
+<text x="495" y="343.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Students see the material from the release</text>
+<text x="495" y="360.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">time (empty: at once) until the end time</text>
+<text x="495" y="377.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">(empty: no end), with an active enrollment.</text>
+<line x1="980" y1="262" x2="980" y2="310" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M855 310H1094L1105 321V376H855ZM1094 310V321H1105" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="865" y="326.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Draft or hidden: students cannot</text>
+<text x="865" y="343.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">open it, also by a direct link.</text>
+<text x="865" y="360.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">It is never deleted.</text>
+</svg>

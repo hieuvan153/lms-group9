@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1576" height="732" viewBox="0 0 1576 732" role="img" font-family="Arial, Helvetica, sans-serif">
+<title>Architecture 3 — Package diagram: API modules, client folders and allowed dependencies</title>
+<rect width="1576" height="732" fill="#ffffff"/>
+<text x="40" y="48" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="bold" fill="#1c1917">Architecture 3 — Package diagram: API modules, client folders and allowed dependencies</text>
+<rect x="40" y="84" width="214" height="20" fill="#ffffff" stroke="#78716c" stroke-width="1.0"/>
+<rect x="40" y="104" width="520" height="412" fill="#ffffff" stroke="#78716c" stroke-width="1.0"/>
+<text x="52" y="94" text-anchor="start" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">Web client (React application)</text>
+<rect x="660" y="84" width="180" height="20" fill="#ffffff" stroke="#78716c" stroke-width="1.0"/>
+<rect x="660" y="104" width="876" height="540" fill="#ffffff" stroke="#78716c" stroke-width="1.0"/>
+<text x="672" y="94" text-anchor="start" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">API (NestJS application)</text>
+<rect x="200" y="124" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="200" y="134" width="200" height="46" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="300" y="149.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">app</text>
+<text x="300" y="165.5" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">routing, layout per role</text>
+<rect x="55" y="216" width="79" height="20" fill="#fafaf9" stroke="#a8a29e" stroke-width="1.0"/>
+<rect x="55" y="236" width="490" height="144" fill="#fafaf9" stroke="#a8a29e" stroke-width="1.0"/>
+<text x="67" y="226" text-anchor="start" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">features</text>
+<rect x="55" y="436" width="34" height="10" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1.0"/>
+<rect x="55" y="446" width="200" height="46" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1.0"/>
+<text x="155" y="461.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#085041">shared/ui</text>
+<text x="155" y="477.5" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">shadcn/ui components</text>
+<rect x="345" y="436" width="34" height="10" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1.0"/>
+<rect x="345" y="446" width="200" height="46" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1.0"/>
+<text x="445" y="461.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#085041">shared/api</text>
+<text x="445" y="477.5" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">HTTP client, TanStack Query</text>
+<rect x="684" y="124" width="130" height="20" fill="#fafaf9" stroke="#a8a29e" stroke-width="1.0"/>
+<rect x="684" y="144" width="828" height="216" fill="#fafaf9" stroke="#a8a29e" stroke-width="1.0"/>
+<text x="696" y="134" text-anchor="start" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">feature modules</text>
+<rect x="684" y="396" width="120" height="20" fill="#fafaf9" stroke="#a8a29e" stroke-width="1.0"/>
+<rect x="684" y="416" width="336" height="92" fill="#fafaf9" stroke="#a8a29e" stroke-width="1.0"/>
+<text x="696" y="406" text-anchor="start" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">access control</text>
+<rect x="684" y="564" width="34" height="10" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1.0"/>
+<rect x="684" y="574" width="828" height="46" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1.0"/>
+<text x="1098" y="589.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#085041">prisma</text>
+<text x="1098" y="605.5" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">shared database access (Prisma Client over PostgreSQL)</text>
+<rect x="71" y="250" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="71" y="260" width="104" height="40" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="123" y="280" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">auth</text>
+<rect x="189" y="250" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="189" y="260" width="104" height="40" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="241" y="280" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">admin</text>
+<rect x="307" y="250" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="307" y="260" width="104" height="40" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="359" y="280" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">classes</text>
+<rect x="425" y="250" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="425" y="260" width="104" height="40" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="477" y="280" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">materials</text>
+<rect x="71" y="314" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="71" y="324" width="104" height="40" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="123" y="344" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">assessments</text>
+<rect x="189" y="314" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="189" y="324" width="104" height="40" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="241" y="344" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">attempts</text>
+<rect x="307" y="314" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="307" y="324" width="104" height="40" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="359" y="344" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">results</text>
+<rect x="425" y="314" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="425" y="324" width="104" height="40" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="477" y="344" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">notifications</text>
+<rect x="710" y="432" width="34" height="10" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<rect x="710" y="442" width="120" height="46" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="770" y="457.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">auth</text>
+<text x="770" y="473.5" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">sign-in, sessions</text>
+<rect x="874" y="432" width="34" height="10" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<rect x="874" y="442" width="120" height="46" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="934" y="457.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">policy</text>
+<text x="934" y="473.5" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">permission checks</text>
+<rect x="710" y="282" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="710" y="292" width="120" height="46" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="770" y="307.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">materials</text>
+<text x="770" y="323.5" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">BP2</text>
+<rect x="874" y="282" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="874" y="292" width="612" height="46" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="1180" y="307.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">notifications</text>
+<text x="1180" y="323.5" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">BP6</text>
+<rect x="710" y="162" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="710" y="172" width="120" height="46" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="770" y="187.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">admin</text>
+<text x="770" y="203.5" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">BP7</text>
+<rect x="874" y="162" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="874" y="172" width="120" height="46" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="934" y="187.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">classes</text>
+<text x="934" y="203.5" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">BP1</text>
+<rect x="1038" y="162" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="1038" y="172" width="120" height="46" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="1098" y="187.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">assessments</text>
+<text x="1098" y="203.5" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">BP3</text>
+<rect x="1202" y="162" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="1202" y="172" width="120" height="46" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="1262" y="187.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">attempts</text>
+<text x="1262" y="203.5" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">BP4</text>
+<rect x="1366" y="162" width="34" height="10" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="1366" y="172" width="120" height="46" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="1426" y="187.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#1c1917">results</text>
+<text x="1426" y="203.5" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">BP5</text>
+<polyline points="300,180 300,236" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M304.1 226.9L300 236L295.9 226.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<polyline points="155,380 155,446" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M159.1 436.9L155 446L150.9 436.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<polyline points="445,380 445,446" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M449.1 436.9L445 446L440.9 436.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<polyline points="545,469 660,469" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M650.9 464.9L660 469L650.9 473.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="610" y="444" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">REST/JSON API</text>
+<text x="610" y="457" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">over HTTPS</text>
+<polyline points="1038,195 994,195" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M1003.1 199.1L994 195L1003.1 190.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<polyline points="1202,195 1158,195" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M1167.1 199.1L1158 195L1167.1 190.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<polyline points="1366,195 1322,195" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M1331.1 199.1L1322 195L1331.1 190.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<polyline points="1098,218 1098,292" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M1102.1 282.9L1098 292L1093.9 282.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<polyline points="1262,218 1262,292" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M1266.1 282.9L1262 292L1257.9 282.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<polyline points="1426,218 1426,292" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M1430.1 282.9L1426 292L1421.9 282.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<polyline points="806,292 900,218" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M890.3 220.4L900 218L895.3 226.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<polyline points="830,315 874,315" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M864.9 310.9L874 315L864.9 319.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<polyline points="852,360 852,416" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M856.1 406.9L852 416L847.9 406.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="862" y="388" text-anchor="start" dominant-baseline="central" font-size="11" fill="#57534e">session guard, permission checks</text>
+<polyline points="852,508 852,574" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M856.1 564.9L852 574L847.9 564.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="862" y="541" text-anchor="start" dominant-baseline="central" font-size="11" fill="#57534e">accounts, sessions, roles, enrollments</text>
+<polyline points="1262,360 1262,574" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M1266.1 564.9L1262 574L1257.9 564.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="1272" y="467" text-anchor="start" dominant-baseline="central" font-size="11" fill="#57534e">queries and transactions</text>
+<rect x="40" y="546" width="461" height="154" fill="#ffffff" stroke="#a8a29e" stroke-width="1.0"/>
+<text x="48" y="561" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Legend</text>
+<rect x="48" y="576" width="13" height="5" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<rect x="48" y="581" width="34" height="14" fill="#f5f5f4" stroke="#78716c" stroke-width="1.0"/>
+<text x="94" y="586" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">package: an API module or a client folder</text>
+<polyline points="48,610 82,610" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M72.9 605.9L82 610L72.9 614.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="94" y="610" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">dependency: the source may import what the target exports</text>
+<rect x="48" y="626" width="34" height="16" fill="#fafaf9" stroke="#a8a29e" stroke-width="1.0"/>
+<text x="94" y="634" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">enclosing package: an arrow from or to it applies to every package inside</text>
+<rect x="48" y="650" width="34" height="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="94" y="658" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">access control modules</text>
+<rect x="48" y="674" width="34" height="16" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1.0"/>
+<text x="94" y="682" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">shared infrastructure: database access, HTTP client, UI kit</text>
+</svg>

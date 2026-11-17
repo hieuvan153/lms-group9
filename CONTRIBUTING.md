@@ -6,7 +6,7 @@ Rules for the seven members of Group 9. They apply to code, SQL and documents al
 
 `main` is always demo-able. Nobody pushes to it directly.
 
-1. Pick an issue from the project board and assign yourself.
+1. Pick a card from the team's Trello board and assign yourself. Tasks, user stories and bugs all live on that board.
 2. Update `main` and create a branch:
    ```bash
    git switch main
@@ -14,7 +14,7 @@ Rules for the seven members of Group 9. They apply to code, SQL and documents al
    git switch -c feat/bp1-roster-import
    ```
 3. Commit small, working steps. Push the branch and open a pull request early (as a draft if it is not ready).
-4. Link the issue in the pull request description (`Closes #12`).
+4. Put the link of the Trello card in the pull request description.
 5. Wait for the automatic checks and one approving review, then **squash and merge**. Delete the branch.
 
 ## Branch names
@@ -52,11 +52,31 @@ Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`.
 
 ## Reviewing
 
-Check that the change does what the issue asks, that permissions are enforced on the server and not only hidden in the UI, that errors are handled, that tests cover the new behaviour, and that no secret or personal data is included. Comment on the code, be specific, and approve only what you have read.
+Check that the change does what the card asks, that permissions are enforced on the server and not only hidden in the UI, that errors are handled, that tests cover the new behaviour, and that no secret or personal data is included. Comment on the code, be specific, and approve only what you have read.
 
 ## Definition of Done
 
-A task is done when the code is reviewed, tested, merged into `main` and can be shown in a demo. Acceptance criteria of the user story are met and the related documents are updated.
+A task is done when the code is reviewed, tested, merged into `main` and can be shown in a demo. Acceptance criteria of the user story are met and the related documents are updated. The full list is in `docs/process/definition-of-done.md`.
+
+## Baselines and releases
+
+Configuration items are everything in this repository: code, SQL scripts, documents and diagrams.
+
+- A baseline is a state of `main` that the team has reviewed at a milestone. It is marked with an annotated git tag and changes only through the change control below.
+- Tags: `sprint-0`, `sprint-1`, `sprint-2`, `sprint-3` after each sprint review; `srs-v1`, `srs-v2`, `srs-v3` when an SRS version is accepted; `v1.0` for the version shown at the final demo.
+- A release is a tagged commit that passes all automatic checks and has its documents updated. The Tech Lead creates the tag after the sprint review; the tag message lists the stories that are done.
+
+## Change control
+
+1. A change to something already in a baseline (a requirement, the schema, an agreed design) starts as a Trello card that says what should change and why.
+2. The Product Owner and the Tech Lead evaluate it at backlog refinement: effect on scope, schedule and other modules. They accept it into a sprint, postpone it, or reject it with the reason written on the card.
+3. An accepted change follows the normal workflow: branch, pull request, review, merge. The pull request description is the change report.
+4. Urgent fixes during a sprint need the Tech Lead's agreement before work starts.
+
+## Status and audit
+
+- Status: the Trello board and the list of merged pull requests show what changed, who did it and when. The Scrum Master summarizes them in the sprint review.
+- Audit before a tag: every merged change has a card and a reviewed pull request, the automatic checks pass on `main`, and the documents named in `docs/README.md` match the code.
 
 ## Database changes
 

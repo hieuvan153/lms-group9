@@ -27,7 +27,11 @@ The team plays the client, so the needs below come from the team's own experienc
 
 **Admin.** Creates accounts by email (students and lecturers then sign in with Microsoft; Admin and test accounts get a temporary local password), assigns roles, maintains courses, terms, classes, teaching assignments and rosters, records exam windows, reads the audit log, runs backups. The Admin role alone gives no access to answer keys, student responses or grading.
 
-**Leadership, training office, IT.** Do not log in. Their needs become requirements on results export, auditability, security and backup.
+**Faculty or department leadership.** Does not log in. Wants a responsible person behind every published grade, midterm and final exams checked before students see them, and a record of who changed a result. This becomes: results reach students only when the responsible lecturer publishes them, the lead lecturer approves midterm and final exams, and changes are written to the audit log.
+
+**Training office.** Does not log in. Receives the results of a class from the responsible lecturer as an Excel file with one row per student. Expects exams to run inside the official exam window and review requests to follow the 7-day rule.
+
+**IT department (university IT).** Does not log in. Decides whether the university Microsoft tenant accepts the application for sign-in. Expects that the LMS keeps no Microsoft password, runs on one machine from one documented command, and has a backup that can be restored.
 
 ## 3. Conflicts and how they are resolved
 

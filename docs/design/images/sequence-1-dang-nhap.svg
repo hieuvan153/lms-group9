@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1666" height="1513" viewBox="0 0 1666 1513" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>Sequence 1: Sign in with Microsoft</title>
+<rect width="1666" height="1513" fill="#ffffff"/>
+<line x1="82" y1="159" x2="82" y2="1437" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="294" y1="162" x2="294" y2="1437" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="509" y1="162" x2="509" y2="1437" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="704" y1="162" x2="704" y2="1437" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="935" y1="162" x2="935" y2="1437" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="1102" y1="162" x2="1102" y2="1437" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="1275.5" y1="162" x2="1275.5" y2="1437" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="1469" y1="162" x2="1469" y2="1437" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<rect x="24" y="950" width="1118" height="347" fill="none" stroke="#78716c"/>
+<polygon points="24,950 58,950 58,962 50,970 24,970" fill="#f5f5f4" stroke="#78716c"/>
+<line x1="24" y1="1173" x2="1142" y2="1173" stroke="#78716c" stroke-dasharray="6 4"/>
+<rect x="1270.5" y="293" width="10" height="32" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="699" y="261" width="10" height="96" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="504" y="229" width="10" height="176" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1464" y="437" width="10" height="77" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1464" y="682" width="10" height="32" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1270.5" y="650" width="10" height="141" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1097" y="871" width="10" height="32" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="930" y="823" width="10" height="112" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1097" y="1037" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="699" y="578" width="10" height="502" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="504" y="546" width="10" height="582" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="289" y="197" width="10" height="963" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="699" y="1191" width="10" height="27" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="504" y="1191" width="10" height="59" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="289" y="1191" width="10" height="91" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1469" y="471" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="704" y="607" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1275.5" y="748" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="704" y="994" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<polygon points="32,1313 1510,1313 1519,1322 1519,1339 32,1339" fill="#eeedfe" stroke="#534ab7"/>
+<polyline points="1510,1313 1510,1322 1519,1322" fill="none" stroke="#534ab7"/>
+<polygon points="32,1353 1510,1353 1519,1362 1519,1379 32,1379" fill="#eeedfe" stroke="#534ab7"/>
+<polyline points="1510,1353 1510,1362 1519,1362" fill="none" stroke="#534ab7"/>
+<polygon points="32,1393 1510,1393 1519,1402 1519,1419 32,1419" fill="#eeedfe" stroke="#534ab7"/>
+<polyline points="1510,1393 1510,1402 1519,1402" fill="none" stroke="#534ab7"/>
+<circle cx="82" cy="84" r="7" fill="#f5f5f4" stroke="#78716c" stroke-width="1.4"/>
+<path d="M82 91V107M70 97H94M82 107L72 120M82 107L92 120" fill="none" stroke="#78716c" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="234" y="114" width="120" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="442" y="114" width="134" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="644" y="114" width="120" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="874" y="114" width="122" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="1037.5" y="114" width="129" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="1190.5" y="114" width="170" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="1384.5" y="114" width="169" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<line x1="82" y1="197" x2="281" y2="197" stroke="#57534e" stroke-width="1.4"/><path d="M289 197l-9 -4.5v9z" fill="#57534e"/>
+<line x1="299" y1="229" x2="496" y2="229" stroke="#57534e" stroke-width="1.4"/><path d="M504 229l-9 -4.5v9z" fill="#57534e"/>
+<line x1="514" y1="261" x2="691" y2="261" stroke="#57534e" stroke-width="1.4"/><path d="M699 261l-9 -4.5v9z" fill="#57534e"/>
+<line x1="709" y1="293" x2="1262.5" y2="293" stroke="#57534e" stroke-width="1.4"/><path d="M1270.5 293l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1270.5" y1="325" x2="709" y2="325" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M718 320.5L709 325L718 329.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="699" y1="357" x2="514" y2="357" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M523 352.5L514 357L523 361.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="504" y1="405" x2="299" y2="405" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M308 400.5L299 405L308 409.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="299" y1="437" x2="1456" y2="437" stroke="#57534e" stroke-width="1.4"/><path d="M1464 437l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1464" y1="514" x2="299" y2="514" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M308 509.5L299 514L308 518.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="299" y1="546" x2="496" y2="546" stroke="#57534e" stroke-width="1.4"/><path d="M504 546l-9 -4.5v9z" fill="#57534e"/>
+<line x1="514" y1="578" x2="691" y2="578" stroke="#57534e" stroke-width="1.4"/><path d="M699 578l-9 -4.5v9z" fill="#57534e"/>
+<line x1="709" y1="650" x2="1262.5" y2="650" stroke="#57534e" stroke-width="1.4"/><path d="M1270.5 650l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1280.5" y1="682" x2="1456" y2="682" stroke="#57534e" stroke-width="1.4"/><path d="M1464 682l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1464" y1="714" x2="1280.5" y2="714" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M1289.5 709.5L1280.5 714L1289.5 718.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1270.5" y1="791" x2="709" y2="791" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M718 786.5L709 791L718 795.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="709" y1="823" x2="922" y2="823" stroke="#57534e" stroke-width="1.4"/><path d="M930 823l-9 -4.5v9z" fill="#57534e"/>
+<line x1="940" y1="871" x2="1089" y2="871" stroke="#57534e" stroke-width="1.4"/><path d="M1097 871l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1097" y1="903" x2="940" y2="903" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M949 898.5L940 903L949 907.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="930" y1="935" x2="709" y2="935" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M718 930.5L709 935L718 939.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="709" y1="1037" x2="1089" y2="1037" stroke="#57534e" stroke-width="1.4"/><path d="M1097 1037l-9 -4.5v9z" fill="#57534e"/>
+<line x1="699" y1="1080" x2="514" y2="1080" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M523 1075.5L514 1080L523 1084.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="504" y1="1128" x2="299" y2="1128" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M308 1123.5L299 1128L308 1132.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="289" y1="1160" x2="82" y2="1160" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M91 1155.5L82 1160L91 1164.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="699" y1="1218" x2="514" y2="1218" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M523 1213.5L514 1218L523 1222.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="504" y1="1250" x2="299" y2="1250" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M308 1245.5L299 1250L308 1254.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="289" y1="1282" x2="82" y2="1282" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M91 1277.5L82 1282L91 1286.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1474 457H1507V475H1487" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M1479 475l9 -4.5v9z" fill="#57534e"/>
+<path d="M709 593H742V611H722" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M714 611l9 -4.5v9z" fill="#57534e"/>
+<path d="M1280.5 734H1313.5V752H1293.5" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M1285.5 752l9 -4.5v9z" fill="#57534e"/>
+<path d="M709 980H742V998H722" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M714 998l9 -4.5v9z" fill="#57534e"/>
+<line x1="24" y1="1463" x2="60" y2="1463" stroke="#57534e" stroke-width="1.4"/><path d="M68 1463l-9 -4.5v9z" fill="#57534e"/>
+<line x1="263" y1="1463" x2="307" y2="1463" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M298 1458.5L307 1463L298 1467.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M484 1457H510V1469H492" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M484 1469l9 -4.5v9z" fill="#57534e"/>
+<rect x="592" y="1454" width="10" height="18" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="692" y="1453" width="54" height="20" fill="#f5f5f4" stroke="#78716c"/>
+<text x="719" y="1463" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" text-decoration="underline" fill="#1c1917">:Class</text>
+<rect x="24" y="1481" width="34" height="17" fill="none" stroke="#78716c"/>
+<polygon points="24,1481 46,1481 46,1489 40,1495 24,1495" fill="#f5f5f4" stroke="#78716c"/>
+<text x="188" y="184" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">signIn()</text>
+<text x="401.5" y="216" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">signIn()</text>
+<text x="606.5" y="248" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">startSignIn()</text>
+<text x="819.5" y="280" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">buildAuthorizationUrl(state, nonce)</text>
+<text x="819.5" y="312" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">authorization URL</text>
+<text x="606.5" y="344" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">authorization URL</text>
+<text x="401.5" y="376" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">redirect to the</text>
+<text x="401.5" y="392" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">authorization URL</text>
+<text x="401.5" y="424" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">authorize(clientId, state, nonce)</text>
+<text x="1515" y="458" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">user authenticates</text>
+<text x="1515" y="474" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">on Microsoft&#x27;s page</text>
+<text x="401.5" y="501" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">authorization code, state</text>
+<text x="401.5" y="533" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">handleCallback(code, state)</text>
+<text x="606.5" y="565" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">completeSignIn(code, state)</text>
+<text x="750" y="602" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">verifyState(state)</text>
+<text x="819.5" y="637" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">exchangeCode(code, nonce)</text>
+<text x="1372.2" y="669" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">token(code, clientSecret)</text>
+<text x="1372.2" y="701" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">ID token</text>
+<text x="1321.5" y="735" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">verifyIdToken(</text>
+<text x="1321.5" y="751" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">idToken, nonce)</text>
+<text x="819.5" y="778" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">claims: verified e-mail</text>
+<text x="819.5" y="810" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">findByEmail(email)</text>
+<text x="1018.5" y="842" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">findUnique(User,</text>
+<text x="1018.5" y="858" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">lower-cased e-mail)</text>
+<text x="1018.5" y="890" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">user with roles, or none</text>
+<text x="819.5" y="922" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">user, or none</text>
+<text x="98" y="961" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[user found and account active]</text>
+<text x="38" y="960" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">alt</text>
+<text x="750" y="989" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">createSession(user)</text>
+<text x="819.5" y="1024" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">create(Session, data)</text>
+<text x="606.5" y="1067" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">session</text>
+<text x="401.5" y="1099" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">redirect to home, session</text>
+<text x="401.5" y="1115" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">cookie (HttpOnly)</text>
+<text x="188" y="1147" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">my classes page opens</text>
+<text x="98" y="1185" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[no account, or account not active]</text>
+<text x="606.5" y="1205" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">refused, no session</text>
+<text x="401.5" y="1237" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">one neutral message</text>
+<text x="188" y="1269" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">sign-in refused</text>
+<text x="775.5" y="1326" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">Home (F1.7): MyClassesPage.load() calls ClassesController.listMyClasses(), then ClassesService.listForUser(userId)</text>
+<text x="775.5" y="1366" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">Admin and test accounts: AuthController.login(email, password), AuthService.loginLocal() checks the Argon2 hash; same neutral refusal</text>
+<text x="775.5" y="1406" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">A temporary local password must be changed before any other page opens (mustChangePassword)</text>
+<text x="24" y="30" text-anchor="start" dominant-baseline="central" font-size="18" font-weight="bold" fill="#1c1917">Sequence 1: Sign in with Microsoft</text>
+<text x="24" y="53" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">F7.1 Sign in (BR22): students and lecturers, OpenID Connect authorization-code flow; objects and operations of Class Diagram 4a</text>
+<text x="82" y="132" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">Student or</text>
+<text x="82" y="148" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">Lecturer</text>
+<text x="294" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:SignInPage</text>
+<text x="509" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:AuthController</text>
+<text x="704" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:AuthService</text>
+<text x="935" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:UsersService</text>
+<text x="1102" y="130" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:PrismaService</text>
+<text x="1102" y="148" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">(PostgreSQL)</text>
+<text x="1275.5" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:MicrosoftOidcClient</text>
+<text x="1469" y="130" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:MicrosoftEntraID</text>
+<text x="1469" y="148" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">(external identity platform)</text>
+<text x="76" y="1463" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">call: operation of the receiver</text>
+<text x="315" y="1463" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">return: the returned value</text>
+<text x="520" y="1463" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">self-call</text>
+<text x="610" y="1463" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">activation</text>
+<text x="754" y="1463" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">object of a class (underlined)</text>
+<text x="68" y="1489" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">frame;  alt: alternatives, one per [condition]</text>
+</svg>

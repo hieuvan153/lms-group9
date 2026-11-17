@@ -1,0 +1,445 @@
+erDiagram
+    %% ===== 1. Danh tính, vai trò, tổ chức =====
+    users {
+        uuid id PK
+        varchar email UK "lowercase"
+        text password_hash "Argon2id, NULL = signs in with Microsoft"
+        boolean must_change_password "true only with a local password"
+        varchar full_name
+        user_status status "active | suspended | deactivated"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    roles {
+        varchar code PK "STUDENT | LECTURER | ADMIN"
+        varchar name
+        text description
+    }
+    user_roles {
+        uuid id PK
+        uuid user_id FK
+        varchar role_code FK
+        uuid granted_by FK
+        timestamptz granted_at
+        uuid revoked_by FK
+        timestamptz revoked_at "NULL = still active"
+    }
+    departments {
+        uuid id PK
+        varchar code UK
+        varchar name
+        uuid leader_id FK, UK "department head, member of this department"
+        timestamptz created_at
+    }
+    student_profiles {
+        uuid user_id PK, FK
+        varchar student_code UK "student number"
+        smallint intake_year
+    }
+    lecturer_profiles {
+        uuid user_id PK, FK
+        varchar staff_code UK
+        uuid department_id FK
+        varchar academic_title
+    }
+
+    %% ===== 2. Cấu trúc học vụ =====
+    academic_terms {
+        uuid id PK
+        varchar code UK "20261"
+        varchar name
+        date start_date
+        date end_date
+    }
+    courses {
+        uuid id PK
+        varchar code UK "IT3090"
+        varchar title
+        smallint credits
+        uuid department_id FK
+        timestamptz created_at
+        timestamptz archived_at
+    }
+    classes {
+        uuid id PK
+        uuid course_id FK
+        uuid term_id FK
+        varchar class_code "UNIQUE(term_id, class_code)"
+        class_status status "draft | active | closed"
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    enrollments {
+        uuid id PK
+        uuid class_id FK "UNIQUE(class_id, student_id)"
+        uuid student_id FK
+        enrollment_status status "active | suspended | withdrawn | completed"
+        uuid approved_by FK
+        timestamptz enrolled_at
+        timestamptz ended_at
+    }
+    enrollment_status_history {
+        uuid id PK
+        uuid enrollment_id FK
+        enrollment_status status
+        uuid changed_by FK
+        timestamptz changed_at
+        text reason
+    }
+    teaching_assignments {
+        uuid id PK
+        uuid class_id FK
+        uuid lecturer_id FK
+        teaching_role teaching_role "responsible | supporting"
+        boolean can_manage_roster "may manage the roster"
+        uuid assigned_by FK
+        timestamptz valid_from
+        timestamptz valid_to "NULL = still active"
+        text end_reason
+    }
+
+    %% ===== 3. Học liệu =====
+    materials {
+        uuid id PK
+        uuid course_id FK
+        varchar title
+        material_category category "syllabus | lecture | ..."
+        text description
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz archived_at
+    }
+    material_versions {
+        uuid id PK
+        uuid material_id FK "UNIQUE(material_id, version_no)"
+        int version_no
+        varchar storage_key UK "file in the storage volume"
+        varchar file_name
+        varchar mime_type
+        int size_bytes
+        varchar external_url "file XOR link"
+        text change_note
+        uuid created_by FK
+        timestamptz created_at
+    }
+    material_publications {
+        uuid id PK
+        uuid class_id FK "UNIQUE(class_id, material_id)"
+        uuid material_id FK
+        uuid material_version_id FK "composite FK (version, material)"
+        unit_type unit_type "chapter | week"
+        smallint unit_no
+        smallint sort_order
+        publication_status status "draft | published | hidden"
+        timestamptz release_at
+        timestamptz available_until
+        boolean allow_download
+        uuid published_by FK
+        timestamptz published_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    material_publication_versions {
+        uuid id PK
+        uuid publication_id FK
+        uuid material_version_id FK "version published from changed_at on"
+        uuid changed_by FK
+        timestamptz changed_at "set by the server"
+        text note
+    }
+
+    %% ===== 4. Ngân hàng câu hỏi =====
+    question_banks {
+        uuid id PK
+        uuid course_id FK "UNIQUE(course_id, name)"
+        varchar name
+        text description
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz archived_at
+    }
+    question_bank_grants {
+        uuid id PK
+        uuid bank_id FK
+        uuid lecturer_id FK
+        bank_permission permission "use | author | manage"
+        uuid granted_by FK
+        timestamptz granted_at
+        uuid revoked_by FK
+        timestamptz revoked_at
+    }
+    questions {
+        uuid id PK
+        uuid bank_id FK
+        varchar topic
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz archived_at
+    }
+    question_versions {
+        uuid id PK
+        uuid question_id FK "UNIQUE(question_id, version_no)"
+        int version_no
+        question_type question_type "single_choice | true_false | fill_blank"
+        text prompt
+        text feedback
+        boolean case_sensitive
+        boolean normalize_whitespace
+        question_version_status status "draft | approved | retired"
+        uuid created_by FK
+        timestamptz created_at
+        uuid reviewed_by FK "a lecturer other than created_by"
+        timestamptz reviewed_at
+    }
+    question_options {
+        uuid id PK
+        uuid question_version_id FK "UNIQUE(version, position)"
+        smallint position
+        text content
+        boolean is_correct "at most 1 correct"
+    }
+    question_accepted_answers {
+        uuid id PK
+        uuid question_version_id FK
+        varchar answer_text "UNIQUE(version, answer_text)"
+    }
+
+    %% ===== 5. Đề kiểm tra =====
+    assessments {
+        uuid id PK
+        uuid class_id FK
+        varchar title
+        text instructions
+        assessment_kind kind "practice | assessed"
+        assessment_purpose purpose "weekly_quiz | midterm | final | other"
+        assessment_status status "draft | pending_approval | approved | published | cancelled, approval only for midterm and final"
+        timestamptz open_at
+        timestamptz close_at
+        int duration_minutes
+        smallint max_attempts
+        score_policy score_policy "highest | latest"
+        timestamptz window_starts_at "exam window set by Admin"
+        timestamptz window_ends_at
+        uuid window_recorded_by FK
+        uuid replaces_assessment_id FK, UK "replacement assessment"
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+        uuid published_by FK
+        timestamptz published_at
+        uuid responses_released_by FK
+        timestamptz responses_released_at
+        uuid answers_released_by FK
+        timestamptz answers_released_at
+    }
+    assessment_approvals {
+        uuid id PK
+        uuid assessment_id FK
+        uuid requested_by FK
+        timestamptz requested_at
+        approval_status status "pending | approved | rejected"
+        uuid decided_by FK "department head"
+        timestamptz decided_at
+        text decision_note
+    }
+    assessment_items {
+        uuid id PK
+        uuid assessment_id FK "UNIQUE(assessment_id, question_id)"
+        uuid question_id FK
+        uuid question_version_id FK "composite FK (version, question)"
+        smallint position "UNIQUE(assessment_id, position)"
+        numeric max_mark
+    }
+
+    %% ===== 6. Làm bài =====
+    attempts {
+        uuid id PK
+        uuid enrollment_id FK "UNIQUE(enrollment, assessment, attempt_no)"
+        uuid assessment_id FK
+        smallint attempt_no
+        attempt_status status "in_progress | submitted | auto_submitted | cancelled"
+        timestamptz started_at
+        timestamptz deadline_at "set by the server"
+        timestamptz finalized_at
+    }
+    responses {
+        uuid attempt_id PK, FK
+        uuid assessment_item_id PK, FK
+        uuid selected_option_id FK
+        varchar text_answer
+        int revision "blocks stale overwrites"
+        timestamptz saved_at
+    }
+    assessment_exceptions {
+        uuid id PK
+        uuid assessment_id FK
+        uuid enrollment_id FK
+        exception_type exception_type "time_extension | extra_attempt | cancellation"
+        text reason
+        int extra_minutes
+        score_policy score_policy
+        timestamptz effective_from "make-up window, extra_attempt only"
+        timestamptz effective_until
+        uuid approved_by FK
+        timestamptz approved_at
+    }
+    exception_attempts {
+        uuid exception_id PK, FK
+        uuid attempt_id FK
+    }
+
+    %% ===== 7. Kết quả =====
+    results {
+        uuid id PK
+        uuid attempt_id FK "UNIQUE(attempt_id, version_no)"
+        smallint version_no
+        result_status status "graded | cancelled"
+        numeric total_marks
+        result_basis basis "auto | manual | regrade | review"
+        uuid regrade_decision_id FK
+        uuid review_request_id FK
+        text change_reason
+        uuid created_by FK "NULL = system"
+        timestamptz created_at
+        uuid reviewed_by FK
+        timestamptz reviewed_at
+        uuid published_by FK
+        timestamptz published_at
+    }
+    result_item_marks {
+        uuid result_id PK, FK
+        uuid assessment_item_id PK, FK
+        numeric awarded_mark
+        uuid marking_version_id FK "answer version used"
+    }
+    regrade_decisions {
+        uuid id PK
+        uuid assessment_item_id FK
+        uuid from_question_version_id FK
+        uuid to_question_version_id FK
+        text reason
+        uuid decided_by FK
+        timestamptz decided_at
+    }
+    review_requests {
+        uuid id PK
+        uuid attempt_id FK
+        uuid assessment_item_id FK "NULL = whole attempt"
+        text reason
+        review_status status "open | accepted | rejected | withdrawn"
+        uuid assigned_to FK
+        timestamptz submitted_at
+        timestamptz closed_at
+        uuid decided_by FK
+        text decision_note
+    }
+
+    %% ===== 8. Thông báo, kiểm toán =====
+    announcements {
+        uuid id PK
+        uuid class_id FK
+        uuid author_id FK
+        varchar title
+        text body
+        timestamptz published_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    notification_events {
+        uuid id PK
+        notification_event_type event_type
+        varchar entity_type
+        uuid entity_id
+        jsonb payload
+        uuid actor_id FK "NULL = system"
+        timestamptz created_at
+    }
+    notifications {
+        uuid id PK
+        uuid recipient_id FK
+        uuid announcement_id FK "XOR event_id"
+        uuid event_id FK
+        timestamptz created_at
+        timestamptz delivered_at
+        timestamptz read_at "per recipient"
+    }
+    audit_logs {
+        uuid id PK
+        uuid actor_id FK "NULL = system"
+        varchar action
+        varchar entity_type
+        uuid entity_id
+        jsonb old_data
+        jsonb new_data
+        text reason
+        inet ip_address
+        timestamptz occurred_at
+    }
+
+    %% ===== Quan hệ (nét liền = xác định; nét đứt = tham chiếu thường) =====
+    users ||--o{ user_roles : "is granted"
+    roles ||--o{ user_roles : "granted to"
+    users ||--o| student_profiles : "is a student"
+    users ||--o| lecturer_profiles : "is a lecturer"
+    departments ||..o{ lecturer_profiles : "includes"
+    lecturer_profiles |o..o| departments : "heads"
+    departments ||..o{ courses : "manages"
+
+    courses ||..o{ classes : "offered as"
+    academic_terms ||--o{ classes : "has"
+    classes ||--o{ enrollments : "has"
+    student_profiles ||--o{ enrollments : "enrolls"
+    enrollments ||--|{ enrollment_status_history : "has history"
+    classes ||--o{ teaching_assignments : "has assignment"
+    lecturer_profiles ||--o{ teaching_assignments : "holds"
+
+    courses ||..o{ materials : "has"
+    materials ||--o{ material_versions : "has version"
+    classes ||--o{ material_publications : "publishes"
+    material_versions ||..o{ material_publications : "published as"
+    material_publications ||--|{ material_publication_versions : "has version history"
+    material_versions ||..o{ material_publication_versions : "recorded in"
+
+    courses ||--o{ question_banks : "has"
+    question_banks ||--o{ question_bank_grants : "shared via"
+    lecturer_profiles ||--o{ question_bank_grants : "is granted"
+    question_banks ||..o{ questions : "contains"
+    questions ||--o{ question_versions : "has version"
+    question_versions ||--o{ question_options : "has option"
+    question_versions ||--o{ question_accepted_answers : "has answer"
+
+    classes ||..o{ assessments : "has"
+    assessments |o..o| assessments : "replaces"
+    assessments ||..o{ assessment_approvals : "submitted for"
+    assessments ||--o{ assessment_items : "includes"
+    question_versions ||..o{ assessment_items : "selected by"
+
+    enrollments ||--o{ attempts : "takes"
+    assessments ||--o{ attempts : "has attempt"
+    attempts ||--o{ responses : "records"
+    assessment_items ||--o{ responses : "answered by"
+    question_options |o..o{ responses : "selected by"
+    assessments ||..o{ assessment_exceptions : "has exception"
+    enrollments ||..o{ assessment_exceptions : "is granted"
+    assessment_exceptions ||--o| exception_attempts : "applies to"
+    attempts ||..o{ exception_attempts : "affected by"
+
+    attempts ||--o{ results : "has version"
+    results ||--o{ result_item_marks : "has mark"
+    assessment_items ||--o{ result_item_marks : "marked in"
+    question_versions ||..o{ result_item_marks : "basis for"
+    assessment_items ||..o{ regrade_decisions : "regraded by"
+    question_versions ||..o{ regrade_decisions : "from / to version"
+    regrade_decisions |o..o{ results : "produces"
+    attempts ||..o{ review_requests : "has review request"
+    assessment_items |o..o{ review_requests : "cited by"
+    review_requests |o..o{ results : "leads to"
+
+    classes ||..o{ announcements : "posts"
+    users ||..o{ announcements : "writes"
+    announcements |o..o{ notifications : "triggers"
+    notification_events |o..o{ notifications : "triggers"
+    users ||..o{ notifications : "receives"
+    users |o..o{ notification_events : "causes"
+    users |o..o{ audit_logs : "performs"

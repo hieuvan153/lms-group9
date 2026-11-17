@@ -1,0 +1,256 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1980" height="1400" viewBox="0 0 1980 1400" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#111111">
+<title>ERD 1: users, organization and classes</title>
+<rect width="1980" height="1400" fill="#ffffff"/>
+<polyline points="290,300 540,300" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="790,300 540,300" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="790,300 630,430" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,560 630,430" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="790,300 950,430" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,560 950,430" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,560 1400,470" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1690,560 1400,470" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,560 1400,650" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1690,560 1400,650" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1690,560 1690,715" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1690,860 1690,715" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,560 470,705" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,850 470,705" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,560 1110,705" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,850 1110,705" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,850 470,995" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,1140 470,995" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,850 1110,985" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,1115 1110,985" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,850 790,1115" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,1115 790,1115" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1690,860 1420,1115" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,1115 1420,1115" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,1115 1420,1255" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1710,1255 1420,1255" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="790,300 538.7,170.8" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="790,300 583.3,107.3" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="790,300 677.9,40.6" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="790,300 849.7,23.8" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="790,300 984.9,95.4" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="790,300 1040.1,168.5" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="290,300 194.2,378.7" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="290,300 166.6,312.2" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="290,300 186.9,231.1" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="540,300 399.9,472.9" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="540,300 340,397.5" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,560 340.3,594" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,560 340.7,524.5" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,560 954,576.8" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,560 961.5,509.3" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1690,560 1787.6,483.5" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1690,560 1814,557.4" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1690,560 1789.2,634.4" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1690,860 1862.7,778.6" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1690,860 1878.7,831" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1690,860 1879.2,885.4" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1690,860 1854.8,956.4" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1690,860 1780.6,1028" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,850 340.3,949" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,850 312.2,891.4" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,850 307.9,831.3" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,850 334.6,758.9" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,1140 394.2,1281.5" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,1140 326.4,1211.6" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,1140 309.9,1129" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="470,1140 340.3,1045.4" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,850 1268.6,634.8" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,850 1332.1,701.2" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,850 1371.1,792.2" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,850 1377.1,861.3" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,850 1369.1,915.9" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,850 1337.8,990" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,1115 1146.7,1326.6" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,1115 1049.7,1321.1" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1110,1115 961.8,1270.4" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1710,1255 1779.4,1087.3" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1710,1255 1843.7,1132.3" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1710,1255 1881.5,1195.6" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1710,1255 1891.5,1253.7" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1710,1255 1881.9,1313.1" fill="none" stroke="#444444" stroke-width="1"/>
+<rect x="728" y="277" width="124" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="790" y="300" text-anchor="middle" dominant-baseline="central" font-weight="bold">User</text>
+<rect x="228" y="277" width="124" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="290" y="300" text-anchor="middle" dominant-baseline="central" font-weight="bold">Role</text>
+<polygon points="540,269 606.5,300 540,331 473.5,300" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="540" y="300" text-anchor="middle" dominant-baseline="central">granted to</text>
+<polygon points="630,399 692,430 630,461 568,430" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="630" y="430" text-anchor="middle" dominant-baseline="central">is a</text>
+<polygon points="950,399 1012,430 950,461 888,430" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="950" y="430" text-anchor="middle" dominant-baseline="central">is a</text>
+<rect x="408" y="537" width="124" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="470" y="560" text-anchor="middle" dominant-baseline="central" font-weight="bold">Student</text>
+<rect x="1048" y="537" width="124" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1110" y="560" text-anchor="middle" dominant-baseline="central" font-weight="bold">Lecturer</text>
+<rect x="1628" y="537" width="124" height="46" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1690" y="560" text-anchor="middle" dominant-baseline="central" font-weight="bold">Department</text>
+<polygon points="1400,439 1467,470 1400,501 1333,470" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1400" y="470" text-anchor="middle" dominant-baseline="central">belongs to</text>
+<polygon points="1400,619 1462,650 1400,681 1338,650" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1400" y="650" text-anchor="middle" dominant-baseline="central">heads</text>
+<polygon points="1690,684 1753.5,715 1690,746 1626.5,715" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1690" y="715" text-anchor="middle" dominant-baseline="central">manages</text>
+<rect x="1628" y="837" width="124" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1690" y="860" text-anchor="middle" dominant-baseline="central" font-weight="bold">Course</text>
+<polygon points="470,674 532,705 470,736 408,705" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="470" y="705" text-anchor="middle" dominant-baseline="central">enrolls</text>
+<rect x="408" y="827" width="124" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="470" y="850" text-anchor="middle" dominant-baseline="central" font-weight="bold">Enrollment</text>
+<polygon points="1110,674 1172,705 1110,736 1048,705" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1110" y="705" text-anchor="middle" dominant-baseline="central">holds</text>
+<rect x="1022" y="827" width="176" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1110" y="850" text-anchor="middle" dominant-baseline="central" font-weight="bold">TeachingAssignment</text>
+<polygon points="470,964 538.5,995 470,1026 401.5,995" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="470" y="995" text-anchor="middle" dominant-baseline="central">has history</text>
+<rect x="371.5" y="1117" width="197" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="470" y="1140" text-anchor="middle" dominant-baseline="central" font-weight="bold">EnrollmentStatusHistory</text>
+<polygon points="1110,954 1180.5,985 1110,1016 1039.5,985" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1110" y="985" text-anchor="middle" dominant-baseline="central">assigned to</text>
+<rect x="1048" y="1092" width="124" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1110" y="1115" text-anchor="middle" dominant-baseline="central" font-weight="bold">Class</text>
+<polygon points="790,1084 857,1115 790,1146 723,1115" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="790" y="1115" text-anchor="middle" dominant-baseline="central">enrolled in</text>
+<polygon points="1420,1084 1486,1115 1420,1146 1354,1115" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1420" y="1115" text-anchor="middle" dominant-baseline="central">offered as</text>
+<polygon points="1420,1224 1482,1255 1420,1286 1358,1255" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1420" y="1255" text-anchor="middle" dominant-baseline="central">runs in</text>
+<rect x="1644.5" y="1232" width="131" height="46" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1710" y="1255" text-anchor="middle" dominant-baseline="central" font-weight="bold">AcademicTerm</text>
+<ellipse cx="538.7" cy="170.8" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="538.7" y="170.8" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="583.3" cy="107.3" rx="32" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="583.3" y="107.3" text-anchor="middle" dominant-baseline="central">email</text>
+<ellipse cx="677.9" cy="40.6" rx="65" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="677.9" y="40.6" text-anchor="middle" dominant-baseline="central">password_hash</text>
+<ellipse cx="849.7" cy="23.8" rx="92.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="849.7" y="23.8" text-anchor="middle" dominant-baseline="central">must_change_password</text>
+<ellipse cx="984.9" cy="95.4" rx="46" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="984.9" y="95.4" text-anchor="middle" dominant-baseline="central">full_name</text>
+<ellipse cx="1040.1" cy="168.5" rx="34" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1040.1" y="168.5" text-anchor="middle" dominant-baseline="central">status</text>
+<ellipse cx="194.2" cy="378.7" rx="30.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="194.2" y="378.7" text-anchor="middle" dominant-baseline="central" text-decoration="underline">code</text>
+<ellipse cx="166.6" cy="312.2" rx="33" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="166.6" y="312.2" text-anchor="middle" dominant-baseline="central">name</text>
+<ellipse cx="186.9" cy="231.1" rx="49.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="186.9" y="231.1" text-anchor="middle" dominant-baseline="central">description</text>
+<ellipse cx="399.9" cy="472.9" rx="49.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="399.9" y="472.9" text-anchor="middle" dominant-baseline="central">granted_at</text>
+<ellipse cx="340" cy="397.5" rx="50.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="340" y="397.5" text-anchor="middle" dominant-baseline="central">revoked_at</text>
+<ellipse cx="340.3" cy="594" rx="58" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="340.3" y="594" text-anchor="middle" dominant-baseline="central">student_code</text>
+<ellipse cx="340.7" cy="524.5" rx="52" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="340.7" y="524.5" text-anchor="middle" dominant-baseline="central">intake_year</text>
+<ellipse cx="954" cy="576.8" rx="48" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="954" y="576.8" text-anchor="middle" dominant-baseline="central">staff_code</text>
+<ellipse cx="961.5" cy="509.3" rx="60.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="961.5" y="509.3" text-anchor="middle" dominant-baseline="central">academic_title</text>
+<ellipse cx="1787.6" cy="483.5" rx="29" ry="15" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1787.6" y="483.5" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="1814" cy="557.4" rx="30.5" ry="15" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1814" y="557.4" text-anchor="middle" dominant-baseline="central">code</text>
+<ellipse cx="1789.2" cy="634.4" rx="33" ry="15" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="1789.2" y="634.4" text-anchor="middle" dominant-baseline="central">name</text>
+<ellipse cx="1862.7" cy="778.6" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1862.7" y="778.6" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="1878.7" cy="831" rx="30.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1878.7" y="831" text-anchor="middle" dominant-baseline="central">code</text>
+<ellipse cx="1879.2" cy="885.4" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1879.2" y="885.4" text-anchor="middle" dominant-baseline="central">title</text>
+<ellipse cx="1854.8" cy="956.4" rx="36" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1854.8" y="956.4" text-anchor="middle" dominant-baseline="central">credits</text>
+<ellipse cx="1780.6" cy="1028" rx="52" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1780.6" y="1028" text-anchor="middle" dominant-baseline="central">archived_at</text>
+<ellipse cx="340.3" cy="949" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="340.3" y="949" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="312.2" cy="891.4" rx="34" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="312.2" y="891.4" text-anchor="middle" dominant-baseline="central">status</text>
+<ellipse cx="307.9" cy="831.3" rx="50.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="307.9" y="831.3" text-anchor="middle" dominant-baseline="central">enrolled_at</text>
+<ellipse cx="334.6" cy="758.9" rx="45" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="334.6" y="758.9" text-anchor="middle" dominant-baseline="central">ended_at</text>
+<ellipse cx="394.2" cy="1281.5" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="394.2" y="1281.5" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="326.4" cy="1211.6" rx="34" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="326.4" y="1211.6" text-anchor="middle" dominant-baseline="central">status</text>
+<ellipse cx="309.9" cy="1129" rx="52.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="309.9" y="1129" text-anchor="middle" dominant-baseline="central">changed_at</text>
+<ellipse cx="340.3" cy="1045.4" rx="37" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="340.3" y="1045.4" text-anchor="middle" dominant-baseline="central">reason</text>
+<ellipse cx="1268.6" cy="634.8" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1268.6" y="634.8" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="1332.1" cy="701.2" rx="58" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1332.1" y="701.2" text-anchor="middle" dominant-baseline="central">teaching_role</text>
+<ellipse cx="1371.1" cy="792.2" rx="79" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1371.1" y="792.2" text-anchor="middle" dominant-baseline="central">can_manage_roster</text>
+<ellipse cx="1377.1" cy="861.3" rx="48" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1377.1" y="861.3" text-anchor="middle" dominant-baseline="central">valid_from</text>
+<ellipse cx="1369.1" cy="915.9" rx="39.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1369.1" y="915.9" text-anchor="middle" dominant-baseline="central">valid_to</text>
+<ellipse cx="1337.8" cy="990" rx="53" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1337.8" y="990" text-anchor="middle" dominant-baseline="central">end_reason</text>
+<ellipse cx="1146.7" cy="1326.6" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1146.7" y="1326.6" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="1049.7" cy="1321.1" rx="50.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1049.7" y="1321.1" text-anchor="middle" dominant-baseline="central">class_code</text>
+<ellipse cx="961.8" cy="1270.4" rx="34" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="961.8" y="1270.4" text-anchor="middle" dominant-baseline="central">status</text>
+<ellipse cx="1779.4" cy="1087.3" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1779.4" y="1087.3" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="1843.7" cy="1132.3" rx="30.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1843.7" y="1132.3" text-anchor="middle" dominant-baseline="central">code</text>
+<ellipse cx="1881.5" cy="1195.6" rx="33" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1881.5" y="1195.6" text-anchor="middle" dominant-baseline="central">name</text>
+<ellipse cx="1891.5" cy="1253.7" rx="47" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1891.5" y="1253.7" text-anchor="middle" dominant-baseline="central">start_date</text>
+<ellipse cx="1881.9" cy="1313.1" rx="45" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1881.9" y="1313.1" text-anchor="middle" dominant-baseline="central">end_date</text>
+<text x="368" y="313" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="712" y="313" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">m</text>
+<text x="758.5" y="344.5" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="535.5" y="525.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="821.5" y="344.5" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1044.5" y="525.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1183.1" y="522.4" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1616.9" y="522.4" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1183.1" y="597.6" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1616.9" y="597.6" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1700.5" y="599" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1700.5" y="821" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="480.5" y="599" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="480.5" y="811" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1120.5" y="599" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1120.5" y="811" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="480.5" y="889" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="480.5" y="1101" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1120.5" y="889" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1120.5" y="1076" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="534.9" y="884.7" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1032" y="1102" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1664" y="904.6" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<text x="1188" y="1102" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1169.5" y="1157.9" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<text x="1628.5" y="1268" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
+<rect x="1190" y="20" width="760" height="380" fill="#fafafa" stroke="#bbbbbb"/>
+<text x="1204" y="42" font-weight="bold">ERD 1: users, organization and classes (BP1, BP7)</text>
+<text x="1204" y="64" font-size="13">Rectangle: entity set. Diamond: relationship. Oval: attribute</text>
+<text x="1204" y="86" font-size="13">Underline: key (version and history entities: key within the owner)</text>
+<text x="1204" y="108" font-size="13">Oval with sub-ovals: composite attribute</text>
+<text x="1204" y="130" font-size="13">1, n, m: one row at the 1 end relates to many rows at the n end</text>
+<text x="1204" y="152" font-size="13">Unless listed below, a row at the n end always has its 1-end row</text>
+<text x="1204" y="174" font-size="13">Blue: added from the Notes tab (departments, head approves exams)</text>
+<text x="1204" y="196" font-size="13">Grey dashed box: entity drawn in detail in another ERD</text>
+<text x="1204" y="218" font-size="13">Not drawn: created_at, updated_at and &quot;done by&quot; links to User</text>
+<text x="1204" y="252" font-size="13">Constraints the ERD cannot show:</text>
+<text x="1204" y="274" font-size="13">1. An active class has exactly 1 responsible lecturer (index + deferred trigger)</text>
+<text x="1204" y="296" font-size="13">2. A department head must belong to that department (composite FK)</text>
+<text x="1204" y="318" font-size="13">3. In one class, an active enrollment and a current assignment exclude each other</text>
+<text x="1204" y="340" font-size="13">4. Class code is unique within a term; one Enrollment per (student, class)</text>
+<text x="1204" y="362" font-size="13">5. Every enrollment has at least one status-history row; a department may have no head</text>
+<text x="1204" y="384" font-size="13">6. password_hash is empty for Microsoft sign-in; must_change_password requires a password</text>
+</svg>

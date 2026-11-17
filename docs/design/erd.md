@@ -1,0 +1,105 @@
+# ERD
+
+Vẽ ngày 2026-11-03 từ tab Business Description (ER1–ER13), Doc "Pipeline và tech stack" và tab Notes (trưởng bộ môn duyệt đề). Ký hiệu Chen như slide *Entity Relationship Model* của môn Database, cùng cách vẽ với dự án Database Lab. Nhóm chưa duyệt. Bản để sửa bằng draw.io, mỗi sơ đồ một trang: [er-schema.drawio](drawio/er-schema.drawio). Mỗi sơ đồ có bản PNG cùng tên để chèn vào báo cáo. Mô hình quan hệ: [Lược đồ quan hệ](relational-schema.md).
+
+Chữ trên hình (tên quan hệ, chú giải, ràng buộc) viết bằng tiếng Anh; phần giải thích trong note viết bằng tiếng Việt, tên quan hệ để trong ngoặc như `granted to`.
+
+## Cách đọc
+
+Từ 2026-11-11 hình vẽ đúng ký hiệu trong slide *Entity Relationship Model* của môn Database, không dùng (min,max), viền đôi hay ký hiệu thực thể liên kết như bản ngày 03/11.
+
+- Chữ nhật là tập thực thể, thoi là quan hệ, elip là thuộc tính; gạch chân là khóa. Thực thể phiên bản và lịch sử gạch chân khóa trong phạm vi thực thể chủ
+- Elip có elip con: thuộc tính phức hợp. Elip nét đứt: thuộc tính dẫn xuất
+- `1`, `n`, `m` đặt cạnh thực thể: một dòng ở đầu `1` ứng với nhiều dòng ở đầu `n`; quan hệ n–m ghi `n` và `m`
+- Ký hiệu này không thể hiện được tham gia bắt buộc hay tùy chọn. Quy ước: dòng ở đầu `n` luôn có dòng ở đầu `1`, trừ các trường hợp ghi trong hộp ghi chú của từng hình
+- Quan hệ đệ quy `replaces` của Assessment ghi tên vai ở hai đầu
+- Ô xanh: phần thêm theo tab Notes. Ô xám nét đứt: thực thể vẽ chi tiết ở ERD khác
+- Không vẽ `created_at`, `updated_at` và quan hệ "ai thực hiện" tới User (các cột `*_by`)
+
+## Tổng quan
+
+35 tập thực thể và 57 quan hệ, không vẽ thuộc tính. Màu nền cho biết thực thể được vẽ chi tiết ở ERD nào. Mô hình không phẳng nên có hai cặp đường phải cắt nhau.
+
+![ER Schema 0 Tổng quan](images/er-schema-0-tong-quan.svg)
+
+## Chia 6 sơ đồ
+
+35 thực thể không vừa một trang nên chia theo nghiệp vụ. Thực thể thuộc sơ đồ khác vẽ thành ô xám, ghi "see ERD n". Hộp ghi chú trong mỗi hình liệt kê các ràng buộc ERD không vẽ được.
+
+| Sơ đồ | Nghiệp vụ | Thực thể vẽ chi tiết |
+|---|---|---|
+| 1 Người dùng và lớp học | BP1, BP7 | User, Role, Student, Lecturer, Department, Course, Class, AcademicTerm, Enrollment, EnrollmentStatusHistory, TeachingAssignment |
+| 2 Học liệu và ngân hàng câu hỏi | BP2, BP3 | Material, MaterialVersion, MaterialPublication, PublicationVersion, QuestionBank, QuestionBankGrant, Question, QuestionVersion, QuestionOption, AcceptedAnswer |
+| 3 Đề kiểm tra | BP3 | Assessment, AssessmentApproval, AssessmentItem |
+| 4 Làm bài | BP4 | AssessmentException, Attempt, Response |
+| 5 Kết quả và phúc khảo | BP5 | Result, ResultItemMark, RegradeDecision, ReviewRequest |
+| 6 Thông báo và kiểm toán | BP6, BP7 | Announcement, Notification, NotificationEvent, AuditLog |
+
+## ERD 1: người dùng và lớp học
+
+![ER Schema 1 Người dùng và lớp học](images/er-schema-1-nguoi-dung-va-lop-hoc.svg)
+
+- **User** (đổi ngày 2026-11-12, BR22): sinh viên và giảng viên đăng nhập bằng tài khoản Microsoft của trường, khớp theo `email`, nên `password_hash` để trống. Chỉ Admin và tài khoản thử có mật khẩu cục bộ; `must_change_password` (thuộc tính mới) bật khi mật khẩu còn là mật khẩu tạm và chỉ bật được khi có mật khẩu
+- **Student, Lecturer** là chuyên biệt hóa của User qua quan hệ `is a`, phía User (0,1): một người giữ được nhiều vai trò (ER1)
+- **Role – User** là N:M `granted to`, có `granted_at`, `revoked_at` nên giữ được lịch sử cấp và thu hồi
+- **Enrollment, TeachingAssignment** là thực thể riêng (ER13) vì ghi danh và phân công có trạng thái, ngày hiệu lực (ER3). Đổi trạng thái ghi danh thì thêm một dòng EnrollmentStatusHistory
+- **Department** (ô xanh): Lecturer thuộc một bộ môn (`belongs to`), Course do bộ môn quản lý (`manages`); quan hệ trưởng bộ môn (`heads`) là 1–1 và tùy chọn ở cả hai phía
+
+## ERD 2: học liệu và ngân hàng câu hỏi
+
+![ER Schema 2 Học liệu và ngân hàng câu hỏi](images/er-schema-2-hoc-lieu-va-ngan-hang-cau-hoi.svg)
+
+- **MaterialVersion, QuestionVersion** là thực thể yếu, khóa riêng phần `version_no`: sửa nội dung thì tạo phiên bản mới (ER4, ER5). Phiên bản câu hỏi do một giảng viên khác người soạn duyệt (BR17, chốt ngày 2026-11-12)
+- **MaterialPublication** nối phiên bản với lớp. Danh tính là cặp (lớp, học liệu); phiên bản đang công bố đổi được một cách tường minh
+- **PublicationVersion** (thêm ngày 2026-11-11): thực thể yếu của MaterialPublication, khóa riêng phần `changed_at`. Mỗi lần đổi phiên bản công bố thêm một dòng qua `has history`, dòng đó `records` một MaterialVersion; dòng mới nhất luôn là phiên bản đang công bố (ER4)
+- Một học liệu hay câu hỏi có thể chưa có phiên bản nào, điều này ghi trong hộp ghi chú vì ký hiệu 1–n không thể hiện được
+- **QuestionBankGrant**: quyền vào ngân hàng cấp riêng cho từng giảng viên, không suy ra từ phân công lớp (ER5)
+- **QuestionOption, AcceptedAnswer**: phương án và đáp án điền khuyết là thuộc tính đa trị nên tách thành thực thể yếu
+- Thuộc tính phức hợp: `file`, `position`, `access` (học liệu); `content`, `matching` (câu hỏi)
+
+## ERD 3: đề kiểm tra
+
+![ER Schema 3 Đề kiểm tra](images/er-schema-3-de-kiem-tra.svg)
+
+- **Assessment** có 5 thuộc tính phức hợp: `classification`, `schedule`, `exam_window`, `attempt_policy`, `release`
+- **`replaces`** là quan hệ đệ quy (0,1)–(0,1): đổi bộ câu sau khi công bố phải tạo đề mới trỏ về đề cũ (ER7)
+- **AssessmentApproval** (ô xanh): mỗi lần trình duyệt (`submitted for`) là một dòng, nên giữ được lịch sử từ chối và duyệt lại. Từ 2026-11-12 (BR21) chỉ đề giữa kỳ và cuối kỳ mới trình duyệt; quiz tuần, đề luyện tập và `other` công bố thẳng `draft → published`
+- Lớp đã đóng chỉ đọc (chốt ngày 2026-11-12): không công bố thêm đề, cũng không công bố thêm học liệu ở ERD 2
+- **`max_total`** là thuộc tính dẫn xuất (tổng `max_mark` các câu), tính bằng view
+
+## ERD 4: làm bài
+
+![ER Schema 4 Làm bài](images/er-schema-4-lam-bai.svg)
+
+- **Attempt** nối Enrollment với Assessment (`takes`, `has attempt`). **Response** nối Attempt với AssessmentItem (`records`, `answers`) và chọn tối đa một QuestionOption (`selects`)
+- **AssessmentException** gắn với đề (`has exception`) và ghi danh (`granted to`), áp vào tối đa một lượt (`applies to`). Quan hệ `applies to` thành bảng riêng để không có cột FK rỗng gây phụ thuộc bắc cầu
+- `effective` (`effective_from`, `effective_until`) là khung hiệu lực của ngoại lệ. Từ 2026-11-12 (BR18) chỉ ngoại lệ thêm lượt (`extra_attempt`) dùng khung này làm khung thi bù; gia hạn (`time_extension`) chỉ cộng phút cho lượt bắt đầu trong giờ mở đề
+- Lượt bị hủy vẫn tính là một lượt đã dùng; lượt đang làm vẫn lưu và nộp được khi ghi danh thôi active (chốt ngày 2026-11-12, mô hình không đổi)
+
+## ERD 5: kết quả và phúc khảo
+
+![ER Schema 5 Kết quả và phúc khảo](images/er-schema-5-ket-qua-va-phuc-khao.svg)
+
+- **Result** là thực thể yếu của Attempt, khóa riêng phần `version_no`: sửa điểm tạo phiên bản mới, không ghi đè (ER9)
+- **ResultItemMark**: điểm từng câu, kèm phiên bản câu hỏi đã dùng để chấm (`graded with`)
+- **RegradeDecision** chấm lại một câu (`regrades`), nối đáp án gốc với đáp án sửa (`from version`, `to version`), tức hai vai tới QuestionVersion (ER7)
+- **ReviewRequest** yêu cầu xem xét một lượt (`requests review`), có thể nêu một câu cụ thể (`cites`). Phiên bản kết quả mới ghi rõ nó do yêu cầu nào dẫn tới (`leads to`) hoặc quyết định chấm lại nào tạo ra (`produces`) (ER10)
+
+## ERD 6: thông báo và kiểm toán
+
+![ER Schema 6 Thông báo và kiểm toán](images/er-schema-6-thong-bao-va-kiem-toan.svg)
+
+- **Notification** sinh ra từ Announcement hoặc NotificationEvent (`triggers`), (0,1) ở mỗi phía; luật "đúng một nguồn" nằm ở CHECK
+- Mỗi người nhận một thông báo riêng (`receives`) nên trạng thái đã đọc lưu theo từng người (ER12)
+- **AuditLog** chỉ ghi thêm; quan hệ `performs` là (0,1) vì có log do hệ thống ghi
+
+## Đã kiểm tra
+
+- Hình sinh bằng `database/diagrams/gen_diagrams.py` trong thư mục code, không vẽ tay; sửa schema thì chạy lại script để ra lại SVG, PNG và `.drawio`
+- Script đối chiếu từng ERD với catalog của database thật (PostgreSQL 18.6 tạm): mọi cột trừ FK, `*_by`, `created_at`, `updated_at` đều có thuộc tính trên ERD; ngược lại, mọi thuộc tính đều có cột, trừ `max_total` (dẫn xuất). Cột `id` thay thế của thực thể yếu và của `user_roles` cố ý không vẽ
+- Script kiểm bố cục: không có hình đè nhau, đường nối cắt nhau hay cắt qua hình, nhãn bản số đè nhau ở cả 6 sơ đồ
+- File `.drawio` hiển thị đúng cả 6 trang trong viewer của draw.io; chưa thử sửa trực tiếp trong app draw.io
+- Ngày 2026-11-05 đổi toàn bộ chữ trên hình sang tiếng Anh, kể cả tên trang trong `.drawio`; quét lại SVG và `.drawio` không còn chữ tiếng Việt
+- Ngày 2026-11-11 vẽ lại cả 6 ERD theo ký hiệu của slide và thêm ERD tổng quan; script báo 0 lỗi cho từng hình. Đã xem lại ERD 1 và lược đồ tổng quan; các hình khác đã được xem
+- Ngày 2026-11-11 sinh lại hình sau khi sửa schema theo Review CSDL và repo 2026-11-11: chỉ ERD 2 đổi (thêm PublicationVersion, Class dời xuống dưới MaterialPublication); script báo 0 lỗi cho cả 12 sơ đồ. File `.drawio` mới chưa mở lại trong draw.io
+- Ngày 2026-11-12 sinh lại hình sau khi sửa schema theo sáu quyết định nghiệp vụ của nhóm (đăng nhập Microsoft, duyệt câu hỏi, phạm vi duyệt đề, thi bù, lớp đã đóng chỉ đọc; chi tiết ở [Lược đồ quan hệ](relational-schema.md)). ERD 1 thêm thuộc tính `must_change_password` cho User và ràng buộc 6 trong hộp ghi chú; ERD 2, 3, 4 chỉ đổi chữ trong hộp ghi chú (ERD 3 cao thêm 22 px, hộp ghi chú ERD 4 dời lên 22 px). ERD 0, 5, 6 không đổi. Script báo 0 lỗi cho cả 14 hình; đã mở PNG của ERD 1, 2, 3, 4 để xem: chữ đọc được, không có hình đè nhau. File `.drawio` mới chưa mở lại trong draw.io

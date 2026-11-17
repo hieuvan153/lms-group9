@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1040" viewBox="0 0 1300 1040" role="img" font-family="Arial,Helvetica,sans-serif">
+<title>Activity 2 — Publish a learning material and open it</title>
+<rect width="1300" height="1040" fill="#ffffff"/>
+<text x="24" y="34" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="bold" fill="#1c1917">Activity 2 — Publish a learning material and open it</text>
+<text x="24" y="56" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">F2.1, F2.3, F2.4 (US-2.1 to US-2.3): a lecturer uploads a version, the responsible lecturer publishes it, a student opens it after the access check</text>
+<rect x="40" y="78" width="1220" height="937" rx="8" fill="#fafaf9" stroke="#78716c" stroke-width="1.0"/>
+<line x1="40" y1="112" x2="1260" y2="112" stroke="#78716c" stroke-width="1.0"/>
+<text x="165" y="95" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Lecturer</text>
+<text x="430" y="95" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Responsible Lecturer</text>
+<text x="790" y="95" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">System</text>
+<text x="1135" y="95" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Student</text>
+<line x1="290" y1="78" x2="290" y2="1015" stroke="#78716c" stroke-width="1.0"/>
+<line x1="570" y1="78" x2="570" y2="1015" stroke="#78716c" stroke-width="1.0"/>
+<line x1="1010" y1="78" x2="1010" y2="1015" stroke="#78716c" stroke-width="1.0"/>
+<path d="M165 158L165 190" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M169.1 180.9L165 190L160.9 180.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M165 240L165 275" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M169.1 265.9L165 275L160.9 265.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M240.5 300L630.5 300" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M621.4 295.9L630.5 300L621.4 304.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M700 325L700 363" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M704.1 353.9L700 363L695.9 353.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M717 380L827.5 380" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M818.4 375.9L827.5 380L818.4 384.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="770" y="368" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[else]</text>
+<path d="M895 397L895 429" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M899.1 419.9L895 429L890.9 419.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M700 397L700 435" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M704.1 425.9L700 435L695.9 425.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="736" y="412" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[allowed]</text>
+<path d="M611.5 460L537.5 460" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M546.6 464.1L537.5 460L546.6 455.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M430 485L430 520" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M434.1 510.9L430 520L425.9 510.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M502.5 545L683 545" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M673.9 540.9L683 545L673.9 549.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M717 545L815.5 545" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M806.4 540.9L815.5 545L806.4 549.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="763" y="533" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[else]</text>
+<path d="M895 562L895 594" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M899.1 584.9L895 594L890.9 584.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M700 562L700 620" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M704.1 610.9L700 620L695.9 610.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="758" y="583" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[same course,</text>
+<text x="758" y="597" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">class not closed]</text>
+<path d="M808 645L1135 645L1135 700" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M1139.1 690.9L1135 700L1130.9 690.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M1038 725L809.5 725" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M818.6 729.1L809.5 725L818.6 720.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M700 750L700 788" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M704.1 778.9L700 788L695.9 778.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M717 805L819 805" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M809.9 800.9L819 805L809.9 809.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="765" y="793" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[else]</text>
+<path d="M895 822L895 854" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M899.1 844.9L895 854L890.9 844.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M700 822L700 880" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M704.1 870.9L700 880L695.9 870.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="772" y="839" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[enrolled, published,</text>
+<text x="772" y="853" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">released]</text>
+<path d="M798 905L1069 905" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M1059.9 900.9L1069 905L1059.9 909.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M1135 922L1135 964" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M1139.1 954.9L1135 964L1130.9 954.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<circle cx="165" cy="150" r="8" fill="#1c1917"/>
+<rect x="71" y="190" width="188" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="165" y="207" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Create the material</text>
+<text x="165" y="223" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">(title, category, description)</text>
+<rect x="89.5" y="275" width="151" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="165" y="292" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Upload a file or</text>
+<text x="165" y="308" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">enter an external link</text>
+<rect x="630.5" y="275" width="139" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="700" y="292" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Check the file type</text>
+<text x="700" y="308" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">and size</text>
+<polygon points="700,363 717,380 700,397 683,380" fill="#ffffff" stroke="#1c1917" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="827.5" y="363" width="135" height="34" rx="17" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1.0"/>
+<text x="895" y="380" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#085041">Refuse the upload</text>
+<circle cx="895" cy="440" r="10.4" fill="#ffffff" stroke="#1c1917" stroke-width="1.3"/>
+<circle cx="895" cy="440" r="6.5" fill="#1c1917"/>
+<rect x="611.5" y="435" width="177" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="700" y="452" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Store the new version</text>
+<text x="700" y="468" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">(earlier versions are kept)</text>
+<rect x="322.5" y="435" width="215" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="430" y="452" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Choose the version, the chapter</text>
+<text x="430" y="468" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">or week and the release window</text>
+<rect x="357.5" y="520" width="145" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="430" y="537" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Publish the material</text>
+<text x="430" y="553" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">to the class</text>
+<polygon points="700,528 717,545 700,562 683,545" fill="#ffffff" stroke="#1c1917" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="815.5" y="528" width="159" height="34" rx="17" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1.0"/>
+<text x="895" y="545" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#085041">Refuse the publication</text>
+<circle cx="895" cy="605" r="10.4" fill="#ffffff" stroke="#1c1917" stroke-width="1.3"/>
+<circle cx="895" cy="605" r="6.5" fill="#1c1917"/>
+<rect x="592" y="620" width="216" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="700" y="637" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Set the publication to published;</text>
+<text x="700" y="653" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">record the version in its history</text>
+<rect x="1038" y="700" width="194" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="1135" y="717" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Open a material of the class</text>
+<text x="1135" y="733" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">(from the list or a direct link)</text>
+<rect x="590.5" y="700" width="219" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="700" y="717" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Check the enrollment, the status</text>
+<text x="700" y="733" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">and the release window</text>
+<polygon points="700,788 717,805 700,822 683,805" fill="#ffffff" stroke="#1c1917" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="819" y="788" width="152" height="34" rx="17" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1.0"/>
+<text x="895" y="805" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#085041">Answer &quot;not allowed&quot;</text>
+<circle cx="895" cy="865" r="10.4" fill="#ffffff" stroke="#1c1917" stroke-width="1.3"/>
+<circle cx="895" cy="865" r="6.5" fill="#1c1917"/>
+<rect x="602" y="880" width="196" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="700" y="897" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Deliver the file: browser view</text>
+<text x="700" y="913" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">(PDF, image) or download</text>
+<rect x="1069" y="888" width="132" height="34" rx="17" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="1135" y="905" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Read the material</text>
+<circle cx="1135" cy="975" r="10.4" fill="#ffffff" stroke="#1c1917" stroke-width="1.3"/>
+<circle cx="1135" cy="975" r="6.5" fill="#1c1917"/>
+<line x1="165" y1="325" x2="165" y2="350" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M55 350H266L277 361V416H55ZM266 350V361H277" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="65" y="366.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Allowed: PDF, Word, PowerPoint,</text>
+<text x="65" y="383.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Excel, images and zip up to</text>
+<text x="65" y="400.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">50 MB, or an external link.</text>
+<line x1="430" y1="570" x2="430" y2="600" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M305 600H544L555 611V666H305ZM544 600V611H555" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="315" y="616.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Only the responsible lecturer</text>
+<text x="315" y="633.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">publishes (BR16). Supporting</text>
+<text x="315" y="650.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">lecturers and Admin cannot.</text>
+<line x1="1135" y1="750" x2="1135" y2="775" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M1025 775H1236L1247 786V841H1025ZM1236 775V786H1247" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="1035" y="791.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">The check runs on every</text>
+<text x="1035" y="808.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">request, also for a direct</text>
+<text x="1035" y="825.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">link (BR2, BR3).</text>
+</svg>

@@ -1,6 +1,6 @@
 ## What changed
 
-<!-- One or two sentences. Link the issue: Closes #123 -->
+<!-- One or two sentences. Paste the link of the Trello card. -->
 
 ## Module
 

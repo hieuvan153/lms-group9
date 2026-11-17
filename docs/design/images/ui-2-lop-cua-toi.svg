@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="860" viewBox="0 0 1320 860" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>UI 2 - My classes (home page after sign-in)</title>
+<rect width="1320" height="860" fill="#ffffff"/>
+<text x="20" y="26" font-size="16" font-weight="bold" fill="#1f1f1f">UI 2 - My classes (home page after sign-in)</text>
+<text x="1300" y="26" font-size="11" fill="#6b6b6b" text-anchor="end">Low-fidelity sketch  ·  italic grey = annotation, not interface text  ·  numbered circles = callouts</text>
+<rect x="20" y="40" width="1280" height="800" rx="8" fill="#ffffff" stroke="#1f1f1f" stroke-width="2"/>
+<path d="M20 84 v-36 a8 8 0 0 1 8 -8 h1264 a8 8 0 0 1 8 8 v36 z" fill="#f0f0f0" stroke="#1f1f1f" stroke-width="2"/>
+<circle cx="42" cy="62" r="6" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.2"/>
+<circle cx="62" cy="62" r="6" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.2"/>
+<circle cx="82" cy="62" r="6" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.2"/>
+<rect x="116" y="49" width="900" height="26" rx="13" fill="#ffffff" stroke="#8c8c8c"/>
+<text x="132" y="66.5" font-size="12" fill="#6b6b6b">https://lms.example.edu.vn/classes</text>
+<clipPath id="page"><rect x="1" y="1" width="1278" height="754"/></clipPath>
+<g transform="translate(20,84)" clip-path="url(#page)">
+<rect x="0" y="0" width="1280" height="52" rx="0" fill="#f0f0f0" stroke="none" stroke-width="1.2"/>
+<line x1="0" y1="52" x2="1280" y2="52" stroke="#8c8c8c" stroke-width="1.2"/>
+<rect x="16" y="12" width="28" height="28" rx="3" fill="#f0f0f0" stroke="#8c8c8c" stroke-width="1.2"/>
+<line x1="16" y1="12" x2="44" y2="40" stroke="#8c8c8c" stroke-width="0.9"/>
+<line x1="44" y1="12" x2="16" y2="40" stroke="#8c8c8c" stroke-width="0.9"/>
+<text x="54" y="31" font-size="15" fill="#1f1f1f" text-anchor="start" font-weight="bold">LMS</text>
+<text x="98" y="31" font-size="12" fill="#6b6b6b" text-anchor="start">Online Learning &amp; Assessment</text>
+<rect x="870" y="11" width="180" height="30" rx="3" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.2"/>
+<text x="880" y="30.5" font-size="12" fill="#1f1f1f" text-anchor="start">View as: Lecturer</text>
+<polyline points="1032,24 1040,24 1036,29 1032,24" fill="#6b6b6b" stroke="#6b6b6b" stroke-width="0.5"/>
+<circle cx="1084" cy="26" r="13" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.2"/>
+<text x="1104" y="31" font-size="12" fill="#1f1f1f" text-anchor="start">Le Thu Ha</text>
+<text x="1260" y="31" font-size="12" fill="#1f1f1f" text-anchor="end">Sign out</text>
+<line x1="1215" y1="33.5" x2="1260" y2="33.5" stroke="#1f1f1f" stroke-width="0.9"/>
+<rect x="0" y="52.6" width="200" height="704" rx="0" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<line x1="200" y1="52" x2="200" y2="756" stroke="#8c8c8c" stroke-width="1.2"/>
+<rect x="0" y="68" width="200" height="34" rx="0" fill="#f0f0f0" stroke="none" stroke-width="1.2"/>
+<rect x="0" y="68" width="4" height="34" rx="0" fill="#1f1f1f" stroke="none" stroke-width="1.2"/>
+<rect x="18" y="78" width="14" height="14" rx="2" fill="#f0f0f0" stroke="#8c8c8c" stroke-width="1.2"/>
+<text x="42" y="89.5" font-size="13" fill="#1f1f1f" text-anchor="start" font-weight="bold">My classes</text>
+<rect x="18" y="116" width="14" height="14" rx="2" fill="#f0f0f0" stroke="#8c8c8c" stroke-width="1.2"/>
+<text x="42" y="127.5" font-size="13" fill="#1f1f1f" text-anchor="start">Course materials</text>
+<rect x="18" y="154" width="14" height="14" rx="2" fill="#ffffff" stroke="#d0d0d0" stroke-width="1.2"/>
+<text x="42" y="165.5" font-size="13" fill="#6b6b6b" text-anchor="start">Question bank</text>
+<text x="190" y="165" font-size="11" fill="#6b6b6b" text-anchor="end" font-style="italic">later</text>
+<rect x="18" y="192" width="14" height="14" rx="2" fill="#ffffff" stroke="#d0d0d0" stroke-width="1.2"/>
+<text x="42" y="203.5" font-size="13" fill="#6b6b6b" text-anchor="start">Assessments</text>
+<text x="190" y="203" font-size="11" fill="#6b6b6b" text-anchor="end" font-style="italic">later</text>
+<rect x="18" y="722" width="120" height="6" rx="3" fill="#d0d0d0" stroke="none" stroke-width="1.2"/>
+<rect x="18" y="734" width="72" height="6" rx="3" fill="#d0d0d0" stroke="none" stroke-width="1.2"/>
+<text x="224" y="88" font-size="12" fill="#6b6b6b" text-anchor="start">Home  /  My classes</text>
+<text x="224" y="120" font-size="20" fill="#1f1f1f" text-anchor="start" font-weight="bold">My classes</text>
+<rect x="224" y="134" width="300" height="6" rx="3" fill="#d0d0d0" stroke="none" stroke-width="1.2"/>
+<rect x="224" y="156" width="170" height="30" rx="3" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.2"/>
+<text x="234" y="175.5" font-size="12" fill="#1f1f1f" text-anchor="start">Term: All terms</text>
+<polyline points="376,169 384,169 380,174 376,169" fill="#6b6b6b" stroke="#6b6b6b" stroke-width="0.5"/>
+<rect x="406" y="156" width="170" height="30" rx="3" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.2"/>
+<text x="416" y="175.5" font-size="12" fill="#1f1f1f" text-anchor="start">Status: All</text>
+<polyline points="558,169 566,169 562,174 558,169" fill="#6b6b6b" stroke="#6b6b6b" stroke-width="0.5"/>
+<rect x="588" y="156" width="300" height="30" rx="3" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.2"/>
+<circle cx="603" cy="170" r="5" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.2"/>
+<line x1="607" y1="174" x2="611" y2="178" stroke="#8c8c8c" stroke-width="1.4"/>
+<text x="618" y="175.5" font-size="12" fill="#6b6b6b" text-anchor="start">Search by class or course code</text>
+<text x="1256" y="176" font-size="12" fill="#6b6b6b" text-anchor="end">4 classes</text>
+<rect x="224" y="204" width="1032" height="206" rx="2" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.2"/>
+<rect x="224" y="204" width="1032" height="30" rx="2" fill="#f0f0f0" stroke="#8c8c8c" stroke-width="1.2"/>
+<text x="232" y="223" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="bold">Class</text>
+<text x="342" y="223" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="bold">Course</text>
+<text x="742" y="223" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="bold">Term</text>
+<text x="842" y="223" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="bold">Status</text>
+<text x="972" y="223" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="bold">My role in the class</text>
+<text x="1122" y="223" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="bold"></text>
+<line x1="224" y1="234" x2="1256" y2="234" stroke="#d0d0d0" stroke-width="1"/>
+<text x="232" y="260.5" font-size="12" fill="#1f1f1f" text-anchor="start">157324</text>
+<text x="342" y="260.5" font-size="12" fill="#1f1f1f" text-anchor="start">IT3180  Introduction to Software Engineering</text>
+<text x="742" y="260.5" font-size="12" fill="#1f1f1f" text-anchor="start">2026.1</text>
+<rect x="842" y="246" width="51" height="20" rx="10" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.2"/>
+<text x="867.5" y="260" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="bold">Active</text>
+<text x="972" y="260.5" font-size="12" fill="#1f1f1f" text-anchor="start">Responsible lecturer</text>
+<rect x="1122" y="238" width="70" height="36" rx="4" fill="#ffffff" stroke="#1f1f1f" stroke-width="1.4"/>
+<text x="1157" y="260.5" font-size="12" fill="#1f1f1f" text-anchor="middle">Open</text>
+<line x1="224" y1="278" x2="1256" y2="278" stroke="#d0d0d0" stroke-width="1"/>
+<text x="232" y="304.5" font-size="12" fill="#1f1f1f" text-anchor="start">157410</text>
+<text x="342" y="304.5" font-size="12" fill="#1f1f1f" text-anchor="start">IT3090  Databases</text>
+<text x="742" y="304.5" font-size="12" fill="#1f1f1f" text-anchor="start">2026.1</text>
+<rect x="842" y="290" width="51" height="20" rx="10" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.2"/>
+<text x="867.5" y="304" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="bold">Active</text>
+<text x="972" y="304.5" font-size="12" fill="#1f1f1f" text-anchor="start">Supporting lecturer</text>
+<rect x="1122" y="282" width="70" height="36" rx="4" fill="#ffffff" stroke="#1f1f1f" stroke-width="1.4"/>
+<text x="1157" y="304.5" font-size="12" fill="#1f1f1f" text-anchor="middle">Open</text>
+<line x1="224" y1="322" x2="1256" y2="322" stroke="#d0d0d0" stroke-width="1"/>
+<text x="232" y="348.5" font-size="12" fill="#1f1f1f" text-anchor="start">158002</text>
+<text x="342" y="348.5" font-size="12" fill="#1f1f1f" text-anchor="start">IT4490  Software Design and Construction</text>
+<text x="742" y="348.5" font-size="12" fill="#1f1f1f" text-anchor="start">2026.2</text>
+<rect x="842" y="334" width="44" height="20" rx="10" fill="#ffffff" stroke="#6b6b6b" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="864" y="348" font-size="11" fill="#6b6b6b" text-anchor="middle" font-weight="bold">Draft</text>
+<text x="972" y="348.5" font-size="12" fill="#1f1f1f" text-anchor="start">Responsible lecturer</text>
+<rect x="1122" y="326" width="70" height="36" rx="4" fill="#ffffff" stroke="#1f1f1f" stroke-width="1.4"/>
+<text x="1157" y="348.5" font-size="12" fill="#1f1f1f" text-anchor="middle">Open</text>
+<line x1="224" y1="366" x2="1256" y2="366" stroke="#d0d0d0" stroke-width="1"/>
+<text x="232" y="392.5" font-size="12" fill="#1f1f1f" text-anchor="start">151102</text>
+<text x="342" y="392.5" font-size="12" fill="#1f1f1f" text-anchor="start">IT3180  Introduction to Software Engineering</text>
+<text x="742" y="392.5" font-size="12" fill="#1f1f1f" text-anchor="start">2025.2</text>
+<rect x="842" y="378" width="55" height="20" rx="10" fill="#ffffff" stroke="#1f1f1f" stroke-width="1.2"/>
+<text x="869.5" y="392" font-size="11" fill="#1f1f1f" text-anchor="middle" font-weight="bold">Closed</text>
+<text x="972" y="392.5" font-size="12" fill="#1f1f1f" text-anchor="start">Responsible lecturer</text>
+<rect x="1122" y="370" width="122" height="36" rx="4" fill="#ffffff" stroke="#1f1f1f" stroke-width="1.4"/>
+<text x="1183" y="392.5" font-size="12" fill="#1f1f1f" text-anchor="middle">Open (read-only)</text>
+<text x="224" y="434" font-size="12" fill="#6b6b6b" text-anchor="start">Status:</text>
+<rect x="271" y="420" width="44" height="20" rx="10" fill="#ffffff" stroke="#6b6b6b" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="293" y="434" font-size="11" fill="#6b6b6b" text-anchor="middle" font-weight="bold">Draft</text>
+<text x="323" y="434" font-size="12" fill="#6b6b6b" text-anchor="start">not activated yet</text>
+<rect x="435" y="420" width="51" height="20" rx="10" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.2"/>
+<text x="460.5" y="434" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="bold">Active</text>
+<text x="494" y="434" font-size="12" fill="#6b6b6b" text-anchor="start">running</text>
+<rect x="560" y="420" width="55" height="20" rx="10" fill="#ffffff" stroke="#1f1f1f" stroke-width="1.2"/>
+<text x="587.5" y="434" font-size="11" fill="#1f1f1f" text-anchor="middle" font-weight="bold">Closed</text>
+<text x="623" y="434" font-size="12" fill="#6b6b6b" text-anchor="start">term ended, read-only</text>
+<rect x="224" y="462" width="1032" height="190" rx="5" fill="#ffffff" stroke="#1f1f1f" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="240" y="485" font-size="13" fill="#1f1f1f" text-anchor="start" font-weight="bold">Variant: the same page in the Student view</text>
+<line x1="224" y1="498" x2="1256" y2="498" stroke="#d0d0d0" stroke-width="1.2"/>
+<rect x="240" y="510" width="1000" height="96" rx="2" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.2"/>
+<rect x="240" y="510" width="1000" height="28" rx="2" fill="#f0f0f0" stroke="#8c8c8c" stroke-width="1.2"/>
+<text x="248" y="528" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="bold">Class</text>
+<text x="358" y="528" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="bold">Course</text>
+<text x="758" y="528" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="bold">Term</text>
+<text x="858" y="528" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="bold">Status</text>
+<text x="988" y="528" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="bold">Lecturer</text>
+<text x="1138" y="528" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="bold"></text>
+<line x1="240" y1="538" x2="1240" y2="538" stroke="#d0d0d0" stroke-width="1"/>
+<text x="248" y="559.5" font-size="12" fill="#1f1f1f" text-anchor="start">157324</text>
+<text x="358" y="559.5" font-size="12" fill="#1f1f1f" text-anchor="start">IT3180  Introduction to Software Engineering</text>
+<text x="758" y="559.5" font-size="12" fill="#1f1f1f" text-anchor="start">2026.1</text>
+<rect x="858" y="545" width="51" height="20" rx="10" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.2"/>
+<text x="883.5" y="559" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="bold">Active</text>
+<text x="988" y="559.5" font-size="12" fill="#1f1f1f" text-anchor="start">Pham Quoc Bao</text>
+<rect x="1138" y="542" width="70" height="26" rx="4" fill="#ffffff" stroke="#1f1f1f" stroke-width="1.4"/>
+<text x="1173" y="559.5" font-size="12" fill="#1f1f1f" text-anchor="middle">Open</text>
+<line x1="240" y1="572" x2="1240" y2="572" stroke="#d0d0d0" stroke-width="1"/>
+<text x="248" y="593.5" font-size="12" fill="#1f1f1f" text-anchor="start">151102</text>
+<text x="358" y="593.5" font-size="12" fill="#1f1f1f" text-anchor="start">IT3180  Introduction to Software Engineering</text>
+<text x="758" y="593.5" font-size="12" fill="#1f1f1f" text-anchor="start">2025.2</text>
+<rect x="858" y="579" width="55" height="20" rx="10" fill="#ffffff" stroke="#1f1f1f" stroke-width="1.2"/>
+<text x="885.5" y="593" font-size="11" fill="#1f1f1f" text-anchor="middle" font-weight="bold">Closed</text>
+<text x="988" y="593.5" font-size="12" fill="#1f1f1f" text-anchor="start">Pham Quoc Bao</text>
+<rect x="1138" y="576" width="90" height="26" rx="4" fill="#ffffff" stroke="#1f1f1f" stroke-width="1.4"/>
+<text x="1183" y="593.5" font-size="12" fill="#1f1f1f" text-anchor="middle">Read-only</text>
+<text x="240" y="628" font-size="11" fill="#6b6b6b" text-anchor="start" font-style="italic">A student sees the classes with an active enrollment and, read-only, the closed ones. A user with one role has no role switcher.</text>
+<rect x="870" y="43" width="180" height="68" rx="4" fill="#ffffff" stroke="#1f1f1f" stroke-width="1.2"/>
+<rect x="872" y="49" width="176" height="28" rx="2" fill="#f0f0f0" stroke="none" stroke-width="1.2"/>
+<polyline points="882,63 886,67 892,58" fill="none" stroke="#1f1f1f" stroke-width="1.8"/>
+<text x="902" y="67.5" font-size="12" fill="#1f1f1f" text-anchor="start" font-weight="bold">Lecturer</text>
+<text x="902" y="95.5" font-size="12" fill="#1f1f1f" text-anchor="start">Admin</text>
+<circle cx="200" cy="85" r="11" fill="#1f1f1f" stroke="#ffffff" stroke-width="1.6"/><text x="200" y="89.3" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">1</text>
+<circle cx="857" cy="26" r="11" fill="#1f1f1f" stroke="#ffffff" stroke-width="1.6"/><text x="857" y="30.3" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">2</text>
+<circle cx="1262" cy="46" r="11" fill="#1f1f1f" stroke="#ffffff" stroke-width="1.6"/><text x="1262" y="50.3" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">3</text>
+<circle cx="212" cy="171" r="11" fill="#1f1f1f" stroke="#ffffff" stroke-width="1.6"/><text x="212" y="175.3" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">4</text>
+<circle cx="212" cy="219" r="11" fill="#1f1f1f" stroke="#ffffff" stroke-width="1.6"/><text x="212" y="223.3" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">5</text>
+<circle cx="1262" cy="256" r="11" fill="#1f1f1f" stroke="#ffffff" stroke-width="1.6"/><text x="1262" y="260.3" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">6</text>
+<circle cx="224" cy="462" r="11" fill="#1f1f1f" stroke="#ffffff" stroke-width="1.6"/><text x="224" y="466.3" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">7</text>
+</g>
+</svg>

@@ -6,22 +6,67 @@ Software Engineering course project, Group 9. This is a **web application** (bro
 
 ## Status
 
-| Sprint | State |
+| Part | State |
 |---|---|
-| Sprint 0 — Feasibility & preparation | Documents are in [docs/](docs/README.md): feasibility report, stakeholder analysis, requirements outline, product backlog, Definition of Done. Drafts until the team review confirms them. |
-| Sprint 1 — Foundation & class setup | In progress. SRS v1, architecture, UML diagrams, ERD and the database scripts are under team review and arrive by pull request. |
-| Later sprints | Not started. |
+| `database/` | Schema, business-rule triggers, views and a self-checking smoke test for PostgreSQL 18. Proposed design, pending team review. |
+| `backend/` | Not started. Planned: NestJS + Prisma (project skeleton, plan task 1.7). |
+| `frontend/` | Not started. Planned: React + TypeScript + Vite (project skeleton, plan task 1.7). |
+| `docs/` | Sprint 0 documents and the Sprint 1 drafts: SRS v1 with use case specifications, architecture, test plan, UI sketches, and version 1 of the UML diagrams and the ERD in [docs/design/](docs/design/README.md). Index in [docs/README.md](docs/README.md). |
 
 ## Repository layout
 
 ```
 .
-├── docs/                Project documents, one folder per kind (see docs/README.md)
-├── .github/             Pull request and issue templates
-└── CONTRIBUTING.md      Branching, pull requests, reviews
+├── database/            SQL schema (01 → 02 → 03), ERD, design document, tests
+├── docs/                Design diagrams and notes; requirements, architecture, API and reports
+├── specs/               Feature specifications, plans and task lists (Spec Kit), one folder per feature
+├── .specify/            Spec Kit templates and the project constitution
+├── .github/             Pull request and issue templates, CI workflows
+├── docker-compose.yml   Local PostgreSQL 18 (database only, for now)
+├── .env.example         Environment variables; copy to .env
+└── CONTRIBUTING.md      Branching, pull requests, reviews, Definition of Done
 ```
 
-`database/`, `backend/` and `frontend/` are added in Sprint 1; do not create empty placeholders.
+`backend/` and `frontend/` are added by the skeleton task; do not create empty placeholders.
+
+## Getting started
+
+### 1. Clone
+
+```bash
+git clone <repository-url>
+cd <repository-folder>
+cp .env.example .env    # then set your own POSTGRES_PASSWORD
+```
+
+### 2. Start a database
+
+The schema needs **PostgreSQL 18** (it uses `uuidv7()`).
+
+With Docker:
+
+```bash
+docker compose up -d db
+```
+
+The first start loads `database/01_schema.sql`, `02_business_rules.sql` and `03_views.sql` automatically. To rebuild from scratch: `docker compose down -v`, then `up` again.
+
+Without Docker, on a local PostgreSQL 18:
+
+```bash
+createdb lms
+psql -d lms -v ON_ERROR_STOP=1 -f database/01_schema.sql
+psql -d lms -v ON_ERROR_STOP=1 -f database/02_business_rules.sql
+psql -d lms -v ON_ERROR_STOP=1 -f database/03_views.sql
+```
+
+### 3. Check the database
+
+```bash
+psql -d lms -v ON_ERROR_STOP=1 -f database/tests/smoke_test.sql
+```
+
+The test runs in one transaction and rolls back, so it leaves no data. More detail in [database/README.md](database/README.md).
 
 ## Working together
 
@@ -29,4 +74,4 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before your first change. In short: nobo
 
 ## Security
 
-Never commit `.env`, passwords, API keys, session secrets, database dumps with real data, or uploaded files.
+Never commit `.env`, passwords, API keys, session secrets, database dumps with real data, or uploaded files. `.env.example` holds names and safe placeholders only.

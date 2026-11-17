@@ -1,0 +1,49 @@
+name: database
+
+on:
+  pull_request:
+    paths:
+      - "database/**"
+      - ".github/workflows/database.yml"
+  push:
+    branches: [main]
+    paths:
+      - "database/**"
+      - ".github/workflows/database.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          # Throwaway credentials for the CI container only
+          POSTGRES_USER: lms
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: lms
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lms -d lms"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: lms
+      PGPASSWORD: ci-only
+      PGDATABASE: lms
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load schema, business rules and views
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/01_schema.sql
+          psql -v ON_ERROR_STOP=1 -f database/02_business_rules.sql
+          psql -v ON_ERROR_STOP=1 -f database/03_views.sql
+      - name: Run smoke test
+        run: psql -v ON_ERROR_STOP=1 -f database/tests/smoke_test.sql
