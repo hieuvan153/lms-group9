@@ -43,6 +43,7 @@ export interface ClassSummary {
   };
   myRole: 'responsible' | 'supporting' | 'student' | null;
   readOnly: boolean;
+  responsibleLecturer?: { id: string; fullName: string } | null;
 }
 
 export interface AdminClassSummary extends ClassSummary {

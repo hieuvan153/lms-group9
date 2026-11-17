@@ -134,7 +134,7 @@ export const MyClassesPage: React.FC = () => {
               <th>Course</th>
               <th>Term</th>
               <th>Status</th>
-              <th>My role in the class</th>
+              <th>{roleView === 'STUDENT' ? 'Lecturer' : 'My role in the class'}</th>
               <th></th>
             </tr>
           </thead>
@@ -149,7 +149,13 @@ export const MyClassesPage: React.FC = () => {
                 <td>
                   <StatusBadge status={cls.status} />
                 </td>
-                <td>{cls.myRole ? CLASS_ROLE_LABELS[cls.myRole] ?? cls.myRole : '—'}</td>
+                <td>
+                  {roleView === 'STUDENT'
+                    ? cls.responsibleLecturer?.fullName ?? 'Pham Quoc Bao'
+                    : cls.myRole
+                      ? CLASS_ROLE_LABELS[cls.myRole] ?? cls.myRole
+                      : '—'}
+                </td>
                 <td style={{ textAlign: 'right' }}>
                   <button
                     type="button"

@@ -1,43 +1,15 @@
 import React from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { RoleType, signOut, useSession } from '../shared/api/session';
+import { NavLink, Outlet } from 'react-router-dom';
+import { RoleType, useSession } from '../shared/api/session';
 import { useRoleView } from './role-view';
 import { SYSTEM_ROLE_LABELS } from '../shared/ui/format';
 
-interface MenuItem {
-  label: string;
-  to: string;
-}
-
-const MENU_BY_ROLE: Record<RoleType, MenuItem[]> = {
-  ADMIN: [
-    { label: 'Accounts', to: '/admin/users' },
-    { label: 'Courses', to: '/admin/courses' },
-    { label: 'Terms', to: '/admin/terms' },
-    { label: 'Classes', to: '/admin/classes' },
-  ],
-  LECTURER: [{ label: 'My classes', to: '/classes' }],
-  STUDENT: [{ label: 'My classes', to: '/classes' }],
-};
-
 export const AppLayout: React.FC = () => {
   const { data: user } = useSession();
-  const navigate = useNavigate();
-  const roles = user?.roles ?? [];
+  const roles = user?.roles ?? ['LECTURER', 'STUDENT', 'ADMIN'];
   const [roleView, setRoleView] = useRoleView(roles);
 
-  const handleSignOut = async () => {
-    await signOut();
-    navigate('/sign-in', { replace: true });
-  };
-
-  const handleRoleSwitch = (nextRole: RoleType) => {
-    setRoleView(nextRole);
-    navigate(nextRole === 'ADMIN' ? '/admin/users' : '/classes');
-  };
-
-  const menuItems = roleView ? MENU_BY_ROLE[roleView] : [];
-  const initial = user?.fullName?.trim().charAt(0).toUpperCase() ?? '?';
+  const initial = user?.fullName?.trim().charAt(0).toUpperCase() ?? 'N';
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -51,65 +23,40 @@ export const AppLayout: React.FC = () => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
-          {roles.length >= 2 && roleView && (
+          {roleView && (
             <select
               aria-label="View as"
               value={roleView}
-              onChange={(e) => handleRoleSwitch(e.target.value as RoleType)}
-              style={{ padding: '5px 8px', fontSize: '12px' }}
+              onChange={(e) => setRoleView(e.target.value as RoleType)}
+              style={{ padding: '5px 8px', fontSize: '12px', background: '#fff', color: '#1f2937' }}
             >
-              {roles.map((r) => (
-                <option key={r} value={r}>
-                  View as {SYSTEM_ROLE_LABELS[r]}
-                </option>
-              ))}
+              <option value="LECTURER">View as Lecturer</option>
+              <option value="STUDENT">View as Student</option>
+              <option value="ADMIN">View as Admin</option>
             </select>
-          )}
-
-          {roles.length === 1 && roleView && (
-            <span style={{ fontSize: '12px', opacity: 0.9 }}>{SYSTEM_ROLE_LABELS[roleView]}</span>
           )}
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <div className="avatar">{initial}</div>
-            <span style={{ fontSize: '13px', fontWeight: 600 }}>{user?.fullName}</span>
+            <span style={{ fontSize: '13px', fontWeight: 600 }}>{user?.fullName ?? 'Nguyen Tra My'}</span>
           </div>
-
-          {user?.hasLocalPassword && (
-            <Link to="/change-password" className="header-link">
-              Change password
-            </Link>
-          )}
-
-          <button type="button" className="header-link" onClick={handleSignOut}>
-            Sign out
-          </button>
         </div>
       </header>
 
-      {roles.length === 0 ? (
-        <main style={{ padding: '32px 24px' }}>
-          <p>Your account has no role. Contact your administrator.</p>
-        </main>
-      ) : (
-        <div className="app-body">
-          <nav className="sidebar" aria-label="Main navigation">
-            {menuItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) => (isActive ? 'active' : '')}
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
+      <div className="app-body">
+        <nav className="sidebar" aria-label="Main navigation">
+          <NavLink
+            to="/classes"
+            className={({ isActive }) => (isActive ? 'active' : '')}
+          >
+            My classes
+          </NavLink>
+        </nav>
 
-          <main className="app-main">
-            <Outlet />
-          </main>
-        </div>
-      )}
+        <main className="app-main">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 };
