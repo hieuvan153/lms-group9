@@ -159,18 +159,56 @@ export const AppLayout: React.FC = () => {
           </nav>
         </div>
 
-        {/* Bottom Silhouette Watermark illustration */}
-        <div className="pointer-events-none opacity-20 px-3 pb-3 text-white">
-          <svg viewBox="0 0 200 60" fill="currentColor" className="w-full h-12">
-            <path d="M0,60 L0,45 L15,45 L15,35 L25,35 L25,45 L40,45 L40,25 L50,15 L60,25 L60,45 L80,45 L80,30 L95,30 L95,45 L115,45 L115,20 L125,10 L135,20 L135,45 L160,45 L160,32 L175,32 L175,45 L200,45 L200,60 Z" />
-            <circle cx="50" cy="22" r="3" />
-            <circle cx="125" cy="18" r="3" />
-            <rect x="5" y="48" width="5" height="7" fill="rgba(255,255,255,0.4)" />
-            <rect x="30" y="48" width="5" height="7" fill="rgba(255,255,255,0.4)" />
-            <rect x="70" y="48" width="5" height="7" fill="rgba(255,255,255,0.4)" />
-            <rect x="100" y="48" width="5" height="7" fill="rgba(255,255,255,0.4)" />
-            <rect x="145" y="48" width="5" height="7" fill="rgba(255,255,255,0.4)" />
-            <rect x="180" y="48" width="5" height="7" fill="rgba(255,255,255,0.4)" />
+        {/* Bottom Campus Building Watermark illustration (matching exact image) */}
+        <div className="pointer-events-none w-full select-none mt-auto">
+          <svg viewBox="0 0 320 120" width="100%" height="auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+            {/* Ground bar */}
+            <rect x="0" y="110" width="320" height="10" fill="rgba(255,255,255,0.07)" />
+
+            {/* Left building */}
+            <rect x="12" y="35" width="68" height="75" fill="rgba(255,255,255,0.08)" />
+            {/* 6 square windows (2x3) */}
+            <rect x="22" y="47" width="10" height="10" fill="rgba(255,255,255,0.15)" />
+            <rect x="41" y="47" width="10" height="10" fill="rgba(255,255,255,0.15)" />
+            <rect x="60" y="47" width="10" height="10" fill="rgba(255,255,255,0.15)" />
+            <rect x="22" y="69" width="10" height="10" fill="rgba(255,255,255,0.15)" />
+            <rect x="41" y="69" width="10" height="10" fill="rgba(255,255,255,0.15)" />
+            <rect x="60" y="69" width="10" height="10" fill="rgba(255,255,255,0.15)" />
+
+            {/* Left tree */}
+            <rect x="88" y="70" width="4" height="40" fill="rgba(255,255,255,0.10)" />
+            <circle cx="90" cy="74" r="15" fill="rgba(255,255,255,0.11)" />
+
+            {/* Center building (School hall with gable roof) */}
+            <polygon points="102,110 102,52 160,16 218,52 218,110" fill="rgba(255,255,255,0.09)" />
+            
+            {/* Clock / round circle window */}
+            <circle cx="160" cy="46" r="9" fill="rgba(255,255,255,0.18)" />
+
+            {/* Arch doorway */}
+            <path d="M 143,110 L 143,79 A 17,17 0 0,1 177,79 L 177,110 Z" fill="rgba(0,0,0,0.22)" />
+
+            {/* Pill windows to left of door */}
+            <rect x="116" y="80" width="9" height="11" rx="4.5" fill="rgba(255,255,255,0.16)" />
+            <rect x="116" y="94" width="9" height="11" rx="4.5" fill="rgba(255,255,255,0.16)" />
+
+            {/* Pill windows to right of door */}
+            <rect x="188" y="82" width="9" height="11" rx="4.5" fill="rgba(255,255,255,0.16)" />
+            <rect x="188" y="95" width="9" height="11" rx="4.5" fill="rgba(255,255,255,0.16)" />
+            <rect x="202" y="83" width="9" height="11" rx="4.5" fill="rgba(255,255,255,0.16)" />
+            <rect x="202" y="96" width="9" height="11" rx="4.5" fill="rgba(255,255,255,0.16)" />
+
+            {/* Right building */}
+            <rect x="236" y="55" width="64" height="55" fill="rgba(255,255,255,0.08)" />
+            {/* 4 square windows (2x2) */}
+            <rect x="246" y="65" width="11" height="11" fill="rgba(255,255,255,0.15)" />
+            <rect x="266" y="65" width="11" height="11" fill="rgba(255,255,255,0.15)" />
+            <rect x="246" y="84" width="11" height="11" fill="rgba(255,255,255,0.15)" />
+            <rect x="266" y="84" width="11" height="11" fill="rgba(255,255,255,0.15)" />
+
+            {/* Right tree */}
+            <rect x="303" y="75" width="4" height="35" fill="rgba(255,255,255,0.10)" />
+            <circle cx="305" cy="78" r="13" fill="rgba(255,255,255,0.10)" />
           </svg>
         </div>
       </aside>
