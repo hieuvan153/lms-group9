@@ -19,9 +19,9 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
   const label = LABELS[key] ?? status;
 
   return (
-    <span className={`badge badge-${key}`}>
-      <span className="text-[10px] leading-none">●</span>
-      <span>{label}</span>
+    <span className={`badge badge-${key} whitespace-nowrap inline-flex items-center gap-1.5 flex-nowrap flex-shrink-0 select-none`}>
+      <span className="text-[9px] leading-none flex-shrink-0">●</span>
+      <span className="whitespace-nowrap flex-shrink-0">{label}</span>
     </span>
   );
 };

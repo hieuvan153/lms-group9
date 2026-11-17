@@ -364,7 +364,7 @@ export const RosterPage: React.FC = () => {
                   <th className="py-3.5 px-5 font-semibold">Code</th>
                   <th className="py-3.5 px-5 font-semibold">Full name</th>
                   <th className="py-3.5 px-5 font-semibold">E-mail</th>
-                  <th className="py-3.5 px-5 font-semibold">Status</th>
+                  <th className="py-3.5 px-5 font-semibold min-w-[130px] w-36 whitespace-nowrap">Status</th>
                   <th className="py-3.5 px-5 font-semibold">Since</th>
                   <th className="py-3.5 px-5 text-right font-semibold">Actions</th>
                 </tr>

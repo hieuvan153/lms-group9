@@ -286,7 +286,7 @@ export const MyClassesPage: React.FC = () => {
                   <th className="py-3.5 px-5 font-semibold">Class</th>
                   <th className="py-3.5 px-5 font-semibold">Course</th>
                   <th className="py-3.5 px-5 font-semibold">Term</th>
-                  <th className="py-3.5 px-5 font-semibold">Status</th>
+                  <th className="py-3.5 px-5 font-semibold min-w-[130px] w-36 whitespace-nowrap">Status</th>
                   <th className="py-3.5 px-5 font-semibold">
                     {roleView === 'STUDENT' ? 'Lecturer' : 'My role'}
                   </th>
