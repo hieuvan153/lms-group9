@@ -515,6 +515,7 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
       transition: background 0.15s;
     }
     .btn-action-primary:hover {
@@ -529,6 +530,7 @@
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.15s;
     }
     .btn-action-outline:hover {
@@ -948,7 +950,7 @@
                   <th style="width: 100px;">Term</th>
                   <th style="width: 140px; min-width: 130px; white-space: nowrap;">Status</th>
                   <th style="width: 180px;" id="colMyRole">My role</th>
-                  <th style="width: 120px; text-align: right;"></th>
+                  <th style="width: 130px; text-align: right; white-space: nowrap;"></th>
                 </tr>
               </thead>
               <tbody id="classesTbody">
@@ -964,7 +966,7 @@
                   <td>2026-1</td>
                   <td><span class="status-badge badge-active">● Active</span></td>
                   <td class="role-cell">Responsible lecturer</td>
-                  <td style="text-align: right;">
+                  <td style="text-align: right; white-space: nowrap;">
                     <button class="btn-action-primary" onclick="switchScreen('ui4')">Open</button>
                   </td>
                 </tr>
@@ -986,7 +988,7 @@
                   <td>2025-2</td>
                   <td><span class="status-badge badge-closed">● Closed</span></td>
                   <td class="role-cell">Supporting lecturer</td>
-                  <td style="text-align: right;">
+                  <td style="text-align: right; white-space: nowrap;">
                     <button class="btn-action-outline" onclick="alert('This class is closed (read-only).')">View only</button>
                   </td>
                 </tr>

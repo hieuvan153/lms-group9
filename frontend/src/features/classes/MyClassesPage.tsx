@@ -357,7 +357,7 @@ export const MyClassesPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openClass(cls.id)}
-                            className="inline-flex items-center justify-center px-4 py-1.5 text-xs font-semibold text-[#79152E] border border-[#79152E] rounded-lg hover:bg-[#FAEDEF] transition-colors"
+                            className="inline-flex items-center justify-center px-4 py-1.5 text-xs font-semibold text-[#79152E] border border-[#79152E] rounded-lg hover:bg-[#FAEDEF] transition-colors whitespace-nowrap"
                           >
                             View only
                           </button>
@@ -365,7 +365,7 @@ export const MyClassesPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openClass(cls.id)}
-                            className="inline-flex items-center justify-center px-5 py-1.5 text-xs font-semibold text-white bg-[#79152E] hover:bg-[#621024] rounded-lg shadow-2xs transition-colors"
+                            className="inline-flex items-center justify-center px-5 py-1.5 text-xs font-semibold text-white bg-[#79152E] hover:bg-[#621024] rounded-lg shadow-2xs transition-colors whitespace-nowrap"
                           >
                             Open
                           </button>
