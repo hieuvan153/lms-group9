@@ -696,22 +696,22 @@
             </button>
           </div>
 
-          <!-- ADMINISTRATION section -->
-          <div class="nav-section">
+          <!-- ADMINISTRATION section: Displayed ONLY for Admin -->
+          <div class="nav-section" id="adminSection" style="display: none;">
             <div class="section-title">Administration</div>
-            <button class="nav-item">
+            <button class="nav-item" onclick="alert('Accounts management module (UI 6) is available for Admin.')">
               <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
               <span>Accounts</span>
             </button>
-            <button class="nav-item">
+            <button class="nav-item" onclick="alert('Courses management module (UC-17) is available for Admin.')">
               <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
               </svg>
               <span>Courses</span>
             </button>
-            <button class="nav-item">
+            <button class="nav-item" onclick="alert('Terms management module (UC-18) is available for Admin.')">
               <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
@@ -722,18 +722,6 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
               </svg>
               <span>Classes</span>
-            </button>
-            <button class="nav-item">
-              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-              <span>Lecturers</span>
-            </button>
-            <button class="nav-item" id="navRoster" onclick="switchScreen('ui4')">
-              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <span>Roster</span>
             </button>
           </div>
         </nav>
@@ -1386,6 +1374,7 @@
     function changeRole(role) {
       currentRole = role;
       const workspaceSection = document.getElementById('workspaceSection');
+      const adminSection = document.getElementById('adminSection');
       const heroGreeting = document.getElementById('heroGreeting');
       const heroTitle = document.getElementById('heroTitle');
       const heroSubtitle = document.getElementById('heroSubtitle');
@@ -1393,23 +1382,27 @@
       const roleCells = document.querySelectorAll('.role-cell');
 
       if (role === 'ADMIN') {
-        // As requested: Admin manages university classes, no personal "My classes"
+        // Admin manages university classes and system operations, no personal "My classes"
         workspaceSection.style.display = 'none';
+        adminSection.style.display = 'block';
         heroGreeting.textContent = 'Admin Console · University Operations';
         heroTitle.textContent = 'Classes';
         heroSubtitle.textContent = 'University-wide class administration and curriculum oversight.';
         colMyRole.textContent = 'Responsible lecturer';
         roleCells.forEach(cell => cell.textContent = 'Lecturer One');
       } else if (role === 'STUDENT') {
+        // Student sees only Workspace (My classes)
         workspaceSection.style.display = 'block';
+        adminSection.style.display = 'none';
         heroGreeting.textContent = 'Good morning, Nguyen Tra My';
         heroTitle.textContent = 'My classes';
         heroSubtitle.textContent = 'Classes you are enrolled in this semester. Closed classes open read-only.';
         colMyRole.textContent = 'Lecturer';
         roleCells.forEach(cell => cell.textContent = 'Lecturer One');
       } else {
-        // LECTURER
+        // LECTURER sees only Workspace (My classes)
         workspaceSection.style.display = 'block';
+        adminSection.style.display = 'none';
         heroGreeting.textContent = 'Good morning, Nguyen Tra My';
         heroTitle.textContent = 'My classes';
         heroSubtitle.textContent = 'Classes you teach or support. Closed classes open read-only.';

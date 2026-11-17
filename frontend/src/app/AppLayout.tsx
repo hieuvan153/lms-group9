@@ -12,7 +12,7 @@ export const AppLayout: React.FC = () => {
 
   const isRosterRoute = location.pathname.includes('/roster') || Boolean(params.classId);
 
-  // Dynamic breadcrumb
+  // Dynamic breadcrumb matching role and active page
   let breadcrumb = 'Home / My classes';
   if (roleView === 'ADMIN') {
     if (isRosterRoute) {
@@ -27,6 +27,8 @@ export const AppLayout: React.FC = () => {
       breadcrumb = 'Home / My classes';
     }
   }
+
+  const isAdmin = roleView === 'ADMIN';
 
   return (
     <div className="min-h-screen flex bg-[#F8F7F5]">
@@ -48,10 +50,10 @@ export const AppLayout: React.FC = () => {
             </div>
           </div>
 
-          {/* Navigation Items */}
+          {/* Navigation Items - Dynamically adapted per Role */}
           <nav className="px-3 pt-2 space-y-6">
-            {/* WORKSPACE section: Only shown for Lecturer and Student, NOT for Admin */}
-            {roleView !== 'ADMIN' && (
+            {/* WORKSPACE: Displayed for Lecturer & Student, NOT for Admin */}
+            {!isAdmin && (
               <div>
                 <div className="text-[11px] font-semibold text-white/50 uppercase tracking-wider px-3 mb-1.5">
                   Workspace
@@ -75,87 +77,66 @@ export const AppLayout: React.FC = () => {
               </div>
             )}
 
-            {/* ADMINISTRATION section */}
-            <div>
-              <div className="text-[11px] font-semibold text-white/50 uppercase tracking-wider px-3 mb-1.5">
-                Administration
+            {/* ADMINISTRATION: Displayed ONLY for Admin */}
+            {isAdmin && (
+              <div>
+                <div className="text-[11px] font-semibold text-white/50 uppercase tracking-wider px-3 mb-1.5">
+                  Administration
+                </div>
+                <div className="space-y-0.5">
+                  <button
+                    type="button"
+                    onClick={() => alert('Accounts management module (UI 6) is available for Admin.')}
+                    className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-white/70 hover:text-white hover:bg-white/10 transition-colors text-left"
+                  >
+                    <svg className="w-4 h-4 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    <span>Accounts</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => alert('Courses management module (UC-17) is available for Admin.')}
+                    className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-white/70 hover:text-white hover:bg-white/10 transition-colors text-left"
+                  >
+                    <svg className="w-4 h-4 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                    <span>Courses</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => alert('Terms management module (UC-18) is available for Admin.')}
+                    className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-white/70 hover:text-white hover:bg-white/10 transition-colors text-left"
+                  >
+                    <svg className="w-4 h-4 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span>Terms</span>
+                  </button>
+
+                  {/* Classes management for Admin */}
+                  <NavLink
+                    to="/classes"
+                    end
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                        isActive && !isRosterRoute
+                          ? 'bg-[#912240] text-white shadow-xs'
+                          : 'text-white/80 hover:text-white hover:bg-white/10'
+                      }`
+                    }
+                  >
+                    <svg className="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    <span>Classes</span>
+                  </NavLink>
+                </div>
               </div>
-              <div className="space-y-0.5">
-                <button
-                  type="button"
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-white/70 hover:text-white hover:bg-white/10 transition-colors text-left"
-                >
-                  <svg className="w-4 h-4 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                  <span>Accounts</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-white/70 hover:text-white hover:bg-white/10 transition-colors text-left"
-                >
-                  <svg className="w-4 h-4 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                  </svg>
-                  <span>Courses</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-white/70 hover:text-white hover:bg-white/10 transition-colors text-left"
-                >
-                  <svg className="w-4 h-4 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                  <span>Terms</span>
-                </button>
-
-                {/* For Admin: Classes is the primary list of all classes */}
-                <NavLink
-                  to="/classes"
-                  end
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
-                      roleView === 'ADMIN' && isActive && !isRosterRoute
-                        ? 'bg-[#912240] text-white shadow-xs'
-                        : 'text-white/80 hover:text-white hover:bg-white/10'
-                    }`
-                  }
-                >
-                  <svg className="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                  </svg>
-                  <span>Classes</span>
-                </NavLink>
-
-                <button
-                  type="button"
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-white/70 hover:text-white hover:bg-white/10 transition-colors text-left"
-                >
-                  <svg className="w-4 h-4 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                  <span>Lecturers</span>
-                </button>
-
-                <NavLink
-                  to="/classes/class-se101-a/roster"
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
-                      isActive || isRosterRoute
-                        ? 'bg-[#912240] text-white shadow-xs'
-                        : 'text-white/80 hover:text-white hover:bg-white/10'
-                    }`
-                  }
-                >
-                  <svg className="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  <span>Roster</span>
-                </NavLink>
-              </div>
-            </div>
+            )}
           </nav>
         </div>
 
