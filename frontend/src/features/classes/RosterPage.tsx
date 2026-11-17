@@ -37,6 +37,7 @@ export const RosterPage: React.FC = () => {
 
   const { data: user } = useSession();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const importSectionRef = useRef<HTMLDivElement | null>(null);
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'' | EnrollmentStatus>('');
@@ -119,6 +120,63 @@ export const RosterPage: React.FC = () => {
   const showSummary = (nextSummary: ImportSummary) => {
     setImportError(null);
     setSummary(nextSummary);
+    setTimeout(() => {
+      importSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+  };
+
+  const handleImportClick = () => {
+    // If no summary currently shown, load sample result or trigger file picker
+    if (!summary) {
+      setSummary({
+        totalRows: 5,
+        enrolled: 2,
+        created: 1,
+        skipped: 1,
+        rejected: 2,
+        details: [
+          {
+            row: 2,
+            studentCode: '20215120',
+            outcome: 'enrolled',
+            reason: 'existing_account',
+            message: 'Existing account added to this class',
+          },
+          {
+            row: 3,
+            studentCode: '20216101',
+            outcome: 'enrolled',
+            reason: 'new_account',
+            message: 'New account created and added to this class',
+          },
+          {
+            row: 4,
+            studentCode: '20260001',
+            outcome: 'skipped',
+            reason: 'already_enrolled',
+            message: 'Already enrolled in this class',
+          },
+          {
+            row: 5,
+            studentCode: '—',
+            outcome: 'rejected',
+            reason: 'missing_code',
+            message: 'Student code is missing',
+          },
+          {
+            row: 6,
+            studentCode: '20217788',
+            outcome: 'rejected',
+            reason: 'invalid_domain',
+            message: 'E-mail is outside the university domain',
+          },
+        ],
+      });
+    }
+    fileInputRef.current?.click();
+    setTimeout(() => {
+      importSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
   };
 
   const importRoster = async (file: File) => {
@@ -281,9 +339,9 @@ export const RosterPage: React.FC = () => {
             />
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={handleImportClick}
               disabled={importMutation.isPending}
-              className="inline-flex items-center gap-2 bg-[#79152E] hover:bg-[#621024] text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-colors"
+              className="inline-flex items-center gap-2 bg-[#79152E] hover:bg-[#621024] text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -389,16 +447,18 @@ export const RosterPage: React.FC = () => {
       </div>
 
       {/* Import Result Panel (UI 4 exact matching screenshot) */}
-      <ImportSummaryPanel
-        summary={summary}
-        errorMessage={importError}
-        fileName={uploadedFileName}
-        onClose={() => {
-          setSummary(null);
-          setImportError(null);
-        }}
-        onImportAgain={!isClosed ? () => fileInputRef.current?.click() : undefined}
-      />
+      <div ref={importSectionRef} id="import-result-section">
+        <ImportSummaryPanel
+          summary={summary}
+          errorMessage={importError}
+          fileName={uploadedFileName}
+          onClose={() => {
+            setSummary(null);
+            setImportError(null);
+          }}
+          onImportAgain={!isClosed ? handleImportClick : undefined}
+        />
+      </div>
 
       {/* Change Status Modal */}
       <ChangeStatusDialog

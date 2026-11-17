@@ -1181,7 +1181,7 @@
                   <div style="position: absolute; bottom: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: #009D57; color: #fff; font-size: 9px; font-weight: 800; display: flex; align-items: center; justify-content: center;">✓</div>
                 </div>
 
-                <button style="border: none; background: transparent; color: #9CA3AF; font-size: 18px; cursor: pointer; padding: 4px;" onclick="toggleImportPanel()">✕</button>
+                <button style="border: none; background: transparent; color: #9CA3AF; font-size: 18px; cursor: pointer; padding: 4px;" onclick="closeImportPanel()">✕</button>
               </div>
             </div>
 
@@ -1461,7 +1461,15 @@
 
     function toggleImportPanel() {
       const p = document.getElementById('importPanel');
-      p.style.display = (p.style.display === 'none') ? 'block' : 'none';
+      p.style.display = 'block';
+      setTimeout(() => {
+        p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 50);
+    }
+
+    function closeImportPanel() {
+      const p = document.getElementById('importPanel');
+      p.style.display = 'none';
     }
 
     // Modal controls
