@@ -1081,12 +1081,21 @@
               </div>
             </div>
 
-            <button class="btn-import" id="btnImportExcel" onclick="toggleImportPanel()">
-              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-              </svg>
-              <span>Import from Excel</span>
-            </button>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button class="btn-action-outline" id="btnAddStudent" onclick="openAddStudentModal()" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 10px; font-weight: 600; font-size: 12px; color: #79152E; border-color: #79152E; background: #fff;">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Add student</span>
+              </button>
+
+              <button class="btn-import" id="btnImportExcel" onclick="toggleImportPanel()">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                <span>Import from Excel</span>
+              </button>
+            </div>
           </div>
 
           <!-- Roster Table -->
@@ -1099,7 +1108,7 @@
                   <th>E-mail</th>
                   <th style="width: 140px; min-width: 130px; white-space: nowrap;">Status</th>
                   <th style="width: 120px;">Since</th>
-                  <th style="width: 180px; text-align: right;">Actions</th>
+                  <th style="width: 220px; min-width: 200px; text-align: right; white-space: nowrap;">Actions</th>
                 </tr>
               </thead>
               <tbody id="rosterTbody">
@@ -1115,9 +1124,11 @@
                   <td style="color: #4B5563; font-family: monospace; font-size: 12px;">s1@lms.test</td>
                   <td><span class="status-badge badge-active">● Active</span></td>
                   <td style="color: #6B7280;">08 Sep 2026</td>
-                  <td style="text-align: right;">
-                    <button class="btn-action-outline" onclick="openHistoryModal('20260001', 'Student One', 's1@lms.test', 'active', '08 Sep 2026')">History</button>
-                    <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20260001', 'Student One', 'active')">Change status</button>
+                  <td style="text-align: right; white-space: nowrap;">
+                    <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: nowrap; white-space: nowrap;">
+                      <button class="btn-action-outline" onclick="openHistoryModal('20260001', 'Student One', 's1@lms.test', 'active', '08 Sep 2026')">History</button>
+                      <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20260001', 'Student One', 'active')">Change status</button>
+                    </div>
                   </td>
                 </tr>
 
@@ -1133,9 +1144,11 @@
                   <td style="color: #4B5563; font-family: monospace; font-size: 12px;">s2@lms.test</td>
                   <td><span class="status-badge badge-active">● Active</span></td>
                   <td style="color: #6B7280;">08 Sep 2026</td>
-                  <td style="text-align: right;">
-                    <button class="btn-action-outline" onclick="openHistoryModal('20260002', 'Student Two', 's2@lms.test', 'active', '08 Sep 2026')">History</button>
-                    <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20260002', 'Student Two', 'active')">Change status</button>
+                  <td style="text-align: right; white-space: nowrap;">
+                    <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: nowrap; white-space: nowrap;">
+                      <button class="btn-action-outline" onclick="openHistoryModal('20260002', 'Student Two', 's2@lms.test', 'active', '08 Sep 2026')">History</button>
+                      <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20260002', 'Student Two', 'active')">Change status</button>
+                    </div>
                   </td>
                 </tr>
 
@@ -1151,9 +1164,11 @@
                   <td style="color: #4B5563; font-family: monospace; font-size: 12px;">cuc.lt215033@sis.hust.edu.vn</td>
                   <td><span class="status-badge badge-suspended">● Suspended</span></td>
                   <td style="color: #6B7280;">02 Oct 2026</td>
-                  <td style="text-align: right;">
-                    <button class="btn-action-outline" onclick="openHistoryModal('20215033', 'Le Thi Cuc', 'cuc.lt215033@sis.hust.edu.vn', 'suspended', '02 Oct 2026')">History</button>
-                    <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20215033', 'Le Thi Cuc', 'suspended')">Change status</button>
+                  <td style="text-align: right; white-space: nowrap;">
+                    <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: nowrap; white-space: nowrap;">
+                      <button class="btn-action-outline" onclick="openHistoryModal('20215033', 'Le Thi Cuc', 'cuc.lt215033@sis.hust.edu.vn', 'suspended', '02 Oct 2026')">History</button>
+                      <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20215033', 'Le Thi Cuc', 'suspended')">Change status</button>
+                    </div>
                   </td>
                 </tr>
 
@@ -1169,9 +1184,11 @@
                   <td style="color: #4B5563; font-family: monospace; font-size: 12px;">dung.pv215047@sis.hust.edu.vn</td>
                   <td><span class="status-badge badge-withdrawn">● Withdrawn</span></td>
                   <td style="color: #6B7280;">15 Oct 2026</td>
-                  <td style="text-align: right;">
-                    <button class="btn-action-outline" onclick="openHistoryModal('20215047', 'Pham Van Dung', 'dung.pv215047@sis.hust.edu.vn', 'withdrawn', '15 Oct 2026')">History</button>
-                    <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20215047', 'Pham Van Dung', 'withdrawn')">Change status</button>
+                  <td style="text-align: right; white-space: nowrap;">
+                    <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: nowrap; white-space: nowrap;">
+                      <button class="btn-action-outline" onclick="openHistoryModal('20215047', 'Pham Van Dung', 'dung.pv215047@sis.hust.edu.vn', 'withdrawn', '15 Oct 2026')">History</button>
+                      <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20215047', 'Pham Van Dung', 'withdrawn')">Change status</button>
+                    </div>
                   </td>
                 </tr>
               </tbody>
@@ -1383,6 +1400,49 @@
     </div>
   </div>
 
+  <!-- Add Student by Student Code Modal -->
+  <div class="modal-overlay" id="addStudentModal">
+    <div class="modal-content" style="width: 480px;">
+      <div class="modal-header">
+        <span>Enroll student by student code</span>
+        <button class="modal-close" onclick="closeAddStudentModal()">×</button>
+      </div>
+      <form onsubmit="submitAddStudent(event)">
+        <div class="modal-body">
+          <div style="font-size: 12px; color: #6B7280; margin-bottom: 16px;">
+            Manually enroll an individual student into <strong>SE101-A</strong> by their student ID.
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #374151;">
+              Student code (Mã số sinh viên) <span style="color: #BA5974;">*</span>
+            </label>
+            <input type="text" id="addStudentCode" placeholder="e.g. 20215120" required style="width: 100%; padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 13px;" />
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #374151;">
+              Full name (Họ và tên)
+            </label>
+            <input type="text" id="addStudentName" placeholder="e.g. Nguyen Van An" style="width: 100%; padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 13px;" />
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #374151;">
+              E-mail
+            </label>
+            <input type="email" id="addStudentEmail" placeholder="e.g. an.nv215120@sis.hust.edu.vn" style="width: 100%; padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 13px;" />
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-action-outline" onclick="closeAddStudentModal()">Cancel</button>
+            <button type="submit" class="btn-action-primary">Enroll student</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     let currentScreen = 'ui2';
     let currentRole = 'LECTURER';
@@ -1461,6 +1521,7 @@
       const studentView = document.getElementById('studentClassView');
       const delegationCheckboxContainer = document.getElementById('delegationCheckboxContainer');
       const delegationBadge = document.getElementById('delegationBadge');
+      const btnAddStudent = document.getElementById('btnAddStudent');
       const btnImportExcel = document.getElementById('btnImportExcel');
       const changeStatusBtns = document.querySelectorAll('.btn-change-status');
 
@@ -1485,6 +1546,7 @@
 
         delegationCheckboxContainer.style.display = 'inline-flex';
         delegationBadge.style.display = 'none';
+        if (btnAddStudent) btnAddStudent.style.display = 'inline-flex';
         btnImportExcel.style.display = 'inline-flex';
         changeStatusBtns.forEach(btn => btn.style.display = 'inline-block');
 
@@ -1509,6 +1571,7 @@
 
         delegationCheckboxContainer.style.display = 'none';
         delegationBadge.style.display = 'none';
+        if (btnAddStudent) btnAddStudent.style.display = 'none';
         btnImportExcel.style.display = 'none';
         changeStatusBtns.forEach(btn => btn.style.display = 'none');
 
@@ -1533,16 +1596,15 @@
         studentView.style.display = 'none';
 
         delegationCheckboxContainer.style.display = 'none';
-        delegationBadge.style.display = 'inline-flex';
+        // Clean UI: No "Read-only (Managed by Admin)" badge
+        delegationBadge.style.display = 'none';
 
         if (isDelegated) {
-          delegationBadge.className = 'delegation-badge';
-          delegationBadge.innerHTML = '<span>● Roster management delegated by Admin</span>';
+          if (btnAddStudent) btnAddStudent.style.display = 'inline-flex';
           btnImportExcel.style.display = 'inline-flex';
           changeStatusBtns.forEach(btn => btn.style.display = 'inline-block');
         } else {
-          delegationBadge.className = 'delegation-badge badge-revoked';
-          delegationBadge.innerHTML = '<span>● Read-only (Managed by Admin)</span>';
+          if (btnAddStudent) btnAddStudent.style.display = 'none';
           btnImportExcel.style.display = 'none';
           changeStatusBtns.forEach(btn => btn.style.display = 'none');
         }
@@ -1635,6 +1697,66 @@
     }
     function closeHistoryModal() {
       document.getElementById('historyModal').style.display = 'none';
+    }
+
+    // Add Student modal controls
+    function openAddStudentModal() {
+      document.getElementById('addStudentCode').value = '';
+      document.getElementById('addStudentName').value = '';
+      document.getElementById('addStudentEmail').value = '';
+      document.getElementById('addStudentModal').style.display = 'flex';
+      setTimeout(() => document.getElementById('addStudentCode').focus(), 50);
+    }
+    function closeAddStudentModal() {
+      document.getElementById('addStudentModal').style.display = 'none';
+    }
+    function submitAddStudent(e) {
+      e.preventDefault();
+      const code = document.getElementById('addStudentCode').value.trim();
+      const name = document.getElementById('addStudentName').value.trim() || ('Student ' + code);
+      const email = document.getElementById('addStudentEmail').value.trim() || ('s' + code + '@sis.hust.edu.vn');
+      const today = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date());
+
+      if (!code) return;
+
+      const tbody = document.getElementById('rosterTbody');
+      const newTr = document.createElement('tr');
+      newTr.innerHTML = `
+        <td style="font-weight: 700; font-family: monospace;">${code}</td>
+        <td>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 28px; height: 28px; border-radius: 50%; background: #DBEAFE; display: flex; align-items: center; justify-content: center; font-size: 13px;">👨🏻‍🎓</div>
+            <span style="font-weight: 500;">${name}</span>
+          </div>
+        </td>
+        <td style="color: #4B5563; font-family: monospace; font-size: 12px;">${email}</td>
+        <td><span class="status-badge badge-active">● Active</span></td>
+        <td style="color: #6B7280;">${today}</td>
+        <td style="text-align: right; white-space: nowrap;">
+          <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: nowrap; white-space: nowrap;">
+            <button class="btn-action-outline" onclick="openHistoryModal('${code}', '${name}', '${email}', 'active', '${today}')">History</button>
+            <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('${code}', '${name}', 'active')">Change status</button>
+          </div>
+        </td>
+      `;
+
+      tbody.insertBefore(newTr, tbody.firstChild);
+
+      // Update stat pill active count
+      const activePill = document.querySelector('.stats-row .stat-pill:first-child span:first-child');
+      if (activePill) {
+        activePill.textContent = parseInt(activePill.textContent, 10) + 1;
+      }
+
+      // Update counter text
+      const totalStudents = tbody.querySelectorAll('tr').length;
+      const countLabel = document.querySelector('.table-card > div:last-child');
+      if (countLabel) {
+        countLabel.textContent = `Showing ${totalStudents} of ${totalStudents} students`;
+      }
+
+      closeAddStudentModal();
+      alert(`Student ${code} — ${name} has been enrolled successfully into SE101-A.`);
     }
   </script>
 </body>

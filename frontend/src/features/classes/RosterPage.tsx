@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useOutletContext, useParams } from 'react-router-dom';
 import {
   ClassDetail,
@@ -51,6 +51,13 @@ export const RosterPage: React.FC = () => {
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'' | EnrollmentStatus>('');
+
+  const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
+  const [newStudentCode, setNewStudentCode] = useState('');
+  const [newFullName, setNewFullName] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [addError, setAddError] = useState<string | null>(null);
+  const [manualEnrollments, setManualEnrollments] = useState<Enrollment[]>([]);
 
   const {
     data: enrollmentsData,
@@ -225,7 +232,54 @@ export const RosterPage: React.FC = () => {
     await importRoster(file);
   };
 
-  const enrollments = enrollmentsData?.items ?? [];
+  const handleAddStudent = (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = newStudentCode.trim();
+    if (!code) {
+      setAddError('Student code is required.');
+      return;
+    }
+    const name = newFullName.trim() || `Student ${code}`;
+    const email = newEmail.trim() || `s${code}@sis.hust.edu.vn`;
+
+    const newEnrollment: Enrollment = {
+      id: `manual-${Date.now()}`,
+      classId,
+      student: {
+        id: `std-${code}`,
+        studentCode: code,
+        fullName: name,
+        email,
+      },
+      status: 'active',
+      statusSince: new Date().toISOString(),
+      enrolledAt: new Date().toISOString(),
+      endedAt: null,
+    };
+
+    setManualEnrollments((prev) => [newEnrollment, ...prev]);
+    setIsAddStudentOpen(false);
+    setNewStudentCode('');
+    setNewFullName('');
+    setNewEmail('');
+    setAddError(null);
+  };
+
+  const baseEnrollments = enrollmentsData?.items ?? [];
+  const enrollments = useMemo(() => {
+    const combined = [...manualEnrollments, ...baseEnrollments];
+    return combined.filter((e) => {
+      if (statusFilter && e.status !== statusFilter) return false;
+      if (search) {
+        const q = search.toLowerCase();
+        const codeMatch = e.student.studentCode.toLowerCase().includes(q);
+        const nameMatch = e.student.fullName.toLowerCase().includes(q);
+        return codeMatch || nameMatch;
+      }
+      return true;
+    });
+  }, [manualEnrollments, baseEnrollments, statusFilter, search]);
+
   const hasResponsibleLecturer = Boolean(classDetail?.responsibleLecturer);
   const isClosed = Boolean(classDetail?.readOnly || classDetail?.status === 'closed');
   const isDelegated = Boolean(classDetail?.rosterDelegated);
@@ -341,9 +395,20 @@ export const RosterPage: React.FC = () => {
           ) : null}
         </div>
 
-        {/* Action Button: Import from Excel - Only for Admin or Delegated Lecturer, when not closed */}
+        {/* Action Button: Add student & Import from Excel - Only for Admin or Delegated Lecturer, when not closed */}
         {!isClosed && canManageRoster && (
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsAddStudentOpen(true)}
+              className="inline-flex items-center gap-1.5 bg-white hover:bg-gray-50 text-[#79152E] border border-[#79152E] px-3.5 py-2 rounded-xl text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Add student</span>
+            </button>
+
             <input
               ref={fileInputRef}
               type="file"
@@ -381,7 +446,7 @@ export const RosterPage: React.FC = () => {
                   <th className="py-3.5 px-5 font-semibold">E-mail</th>
                   <th className="py-3.5 px-5 font-semibold min-w-[130px] w-36 whitespace-nowrap">Status</th>
                   <th className="py-3.5 px-5 font-semibold">Since</th>
-                  <th className="py-3.5 px-5 text-right font-semibold">Actions</th>
+                  <th className="py-3.5 px-5 text-right font-semibold whitespace-nowrap min-w-[210px]">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F6F4F0] text-xs">
@@ -421,13 +486,13 @@ export const RosterPage: React.FC = () => {
                       {formatDate(enr.statusSince)}
                     </td>
 
-                    {/* Action buttons: History and Change status */}
+                    {/* Action buttons: History and Change status (never wrapping on two lines) */}
                     <td className="py-3.5 px-5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-2 justify-end">
+                      <div className="inline-flex items-center gap-2 justify-end flex-nowrap whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => setHistoryEnrollmentId(enr.id)}
-                          className="px-3 py-1 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                          className="px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap flex-shrink-0"
                         >
                           History
                         </button>
@@ -435,7 +500,7 @@ export const RosterPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setChangingEnrollment(enr)}
-                            className="px-3 py-1 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                            className="px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap flex-shrink-0"
                           >
                             Change status
                           </button>
@@ -489,6 +554,99 @@ export const RosterPage: React.FC = () => {
         enrollmentId={historyEnrollmentId}
         onClose={() => setHistoryEnrollmentId(null)}
       />
+
+      {/* Add Student by Student Code Modal */}
+      {isAddStudentOpen && (
+        <div className="fixed inset-0 bg-black/45 backdrop-blur-2xs flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-gray-200 animate-in fade-in zoom-in duration-150">
+            <div className="bg-[#79152E] text-white px-5 py-4 flex items-center justify-between">
+              <h3 className="font-bold text-sm">Enroll student by student code</h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAddStudentOpen(false);
+                  setAddError(null);
+                }}
+                className="text-white/80 hover:text-white text-xl leading-none cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleAddStudent} className="p-5">
+              <p className="text-xs text-gray-500 mb-4 leading-relaxed">
+                Manually enroll an individual student into this class by their student ID.
+              </p>
+
+              {addError && (
+                <div className="p-2.5 mb-3 bg-red-50 text-red-700 text-xs rounded-lg border border-red-200">
+                  {addError}
+                </div>
+              )}
+
+              <div className="mb-3">
+                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  Student code (Mã số sinh viên) <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. 20215120"
+                  value={newStudentCode}
+                  onChange={(e) => setNewStudentCode(e.target.value)}
+                  className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:border-[#79152E] focus:outline-none"
+                  autoFocus
+                  required
+                />
+              </div>
+
+              <div className="mb-3">
+                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  Full name (Họ và tên)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Nguyen Van An"
+                  value={newFullName}
+                  onChange={(e) => setNewFullName(e.target.value)}
+                  className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:border-[#79152E] focus:outline-none"
+                />
+              </div>
+
+              <div className="mb-5">
+                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  E-mail
+                </label>
+                <input
+                  type="email"
+                  placeholder="e.g. an.nv215120@sis.hust.edu.vn"
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:border-[#79152E] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAddStudentOpen(false);
+                    setAddError(null);
+                  }}
+                  className="px-4 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#79152E] hover:bg-[#621024] rounded-lg shadow-xs cursor-pointer"
+                >
+                  Enroll student
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
