@@ -1,4 +1,5 @@
 import type { ApiResult } from './http';
+import type { Material, Publication } from '../../features/materials/api';
 
 /**
  * Interactive in-memory fallback used ONLY when the backend server (:3000) is not running,
@@ -271,6 +272,165 @@ let enrollments = [
         reason: 'Roster import from Excel',
       },
     ],
+  },
+];
+
+// ----- Learning materials (BP2) -----
+let materials: Material[] = [
+  {
+    id: 'mat-1',
+    courseId: 'course-se101',
+    title: 'Lecture week 1 — Course introduction',
+    category: 'lecture' as const,
+    description: null as string | null,
+    createdBy: { id: 'user-l1', fullName: 'Lecturer One' },
+    createdAt: '2026-09-07T08:00:00.000Z',
+    latestVersion: {
+      id: 'ver-1-1',
+      versionNo: 1,
+      kind: 'file' as const,
+      fileName: 'SE101-Week1-Introduction.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: 2411724,
+      externalUrl: null,
+      changeNote: 'Initial version',
+      createdBy: { id: 'user-l1', fullName: 'Lecturer One' },
+      createdAt: '2026-09-07T08:00:00.000Z',
+    },
+    versionCount: 1,
+  },
+  {
+    id: 'mat-2',
+    courseId: 'course-se101',
+    title: 'Video: History of software engineering',
+    category: 'lecture' as const,
+    description: null as string | null,
+    createdBy: { id: 'user-l1', fullName: 'Lecturer One' },
+    createdAt: '2026-09-07T09:00:00.000Z',
+    latestVersion: {
+      id: 'ver-2-1',
+      versionNo: 1,
+      kind: 'link' as const,
+      fileName: null,
+      mimeType: null,
+      sizeBytes: null,
+      externalUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      changeNote: null,
+      createdBy: { id: 'user-l1', fullName: 'Lecturer One' },
+      createdAt: '2026-09-07T09:00:00.000Z',
+    },
+    versionCount: 1,
+  },
+  {
+    id: 'mat-3',
+    courseId: 'course-se101',
+    title: 'Lecture week 2 — Requirements analysis',
+    category: 'lecture' as const,
+    description: null as string | null,
+    createdBy: { id: 'user-l1', fullName: 'Lecturer One' },
+    createdAt: '2026-09-14T08:00:00.000Z',
+    latestVersion: {
+      id: 'ver-3-1',
+      versionNo: 1,
+      kind: 'file' as const,
+      fileName: 'SE101-Week2-Requirements.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: 3250585,
+      externalUrl: null,
+      changeNote: 'Initial version',
+      createdBy: { id: 'user-l1', fullName: 'Lecturer One' },
+      createdAt: '2026-09-14T08:00:00.000Z',
+    },
+    versionCount: 1,
+  },
+  {
+    id: 'mat-4',
+    courseId: 'course-se101',
+    title: 'Group assignment — Requirements specification',
+    category: 'exercise' as const,
+    description: null as string | null,
+    createdBy: { id: 'user-l1', fullName: 'Lecturer One' },
+    createdAt: '2026-09-14T10:00:00.000Z',
+    latestVersion: {
+      id: 'ver-4-1',
+      versionNo: 1,
+      kind: 'file' as const,
+      fileName: 'Assignment1-Requirements.docx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      sizeBytes: 184320,
+      externalUrl: null,
+      changeNote: null,
+      createdBy: { id: 'user-l1', fullName: 'Lecturer One' },
+      createdAt: '2026-09-14T10:00:00.000Z',
+    },
+    versionCount: 1,
+  },
+];
+
+let publications: Publication[] = [
+  {
+    id: 'pub-1',
+    classId: 'class-se101-a',
+    material: { id: 'mat-1', title: 'Lecture week 1 — Course introduction', category: 'lecture' as const },
+    version: materials[0].latestVersion,
+    unitType: 'week' as const,
+    unitNo: 1,
+    sortOrder: 0,
+    status: 'published' as const,
+    visibility: 'shown' as const,
+    releaseAt: null as string | null,
+    availableUntil: null as string | null,
+    allowDownload: true,
+    publishedBy: { id: 'user-l1', fullName: 'Lecturer One' },
+    publishedAt: '2026-09-07T10:00:00.000Z',
+  },
+  {
+    id: 'pub-2',
+    classId: 'class-se101-a',
+    material: { id: 'mat-2', title: 'Video: History of software engineering', category: 'lecture' as const },
+    version: materials[1].latestVersion,
+    unitType: 'week' as const,
+    unitNo: 1,
+    sortOrder: 1,
+    status: 'published' as const,
+    visibility: 'shown' as const,
+    releaseAt: null as string | null,
+    availableUntil: null as string | null,
+    allowDownload: true,
+    publishedBy: { id: 'user-l1', fullName: 'Lecturer One' },
+    publishedAt: '2026-09-07T10:05:00.000Z',
+  },
+  {
+    id: 'pub-3',
+    classId: 'class-se101-a',
+    material: { id: 'mat-3', title: 'Lecture week 2 — Requirements analysis', category: 'lecture' as const },
+    version: materials[2].latestVersion,
+    unitType: 'week' as const,
+    unitNo: 2,
+    sortOrder: 0,
+    status: 'published' as const,
+    visibility: 'shown' as const,
+    releaseAt: null as string | null,
+    availableUntil: null as string | null,
+    allowDownload: true,
+    publishedBy: { id: 'user-l1', fullName: 'Lecturer One' },
+    publishedAt: '2026-09-14T10:00:00.000Z',
+  },
+  {
+    id: 'pub-4',
+    classId: 'class-se101-a',
+    material: { id: 'mat-4', title: 'Group assignment — Requirements specification', category: 'exercise' as const },
+    version: materials[3].latestVersion,
+    unitType: 'week' as const,
+    unitNo: 2,
+    sortOrder: 1,
+    status: 'draft' as const,
+    visibility: 'draft' as const,
+    releaseAt: null as string | null,
+    availableUntil: null as string | null,
+    allowDownload: true,
+    publishedBy: null,
+    publishedAt: null as string | null,
   },
 ];
 
@@ -735,6 +895,58 @@ export function handleMockRequest<T>(
     };
     accounts = [...accounts, created];
     return { data: created as unknown as T };
+  }
+
+  // ----- Learning materials (BP2) -----
+  const classPublicationsMatch = pathname.match(/^\/classes\/([^/]+)\/publications$/);
+  if (classPublicationsMatch && upperMethod === 'GET') {
+    const classId = classPublicationsMatch[1];
+    const list = publications.filter((p) => p.classId === classId);
+    return { data: list as unknown as T };
+  }
+
+  const pubHideMatch = pathname.match(/^\/publications\/([^/]+)\/hide$/);
+  if (pubHideMatch && upperMethod === 'POST') {
+    const id = pubHideMatch[1];
+    publications = publications.map((p) =>
+      p.id === id
+        ? { ...p, status: 'hidden' as const, visibility: 'hidden' as const }
+        : p,
+    );
+    return { data: publications.find((p) => p.id === id) as unknown as T };
+  }
+
+  const pubShowMatch = pathname.match(/^\/publications\/([^/]+)\/show$/);
+  if (pubShowMatch && upperMethod === 'POST') {
+    const id = pubShowMatch[1];
+    publications = publications.map((p) =>
+      p.id === id
+        ? {
+            ...p,
+            status: 'published' as const,
+            visibility: 'shown' as const,
+            publishedAt: new Date().toISOString(),
+            publishedBy: { id: 'user-l1', fullName: 'Lecturer One' },
+          }
+        : p,
+    );
+    return { data: publications.find((p) => p.id === id) as unknown as T };
+  }
+
+  const courseMaterialsMatch = pathname.match(/^\/courses\/([^/]+)\/materials$/);
+  if (courseMaterialsMatch && upperMethod === 'GET') {
+    const courseId = courseMaterialsMatch[1];
+    const list = materials.filter((m) => m.courseId === courseId);
+    return { data: list as unknown as T };
+  }
+
+  const materialMatch = pathname.match(/^\/materials\/([^/]+)$/);
+  if (materialMatch && upperMethod === 'GET') {
+    const id = materialMatch[1];
+    const mat = materials.find((m) => m.id === id);
+    if (!mat) return { data: null as unknown as T };
+    const detail = { ...mat, versions: [mat.latestVersion] };
+    return { data: detail as unknown as T };
   }
 
   return { data: [] as unknown as T };

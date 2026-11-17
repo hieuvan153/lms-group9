@@ -18,7 +18,6 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
 
   const isAdmin = roleView === 'ADMIN';
   const isLecturer = roleView === 'LECTURER';
-  const isStudent = roleView === 'STUDENT';
 
   // Roster is strictly hidden from Student. Visible to Admin and Lecturer with delegation.
   const canViewRoster = isAdmin || (isLecturer && Boolean(classDetail?.canManageRoster));
@@ -39,6 +38,10 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
     }
     return <NotAllowedPage />;
   }
+
+  const visibleTabs = tabs.filter((t) =>
+    t.visible ? t.visible(classDetail, user as any) : true,
+  );
 
   return (
     <div className="w-full">
@@ -82,19 +85,15 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
 
             {/* Bottom row: Cute student avatar bubbles */}
             <div className="flex items-center gap-2 pt-3 justify-center">
-              {/* Avatar 1 (Pink/Red) */}
               <div className="w-8 h-8 rounded-full bg-[#FFDCE4] border-2 border-white flex items-center justify-center text-xs shadow-xs" title="Student 1">
                 👩🏻
               </div>
-              {/* Avatar 2 (Blue) */}
               <div className="w-8 h-8 rounded-full bg-[#DBEAFE] border-2 border-white flex items-center justify-center text-xs shadow-xs" title="Student 2">
                 👦🏽
               </div>
-              {/* Avatar 3 (Green) */}
               <div className="w-8 h-8 rounded-full bg-[#DBF5E7] border-2 border-white flex items-center justify-center text-xs shadow-xs" title="Student 3">
                 👧🏼
               </div>
-              {/* Avatar 4 (Brown/Beige) */}
               <div className="w-8 h-8 rounded-full bg-[#FEF3E2] border-2 border-white flex items-center justify-center text-xs shadow-xs" title="Student 4">
                 👩🏾
               </div>
@@ -113,33 +112,28 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
         </div>
       )}
 
-      {/* Navigation Tabs - Dynamically filtered per role */}
+      {/* Navigation Tabs - Dynamically built from feature routes */}
       <div className="flex items-center gap-6 border-b border-[#EBE8E3] mb-6">
-        {canViewRoster && (
-          <NavLink
-            to={`/classes/${classDetail.id}/roster`}
-            className={({ isActive }) =>
-              `pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
-                isActive
-                  ? 'border-[#79152E] text-[#79152E]'
-                  : 'border-transparent text-gray-500 hover:text-gray-800'
-              }`
-            }
-          >
-            Roster
-          </NavLink>
-        )}
-        <button
-          type="button"
-          className={`pb-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
-            !canViewRoster
-              ? 'border-[#79152E] text-[#79152E] font-bold'
-              : 'border-transparent text-gray-400 hover:text-gray-600'
-          }`}
-          onClick={() => alert('Materials module (UI 3 / UI 5) is available for learning content.')}
-        >
-          Materials
-        </button>
+        {visibleTabs.map((tab) => {
+          // Apply roster-specific visibility rule
+          const isRoster = tab.path === 'roster';
+          if (isRoster && !canViewRoster) return null;
+          return (
+            <NavLink
+              key={tab.path}
+              to={`/classes/${classDetail.id}/${tab.path}`}
+              className={({ isActive }) =>
+                `pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+                  isActive
+                    ? 'border-[#79152E] text-[#79152E]'
+                    : 'border-transparent text-gray-500 hover:text-gray-800'
+                }`
+              }
+            >
+              {tab.label}
+            </NavLink>
+          );
+        })}
       </div>
 
       <Outlet context={classDetail satisfies ClassDetail} />

@@ -4,7 +4,10 @@ import { AppLayout } from './AppLayout';
 import { MyClassesPage } from '../features/classes/MyClassesPage';
 import { ClassLayout } from '../features/classes/ClassLayout';
 import { RosterPage } from '../features/classes/RosterPage';
-import { classRoutes } from '../features/classes/routes';
+import { classRoutes as classRoutesClasses } from '../features/classes/routes';
+import { classRoutes as classRoutesMaterials } from '../features/materials/routes';
+
+const classRoutes = [...classRoutesClasses, ...classRoutesMaterials];
 
 export const router = createBrowserRouter([
   {
@@ -22,16 +25,10 @@ export const router = createBrowserRouter([
       {
         path: 'classes/:classId',
         element: <ClassLayout tabs={classRoutes} />,
-        children: [
-          {
-            index: true,
-            element: <RosterPage />,
-          },
-          {
-            path: 'roster',
-            element: <RosterPage />,
-          },
-        ],
+        children: classRoutes.map((r) => ({
+          path: r.path,
+          element: r.element,
+        })),
       },
       {
         path: '*',
