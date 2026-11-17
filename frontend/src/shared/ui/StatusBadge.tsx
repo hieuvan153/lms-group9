@@ -16,5 +16,12 @@ const LABELS: Record<string, string> = {
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
   const key = status.toLowerCase();
-  return <span className={`badge badge-${key}`}>{LABELS[key] ?? status}</span>;
+  const label = LABELS[key] ?? status;
+
+  return (
+    <span className={`badge badge-${key}`}>
+      <span className="text-[10px] leading-none">●</span>
+      <span>{label}</span>
+    </span>
+  );
 };

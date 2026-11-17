@@ -109,8 +109,8 @@ export interface EnrollmentDetail extends Enrollment {
 export interface ImportDetail {
   row: number;
   studentCode: string;
-  outcome: 'skipped' | 'rejected';
-  reason: string;
+  outcome: 'enrolled' | 'skipped' | 'rejected';
+  reason?: string;
   message: string;
 }
 

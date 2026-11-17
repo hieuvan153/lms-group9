@@ -13,7 +13,7 @@ let courses = [
   {
     id: 'course-se101',
     code: 'SE101',
-    title: 'Software Engineering',
+    title: 'Introduction to Software Engineering',
     credits: 3,
     department: departments[0],
     archivedAt: null as string | null,
@@ -37,6 +37,13 @@ let terms = [
     name: 'Semester 1, 2026–2027',
     startDate: '2026-09-07',
     endDate: '2027-01-17',
+  },
+  {
+    id: 'term-2025-2',
+    code: '2025-2',
+    name: 'Semester 2, 2025–2026',
+    startDate: '2026-02-15',
+    endDate: '2026-06-30',
   },
 ];
 
@@ -128,14 +135,14 @@ let classes = [
     status: 'active' as 'draft' | 'active' | 'closed',
     courseId: 'course-se101',
     termId: 'term-2026-1',
-    rosterDelegated: false,
+    rosterDelegated: true,
   },
   {
-    id: 'class-se101-b',
-    classCode: 'SE101-B',
-    status: 'draft' as 'draft' | 'active' | 'closed',
-    courseId: 'course-se101',
-    termId: 'term-2026-1',
+    id: 'class-db101-a',
+    classCode: 'DB101-A',
+    status: 'closed' as 'draft' | 'active' | 'closed',
+    courseId: 'course-db101',
+    termId: 'term-2025-2',
     rosterDelegated: false,
   },
 ];
@@ -146,7 +153,7 @@ let assignments = [
     classId: 'class-se101-a',
     lecturerId: 'user-l1',
     teachingRole: 'responsible' as 'responsible' | 'supporting',
-    canManageRoster: false,
+    canManageRoster: true,
     assignedBy: { id: 'user-a1', fullName: 'Admin One' },
     validFrom: '2026-09-07T08:00:00.000Z',
     validTo: null as string | null,
@@ -154,12 +161,12 @@ let assignments = [
   },
   {
     id: 'assign-2',
-    classId: 'class-se101-a',
-    lecturerId: 'user-l2',
+    classId: 'class-db101-a',
+    lecturerId: 'user-a1',
     teachingRole: 'supporting' as 'responsible' | 'supporting',
     canManageRoster: false,
     assignedBy: { id: 'user-a1', fullName: 'Admin One' },
-    validFrom: '2026-09-07T08:00:00.000Z',
+    validFrom: '2026-02-15T08:00:00.000Z',
     validTo: null as string | null,
   },
 ];
@@ -183,7 +190,7 @@ let enrollments = [
         status: 'active' as const,
         changedBy: { id: 'user-a1', fullName: 'Admin One' },
         changedAt: '2026-09-08T08:00:00.000Z',
-        reason: 'Roster import',
+        reason: 'Roster import from Excel',
       },
     ],
   },
@@ -205,7 +212,63 @@ let enrollments = [
         status: 'active' as const,
         changedBy: { id: 'user-a1', fullName: 'Admin One' },
         changedAt: '2026-09-08T08:00:00.000Z',
-        reason: 'Roster import',
+        reason: 'Roster import from Excel',
+      },
+    ],
+  },
+  {
+    id: 'enr-3',
+    classId: 'class-se101-a',
+    student: {
+      id: 'user-s3',
+      studentCode: '20215033',
+      fullName: 'Le Thi Cuc',
+      email: 'cuc.lt215033@sis.hust.edu.vn',
+    },
+    status: 'suspended' as 'active' | 'suspended' | 'withdrawn' | 'completed',
+    statusSince: '2026-10-02T10:15:00.000Z',
+    enrolledAt: '2026-09-08T08:00:00.000Z',
+    endedAt: null as string | null,
+    history: [
+      {
+        status: 'suspended' as const,
+        changedBy: { id: 'user-l1', fullName: 'Lecturer One' },
+        changedAt: '2026-10-02T10:15:00.000Z',
+        reason: 'Tuition fee payment pending',
+      },
+      {
+        status: 'active' as const,
+        changedBy: { id: 'user-a1', fullName: 'Admin One' },
+        changedAt: '2026-09-08T08:00:00.000Z',
+        reason: 'Roster import from Excel',
+      },
+    ],
+  },
+  {
+    id: 'enr-4',
+    classId: 'class-se101-a',
+    student: {
+      id: 'user-s4',
+      studentCode: '20215047',
+      fullName: 'Pham Van Dung',
+      email: 'dung.pv215047@sis.hust.edu.vn',
+    },
+    status: 'withdrawn' as 'active' | 'suspended' | 'withdrawn' | 'completed',
+    statusSince: '2026-10-15T14:20:00.000Z',
+    enrolledAt: '2026-09-08T08:00:00.000Z',
+    endedAt: '2026-10-15T14:20:00.000Z',
+    history: [
+      {
+        status: 'withdrawn' as const,
+        changedBy: { id: 'user-l1', fullName: 'Lecturer One' },
+        changedAt: '2026-10-15T14:20:00.000Z',
+        reason: 'Transferred to another class section',
+      },
+      {
+        status: 'active' as const,
+        changedBy: { id: 'user-a1', fullName: 'Admin One' },
+        changedAt: '2026-09-08T08:00:00.000Z',
+        reason: 'Roster import from Excel',
       },
     ],
   },
@@ -349,16 +412,18 @@ export function handleMockRequest<T>(
 
   // My classes
   if (pathname === '/me/classes' && upperMethod === 'GET') {
-    const activeOrClosed = classes
-      .filter((c) => c.status !== 'draft')
-      .flatMap((c) => {
-        const detail = buildClassDetail(c);
-        return [
-          { ...detail, myRole: 'responsible' as const },
-          { ...detail, id: `${detail.id}-stu`, myRole: 'student' as const },
-        ];
-      });
-    return { data: activeOrClosed as unknown as T };
+    const cls1 = classes.find((c) => c.id === 'class-se101-a')!;
+    const cls2 = classes.find((c) => c.id === 'class-db101-a')!;
+    const detail1 = buildClassDetail(cls1);
+    const detail2 = buildClassDetail(cls2);
+
+    const items = [
+      { ...detail1, myRole: 'responsible' as const },
+      { ...detail2, myRole: 'supporting' as const },
+      { ...detail1, id: `${detail1.id}-stu`, myRole: 'student' as const },
+      { ...detail2, id: `${detail2.id}-stu`, myRole: 'student' as const },
+    ];
+    return { data: items as unknown as T };
   }
 
   // Admin classes list
@@ -543,25 +608,46 @@ export function handleMockRequest<T>(
     enrollments = [...enrollments, newEnr];
     return {
       data: {
-        totalRows: 3,
-        enrolled: 1,
+        totalRows: 5,
+        enrolled: 2,
         created: 1,
         skipped: 1,
-        rejected: 1,
+        rejected: 2,
         details: [
           {
             row: 2,
-            studentCode: '20260001',
-            outcome: 'skipped',
-            reason: 'already_enrolled',
-            message: 'Row 2: already enrolled.',
+            studentCode: '20215120',
+            outcome: 'enrolled',
+            reason: 'existing_account',
+            message: 'Existing account added to this class',
           },
           {
             row: 3,
-            studentCode: '20260099',
+            studentCode: '20216101',
+            outcome: 'enrolled',
+            reason: 'new_account',
+            message: 'New account created and added to this class',
+          },
+          {
+            row: 4,
+            studentCode: '20260001',
+            outcome: 'skipped',
+            reason: 'already_enrolled',
+            message: 'Already enrolled in this class',
+          },
+          {
+            row: 5,
+            studentCode: '—',
             outcome: 'rejected',
-            reason: 'missing_email',
-            message: 'Row 3: the e-mail is missing.',
+            reason: 'missing_student_code',
+            message: 'Student code is missing',
+          },
+          {
+            row: 6,
+            studentCode: '20217788',
+            outcome: 'rejected',
+            reason: 'invalid_domain',
+            message: 'E-mail is outside the university domain',
           },
         ],
       } as unknown as T,
