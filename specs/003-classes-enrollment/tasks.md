@@ -35,9 +35,9 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Add `exceljs` to `backend/package.json`; add `ROSTER_MAX_BYTES` (default 5242880) to `backend/src/config/env.ts` and `.env.example` → verify: `npm ci && npm run build` exits 0; `npm test -- env` passes
+- [x] T001 Add `exceljs` to `backend/package.json`; add `ROSTER_MAX_BYTES` (default 5242880) to `backend/src/config/env.ts` and `.env.example` → verify: `npm ci && npm run build` exits 0; `npm test -- env` passes
 - [ ] T002 Wire `backend/src/classes/classes.module.ts`: import `AuthModule` and `PolicyModule`, declare the controllers and services of plan.md as empty classes, export `ClassesService` and `EnrollmentsService` → verify: the application starts; the tests of features 001 and 002 still pass
-- [ ] T003 [P] Add the messages of plan.md "Database rules and API errors" to `backend/src/prisma/rule-messages.ts` (eleven rule ids, the three course foreign keys sharing one message) → verify: unit test `backend/src/prisma/rule-messages.spec.ts` checks that each listed rule id has a message
+- [x] T003 [P] Add the messages of plan.md "Database rules and API errors" to `backend/src/prisma/rule-messages.ts` (eleven rule ids, the three course foreign keys sharing one message) → verify: unit test `backend/src/prisma/rule-messages.spec.ts` checks that each listed rule id has a message
 
 ---
 
@@ -45,7 +45,7 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 **Purpose**: what every story of this feature uses
 
-- [ ] T004 Write `backend/src/classes/roster-row.ts`: types `RosterRow { row, studentCode, fullName, email, rejection? }`, `EnrollResult { outcome: 'enrolled' | 'skipped' | 'rejected', reason?, status?, enrollmentId? }`, `ImportSummary` and the reason codes with their English messages of contracts/api.md → verify: `npm run typecheck`
+- [x] T004 Write `backend/src/classes/roster-row.ts`: types `RosterRow { row, studentCode, fullName, email, rejection? }`, `EnrollResult { outcome: 'enrolled' | 'skipped' | 'rejected', reason?, status?, enrollmentId? }`, `ImportSummary` and the reason codes with their English messages of contracts/api.md → verify: `npm run typecheck`
 - [ ] T005 [P] Create `frontend/src/features/classes/api.ts` with the types of contracts/api.md (Course, Term, ClassSummary, ClassDetail, TeachingAssignment, Enrollment, EnrollmentDetail, ImportSummary) and no hooks yet; add the menu entries "Courses", "Terms", "Classes" (Admin view) and "My classes" (Lecturer and Student views) to `frontend/src/app/AppLayout.tsx` → verify: `npm run typecheck`; the menus show the entries per role view
 - [ ] T006 [P] Add `e2e/helpers/seed.ts` with the names used by the journeys (class codes, e-mails of the seed, path of `e2e/fixtures/rosters/`) → verify: `npx playwright test --list` in `e2e/` exits 0
 
