@@ -50,6 +50,7 @@ services:
         condition: service_completed_successfully
 
   proxy:
+    profiles: [frontend] # Enable after T025 adds the frontend Dockerfile and Caddyfile.
     build: ./frontend
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}

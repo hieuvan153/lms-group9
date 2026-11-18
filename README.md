@@ -22,7 +22,7 @@ Software Engineering course project, Group 9. This is a **web application** (bro
 ├── specs/               Feature specifications, plans and task lists (Spec Kit), one folder per feature
 ├── .specify/            Spec Kit templates and the project constitution
 ├── .github/             Pull request and issue templates, CI workflows
-├── docker-compose.yml   Local PostgreSQL 18 (database only, for now)
+├── docker-compose.yml   Local PostgreSQL 18, database setup and API
 ├── .env.example         Environment variables; copy to .env
 └── CONTRIBUTING.md      Branching, pull requests, reviews, Definition of Done
 ```
@@ -36,7 +36,7 @@ Software Engineering course project, Group 9. This is a **web application** (bro
 ```bash
 git clone <repository-url>
 cd <repository-folder>
-cp .env.example .env    # then set your own POSTGRES_PASSWORD
+cp .env.example .env    # then set your own POSTGRES_PASSWORD and APP_DB_PASSWORD
 ```
 
 ### 2. Start a database
@@ -46,10 +46,13 @@ The schema needs **PostgreSQL 18** (it uses `uuidv7()`).
 With Docker:
 
 ```bash
-docker compose up -d db
+docker compose up -d db db-setup
+docker compose wait db-setup
 ```
 
-The first start loads `database/01_schema.sql`, `02_business_rules.sql` and `03_views.sql` automatically. To rebuild from scratch: `docker compose down -v`, then `up` again.
+The `db-setup` service applies the schema, business rules and views if they are missing and configures the application role. Run `docker compose logs db-setup` to see the result.
+
+For the API as well, run `docker compose up -d --build`. The frontend proxy uses the optional `frontend` profile. See the [skeleton quickstart](specs/001-project-skeleton/quickstart.md#a-clean-clone-to-running-system-story-1) for the full-stack steps once T025 supplies the frontend Dockerfile and Caddyfile.
 
 Without Docker, on a local PostgreSQL 18:
 
