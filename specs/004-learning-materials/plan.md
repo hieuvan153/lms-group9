@@ -99,6 +99,10 @@ e2e/
 
 **Structure Decision**: everything inside the existing module `materials` and the client folder `features/materials`. The module reads `classes` and `courses` rows through `PrismaService` (allowed: one owner writes, others read), so its backend needs features 001 and 002 only; the client tab needs the class page frame of feature 003.
 
+Implementation organization (review revision, 19 Nov 2026): DTOs are grouped in `dto/materials.dto.ts`; API cases, scenario/session helpers and the test-only feature-002 adapter live in `test/materials/`, on top of main's unchanged shared factories. The branch is rebased on the merged skeleton and retains its workflow, Docker/Compose safeguards, database clock, transaction/error helpers, pagination and response handling. Only material rule messages and upload settings extend those shared files. Session/CSRF/ClassPolicy implementations remain with feature 002. Materials declares an adapter interface and fails closed with 503 until the feature-002 owner wires it. Upload access is checked by a guard before any upload is stored. See `docs/api/learning-materials.md` for the integration contract.
+
+[NEEDS CLARIFICATION: Product Owner to reconcile the external-link edge case in spec.md (accept download off) with the API contract and 13 Nov decision (refuse with download_required). The implementation keeps the existing API contract pending that decision.]
+
 ## Design decisions
 
 ### D1. Design classes

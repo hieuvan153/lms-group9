@@ -13,6 +13,7 @@ coverage/
 .vite/
 *.tsbuildinfo
 /backend/src/generated/
+/e2e/fixtures/files/
 npm-debug.log*
 yarn-error.log*
 pnpm-debug.log*
