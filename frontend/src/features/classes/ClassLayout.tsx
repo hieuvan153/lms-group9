@@ -57,7 +57,7 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
             Class {classDetail.classCode} · Term {classDetail.term.code}
             {classDetail.responsibleLecturer
               ? ` · Responsible lecturer: ${classDetail.responsibleLecturer.fullName}`
-              : ' · Responsible lecturer: Lecturer One'}
+              : ' · No responsible lecturer'}
           </div>
         </div>
 
