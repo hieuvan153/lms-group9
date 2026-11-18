@@ -1,569 +1,90 @@
 import { ApiError, type ApiResult } from './http';
-import type {
-  HistoryEntry,
-  Material,
-  MaterialVersion,
-  Publication,
-} from '../../features/materials/api';
+import { handleMockMaterialsRequest } from './mock-materials';
 
 /**
  * Interactive in-memory fallback used ONLY when the backend server (:3000) is not running,
  * allowing frontend developers to preview and interact with all Sprint 1 screens standalone.
  */
 
-const departments = [
-  { id: 'dept-se', code: 'SE', name: 'Software Engineering Department' },
-];
+const dept0 = { id: 'dept-se', code: 'SE', name: 'Software Engineering Department' };
+const departments = [dept0];
 
 let courses = [
-  {
-    id: 'course-se101',
-    code: 'SE101',
-    title: 'Introduction to Software Engineering',
-    credits: 3,
-    department: departments[0],
-    archivedAt: null as string | null,
-    createdAt: '2026-09-01T00:00:00.000Z',
-  },
-  {
-    id: 'course-db101',
-    code: 'DB101',
-    title: 'Databases',
-    credits: 3,
-    department: departments[0],
-    archivedAt: null as string | null,
-    createdAt: '2026-09-01T00:00:00.000Z',
-  },
+  { id: 'course-se101', code: 'SE101', title: 'Introduction to Software Engineering', credits: 3, department: dept0, archivedAt: null as string | null, createdAt: '2026-09-01T00:00:00.000Z' },
+  { id: 'course-db101', code: 'DB101', title: 'Databases', credits: 3, department: dept0, archivedAt: null as string | null, createdAt: '2026-09-01T00:00:00.000Z' },
 ];
 
 let terms = [
-  {
-    id: 'term-2026-1',
-    code: '2026-1',
-    name: 'Semester 1, 2026–2027',
-    startDate: '2026-09-07',
-    endDate: '2027-01-17',
-  },
-  {
-    id: 'term-2025-2',
-    code: '2025-2',
-    name: 'Semester 2, 2025–2026',
-    startDate: '2026-02-15',
-    endDate: '2026-06-30',
-  },
+  { id: 'term-2026-1', code: '2026-1', name: 'Semester 1, 2026–2027', startDate: '2026-09-07', endDate: '2027-01-17' },
+  { id: 'term-2025-2', code: '2025-2', name: 'Semester 2, 2025–2026', startDate: '2026-02-15', endDate: '2026-06-30' },
 ];
 
 let accounts = [
-  {
-    id: 'user-a1',
-    email: 'admin@lms.test',
-    fullName: 'Hoang Van Quan',
-    status: 'active' as 'active' | 'suspended',
-    roles: ['ADMIN', 'LECTURER', 'STUDENT'],
-    studentCode: '20260000',
-    staffCode: 'GV000',
-    department: departments[0],
-    signInMethod: 'local' as 'local' | 'microsoft',
-    mustChangePassword: false,
-    createdAt: '2026-09-01T00:00:00.000Z',
-  },
-  {
-    id: 'user-a2',
-    email: 'admin2@lms.test',
-    fullName: 'Admin Temporary',
-    status: 'active' as 'active' | 'suspended',
-    roles: ['ADMIN'],
-    studentCode: null as string | null,
-    staffCode: null as string | null,
-    department: null as (typeof departments)[0] | null,
-    signInMethod: 'local' as 'local' | 'microsoft',
-    mustChangePassword: true,
-    createdAt: '2026-09-02T00:00:00.000Z',
-  },
-  {
-    id: 'user-l1',
-    email: 'bao.pq@soict.hust.edu.vn',
-    fullName: 'Pham Quoc Bao',
-    status: 'active' as 'active' | 'suspended',
-    roles: ['LECTURER'],
-    studentCode: null as string | null,
-    staffCode: 'GV0412',
-    department: departments[0],
-    signInMethod: 'microsoft' as 'local' | 'microsoft',
-    mustChangePassword: false,
-    createdAt: '2026-09-01T00:00:00.000Z',
-  },
-  {
-    id: 'user-l2',
-    email: 'ha.lt@soict.hust.edu.vn',
-    fullName: 'Le Thu Ha',
-    status: 'active' as 'active' | 'suspended',
-    roles: ['LECTURER', 'ADMIN'],
-    studentCode: null as string | null,
-    staffCode: 'GV0388',
-    department: departments[0],
-    signInMethod: 'microsoft' as 'local' | 'microsoft',
-    mustChangePassword: false,
-    createdAt: '2026-09-02T00:00:00.000Z',
-  },
-  {
-    id: 'user-s1',
-    email: 'anh.nm215001@sis.hust.edu.vn',
-    fullName: 'Nguyen Minh Anh',
-    status: 'active' as 'active' | 'suspended',
-    roles: ['STUDENT'],
-    studentCode: '20215001',
-    staffCode: null as string | null,
-    department: null as (typeof departments)[0] | null,
-    signInMethod: 'microsoft' as 'local' | 'microsoft',
-    mustChangePassword: false,
-    createdAt: '2026-09-01T00:00:00.000Z',
-  },
-  {
-    id: 'user-s2',
-    email: 'binh.td215014@sis.hust.edu.vn',
-    fullName: 'Tran Duc Binh',
-    status: 'suspended' as 'active' | 'suspended',
-    roles: ['STUDENT'],
-    studentCode: '20215014',
-    staffCode: null as string | null,
-    department: null as (typeof departments)[0] | null,
-    signInMethod: 'microsoft' as 'local' | 'microsoft',
-    mustChangePassword: false,
-    createdAt: '2026-09-01T00:00:00.000Z',
-  },
+  { id: 'user-a1', email: 'admin@lms.test', fullName: 'Admin One', status: 'active' as 'active' | 'suspended', roles: ['ADMIN', 'LECTURER', 'STUDENT'], studentCode: '20260000' as string | null, staffCode: 'GV000' as string | null, department: dept0 as typeof dept0 | null, signInMethod: 'local' as 'local' | 'microsoft', mustChangePassword: false, createdAt: '2026-09-01T00:00:00.000Z' },
+  { id: 'user-a2', email: 'admin2@lms.test', fullName: 'Admin Two', status: 'active' as 'active' | 'suspended', roles: ['ADMIN'], studentCode: null as string | null, staffCode: null as string | null, department: null as typeof dept0 | null, signInMethod: 'local' as 'local' | 'microsoft', mustChangePassword: true, createdAt: '2026-09-02T00:00:00.000Z' },
+  { id: 'user-l1', email: 'l1@lms.test', fullName: 'Lecturer One', status: 'active' as 'active' | 'suspended', roles: ['LECTURER'], studentCode: null as string | null, staffCode: 'GV001' as string | null, department: dept0 as typeof dept0 | null, signInMethod: 'microsoft' as 'local' | 'microsoft', mustChangePassword: false, createdAt: '2026-09-01T00:00:00.000Z' },
+  { id: 'user-l2', email: 'l2@lms.test', fullName: 'Lecturer Two', status: 'active' as 'active' | 'suspended', roles: ['LECTURER'], studentCode: null as string | null, staffCode: 'GV002' as string | null, department: dept0 as typeof dept0 | null, signInMethod: 'microsoft' as 'local' | 'microsoft', mustChangePassword: false, createdAt: '2026-09-02T00:00:00.000Z' },
+  { id: 'user-l3', email: 'l3@lms.test', fullName: 'Lecturer Three', status: 'active' as 'active' | 'suspended', roles: ['LECTURER'], studentCode: null as string | null, staffCode: 'GV003' as string | null, department: dept0 as typeof dept0 | null, signInMethod: 'microsoft' as 'local' | 'microsoft', mustChangePassword: false, createdAt: '2026-09-01T00:00:00.000Z' },
+  { id: 'user-s1', email: 's1@lms.test', fullName: 'Student One', status: 'active' as 'active' | 'suspended', roles: ['STUDENT'], studentCode: '20260001' as string | null, staffCode: null as string | null, department: null as typeof dept0 | null, signInMethod: 'microsoft' as 'local' | 'microsoft', mustChangePassword: false, createdAt: '2026-09-01T00:00:00.000Z' },
+  { id: 'user-s2', email: 's2@lms.test', fullName: 'Student Two', status: 'suspended' as 'active' | 'suspended', roles: ['STUDENT'], studentCode: '20260002' as string | null, staffCode: null as string | null, department: null as typeof dept0 | null, signInMethod: 'microsoft' as 'local' | 'microsoft', mustChangePassword: false, createdAt: '2026-09-01T00:00:00.000Z' },
 ];
 
 let classes = [
-  {
-    id: 'class-se101-a',
-    classCode: 'SE101-A',
-    status: 'active' as 'draft' | 'active' | 'closed',
-    courseId: 'course-se101',
-    termId: 'term-2026-1',
-    rosterDelegated: true,
-  },
-  {
-    id: 'class-db101-a',
-    classCode: 'DB101-A',
-    status: 'closed' as 'draft' | 'active' | 'closed',
-    courseId: 'course-db101',
-    termId: 'term-2025-2',
-    rosterDelegated: false,
-  },
+  { id: 'class-se101-a', classCode: 'SE101-A', status: 'active' as 'draft' | 'active' | 'closed', courseId: 'course-se101', termId: 'term-2026-1', rosterDelegated: true },
+  { id: 'class-db101-a', classCode: 'DB101-A', status: 'closed' as 'draft' | 'active' | 'closed', courseId: 'course-db101', termId: 'term-2025-2', rosterDelegated: false },
 ];
 
 let assignments = [
-  {
-    id: 'assign-1',
-    classId: 'class-se101-a',
-    lecturerId: 'user-l1',
-    teachingRole: 'responsible' as 'responsible' | 'supporting',
-    canManageRoster: true,
-    assignedBy: { id: 'user-a1', fullName: 'Admin One' },
-    validFrom: '2026-09-07T08:00:00.000Z',
-    validTo: null as string | null,
-    endReason: null as string | null,
-  },
-  {
-    id: 'assign-2',
-    classId: 'class-db101-a',
-    lecturerId: 'user-a1',
-    teachingRole: 'supporting' as 'responsible' | 'supporting',
-    canManageRoster: false,
-    assignedBy: { id: 'user-a1', fullName: 'Admin One' },
-    validFrom: '2026-02-15T08:00:00.000Z',
-    validTo: null as string | null,
-  },
+  { id: 'assign-1', classId: 'class-se101-a', lecturerId: 'user-l1', teachingRole: 'responsible' as 'responsible' | 'supporting', canManageRoster: true, assignedBy: { id: 'user-a1', fullName: 'Admin One' }, validFrom: '2026-09-07T08:00:00.000Z', validTo: null as string | null, endReason: null as string | null },
+  { id: 'assign-2', classId: 'class-db101-a', lecturerId: 'user-a1', teachingRole: 'supporting' as 'responsible' | 'supporting', canManageRoster: false, assignedBy: { id: 'user-a1', fullName: 'Admin One' }, validFrom: '2026-02-15T08:00:00.000Z', validTo: null as string | null },
 ];
 
+const initialHistory = [{ status: 'active' as const, changedBy: { id: 'user-a1', fullName: 'Admin One' }, changedAt: '2026-09-08T08:00:00.000Z', reason: 'Roster import from Excel' }];
+
 let enrollments = [
-  {
-    id: 'enr-1',
-    classId: 'class-se101-a',
-    student: {
-      id: 'user-s1',
-      studentCode: '20260001',
-      fullName: 'Student One',
-      email: 's1@lms.test',
-    },
-    status: 'active' as 'active' | 'suspended' | 'withdrawn' | 'completed',
-    statusSince: '2026-09-08T08:00:00.000Z',
-    enrolledAt: '2026-09-08T08:00:00.000Z',
-    endedAt: null as string | null,
-    history: [
-      {
-        status: 'active' as const,
-        changedBy: { id: 'user-a1', fullName: 'Admin One' },
-        changedAt: '2026-09-08T08:00:00.000Z',
-        reason: 'Roster import from Excel',
-      },
-    ],
-  },
-  {
-    id: 'enr-2',
-    classId: 'class-se101-a',
-    student: {
-      id: 'user-s2',
-      studentCode: '20260002',
-      fullName: 'Student Two',
-      email: 's2@lms.test',
-    },
-    status: 'active' as 'active' | 'suspended' | 'withdrawn' | 'completed',
-    statusSince: '2026-09-08T08:00:00.000Z',
-    enrolledAt: '2026-09-08T08:00:00.000Z',
-    endedAt: null as string | null,
-    history: [
-      {
-        status: 'active' as const,
-        changedBy: { id: 'user-a1', fullName: 'Admin One' },
-        changedAt: '2026-09-08T08:00:00.000Z',
-        reason: 'Roster import from Excel',
-      },
-    ],
-  },
+  { id: 'enr-1', classId: 'class-se101-a', student: { id: 'user-s1', studentCode: '20260001', fullName: 'Student One', email: 's1@lms.test' }, status: 'active' as 'active' | 'suspended' | 'withdrawn' | 'completed', statusSince: '2026-09-08T08:00:00.000Z', enrolledAt: '2026-09-08T08:00:00.000Z', endedAt: null as string | null, history: initialHistory },
+  { id: 'enr-2', classId: 'class-se101-a', student: { id: 'user-s2', studentCode: '20260002', fullName: 'Student Two', email: 's2@lms.test' }, status: 'active' as 'active' | 'suspended' | 'withdrawn' | 'completed', statusSince: '2026-09-08T08:00:00.000Z', enrolledAt: '2026-09-08T08:00:00.000Z', endedAt: null as string | null, history: initialHistory },
   {
     id: 'enr-3',
     classId: 'class-se101-a',
-    student: {
-      id: 'user-s3',
-      studentCode: '20215033',
-      fullName: 'Le Thi Cuc',
-      email: 'cuc.lt215033@sis.hust.edu.vn',
-    },
+    student: { id: 'user-s3', studentCode: '20260003', fullName: 'Student Three', email: 's3@lms.test' },
     status: 'suspended' as 'active' | 'suspended' | 'withdrawn' | 'completed',
     statusSince: '2026-10-02T10:15:00.000Z',
     enrolledAt: '2026-09-08T08:00:00.000Z',
     endedAt: null as string | null,
     history: [
-      {
-        status: 'suspended' as const,
-        changedBy: { id: 'user-l1', fullName: 'Lecturer One' },
-        changedAt: '2026-10-02T10:15:00.000Z',
-        reason: 'Tuition fee payment pending',
-      },
-      {
-        status: 'active' as const,
-        changedBy: { id: 'user-a1', fullName: 'Admin One' },
-        changedAt: '2026-09-08T08:00:00.000Z',
-        reason: 'Roster import from Excel',
-      },
+      { status: 'suspended' as const, changedBy: { id: 'user-l1', fullName: 'Lecturer One' }, changedAt: '2026-10-02T10:15:00.000Z', reason: 'Tuition fee payment pending' },
+      ...initialHistory,
     ],
   },
   {
     id: 'enr-4',
     classId: 'class-se101-a',
-    student: {
-      id: 'user-s4',
-      studentCode: '20215047',
-      fullName: 'Pham Van Dung',
-      email: 'dung.pv215047@sis.hust.edu.vn',
-    },
+    student: { id: 'user-s4', studentCode: '20260004', fullName: 'Student Four', email: 's4@lms.test' },
     status: 'withdrawn' as 'active' | 'suspended' | 'withdrawn' | 'completed',
     statusSince: '2026-10-15T14:20:00.000Z',
     enrolledAt: '2026-09-08T08:00:00.000Z',
     endedAt: '2026-10-15T14:20:00.000Z',
     history: [
-      {
-        status: 'withdrawn' as const,
-        changedBy: { id: 'user-l1', fullName: 'Lecturer One' },
-        changedAt: '2026-10-15T14:20:00.000Z',
-        reason: 'Transferred to another class section',
-      },
-      {
-        status: 'active' as const,
-        changedBy: { id: 'user-a1', fullName: 'Admin One' },
-        changedAt: '2026-09-08T08:00:00.000Z',
-        reason: 'Roster import from Excel',
-      },
+      { status: 'withdrawn' as const, changedBy: { id: 'user-l1', fullName: 'Lecturer One' }, changedAt: '2026-10-15T14:20:00.000Z', reason: 'Transferred to another class section' },
+      ...initialHistory,
     ],
   },
 ];
 
-// ----- Learning materials (BP2) -----
-let materialVersionsMap: Record<string, MaterialVersion[]> = {
-  'mat-1': [
-    {
-      id: 'ver-1-2',
-      versionNo: 2,
-      kind: 'file',
-      fileName: 'SE101-Week1-SoftwareProcess-v2.pdf',
-      mimeType: 'application/pdf',
-      sizeBytes: 2411724,
-      externalUrl: null,
-      changeNote: 'Updated diagram in section 1.2',
-      createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      createdAt: '2026-09-08T08:00:00.000Z',
-    },
-    {
-      id: 'ver-1-1',
-      versionNo: 1,
-      kind: 'file',
-      fileName: 'SE101-Week1-SoftwareProcess-v1.pdf',
-      mimeType: 'application/pdf',
-      sizeBytes: 2201500,
-      externalUrl: null,
-      changeNote: 'Initial version',
-      createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      createdAt: '2026-09-05T08:00:00.000Z',
-    },
-  ],
-  'mat-2': [
-    {
-      id: 'ver-2-3',
-      versionNo: 3,
-      kind: 'file',
-      fileName: 'SE101-Week2-Requirements-v3.pdf',
-      mimeType: 'application/pdf',
-      sizeBytes: 3250585,
-      externalUrl: null,
-      changeNote: 'Added section 2.3 on user stories',
-      createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      createdAt: '2026-09-14T08:00:00.000Z',
-    },
-    {
-      id: 'ver-2-2',
-      versionNo: 2,
-      kind: 'file',
-      fileName: 'SE101-Week2-Requirements-v2.pdf',
-      mimeType: 'application/pdf',
-      sizeBytes: 3100000,
-      externalUrl: null,
-      changeNote: 'Fixed figure 3',
-      createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      createdAt: '2026-09-10T08:00:00.000Z',
-    },
-    {
-      id: 'ver-2-1',
-      versionNo: 1,
-      kind: 'file',
-      fileName: 'SE101-Week2-Requirements-v1.pdf',
-      mimeType: 'application/pdf',
-      sizeBytes: 2900000,
-      externalUrl: null,
-      changeNote: 'First version',
-      createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      createdAt: '2026-09-05T08:00:00.000Z',
-    },
-  ],
-  'mat-3': [
-    {
-      id: 'ver-3-1',
-      versionNo: 1,
-      kind: 'file',
-      fileName: 'Quiz1-Preparation-Guide.docx',
-      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      sizeBytes: 184320,
-      externalUrl: null,
-      changeNote: 'Initial guide',
-      createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      createdAt: '2026-09-14T10:00:00.000Z',
-    },
-  ],
-  'mat-4': [
-    {
-      id: 'ver-4-1',
-      versionNo: 1,
-      kind: 'link',
-      fileName: null,
-      mimeType: null,
-      sizeBytes: null,
-      externalUrl: 'https://www.RequirementsEngineering.org/reading-list',
-      changeNote: 'Recommended textbook & references',
-      createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      createdAt: '2026-09-07T09:00:00.000Z',
-    },
-  ],
-  'mat-5': [
-    {
-      id: 'ver-5-1',
-      versionNo: 1,
-      kind: 'file',
-      fileName: 'Project-Template-Starter.zip',
-      mimeType: 'application/zip',
-      sizeBytes: 3355443,
-      externalUrl: null,
-      changeNote: 'Starter template for Group Project',
-      createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      createdAt: '2026-09-15T10:00:00.000Z',
-    },
-  ],
-};
-
-let materials: Material[] = [
-  {
-    id: 'mat-1',
-    courseId: 'course-se101',
-    title: 'Lecture 01 — Software process',
-    category: 'lecture',
-    description: null,
-    createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-    createdAt: '2026-09-05T08:00:00.000Z',
-    latestVersion: materialVersionsMap['mat-1'][0],
-    versionCount: 2,
-  },
-  {
-    id: 'mat-2',
-    courseId: 'course-se101',
-    title: 'Lecture 02 — Requirements engineering',
-    category: 'lecture',
-    description: null,
-    createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-    createdAt: '2026-09-05T08:00:00.000Z',
-    latestVersion: materialVersionsMap['mat-2'][0],
-    versionCount: 3,
-  },
-  {
-    id: 'mat-3',
-    courseId: 'course-se101',
-    title: 'Quiz 1 preparation guide',
-    category: 'exercise',
-    description: null,
-    createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-    createdAt: '2026-09-14T10:00:00.000Z',
-    latestVersion: materialVersionsMap['mat-3'][0],
-    versionCount: 1,
-  },
-  {
-    id: 'mat-4',
-    courseId: 'course-se101',
-    title: 'Reading list',
-    category: 'reading',
-    description: null,
-    createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-    createdAt: '2026-09-07T09:00:00.000Z',
-    latestVersion: materialVersionsMap['mat-4'][0],
-    versionCount: 1,
-  },
-  {
-    id: 'mat-5',
-    courseId: 'course-se101',
-    title: 'Project template',
-    category: 'other',
-    description: null,
-    createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-    createdAt: '2026-09-15T10:00:00.000Z',
-    latestVersion: materialVersionsMap['mat-5'][0],
-    versionCount: 1,
-  },
-];
-
-let publications: Publication[] = [
-  {
-    id: 'pub-1',
-    classId: 'class-se101-a',
-    material: { id: 'mat-1', title: 'Lecture 01 — Software process', category: 'lecture' },
-    version: materialVersionsMap['mat-1'][0], // v2
-    unitType: 'week',
-    unitNo: 1,
-    sortOrder: 1,
-    status: 'published',
-    visibility: 'shown',
-    releaseAt: null,
-    availableUntil: null,
-    allowDownload: true,
-    publishedBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-    publishedAt: '2026-09-08T10:00:00.000Z',
-  },
-  {
-    id: 'pub-2',
-    classId: 'class-se101-a',
-    material: {
-      id: 'mat-2',
-      title: 'Lecture 02 — Requirements engineering',
-      category: 'lecture',
-    },
-    version: materialVersionsMap['mat-2'][1], // v2 published, while v3 is latest!
-    unitType: 'week',
-    unitNo: 2,
-    sortOrder: 1,
-    status: 'published',
-    visibility: 'shown',
-    releaseAt: null,
-    availableUntil: null,
-    allowDownload: false, // View only example (UI 3 note 5)
-    publishedBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-    publishedAt: '2026-09-14T10:00:00.000Z',
-  },
-  {
-    id: 'pub-3',
-    classId: 'class-se101-a',
-    material: { id: 'mat-3', title: 'Quiz 1 preparation guide', category: 'exercise' },
-    version: materialVersionsMap['mat-3'][0],
-    unitType: 'week',
-    unitNo: 2,
-    sortOrder: 2,
-    status: 'published',
-    visibility: 'scheduled',
-    releaseAt: '2026-09-21T08:00:00.000Z',
-    availableUntil: null,
-    allowDownload: true,
-    publishedBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-    publishedAt: '2026-09-14T10:05:00.000Z',
-  },
-  {
-    id: 'pub-4',
-    classId: 'class-se101-a',
-    material: { id: 'mat-4', title: 'Reading list', category: 'reading' },
-    version: materialVersionsMap['mat-4'][0],
-    unitType: 'week',
-    unitNo: 1,
-    sortOrder: 2,
-    status: 'published',
-    visibility: 'shown',
-    releaseAt: null,
-    availableUntil: null,
-    allowDownload: true,
-    publishedBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-    publishedAt: '2026-09-08T11:00:00.000Z',
-  },
-];
-
-let publicationHistoryMap: Record<string, HistoryEntry[]> = {
-  'pub-1': [
-    {
-      version: {
-        id: 'ver-1-2',
-        versionNo: 2,
-        fileName: 'SE101-Week1-SoftwareProcess-v2.pdf',
-        externalUrl: null,
-      },
-      changedBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      changedAt: '2026-09-08T10:00:00.000Z',
-      note: 'Published v2 in Week 1',
-    },
-  ],
-  'pub-2': [
-    {
-      version: {
-        id: 'ver-2-2',
-        versionNo: 2,
-        fileName: 'SE101-Week2-Requirements-v2.pdf',
-        externalUrl: null,
-      },
-      changedBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      changedAt: '2026-09-11T14:30:00.000Z',
-      note: 'Switched v1 to v2',
-    },
-    {
-      version: {
-        id: 'ver-2-1',
-        versionNo: 1,
-        fileName: 'SE101-Week2-Requirements-v1.pdf',
-        externalUrl: null,
-      },
-      changedBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      changedAt: '2026-09-10T09:12:00.000Z',
-      note: 'Published v1 in Week 2',
-    },
-  ],
-};
-
-let currentSessionUser = {
+let currentSessionUser: {
+  id: string;
+  email: string;
+  fullName: string;
+  roles: ('ADMIN' | 'LECTURER' | 'STUDENT')[];
+  mustChangePassword: boolean;
+  hasLocalPassword: boolean;
+  csrfToken: string;
+} | null = {
   id: 'user-a1',
   email: 'admin@lms.test',
-  fullName: 'Nguyen Tra My',
-  roles: ['ADMIN', 'LECTURER', 'STUDENT'] as ('ADMIN' | 'LECTURER' | 'STUDENT')[],
+  fullName: 'Admin One',
+  roles: ['ADMIN', 'LECTURER', 'STUDENT'],
   mustChangePassword: false,
   hasLocalPassword: true,
   csrfToken: 'demo-csrf-token',
@@ -604,6 +125,9 @@ export function handleMockRequest<T>(
 
   // Session / Auth
   if (pathname === '/auth/me' && upperMethod === 'GET') {
+    if (!currentSessionUser) {
+      throw new ApiError(401, 'unauthenticated', 'Not signed in.');
+    }
     return { data: currentSessionUser as unknown as T };
   }
 
@@ -615,46 +139,33 @@ export function handleMockRequest<T>(
     const neutralMessage =
       'Sign-in failed. Check your details or contact your administrator.';
 
-    if (!password || password === 'wrong' || email.startsWith('wrong')) {
-      throw new ApiError(401, 'invalid_credentials', neutralMessage);
-    }
-
     const found = accounts.find((a) => a.email.toLowerCase() === email);
-    if (found && found.status !== 'active') {
+    if (
+      !found ||
+      found.status !== 'active' ||
+      found.signInMethod !== 'local' ||
+      !password ||
+      password === 'wrong'
+    ) {
       throw new ApiError(401, 'invalid_credentials', neutralMessage);
     }
 
-    const isTemp = email === 'admin2@lms.test' || Boolean(found?.mustChangePassword);
     currentSessionUser = {
-      id: found?.id ?? 'user-a1',
-      email: found?.email ?? (email || 'admin@lms.test'),
-      fullName: found?.fullName ?? 'Nguyen Tra My',
-      roles: (found?.roles as ('ADMIN' | 'LECTURER' | 'STUDENT')[]) ?? [
-        'ADMIN',
-        'LECTURER',
-        'STUDENT',
-      ],
-      mustChangePassword: isTemp,
-      hasLocalPassword: true,
-      csrfToken: 'demo-csrf-token',
-    };
-    return { data: currentSessionUser as unknown as T };
-  }
-
-  if (pathname === '/auth/microsoft') {
-    currentSessionUser = {
-      id: 'user-a1',
-      email: 'anh.nm215001@sis.hust.edu.vn',
-      fullName: 'Nguyen Tra My',
-      roles: ['ADMIN', 'LECTURER', 'STUDENT'],
-      mustChangePassword: false,
-      hasLocalPassword: false,
+      id: found.id,
+      email: found.email,
+      fullName: found.fullName,
+      roles: found.roles as ('ADMIN' | 'LECTURER' | 'STUDENT')[],
+      mustChangePassword: Boolean(found.mustChangePassword),
+      hasLocalPassword: found.signInMethod === 'local',
       csrfToken: 'demo-csrf-token',
     };
     return { data: currentSessionUser as unknown as T };
   }
 
   if (pathname === '/auth/change-password' && upperMethod === 'POST') {
+    if (!currentSessionUser) {
+      throw new ApiError(401, 'unauthenticated', 'Not signed in.');
+    }
     const current = String(body?.currentPassword ?? '');
     const next = String(body?.newPassword ?? '');
     if (next.length < 10) {
@@ -664,7 +175,14 @@ export function handleMockRequest<T>(
         'New password must be at least 10 characters.',
       );
     }
-    if (current && next === current) {
+    if (!current) {
+      throw new ApiError(
+        400,
+        'current_password_incorrect',
+        'Current password is required.',
+      );
+    }
+    if (next === current) {
       throw new ApiError(
         400,
         'new_password_same',
@@ -676,12 +194,13 @@ export function handleMockRequest<T>(
       mustChangePassword: false,
     };
     accounts = accounts.map((a) =>
-      a.id === currentSessionUser.id ? { ...a, mustChangePassword: false } : a,
+      a.id === currentSessionUser?.id ? { ...a, mustChangePassword: false } : a,
     );
     return { data: undefined as unknown as T };
   }
 
   if (pathname === '/auth/sign-out' && upperMethod === 'POST') {
+    currentSessionUser = null;
     return { data: undefined as unknown as T };
   }
 
@@ -840,7 +359,7 @@ export function handleMockRequest<T>(
     const list = assignments
       .filter((a) => a.classId === id)
       .map((a) => {
-        const lec = accounts.find((u) => u.id === a.lecturerId) ?? accounts[1];
+        const lec = accounts.find((u) => u.id === a.lecturerId) ?? accounts[2];
         return {
           id: a.id,
           lecturer: {
@@ -882,7 +401,9 @@ export function handleMockRequest<T>(
     const classId = replaceRespMatch[1].replace(/-stu$/, '');
     const now = new Date().toISOString();
     assignments = assignments.map((a) =>
-      a.classId === classId && a.validTo === null && (a.teachingRole === 'responsible' || a.lecturerId === body.lecturerId)
+      a.classId === classId &&
+      a.validTo === null &&
+      (a.teachingRole === 'responsible' || a.lecturerId === body.lecturerId)
         ? {
             ...a,
             validTo: now,
@@ -979,14 +500,14 @@ export function handleMockRequest<T>(
         details: [
           {
             row: 2,
-            studentCode: '20215120',
+            studentCode: '20260010',
             outcome: 'enrolled',
             reason: 'existing_account',
             message: 'Existing account added to this class',
           },
           {
             row: 3,
-            studentCode: '20216101',
+            studentCode: '20260011',
             outcome: 'enrolled',
             reason: 'new_account',
             message: 'New account created and added to this class',
@@ -1007,7 +528,7 @@ export function handleMockRequest<T>(
           },
           {
             row: 6,
-            studentCode: '20217788',
+            studentCode: '20260099',
             outcome: 'rejected',
             reason: 'invalid_domain',
             message: 'E-mail is outside the university domain',
@@ -1098,7 +619,7 @@ export function handleMockRequest<T>(
       throw new ApiError(
         409,
         'uq_users_email',
-        'This e-mail is already used by another account.',
+        'This e-mail is already used by an account.',
       );
     }
     if (
@@ -1144,7 +665,7 @@ export function handleMockRequest<T>(
   const userSuspendMatch = pathname.match(/^\/users\/([^/]+)\/suspend$/);
   if (userSuspendMatch && upperMethod === 'POST') {
     const id = userSuspendMatch[1];
-    if (id === currentSessionUser.id) {
+    if (id === currentSessionUser?.id) {
       throw new ApiError(
         409,
         'cannot_change_own_access',
@@ -1166,9 +687,7 @@ export function handleMockRequest<T>(
   if (userResetPwMatch && upperMethod === 'POST') {
     const id = userResetPwMatch[1];
     accounts = accounts.map((a) =>
-      a.id === id
-        ? { ...a, signInMethod: 'local', mustChangePassword: true }
-        : a,
+      a.id === id ? { ...a, signInMethod: 'local', mustChangePassword: true } : a,
     );
     return { data: undefined as unknown as T };
   }
@@ -1179,14 +698,15 @@ export function handleMockRequest<T>(
     const role = String(body?.role ?? '');
     accounts = accounts.map((a) => {
       if (a.id !== id) return a;
-      const nextRoles = a.roles.includes(role) ? a.roles : [...a.roles, role];
+      if (a.roles.includes(role)) {
+        throw new ApiError(409, 'uq_user_roles_active', 'The account already holds this role.');
+      }
       return {
         ...a,
-        roles: nextRoles,
+        roles: [...a.roles, role],
         studentCode: a.studentCode ?? (body?.studentCode ? String(body.studentCode) : null),
         staffCode: a.staffCode ?? (body?.staffCode ? String(body.staffCode) : null),
-        department:
-          role === 'LECTURER' ? a.department ?? departments[0] : a.department,
+        department: role === 'LECTURER' ? a.department ?? departments[0] : a.department,
       };
     });
     return { data: accounts.find((a) => a.id === id) as unknown as T };
@@ -1196,7 +716,7 @@ export function handleMockRequest<T>(
   if (userRevokeRoleMatch && upperMethod === 'DELETE') {
     const id = userRevokeRoleMatch[1];
     const role = userRevokeRoleMatch[2];
-    if (id === currentSessionUser.id && role === 'ADMIN') {
+    if (id === currentSessionUser?.id && role === 'ADMIN') {
       throw new ApiError(
         409,
         'cannot_change_own_access',
@@ -1216,276 +736,20 @@ export function handleMockRequest<T>(
     return { data: acc as unknown as T };
   }
 
-  // ----- Learning materials (BP2) -----
-  const classPublicationsMatch = pathname.match(/^\/classes\/([^/]+)\/publications$/);
-  if (classPublicationsMatch && upperMethod === 'GET') {
-    const classId = classPublicationsMatch[1].replace(/-stu$/, '');
-    const list = publications.filter((p) => p.classId === classId);
-    return { data: list as unknown as T };
-  }
-
-  if (classPublicationsMatch && upperMethod === 'POST') {
-    const classId = classPublicationsMatch[1].replace(/-stu$/, '');
-    const cls = classes.find((c) => c.id === classId);
-    if (cls?.status === 'closed') {
-      throw new ApiError(
-        409,
-        'material_publications_class_closed',
-        'The class is closed. Nothing new can be published.',
-      );
-    }
-
-    const mat = materials.find((m) => m.id === body?.materialId);
-    if (!mat) {
-      throw new ApiError(400, 'validation_failed', 'Material not found.');
-    }
-
-    const versions = materialVersionsMap[mat.id] ?? [mat.latestVersion];
-    const ver =
-      versions.find((v) => v.id === body?.materialVersionId) ?? mat.latestVersion;
-
-    const nowIso = new Date().toISOString();
-    const releaseAt: string | null = body?.releaseAt ?? null;
-    const availableUntil: string | null = body?.availableUntil ?? null;
-    const isScheduled = Boolean(releaseAt && new Date(releaseAt) > new Date());
-    const visibility = isScheduled ? ('scheduled' as const) : ('shown' as const);
-
-    const existing = publications.find(
-      (p) => p.classId === classId && p.material.id === mat.id,
-    );
-
-    if (existing) {
-      const updated: Publication = {
-        ...existing,
-        version: ver,
-        unitType: body?.unitType ?? existing.unitType,
-        unitNo: Number(body?.unitNo ?? existing.unitNo),
-        sortOrder: Number(body?.sortOrder ?? existing.sortOrder),
-        status: 'published',
-        visibility,
-        releaseAt,
-        availableUntil,
-        allowDownload: body?.allowDownload ?? true,
-        publishedBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-        publishedAt: nowIso,
-      };
-      publications = publications.map((p) => (p.id === existing.id ? updated : p));
-      publicationHistoryMap[existing.id] = [
-        {
-          version: {
-            id: ver.id,
-            versionNo: ver.versionNo,
-            fileName: ver.fileName,
-            externalUrl: ver.externalUrl,
-          },
-          changedBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-          changedAt: nowIso,
-          note: 'Published',
-        },
-        ...(publicationHistoryMap[existing.id] ?? []),
-      ];
-      return { data: updated as unknown as T };
-    }
-
-    const createdPub: Publication = {
-      id: `pub-${Date.now()}`,
-      classId,
-      material: { id: mat.id, title: mat.title, category: mat.category },
-      version: ver,
-      unitType: body?.unitType ?? 'week',
-      unitNo: Number(body?.unitNo ?? 1),
-      sortOrder: Number(body?.sortOrder ?? 1),
-      status: 'published',
-      visibility,
-      releaseAt,
-      availableUntil,
-      allowDownload: body?.allowDownload ?? true,
-      publishedBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      publishedAt: nowIso,
-    };
-    publications = [...publications, createdPub];
-    publicationHistoryMap[createdPub.id] = [
-      {
-        version: {
-          id: ver.id,
-          versionNo: ver.versionNo,
-          fileName: ver.fileName,
-          externalUrl: ver.externalUrl,
-        },
-        changedBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-        changedAt: nowIso,
-        note: `Published v${ver.versionNo} in Week ${createdPub.unitNo}`,
-      },
-    ];
-    return { data: createdPub as unknown as T };
-  }
-
-  const pubSwitchVerMatch = pathname.match(/^\/publications\/([^/]+)\/version$/);
-  if (pubSwitchVerMatch && upperMethod === 'PUT') {
-    const pubId = pubSwitchVerMatch[1];
-    const pub = publications.find((p) => p.id === pubId);
-    if (!pub) throw new ApiError(404, 'not_found', 'Publication not found.');
-
-    const versions = materialVersionsMap[pub.material.id] ?? [pub.version];
-    const nextVer =
-      versions.find((v) => v.id === body?.materialVersionId) ?? versions[0];
-    const nowIso = new Date().toISOString();
-
-    const updated: Publication = {
-      ...pub,
-      version: nextVer,
-    };
-    publications = publications.map((p) => (p.id === pubId ? updated : p));
-    publicationHistoryMap[pubId] = [
-      {
-        version: {
-          id: nextVer.id,
-          versionNo: nextVer.versionNo,
-          fileName: nextVer.fileName,
-          externalUrl: nextVer.externalUrl,
-        },
-        changedBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-        changedAt: nowIso,
-        note: body?.note || `Switched v${pub.version.versionNo} to v${nextVer.versionNo}`,
-      },
-      ...(publicationHistoryMap[pubId] ?? []),
-    ];
-    return { data: updated as unknown as T };
-  }
-
-  const pubHideMatch = pathname.match(/^\/publications\/([^/]+)\/hide$/);
-  if (pubHideMatch && upperMethod === 'POST') {
-    const id = pubHideMatch[1];
-    publications = publications.map((p) =>
-      p.id === id
-        ? { ...p, status: 'hidden' as const, visibility: 'hidden' as const }
-        : p,
-    );
-    return { data: publications.find((p) => p.id === id) as unknown as T };
-  }
-
-  const pubShowMatch = pathname.match(/^\/publications\/([^/]+)\/show$/);
-  if (pubShowMatch && upperMethod === 'POST') {
-    const id = pubShowMatch[1];
-    publications = publications.map((p) => {
-      if (p.id !== id) return p;
-      const isSched = Boolean(p.releaseAt && new Date(p.releaseAt) > new Date());
-      return {
-        ...p,
-        status: 'published' as const,
-        visibility: isSched ? ('scheduled' as const) : ('shown' as const),
-        publishedAt: p.publishedAt ?? new Date().toISOString(),
-        publishedBy: p.publishedBy ?? { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      };
-    });
-    return { data: publications.find((p) => p.id === id) as unknown as T };
-  }
-
-  const pubHistoryMatch = pathname.match(/^\/publications\/([^/]+)\/history$/);
-  if (pubHistoryMatch && upperMethod === 'GET') {
-    const id = pubHistoryMatch[1];
-    return { data: (publicationHistoryMap[id] ?? []) as unknown as T };
-  }
-
-  const courseMaterialsMatch = pathname.match(/^\/courses\/([^/]+)\/materials$/);
-  if (courseMaterialsMatch && upperMethod === 'GET') {
-    const courseId = courseMaterialsMatch[1];
-    const list = materials.filter((m) => m.courseId === courseId);
-    return { data: list as unknown as T };
-  }
-
-  if (courseMaterialsMatch && upperMethod === 'POST') {
-    const courseId = courseMaterialsMatch[1];
-    const fd = body instanceof FormData ? body : null;
-    const title = fd ? String(fd.get('title') ?? 'New Material') : String(body?.title ?? 'New Material');
-    const category = (fd ? String(fd.get('category') ?? 'lecture') : String(body?.category ?? 'lecture')) as Material['category'];
-    const externalUrl = fd ? (fd.get('externalUrl') ? String(fd.get('externalUrl')) : null) : (body?.externalUrl ?? null);
-    const uploadedFile = fd ? (fd.get('file') as File | null) : null;
-
-    const newMatId = `mat-${Date.now()}`;
-    const ver1: MaterialVersion = {
-      id: `ver-${Date.now()}`,
-      versionNo: 1,
-      kind: externalUrl ? 'link' : 'file',
-      fileName: externalUrl ? null : (uploadedFile?.name ?? 'Uploaded-Document.pdf'),
-      mimeType: externalUrl ? null : (uploadedFile?.type || 'application/pdf'),
-      sizeBytes: externalUrl ? null : (uploadedFile?.size ?? 1048576),
-      externalUrl,
-      changeNote: 'Initial version',
-      createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      createdAt: new Date().toISOString(),
-    };
-
-    materialVersionsMap[newMatId] = [ver1];
-    const createdMat: Material = {
-      id: newMatId,
-      courseId,
-      title,
-      category,
-      description: null,
-      createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      createdAt: ver1.createdAt,
-      latestVersion: ver1,
-      versionCount: 1,
-    };
-    materials = [...materials, createdMat];
-    return {
-      data: { ...createdMat, versions: [ver1] } as unknown as T,
-    };
-  }
-
-  const materialVersionsUploadMatch = pathname.match(/^\/materials\/([^/]+)\/versions$/);
-  if (materialVersionsUploadMatch && upperMethod === 'POST') {
-    const matId = materialVersionsUploadMatch[1];
-    const mat = materials.find((m) => m.id === matId);
-    if (!mat) throw new ApiError(404, 'not_found', 'Material not found.');
-
-    const fd = body instanceof FormData ? body : null;
-    const changeNote = fd
-      ? (fd.get('changeNote') ? String(fd.get('changeNote')) : null)
-      : (body?.changeNote ?? null);
-    const externalUrl = fd
-      ? (fd.get('externalUrl') ? String(fd.get('externalUrl')) : null)
-      : (body?.externalUrl ?? null);
-    const uploadedFile = fd ? (fd.get('file') as File | null) : null;
-
-    const existingVers = materialVersionsMap[matId] ?? [mat.latestVersion];
-    const nextNo = (existingVers[0]?.versionNo ?? mat.versionCount) + 1;
-
-    const newVer: MaterialVersion = {
-      id: `ver-${Date.now()}`,
-      versionNo: nextNo,
-      kind: externalUrl ? 'link' : 'file',
-      fileName: externalUrl
-        ? null
-        : (uploadedFile?.name ?? `${mat.title.replace(/\s+/g, '-')}-v${nextNo}.pdf`),
-      mimeType: externalUrl ? null : (uploadedFile?.type || 'application/pdf'),
-      sizeBytes: externalUrl ? null : (uploadedFile?.size ?? 1572864),
-      externalUrl,
-      changeNote: changeNote ?? `Version ${nextNo}`,
-      createdBy: { id: 'user-l1', fullName: 'Pham Quoc Bao' },
-      createdAt: new Date().toISOString(),
-    };
-
-    materialVersionsMap[matId] = [newVer, ...existingVers];
-    materials = materials.map((m) =>
-      m.id === matId
-        ? { ...m, latestVersion: newVer, versionCount: nextNo }
-        : m,
-    );
-    return { data: newVer as unknown as T };
-  }
-
-  const materialMatch = pathname.match(/^\/materials\/([^/]+)$/);
-  if (materialMatch && upperMethod === 'GET') {
-    const id = materialMatch[1];
-    const mat = materials.find((m) => m.id === id);
-    if (!mat) return { data: null as unknown as T };
-    const versions = materialVersionsMap[id] ?? [mat.latestVersion];
-    const detail = { ...mat, versions };
-    return { data: detail as unknown as T };
+  // Delegate BP2 learning materials routes
+  const isStudentCaller =
+    typeof window !== 'undefined' &&
+    window.localStorage?.getItem('lms.roleView') === 'STUDENT';
+  const materialsResult = handleMockMaterialsRequest(
+    upperMethod,
+    pathname,
+    body,
+    classes,
+    isStudentCaller,
+  );
+  if (materialsResult.matched) {
+    return { data: materialsResult.data as T };
   }
 
   return { data: [] as unknown as T };
 }
-

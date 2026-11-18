@@ -23,10 +23,11 @@ export const ChangePasswordPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const isLengthOk = newPassword.length >= 10;
+  const isLengthOk = newPassword.length >= 10 && newPassword.length <= 128;
   const isDifferentOk =
     newPassword.length > 0 &&
-    (currentPassword.length === 0 || newPassword !== currentPassword);
+    currentPassword.length > 0 &&
+    newPassword !== currentPassword;
   const isMatchOk =
     newPassword.length > 0 &&
     confirmPassword.length > 0 &&
@@ -61,11 +62,15 @@ export const ChangePasswordPage: React.FC = () => {
     e.preventDefault();
     setError(null);
 
+    if (!currentPassword) {
+      setError('Current password is required.');
+      return;
+    }
     if (newPassword.length < 10) {
       setError('New password must be at least 10 characters.');
       return;
     }
-    if (currentPassword && newPassword === currentPassword) {
+    if (newPassword === currentPassword) {
       setError('New password must be different from the temporary password.');
       return;
     }
@@ -77,7 +82,7 @@ export const ChangePasswordPage: React.FC = () => {
     setSubmitting(true);
     try {
       await http.post('/auth/change-password', {
-        currentPassword: currentPassword || 'TemporaryPass123!',
+        currentPassword,
         newPassword,
       });
       await queryClient.invalidateQueries({ queryKey: ['session'] });
@@ -169,6 +174,9 @@ export const ChangePasswordPage: React.FC = () => {
                 id="current-password"
                 aria-label="Current password"
                 type="password"
+                autoComplete="current-password"
+                maxLength={128}
+                required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Enter your temporary password"
@@ -188,6 +196,9 @@ export const ChangePasswordPage: React.FC = () => {
                 id="new-password"
                 aria-label="New password"
                 type="password"
+                autoComplete="new-password"
+                minLength={10}
+                maxLength={128}
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
@@ -298,6 +309,9 @@ export const ChangePasswordPage: React.FC = () => {
                 id="confirm-password"
                 aria-label="Confirm new password"
                 type="password"
+                autoComplete="new-password"
+                minLength={10}
+                maxLength={128}
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}

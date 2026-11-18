@@ -147,6 +147,47 @@ export function useClassPublications(classId: string | undefined) {
   });
 }
 
+export function useReleasedMaterials(classId: string | undefined) {
+  return useQuery<ReleasedMaterial[]>({
+    queryKey: ['released-materials', classId],
+    queryFn: async () => {
+      const { data } = await http.get<Array<ReleasedMaterial | Publication>>(
+        `/classes/${classId}/publications`,
+      );
+      return data
+        .filter((item): item is ReleasedMaterial | Publication => {
+          if ('visibility' in item) {
+            return item.visibility === 'shown';
+          }
+          return true;
+        })
+        .map((item): ReleasedMaterial => {
+          if ('material' in item && 'version' in item) {
+            return {
+              id: item.id,
+              classId: item.classId,
+              title: item.material.title,
+              category: item.material.category,
+              unitType: item.unitType,
+              unitNo: item.unitNo,
+              sortOrder: item.sortOrder,
+              kind: item.version.kind,
+              fileName: item.version.fileName,
+              mimeType: item.version.mimeType,
+              sizeBytes: item.version.sizeBytes,
+              externalUrl: item.version.externalUrl,
+              canOpenInBrowser:
+                item.version.kind === 'file' && isInlineFile(item.version.fileName),
+              allowDownload: item.allowDownload,
+            };
+          }
+          return item;
+        });
+    },
+    enabled: Boolean(classId),
+  });
+}
+
 export function useCourseMaterials(courseId: string | undefined) {
   return useQuery<Material[]>({
     queryKey: ['materials', courseId],
@@ -195,6 +236,7 @@ export function useCreateMaterial(courseId: string | undefined, classId?: string
       void queryClient.invalidateQueries({ queryKey: ['materials', courseId] });
       if (classId) {
         void queryClient.invalidateQueries({ queryKey: ['publications', classId] });
+        void queryClient.invalidateQueries({ queryKey: ['released-materials', classId] });
       }
     },
   });
@@ -226,6 +268,7 @@ export function useUploadVersion(courseId?: string, classId?: string) {
       }
       if (classId) {
         void queryClient.invalidateQueries({ queryKey: ['publications', classId] });
+        void queryClient.invalidateQueries({ queryKey: ['released-materials', classId] });
       }
     },
   });
@@ -249,6 +292,7 @@ export function usePublishMaterial(classId: string | undefined) {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['publications', classId] });
+      void queryClient.invalidateQueries({ queryKey: ['released-materials', classId] });
     },
   });
 }
@@ -267,6 +311,7 @@ export function usePlaceMaterial(classId: string | undefined) {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['publications', classId] });
+      void queryClient.invalidateQueries({ queryKey: ['released-materials', classId] });
     },
   });
 }
@@ -290,6 +335,7 @@ export function useSwitchVersion(classId: string | undefined) {
     },
     onSuccess: (_data, variables) => {
       void queryClient.invalidateQueries({ queryKey: ['publications', classId] });
+      void queryClient.invalidateQueries({ queryKey: ['released-materials', classId] });
       void queryClient.invalidateQueries({
         queryKey: ['publication-history', variables.publicationId],
       });
@@ -317,6 +363,7 @@ export function useUpdatePublication(classId: string | undefined) {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['publications', classId] });
+      void queryClient.invalidateQueries({ queryKey: ['released-materials', classId] });
     },
   });
 }
@@ -330,6 +377,7 @@ export function useHidePublication(classId: string | undefined) {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['publications', classId] });
+      void queryClient.invalidateQueries({ queryKey: ['released-materials', classId] });
     },
   });
 }
@@ -343,6 +391,7 @@ export function useShowPublication(classId: string | undefined) {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['publications', classId] });
+      void queryClient.invalidateQueries({ queryKey: ['released-materials', classId] });
     },
   });
 }

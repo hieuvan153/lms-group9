@@ -22,7 +22,7 @@ export const SignInPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState('admin@lms.example.edu.vn');
+  const [email, setEmail] = useState('admin@lms.test');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -39,30 +39,8 @@ export const SignInPage: React.FC = () => {
     setMessage(text);
   };
 
-  const signIn = async () => {
-    setMessage(null);
-    setSubmitting(true);
-    try {
-      const res = await http.post<CurrentUser>('/auth/microsoft', {
-        email: 's1@lms.test',
-      });
-      if (res.data?.csrfToken) {
-        setCsrfToken(res.data.csrfToken);
-      }
-      queryClient.setQueryData(['session'], res.data);
-      if (res.data.roles.includes('LECTURER')) {
-        setStoredRoleView('LECTURER');
-      } else if (res.data.roles.includes('STUDENT')) {
-        setStoredRoleView('STUDENT');
-      }
-      navigate(res.data.mustChangePassword ? '/change-password' : '/classes', {
-        replace: true,
-      });
-    } catch {
-      window.location.assign('/api/auth/microsoft');
-    } finally {
-      setSubmitting(false);
-    }
+  const signIn = () => {
+    window.location.assign('/api/auth/microsoft');
   };
 
   const signInLocal = async (inputEmail: string, inputPassword: string) => {
@@ -469,10 +447,12 @@ export const SignInPage: React.FC = () => {
                   id="signin-email"
                   aria-label="E-mail"
                   type="email"
+                  autoComplete="email"
+                  maxLength={254}
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@lms.example.edu.vn"
+                  placeholder="admin@lms.test"
                   className="w-full px-3.5 py-2.5 text-xs bg-white border border-gray-200 rounded-lg focus:border-[#79152E] focus:outline-none"
                 />
               </div>
@@ -488,6 +468,8 @@ export const SignInPage: React.FC = () => {
                   id="signin-password"
                   aria-label="Password"
                   type="password"
+                  autoComplete="current-password"
+                  maxLength={128}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

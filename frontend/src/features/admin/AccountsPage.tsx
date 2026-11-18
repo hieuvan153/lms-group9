@@ -1,22 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Account,
-  useAccounts,
-  useCreateAccount,
-  useGrantRole,
-  useReactivateAccount,
-  useResetPassword,
-  useRevokeRole,
-  useSuspendAccount,
-} from './api';
-import { useDepartments } from '../classes/api';
+import { Account, useAccounts, useReactivateAccount } from './api';
 import { RoleType, useSession } from '../../shared/api/session';
 import { useRoleView } from '../../app/role-view';
 import { NotAllowedPage } from '../../app/NotAllowedPage';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
-import { Dialog } from '../../shared/ui/Dialog';
-import { DialogActions, ErrorBanner, FormField } from '../../shared/ui/FormField';
-import { formatDate, getErrorMessage, SYSTEM_ROLE_LABELS } from '../../shared/ui/format';
+import { ErrorBanner } from '../../shared/ui/FormField';
+import { getErrorMessage, SYSTEM_ROLE_LABELS } from '../../shared/ui/format';
+import { CreateAccountDialog } from './CreateAccountDialog';
+import { RolesDialog } from './RolesDialog';
+import { ResetPasswordDialog } from './ResetPasswordDialog';
+import { SuspendDialog } from './SuspendDialog';
 import { Plus, KeyRound, Search } from 'lucide-react';
 
 function RoleBadge({ role }: { role: RoleType }) {
@@ -51,52 +44,22 @@ export const AccountsPage: React.FC = () => {
   const [pageError, setPageError] = useState<string | null>(null);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
 
-  const { data: accounts = [], isLoading } = useAccounts({
+  const {
+    data: accounts = [],
+    isLoading,
+    error: listError,
+  } = useAccounts({
     search: search.trim() || undefined,
     role: roleFilter || undefined,
     status: statusFilter || undefined,
   });
-  const { data: departments = [] } = useDepartments();
 
-  const createMutation = useCreateAccount();
-  const suspendMutation = useSuspendAccount();
   const reactivateMutation = useReactivateAccount();
-  const resetPasswordMutation = useResetPassword();
-  const grantRoleMutation = useGrantRole();
-  const revokeRoleMutation = useRevokeRole();
 
-  // Dialog 1: Create account (UI 6 note 5)
   const [createOpen, setCreateOpen] = useState(false);
-  const [email, setEmail] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [roles, setRoles] = useState<RoleType[]>(['STUDENT']);
-  const [studentCode, setStudentCode] = useState('');
-  const [staffCode, setStaffCode] = useState('');
-  const [departmentId, setDepartmentId] = useState('');
-  const [temporaryPassword, setTemporaryPassword] = useState('');
-  const [createError, setCreateError] = useState<string | null>(null);
-
-  // Dialog 2: Roles management (UI 6 note 6)
   const [rolesTarget, setRolesTarget] = useState<Account | null>(null);
-  const [selectedRoles, setSelectedRoles] = useState<RoleType[]>([]);
-  const [roleStudentCode, setRoleStudentCode] = useState('');
-  const [roleStaffCode, setRoleStaffCode] = useState('');
-  const [roleDepartmentId, setRoleDepartmentId] = useState('');
-  const [rolesError, setRolesError] = useState<string | null>(null);
-
-  // Dialog 3: Reset temporary password (UI 6 note 7)
   const [resetTarget, setResetTarget] = useState<Account | null>(null);
-  const [newTempPassword, setNewTempPassword] = useState('');
-  const [resetError, setResetError] = useState<string | null>(null);
-
-  // Dialog 4: Suspend confirmation (UI 6 note 8)
   const [suspendTarget, setSuspendTarget] = useState<Account | null>(null);
-  const [suspendError, setSuspendError] = useState<string | null>(null);
-
-  // Strictly enforce Admin role view
-  if (roleView && roleView !== 'ADMIN') {
-    return <NotAllowedPage />;
-  }
 
   const totalCount = accounts.length;
   const activeCount = useMemo(
@@ -108,176 +71,18 @@ export const AccountsPage: React.FC = () => {
     [accounts],
   );
 
-  const toggleCreateRole = (r: RoleType) => {
-    setRoles((prev) => (prev.includes(r) ? prev.filter((x) => x !== r) : [...prev, r]));
-  };
+  // Strictly enforce Admin role view (after all hooks)
+  if (roleView && roleView !== 'ADMIN') {
+    return <NotAllowedPage />;
+  }
 
-  const toggleDialogRole = (r: RoleType) => {
-    setSelectedRoles((prev) =>
-      prev.includes(r) ? prev.filter((x) => x !== r) : [...prev, r],
-    );
-  };
+  if (listError && (listError as any)?.status === 403) {
+    return <NotAllowedPage />;
+  }
 
-  const openCreateDialog = () => {
-    setEmail('');
-    setFullName('');
-    setRoles(['STUDENT']);
-    setStudentCode('');
-    setStaffCode('');
-    setDepartmentId(departments[0]?.id ?? '');
-    setTemporaryPassword('');
-    setCreateError(null);
-    setCreateOpen(true);
-  };
-
-  const openRolesDialog = (acc: Account) => {
-    setRolesTarget(acc);
-    setSelectedRoles([...acc.roles]);
-    setRoleStudentCode(acc.studentCode ?? '');
-    setRoleStaffCode(acc.staffCode ?? '');
-    setRoleDepartmentId(acc.department?.id ?? departments[0]?.id ?? '');
-    setRolesError(null);
-  };
-
-  const openResetPasswordDialog = (acc: Account) => {
-    setResetTarget(acc);
-    setNewTempPassword('');
-    setResetError(null);
-  };
-
-  const handleCreateSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setCreateError(null);
-
-    if (roles.length === 0) {
-      setCreateError('Select at least one role.');
-      return;
-    }
-    if (roles.includes('STUDENT') && !studentCode.trim()) {
-      setCreateError('Student code is required for the Student role.');
-      return;
-    }
-    if (roles.includes('LECTURER') && !staffCode.trim()) {
-      setCreateError('Staff code is required for the Lecturer role.');
-      return;
-    }
-    if (roles.includes('ADMIN') && temporaryPassword.length < 10) {
-      setCreateError('Temporary password (at least 10 characters) is required for Admin.');
-      return;
-    }
-    if (temporaryPassword && temporaryPassword.length < 10) {
-      setCreateError('Temporary password must be at least 10 characters.');
-      return;
-    }
-
-    try {
-      await createMutation.mutateAsync({
-        email: email.trim().toLowerCase(),
-        fullName: fullName.trim(),
-        roles,
-        ...(roles.includes('STUDENT') ? { studentCode: studentCode.trim() } : {}),
-        ...(roles.includes('LECTURER')
-          ? {
-              staffCode: staffCode.trim(),
-              departmentId: departmentId || departments[0]?.id,
-            }
-          : {}),
-        ...(temporaryPassword ? { temporaryPassword } : {}),
-      });
-      setCreateOpen(false);
-      setSuccessBanner(`Account "${fullName.trim()}" created.`);
-    } catch (err) {
-      setCreateError(getErrorMessage(err, 'Could not create account.'));
-    }
-  };
-
-  const handleRolesSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!rolesTarget) return;
-    setRolesError(null);
-
-    const original = rolesTarget.roles;
-    const toGrant = selectedRoles.filter((r) => !original.includes(r));
-    const toRevoke = original.filter((r) => !selectedRoles.includes(r));
-
-    if (
-      toGrant.includes('STUDENT') &&
-      !rolesTarget.studentCode &&
-      !roleStudentCode.trim()
-    ) {
-      setRolesError('Student code is required when granting the Student role.');
-      return;
-    }
-    if (
-      toGrant.includes('LECTURER') &&
-      !rolesTarget.staffCode &&
-      !roleStaffCode.trim()
-    ) {
-      setRolesError('Staff code is required when granting the Lecturer role.');
-      return;
-    }
-
-    try {
-      for (const role of toGrant) {
-        await grantRoleMutation.mutateAsync({
-          userId: rolesTarget.id,
-          role,
-          studentCode: role === 'STUDENT' ? roleStudentCode.trim() : undefined,
-          staffCode: role === 'LECTURER' ? roleStaffCode.trim() : undefined,
-          departmentId:
-            role === 'LECTURER' ? roleDepartmentId || departments[0]?.id : undefined,
-        });
-      }
-      for (const role of toRevoke) {
-        await revokeRoleMutation.mutateAsync({
-          userId: rolesTarget.id,
-          role,
-        });
-      }
-      setRolesTarget(null);
-      setSuccessBanner(`Roles updated for ${rolesTarget.fullName}.`);
-    } catch (err) {
-      setRolesError(getErrorMessage(err, 'Could not update roles.'));
-    }
-  };
-
-  const handleResetPasswordSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!resetTarget) return;
-    setResetError(null);
-
-    if (newTempPassword.length < 10) {
-      setResetError('Temporary password must be at least 10 characters.');
-      return;
-    }
-
-    try {
-      await resetPasswordMutation.mutateAsync({
-        userId: resetTarget.id,
-        temporaryPassword: newTempPassword,
-      });
-      setResetTarget(null);
-      setSuccessBanner(
-        `Temporary password set for ${resetTarget.fullName}. They must change it at next sign-in.`,
-      );
-    } catch (err) {
-      setResetError(getErrorMessage(err, 'Could not reset temporary password.'));
-    }
-  };
-
-  const handleConfirmSuspend = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!suspendTarget) return;
-    setSuspendError(null);
-
-    try {
-      await suspendMutation.mutateAsync(suspendTarget.id);
-      setSuspendTarget(null);
-      setSuccessBanner(`Account "${suspendTarget.fullName}" suspended.`);
-    } catch (err) {
-      setSuspendError(getErrorMessage(err, 'Could not suspend account.'));
-    }
-  };
+  const listErrorMessage = listError
+    ? getErrorMessage(listError, 'Could not load accounts.')
+    : null;
 
   const handleReactivate = async (acc: Account) => {
     setPageError(null);
@@ -304,7 +109,7 @@ export const AccountsPage: React.FC = () => {
 
   return (
     <div data-testid="accounts-page" className="w-full">
-      <ErrorBanner message={pageError} />
+      <ErrorBanner message={pageError ?? listErrorMessage} />
 
       {successBanner && (
         <div className="mb-4 px-4 py-3 rounded-xl bg-[#DBF5E7] border border-[#009D57]/25 text-[#009D57] text-xs font-semibold flex items-center justify-between">
@@ -333,10 +138,9 @@ export const AccountsPage: React.FC = () => {
             suspend or reactivate access.
           </p>
 
-          {/* Note 2: Create account is the primary action of the page */}
           <button
             type="button"
-            onClick={openCreateDialog}
+            onClick={() => setCreateOpen(true)}
             className="inline-flex items-center gap-2 bg-[#79152E] hover:bg-[#621024] text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
@@ -405,7 +209,6 @@ export const AccountsPage: React.FC = () => {
       {/* Toolbar: Search, Role filter, Status filter, + Create account (UI 6 notes 1 & 2) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 flex-wrap flex-1">
-          {/* Search box */}
           <div className="relative min-w-[250px] flex-1 sm:max-w-xs">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
               <Search className="w-4 h-4" />
@@ -419,7 +222,6 @@ export const AccountsPage: React.FC = () => {
             />
           </div>
 
-          {/* Role filter */}
           <div className="relative">
             <select
               aria-label="Role"
@@ -437,7 +239,6 @@ export const AccountsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Status filter */}
           <div className="relative">
             <select
               aria-label="Status"
@@ -457,7 +258,7 @@ export const AccountsPage: React.FC = () => {
 
         <button
           type="button"
-          onClick={openCreateDialog}
+          onClick={() => setCreateOpen(true)}
           className="inline-flex items-center gap-1.5 bg-[#79152E] hover:bg-[#621024] text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
@@ -479,21 +280,17 @@ export const AccountsPage: React.FC = () => {
                   <th className="py-3 px-3 font-semibold">Roles</th>
                   <th className="py-3 px-3 font-semibold">Code</th>
                   <th className="py-3 px-3 font-semibold">Sign-in</th>
-                  <th className="py-3 px-3 font-semibold whitespace-nowrap">
-                    Status
-                  </th>
-                  <th className="py-3 px-4 text-right font-semibold whitespace-nowrap">
-                    Actions
-                  </th>
+                  <th className="py-3 px-3 font-semibold whitespace-nowrap">Status</th>
+                  <th className="py-3 px-4 text-right font-semibold whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F6F4F0] text-xs">
                 {accounts.map((acc, idx) => {
                   const codeDisplay = acc.studentCode ?? acc.staffCode ?? '—';
+                  const isOwnAccount = Boolean(user?.id && acc.id === user.id);
 
                   return (
                     <tr key={acc.id} className="hover:bg-[#FCFBF9] transition-colors">
-                      {/* Full name + Avatar */}
                       <td className="py-3 px-4 font-semibold text-gray-900 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <div
@@ -514,12 +311,10 @@ export const AccountsPage: React.FC = () => {
                         </div>
                       </td>
 
-                      {/* E-mail */}
                       <td className="py-3 px-3 text-gray-600 font-mono text-[11px] whitespace-nowrap">
                         {acc.email}
                       </td>
 
-                      {/* Roles */}
                       <td className="py-3 px-3">
                         <div className="flex items-center gap-1 flex-wrap">
                           {acc.roles.length > 0 ? (
@@ -530,12 +325,10 @@ export const AccountsPage: React.FC = () => {
                         </div>
                       </td>
 
-                      {/* Student or Staff code */}
                       <td className="py-3 px-3 font-mono font-semibold text-gray-800 whitespace-nowrap">
                         {codeDisplay}
                       </td>
 
-                      {/* Sign-in method (Microsoft or Local) */}
                       <td className="py-3 px-3 text-gray-700 whitespace-nowrap">
                         {acc.signInMethod === 'local' ? (
                           <span className="inline-flex items-center gap-1.5 font-medium">
@@ -566,17 +359,15 @@ export const AccountsPage: React.FC = () => {
                         )}
                       </td>
 
-                      {/* Status */}
                       <td className="py-3 px-3 whitespace-nowrap">
                         <StatusBadge status={acc.status} />
                       </td>
 
-                      {/* 3 Row Actions: Roles, Reset password, Suspend / Reactivate */}
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5 justify-end flex-nowrap">
                           <button
                             type="button"
-                            onClick={() => openRolesDialog(acc)}
+                            onClick={() => setRolesTarget(acc)}
                             className="px-2.5 py-1 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
                           >
                             Roles
@@ -584,7 +375,7 @@ export const AccountsPage: React.FC = () => {
 
                           <button
                             type="button"
-                            onClick={() => openResetPasswordDialog(acc)}
+                            onClick={() => setResetTarget(acc)}
                             className="px-2.5 py-1 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
                           >
                             Reset password
@@ -593,11 +384,20 @@ export const AccountsPage: React.FC = () => {
                           {acc.status === 'active' ? (
                             <button
                               type="button"
+                              disabled={isOwnAccount}
+                              title={
+                                isOwnAccount ? 'You cannot suspend your own account.' : undefined
+                              }
                               onClick={() => {
-                                setSuspendError(null);
-                                setSuspendTarget(acc);
+                                if (!isOwnAccount) {
+                                  setSuspendTarget(acc);
+                                }
                               }}
-                              className="px-2.5 py-1 text-xs font-semibold text-[#BA5974] bg-white border border-[#F4D9DF] rounded-lg hover:bg-[#FFDCE4]/50 transition-colors cursor-pointer"
+                              className={`px-2.5 py-1 text-xs font-semibold rounded-lg border transition-colors ${
+                                isOwnAccount
+                                  ? 'text-gray-400 bg-gray-50 border-gray-200 cursor-not-allowed opacity-60'
+                                  : 'text-[#BA5974] bg-white border-[#F4D9DF] hover:bg-[#FFDCE4]/50 cursor-pointer'
+                              }`}
                             >
                               Suspend
                             </button>
@@ -628,7 +428,6 @@ export const AccountsPage: React.FC = () => {
           </div>
         )}
 
-        {/* Footer counter */}
         <div className="px-5 py-3 border-t border-[#F1ECEE] flex items-center justify-between text-[11px] text-gray-400 font-medium">
           <span>
             Showing {accounts.length} of {accounts.length} accounts
@@ -637,345 +436,34 @@ export const AccountsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* ===================================================================== */}
-      {/* DIALOG 1: Create Account (UI 6 note 5)                                */}
-      {/* ===================================================================== */}
-      <Dialog
+      <CreateAccountDialog
         open={createOpen}
-        title="Create account"
         onClose={() => setCreateOpen(false)}
-        width={480}
-      >
-        <form onSubmit={handleCreateSubmit}>
-          <ErrorBanner message={createError} />
+        onCreated={(name) => setSuccessBanner(`Account "${name}" created.`)}
+      />
 
-          <FormField label="E-mail">
-            <input
-              aria-label="E-mail"
-              type="email"
-              required
-              placeholder="new.student@sis.hust.edu.vn"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              style={{ width: '100%' }}
-            />
-          </FormField>
-
-          <FormField label="Full name">
-            <input
-              aria-label="Full name"
-              type="text"
-              required
-              placeholder="Do Thanh Lam"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              style={{ width: '100%' }}
-            />
-          </FormField>
-
-          <FormField label="Roles (one or more)">
-            <div className="flex items-center gap-5 py-1 text-xs">
-              {(['STUDENT', 'LECTURER', 'ADMIN'] as RoleType[]).map((r) => (
-                <label
-                  key={r}
-                  className="inline-flex items-center gap-2 cursor-pointer font-medium text-gray-800"
-                >
-                  <input
-                    type="checkbox"
-                    checked={roles.includes(r)}
-                    onChange={() => toggleCreateRole(r)}
-                    className="w-4 h-4 rounded text-[#79152E]"
-                  />
-                  <span>{SYSTEM_ROLE_LABELS[r]}</span>
-                </label>
-              ))}
-            </div>
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FormField
-              label={
-                roles.includes('STUDENT') ? 'Student code (required)' : 'Student code'
-              }
-            >
-              <input
-                aria-label="Student code"
-                type="text"
-                disabled={!roles.includes('STUDENT')}
-                required={roles.includes('STUDENT')}
-                placeholder={roles.includes('STUDENT') ? 'e.g. 20215099' : 'Student role only'}
-                value={studentCode}
-                onChange={(e) => setStudentCode(e.target.value)}
-                style={{ width: '100%' }}
-              />
-            </FormField>
-
-            <FormField
-              label={roles.includes('LECTURER') ? 'Staff code (required)' : 'Staff code'}
-            >
-              <input
-                aria-label="Staff code"
-                type="text"
-                disabled={!roles.includes('LECTURER')}
-                required={roles.includes('LECTURER')}
-                placeholder={roles.includes('LECTURER') ? 'e.g. GV0415' : 'Lecturer role only'}
-                value={staffCode}
-                onChange={(e) => setStaffCode(e.target.value)}
-                style={{ width: '100%' }}
-              />
-            </FormField>
-          </div>
-
-          {roles.includes('LECTURER') && (
-            <FormField label="Department (required for Lecturer)">
-              <select
-                aria-label="Department"
-                value={departmentId || departments[0]?.id || ''}
-                onChange={(e) => setDepartmentId(e.target.value)}
-                style={{ width: '100%' }}
-              >
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.code} — {d.name}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-          )}
-
-          <FormField
-            label={
-              roles.includes('ADMIN')
-                ? 'Temporary password (required for Admin)'
-                : 'Temporary password (optional, for test accounts)'
-            }
-            hint="At least 10 characters. User must set a new password at first sign-in."
-          >
-            <input
-              aria-label="Temporary password"
-              type="password"
-              required={roles.includes('ADMIN')}
-              minLength={10}
-              placeholder="••••••••••••"
-              value={temporaryPassword}
-              onChange={(e) => setTemporaryPassword(e.target.value)}
-              style={{ width: '100%' }}
-            />
-          </FormField>
-
-          <DialogActions
-            onCancel={() => setCreateOpen(false)}
-            submitLabel="Create"
-            submitDisabled={createMutation.isPending}
-          />
-        </form>
-      </Dialog>
-
-      {/* ===================================================================== */}
-      {/* DIALOG 2: Roles Dialog (UI 6 note 6)                                  */}
-      {/* ===================================================================== */}
-      <Dialog
-        open={Boolean(rolesTarget)}
-        title={rolesTarget ? `Roles — ${rolesTarget.fullName}` : 'Roles'}
+      <RolesDialog
+        account={rolesTarget}
+        currentUserId={user?.id}
         onClose={() => setRolesTarget(null)}
-        width={460}
-      >
-        {rolesTarget && (
-          <form onSubmit={handleRolesSubmit}>
-            <ErrorBanner message={rolesError} />
+        onUpdated={(name) => setSuccessBanner(`Roles updated for ${name}.`)}
+      />
 
-            <div className="text-xs text-gray-500 font-mono mb-4">
-              {rolesTarget.email}
-            </div>
-
-            <div className="divide-y divide-gray-100 border border-[#EBE8E3] rounded-xl overflow-hidden mb-4">
-              {/* Student row */}
-              <label className="px-4 py-3 flex items-center justify-between text-xs bg-white cursor-pointer hover:bg-[#FAF9F7]">
-                <span className="inline-flex items-center gap-2.5 font-semibold text-gray-900">
-                  <input
-                    type="checkbox"
-                    checked={selectedRoles.includes('STUDENT')}
-                    onChange={() => toggleDialogRole('STUDENT')}
-                    className="w-4 h-4 rounded text-[#79152E]"
-                  />
-                  <span>Student</span>
-                </span>
-                <span className="text-[11px] text-gray-500">
-                  {rolesTarget.studentCode
-                    ? `student code ${rolesTarget.studentCode}`
-                    : 'needs a student code'}
-                </span>
-              </label>
-
-              {/* Lecturer row */}
-              <label className="px-4 py-3 flex items-center justify-between text-xs bg-white cursor-pointer hover:bg-[#FAF9F7]">
-                <span className="inline-flex items-center gap-2.5 font-semibold text-gray-900">
-                  <input
-                    type="checkbox"
-                    checked={selectedRoles.includes('LECTURER')}
-                    onChange={() => toggleDialogRole('LECTURER')}
-                    className="w-4 h-4 rounded text-[#79152E]"
-                  />
-                  <span>Lecturer</span>
-                </span>
-                <span className="text-[11px] text-gray-500">
-                  {rolesTarget.staffCode
-                    ? `staff code ${rolesTarget.staffCode}`
-                    : 'needs a staff code'}
-                </span>
-              </label>
-
-              {/* Admin row */}
-              <label className="px-4 py-3 flex items-center justify-between text-xs bg-white cursor-pointer hover:bg-[#FAF9F7]">
-                <span className="inline-flex items-center gap-2.5 font-semibold text-gray-900">
-                  <input
-                    type="checkbox"
-                    checked={selectedRoles.includes('ADMIN')}
-                    onChange={() => toggleDialogRole('ADMIN')}
-                    className="w-4 h-4 rounded text-[#79152E]"
-                  />
-                  <span>Admin</span>
-                </span>
-                <span className="text-[11px] text-gray-500">
-                  {rolesTarget.roles.includes('ADMIN')
-                    ? `granted ${formatDate(rolesTarget.createdAt)}`
-                    : 'system administration'}
-                </span>
-              </label>
-            </div>
-
-            {/* Conditional code fields when profile is missing */}
-            {selectedRoles.includes('STUDENT') && !rolesTarget.studentCode && (
-              <FormField label="Student code (when Student is ticked)">
-                <input
-                  aria-label="Student code for role"
-                  type="text"
-                  required
-                  placeholder="e.g. 20215099"
-                  value={roleStudentCode}
-                  onChange={(e) => setRoleStudentCode(e.target.value)}
-                  style={{ width: '100%' }}
-                />
-              </FormField>
-            )}
-
-            {selectedRoles.includes('LECTURER') && !rolesTarget.staffCode && (
-              <>
-                <FormField label="Staff code (when Lecturer is ticked)">
-                  <input
-                    aria-label="Staff code for role"
-                    type="text"
-                    required
-                    placeholder="e.g. GV0420"
-                    value={roleStaffCode}
-                    onChange={(e) => setRoleStaffCode(e.target.value)}
-                    style={{ width: '100%' }}
-                  />
-                </FormField>
-                <FormField label="Department">
-                  <select
-                    aria-label="Department for role"
-                    value={roleDepartmentId || departments[0]?.id || ''}
-                    onChange={(e) => setRoleDepartmentId(e.target.value)}
-                    style={{ width: '100%' }}
-                  >
-                    {departments.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name}
-                      </option>
-                    ))}
-                  </select>
-                </FormField>
-              </>
-            )}
-
-            <p className="text-[11px] text-gray-500 italic leading-relaxed">
-              Tick to assign, untick to revoke. The change applies on the user&apos;s next
-              request and is recorded with who and when.
-            </p>
-
-            <DialogActions
-              onCancel={() => setRolesTarget(null)}
-              submitLabel="Save"
-              submitDisabled={
-                grantRoleMutation.isPending || revokeRoleMutation.isPending
-              }
-            />
-          </form>
-        )}
-      </Dialog>
-
-      {/* ===================================================================== */}
-      {/* DIALOG 3: Reset Temporary Password (UI 6 note 7)                      */}
-      {/* ===================================================================== */}
-      <Dialog
-        open={Boolean(resetTarget)}
-        title="Reset temporary password"
+      <ResetPasswordDialog
+        account={resetTarget}
         onClose={() => setResetTarget(null)}
-        width={440}
-      >
-        {resetTarget && (
-          <form onSubmit={handleResetPasswordSubmit}>
-            <ErrorBanner message={resetError} />
+        onReset={(name) =>
+          setSuccessBanner(
+            `Temporary password set for ${name}. They must change it at next sign-in.`,
+          )
+        }
+      />
 
-            <div className="mb-3">
-              <div className="text-sm font-bold text-gray-900">
-                {resetTarget.fullName} · {resetTarget.signInMethod} sign-in
-              </div>
-              <div className="text-xs text-gray-500 font-mono">{resetTarget.email}</div>
-            </div>
-
-            <FormField
-              label="New temporary password"
-              hint="The user must set a new password at next sign-in. Existing passwords are never displayed."
-            >
-              <input
-                aria-label="New temporary password"
-                type="password"
-                required
-                minLength={10}
-                placeholder="At least 10 characters"
-                value={newTempPassword}
-                onChange={(e) => setNewTempPassword(e.target.value)}
-                style={{ width: '100%' }}
-              />
-            </FormField>
-
-            <DialogActions
-              onCancel={() => setResetTarget(null)}
-              submitLabel="Reset"
-              submitDisabled={resetPasswordMutation.isPending}
-            />
-          </form>
-        )}
-      </Dialog>
-
-      {/* ===================================================================== */}
-      {/* DIALOG 4: Confirm Account Suspension (UI 6 note 8)                    */}
-      {/* ===================================================================== */}
-      <Dialog
-        open={Boolean(suspendTarget)}
-        title="Suspend this account?"
+      <SuspendDialog
+        account={suspendTarget}
         onClose={() => setSuspendTarget(null)}
-        width={420}
-      >
-        {suspendTarget && (
-          <form onSubmit={handleConfirmSuspend}>
-            <ErrorBanner message={suspendError} />
-
-            <p className="text-xs sm:text-sm text-gray-700 leading-relaxed mb-2">
-              <strong>{suspendTarget.fullName}</strong> ({suspendTarget.email}) cannot sign in
-              and the open sessions end. You can reactivate it later.
-            </p>
-
-            <DialogActions
-              onCancel={() => setSuspendTarget(null)}
-              submitLabel="Suspend"
-              submitDisabled={suspendMutation.isPending}
-            />
-          </form>
-        )}
-      </Dialog>
+        onSuspended={(name) => setSuccessBanner(`Account "${name}" suspended.`)}
+      />
     </div>
   );
 };
