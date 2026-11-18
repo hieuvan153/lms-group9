@@ -2,6 +2,8 @@
 
 Conventions (prefix `/api`, envelope, status codes) are in `specs/README.md`. Sessions, roles, CSRF and the common answers 401 `unauthenticated`, 403 `csrf_token_invalid`, 403 `password_change_required` and 400 `validation_failed` come from features 001 and 002 and are not repeated per endpoint.
 
+Integration prerequisite (19 Nov 2026): feature 002 supplies the `MaterialsAccess` adapter. Until it is wired, the materials routes return 503 `materials_access_unavailable` and do not parse or store uploads. Test-only adapters are not runtime authorization. See `docs/api/learning-materials.md` for composition details.
+
 Who may call (checks of `ClassPolicy`, feature 002):
 
 - **Course lecturer**: holds LECTURER and has a current teaching assignment in at least one class of the course (`isTeachingCourse`).
@@ -138,7 +140,7 @@ Every refusal is 403 `not_allowed`, also when the id in the address does not exi
 | Who | Responsible lecturer |
 | Body | `materialVersionId` (UUID), `note` (optional, at most 500) |
 | Success | 200 Publication pointing to the new version; one more history row |
-| Errors | 403 `not_allowed`; 409 `class_closed`; 409 `publication_not_published`; 409 `version_unchanged`; 409 `fk_material_publications_version` (version of another material) |
+| Errors | 403 `not_allowed`; 409 `class_closed`; 409 `publication_not_published`; 409 `version_unchanged`; 409 `fk_material_publications_version` (version of another material); 409 `download_required` (switching a view-only publication to a version that is not a PDF or image) |
 
 ### POST /api/publications/:publicationId/hide — `hide(publicationId)`
 

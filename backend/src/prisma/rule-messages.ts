@@ -2,6 +2,13 @@ const courseInUse = 'The course is in use and cannot be deleted. Archive it inst
 
 export const RULE_MESSAGES: Readonly<Record<string, string>> = {
   membership_exclusive: 'A person cannot teach a class and be an active student of it.',
+  material_publications_same_course:
+    "Only materials of this class's course can be used in the class.",
+  material_publications_class_closed: 'The class is closed. Nothing new can be published.',
+  ck_material_publications_window: 'The end time must be after the release time.',
+  uq_material_publications_class_material: 'This material already has an entry in the class.',
+  fk_material_publications_version: 'The version does not belong to this material.',
+  material_publication_versions_same_material: 'The version does not belong to this material.',
   uq_users_email: 'This email address is already in use.',
   enrollments_history_in_sync: 'An enrollment status change requires a matching history entry.',
   uq_courses_code: 'This course code is already used.',

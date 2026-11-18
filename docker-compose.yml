@@ -41,6 +41,8 @@ services:
       SEED_DIR: /seed
       FILES_DIR: /data/files
       ROSTER_MAX_BYTES: ${ROSTER_MAX_BYTES:-5242880}
+      MATERIAL_MAX_BYTES: ${MATERIAL_MAX_BYTES:-52428800}
+      MATERIAL_ALLOWED_EXTENSIONS: ${MATERIAL_ALLOWED_EXTENSIONS:-pdf,doc,docx,ppt,pptx,xls,xlsx,png,jpg,jpeg,gif,webp,zip}
       SEED_PASSWORD: ${SEED_PASSWORD:-}
       SEED_TEMP_PASSWORD: ${SEED_TEMP_PASSWORD:-}
     volumes:

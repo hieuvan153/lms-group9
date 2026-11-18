@@ -31,4 +31,17 @@ describe('validateEnv', () => {
       'ROSTER_MAX_BYTES',
     );
   });
+
+  it('validates material settings without requiring a feature-002 session secret', () => {
+    const base = { DATABASE_URL: databaseUrl };
+    expect(validateEnv(base).MATERIAL_MAX_BYTES).toBe(52_428_800);
+    expect(
+      validateEnv({ ...base, MATERIAL_MAX_BYTES: '1024', MATERIAL_ALLOWED_EXTENSIONS: 'pdf,zip' })
+        .MATERIAL_ALLOWED_EXTENSIONS,
+    ).toBe('pdf,zip');
+    expect(() => validateEnv({ ...base, MATERIAL_MAX_BYTES: 0 })).toThrow('MATERIAL_MAX_BYTES');
+    expect(() => validateEnv({ ...base, MATERIAL_ALLOWED_EXTENSIONS: 'pdf,../exe' })).toThrow(
+      'MATERIAL_ALLOWED_EXTENSIONS',
+    );
+  });
 });
