@@ -78,12 +78,12 @@ T001 is done by whoever starts first. The backend developer reviews the frontend
 ### Tests for User Story 1
 
 - [ ] T018 [P] [US1] Write the journey `e2e/tests/smoke.spec.ts`: open `/`, expect the text "API: ok, database: ok" → verify: `npm test` in `e2e/` fails (nothing is served yet)
-- [ ] T019 [P] [US1] Write the API test `backend/test/health/health.api-spec.ts`: `GET /api/health` → 200 and `data` = `{ status: 'ok', database: 'up' }`; with `PrismaService` overridden so the query throws → 503 and `error.code` = `database_unavailable`, body without stack trace → verify: fails with 404
-- [ ] T020 [P] [US1] Write the unit test `backend/src/health/health.controller.spec.ts` for both cases with a stubbed `PrismaService` → verify: fails because the controller does not exist
+- [x] T019 [P] [US1] Write the API test `backend/test/health/health.api-spec.ts`: `GET /api/health` → 200 and `data` = `{ status: 'ok', database: 'up' }`; with `PrismaService` overridden so the query throws → 503 and `error.code` = `database_unavailable`, body without stack trace → verify: fails with 404
+- [x] T020 [P] [US1] Write the unit test `backend/src/health/health.controller.spec.ts` for both cases with a stubbed `PrismaService` → verify: fails because the controller does not exist
 
 ### Implementation for User Story 1
 
-- [ ] T021 [US1] Write `backend/src/health/health.controller.ts` and `backend/src/health/health.module.ts` (contracts/api.md) and import the module in `backend/src/app.module.ts` → verify: T019 and T020 pass
+- [x] T021 [US1] Write `backend/src/health/health.controller.ts` and `backend/src/health/health.module.ts` (contracts/api.md) and import the module in `backend/src/app.module.ts` → verify: T019 and T020 pass
 - [ ] T022 [US1] Write `backend/Dockerfile` (stage 1: `npm ci`, `prisma generate`, build; stage 2: production dependencies and `dist/`, user `node`, `HEALTHCHECK` on `/api/health`, command `node dist/src/main.js`) → verify: `docker build -f backend/Dockerfile backend` succeeds and `docker run` of the image with a `DATABASE_URL` answers on port 3000
 - [ ] T023 [US1] Rewrite `docker-compose.yml` as in plan.md D1: remove the three initdb mounts from `db`, add `db-setup`, `api`, `proxy`, the volume `material-files`, health checks and the `depends_on` conditions; pass `DATABASE_URL` per service (owner for `db-setup`, `lms_app` for `api`) → verify: `docker compose config` exits 0; `docker compose up -d db db-setup api` ends with `api` healthy and `db-setup` exited 0
 - [ ] T024 [P] [US1] Write `frontend/src/app/HomePage.tsx` (fetches `/api/health` with `fetch`, shows "API: ok, database: ok" or "API: not reachable"), `frontend/src/app/App.tsx` and `frontend/src/main.tsx` → verify: with the API of T021 running, `npm run dev` shows the text
