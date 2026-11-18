@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Account, useAccounts, useReactivateAccount } from './api';
 import { RoleType, useSession } from '../../shared/api/session';
+import { ApiError } from '../../shared/api/http';
 import { useRoleView } from '../../app/role-view';
 import { NotAllowedPage } from '../../app/NotAllowedPage';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
@@ -76,7 +77,7 @@ export const AccountsPage: React.FC = () => {
     return <NotAllowedPage />;
   }
 
-  if (listError && (listError as any)?.status === 403) {
+  if (listError instanceof ApiError && listError.status === 403) {
     return <NotAllowedPage />;
   }
 

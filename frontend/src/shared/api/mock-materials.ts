@@ -5,6 +5,7 @@ import type {
   MaterialVersion,
   Publication,
   ReleasedMaterial,
+  UnitType,
 } from '../../features/materials/api';
 import { isInlineFile } from '../../features/materials/api';
 
@@ -12,6 +13,23 @@ import { isInlineFile } from '../../features/materials/api';
  * In-memory mock data and handlers for BP2 (Learning materials).
  * Uses clearly invented @lms.test accounts only.
  */
+
+/** Loose shape of a material request payload; each endpoint uses a subset. */
+type MaterialsMockBody = {
+  materialId?: string;
+  materialVersionId?: string;
+  unitType?: UnitType;
+  unitNo?: number | string;
+  sortOrder?: number | string;
+  allowDownload?: boolean;
+  releaseAt?: string | null;
+  availableUntil?: string | null;
+  note?: string;
+  title?: string;
+  category?: string;
+  externalUrl?: string | null;
+  changeNote?: string | null;
+};
 
 export const materialVersionsMap: Record<string, MaterialVersion[]> = {
   'mat-1': [
@@ -313,10 +331,11 @@ function toReleasedMaterial(p: Publication): ReleasedMaterial {
 export function handleMockMaterialsRequest(
   upperMethod: string,
   pathname: string,
-  body: any,
+  rawBody: unknown,
   classesList: Array<{ id: string; status: string }>,
   isStudentCaller: boolean,
 ): { matched: true; data: unknown } | { matched: false } {
+  const body = (rawBody ?? {}) as MaterialsMockBody;
   const classPublicationsMatch = pathname.match(/^\/classes\/([^/]+)\/publications$/);
   if (classPublicationsMatch && upperMethod === 'GET') {
     const rawClassId = classPublicationsMatch[1];
@@ -617,7 +636,7 @@ export function handleMockMaterialsRequest(
 
   if (courseMaterialsMatch && upperMethod === 'POST') {
     const courseId = courseMaterialsMatch[1];
-    const fd = body instanceof FormData ? body : null;
+    const fd = rawBody instanceof FormData ? rawBody : null;
     const title = fd
       ? String(fd.get('title') ?? 'New Material')
       : String(body?.title ?? 'New Material');
@@ -667,7 +686,7 @@ export function handleMockMaterialsRequest(
     const mat = materials.find((m) => m.id === matId);
     if (!mat) throw new ApiError(404, 'not_found', 'Material not found.');
 
-    const fd = body instanceof FormData ? body : null;
+    const fd = rawBody instanceof FormData ? rawBody : null;
     const changeNote = fd
       ? fd.get('changeNote')
         ? String(fd.get('changeNote'))

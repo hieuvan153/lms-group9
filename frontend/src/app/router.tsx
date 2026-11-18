@@ -1,6 +1,7 @@
 import React from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppLayout } from './AppLayout';
+import { NavigationBridge } from './NavigationBridge';
 import { RequireAuth } from './RequireAuth';
 import { RequireRole } from './RequireRole';
 import { MyClassesPage } from '../features/classes/MyClassesPage';
@@ -16,61 +17,66 @@ const classRoutes = [...classRoutesClasses, ...classRoutesMaterials];
 
 export const router = createBrowserRouter([
   {
-    path: '/sign-in',
-    element: <SignInPage />,
-  },
-  {
-    element: <RequireAuth />,
+    element: <NavigationBridge />,
     children: [
       {
-        path: '/change-password',
-        element: <ChangePasswordPage />,
+        path: '/sign-in',
+        element: <SignInPage />,
       },
       {
-        path: '/',
-        element: <AppLayout />,
+        element: <RequireAuth />,
         children: [
           {
-            index: true,
-            element: <Navigate to="/classes" replace />,
+            path: '/change-password',
+            element: <ChangePasswordPage />,
           },
           {
-            path: 'classes',
-            element: <MyClassesPage />,
-          },
-          {
-            path: 'classes/:classId',
-            element: <ClassLayout tabs={classRoutes} />,
+            path: '/',
+            element: <AppLayout />,
             children: [
               {
                 index: true,
-                element: <RosterPage />,
+                element: <Navigate to="/classes" replace />,
               },
-              ...classRoutes.map((r) => ({
-                path: r.path,
-                element: r.element,
-              })),
+              {
+                path: 'classes',
+                element: <MyClassesPage />,
+              },
+              {
+                path: 'classes/:classId',
+                element: <ClassLayout tabs={classRoutes} />,
+                children: [
+                  {
+                    index: true,
+                    element: <RosterPage />,
+                  },
+                  ...classRoutes.map((r) => ({
+                    path: r.path,
+                    element: r.element,
+                  })),
+                ],
+              },
+              {
+                path: 'accounts',
+                element: (
+                  <RequireRole role="ADMIN">
+                    <AccountsPage />
+                  </RequireRole>
+                ),
+              },
+              {
+                path: 'admin/users',
+                element: (
+                  <RequireRole role="ADMIN">
+                    <AccountsPage />
+                  </RequireRole>
+                ),
+              },
+              {
+                path: '*',
+                element: <Navigate to="/classes" replace />,
+              },
             ],
-          },
-          {
-            path: 'accounts',
-            element: (
-              <RequireRole role="ADMIN">
-                <AccountsPage />
-              </RequireRole>
-            ),
-          },
-          {
-            path: 'admin/users',
-            element: (
-              <RequireRole role="ADMIN">
-                <AccountsPage />
-              </RequireRole>
-            ),
-          },
-          {
-            path: '*',
-            element: <Navigate to="/classes" replace />,
           },
         ],
       },

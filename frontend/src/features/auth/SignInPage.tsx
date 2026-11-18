@@ -39,8 +39,21 @@ export const SignInPage: React.FC = () => {
     setMessage(text);
   };
 
-  const signIn = () => {
-    window.location.assign('/api/auth/microsoft');
+  const signIn = async () => {
+    showMessage(null);
+    setSubmitting(true);
+    try {
+      const res = await http.get<{ redirectUrl?: string }>('/auth/microsoft');
+      if (res.data?.redirectUrl) {
+        window.location.assign(res.data.redirectUrl);
+        return;
+      }
+      showMessage('Microsoft sign-in is not available.');
+    } catch (err) {
+      showMessage(getErrorMessage(err, 'Microsoft sign-in is not available.'));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const signInLocal = async (inputEmail: string, inputPassword: string) => {

@@ -41,7 +41,27 @@ let assignments = [
 
 const initialHistory = [{ status: 'active' as const, changedBy: { id: 'user-a1', fullName: 'Admin One' }, changedAt: '2026-09-08T08:00:00.000Z', reason: 'Roster import from Excel' }];
 
-let enrollments = [
+type EnrollmentStatus = 'active' | 'suspended' | 'withdrawn' | 'completed';
+
+type EnrollmentHistoryEntry = {
+  status: EnrollmentStatus;
+  changedBy: { id: string; fullName: string };
+  changedAt: string;
+  reason: string;
+};
+
+type Enrollment = {
+  id: string;
+  classId: string;
+  student: { id: string; studentCode: string; fullName: string; email: string };
+  status: EnrollmentStatus;
+  statusSince: string;
+  enrolledAt: string;
+  endedAt: string | null;
+  history: EnrollmentHistoryEntry[];
+};
+
+let enrollments: Enrollment[] = [
   { id: 'enr-1', classId: 'class-se101-a', student: { id: 'user-s1', studentCode: '20260001', fullName: 'Student One', email: 's1@lms.test' }, status: 'active' as 'active' | 'suspended' | 'withdrawn' | 'completed', statusSince: '2026-09-08T08:00:00.000Z', enrolledAt: '2026-09-08T08:00:00.000Z', endedAt: null as string | null, history: initialHistory },
   { id: 'enr-2', classId: 'class-se101-a', student: { id: 'user-s2', studentCode: '20260002', fullName: 'Student Two', email: 's2@lms.test' }, status: 'active' as 'active' | 'suspended' | 'withdrawn' | 'completed', statusSince: '2026-09-08T08:00:00.000Z', enrolledAt: '2026-09-08T08:00:00.000Z', endedAt: null as string | null, history: initialHistory },
   {
@@ -80,15 +100,7 @@ let currentSessionUser: {
   mustChangePassword: boolean;
   hasLocalPassword: boolean;
   csrfToken: string;
-} | null = {
-  id: 'user-a1',
-  email: 'admin@lms.test',
-  fullName: 'Admin One',
-  roles: ['ADMIN', 'LECTURER', 'STUDENT'],
-  mustChangePassword: false,
-  hasLocalPassword: true,
-  csrfToken: 'demo-csrf-token',
-};
+} | null = null;
 
 function buildClassDetail(cls: (typeof classes)[0]) {
   const course = courses.find((c) => c.id === cls.courseId) ?? courses[0];
@@ -115,13 +127,14 @@ function buildClassDetail(cls: (typeof classes)[0]) {
 export function handleMockRequest<T>(
   method: string,
   rawPath: string,
-  body?: any,
+  rawBody?: unknown,
   isFormData = false,
 ): ApiResult<T> {
   const urlObj = new URL(rawPath, 'http://localhost');
   const pathname = urlObj.pathname.replace(/^\/api/, '');
   const searchParams = urlObj.searchParams;
   const upperMethod = method.toUpperCase();
+  const body = (rawBody ?? {}) as Record<string, unknown>;
 
   // Session / Auth
   if (pathname === '/auth/me' && upperMethod === 'GET') {
@@ -204,6 +217,12 @@ export function handleMockRequest<T>(
     return { data: undefined as unknown as T };
   }
 
+  // Microsoft sign-in cannot complete without an identity provider; the standalone
+  // mock reports it as unavailable so the UI shows the neutral message (NFR12).
+  if (pathname === '/auth/microsoft' && upperMethod === 'GET') {
+    throw new ApiError(503, 'unavailable', 'Microsoft sign-in is not available.');
+  }
+
   if (pathname === '/departments' && upperMethod === 'GET') {
     return { data: departments as unknown as T };
   }
@@ -230,8 +249,8 @@ export function handleMockRequest<T>(
     const dept = departments.find((d) => d.id === body?.departmentId) ?? departments[0];
     const created = {
       id: `course-${Date.now()}`,
-      code: body.code,
-      title: body.title,
+      code: String(body.code ?? ''),
+      title: String(body.title ?? ''),
       credits: Number(body.credits),
       department: dept,
       archivedAt: null,
@@ -272,10 +291,10 @@ export function handleMockRequest<T>(
   if (pathname === '/terms' && upperMethod === 'POST') {
     const created = {
       id: `term-${Date.now()}`,
-      code: body.code,
-      name: body.name,
-      startDate: body.startDate,
-      endDate: body.endDate,
+      code: String(body.code ?? ''),
+      name: String(body.name ?? ''),
+      startDate: String(body.startDate ?? ''),
+      endDate: String(body.endDate ?? ''),
     };
     terms = [created, ...terms];
     return { data: created as unknown as T };
@@ -320,10 +339,10 @@ export function handleMockRequest<T>(
   if (pathname === '/classes' && upperMethod === 'POST') {
     const created = {
       id: `class-${Date.now()}`,
-      classCode: body.classCode,
+      classCode: String(body.classCode ?? ''),
       status: 'draft' as const,
-      courseId: body.courseId,
-      termId: body.termId,
+      courseId: String(body.courseId ?? ''),
+      termId: String(body.termId ?? ''),
       rosterDelegated: false,
     };
     classes = [...classes, created];
@@ -384,7 +403,7 @@ export function handleMockRequest<T>(
     const created = {
       id: `assign-${Date.now()}`,
       classId,
-      lecturerId: body.lecturerId,
+      lecturerId: String(body.lecturerId ?? ''),
       teachingRole: body.teachingRole as 'responsible' | 'supporting',
       canManageRoster: false,
       assignedBy: { id: 'user-a1', fullName: 'Admin One' },
@@ -417,7 +436,7 @@ export function handleMockRequest<T>(
     const created = {
       id: `assign-${Date.now()}`,
       classId,
-      lecturerId: body.lecturerId,
+      lecturerId: String(body.lecturerId ?? ''),
       teachingRole: 'responsible' as const,
       canManageRoster: false,
       assignedBy: { id: 'user-a1', fullName: 'Admin One' },
@@ -434,7 +453,7 @@ export function handleMockRequest<T>(
     const assignId = endAssignMatch[1];
     const now = new Date().toISOString();
     assignments = assignments.map((a) =>
-      a.id === assignId ? { ...a, validTo: now, endReason: body?.reason ?? null } : a,
+      a.id === assignId ? { ...a, validTo: now, endReason: body?.reason ? String(body.reason) : null } : a,
     );
     return { data: assignments.find((a) => a.id === assignId) as unknown as T };
   }
@@ -544,7 +563,7 @@ export function handleMockRequest<T>(
     const now = new Date().toISOString();
     enrollments = enrollments.map((e) => {
       if (e.id !== id) return e;
-      const nextStatus = body.status;
+      const nextStatus = body.status as 'active' | 'suspended' | 'withdrawn' | 'completed';
       return {
         ...e,
         status: nextStatus,
@@ -555,7 +574,7 @@ export function handleMockRequest<T>(
             status: nextStatus,
             changedBy: { id: 'user-a1', fullName: 'Admin One' },
             changedAt: now,
-            reason: body.reason,
+            reason: String(body.reason ?? ''),
           },
           ...e.history,
         ],
@@ -644,16 +663,17 @@ export function handleMockRequest<T>(
     }
 
     const dept = departments.find((d) => d.id === body?.departmentId) ?? departments[0];
-    const hasTempPw = Boolean(body?.temporaryPassword) || (body?.roles ?? []).includes('ADMIN');
+    const roles = Array.isArray(body?.roles) ? (body.roles as string[]) : [];
+    const hasTempPw = Boolean(body?.temporaryPassword) || roles.includes('ADMIN');
     const created = {
       id: `user-${Date.now()}`,
       email: emailNorm,
-      fullName: body.fullName,
+      fullName: String(body.fullName ?? ''),
       status: 'active' as 'active' | 'suspended',
-      roles: body.roles ?? ['STUDENT'],
-      studentCode: body.studentCode ?? null,
-      staffCode: body.staffCode ?? null,
-      department: (body.roles ?? []).includes('LECTURER') ? dept : null,
+      roles: roles.length ? roles : ['STUDENT'],
+      studentCode: body.studentCode ? String(body.studentCode) : null,
+      staffCode: body.staffCode ? String(body.staffCode) : null,
+      department: roles.includes('LECTURER') ? dept : null,
       signInMethod: hasTempPw ? ('local' as const) : ('microsoft' as const),
       mustChangePassword: hasTempPw,
       createdAt: new Date().toISOString(),
