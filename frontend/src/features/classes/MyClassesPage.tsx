@@ -21,7 +21,11 @@ export const MyClassesPage: React.FC = () => {
   const [search, setSearch] = useState('');
 
   const openClass = (classId: string) => {
-    navigate(`/classes/${classId}/roster`);
+    if (roleView === 'STUDENT') {
+      navigate(`/classes/${classId}/materials`);
+    } else {
+      navigate(`/classes/${classId}/roster`);
+    }
   };
 
   const roleFilteredClasses = useMemo(() => {
