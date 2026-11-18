@@ -25,7 +25,8 @@
     "db:reset": "npm run db:setup -- --reset",
     "db:pull": "prisma db pull && prisma generate",
     "db:check": "node scripts/db-check.ts",
-    "db:seed": "node --env-file-if-exists=../.env dist/scripts/seed.js"
+    "db:seed": "node --env-file-if-exists=../.env dist/scripts/seed.js",
+    "fixtures:rosters": "node test/classes/roster-fixtures.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

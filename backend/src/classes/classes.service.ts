@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { ApiError, notAllowed, notFound, ruleRefused } from '../common/api-error.js';
 import type { PageQueryDto } from '../common/pagination.js';
-import type { class_status, Prisma, teaching_role } from '../generated/prisma/client.js';
+import type {
+  class_status,
+  Prisma,
+  teaching_assignments,
+  teaching_role,
+} from '../generated/prisma/client.js';
 import { DbClock } from '../prisma/db-clock.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -20,6 +25,55 @@ export interface ClassActor {
 export interface ClassAccess {
   classRoleOf(user: ClassActor, classId: string): Promise<ClassRole | null>;
   canManageRoster(user: ClassActor, classId: string): Promise<boolean>;
+}
+
+interface LecturerRoles {
+  getActiveRoles(userId: string): Promise<readonly string[]>;
+}
+
+const assignmentRelations = {
+  users: { select: { id: true, full_name: true } },
+  lecturer_profiles: {
+    select: { staff_code: true, users: { select: { id: true, full_name: true, email: true } } },
+  },
+} as const;
+
+function toAssignment(
+  row: Prisma.teaching_assignmentsGetPayload<{ include: typeof assignmentRelations }>,
+) {
+  const lecturer = row.lecturer_profiles.users;
+  return {
+    id: row.id,
+    lecturer: {
+      id: lecturer.id,
+      fullName: lecturer.full_name,
+      email: lecturer.email,
+      staffCode: row.lecturer_profiles.staff_code,
+    },
+    teachingRole: row.teaching_role,
+    canManageRoster: row.can_manage_roster,
+    assignedBy: { id: row.users.id, fullName: row.users.full_name },
+    validFrom: row.valid_from,
+    validTo: row.valid_to,
+    endReason: row.end_reason,
+  };
+}
+
+function assignmentData({ class_id, lecturer_id, teaching_role }: teaching_assignments) {
+  return { class_id, lecturer_id, teaching_role };
+}
+
+async function lockClass(tx: Prisma.TransactionClient, classId: string) {
+  const rows = await tx.$queryRaw<
+    { id: string }[]
+  >`SELECT id FROM classes WHERE id = ${classId}::uuid FOR NO KEY UPDATE`;
+  if (!rows.length) throw notFound();
+}
+
+function findResponsible(tx: Prisma.TransactionClient, classId: string) {
+  return tx.teaching_assignments.findFirst({
+    where: { class_id: classId, valid_to: null, teaching_role: 'responsible' },
+  });
 }
 
 function toClass(row: ClassRow, myRole: ClassRole | null) {
@@ -167,6 +221,131 @@ export class ClassesService {
     return this.toDetail(this.prisma, row, myRole, canManageRoster);
   }
 
+  async listAssignments(classId: string) {
+    const classroom = await this.prisma.classes.findUnique({
+      where: { id: classId },
+      select: { id: true },
+    });
+    if (!classroom) throw notFound();
+    const rows = await this.prisma.teaching_assignments.findMany({
+      where: { class_id: classId },
+      orderBy: [
+        { valid_to: { sort: 'desc', nulls: 'first' } },
+        { valid_from: 'desc' },
+        { id: 'asc' },
+      ],
+      include: assignmentRelations,
+    });
+    return rows.map(toAssignment);
+  }
+
+  assignLecturer(
+    classId: string,
+    lecturerId: string,
+    role: teaching_role,
+    actor: { id: string },
+    users: LecturerRoles,
+  ) {
+    return this.prisma.transaction(async (tx) => {
+      await lockClass(tx, classId);
+      await this.checkLecturer(tx, lecturerId, users);
+      const row = await tx.teaching_assignments.create({
+        data: {
+          class_id: classId,
+          lecturer_id: lecturerId,
+          teaching_role: role,
+          assigned_by: actor.id,
+          valid_from: await this.clock.now(),
+        },
+        include: assignmentRelations,
+      });
+      await tx.audit_logs.create({
+        data: {
+          actor_id: actor.id,
+          action: 'teaching_assignment.assign',
+          entity_type: 'teaching_assignment',
+          entity_id: row.id,
+          new_data: assignmentData(row),
+        },
+      });
+      return toAssignment(row);
+    });
+  }
+
+  replaceResponsible(
+    classId: string,
+    lecturerId: string,
+    actor: { id: string },
+    users: LecturerRoles,
+  ) {
+    return this.prisma.transaction(async (tx) => {
+      await lockClass(tx, classId);
+      await this.checkLecturer(tx, lecturerId, users);
+      const responsible = await findResponsible(tx, classId);
+      if (responsible?.lecturer_id === lecturerId) {
+        throw ruleRefused('already_responsible', 'This lecturer is already responsible.');
+      }
+      const now = await this.clock.now();
+      if (responsible) {
+        await tx.teaching_assignments.update({
+          where: { id: responsible.id },
+          data: { valid_to: now, end_reason: 'Replaced as responsible lecturer' },
+        });
+      }
+      await tx.teaching_assignments.updateMany({
+        where: { class_id: classId, lecturer_id: lecturerId, valid_to: null },
+        data: { valid_to: now, end_reason: 'Became responsible lecturer' },
+      });
+      const row = await tx.teaching_assignments.create({
+        data: {
+          class_id: classId,
+          lecturer_id: lecturerId,
+          teaching_role: 'responsible',
+          assigned_by: actor.id,
+          valid_from: now,
+        },
+        include: assignmentRelations,
+      });
+      await tx.audit_logs.create({
+        data: {
+          actor_id: actor.id,
+          action: 'teaching_assignment.replace_responsible',
+          entity_type: 'teaching_assignment',
+          entity_id: row.id,
+          old_data: responsible ? assignmentData(responsible) : undefined,
+          new_data: assignmentData(row),
+        },
+      });
+      return toAssignment(row);
+    });
+  }
+
+  endAssignment(assignmentId: string, reason: string | undefined, actor: { id: string }) {
+    return this.prisma.transaction(async (tx) => {
+      const assignment = await tx.teaching_assignments.findUnique({ where: { id: assignmentId } });
+      if (!assignment) throw notFound();
+      await lockClass(tx, assignment.class_id);
+      const [row] = await tx.teaching_assignments.updateManyAndReturn({
+        where: { id: assignmentId, valid_to: null },
+        data: { valid_to: await this.clock.now(), end_reason: reason },
+        include: assignmentRelations,
+      });
+      if (!row)
+        throw ruleRefused('teaching_assignments_period', 'This assignment has already ended.');
+      await tx.audit_logs.create({
+        data: {
+          actor_id: actor.id,
+          action: 'teaching_assignment.end',
+          entity_type: 'teaching_assignment',
+          entity_id: row.id,
+          old_data: assignmentData(assignment),
+          reason,
+        },
+      });
+      return toAssignment(row);
+    });
+  }
+
   private changeStatus(classId: string, from: class_status, to: class_status) {
     return this.prisma.transaction(async (tx) => {
       const [row] = await tx.classes.updateManyAndReturn({
@@ -199,5 +378,16 @@ export class ClassesService {
       rosterDelegated: responsible?.can_manage_roster ?? false,
       canManageRoster,
     };
+  }
+
+  private async checkLecturer(tx: Prisma.TransactionClient, id: string, users: LecturerRoles) {
+    const user = await tx.users.findUnique({
+      where: { id },
+      select: { lecturer_profiles: { select: { user_id: true } } },
+    });
+    if (!user) throw new ApiError(400, 'validation_failed', 'Unknown lecturer.');
+    if (!user.lecturer_profiles || !(await users.getActiveRoles(id)).includes('LECTURER')) {
+      throw ruleRefused('lecturer_role_required', 'The user must hold the Lecturer role.');
+    }
   }
 }
