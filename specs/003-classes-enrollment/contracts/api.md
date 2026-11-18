@@ -37,7 +37,7 @@ Who may call:
 | `rejected` | integer | rows that were not valid |
 | `details` | array | one entry per skipped or rejected row: `{ row, studentCode, outcome: 'skipped' | 'rejected', reason, message }` |
 
-`row` is the row number in the file (the header is row 1). `reason` is one of: `missing_student_code`, `invalid_student_code`, `missing_email`, `invalid_email`, `missing_full_name`, `email_belongs_to_other_student`, `teaches_class`, `could_not_import` (rejected); `already_enrolled`, `enrollment_not_active` (skipped). `message` is the English sentence shown to the user, for example "Row 2: the e-mail is missing." or "Row 2: already enrolled (status withdrawn); not reactivated."
+`row` is the row number in the file (the header is row 1). `reason` is one of: `missing_student_code`, `invalid_student_code`, `missing_email`, `invalid_email`, `missing_full_name`, `email_belongs_to_other_student`, `email_mismatch` (the student code has an account with another e-mail; decided 13 Nov 2026), `teaches_class`, `could_not_import` (rejected); `already_enrolled`, `enrollment_not_active` (skipped). `message` is the English sentence shown to the user, for example "Row 2: the e-mail is missing." or "Row 2: already enrolled (status withdrawn); not reactivated."
 
 ## Courses (`CoursesController`)
 
@@ -65,7 +65,7 @@ Who may call:
 | | |
 |---|---|
 | Who | Any signed-in user |
-| Success | 200 ClassSummary[] (not paginated): classes with a current teaching assignment (when the user holds LECTURER) and classes with an active enrollment (when the user holds STUDENT), every class status, `myRole` filled; newest term first, then `classCode`. An empty array when there is none |
+| Success | 200 ClassSummary[] (not paginated): classes with a current teaching assignment (when the user holds LECTURER) and classes with an active enrollment (when the user holds STUDENT), class status `active` or `closed` only (a draft class is not listed; decided 13 Nov 2026), `myRole` filled; newest term first, then `classCode`. An empty array when there is none |
 
 ### GET /api/classes — `list`
 
@@ -90,7 +90,7 @@ Who may call:
 |---|---|
 | Who | Admin or class member |
 | Success | 200 ClassDetail |
-| Errors | 403 `not_allowed` (not a member, or unknown class for a non-Admin); 404 `not_found` (unknown class, Admin) |
+| Errors | 403 `not_allowed` (not a member, a draft class for a student or lecturer, or unknown class for a non-Admin); 404 `not_found` (unknown class, Admin) |
 
 ### POST /api/classes/:id/activate — `activate(classId)`
 

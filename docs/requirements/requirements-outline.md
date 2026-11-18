@@ -27,10 +27,18 @@ Three roles: Student, Lecturer, Admin. One user may hold several roles. Two desi
 | Exam approval (BR21) | Required for midterm and final exams only, by the lead lecturer of the subject group |
 | Retention (BR15) | No automatic deletion in the MVP; records are archived, never hard-deleted |
 | Sign-in and passwords (F7.1–F7.3) | Microsoft sign-in with the university email for students and lecturers; the LMS stores no password for them. Admin and test accounts have a local password: temporary at creation, changed at first login, reset by another Admin. No email is sent |
-| Question review (BR17) | Admin creates a bank and grants manage permission; a question version is approved by a lecturer other than its author |
+| Question review (BR17) | Admin creates a bank and grants manage permission; a lecturer with manage permission on a bank may also grant permissions on it (decided on 13 Nov 2026); a question version is approved by a lecturer other than its author |
 | Enrollment change during an attempt | The running attempt continues to its deadline; the event is recorded for the responsible lecturer; no new attempt can start |
 | Make-up sittings (BR18) | Only as an extra attempt with its own time window. A time extension only adds minutes inside the normal window |
 | Load | 30 concurrent exam takers is the acceptance target; 150 to 200 is a stretch goal |
+| Question formats (BR8) | Decided on 14 Nov 2026: multiple-answer multiple choice is added to single-answer multiple choice, true/false and fill-in-the-blank. An item scores its full mark or zero. The format of a question is fixed when it is created |
+| Attempts per assessment (BR6) | Decided on 14 Nov 2026: a midterm or final exam has one attempt; for a practice assessment the lecturer sets the number of attempts and the highest score counts |
+| Cancelled assessment | Decided on 14 Nov 2026: cancelling a published assessment also cancels its attempts in progress |
+| Order of questions | Decided on 14 Nov 2026: the lecturer can reorder the questions of a draft assessment; students see the questions and the answer options in a shuffled order |
+| Exam approval (BR21), withdrawal | Decided on 14 Nov 2026: the lecturer can withdraw an exam that waits for approval |
+| Review period (BR13) | Decided on 14 Nov 2026: exactly 7 × 24 hours from the first publication of the result; a corrected score does not restart it |
+| Deadline reminders (BR20) | Decided on 14 Nov 2026: students are reminded in the application before an assessment closes |
+| Session length | Decided on 14 Nov 2026: a session ends after 24 hours without use |
 
 ## 4. Non-functional requirements
 

@@ -1,6 +1,6 @@
 # API Contract: Sign-in and access control
 
-Conventions (prefix `/api`, envelope, status codes, pagination) are in `specs/README.md` and implemented by feature 001. Unless a row says otherwise, every endpoint can also answer 401 `unauthenticated` (no session or account not active), 403 `csrf_token_invalid` (state-changing request without the header `X-CSRF-Token`), 403 `password_change_required` (temporary password not yet changed) and 400 `validation_failed`.
+Conventions (prefix `/api`, envelope, status codes, pagination) are in `specs/README.md` and implemented by feature 001. Unless a row says otherwise, every endpoint can also answer 401 `unauthenticated` (no session, a session that ended after 24 hours without use, or account not active), 403 `csrf_token_invalid` (state-changing request without the header `X-CSRF-Token`), 403 `password_change_required` (temporary password not yet changed) and 400 `validation_failed`.
 
 "Admin" means: a session whose user holds the role ADMIN (`@Roles('ADMIN')`); any other signed-in user gets 403 `not_allowed`.
 
@@ -61,7 +61,7 @@ No response ever contains a password or `password_hash`.
 |---|---|
 | Who | Public; no CSRF token needed |
 | Body | `email` string, required, valid e-mail; `password` string, required, at most 128 characters |
-| Success | 200, data: SessionUser. Sets the session cookie `lms.sid` (HttpOnly, SameSite=Lax, Secure in production) |
+| Success | 200, data: SessionUser. Sets the session cookie `lms.sid` (HttpOnly, SameSite=Lax, Secure in production). The session ends after 24 hours without a request (`SESSION_TTL_HOURS`); every request renews it |
 | Errors | 401 `invalid_credentials` with the message "Sign-in failed. Check your details or contact your administrator." for: unknown e-mail, wrong password, account without local password, account not active |
 
 ### GET /api/auth/me — `AuthController.me()`

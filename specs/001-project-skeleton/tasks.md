@@ -26,7 +26,7 @@ description: "Task list for feature 001 Project skeleton"
 | Person | Tasks |
 |---|---|
 | Backend developer (Tech Lead) | T002, T005, T007–T017, T019–T023, T027–T036, T038–T041, T046–T051, T053–T055 |
-| Frontend developer | T003, T006, T024–T025, T042–T045, T056 |
+| Frontend developer | T003, T006, T024–T025, T042–T045, T056, T061–T062 |
 | Tester | T004, T018, T026, T037, T052, T057–T060 |
 
 T001 is done by whoever starts first. The backend developer reviews the frontend and tester tasks and the other way round.
@@ -43,6 +43,7 @@ T001 is done by whoever starts first. The backend developer reviews the frontend
 - [ ] T004 [P] Create `e2e/package.json` and `e2e/playwright.config.ts` (projects chromium and firefox, `baseURL` from `E2E_BASE_URL` with default `https://localhost`, `ignoreHTTPSErrors: true`, test folder `e2e/tests/`) → verify: `npx playwright test --list` in `e2e/` exits 0
 - [ ] T005 [P] Configure ESLint in `backend/eslint.config.mjs` and add the scripts `lint`, `format`, `format:check`, `typecheck` to `backend/package.json` → verify: the four commands exit 0
 - [ ] T006 [P] Configure ESLint in `frontend/eslint.config.js` (with a rule that forbids imports from `features/*` into another feature folder and from `shared` into `features` or `app`) and add the scripts `lint`, `format`, `format:check`, `typecheck` to `frontend/package.json` → verify: the four commands exit 0; a temporary import between two feature folders makes `npm run lint` fail
+- [ ] T061 [P] Add the client unit tests to `frontend/` (decided 14 Nov 2026): development dependencies `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`; the `test` block in `frontend/vite.config.ts` (`environment: 'jsdom'`, `setupFiles: ['src/test/setup.ts']`, `include: ['src/**/*.test.{ts,tsx}']`); `frontend/src/test/setup.ts` (imports `@testing-library/jest-dom/vitest`; calls `cleanup()` after each test); `frontend/src/test/render.tsx` (`renderWithProviders(ui, { route? })`: a fresh `QueryClient` without retry and a `MemoryRouter`); the script `test` (`vitest run`) in `frontend/package.json` → verify: `npx vitest run --passWithNoTests` in `frontend/` exits 0; a scratch test that renders `<button>Save</button>` with `renderWithProviders` and expects `toBeInTheDocument()` passes and is then deleted; `npm run typecheck` and `npm run lint` still exit 0
 
 ---
 
@@ -129,16 +130,17 @@ T001 is done by whoever starts first. The backend developer reviews the frontend
 
 - [ ] T037 [P] [US3] Write `backend/test/common/envelope.api-spec.ts` with a test-only controller `backend/test/helpers/shape-probe.controller.ts` (returns an object; returns a `Page`; accepts a DTO with a required string and an integer; throws a plain `Error`) and assert the six shapes of contracts/api.md: object, page with `meta`, 400 `validation_failed` for a missing field and for an unknown field, `limit=101` → 400, unknown route → 404 `not_found`, thrown error → 500 `internal_error` with the request id in the message and no stack trace → verify: the page, 400, and request-id assertions fail
 - [ ] T038 [P] [US3] Write the unit test `backend/src/common/request-logger.middleware.spec.ts`: one line per request with method, path, status, duration and request id; the header `X-Request-Id` is echoed or created; a body field named `password` never appears in the output → verify: fails because the middleware does not exist
+- [ ] T062 [P] [US3] Write the client unit tests that later features copy (plan.md D9). `frontend/src/shared/api/http.test.ts`, with `fetch` stubbed: the request goes to `/api` + path with `credentials: 'same-origin'`; a success answer returns `{ data }`; a list answer returns `{ data, meta }`; a failure envelope throws `ApiError` with `status`, `code` and `message`; a non-JSON answer throws `ApiError(status, 'http_error', …)`. `frontend/src/app/HomePage.test.tsx`, rendered with `renderWithProviders` and with `shared/api/http` replaced by `vi.mock`: health ok → the text "API: ok, database: ok"; `ApiError(503, 'database_unavailable', 'The database is not reachable.')` → that message → verify: `npm test` in `frontend/` fails because `http.ts` does not exist
 
 ### Implementation for User Story 3
 
 - [ ] T039 [US3] Write `backend/src/common/pagination.ts` (`PageQueryDto`: `page` integer ≥ 1 default 1, `limit` integer 1 to 100 default 20; `Page<T>` = `{ items, total, page, limit }`) and handle `Page` in `backend/src/common/envelope.interceptor.ts`; leave `StreamableFile` and handlers that use the response object unwrapped → verify: the page assertions of T037 pass
 - [ ] T040 [US3] Extend `backend/src/common/api-exception.filter.ts`: class-validator failure → 400 `validation_failed` with the joined messages; `NotFoundException` → 404 `not_found`; `PayloadTooLargeException` → 413 `file_too_large`; other `HttpException` → its status with code `http_error`; fallback message "Something went wrong. Reference: <request id>" and the stack trace in the log → verify: all assertions of T037 pass
 - [ ] T041 [US3] Write `backend/src/common/request-logger.middleware.ts` and apply it to all routes in `backend/src/app.module.ts` → verify: T038 passes; quickstart.md part D steps 2 and 3
-- [ ] T042 [P] [US3] Write `frontend/src/shared/api/http.ts` (`http.get/post/put/patch/delete`, base `/api`, `credentials: 'same-origin'`, returns `{ data, meta }`, throws `ApiError` with `status`, `code`, `message`; a non-JSON answer becomes `ApiError(status, 'http_error', …)`) → verify: `npm run typecheck`; manual call from the browser console against `/api/health` and `/api/nothing`
+- [ ] T042 [P] [US3] Write `frontend/src/shared/api/http.ts` (`http.get/post/put/patch/delete`, base `/api`, `credentials: 'same-origin'`, returns `{ data, meta }`, throws `ApiError` with `status`, `code`, `message`; a non-JSON answer becomes `ApiError(status, 'http_error', …)`) → verify: `npm run typecheck`; the `http` cases of T062 pass; manual call from the browser console against `/api/health` and `/api/nothing`
 - [ ] T043 [P] [US3] Write `frontend/src/shared/api/query-client.ts` (one `QueryClient`; no retry on 4xx) and provide it in `frontend/src/main.tsx` → verify: `npm run build` exits 0
 - [ ] T044 [P] [US3] Create `frontend/src/features/{auth,admin,classes,materials,assessments,attempts,results,notifications}/routes.tsx`, each exporting an empty `routes: RouteObject[]`, and build the router from them in `frontend/src/app/router.tsx` with `HomePage` at `/` and a "Not found" page for unknown paths → verify: `/` shows the start page and `/nothing` shows "Not found"
-- [ ] T045 [US3] Change `frontend/src/app/HomePage.tsx` to read health through `http` and TanStack Query, showing `error.message` on failure → verify: T018 still passes; with the database stopped the page shows "The database is not reachable."
+- [ ] T045 [US3] Change `frontend/src/app/HomePage.tsx` to read health through `http` and TanStack Query, showing `error.message` on failure → verify: the `HomePage` cases of T062 pass; T018 still passes; with the database stopped the page shows "The database is not reachable."
 
 **Checkpoint**: features 002 to 004 can write endpoints and screens against a fixed shape
 
@@ -175,9 +177,9 @@ T001 is done by whoever starts first. The backend developer reviews the frontend
 
 - [ ] T053 [US5] Set coverage in `backend/jest.config.ts`: `collectCoverageFrom` = `src/**/*.service.ts`, `src/policy/**/*.ts`, `src/prisma/db-error.ts`; `coverageThreshold.global.statements` = 80 → verify: `npm test` prints the coverage table; lowering coverage by skipping the tests of `db-error.ts` makes the command exit 1
 - [ ] T054 [US5] Write `.github/workflows/backend.yml` as in plan.md D10 (paths `backend/**`, `database/**`; service `postgres:18` with throwaway credentials; named steps "schema in sync", "lint", "format check", "types", "unit tests", "API tests", "build") → verify: the workflow is green on the pull request of this feature
-- [ ] T055 [P] [US5] Write `.github/workflows/frontend.yml` (paths `frontend/**`; steps "lint", "format check", "types", "build") → verify: green on the pull request of this feature
+- [ ] T055 [P] [US5] Write `.github/workflows/frontend.yml` (paths `frontend/**`; steps "lint", "format check", "types", "unit tests" (`npm test`), "build") → verify: green on the pull request of this feature
 - [ ] T056 [P] [US5] Add the script `test` (`playwright test`) to `e2e/package.json` and a short "How to run" section at the top of `e2e/playwright.config.ts` as a comment → verify: quickstart.md part E
-- [ ] T057 [US5] Run quickstart.md part F on a draft pull request (three deliberate failures, one at a time) → verify: each failure turns the named step red; close the pull request without merging
+- [ ] T057 [US5] Run quickstart.md part F on a draft pull request (four deliberate failures, one at a time) → verify: each failure turns the named step red; close the pull request without merging
 
 **Checkpoint**: all five stories work
 
@@ -193,21 +195,21 @@ T001 is done by whoever starts first. The backend developer reviews the frontend
 
 ## Dependencies & Execution Order
 
-- Phase 1 → Phase 2 → stories. T002 before T005, T008, T010–T017; T003 before T006, T024.
+- Phase 1 → Phase 2 → stories. T002 before T005, T008, T010–T017; T003 before T006, T024, T061.
 - Phase 2: T010 needs T009; T011 needs T010; T012 needs T011; T015 needs T014; T016 needs T015; T017 needs T010 and T016.
 - US1 needs Phase 2. T025 needs T023 and T024; T026 needs T021–T025.
 - US2 needs Phase 2. T027 first; T034 needs T028; T035 needs T034.
-- US3 needs Phase 2; T040 is easier after T035 (same file). T045 needs T042, T043.
+- US3 needs Phase 2; T040 is easier after T035 (same file). T045 needs T042, T043. T062 needs T061 and is written before T042 and T045.
 - US4 needs US2 (transaction helper, factories are not needed). T049 needs T048; T050 needs T049.
 - US5 needs US1 to US4 for a meaningful run; T054 and T055 can be written earlier.
 - Polish last.
 
 ### Parallel opportunities
 
-- T003, T004, T005, T006 after T002.
+- T003, T004, T005, T006 after T002; T061 after T003.
 - T018, T019, T020 together; T024 while the backend developer does T021–T023.
 - T028, T029, T030 together after T027.
-- T042, T043, T044 while the backend developer does T039–T041.
+- T062, then T042, T043, T044 while the backend developer does T039–T041.
 - T046, T047, T048 together.
 
 ## Implementation Strategy
@@ -238,7 +240,7 @@ T001 is done by whoever starts first. The backend developer reviews the frontend
 | US3 | 3 invalid input → 400 | `envelope.api-spec.ts` "missing field", "unknown field" |
 | US3 | 4 unknown address → 404 | `envelope.api-spec.ts` "404" |
 | US3 | 5 unexpected failure, log | `envelope.api-spec.ts` "500"; `request-logger.middleware.spec.ts` |
-| US3 | 6 client helper | manual check of T042; `e2e/tests/smoke.spec.ts` after T045 |
+| US3 | 6 client helper | `frontend/src/shared/api/http.test.ts`; `frontend/src/app/HomePage.test.tsx`; `e2e/tests/smoke.spec.ts` after T045 |
 | US4 | 1 accounts | `backend/test/prisma/seed.api-spec.ts` "accounts" |
 | US4 | 2 term, courses, classes | `seed.api-spec.ts` "academic structure" |
 | US4 | 3 materials and files | `seed.api-spec.ts` "materials" |
@@ -246,7 +248,18 @@ T001 is done by whoever starts first. The backend developer reviews the frontend
 | US4 | 5 missing or short password | `backend/test/prisma/seed-guards.api-spec.ts` "password" |
 | US4 | 6 not empty | `seed-guards.api-spec.ts` "reset first"; quickstart B6 |
 | US5 | 1 API checks | quickstart F1–F2 |
-| US5 | 2 client checks | quickstart F4 |
+| US5 | 2 client checks | quickstart F4–F5 |
 | US5 | 3 definitions out of date | quickstart F3; T036 verify |
 | US5 | 4 coverage below 80% | T053 verify |
-| US5 | 5 same commands locally | quickstart C5–C6 |
+| US5 | 5 same commands locally | quickstart C5–C6, C8 |
+
+## Changes after the decisions of 14 Nov 2026
+
+The web client gets unit tests with Vitest and React Testing Library (`Questions_Human.md` E8). The new tasks continue the numbering and stand in the phase where they are done:
+
+- T061 (Phase 1): installs and wires the test runner, the set-up file and `renderWithProviders`.
+- T062 (Phase 5, tests of story 3): the two worked examples, `http.test.ts` and `HomePage.test.tsx`. T042 and T045 make them pass.
+- T055: the workflow `frontend.yml` gets the step "unit tests". T057 and quickstart.md part F check it with a fourth deliberate failure.
+- Story 1 gets no client unit test: its first start page (T024) is replaced in T045 and is covered by the smoke journey (T018).
+
+Confirmed without a change of tasks: Node.js 24 LTS (T001), `database/setup/app_role.sql` as a separate file (T009), the introspected model name `classes` (T011), validation messages joined in one `message` (T040), no Prisma migrations (T010, T011, T036), 409 with the rule id (T034, T035).

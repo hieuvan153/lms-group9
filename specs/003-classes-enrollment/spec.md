@@ -243,10 +243,10 @@ An Admin, or the delegated responsible lecturer, suspends, withdraws, reactivate
 - **Department of a course.** The database requires a department for every course; the SRS (UC-17) lists only code, title and credits. The course form therefore has a required department field filled from the existing departments (the seed has one). Managing departments is not part of Sprint 1.
 - **Credits** are required and between 1 and 20, the range the database accepts.
 - **Draft classes in "My classes"** are not listed; "My classes" shows active and closed classes only, and draft classes are visible to the Admin alone (Decided 13 Nov 2026).
-- **Status changes** between any two different statuses are allowed (story 5, scenario 12) until decided otherwise. The SRS does not say when an enrollment becomes completed; the actor sets it by hand (SRS assumption 5).
+- **Status changes** between any two different statuses are allowed (story 5, scenario 12; decided 13 Nov 2026). The SRS does not say when an enrollment becomes completed; the actor sets it by hand (SRS assumption 5).
 - **Header row.** The first row of the first worksheet holds, in the first three columns and in this order, the headers "student code", "full name", "email" (capital letters and surrounding spaces do not matter; "e-mail" is also accepted).
 - **Well-formed student code**: 1 to 20 letters and digits without spaces. The SRS gives no format; the test data uses eight digits.
-- **Existing student code with another e-mail.** The student code identifies the student. When the code has an account, the e-mail and name of the file are not compared with it and not written to it; the SRS lists no rejection for this case. To be confirmed, because a typing error in a code would enroll another student.
+- **Existing student code with another e-mail.** The student code identifies the student. When the code has an account and the e-mail of the file differs from the e-mail of that account, the row is rejected (decided 13 Nov 2026; FR-017), because a typing error in a code would otherwise enroll another student. The name of the file is not compared, and nothing of the file is written to an existing account.
 - **Account found by e-mail.** When the code has no account but the e-mail belongs to an account without a student code, that account receives the Student role and the code (one person, several roles; BR1, ER1).
 - **Full name** is needed only when an account is created.
 - **Roster file size** is limited to 5 MB (a setting); the SRS gives no limit.
@@ -268,3 +268,9 @@ Answered by the Product Owner and the Scrum Master (`Questions_Human.md`, B4 to 
 - An enrollment becomes completed only by a manual change.
 - A course must belong to a department.
 - A closed class refuses roster import; reading stays possible.
+
+## Decisions of 14 Nov 2026
+
+Answered by the Tech Lead (`Questions_Human.md`, section E):
+
+- E8: the web client gets unit tests (changed from the draft, which tested the client through browser journeys only). In this feature they cover the course and term forms, "My classes" and the class page frame, the teaching assignment lists, the result panel of the roster import and the status change form that requires a reason. No requirement of this spec changes.

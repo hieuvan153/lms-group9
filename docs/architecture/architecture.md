@@ -44,8 +44,8 @@ Components:
 |---|---|---|---|
 | Web client | React, TypeScript, Vite, TanStack Query, shadcn/ui | Screens per role, forms, showing save status and time left | Deciding permissions or deadlines |
 | Reverse proxy | Caddy | Serving the built client, forwarding `/api` to the API | Any business logic |
-| API | NestJS on Node.js, Prisma | Authentication, permission checks, validation, business rules, scheduled auto-submit, audit logging | Rendering pages |
-| Scheduler | Timer inside the API process | Starting the auto-submit job of the `attempts` module, so that an overdue attempt is submitted within 60 seconds (NFR3) | Deciding whether an attempt is overdue; the `attempts` service and the database rules decide |
+| API | NestJS on Node.js, Prisma | Authentication, permission checks, validation, business rules, scheduled auto-submit and deadline reminders, audit logging | Rendering pages |
+| Scheduler | Timers inside the API process | Starting the auto-submit job of the `attempts` module, so that an overdue attempt is submitted within 60 seconds (NFR3), and the deadline reminder job of the `notifications` module, which reminds students before an assessment closes (decided on 14 Nov 2026) | Deciding whether an attempt is overdue or a reminder is due; the services and the database rules decide |
 | Database | PostgreSQL 18 | Persisting data; keys, constraints and the cross-table rules listed in Database Design | Permissions (who may do what) |
 | File storage | Docker volume, read through the API | Material files | Access decisions; every download goes through the API |
 | Identity provider | Microsoft Entra ID (OpenID Connect) | Proving who a student or lecturer is | Deciding what they may do in the LMS |
@@ -96,7 +96,7 @@ One NestJS application, a modular monolith. Each module owns its controllers, se
 | assessments (BP3) | Question banks, questions, assessments, approval, publication |
 | attempts (BP4) | Attempts, responses, exceptions, auto-submit job |
 | results (BP5) | Grading, results, review requests, regrading, export |
-| notifications (BP6) | Announcements, notification events, progress |
+| notifications (BP6) | Announcements, notification events, progress, deadline reminder job |
 
 Besides the modules there is one shared package, `prisma`: the Prisma client and the transaction helper. It is the only code that talks to PostgreSQL.
 
@@ -135,6 +135,11 @@ Rules:
 4. `notifications` is a sink: `materials`, `assessments`, `attempts` and `results` call it to notify the affected users; it calls no feature module. Data that it shows about other processes (progress, deadlines) is read through `prisma`.
 5. There is no cycle. If a new need would close one, the module reads the data through `prisma` or the shared part moves down into `policy`; it does not import the module above it.
 6. Only `prisma` opens a database connection. Each table is written by one module, its owner; other modules read it.
+
+Two exceptions to these rules are accepted (decided on 14 Nov 2026):
+
+- The table `audit_logs` is written by every module. The service that makes a change writes its audit row in the same transaction (section 6.2); `admin` owns the table and is the only module that reads it.
+- The backup of the `admin` module reads the folder of the material files, which belongs to `materials`, to copy it together with the database dump (section 6.1). It only reads the files and does not use the services of `materials`.
 
 The generator of the diagram checks the drawn dependencies for cycles; in the code the rules are checked in code review.
 
@@ -275,7 +280,7 @@ Two differences from the textbook forms. In MVC the model notifies the view; her
 Styles not used:
 
 - Pipe: the system answers independent requests of many users; it is not a chain in which the output of one subsystem is the input of the next.
-- Master file update with batch processing: the data would not be up to date immediately. A saved answer must be confirmed within 1 second and a published result must be visible at once. The only timed work is the auto-submit job, which runs inside the API under the same rules.
+- Master file update with batch processing: the data would not be up to date immediately. A saved answer must be confirmed within 1 second and a published result must be visible at once. The only timed work is the auto-submit job and the deadline reminder job, which run inside the API under the same rules.
 - Peer-to-peer: permissions, deadlines and grading need one authority, the server; a client cannot be trusted with them.
 - Several services or three physical tiers: one deployment target and 30 concurrent users do not need them (sections 1 and 8).
 

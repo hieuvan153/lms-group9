@@ -15,7 +15,7 @@ Included in the MVP:
 - class setup and enrollment (courses, terms, classes, lecturers, rosters);
 - learning materials published per class with release conditions;
 - question banks with versioned questions;
-- practice quizzes and assessed exams: single-answer multiple choice, true/false, fill-in-the-blank;
+- practice quizzes and assessed exams: single-answer and multiple-answer multiple choice, true/false, fill-in-the-blank;
 - timed attempts with autosave, resume and automatic submission;
 - automatic grading, result publication, review requests and score corrections;
 - announcements, notifications and basic progress;

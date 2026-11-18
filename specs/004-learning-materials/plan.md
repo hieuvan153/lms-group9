@@ -16,7 +16,7 @@ Fill the module `materials` with the design classes of Class Diagram 4b (`Materi
 
 **Storage**: PostgreSQL 18: tables `materials`, `material_versions`, `material_publications`, `material_publication_versions`, `audit_logs`; read: `courses`, `classes`, `users`. Files in the named volume `material-files` (`FILES_DIR`), created by feature 001.
 
-**Testing**: Jest unit tests beside the code, Supertest API tests in `backend/test/materials`, Playwright journeys in `e2e/tests`
+**Testing**: Jest unit tests beside the code, Supertest API tests in `backend/test/materials`, Vitest with React Testing Library for the unit tests of the client, beside the code; Playwright journeys in `e2e/tests`
 
 **Target Platform**: as feature 001
 
@@ -26,7 +26,7 @@ Fill the module `materials` with the design classes of Class Diagram 4b (`Materi
 
 **Constraints**: module `materials` may depend on `classes`, `notifications`, `auth`, `policy`, `prisma` (Architecture 3.3); it uses `auth`, `policy` and `prisma` only. No direct link to a file; server clock decides the release window; no schema change.
 
-**Scale/Scope**: 15 endpoints, 3 pages with 6 dialogs, 66 tasks
+**Scale/Scope**: 15 endpoints, 3 pages with 6 dialogs, 69 tasks
 
 ## Constitution Check
 
@@ -34,7 +34,7 @@ Fill the module `materials` with the design classes of Class Diagram 4b (`Materi
 
 | Principle | Result |
 |---|---|
-| I. Requirements come first | Pass. Implements US-2.1 to US-2.3, UC-3, UC-5 to UC-10, UC-19, BR2, BR3, BR16. One `[NEEDS CLARIFICATION]` (Admin and class materials) whose default lives in one function of feature 002. |
+| I. Requirements come first | Pass. Implements US-2.1 to US-2.3, UC-3, UC-5 to UC-10, UC-19, BR2, BR3, BR16. The one `[NEEDS CLARIFICATION]` of the draft (Admin and class materials) was decided on 13 Nov 2026; none remains. |
 | II. The database guards data, the application guards access | Pass. "Same course", "closed class does not publish", "end after release", "one publication per class and material", "version belongs to the material" and "history in sync" are left to the rules listed below. The service adds who may act, the file checks, and the closed-class refusals of SRS assumption 4 that the database does not have (place, move, switch, hide). |
 | III. Simplicity first | Pass. No new dependency. Type check by file ending, no content sniffing library. One storage interface with one implementation, as the class diagram draws it; no cloud adapter, no thumbnail, no virus scan, no preview conversion. |
 | IV. Think before coding | Pass. Assumptions in the spec; additions to the diagram in "Design decisions". |
@@ -90,7 +90,8 @@ frontend/src/
     ├── PublishMaterialPage.tsx            PublishMaterialPage (UI 5)
     ├── UploadDialog.tsx                   new material or new version: file or link, change note
     ├── PublishDialog.tsx, PlaceDialog.tsx, ChangeVersionDialog.tsx, ConditionsDialog.tsx, HistoryDialog.tsx
-    └── SyllabusPage.tsx                   Admin: syllabus materials of a course
+    ├── SyllabusPage.tsx                   Admin: syllabus materials of a course
+    └── *.test.tsx                         client unit tests next to the screen they test (tasks T067 to T069)
 e2e/
 ├── fixtures/files/                        week1-v3.pdf, setup.exe, notes.docx (written by e2e/fixtures/build-files.mjs, not committed)
 └── tests/materials-upload.spec.ts, materials-publish.spec.ts, materials-student.spec.ts
@@ -183,7 +184,7 @@ All writes inside `prisma.transaction`; times from `DbClock`; each writes its au
 - `ClassMaterialsPage` (UI 3): groups "Chapter n" / "Week n" in order; per entry title, category, file type and size; "Open" (PDF, image; new tab on `/api/publications/:id/file`), "Download" (`?download=1`; not shown with "View only"), "Open link" (new tab, `rel="noopener noreferrer"`); label "View only"; empty state "No materials have been released yet."; read-only notice from the class frame.
 - `MaterialLinkPage` at `/classes/:classId/materials/:publicationId`: loads the publication; shows the same entry with its actions, or "Not allowed".
 - `PublishMaterialPage` (UI 5): table of the course's materials joined in the browser with the class's publications: title, newest version, version in this class with chapter or week, order and release time, state label (Shown, Scheduled, Expired, Hidden, Draft, Not placed). Actions: "New material", "Upload version", "Place" (all lecturers); "Publish" / "Hide" / "Show", "Change version", "Release settings" (responsible lecturer only; not rendered for others); "History". All write actions are hidden in a closed class.
-- `PublishDialog` (UI 5 notes 6, 7): version, chapter or week with number, order, release time and end time (optional, local time, sent as ISO with offset), "Allow download" (ticked by default); a hint when "Allow download" is unticked and the chosen version is not a PDF or image: "Students will not be able to open this file."
+- `PublishDialog` (UI 5 notes 6, 7): version, chapter or week with number, order, release time and end time (optional, local time, sent as ISO with offset), "Allow download" (ticked by default). The box can be unticked only when the chosen version is a PDF file or an image; for every other file and for a link it is disabled and stays ticked (decided 13 Nov 2026). The same rule holds for "Allow download" in `ConditionsDialog`.
 - `UploadDialog` (UI 5 note 5): file or link, change note; checks the ending and the size in the browser before sending, and shows the server message of a 413 or 422 in place.
 - `SyllabusPage` at `/admin/courses/:courseId/syllabus`: syllabus materials with their versions; "Upload syllabus" (title, file or link) and "New version".
 
@@ -227,6 +228,7 @@ Errors raised by the application:
 | 409 | `publication_not_published` | switch or hide an entry that is not published |
 | 409 | `publication_not_hidden` | show an entry that is not hidden |
 | 409 | `version_unchanged` | switch to the version that is already published |
+| 409 | `download_required` | `allowDownload` false for a version that is not a PDF file or an image (decided 13 Nov 2026) |
 | 413 | `file_too_large` | file over `MATERIAL_MAX_BYTES` |
 | 422 | `file_type_not_allowed` | file ending not in `MATERIAL_ALLOWED_EXTENSIONS` |
 
@@ -236,10 +238,13 @@ Errors raised by the application:
 |---|---|---|
 | Unit | `file-types.ts` (endings, MIME table, inline set, key builder); `LocalVolumeStorage` (save, read, delete, key outside the root refused) in a temp folder; `publication-view.ts` (`visibility` at the boundaries with a fixed clock); `MaterialsService` version numbering and the publish branches (real database) | `backend/src/materials/*.spec.ts` |
 | API | every endpoint: allowed case and refused case per role (responsible lecturer, supporting lecturer, lecturer of another class, student enrolled, student not enrolled, Admin, no session); file type and size boundaries (T-2.1-4, T-2.1-5); the decision table R1 to R7 with `DbClock` overridden (T-2.3-5 to T-2.3-7); closed class; history and audit rows; response headers of the file | `backend/test/materials/*.api-spec.ts` |
+| Client unit | `UploadDialog` (file ending, size limit, link, exactly one of file and link, server message); `PublishDialog` ("Allow download" only for PDF and images, end time after release time, times as ISO with offset); `PublishMaterialPage` (state label, actions by state, role and closed class); `ClassMaterialsPage` and `MaterialLinkPage` (grouping, actions by file kind and download flag, "View only", "Not allowed") | `frontend/src/features/materials/*.test.tsx` |
 | System | T-2.1-1 to T-2.1-3, T-2.2-1 to T-2.2-4, T-2.3-1 to T-2.3-4, T-2.3-8, T-2.3-9, the material halves of T-1.5-1, T-1.5-3 and T-1.2-4 | `e2e/tests/materials-*.spec.ts` |
 | Manual | PDF and image open in Chrome, Edge and Firefox; SC-001 and SC-002 with a stopwatch | quickstart.md |
 
 Tests build their own course, class, lecturers, students, materials and publications with the factories of feature 001; `FILES_DIR` is a temporary folder per test run. The two 50 MB files are created in that folder by `backend/test/materials/upload-files.ts` and deleted afterwards.
+
+Client unit tests (Vitest and React Testing Library, set up by feature 001; decided 14 Nov 2026) are written before the client code of each story (tasks T067 to T069), replace `shared/api/http` with `vi.mock`, and cover client logic only; the journeys of a whole screen stay with Playwright.
 
 ## Complexity Tracking
 
@@ -261,3 +266,10 @@ From `Questions_Human.md` (B11 to B15). One answer changes the design:
 - **"View only" (open question 3).** `allowDownload = false` is accepted only when the published version is a file whose ending is in the inline set (PDF and images). In `MaterialsService.publish`, `updatePublication` and `switchVersion`: any other file, or an external link, with `allowDownload` false → 409 `download_required`; switching a view-only publication to such a version is refused until the lecturer allows download. `PublishMaterialPage` hides or disables the option for these versions. The two rows of the download table with `allow_download` false now apply to inline files only.
 
 Answered as assumed, no change: open questions 1 (Admin refused), 2 (lecturers see hidden and unreleased publications), 5 (no version switch in a closed class), 6 (file ending only).
+
+## Decisions of 14 Nov 2026
+
+From `Questions_Human.md`, section E:
+
+- **Client unit tests (E8).** The client code of every story gets unit tests with Vitest and React Testing Library (set up by feature 001; run with `npm test` in `frontend/`). New tasks, each placed before the client tasks of its story: T067 (story 1), T068 (story 2), T069 (story 3). T068 tests the rule of 13 Nov 2026 in the publish form: download can be switched off only for PDF files and images. No change to the API or the data model.
+- **Error status of a business rule (E3): 409 with the rule id.** Confirmed; the tables above already follow it. The one 422 of this feature, `file_type_not_allowed`, is the case "a file's content is invalid" of `specs/README.md` (a file of a type that is not allowed), not a business rule, and stays.
