@@ -37,8 +37,8 @@ T001 is done by whoever starts first. The backend developer reviews the frontend
 
 **Purpose**: three empty, buildable packages with one code style
 
-- [ ] T001 Add `.nvmrc` (Node.js 24) and `.prettierrc.json` (single quotes, trailing commas, width 100) at the repository root → verify: `node -v` matches `.nvmrc`; `npx prettier --check .prettierrc.json` exits 0
-- [ ] T002 Scaffold `backend/` with the Nest CLI (strict TypeScript, npm), delete the sample controller, service and test, add `backend/.dockerignore` → verify: `npm run build` in `backend/` exits 0 and `dist/` appears
+- [x] T001 Add `.nvmrc` (Node.js 24) and `.prettierrc.json` (single quotes, trailing commas, width 100) at the repository root → verify: `node -v` matches `.nvmrc`; `npx prettier --check .prettierrc.json` exits 0
+- [x] T002 Scaffold `backend/` with the Nest CLI (strict TypeScript, npm), delete the sample controller, service and test, add `backend/.dockerignore` → verify: `npm run build` in `backend/` exits 0 and `dist/` appears
 - [ ] T003 [P] Scaffold `frontend/` with Vite (React, TypeScript), add Tailwind CSS, run the shadcn/ui init (`frontend/components.json`, `frontend/src/shared/ui/`), install TanStack Query and React Router, set the `/api` proxy to `http://localhost:3000` in `frontend/vite.config.ts` → verify: `npm run build` in `frontend/` exits 0
 - [ ] T004 [P] Create `e2e/package.json` and `e2e/playwright.config.ts` (projects chromium and firefox, `baseURL` from `E2E_BASE_URL` with default `https://localhost`, `ignoreHTTPSErrors: true`, test folder `e2e/tests/`) → verify: `npx playwright test --list` in `e2e/` exits 0
 - [ ] T005 [P] Configure ESLint in `backend/eslint.config.mjs` and add the scripts `lint`, `format`, `format:check`, `typecheck` to `backend/package.json` → verify: the four commands exit 0
