@@ -10,4 +10,7 @@ export const jestConfig: JestConfigWithTsJest = {
 export default {
   ...jestConfig,
   testMatch: ['<rootDir>/src/**/*.spec.ts'],
+  collectCoverage: true,
+  collectCoverageFrom: ['src/**/*.service.ts', 'src/policy/**/*.ts', 'src/prisma/db-error.ts'],
+  coverageThreshold: { global: { statements: 80 } },
 };

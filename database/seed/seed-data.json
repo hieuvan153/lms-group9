@@ -1,0 +1,69 @@
+{
+  "department": { "code": "SE", "name": "Software Engineering Department" },
+  "administrator": "admin@lms.test",
+  "accounts": [
+    { "email": "admin@lms.test", "name": "Admin One", "role": "ADMIN" },
+    { "email": "admin2@lms.test", "name": "Admin Two", "role": "ADMIN", "temporary": true },
+    { "email": "l1@lms.test", "name": "Lecturer One", "role": "LECTURER", "staffCode": "GV001" },
+    { "email": "l2@lms.test", "name": "Lecturer Two", "role": "LECTURER", "staffCode": "GV002" },
+    { "email": "l3@lms.test", "name": "Lecturer Three", "role": "LECTURER", "staffCode": "GV003" },
+    { "email": "s1@lms.test", "name": "Student One", "role": "STUDENT", "studentCode": "20260001" },
+    { "email": "s2@lms.test", "name": "Student Two", "role": "STUDENT", "studentCode": "20260002" },
+    { "email": "s3@lms.test", "name": "Student Three", "role": "STUDENT", "studentCode": "20260003" }
+  ],
+  "intakeYear": 2026,
+  "term": {
+    "code": "2026-1",
+    "name": "Semester 1, 2026–2027",
+    "startDate": "2026-09-07",
+    "endDate": "2027-01-17"
+  },
+  "courses": [
+    { "code": "SE101", "title": "Software Engineering", "credits": 3 },
+    { "code": "DB101", "title": "Databases", "credits": 3 }
+  ],
+  "classes": [
+    { "code": "SE101-A", "course": "SE101", "status": "active" },
+    { "code": "SE101-B", "course": "SE101", "status": "draft" }
+  ],
+  "assignments": [
+    { "classCode": "SE101-A", "lecturer": "l1@lms.test", "role": "responsible" },
+    { "classCode": "SE101-A", "lecturer": "l2@lms.test", "role": "supporting" }
+  ],
+  "enrollments": [
+    { "classCode": "SE101-A", "student": "s1@lms.test" },
+    { "classCode": "SE101-A", "student": "s2@lms.test" }
+  ],
+  "materials": [
+    {
+      "title": "Week 1 slides",
+      "course": "SE101",
+      "category": "lecture",
+      "author": "l1@lms.test",
+      "versions": [
+        { "number": 1, "file": "week1-v1.pdf" },
+        { "number": 2, "file": "week1-v2.pdf", "changeNote": "Second edition" }
+      ]
+    },
+    {
+      "title": "Week 2 slides",
+      "course": "SE101",
+      "category": "lecture",
+      "author": "l1@lms.test",
+      "versions": [{ "number": 1, "file": "week2-v1.pdf" }]
+    },
+    {
+      "title": "DB syllabus",
+      "course": "DB101",
+      "category": "syllabus",
+      "author": "admin@lms.test",
+      "versions": [{ "number": 1, "file": "db-syllabus-v1.pdf" }]
+    }
+  ],
+  "publication": {
+    "classCode": "SE101-A",
+    "versionFile": "week1-v1.pdf",
+    "week": 1,
+    "publisher": "l1@lms.test"
+  }
+}

@@ -25,6 +25,8 @@ SC-001: steps 1 to 5 take 15 minutes or less for a member who has not run the pr
 
 ## B. Seed data (story 4)
 
+To seed a local development database directly, run `npm run build` once in `backend/` before `npm run db:seed`. The Docker image builds the script during image creation.
+
 | # | Step | Expected result |
 |---|---|---|
 | 1 | `docker compose run --rm api npm run db:seed` | Ends with "seed loaded: 8 accounts, 2 classes, 3 materials" |

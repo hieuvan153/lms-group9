@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { useSeedTestEnvironment } from './test-env.ts';
 
 const testUrl = process.env.TEST_DATABASE_URL;
 if (!testUrl) throw new Error('TEST_DATABASE_URL is required.');
@@ -18,3 +19,11 @@ const setup = spawnSync(
 );
 if (setup.error) throw setup.error;
 if (setup.status !== 0) throw new Error('Test database setup failed.');
+
+useSeedTestEnvironment();
+// Nest's build resolves the generated Prisma client's JavaScript imports.
+const seedScript = new URL('../../dist/scripts/seed.js', import.meta.url);
+const { seedFromEnvironment } = (await import(
+  seedScript.href
+)) as typeof import('../../scripts/seed.js');
+await seedFromEnvironment();

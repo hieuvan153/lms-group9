@@ -38,8 +38,12 @@ services:
       DATABASE_URL: postgresql://db:5432/${POSTGRES_DB:?set POSTGRES_DB in .env}
       PGUSER: ${APP_DB_USER:-lms_app}
       PGPASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+      SEED_DIR: /seed
       FILES_DIR: /data/files
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
+      SEED_TEMP_PASSWORD: ${SEED_TEMP_PASSWORD:-}
     volumes:
+      - ./database/seed:/seed:ro
       - material-files:/data/files
     depends_on:
       db-setup:
