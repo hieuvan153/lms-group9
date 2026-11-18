@@ -26,7 +26,7 @@ description: "Task list for feature 002 Sign-in and access control"
 | Person | Tasks |
 |---|---|
 | Backend developer | T001–T012, T014–T015, T018–T021, T025–T027, T030–T033, T037–T039, T043–T049, T055–T056, T059–T062, T067 |
-| Frontend developer | T022–T024, T034–T036, T050–T054, T063–T064, T068 |
+| Frontend developer | T022–T024, T034–T036, T050–T054, T063–T064, T068, T071–T074 |
 | Tester | T013, T016–T017, T028–T029, T040–T042, T057–T058, T065–T066, T069–T070 |
 
 The tester writes the Playwright journeys and the API test files from the contract while the developers build; the backend developer reviews them.
@@ -36,7 +36,7 @@ The tester writes the Playwright journeys and the API test files from the contra
 ## Phase 1: Setup (Shared Infrastructure)
 
 - [ ] T001 Add `express-session`, `connect-pg-simple`, `openid-client` and their type packages to `backend/package.json` → verify: `npm ci && npm run build` in `backend/` exits 0
-- [ ] T002 Add the settings of data-model.md section 5 to `backend/src/config/env.ts` (required: `SESSION_SECRET` with at least 32 characters, `UNIVERSITY_EMAIL_DOMAIN`; start refused when `OIDC_STUB=true` and `NODE_ENV=production`) and extend `backend/src/config/env.spec.ts` → verify: `npm test -- env` passes, including the two refusal cases
+- [ ] T002 Add the settings of data-model.md section 5 to `backend/src/config/env.ts` (required: `SESSION_SECRET` with at least 32 characters, `UNIVERSITY_EMAIL_DOMAIN`; `SESSION_TTL_HOURS` with the default 24; start refused when `OIDC_STUB=true` and `NODE_ENV=production`) and extend `backend/src/config/env.spec.ts` → verify: `npm test -- env` passes, including the two refusal cases and the default of 24 hours
 - [ ] T003 [P] Add the same settings with placeholders and one comment line each to `.env.example`, and pass them to the `api` service in `docker-compose.yml` → verify: `docker compose config` exits 0; no real secret in `git diff`
 
 ---
@@ -48,7 +48,7 @@ The tester writes the Playwright journeys and the API test files from the contra
 **CRITICAL**: no user story work can begin until this phase is complete
 
 - [ ] T004 Write `backend/src/prisma/session-pool.ts` (one `pg` pool on `DATABASE_URL`, closed on shutdown, exported from `PrismaModule`) → verify: unit test `backend/src/prisma/session-pool.spec.ts` runs `select 1` through the pool
-- [ ] T005 Configure the session in `backend/src/app.setup.ts` as in plan.md D2 (cookie `lms.sid`, HttpOnly, SameSite=Lax, Secure in production, rolling, `SESSION_TTL_HOURS`, store on table `session`, `trust proxy` 1) and type the session content in `backend/src/auth/session.ts` (`Session` with `id`, `userId`, `csrfToken`, `createdAt`, `expiresAt`, `isExpired()`) → verify: unit test `backend/src/auth/session.spec.ts` (`isExpired` true one millisecond after `expiresAt`, false before)
+- [ ] T005 Configure the session in `backend/src/app.setup.ts` as in plan.md D2 (cookie `lms.sid`, HttpOnly, SameSite=Lax, Secure in production, rolling, `maxAge` of `SESSION_TTL_HOURS` hours (default 24: the session ends after 24 hours without a request), store on table `session`, `trust proxy` 1) and type the session content in `backend/src/auth/session.ts` (`Session` with `id`, `userId`, `csrfToken`, `createdAt`, `expiresAt`, `isExpired()`) → verify: unit test `backend/src/auth/session.spec.ts` (`isExpired` true one millisecond after `expiresAt`, false before)
 - [ ] T006 [P] Write `backend/src/auth/current-user.ts` (`RoleType` = `'STUDENT' | 'LECTURER' | 'ADMIN'`; `CurrentUser` = `{ id, email, fullName, roles, mustChangePassword, hasLocalPassword, ip }`) and `backend/src/auth/decorators.ts` (`@Public()`, `@Roles(...roles)`, `@CurrentUser()`) → verify: `npm run typecheck`
 - [ ] T007 [P] Write `backend/src/auth/password.ts` (`hashPassword`, `verifyPassword`, Argon2id) with `backend/src/auth/password.spec.ts` (a hash starts with `$argon2id$`; verify true for the right password, false for a wrong one and for a malformed hash) → verify: `npm test -- password` passes
 - [ ] T008 Write the failing unit test `backend/src/auth/users.service.spec.ts` for `findByEmail` (finds `admin@lms.test` when asked for ` Admin@LMS.test `; undefined for an unknown e-mail) and `getActiveRoles` (seed L1 → `['LECTURER']`; a factory user with a revoked STUDENT row → `[]`), then write `backend/src/auth/users.service.ts` with these two operations → verify: the test passes
@@ -69,9 +69,9 @@ The tester writes the Playwright journeys and the API test files from the contra
 ### Tests for User Story 1
 
 - [ ] T012 [US1] Write `backend/test/helpers/auth.ts`: `loginAs(app, email, password?)` posts to `/api/auth/login`, keeps the cookie in a Supertest agent, reads `csrfToken` from the answer and returns `{ agent, csrfToken, user }` with helpers `post/put/patch/delete` that add `X-CSRF-Token` → verify: used by T013; fails until T018
-- [ ] T013 [P] [US1] Write `backend/test/auth/local-login.api-spec.ts`: A1 with the seed password → 200, SessionUser with `roles: ['ADMIN']`, cookie `lms.sid` with HttpOnly and SameSite=Lax; wrong password, unknown e-mail, suspended factory user, factory user without `password_hash` → each 401 `invalid_credentials` with byte-identical bodies and no `Set-Cookie` of a signed-in session; e-mail with capitals and spaces → 200; body without `password` → 400 → verify: fails with 404
+- [ ] T013 [P] [US1] Write `backend/test/auth/local-login.api-spec.ts`: A1 with the seed password → 200, SessionUser with `roles: ['ADMIN']`, cookie `lms.sid` with HttpOnly, SameSite=Lax and an expiry 24 hours ahead; wrong password, unknown e-mail, suspended factory user, factory user without `password_hash` → each 401 `invalid_credentials` with byte-identical bodies and no `Set-Cookie` of a signed-in session; e-mail with capitals and spaces → 200; body without `password` → 400 → verify: fails with 404
 - [ ] T014 [P] [US1] Write `backend/test/auth/change-password.api-spec.ts` with a factory user who has a temporary password: after login `mustChangePassword` is true; `GET /api/users` → 403 `password_change_required`; `GET /api/auth/me` → 200; new password of 9 characters → 400 `validation_failed`; new = current → 400 `new_password_same`; wrong current → 400 `current_password_incorrect`; valid → 204, then `me` shows `mustChangePassword` false, the old password is refused at login and the new one accepted; a factory user without local password signed in through `createSession` → 409 `no_local_password` → verify: fails with 404
-- [ ] T015 [P] [US1] Extend `backend/test/auth/session.api-spec.ts`: after `POST /api/auth/sign-out` the old cookie gets 401 on `GET /api/auth/me`; sign-out without a cookie → 204 → verify: fails with 404
+- [ ] T015 [P] [US1] Extend `backend/test/auth/session.api-spec.ts`: after `POST /api/auth/sign-out` the old cookie gets 401 on `GET /api/auth/me`; sign-out without a cookie → 204; a signed-in session whose row in table `session` gets a past `expire` directly in the database → 401 `unauthenticated` on the next request (the session ended); a request of a live session moves `expire` to about 24 hours ahead → verify: fails with 404
 - [ ] T016 [P] [US1] Write `e2e/helpers/sign-in.ts` (`signInLocal(page, email, password)`) and `e2e/tests/auth-local.spec.ts` for T-7.2-1 to T-7.2-7 and T-7.1-4 as in quickstart.md part A → verify: fails (no sign-in page)
 - [ ] T017 [P] [US1] Write the unit test `backend/src/auth/auth.service.spec.ts` for `loginLocal` (four refusal causes throw the same `ApiError`) and `changeLocalPassword` (the three refusals; success clears `must_change_password`) → verify: fails
 
@@ -84,9 +84,10 @@ The tester writes the Playwright journeys and the API test files from the contra
 
 ### Frontend for User Story 1
 
-- [ ] T022 [P] [US1] Write `frontend/src/shared/api/session.ts` (`useSession()` on `GET /api/auth/me`, `signOut()`, type `CurrentUser`) and change `frontend/src/shared/api/http.ts`: add `X-CSRF-Token` on non-GET requests, on 401 clear the session query and go to `/sign-in`, on 403 `password_change_required` go to `/change-password` → verify: `npm run typecheck`; manual: an expired cookie leads to the sign-in page
-- [ ] T023 [US1] Write `frontend/src/features/auth/SignInPage.tsx` (UI 1 state A: button "Sign in with Microsoft" linking to `/api/auth/microsoft`, form "Admin sign-in" with e-mail and password; operations `signIn()`, `signInLocal(email, password)`, `showMessage(text)`; shows the server message on 401; a signed-in user is sent to `/`) and add `/sign-in` to `frontend/src/features/auth/routes.tsx` → verify: quickstart.md part A steps 1 to 3
-- [ ] T024 [US1] Write `frontend/src/features/auth/ChangePasswordPage.tsx` (UI 1 state B: current and new password, hint "at least 10 characters, different from the temporary password", error next to the field, no menu, "Sign out"; also reachable as "Change password" for a user with `hasLocalPassword`), `frontend/src/app/RequireAuth.tsx` (no session → `/sign-in`; `mustChangePassword` → `/change-password`) and a first `frontend/src/app/AppLayout.tsx` (user name, "Change password" when `hasLocalPassword`, "Sign out"); wire them in `frontend/src/app/router.tsx` → verify: quickstart.md part A steps 4 to 10; T016 passes
+- [ ] T071 [P] [US1] Write the client unit tests of story 1 (Vitest and React Testing Library from feature 001, `renderWithProviders`, `shared/api/http` replaced by `vi.mock` in the page tests). `frontend/src/features/auth/SignInPage.test.tsx`: the form "Admin sign-in" marks the field and sends nothing while the e-mail or the password is empty; a filled form calls `POST /api/auth/login`; a 401 answer shows the server message through `showMessage`; a user who is already signed in is sent to `/`. `frontend/src/features/auth/ChangePasswordPage.test.tsx`: a new password of 9 characters, and a new password equal to the current one, each show a message next to the field and send nothing; a valid pair calls `POST /api/auth/change-password` and goes to `/`; the answer 400 `current_password_incorrect` shows the server message at the form; the page shows the form and "Sign out" and no menu. Extend `frontend/src/shared/api/http.test.ts` (feature 001): a POST carries the header `X-CSRF-Token`, a GET does not; a 401 answer leads to `/sign-in` and a 403 `password_change_required` to `/change-password` (navigation stubbed) → verify: `npm test` in `frontend/` fails because the pages do not exist
+- [ ] T022 [P] [US1] Write `frontend/src/shared/api/session.ts` (`useSession()` on `GET /api/auth/me`, `signOut()`, type `CurrentUser`) and change `frontend/src/shared/api/http.ts`: add `X-CSRF-Token` on non-GET requests, on 401 clear the session query and go to `/sign-in`, on 403 `password_change_required` go to `/change-password` → verify: `npm run typecheck`; the `http` cases of T071 pass; manual: an expired cookie leads to the sign-in page
+- [ ] T023 [US1] Write `frontend/src/features/auth/SignInPage.tsx` (UI 1 state A: button "Sign in with Microsoft" linking to `/api/auth/microsoft`, form "Admin sign-in" with e-mail and password; operations `signIn()`, `signInLocal(email, password)`, `showMessage(text)`; shows the server message on 401; a signed-in user is sent to `/`) and add `/sign-in` to `frontend/src/features/auth/routes.tsx` → verify: the `SignInPage` cases of T071 pass; quickstart.md part A steps 1 to 3
+- [ ] T024 [US1] Write `frontend/src/features/auth/ChangePasswordPage.tsx` (UI 1 state B: current and new password, hint "at least 10 characters, different from the temporary password", both rules checked in the browser before sending, error next to the field, no menu, "Sign out"; also reachable as "Change password" for a user with `hasLocalPassword`), `frontend/src/app/RequireAuth.tsx` (no session → `/sign-in`; `mustChangePassword` → `/change-password`) and a first `frontend/src/app/AppLayout.tsx` (user name, "Change password" when `hasLocalPassword`, "Sign out"); wire them in `frontend/src/app/router.tsx` → verify: the `ChangePasswordPage` cases of T071 pass; quickstart.md part A steps 4 to 10; T016 passes
 
 **Checkpoint**: an Admin can sign in, is forced to change a temporary password, and can sign out
 
@@ -115,8 +116,9 @@ The tester writes the Playwright journeys and the API test files from the contra
 
 ### Frontend for User Story 2
 
-- [ ] T034 [P] [US2] Write `frontend/src/app/role-view.ts` (current role view; default ADMIN, then LECTURER, then STUDENT; stored in `localStorage`; falls back when the role is no longer held) and `frontend/src/app/RequireRole.tsx` with `frontend/src/app/NotAllowedPage.tsx` ("Not allowed") → verify: `npm run typecheck`
-- [ ] T035 [US2] Complete `frontend/src/app/AppLayout.tsx` as the frame of UI 2: left menu of the role view (Admin: "Accounts"; Lecturer and Student: "My classes"; entries of later sprints are not shown), "View as" only when the user holds two or more roles, the page "Your account has no role. Contact your administrator." when `roles` is empty → verify: sign in as A1, L1, S1: each sees only its menu; a factory account with two roles sees "View as"
+- [ ] T072 [P] [US2] Write the client unit tests of story 2. `frontend/src/app/role-view.test.ts`: the default view is ADMIN, then LECTURER, then STUDENT among the roles held; a choice stored in `localStorage` is used while the role is held and dropped when it is not; no role → no view. `frontend/src/app/RequireRole.test.tsx`: a user who holds the required role sees the child page; any other user sees "Not allowed" and the child is not rendered. `frontend/src/app/AppLayout.test.tsx` (with `useSession` mocked): the Admin view shows the menu entry "Accounts" and not "My classes"; the Lecturer and Student views show "My classes" and not "Accounts"; "View as" is rendered only for a user with two or more roles; a user without a role sees "Your account has no role. Contact your administrator." → verify: `npm test` in `frontend/` fails because `role-view.ts` and `RequireRole.tsx` do not exist
+- [ ] T034 [P] [US2] Write `frontend/src/app/role-view.ts` (current role view; default ADMIN, then LECTURER, then STUDENT; stored in `localStorage`; falls back when the role is no longer held) and `frontend/src/app/RequireRole.tsx` with `frontend/src/app/NotAllowedPage.tsx` ("Not allowed") → verify: `npm run typecheck`; the `role-view` and `RequireRole` cases of T072 pass
+- [ ] T035 [US2] Complete `frontend/src/app/AppLayout.tsx` as the frame of UI 2: left menu of the role view (Admin: "Accounts"; Lecturer and Student: "My classes"; entries of later sprints are not shown), "View as" only when the user holds two or more roles, the page "Your account has no role. Contact your administrator." when `roles` is empty → verify: the `AppLayout` cases of T072 pass; sign in as A1, L1, S1: each sees only its menu; a factory account with two roles sees "View as"
 - [ ] T036 [US2] Change `frontend/src/app/HomePage.tsx` to redirect to `/admin/users` (Admin view) or `/classes` (Lecturer or Student view; placeholder page "My classes" until feature 003) and wrap the admin routes with `RequireRole` in `frontend/src/app/router.tsx` → verify: T028 passes; quickstart.md part B steps 2 and 3
 
 **Checkpoint**: roles and class checks are enforced; features 003 and 004 can call `ClassPolicy`
@@ -150,10 +152,11 @@ The tester writes the Playwright journeys and the API test files from the contra
 
 ### Frontend for User Story 3
 
+- [ ] T073 [P] [US3] Write the client unit tests of story 3 (`shared/api/http` replaced by `vi.mock`). `frontend/src/features/admin/CreateAccountDialog.test.tsx`: the student code field is shown only while Student is ticked, staff code and department only with Lecturer, the temporary password only with Admin; "Create" marks the field and sends nothing while a shown field is empty, the e-mail is not valid, no role is ticked or the temporary password has fewer than 10 characters; a valid form calls `POST /api/users` with the fields of the ticked roles only; the message of a 409 answer (`uq_users_email`) is shown in the form and the dialog stays open. `frontend/src/features/admin/RolesDialog.test.tsx`: ticking a role whose code is missing on the account (`studentCode` or `staffCode` null) shows the code fields, ticking a role whose code exists does not; "Save" grants each newly ticked role and revokes each unticked one. `frontend/src/features/admin/AccountsPage.test.tsx`: an active account offers "Suspend", a suspended one "Reactivate"; `signInMethod` is shown as "Microsoft" or "Local" → verify: `npm test` in `frontend/` fails because the files do not exist
 - [ ] T050 [P] [US3] Write `frontend/src/features/admin/api.ts`: hooks `useAccounts(filter)`, `useAccount(id)`, `useCreateAccount()`, `useSuspend()`, `useReactivate()`, `useResetPassword()`, `useGrantRole()`, `useRevokeRole()`, `useDepartments()`; each mutation invalidates the account list → verify: `npm run typecheck`
-- [ ] T051 [US3] Write `frontend/src/features/admin/AccountsPage.tsx` (UI 6 notes 1 to 4: search field, filters role and state, table with name, e-mail, roles, code, sign-in method, state; row actions "Roles", "Reset password", "Suspend" or "Reactivate"; pagination) and add `/admin/users` to `frontend/src/features/admin/routes.tsx` → verify: as A1 the eight seed accounts are listed; search "GV002" shows Lecturer Two
-- [ ] T052 [US3] Write `frontend/src/features/admin/CreateAccountDialog.tsx` (UI 6 note 5: e-mail, full name, role check boxes; student code shown with Student; staff code and department shown with Lecturer; temporary password, masked, shown with Admin; client-side required checks; the server message shown in the form; "Cancel" left of "Create") → verify: quickstart.md part C steps 1 to 3
-- [ ] T053 [US3] Write `frontend/src/features/admin/RolesDialog.tsx` (UI 6 note 6: tick to grant, untick to revoke, code fields only when the profile is missing, the text "takes effect on the user's next request") and `frontend/src/features/admin/ResetPasswordDialog.tsx` (UI 6 note 7: new temporary password, masked; hidden for accounts that may not have a local password) → verify: quickstart.md part C steps 7, 8 and 10
+- [ ] T051 [US3] Write `frontend/src/features/admin/AccountsPage.tsx` (UI 6 notes 1 to 4: search field, filters role and state, table with name, e-mail, roles, code, sign-in method, state; row actions "Roles", "Reset password", "Suspend" or "Reactivate"; pagination) and add `/admin/users` to `frontend/src/features/admin/routes.tsx` → verify: the `AccountsPage` cases of T073 pass; as A1 the eight seed accounts are listed; search "GV002" shows Lecturer Two
+- [ ] T052 [US3] Write `frontend/src/features/admin/CreateAccountDialog.tsx` (UI 6 note 5: e-mail, full name, role check boxes; student code shown with Student; staff code and department shown with Lecturer; temporary password, masked, shown with Admin; client-side required checks; the server message shown in the form; "Cancel" left of "Create") → verify: the `CreateAccountDialog` cases of T073 pass; quickstart.md part C steps 1 to 3
+- [ ] T053 [US3] Write `frontend/src/features/admin/RolesDialog.tsx` (UI 6 note 6: tick to grant, untick to revoke, code fields only when the profile is missing, the text "takes effect on the user's next request") and `frontend/src/features/admin/ResetPasswordDialog.tsx` (UI 6 note 7: new temporary password, masked; hidden for accounts that may not have a local password) → verify: the `RolesDialog` cases of T073 pass; quickstart.md part C steps 7, 8 and 10
 - [ ] T054 [US3] Write `frontend/src/features/admin/SuspendDialog.tsx` (UI 6 note 8: states "cannot sign in, open sessions end, can be reactivated later", "Cancel" and "Suspend") and show the server message for 409 `cannot_change_own_access` → verify: quickstart.md part C steps 4 to 6 and 11; T042 passes
 
 **Checkpoint**: the Admin can admit, suspend and re-role people
@@ -182,8 +185,9 @@ The tester writes the Playwright journeys and the API test files from the contra
 
 ### Frontend for User Story 4
 
-- [ ] T063 [US4] Show the messages of the query parameter `error` on `frontend/src/features/auth/SignInPage.tsx`: `refused` → the neutral message (the same constant as for a refused local login), `unavailable` → "Microsoft sign-in is not available." → verify: quickstart.md part D steps 1 to 5 and 9
-- [ ] T064 [US4] Check the role view after sign-in in `frontend/src/app/role-view.ts` and `frontend/src/app/AppLayout.tsx` for a user with several roles (one view opens, "View as" switches menu and home) → verify: T057 and T058 pass; quickstart.md part D step 7
+- [ ] T074 [P] [US4] Extend the client unit tests for story 4. `frontend/src/features/auth/SignInPage.test.tsx`: opened with `?error=refused` the page shows the neutral message, the same constant as after a refused local sign-in; with `?error=unavailable` it shows "Microsoft sign-in is not available."; without the parameter, or with another value, it shows no message; "Sign in with Microsoft" links to `/api/auth/microsoft`. `frontend/src/app/AppLayout.test.tsx`: a user who holds LECTURER and STUDENT starts in the Lecturer view; choosing Student in "View as" changes the menu and stores the choice → verify: the `error` cases fail until T063; the "View as" case passes or shows what T064 has to fix
+- [ ] T063 [US4] Show the messages of the query parameter `error` on `frontend/src/features/auth/SignInPage.tsx`: `refused` → the neutral message (the same constant as for a refused local login), `unavailable` → "Microsoft sign-in is not available." → verify: the `error` cases of T074 pass; quickstart.md part D steps 1 to 5 and 9
+- [ ] T064 [US4] Check the role view after sign-in in `frontend/src/app/role-view.ts` and `frontend/src/app/AppLayout.tsx` for a user with several roles (one view opens, "View as" switches menu and home) → verify: the "View as" case of T074 passes; T057 and T058 pass; quickstart.md part D step 7
 
 **Checkpoint**: all four stories work
 
@@ -195,7 +199,7 @@ The tester writes the Playwright journeys and the API test files from the contra
 - [ ] T066 [P] Compare the refusal message of the five causes (unknown e-mail, wrong password, no local password, suspended, outside the domain) in one test in `backend/test/auth/microsoft.api-spec.ts` and `e2e/tests/auth-microsoft.spec.ts` (SC-005) → verify: both pass
 - [ ] T067 [P] Check coverage of `src/auth/*.service.ts` and `src/policy/**` → verify: `npm test` reports 80% or more statements for these files; add unit cases where it does not
 - [ ] T068 [P] Check the three screens in Chrome, Edge and Firefox at laptop width (NFR8) → verify: no overlapping or cut-off control; record in the Trello card
-- [ ] T069 Update `docs/design/class-diagram.md` (table row of `UsersService`: module `auth`; added operations) through a pull request reviewed by the Tech Lead, and add the two open decisions (FR-022, FR-023) to the agenda of the backlog refinement → verify: the pull request is approved; the questions are on the Trello board
+- [ ] T069 Check `docs/design/class-diagram.md` against plan.md D1: the row of `UsersService` names module `auth` (corrected on 14 Nov 2026, decision E10); add the operations this feature added (`findByStudentCode`, `listAccounts`, `getAccount`, `resetPassword`, `grantRole`, `revokeRole`) to that row through a pull request reviewed by the Tech Lead → verify: the row matches plan.md D1 and the pull request is approved
 - [ ] T070 Run quickstart.md parts A to D and F on the test machine and record the results; run part E when the university registration exists → verify: every expected result is met, or a bug card exists
 
 ---
@@ -203,19 +207,19 @@ The tester writes the Playwright journeys and the API test files from the contra
 ## Dependencies & Execution Order
 
 - Phase 1 → Phase 2 → US1 → US2 → US3 → US4 → Polish.
-- US1 needs Phase 2. T018–T021 need T012–T017 written. T023, T024 need T022.
-- US2 needs US1 only for signing in during tests (`loginAs`). T031, T032 need T025, T026.
-- US3 needs US2 (`RolesGuard`). T046 needs T044, T045; T047, T048 need T046.
-- US4 needs Phase 2 and `UsersService.findByEmail`; it does not need US3. If the stub is wanted early for demos, US4 can be done before US3.
+- US1 needs Phase 2. T018–T021 need T012–T017 written. T023, T024 need T022. T071 is written before T022–T024.
+- US2 needs US1 only for signing in during tests (`loginAs`). T031, T032 need T025, T026. T072 is written before T034–T036.
+- US3 needs US2 (`RolesGuard`). T046 needs T044, T045; T047, T048 need T046. T073 is written before T051–T054.
+- US4 needs Phase 2 and `UsersService.findByEmail`; it does not need US3. T074 is written before T063, T064. If the stub is wanted early for demos, US4 can be done before US3.
 - Features 003 and 004 can start when US2 and T049 (`findOrCreateStudent`) are merged.
 
 ### Parallel opportunities
 
 - T006, T007 during Phase 2.
-- T013–T017 together; T022 while the backend developer does T018–T021.
-- T025–T029 together; T034 while the backend developer does T030–T033.
-- T037–T043 together; T050 while the backend developer does T044–T049.
-- T055–T058 together.
+- T013–T017 together; T071, then T022, while the backend developer does T018–T021.
+- T025–T029 together; T072, then T034, while the backend developer does T030–T033.
+- T037–T043 together; T073 and T050 while the backend developer does T044–T049.
+- T055–T058 together; T074 while the backend developer does T059–T062.
 
 ## Implementation Strategy
 
@@ -229,18 +233,18 @@ The tester writes the Playwright journeys and the API test files from the contra
 | Story | Scenario | Test (test plan case) |
 |---|---|---|
 | US1 | 1 correct password | `local-login.api-spec.ts` "A1 signs in"; `auth-local.spec.ts` (T-7.2-7) |
-| US1 | 2 wrong password | `local-login.api-spec.ts` "wrong password"; `auth-local.spec.ts` (T-7.2-3) |
+| US1 | 2 wrong password | `local-login.api-spec.ts` "wrong password"; `SignInPage.test.tsx` "401 message"; `auth-local.spec.ts` (T-7.2-3) |
 | US1 | 3 suspended, same message | `local-login.api-spec.ts` "identical bodies"; `e2e/tests/accounts.spec.ts` (T-7.2-4) |
 | US1 | 4 no local password | `local-login.api-spec.ts` "no local password" |
 | US1 | 5 forced change, other pages closed | `change-password.api-spec.ts` "gate"; `auth-local.spec.ts` (T-7.2-1) |
-| US1 | 6 nine characters | `change-password.api-spec.ts` "too short"; `auth-local.spec.ts` (T-7.2-2) |
-| US1 | 7 same as temporary | `change-password.api-spec.ts` "same"; `auth-local.spec.ts` (T-7.2-5) |
+| US1 | 6 nine characters | `change-password.api-spec.ts` "too short"; `ChangePasswordPage.test.tsx` "9 characters"; `auth-local.spec.ts` (T-7.2-2) |
+| US1 | 7 same as temporary | `change-password.api-spec.ts` "same"; `ChangePasswordPage.test.tsx` "same as current"; `auth-local.spec.ts` (T-7.2-5) |
 | US1 | 8 valid change | `change-password.api-spec.ts` "valid"; `auth-local.spec.ts` (T-7.2-6) |
 | US1 | 9 voluntary change, wrong current | `change-password.api-spec.ts` "wrong current"; `auth.service.spec.ts` |
 | US1 | 10 sign-out | `session.api-spec.ts` "sign-out"; `auth-local.spec.ts` (T-7.1-4) |
 | US1 | 11 sign-out without session | `session.api-spec.ts` "sign-out without cookie" |
 | US2 | 1 no session | `session.api-spec.ts` "401"; `access-control.spec.ts` (T-7.3-4) |
-| US2 | 2 student on Admin page | `role-matrix.api-spec.ts`; `access-control.spec.ts` (T-7.3-1) |
+| US2 | 2 student on Admin page | `role-matrix.api-spec.ts`; `RequireRole.test.tsx`; `access-control.spec.ts` (T-7.3-1) |
 | US2 | 3 enrolled student | `class-policy.service.spec.ts` "S1 student" (T-7.3-5; through the class page in feature 003) |
 | US2 | 4 not enrolled, same as missing class | `class-policy.service.spec.ts` "S3 null"; endpoint level in feature 003 (T-7.3-2) |
 | US2 | 5 lecturer without assignment | `class-policy.service.spec.ts` "L2 class B null"; endpoint level in feature 003 (T-7.3-3) |
@@ -249,10 +253,10 @@ The tester writes the Playwright journeys and the API test files from the contra
 | US2 | 8 responsible, delegation | `class-policy.service.spec.ts` "isResponsibleLecturer", "canManageRoster" |
 | US2 | 9 Admin and class content | `class-policy.service.spec.ts` "A1 null", `canViewMaterial` "A1 false" |
 | US2 | 10 material visibility | `class-policy.service.spec.ts` `canViewMaterial` cases (T026) |
-| US2 | 11 forged request | `session.api-spec.ts` "csrf" (T021) |
+| US2 | 11 forged request | `session.api-spec.ts` "csrf" (T021); `http.test.ts` "CSRF header" (the client sends the proof) |
 | US3 | 1 create lecturer | `accounts.api-spec.ts` "create"; `accounts.spec.ts` (T-7.4-4) |
 | US3 | 2 duplicate e-mail or code | `accounts.api-spec.ts` "duplicates"; `accounts.spec.ts` (T-7.4-1) |
-| US3 | 3 role without code | `accounts.api-spec.ts` "400 cases" |
+| US3 | 3 role without code | `accounts.api-spec.ts` "400 cases"; `CreateAccountDialog.test.tsx` "fields per role" |
 | US3 | 4 Admin with temporary password | `accounts.api-spec.ts` "admin account" |
 | US3 | 5 suspend, reactivate | `accounts.api-spec.ts` "state"; `accounts.spec.ts` (T-7.4-2) |
 | US3 | 6 reset password | `accounts.api-spec.ts` "reset" |
@@ -268,7 +272,15 @@ The tester writes the Playwright journeys and the API test files from the contra
 | US4 | 4 other domain | `microsoft.api-spec.ts` "other domain"; `microsoft-oidc.client.spec.ts`; `auth-microsoft.spec.ts` (T-7.1-5) |
 | US4 | 5 cancelled | `microsoft.api-spec.ts` "access_denied" |
 | US4 | 6 case-insensitive | `microsoft.api-spec.ts` "capitals" |
-| US4 | 7 several roles | `auth-microsoft.spec.ts` "View as" (T058) |
+| US4 | 7 several roles | `role-view.test.ts`; `AppLayout.test.tsx` "View as"; `auth-microsoft.spec.ts` "View as" (T058) |
 | US4 | 8 sign-out | `session.api-spec.ts` "sign-out"; `auth-local.spec.ts` (T-7.1-4) |
-| US4 | 9 Microsoft unavailable | `local-login.api-spec.ts` "no Microsoft settings" (T062) |
+| US4 | 9 Microsoft unavailable | `local-login.api-spec.ts` "no Microsoft settings" (T062); `SignInPage.test.tsx` "error=unavailable" |
 | US4 | 10 foreign answer | `microsoft.api-spec.ts` "wrong state", "no prior start" |
+| – | Edge case: session unused for 24 hours | `session.api-spec.ts` "expired session", "expiry renewed" (T015); `env.spec.ts` "default 24" (T002) |
+
+## Changes after the decisions of 14 Nov 2026
+
+- **Session length (A4): 24 hours without use**, not 12. T002 (default of `SESSION_TTL_HOURS`), T005 (`maxAge`), T013 (expiry of the cookie) and T015 (an expired session is refused; a request renews the expiry) name and test the figure.
+- **Client unit tests (E8).** Four new tasks, numbered on from T070 and placed first under "Frontend for User Story" of their story: T071 (story 1: sign-in form, change-password form, request helper), T072 (story 2: role view, `RequireRole`, menu per role), T073 (story 3: account dialogs), T074 (story 4: `error` messages of the sign-in page, "View as"). They run with `npm test` in `frontend/` (feature 001, T061). The client tasks T022–T024, T034, T035, T051–T053, T063 and T064 name them in their verification.
+- **`UsersService` in module `auth` (E10): confirmed.** `class-diagram.md` is already corrected, so T069 is now a check plus the added operations. Its second half (bringing FR-022 and FR-023 to the backlog refinement) is dropped: both were decided on 13 Nov 2026.
+- **409 for a refusal by a business rule (E3): confirmed**, no task changes.

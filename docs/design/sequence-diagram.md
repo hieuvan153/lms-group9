@@ -84,7 +84,7 @@ Luồng của Sprint 2; tên controller và service là tên tạm.
 |---|---|---|
 | `AssessmentsController.create(classId, dto)` | `POST /classes/{id}/assessments` | 201 đề nháp |
 | `AssessmentsController.addItem(assessmentId, dto)` | `POST /assessments/{id}/items` | 201 câu trong đề |
-| `AssessmentsController.publish(assessmentId)` | `POST /assessments/{id}/publish` | 200 đã công bố; 422 kèm luật không đạt |
+| `AssessmentsController.publish(assessmentId)` | `POST /assessments/{id}/publish` | 200 đã công bố; 409 kèm mã luật không đạt |
 
 ## 5 Làm bài và nộp bài
 
@@ -110,5 +110,5 @@ Luồng của Sprint 3; tên controller và service là tên tạm.
 | `ResultsController.listForAssessment(assessmentId)` | `GET /assessments/{id}/results` | 200 kết quả của lớp |
 | `ResultsController.publish(assessmentId)` | `POST /assessments/{id}/results/publish` | 200 đã công bố |
 | `ResultsController.getOwnResult(attemptId)` | `GET /me/results/{attempt}` | 200, chỉ kết quả đã công bố của chính mình |
-| `ResultsController.requestReview(attemptId, dto)` | `POST /attempts/{id}/review-requests` | 201 đã ghi yêu cầu; 422 kèm lý do |
+| `ResultsController.requestReview(attemptId, dto)` | `POST /attempts/{id}/review-requests` | 201 đã ghi yêu cầu; 409 kèm lý do |
 | `ResultsController.decide(requestId, dto)` | `POST /review-requests/{id}/decision` | 200 đã ghi quyết định |

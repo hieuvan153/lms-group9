@@ -1012,9 +1012,9 @@ RETURNING published_at;
 
 **Lưu ý khi dùng Prisma:**
 - Khai báo khóa bằng `@id @default(dbgenerated("uuidv7()")) @db.Uuid`.
-- Đặt tên model cho bảng `classes` là `CourseClass` với `@@map("classes")` để tránh trùng từ khóa `class`.
-- **Dùng các file SQL làm nguồn migration và không bao giờ chạy `prisma db push`.** DDL do Prisma sinh sẽ làm mất CHECK, trigger, view và `NULLS NOT DISTINCT`. Hãy tạo migration bằng `prisma migrate dev --create-only` rồi dán SQL của các file 01/02/03 vào.
-- Unique index một phần cần Prisma ORM từ 7.4 trở lên và bật `previewFeatures = ["partialIndexes"]`. Bản cũ hơn đọc chúng thành UNIQUE thường và `migrate dev` sẽ đề xuất tạo lại không có `WHERE`, làm hỏng các luật "một dòng đang hiệu lực".
+- Giữ tên model do introspect sinh ra cho bảng `classes`; không sửa tay `schema.prisma` (quyết định ngày 2026-11-14).
+- **Các file SQL trong `database/` là nguồn duy nhất của mọi thay đổi schema; không dùng migration của Prisma và không bao giờ chạy `prisma db push`** (quyết định ngày 2026-11-14, theo constitution). DDL do Prisma sinh sẽ làm mất CHECK, trigger, view và `NULLS NOT DISTINCT`. Sau mỗi lần sửa schema, nạp lại các file 01/02/03 rồi chạy `prisma db pull` để sinh lại `schema.prisma`.
+- Unique index một phần cần Prisma ORM từ 7.4 trở lên và bật `previewFeatures = ["partialIndexes"]`. Bản cũ hơn đọc chúng thành UNIQUE thường, không còn `WHERE`; vì schema chỉ đổi qua các file SQL nên điều này không làm hỏng database, nhưng `schema.prisma` sẽ mô tả sai các luật "một dòng đang hiệu lực".
 - Các cột do trigger gán (`started_at`, `deadline_at`, `finalized_at`, `saved_at`, `published_at`, `reviewed_at`, `closed_at`, `requested_at`, `changed_at`) phải đọc lại từ kết quả trả về (`RETURNING`), không dùng giá trị service đã gửi.
 - Tên luật mới mà backend cần ánh xạ: `*_no_delete`, `*_revoked_once`, `results_published_once`, `results_reviewed_once`, `review_requests_final`, `review_requests_initial_status`, `assessments_published_once`, `assessments_under_approval_locked`, `assessments_answers_sittings_open`, `assessments_replaces_same_class`, `assessments_replaces_cycle`, `assessment_approvals_order`, `attempts_answers_released`, `material_publications_history_in_sync`, `material_publication_versions_same_material`, `result_item_marks_marking_basis`, `regrade_decisions_from_version`. Thêm ngày 2026-11-12: `assessment_approvals_exam_only`, `assessments_class_closed`, `material_publications_class_closed`, và ba CHECK `ck_users_must_change_password`, `ck_question_versions_reviewer_not_author`, `ck_assessments_approval_scope` (thay `ck_assessments_practice_no_approval`).
 - Composite FK tới `(id, question_id)`, `(id, material_id)`, `(user_id, department_id)` khai báo bằng `@relation(fields: [...], references: [...])` cùng `@@unique`.
@@ -1024,7 +1024,7 @@ RETURNING published_at;
 
 **Vận hành:**
 - `01_schema.sql` đặt múi giờ của CSDL là UTC. Với Docker, nên đặt thêm `TZ=UTC` cho container; giao diện đổi sang giờ Việt Nam khi hiển thị.
-- Dùng hai role: role sở hữu để chạy migration, role ứng dụng `lms_app` để chạy NestJS. Thu hồi quyền ghi lịch sử của role ứng dụng, vì trigger không chặn được chủ sở hữu bảng, và không cấp quyền TRUNCATE trên bất kỳ bảng nào (trigger mức dòng không chạy khi TRUNCATE):
+- Dùng hai role: role sở hữu để chạy các file SQL, role ứng dụng `lms_app` để chạy NestJS. Thu hồi quyền ghi lịch sử của role ứng dụng, vì trigger không chặn được chủ sở hữu bảng, và không cấp quyền TRUNCATE trên bất kỳ bảng nào (trigger mức dòng không chạy khi TRUNCATE):
 
   ```sql
   REVOKE UPDATE, DELETE ON audit_logs, enrollment_status_history, material_publication_versions, result_item_marks FROM lms_app;

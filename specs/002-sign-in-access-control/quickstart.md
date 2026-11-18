@@ -33,7 +33,7 @@ Reload the seed again before part D.
 | 1 | Without signing in: `curl -k -i https://localhost/api/users` | 401, `"code":"unauthenticated"` (T-7.3-4) |
 | 2 | Sign in as `s1@lms.test` with `SEED_PASSWORD` | The student home opens; the menu has no administration entry |
 | 3 | As S1, type `https://localhost/admin/users` | "Not allowed" (T-7.3-1). In the browser's network tab the request `GET /api/users` has status 403 |
-| 4 | In the browser tools, look at the cookie `lms.sid` | HttpOnly is set; Secure is set; SameSite is Lax. `document.cookie` in the console does not show it |
+| 4 | In the browser tools, look at the cookie `lms.sid` | HttpOnly is set; Secure is set; SameSite is Lax; the expiry is about 24 hours after the last request and moves forward with each request. `document.cookie` in the console does not show it |
 | 5 | In the console: `fetch('/api/auth/change-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(r => r.status)` | 403 (no CSRF header) |
 | 6 | In `backend/`: `npm test -- class-policy` | All cases pass: per operation one granted and one refused case for student, lecturer and Admin (covers T-7.3-2, T-7.3-3, T-7.3-5 until the class page of feature 003 exists) |
 
@@ -88,4 +88,5 @@ Reload the seed first.
 |---|---|
 | `npm test` in `backend/` | Unit tests of `auth` and `policy` pass; coverage of services and policies ≥ 80% |
 | `npm run test:api` in `backend/` | `test/auth`, `test/admin`, `test/policy` pass |
+| `npm test` in `frontend/` | The client unit tests of `features/auth`, `features/admin`, `app` and `shared/api` pass |
 | `npm test` in `e2e/` (seed reloaded, `OIDC_STUB=true`) | `auth-local`, `access-control`, `accounts`, `auth-microsoft` pass in Chromium and Firefox |

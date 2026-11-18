@@ -113,4 +113,5 @@ The second half of T-1.2-4 (S1 still opens material M1 in the closed class) is i
 |---|---|
 | `npm test` in `backend/` | Unit tests of `classes` pass; coverage of services ≥ 80% |
 | `npm run test:api -- classes` in `backend/` | All files of `backend/test/classes` pass |
+| `npm test` in `frontend/` | The client unit tests of `features/classes` pass |
 | `npm test` in `e2e/` (seed reloaded) | `class-setup`, `my-classes`, `roster`, `enrollment-status` pass |

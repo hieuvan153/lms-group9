@@ -47,6 +47,7 @@ SC-001: steps 1 to 5 take 15 minutes or less for a member who has not run the pr
 | 5 | In `backend/`: `npm test` | All unit tests pass; the coverage table is printed and the threshold is met |
 | 6 | In `backend/`: `npm run test:api` | All API tests pass, among them the five rule kinds of `test/prisma/db-error.api-spec.ts` |
 | 7 | Set `TEST_DATABASE_URL` to the development database (`…/lms`) and run `npm test` | Stops before any test with "refusing to reset a database whose name does not end in _test". Put the value back |
+| 8 | In `frontend/`: `npm test` | The client unit tests pass (`http.test.ts`, `HomePage.test.tsx`); no API or database is needed |
 
 ## D. Answer and error shape (story 3)
 
@@ -75,4 +76,5 @@ The 400, 409 and 500 cases have no public endpoint in this feature; they are sho
 | 2 | Push a commit that makes one unit test fail | `backend` is red at the step "unit tests" |
 | 3 | Revert; push a commit that adds a column by hand to a model in `backend/prisma/schema.prisma` | `backend` is red at the step "schema in sync" |
 | 4 | Revert; push a commit with a badly formatted file in `frontend/src` | `frontend` is red at the step "format check" |
-| 5 | Close the pull request without merging | – |
+| 5 | Revert; push a commit that changes the expected text in `frontend/src/app/HomePage.test.tsx` | `frontend` is red at the step "unit tests" |
+| 6 | Close the pull request without merging | – |

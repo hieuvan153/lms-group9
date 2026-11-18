@@ -131,6 +131,7 @@ A student or lecturer chooses "Sign in with Microsoft", proves who they are on M
 - A user with a temporary password closes the browser and signs in again: the change-password page is shown again.
 - Suspension during a request that is being processed: that request may finish; the next one is refused.
 - The sign-in page is opened by a user who is already signed in: the user is taken to the home page.
+- A session receives no request for 24 hours: it has ended; the next request is refused as "not signed in" and the sign-in page is shown. Every request renews the 24 hours. (Decided; figure corrected on 14 Nov 2026.)
 
 ## Requirements *(mandatory)*
 
@@ -183,7 +184,7 @@ A student or lecturer chooses "Sign in with Microsoft", proves who they are on M
 - **Student profile**: the student code of a user who is or was a student (unique).
 - **Lecturer profile**: the staff code (unique) and the department of a user who is or was a lecturer.
 - **Department**: the subject group a lecturer and a course belong to. Read-only in this feature.
-- **Session**: the signed-in state of one browser of one user; ended by sign-out or suspension.
+- **Session**: the signed-in state of one browser of one user; ended by sign-out, by suspension, or after 24 hours without use.
 - **Class membership (read only here)**: enrollments and teaching assignments, which features 003 writes and the access checks read.
 
 ## Success Criteria *(mandatory)*
@@ -202,13 +203,13 @@ A student or lecturer chooses "Sign in with Microsoft", proves who they are on M
 ## Assumptions
 
 - **Department for lecturers.** The database requires a department for every lecturer; the SRS (UC-21, UC-22) does not mention it. The form for the Lecturer role therefore has a required department field filled from the departments that exist (the seed has one). Managing departments is not part of Sprint 1.
-- **Temporary password.** Until FR-022 is decided, the Admin types the temporary password (at least 10 characters, shown as dots). "The Admin cannot see any password" is read as: an existing password can never be displayed.
-- **Test accounts.** Until FR-023 is decided, a setting of the installation says whether non-Admin accounts may be given a local password. The seed accounts all have one.
+- **Temporary password.** The Admin types the temporary password (at least 10 characters, shown as dots; decided 13 Nov 2026, FR-022). "The Admin cannot see any password" is read as: an existing password can never be displayed.
+- **Test accounts.** A setting of the installation says whether non-Admin accounts may be given a local password (decided 13 Nov 2026, FR-023). The seed accounts all have one.
 - **Which method an account may use.** Microsoft sign-in works for every active account whose e-mail is confirmed by Microsoft; local sign-in works for every active account that has a local password. An Admin whose e-mail is a university address may therefore use either.
 - **E-mail returned by Microsoft.** The university sign-in name returned by Microsoft is the e-mail address stored in the LMS account.
-- **Session length.** The SRS sets no rule that ends a session after a time limit. For technical reasons a session that is not used for 12 hours expires; each request renews it. The value is a setting.
+- **Session length.** A session that is not used for 24 hours ends; each request renews the 24 hours. The value is a setting. (Decided by the Product Owner, `Questions_Human.md` A4. The note of 13 Nov 2026 said 12 hours by a misreading of the chosen option; corrected on 14 Nov 2026.)
 - **No lock after failed sign-ins**, as the SRS states.
-- **Own account.** FR-028 is added so that an installation cannot lose its only Admin by a slip; the SRS is silent. To be confirmed.
+- **Own account.** FR-028 is added so that an installation cannot lose its only Admin by a slip; the SRS is silent. Confirmed on 13 Nov 2026.
 - **Default role view** for a user with several roles: Admin, then Lecturer, then Student; the choice is remembered in the browser.
 - **Same temporary-password rule.** A temporary password typed by an Admin must also have at least 10 characters.
 - **Admin and class content.** The test plan (5.3) notes that the SRS does not say whether an Admin opens class materials. The material check of this feature refuses a user who is only Admin; feature 004 carries the question to the Product Owner.
@@ -224,4 +225,13 @@ Answered by the Product Owner and the Scrum Master (`Questions_Human.md`, B1 to 
 - Test accounts are switched on per installation (FR-023).
 - An Admin cannot suspend the own account or revoke the own Admin role (FR-028 confirmed).
 - A lecturer must belong to a department; the account form asks for it.
-- A session ends after 12 hours without use.
+- A session ends after 24 hours without use. (Until 14 Nov 2026 this line said 12 hours; the chosen option of A4 is 24 hours.)
+
+## Decisions of 14 Nov 2026
+
+Answered by the Product Owner and the Tech Lead (`Questions_Human.md`, A4 and section E):
+
+- A4: a session ends after 24 hours without use (changed from the draft, which assumed 12 hours; the note of 13 Nov 2026 above is corrected).
+- E3: a business rule that refuses a request answers status 409 with the rule id as error code; confirmed, nothing in this feature answers otherwise.
+- E8: the web client gets unit tests (changed from the draft, which tested the client through browser journeys only). In this feature they cover the sign-in form, the change-password form, the role views and the account dialogs.
+- E10: the account service (`UsersService`) belongs to the sign-in module `auth`, as this feature assumed; the class diagram is corrected.

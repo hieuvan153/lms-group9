@@ -26,7 +26,7 @@ description: "Task list for feature 003 Classes and enrollment"
 | Person | Tasks |
 |---|---|
 | Backend developer | T001–T004, T007–T011, T016–T022, T032, T034–T037, T040–T044, T046–T051, T055–T058, T060–T062, T068, T071 |
-| Frontend developer | T005, T012–T014, T026–T031, T038–T039, T052–T054, T063–T066, T069 |
+| Frontend developer | T005, T012–T014, T026–T031, T038–T039, T052–T054, T063–T066, T069, T076–T080 |
 | Tester | T006, T015, T023–T025, T033, T045, T059, T067, T070, T072 |
 
 The backend share is the largest: if two people work on the backend, one takes stories 1 to 3 and the other stories 4 and 5 (see "Parallel opportunities"). The tester writes the Playwright journeys from the quickstart and, in T067, adds the missing refused cases per role to the API tests.
@@ -72,9 +72,10 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 ### Frontend for User Story 1
 
+- [ ] T076 [P] [US1] Write the client unit tests of story 1 (Vitest and React Testing Library from feature 001, `renderWithProviders`, `shared/api/http` replaced by `vi.mock`). `frontend/src/features/classes/CoursesPage.test.tsx`: the course dialog marks the field and sends nothing while the code or the title is empty, the credits are not a whole number from 1 to 20, or no department is chosen; a valid form calls `POST /api/courses`; the message of a 409 answer (`uq_courses_code`) is shown in the dialog, which stays open; an archived course carries the label "Archived"; "Archive" and "Delete" send their request only after the confirmation. `frontend/src/features/classes/TermsPage.test.tsx`: an end date that is not after the start date shows "The end date must be after the start date." and sends nothing; a valid form calls `POST /api/terms`; the message of a 409 answer is shown in the dialog → verify: `npm test` in `frontend/` fails because the pages do not exist
 - [ ] T012 [P] [US1] Add to `frontend/src/features/classes/api.ts` the hooks `useCourses`, `useCreateCourse`, `useUpdateCourse`, `useArchiveCourse`, `useDeleteCourse`, `useTerms`, `useCreateTerm`, `useUpdateTerm`, `useDeleteTerm`, `useDepartments` → verify: `npm run typecheck`
-- [ ] T013 [US1] Write `frontend/src/features/classes/CoursesPage.tsx` (table with code, title, credits, department, "Archived" label; search; "New course" and edit dialog with a department select; "Archive" and "Delete" with confirmation; server message of a 409 shown in the dialog) and route `/admin/courses` in `frontend/src/features/classes/routes.tsx` behind `RequireRole` → verify: quickstart.md part A steps 1 to 6 and 10
-- [ ] T014 [US1] Write `frontend/src/features/classes/TermsPage.tsx` (table with code, name, start, end; "New term" and edit dialog with two date fields; "Delete" with confirmation) and route `/admin/terms` → verify: quickstart.md part A steps 7 to 9
+- [ ] T013 [US1] Write `frontend/src/features/classes/CoursesPage.tsx` (table with code, title, credits, department, "Archived" label; search; "New course" and edit dialog with a department select; "Archive" and "Delete" with confirmation; server message of a 409 shown in the dialog) and route `/admin/courses` in `frontend/src/features/classes/routes.tsx` behind `RequireRole` → verify: the `CoursesPage` cases of T076 pass; quickstart.md part A steps 1 to 6 and 10
+- [ ] T014 [US1] Write `frontend/src/features/classes/TermsPage.tsx` (table with code, name, start, end; "New term" and edit dialog with two date fields; "Delete" with confirmation) and route `/admin/terms` → verify: the `TermsPage` cases of T076 pass; quickstart.md part A steps 7 to 9
 - [ ] T015 [P] [US1] Write the first part of `e2e/tests/class-setup.spec.ts`: T-1.1-1, T-1.1-2, T-1.1-3 as in quickstart.md part A (created rows are deleted at the end) → verify: passes after T013 and T014
 
 **Checkpoint**: the Admin maintains the catalog
@@ -102,13 +103,14 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 ### Frontend for User Story 2
 
+- [ ] T077 [P] [US2] Write the client unit tests of story 2 (Vitest and React Testing Library from feature 001, `renderWithProviders`, `shared/api/http` replaced by `vi.mock`). `frontend/src/features/classes/MyClassesPage.test.tsx`: for a user who holds both roles, the Lecturer view lists only the classes with `myRole` `responsible` or `supporting` and the Student view only those with `student`; a class with `readOnly` true has the action "Open (read-only)", the others "Open"; the term filter, the status filter and the search field narrow the loaded list without a new request; an empty list shows "You have no classes yet." `frontend/src/features/classes/ClassLayout.test.tsx`: `readOnly` true shows "This class is closed. It is read-only."; a 403 answer of `GET /api/classes/:id` shows the "Not allowed" page and no tab; a `classRoutes` entry whose `visible(classDetail, user)` is false gets no tab. `frontend/src/features/classes/ClassesAdminPage.test.tsx`: "Activate" is offered on draft classes only and "Close" on active classes only; the message of a 409 answer (`classes_active_has_responsible`) is shown → verify: `npm test` in `frontend/` fails because the pages do not exist
 - [ ] T023 [P] [US2] Add to `e2e/tests/class-setup.spec.ts`: T-1.2-1, T-1.2-2, T-1.2-5 as in quickstart.md part B steps 2 to 4 → verify: fails (no page)
 - [ ] T024 [P] [US2] Write `e2e/tests/my-classes.spec.ts`: T-1.2-3 (S1 sees only class A), the empty list of S3, T-7.3-5 (S1 opens class A), T-7.3-2 (S3 on the address of class A and on a made-up id: the same "Not allowed" page), T-7.3-3 (L2 on class B) → verify: fails (no page)
 - [ ] T025 [P] [US2] Add to `e2e/tests/my-classes.spec.ts` the closed-class case on a class created for the test: after "Close" the student's list shows Closed and "Open (read-only)" and the class page shows the read-only notice → verify: fails
 - [ ] T026 [P] [US2] Add the hooks `useMyClasses`, `useClass(classId)`, `useClasses(filter)`, `useCreateClass`, `useActivateClass`, `useCloseClass` to `frontend/src/features/classes/api.ts` → verify: `npm run typecheck`
-- [ ] T027 [P] [US2] Write `frontend/src/features/classes/ClassesAdminPage.tsx` (table: class code, course, term, status label, responsible lecturer; filters term and status; search; "New class" dialog with course select without archived courses and term select; "Activate" on drafts, "Close" on active classes with confirmation; links "Lecturers" and "Roster"; the server message of a 409 shown) and route `/admin/classes` → verify: quickstart.md part B steps 1 to 4; T023 passes
-- [ ] T028 [US2] Write `frontend/src/features/classes/MyClassesPage.tsx` (UI 2: `load()`, `openClass(classId)`; table with class code, course, term, status label, my role, "Open" or "Open (read-only)"; filters term and status and a search field on the loaded list; rows of the role view in use; empty state "You have no classes yet.") and route `/classes`, replacing the placeholder of feature 002 → verify: quickstart.md part B steps 5, 7, 9, 10
-- [ ] T029 [US2] Write `frontend/src/features/classes/ClassLayout.tsx` (breadcrumb "My classes / <class code>", title with status label, notice "This class is closed. It is read-only.", tab bar built from the child routes, "Not allowed" page when `GET /api/classes/:id` answers 403) → verify: as S1 the class page of class A opens; as S3 "Not allowed"
+- [ ] T027 [P] [US2] Write `frontend/src/features/classes/ClassesAdminPage.tsx` (table: class code, course, term, status label, responsible lecturer; filters term and status; search; "New class" dialog with course select without archived courses and term select; "Activate" on drafts, "Close" on active classes with confirmation; links "Lecturers" and "Roster"; the server message of a 409 shown) and route `/admin/classes` → verify: the `ClassesAdminPage` cases of T077 pass; quickstart.md part B steps 1 to 4; T023 passes
+- [ ] T028 [US2] Write `frontend/src/features/classes/MyClassesPage.tsx` (UI 2: `load()`, `openClass(classId)`; table with class code, course, term, status label, my role, "Open" or "Open (read-only)"; filters term and status and a search field on the loaded list; rows of the role view in use; empty state "You have no classes yet.") and route `/classes`, replacing the placeholder of feature 002 → verify: the `MyClassesPage` cases of T077 pass; quickstart.md part B steps 5, 7, 9, 10
+- [ ] T029 [US2] Write `frontend/src/features/classes/ClassLayout.tsx` (breadcrumb "My classes / <class code>", title with status label, notice "This class is closed. It is read-only.", tab bar built from the child routes, "Not allowed" page when `GET /api/classes/:id` answers 403) → verify: the `ClassLayout` cases of T077 pass (the tab case after T030); as S1 the class page of class A opens; as S3 "Not allowed"
 - [ ] T030 [US2] Compose the route `/classes/:classId` in `frontend/src/app/router.tsx` from `ClassLayout` and the `classRoutes` arrays exported by `frontend/src/features/*/routes.tsx` (each entry: `path`, `label`, `element`, optional `visible(classDetail, user)`), and export an empty `classRoutes` from `frontend/src/features/classes/routes.tsx` → verify: T024 and T025 pass; a temporary `classRoutes` entry in `features/materials/routes.tsx` shows up as a tab without a change in `features/classes`
 - [ ] T031 [P] [US2] Add a short comment block at the top of `frontend/src/app/router.tsx` that explains `classRoutes` for the authors of features 004 and later → verify: review by the frontend developer of feature 004
 
@@ -136,8 +138,9 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 ### Frontend for User Story 3
 
+- [ ] T078 [P] [US3] Write the client unit tests of story 3 (Vitest and React Testing Library from feature 001, `renderWithProviders`, `shared/api/http` replaced by `vi.mock`). `frontend/src/features/classes/TeachingAssignmentsPage.test.tsx`: assignments with `validTo` null are listed under "Current", the others under "Past" with end date and end reason; the responsible row shows whether roster delegation is on (`canManageRoster`); "End" is offered on current rows only and sends its request only after the confirmation; "Assign lecturer" sends nothing until a lecturer and a role are chosen; the message of a 409 answer (`uq_teaching_assignments_responsible`) is shown in the dialog, which stays open → verify: `npm test` in `frontend/` fails because the page does not exist
 - [ ] T038 [P] [US3] Add the hooks `useTeachingAssignments(classId)`, `useAssignLecturer`, `useReplaceResponsible`, `useEndAssignment`, `useLecturerSearch(text)` (on `GET /api/users?role=LECTURER&search=`) to `frontend/src/features/classes/api.ts` → verify: `npm run typecheck`
-- [ ] T039 [US3] Write `frontend/src/features/classes/TeachingAssignmentsPage.tsx` (two tables "Current" and "Past" with lecturer, role, roster delegation, start, end, end reason; "Assign lecturer" dialog with lecturer search and role; "Replace responsible lecturer" dialog; "End" with confirmation and optional reason; the server message of a 409 shown) and route `/admin/classes/:classId/lecturers` → verify: quickstart.md part C; T033 passes
+- [ ] T039 [US3] Write `frontend/src/features/classes/TeachingAssignmentsPage.tsx` (two tables "Current" and "Past" with lecturer, role, roster delegation, start, end, end reason; "Assign lecturer" dialog with lecturer search and role; "Replace responsible lecturer" dialog; "End" with confirmation and optional reason; the server message of a 409 shown) and route `/admin/classes/:classId/lecturers` → verify: T078 passes; quickstart.md part C; T033 passes
 
 **Checkpoint**: a class can get its responsible lecturer and be activated through the screens
 
@@ -152,7 +155,7 @@ The backend share is the largest: if two people work on the backend, one takes s
 ### Tests for User Story 4
 
 - [ ] T040 [US4] Write `backend/test/classes/roster-fixtures.ts`: `buildRoster(rows, headers?)` returns an .xlsx buffer made with `exceljs`; named builders for the seven files of test plan section 4 that take the codes and e-mails as parameters; add the script `fixtures:rosters` to `backend/package.json` that writes the seven files with the test plan's exact content to `e2e/fixtures/rosters/` → verify: `npm run fixtures:rosters` writes seven files that open in Excel with the header row "student code, full name, email"
-- [ ] T041 [P] [US4] Write `backend/src/classes/roster-import.service.spec.ts`, part "parse and validate": a valid workbook → rows with `row` starting at 2; headers in capitals with spaces, and "e-mail" → accepted; third header "phone", only two columns, a text file named `.xlsx`, a file named `.xls` → `roster_file_invalid`; empty rows dropped; a header-only file → no rows; per reason code one row: empty code, code with a space or 21 characters, empty e-mail, `n7-at-lms.test`, e-mail of a factory student with another code, unknown code and e-mail with empty name; a row whose code exists with a different unknown e-mail → no rejection → verify: fails because the service is empty
+- [ ] T041 [P] [US4] Write `backend/src/classes/roster-import.service.spec.ts`, part "parse and validate": a valid workbook → rows with `row` starting at 2; headers in capitals with spaces, and "e-mail" → accepted; third header "phone", only two columns, a text file named `.xlsx`, a file named `.xls` → `roster_file_invalid`; empty rows dropped; a header-only file → no rows; per reason code one row: empty code, code with a space or 21 characters, empty e-mail, `n7-at-lms.test`, e-mail of a factory student with another code, unknown code and e-mail with empty name; a row whose code exists with a different e-mail → no rejection in this first version (rejected with `email_mismatch` after T074 and T075, decided 13 Nov 2026) → verify: fails because the service is empty
 - [ ] T042 [P] [US4] Write `backend/src/classes/enrollments.service.spec.ts`, part "enroll": a factory student in a factory class → `enrolled`, one `enrollments` row with `approved_by` = actor and one history row `active` with reason "Roster import"; the same again → `skipped` `already_enrolled`; a student with a withdrawn enrollment → `skipped` `enrollment_not_active` with the status and no change; a user who teaches the class → `rejected` `teaches_class`; called inside a transaction that is rolled back → nothing stored → verify: fails
 - [ ] T043 [P] [US4] Write `backend/test/classes/roster-import.api-spec.ts` on a factory class with factory users shaped like the seed (existing student not enrolled, enrolled student, responsible lecturer, a second student with a known e-mail): the seven fixtures give the summaries of T-1.4-1 to T-1.4-4, T-1.4-7, T-1.4-8 (`enrolled`, `created`, `skipped`, `rejected`, and `details` with `row`, `reason`); after the "new" file the created account has the STUDENT role, no password and the given e-mail; after the "lecturer" file the lecturer has no STUDENT role and no student profile; after the "missing e-mail" and "bad e-mail" files no account exists for the rejected codes; a student listed twice in one file → the second row `already_enrolled`; a withdrawn student → `enrollment_not_active`, status unchanged; an e-mail of a factory lecturer who does not teach the class with a new code → enrolled, the account gains the STUDENT role → verify: fails with 404
 - [ ] T044 [P] [US4] Add to `backend/test/classes/roster-import.api-spec.ts` the permission and file cases: responsible lecturer without delegation → 403 and no enrollment added (T-1.4-5); factory responsible lecturer with `can_manage_roster` true → 200 (T-1.4-6); supporting lecturer, student → 403; a random class id as lecturer → 403; no session → 401; no file part → 400; closed factory class → 409 `class_closed`; file over the limit (limit lowered for the test) → 413 `file_too_large`; a text file → 422 `roster_file_invalid` and nothing imported; draft class → 200 → verify: fails with 404
@@ -169,9 +172,10 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 ### Frontend for User Story 4
 
+- [ ] T079 [P] [US4] Write the client unit tests of story 4 (Vitest and React Testing Library from feature 001, `renderWithProviders`, `shared/api/http` replaced by `vi.mock`). `frontend/src/features/classes/ImportSummaryPanel.test.tsx`: for an `ImportSummary` the panel shows the four numbers `enrolled`, `created`, `skipped` and `rejected` and one table row per entry of `details` with `row`, `studentCode` and `message` (the test data has one skipped row and two rejected rows, one of them with the reason `email_mismatch`); a summary with empty `details` shows the numbers and no table; the message of a 422 answer (`roster_file_invalid`) is shown in place of the summary. `frontend/src/features/classes/RosterPage.test.tsx`: "Import from Excel" is not rendered when the class is `readOnly`; a chosen file whose name does not end in `.xlsx` shows a message and sends nothing; an `.xlsx` file is sent as one multipart part `file` and the answer is handed to `showSummary`; each row shows the status label and `statusSince` → verify: `npm test` in `frontend/` fails because the files do not exist
 - [ ] T052 [P] [US4] Add the hooks `useEnrollments(classId, filter)` and `useImportRoster(classId)` (multipart request through `http`) to `frontend/src/features/classes/api.ts`; extend `frontend/src/shared/api/http.ts` with `http.upload(path, formData)` if it has no multipart support yet → verify: `npm run typecheck`
-- [ ] T053 [US4] Write `frontend/src/features/classes/RosterPage.tsx` (UI 4 notes 1, 2, 4: table with student code, full name, e-mail, status label, status since; search and status filter; "Import from Excel" as the main action with a file chooser for `.xlsx`, hidden in a closed class; operation `importRoster(file)`) and add it to `classRoutes` in `frontend/src/features/classes/routes.tsx` with `visible` = `canManageRoster` → verify: quickstart.md part D steps 1 and 8
-- [ ] T054 [US4] Write `frontend/src/features/classes/ImportSummaryPanel.tsx` (UI 4 notes 7, 8: the four numbers enrolled, accounts created, skipped, rejected; table of the `details` with row number, student code and message; shown by `showSummary(summary)` after an import; the 422 message shown in place of the summary) → verify: quickstart.md part D steps 2 to 7 and 12; T045 passes
+- [ ] T053 [US4] Write `frontend/src/features/classes/RosterPage.tsx` (UI 4 notes 1, 2, 4: table with student code, full name, e-mail, status label, status since; search and status filter; "Import from Excel" as the main action with a file chooser for `.xlsx`, hidden in a closed class; operation `importRoster(file)`) and add it to `classRoutes` in `frontend/src/features/classes/routes.tsx` with `visible` = `canManageRoster` → verify: the `RosterPage` cases of T079 pass; quickstart.md part D steps 1 and 8
+- [ ] T054 [US4] Write `frontend/src/features/classes/ImportSummaryPanel.tsx` (UI 4 notes 7, 8: the four numbers enrolled, accounts created, skipped, rejected; table of the `details` with row number, student code and message; shown by `showSummary(summary)` after an import; the 422 message shown in place of the summary) → verify: the `ImportSummaryPanel` cases of T079 pass; quickstart.md part D steps 2 to 7 and 12; T045 passes
 
 **Checkpoint**: students get into classes through a roster file
 
@@ -199,10 +203,11 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 ### Frontend for User Story 5
 
+- [ ] T080 [P] [US5] Write the client unit tests of story 5 (Vitest and React Testing Library from feature 001, `renderWithProviders`, `shared/api/http` replaced by `vi.mock`). `frontend/src/features/classes/ChangeStatusDialog.test.tsx`: the status select offers the three statuses other than the current one; "Save" is disabled while the reason is empty or holds only spaces and enabled once a reason is typed; "Save" calls `POST /api/enrollments/:id/status` with the status and the trimmed reason; the message of a 409 answer (`enrollment_status_unchanged`, `membership_exclusive`) is shown in the dialog, which stays open. Extend `frontend/src/features/classes/RosterPage.test.tsx`: the delegation check box "Responsible lecturer may manage this roster" is rendered for an Admin only; it is disabled with the hint "No responsible lecturer" when `responsibleLecturer` is null; ticking it calls `PUT /api/classes/:id/roster-delegation` with `allowed` true → verify: `npm test` in `frontend/` fails because the dialog does not exist
 - [ ] T063 [P] [US5] Add the hooks `useEnrollment(id)`, `useChangeEnrollmentStatus`, `useSetRosterDelegation` to `frontend/src/features/classes/api.ts` → verify: `npm run typecheck`
-- [ ] T064 [US5] Write `frontend/src/features/classes/ChangeStatusDialog.tsx` (UI 4 notes 5, 6: select of the three other statuses, required reason, "Cancel" left of "Save", "Save" disabled without a reason, server message of a 409 shown; operation `changeStatus(enrollmentId, status, reason)`) and the row action "Change status" in `frontend/src/features/classes/RosterPage.tsx` → verify: quickstart.md part E steps 1, 3, 4, 5
+- [ ] T064 [US5] Write `frontend/src/features/classes/ChangeStatusDialog.tsx` (UI 4 notes 5, 6: select of the three other statuses, required reason, "Cancel" left of "Save", "Save" disabled without a reason, server message of a 409 shown; operation `changeStatus(enrollmentId, status, reason)`) and the row action "Change status" in `frontend/src/features/classes/RosterPage.tsx` → verify: the `ChangeStatusDialog` cases of T080 pass; quickstart.md part E steps 1, 3, 4, 5
 - [ ] T065 [P] [US5] Write `frontend/src/features/classes/EnrollmentHistoryDialog.tsx` (status, who, when, reason; newest first) opened from the roster row → verify: quickstart.md part E step 1
-- [ ] T066 [US5] Add the delegation check box to `frontend/src/features/classes/RosterPage.tsx` (UI 4 note 3: shown to the Admin only; label "Responsible lecturer may manage this roster"; disabled with the hint "No responsible lecturer" when the class has none; operation `setDelegation(allowed)`) and show the delegation state in `frontend/src/features/classes/TeachingAssignmentsPage.tsx` → verify: quickstart.md part D steps 9 to 11; T059 passes
+- [ ] T066 [US5] Add the delegation check box to `frontend/src/features/classes/RosterPage.tsx` (UI 4 note 3: shown to the Admin only; label "Responsible lecturer may manage this roster"; disabled with the hint "No responsible lecturer" when the class has none; operation `setDelegation(allowed)`) and show the delegation state in `frontend/src/features/classes/TeachingAssignmentsPage.tsx` → verify: the delegation cases of T080 pass; quickstart.md part D steps 9 to 11; T059 passes
 
 **Checkpoint**: all five stories work
 
@@ -226,14 +231,14 @@ The backend share is the largest: if two people work on the backend, one takes s
 - US3 needs US2 (`ClassesService`, class routes).
 - US4 needs US2 (class page frame for the Roster tab) and feature 002 T049 (`findOrCreateStudent`); it does not need US3 (tests use factories for assignments).
 - US5 needs US4 (`EnrollmentsService`, roster page).
-- Within a story: tests, then backend, then frontend. T022 needs T019–T021; T037 needs T035, T036; T050 needs T047–T049; T061 needs T060.
+- Within a story: tests, then backend, then frontend. T022 needs T019–T021; T037 needs T035, T036; T050 needs T047–T049; T061 needs T060. The client unit-test task of a story (T076 to T080) is written before the client tasks of that story.
 
 ### Parallel opportunities
 
-- T007, T008 together; T012 while the backend developer does T009–T011.
-- T016–T018 and T023–T025 together; T026, T027 while the backend developer does T019–T022.
-- T040 first in US4, then T041–T046 together; T052 while the backend developer does T047–T051.
-- T055–T059 together; T063, T065 while the backend developer does T060–T062.
+- T007, T008 together; T076 and T012 while the backend developer does T009–T011.
+- T016–T018 and T023–T025 together; T077, then T026, T027, while the backend developer does T019–T022.
+- T040 first in US4, then T041–T046 together; T079 and T052 while the backend developer does T047–T051.
+- T055–T059 together; T080, T063, T065 while the backend developer does T060–T062. T078 while the backend developer does T035–T037.
 - After Phase 2, one backend developer can take US1 → US2 → US3 while a second takes US4 → US5.
 
 ## Implementation Strategy
@@ -248,12 +253,12 @@ The backend share is the largest: if two people work on the backend, one takes s
 | Story | Scenario | Test (test plan case) |
 |---|---|---|
 | US1 | 1 create course | `courses.api-spec.ts` "create"; `class-setup.spec.ts` (T-1.1-3) |
-| US1 | 2 duplicate course code | `courses.api-spec.ts` "duplicate"; `class-setup.spec.ts` (T-1.1-1) |
+| US1 | 2 duplicate course code | `courses.api-spec.ts` "duplicate"; `CoursesPage.test.tsx` "409 in the dialog"; `class-setup.spec.ts` (T-1.1-1) |
 | US1 | 3 edit course | `courses.api-spec.ts` "patch" |
 | US1 | 4 archive | `courses.api-spec.ts` "archive"; `classes.api-spec.ts` "course_archived" |
 | US1 | 5 delete course | `courses.api-spec.ts` "delete in use", "delete unused" |
 | US1 | 6 create term | `terms.api-spec.ts` "create" |
-| US1 | 7 term dates, duplicate code | `terms.api-spec.ts` "dates", "duplicate"; `class-setup.spec.ts` (T-1.1-2) |
+| US1 | 7 term dates, duplicate code | `terms.api-spec.ts` "dates", "duplicate"; `TermsPage.test.tsx` "end date"; `class-setup.spec.ts` (T-1.1-2) |
 | US1 | 8 edit term | `terms.api-spec.ts` "patch" |
 | US1 | 9 delete term | `terms.api-spec.ts` "delete" |
 | US1 | 10 not an Admin | `courses.api-spec.ts`, `terms.api-spec.ts` "403" |
@@ -265,8 +270,8 @@ The backend share is the largest: if two people work on the backend, one takes s
 | US2 | 6 other status changes | `classes.api-spec.ts` "class_status_transition" |
 | US2 | 7 student's list | `my-classes.api-spec.ts` "S1"; `my-classes.spec.ts` (T-1.2-3) |
 | US2 | 8 lecturer's list with role | `my-classes.api-spec.ts` "L1", "L2" |
-| US2 | 9 empty list | `my-classes.api-spec.ts` "S3"; `my-classes.spec.ts` "empty" |
-| US2 | 10 closed class read-only | `my-classes.api-spec.ts` "readOnly"; `my-classes.spec.ts` "closed class" (first half of T-1.2-4; second half in feature 004) |
+| US2 | 9 empty list | `my-classes.api-spec.ts` "S3"; `MyClassesPage.test.tsx` "empty"; `my-classes.spec.ts` "empty" |
+| US2 | 10 closed class read-only | `my-classes.api-spec.ts` "readOnly"; `MyClassesPage.test.tsx` "read-only action"; `ClassLayout.test.tsx` "notice"; `my-classes.spec.ts` "closed class" (first half of T-1.2-4; second half in feature 004) |
 | US2 | 11 class by address | `my-classes.api-spec.ts` "class page cases"; `my-classes.spec.ts` (T-7.3-2, T-7.3-3, T-7.3-5) |
 | US2 | 12 Admin list | `classes.api-spec.ts` "list" |
 | US2 | 13 draft class not listed | `my-classes.api-spec.ts` "draft" |
@@ -279,7 +284,7 @@ The backend share is the largest: if two people work on the backend, one takes s
 | US3 | 7 end supporting | `teaching-assignments.api-spec.ts` "end" |
 | US3 | 8 end responsible of active class | `teaching-assignments.api-spec.ts` "end responsible" |
 | US3 | 9 assigned twice | `teaching-assignments.api-spec.ts` "same lecturer" |
-| US3 | 10 history list | `teaching-assignments.api-spec.ts` "list" |
+| US3 | 10 history list | `teaching-assignments.api-spec.ts` "list"; `TeachingAssignmentsPage.test.tsx` "current and past" |
 | US4 | 1 new students | `roster-import.api-spec.ts` "new"; `roster.spec.ts` (T-1.4-1) |
 | US4 | 2 missing e-mail | `roster-import.api-spec.ts` "missing e-mail"; `roster.spec.ts` (T-1.4-2) |
 | US4 | 3 already enrolled | `roster-import.api-spec.ts` "enrolled"; `roster.spec.ts` (T-1.4-3) |
@@ -289,12 +294,12 @@ The backend share is the largest: if two people work on the backend, one takes s
 | US4 | 7 bad e-mail | `roster-import.api-spec.ts` "bad e-mail"; `roster.spec.ts` (T-1.4-7) |
 | US4 | 8 other student code | `roster-import.api-spec.ts` "other code"; `roster.spec.ts` (T-1.4-8) |
 | US4 | 9 withdrawn not reactivated | `roster-import.api-spec.ts` "withdrawn"; `enrollments.service.spec.ts` |
-| US4 | 10 unreadable file, missing column | `roster-import.service.spec.ts` "parse"; `roster-import.api-spec.ts` "422" |
+| US4 | 10 unreadable file, missing column | `roster-import.service.spec.ts` "parse"; `roster-import.api-spec.ts` "422"; `ImportSummaryPanel.test.tsx` "422 message" |
 | US4 | 11 closed class | `roster-import.api-spec.ts` "class_closed" |
 | US4 | 12 created account and history | `roster-import.api-spec.ts` "new" (account and history assertions) |
-| US4 | 13 roster page | `enrollments-list.api-spec.ts`; `roster.spec.ts` |
+| US4 | 13 roster page | `enrollments-list.api-spec.ts`; `ImportSummaryPanel.test.tsx` "numbers and rows"; `RosterPage.test.tsx`; `roster.spec.ts` |
 | US5 | 1 suspend | `enrollment-status.api-spec.ts` "suspend"; `enrollment-status.spec.ts` (T-1.5-1) |
-| US5 | 2 empty reason | `enrollment-status.api-spec.ts` "400"; `enrollment-status.spec.ts` (T-1.5-2) |
+| US5 | 2 empty reason | `enrollment-status.api-spec.ts` "400"; `ChangeStatusDialog.test.tsx` "Save disabled"; `enrollment-status.spec.ts` (T-1.5-2) |
 | US5 | 3 reactivate | `enrollment-status.api-spec.ts` "reactivate"; `enrollment-status.spec.ts` (T-1.5-3) |
 | US5 | 4 withdraw, complete | `enrollment-status.api-spec.ts` "withdrawn", "completed" |
 | US5 | 5 teaches the class | `enrollment-status.api-spec.ts` "membership_exclusive" |
@@ -302,7 +307,7 @@ The backend share is the largest: if two people work on the backend, one takes s
 | US5 | 7 not allowed | `enrollment-status.api-spec.ts` permission cases |
 | US5 | 8 grant delegation | `roster-delegation.api-spec.ts` "grant"; `enrollment-status.spec.ts` "delegation" |
 | US5 | 9 remove delegation | `roster-delegation.api-spec.ts` "remove" |
-| US5 | 10 no responsible lecturer | `roster-delegation.api-spec.ts` "no_responsible_lecturer" |
+| US5 | 10 no responsible lecturer | `roster-delegation.api-spec.ts` "no_responsible_lecturer"; `RosterPage.test.tsx` "check box disabled" |
 | US5 | 11 history | `enrollment-status.api-spec.ts` "history newest first" |
 | US5 | 12 any status to any other | `enrollment-status.api-spec.ts` "completed → suspended", "withdrawn → active" |
 | – | FR-030 audit | `audit.api-spec.ts` |
@@ -314,3 +319,15 @@ The backend share is the largest: if two people work on the backend, one takes s
 - [ ] T074 [P] [US4] Add `roster-email-mismatch.xlsx` to the fixtures and a case to `backend/test/classes/roster-import.api-spec.ts`: a row with an existing student code and another e-mail → rejected with `email_mismatch`, no enrollment, the account keeps its e-mail → verify: fails before T075
 - [ ] T075 [US4] In `backend/src/classes/roster-import.service.ts` (`validateRows`) reject such a row with reason `email_mismatch`; show the reason text in `RosterPage` → verify: T074 passes
 - T071 is done for the two open decisions; its answers are in `Questions_Human.md`.
+
+## Changes after the decisions of 14 Nov 2026
+
+The web client gets unit tests with Vitest and React Testing Library (`Questions_Human.md` E8). Five new tasks, numbered on from T075 and placed first under "Frontend for User Story" of their story; they run with `npm test` in `frontend/` (feature 001, T061):
+
+- T076 (story 1): course form and term form.
+- T077 (story 2): "My classes", the class page frame, the Admin class list.
+- T078 (story 3): teaching assignments page.
+- T079 (story 4): result panel of the roster import and the roster page.
+- T080 (story 5): status change form that requires a reason, delegation check box.
+
+The client tasks T013, T014, T027–T029, T039, T053, T054, T064 and T066 name these tests in their verification. No backend task changes. E3 (a refusal by a business rule answers 409 with the rule id) is confirmed; the 422 of T044 (`roster_file_invalid`) is an invalid file, not a business rule, and stays.

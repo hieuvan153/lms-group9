@@ -23,7 +23,7 @@ Source: `database/01_schema.sql` (21 enum types, 37 business tables and the infr
 | Owner (`POSTGRES_USER`) | `db-setup`, `prisma db pull`, the Jest runs | Owns all objects |
 | `lms_app` (name from `APP_DB_USER`) | The api container, the seed run inside it | See below |
 
-`database/setup/app_role.sql` (idempotent; run by `db-setup` after the three scripts):
+`database/setup/app_role.sql` (idempotent; run by `db-setup` after the three scripts; decided 14 Nov 2026: it stays a separate file and is not merged into the three scripts):
 
 - create the login role if it does not exist; set its password from `APP_DB_PASSWORD`;
 - `GRANT CONNECT` on the database, `GRANT USAGE` on schema `public`;

@@ -52,6 +52,6 @@ Decisions with a real alternative. Sessions on the server, an HttpOnly cookie, C
 
 ## R9. Module of `UsersService`
 
-- **Decision**: module `auth` (see plan.md D1).
+- **Decision**: module `auth` (see plan.md D1). Confirmed by the Tech Lead on 14 Nov 2026 (`Questions_Human.md` E10); `class-diagram.md` is corrected to match.
 - **Rationale**: the dependency table of Architecture 3.3 forbids `auth` → `admin` and `classes` → `admin`, but both `AuthService` and `RosterImportService` need the service. Placing it in `auth` satisfies the table and gives the user tables one owner.
-- **Alternatives considered**: keep it in `admin` as the class table says and let `auth` and `classes` read and write the user tables through `prisma` themselves (three modules writing `users`, against rule 6); move it to `policy` (policy is for permission checks and must stay free of writes).
+- **Alternatives considered**: keep it in `admin`, where the class table had it until 14 Nov 2026, and let `auth` and `classes` read and write the user tables through `prisma` themselves (three modules writing `users`, against rule 6); move it to `policy` (policy is for permission checks and must stay free of writes).

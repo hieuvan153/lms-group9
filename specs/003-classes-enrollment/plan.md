@@ -16,7 +16,7 @@ Fill the module `classes` with the design classes of Class Diagram 4b (`ClassesC
 
 **Storage**: PostgreSQL 18; tables `courses`, `academic_terms`, `classes`, `teaching_assignments`, `enrollments`, `enrollment_status_history`, `audit_logs`; read: `departments`, `users`, `user_roles`, `student_profiles`, `lecturer_profiles`. Accounts are written only through `UsersService` (feature 002). The roster file is held in memory during the import and not stored.
 
-**Testing**: Jest unit tests beside the code, Supertest API tests in `backend/test/classes`, Playwright journeys in `e2e/tests`
+**Testing**: Jest unit tests beside the code, Supertest API tests in `backend/test/classes`, Vitest with React Testing Library for the unit tests of the client, beside the code; Playwright journeys in `e2e/tests`
 
 **Target Platform**: as feature 001
 
@@ -26,7 +26,7 @@ Fill the module `classes` with the design classes of Class Diagram 4b (`ClassesC
 
 **Constraints**: module `classes` may depend only on `auth`, `policy`, `prisma` (Architecture 3.3); no schema change; rules of the database are relied on, not re-implemented
 
-**Scale/Scope**: 24 endpoints, 7 screens or panels, 72 tasks
+**Scale/Scope**: 24 endpoints, 7 screens or panels, 80 tasks
 
 ## Constitution Check
 
@@ -34,7 +34,7 @@ Fill the module `classes` with the design classes of Class Diagram 4b (`ClassesC
 
 | Principle | Result |
 |---|---|
-| I. Requirements come first | Pass. Implements US-1.1 to US-1.5, UC-4, UC-11 to UC-18, BR1, BR2, BR16. Two `[NEEDS CLARIFICATION]` items, each with a default in one place of the code (one query filter; no transition table). |
+| I. Requirements come first | Pass. Implements US-1.1 to US-1.5, UC-4, UC-11 to UC-18, BR1, BR2, BR16. The two `[NEEDS CLARIFICATION]` items of the draft were decided on 13 Nov 2026 (one query filter; no transition table); none remains. |
 | II. The database guards data, the application guards access | Pass. Uniqueness, "one responsible lecturer", "teaching excludes enrollment", history in sync and "no delete" are left to the constraints and triggers listed below. The service adds only what the database does not know: who may act, the two allowed class status changes, the closed-class rule for the import (SRS assumption 4), the Lecturer role of an assignee. |
 | III. Simplicity first | Pass. One new dependency (`exceljs`). Each roster row is one small transaction; no queue, no background job, no stored import record. Changing delegation reuses "end row, insert row". |
 | IV. Think before coding | Pass. Assumptions in the spec; deviations from the diagrams in "Design decisions". |
@@ -97,7 +97,8 @@ frontend/src/
     ├── ChangeStatusDialog.tsx, ImportSummaryPanel.tsx, EnrollmentHistoryDialog.tsx
     ├── CoursesPage.tsx, TermsPage.tsx     Admin
     ├── ClassesAdminPage.tsx               Admin: list, create, activate, close
-    └── TeachingAssignmentsPage.tsx        Admin: assignments of one class
+    ├── TeachingAssignmentsPage.tsx        Admin: assignments of one class
+    └── *.test.tsx                         client unit tests next to the screen they test (tasks T076 to T080)
 e2e/
 ├── fixtures/rosters/*.xlsx                the seven roster files, written by `npm run fixtures:rosters` in backend/
 └── tests/class-setup.spec.ts, my-classes.spec.ts, roster.spec.ts, enrollment-status.spec.ts
@@ -142,7 +143,7 @@ Deviations: `listForUser` takes the `CurrentUser` instead of the id, because rol
 - `create(dto, actor)`: the course must exist and not be archived (else 400 `validation_failed` / 409 `course_archived`), the term must exist (else 400); insert with `status = 'draft'`, `created_by`. `uq_classes_term_code` decides the uniqueness.
 - `activate(classId)`: current status must be `draft` (else 409 `class_status_transition`); update to `active` inside `prisma.transaction`. The deferred rule `classes_active_has_responsible` refuses at COMMIT when no responsible lecturer exists.
 - `close(classId)`: current status must be `active` (else 409 `class_status_transition`); update to `closed`.
-- `listForUser(user)`: union of (a) classes where the user has a current assignment, when the user holds LECTURER, with `myRole` = the `teaching_role`; (b) classes where the user has an `active` enrollment, when the user holds STUDENT, with `myRole` = `student`. All class statuses are included (spec, story 2 scenario 13). Ordered by term start date descending, then class code. The client shows the rows of the role view in use.
+- `listForUser(user)`: union of (a) classes where the user has a current assignment, when the user holds LECTURER, with `myRole` = the `teaching_role`; (b) classes where the user has an `active` enrollment, when the user holds STUDENT, with `myRole` = `student`. Only classes with status `active` or `closed` are included; a draft class is not listed (decided 13 Nov 2026; spec, story 2 scenario 13). Ordered by term start date descending, then class code. The client shows the rows of the role view in use.
 - `get(classId, user)`: the class with course, term, `myRole`, `canManageRoster`, `readOnly` (`status = 'closed'`) and the current responsible lecturer.
 
 ### D5. Teaching assignments
@@ -158,7 +159,7 @@ All in `ClassesService`, each inside `prisma.transaction`, times from `DbClock`.
 
 1. `ClassPolicy.canManageRoster(actor, classId)` else `notAllowed()`. Class `closed` → 409 `class_closed`.
 2. `parseWorkbook(file)`: the name must end in `.xlsx` and the content must load with `exceljs`; first worksheet; row 1 = headers of columns A to C, compared after trimming and lower-casing with `student code`, `full name`, `email` (or `e-mail`). Any failure → 422 `roster_file_invalid` with a message that names the problem (for example "Column 3 must be 'email'."). Returns one `RosterRow { row, studentCode, fullName, email }` per data row; rows with three empty cells are dropped; `row` is the row number in the file (header = 1).
-3. `validateRows(rows)`: per row, set a rejection reason when: `studentCode` empty (`missing_student_code`) or not 1 to 20 letters and digits (`invalid_student_code`); `email` empty (`missing_email`) or not a valid e-mail after lower-casing (`invalid_email`); the e-mail belongs to an account whose student code differs (`email_belongs_to_other_student`, through `UsersService.findByEmail`); no account has the code or the e-mail and `fullName` is empty (`missing_full_name`).
+3. `validateRows(rows)`: per row, set a rejection reason when: `studentCode` empty (`missing_student_code`) or not 1 to 20 letters and digits (`invalid_student_code`); `email` empty (`missing_email`) or not a valid e-mail after lower-casing (`invalid_email`); the e-mail belongs to an account whose student code differs (`email_belongs_to_other_student`, through `UsersService.findByEmail`); the student code belongs to an account whose e-mail differs from the e-mail of the row (`email_mismatch`, through `UsersService.findByStudentCode`; decided 13 Nov 2026); no account has the code or the e-mail and `fullName` is empty (`missing_full_name`).
 4. For each row without a rejection, in file order, one `prisma.transaction`: `UsersService.findOrCreateStudent(studentCode, fullName, email, actor, tx)` → `{ user, created }`; `EnrollmentsService.enroll(classId, user.id, actor, tx)` → `EnrollResult`. When the result is not `enrolled`, the transaction is rolled back, so a refused row creates no account and grants no role.
 5. `EnrollmentsService.enroll`: `ClassPolicy.isTeaching(studentId, classId)` → `{ outcome: 'rejected', reason: 'teaches_class' }`; an enrollment of this student in this class exists → `{ outcome: 'skipped', reason: 'already_enrolled' }` when `active`, else `'enrollment_not_active'` with the status; otherwise insert `enrollments` (`approved_by` = actor) and `enrollment_status_history` (`status` `active`, `changed_by` = actor, `reason` "Roster import") and the audit row → `{ outcome: 'enrolled' }`.
 6. Database fences inside the row transaction: `membership_exclusive` → rejected `teaches_class`; `uq_enrollments_class_student` → skipped `already_enrolled` (two imports at once); read with `ruleIdOf` of feature 001. Any other error → the row is rejected with `could_not_import` and the error is logged with the request id; the import goes on.
@@ -238,10 +239,13 @@ Errors raised by the application:
 |---|---|---|
 | Unit (real database) | `RosterImportService`: `parseWorkbook` and `validateRows` per reason code; `EnrollmentsService.enroll` and `changeStatus`; `ClassesService` status changes, `replaceResponsible`, `setRosterDelegation`, `listForUser` | `backend/src/classes/*.spec.ts` |
 | API | every endpoint: allowed case, refused case per role (Admin, responsible lecturer with and without delegation, supporting lecturer, student, no session); the seven roster files; history and audit rows; same answer for a foreign and an unknown class | `backend/test/classes/*.api-spec.ts` |
+| Client unit | course and term forms (checks in the browser, server message); `MyClassesPage` (rows of the role view, read-only action, filters, empty state); `ClassLayout` (read-only notice, "Not allowed", tabs by `visible`); `TeachingAssignmentsPage` (current and past, confirmation); `ImportSummaryPanel` and `RosterPage` (four numbers, detail rows, file message, closed class); `ChangeStatusDialog` (reason required) and the delegation check box | `frontend/src/features/classes/*.test.tsx` |
 | System | T-1.1-1 to T-1.1-3, T-1.2-1 to T-1.2-3 and T-1.2-5, T-1.3-1 to T-1.3-3, T-1.4-1 to T-1.4-8, T-1.5-1 to T-1.5-3 (class page part), T-7.3-2, T-7.3-3, T-7.3-5 | `e2e/tests/*.spec.ts` |
 | Manual | SC-001 with a stopwatch; a 200-row roster (SC-002) | quickstart.md |
 
 Tests never change the seed classes: each test builds its own class, lecturers and students with the factories and imports the roster fixtures into it. The roster fixtures use the e-mails and codes of the test plan only in the Playwright journeys, which run on a freshly loaded seed.
+
+Client unit tests (Vitest and React Testing Library, set up by feature 001; decided 14 Nov 2026) are written before the client code of each story (tasks T076 to T080), replace `shared/api/http` with `vi.mock`, and cover client logic only; the journeys of a whole screen stay with Playwright.
 
 ## Complexity Tracking
 
@@ -264,3 +268,10 @@ From `Questions_Human.md` (B5 to B10). Two answers change the design:
 2. **Existing student code with a different e-mail (open question 4): the row is rejected.** In `RosterImportService.validateRows`, after the format checks: when an account with the student code exists and its e-mail (lower-cased) differs from the e-mail of the row, the row gets `{ outcome: 'rejected', reason: 'email_mismatch' }` and `findOrCreateStudent` is not called for it. The summary shows "E-mail differs from the account of this student code". Add one fixture file `roster-email-mismatch.xlsx` and one case in `roster-import.api-spec.ts`.
 
 Answered as assumed, no change: open question 2 (any status change), 3 (department of a course), 5 (no manual single enrollment). Open question 6 (place of the delegation switch) follows the sketch.
+
+## Decisions of 14 Nov 2026
+
+From `Questions_Human.md`, section E:
+
+- **Client unit tests (E8).** The client code of every story gets unit tests with Vitest and React Testing Library (set up by feature 001; run with `npm test` in `frontend/`). New tasks, each placed before the client tasks of its story: T076 (story 1), T077 (story 2), T078 (story 3), T079 (story 4), T080 (story 5). No change to the API, the data model or the screens.
+- **Error status of a business rule (E3): 409 with the rule id.** Confirmed; the tables above already follow it. The one 422 of this feature, `roster_file_invalid`, is the case "a file's content is invalid" of `specs/README.md`, not a business rule, and stays.

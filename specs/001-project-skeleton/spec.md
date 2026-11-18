@@ -108,7 +108,7 @@ A developer opens a pull request. The style, type, unit and API checks run witho
 **Acceptance Scenarios**:
 
 1. **Given** a pull request that changes API code or the SQL scripts, **When** it is opened or updated, **Then** the API checks run: style, formatting, types, unit tests with a coverage report, and API tests against a database built from the scripts and loaded with the seed.
-2. **Given** a pull request that changes web client code, **When** it is opened or updated, **Then** the client checks run: style, formatting, types and a production build.
+2. **Given** a pull request that changes web client code, **When** it is opened or updated, **Then** the client checks run: style, formatting, types, the unit tests of the client and a production build. (Unit tests added by the decision of 14 Nov 2026.)
 3. **Given** the committed data-access definitions no longer match the SQL scripts, **When** the API checks run, **Then** they fail and name the definitions as out of date.
 4. **Given** the unit tests cover less than 80% of the statements of services and permission policies, **When** the API checks run, **Then** they fail.
 5. **Given** a developer wants to check before pushing, **When** they run the documented commands locally, **Then** the same checks run with the same result.
@@ -147,10 +147,10 @@ A developer opens a pull request. The style, type, unit and API checks run witho
 - **FR-015**: A seed command MUST load the fictional test data of section 4 of the Sprint 1 test plan (accounts, term, courses, classes, teaching assignments, enrollments, materials with their stored files and the one publication) into an empty database. (Story 4)
 - **FR-016**: The seed MUST take the two seed passwords (ordinary and temporary) from the local settings, store them only in protected form, and stop without writing when one is missing or shorter than 10 characters. (Story 4; test plan section 4; US-7.2)
 - **FR-017**: A documented reset command MUST bring a development or test database back to "scripts applied, no data", so that the seed can be loaded again. (Story 4; test plan section 4)
-- **FR-018**: The API project and the web client project MUST each offer commands for style check, format check, type check and build; the API project also for unit tests with coverage and for API tests; the end-to-end project for running the browser journeys. (Story 5)
+- **FR-018**: The API project and the web client project MUST each offer commands for style check, format check, type check and build; the API project also for unit tests with coverage and for API tests; the web client project also for unit tests (Decided 14 Nov 2026); the end-to-end project for running the browser journeys. (Story 5)
 - **FR-019**: The automatic checks MUST run on every pull request that touches the matching part of the repository (API and SQL scripts; web client) and on `main`, on a database built from the SQL scripts. (Story 5; NFR11)
 - **FR-020**: The API checks MUST fail when the committed data-access definitions differ from the ones generated from the scripts, and when unit tests cover less than 80% of the statements of services and permission policies. (Story 5; NFR11; test plan 2.4)
-- **FR-021**: The skeleton MUST contain one worked example per test level (a unit test, an API test and a browser journey for the health address and the start page) that later features copy. (Story 5; test plan 2.6, risk "most developers are new")
+- **FR-021**: The skeleton MUST contain one worked example per test level (a unit test, an API test and a browser journey for the health address and the start page, and a unit test of the web client for the request helper and the start page) that later features copy. (Story 5; test plan 2.6, risk "most developers are new")
 - **FR-022**: Automated tests MUST run against a real database built from the SQL scripts and loaded with the seed; a test run MUST refuse to reset a database whose name does not end in `_test`. (Stories 4 and 5; test plan 2.2)
 
 ### Key Entities
@@ -175,11 +175,24 @@ A developer opens a pull request. The style, type, unit and API checks run witho
 
 - Each team laptop has a container runtime with the compose command installed; nothing else has to be installed to run the system. Developers who change code also install the JavaScript runtime version named in the repository.
 - On a laptop the secure connection uses a locally issued certificate. A browser shows a certificate warning until that certificate is trusted on the device; this is accepted for development and the demo.
-- The API's own database account is created by the set-up job from a new script kept next to the SQL scripts. It grants and removes rights only; it changes no table, constraint, trigger or view. The database owner is asked to confirm this at review, because the file lives under `database/`.
+- The API's own database account is created by the set-up job from a new script kept next to the SQL scripts. It grants and removes rights only; it changes no table, constraint, trigger or view. (Decided 14 Nov 2026: it stays a separate file, `database/setup/app_role.sql`; it is not merged into the three SQL scripts.)
 - The seed adds one department (`SE`, "Software Engineering Department", no leader) because the schema requires a department for every course and every lecturer; the test plan does not name one.
 - The seed gives all eight accounts a local password, as the test plan says ("seed accounts have local passwords so tests do not depend on Microsoft"); students and lecturers of the seed are therefore test accounts.
 - Material M3 "DB syllabus" is stored with category syllabus and with A1 as its creator, because course `DB101` has no class and no lecturer in the seed.
 - The upload files and roster files named in the test plan (for example `roster-new.xlsx`, `over-50MB.pdf`) are inputs of the tests of features 003 and 004 and are created there, not by this feature.
 - The browser journeys (system test) are run by the tester on the test machine and locally; they are not part of the pull-request checks, which follow section 2.3 of the test plan (unit tests, integration tests, SQL smoke test).
-- The web client has no unit-test runner in Sprint 1: the test plan sets no coverage goal for screens and tests them through the browser journeys.
+- The web client has unit tests of its own (Decided 14 Nov 2026; the draft had browser journeys only). They cover client logic: form validation, data hooks and what a screen shows per role or state. They sit next to the code and run in the pull-request checks of the client. Screens as a whole are still tested through the browser journeys.
+- No coverage threshold is set for the web client: the 80% of NFR11 stays the goal for services and permission policies. The decision of 14 Nov 2026 does not name a figure for the client; to be confirmed.
 - Sign-in, sessions and permission guards are not part of this feature; the health address is the only endpoint and needs no sign-in. Feature 002 adds them.
+
+## Decisions of 14 Nov 2026
+
+Answered by the Tech Lead (`Questions_Human.md`, section E):
+
+- E3: a business rule that refuses a request answers status 409 with the rule id as error code, as `specs/README.md` says (FR-008 and SC-003 confirmed).
+- E4: the SQL scripts are the only source of schema changes; Prisma migrations and `prisma db push` are not used (FR-003 and FR-006 confirmed).
+- E5: the rights of the API's database account stay in a separate file, `database/setup/app_role.sql`.
+- E6: the data-access model of table `classes` keeps the introspected name `classes`; the definitions are never edited by hand (FR-006 confirmed).
+- E7: validation errors are joined in one `message`; the response envelope gets no per-field errors, and forms also validate in the browser (FR-011 confirmed).
+- E8: the web client gets unit tests, run with Vitest and React Testing Library and included in the pull-request checks of the client (changed from the draft; FR-018, FR-021, story 5 scenario 2).
+- E9: the JavaScript runtime is Node.js 24 LTS.

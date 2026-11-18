@@ -131,10 +131,13 @@ Số trang là số ghi ở góc slide "11 - User Experience".
 
 ## Điểm cần nhóm xem lại
 
+Đã chốt ngày 2026-11-13 (SRS v1, mục 9):
+
+- UI 6: Admin tự gõ mật khẩu tạm (hiện dấu chấm)
+- UI 2: lớp ở trạng thái Draft không hiện trong danh sách của sinh viên và giảng viên, chỉ Admin thấy. Hình UI 2 còn vẽ một lớp Draft trong danh sách của giảng viên, cần vẽ lại
+
 Các chi tiết dưới đây do bản phác thảo tự chọn, SRS v1 chưa nói rõ:
 
-- UI 6: Admin tự gõ mật khẩu tạm (hiện dấu chấm) hay hệ thống tự sinh
-- UI 2: giảng viên có thấy lớp ở trạng thái Draft trong danh sách của mình hay không
 - UI 5: nhãn "Scheduled" cho học liệu đã công bố nhưng chưa đến giờ phát hành
 - UI 4: nút "Import again" trong bảng kết quả, và việc nút "Save" bị khóa khi chưa nhập lý do
 - Tên người, mã lớp, email và địa chỉ trang trên hình chỉ là dữ liệu minh họa

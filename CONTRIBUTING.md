@@ -83,7 +83,7 @@ Configuration items are everything in this repository: code, SQL scripts, docume
 - The files in `database/` are the baseline. Change them in a pull request; never alter a shared database by hand.
 - Load order is `01_schema.sql` → `02_business_rules.sql` → `03_views.sql`. Run `database/tests/smoke_test.sql` before pushing; CI runs it again.
 - When a table or column changes, update `database/erd.mmd` and `database/LMS_database_design.md` in the same pull request, and ask the Tech Lead to refresh the diagrams under `docs/design/`.
-- Once the backend exists, every schema change ships as a migration committed with the code that needs it.
+- Schema changes are made only in the SQL scripts of `database/`. Prisma migrations and `prisma db push` are not used; after a schema change the Prisma schema is introspected again from the database (`prisma db pull`) and committed with the code that needs the change.
 
 ## Documents
 

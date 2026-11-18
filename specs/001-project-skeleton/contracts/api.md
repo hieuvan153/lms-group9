@@ -40,6 +40,8 @@ Errors:
 | An upload is larger than the limit of its endpoint | 413 | `file_too_large` | "The file is too large." |
 | Anything unexpected | 500 | `internal_error` | "Something went wrong. Reference: <request id>" |
 
+A validation failure is not split per field: `error.message` is one text (decided 14 Nov 2026). Forms also validate in the browser; the server stays the check that counts.
+
 401 `unauthenticated` is added by feature 002.
 
 Headers:
