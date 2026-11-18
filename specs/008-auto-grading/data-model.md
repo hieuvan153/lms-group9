@@ -2,14 +2,16 @@
 
 This feature adds no table, column, constraint or trigger. Names are those of `database/01_schema.sql` (section 7), `database/02_business_rules.sql` (R0, R12) and `database/03_views.sql`.
 
+Multiple-answer questions (story 4, decided 14 Nov 2026) cannot be stored by this schema. The change is requested as SCR-1 in `specs/005-question-bank/plan.md` and is made by the database owner. Everything marked "SCR-1" below does not exist yet, and its names are a proposal until that change is merged.
+
 ## 1. Enums
 
 | Enum | Values | Used by this feature |
 |---|---|---|
-| `result_status` | `graded`, `cancelled` | writes `graded` only |
+| `result_status` | `graded`, `cancelled` | writes `graded` only. No feature writes `cancelled` (decided 14 Nov 2026, E1): "cancelled" is read from `attempts.status` |
 | `result_basis` | `auto`, `manual`, `regrade`, `review` | writes `auto` only |
 | `attempt_status` | `in_progress`, `submitted`, `auto_submitted`, `cancelled` | grades `submitted` and `auto_submitted` |
-| `question_type` | `single_choice`, `true_false`, `fill_blank` | decides the rule of `gradeItem` |
+| `question_type` | `single_choice`, `true_false`, `fill_blank`; SCR-1 adds `multiple_choice` | decides the rule of `gradeItem`; any other value is refused by `gradeItem` (the attempt stays not graded) |
 
 ## 2. Tables written
 
@@ -35,7 +37,7 @@ Triggers:
 
 | Trigger / rule id | Effect |
 |---|---|
-| `results_guard` → `results_attempt_finalized` | a result is accepted only for an attempt whose state is not `in_progress` |
+| `results_guard` → `results_attempt_finalized` | a result is accepted only for an attempt whose state is not `in_progress`. An attempt in the state `cancelled` is accepted by the database; the service skips it (plan D7) |
 | `results_marks_consistent` (constraint trigger, deferred to COMMIT, on `results` and on `result_item_marks`) | a `graded` result has one mark for every item of the attempt's assessment and `total_marks` equals their sum |
 | `results_immutable` | `attempt_id`, `version_no`, `status`, `total_marks`, `basis`, `regrade_decision_id`, `review_request_id`, `change_reason`, `created_by`, `created_at` never change |
 | `results_release_once` | review and publication marks are set once (feature 009) |
@@ -60,8 +62,9 @@ Triggers: `result_item_marks_guard` → `result_item_marks_valid` (the item belo
 | `responses` | `assessment_item_id`, `selected_option_id`, `text_answer` | the student's answers (final after finalization: `responses_guard` refuses later saves) |
 | `assessment_items` | `id`, `max_mark`, `question_version_id` | the questions of the assessment and their marks; the frozen version |
 | `question_versions` | `id`, `question_type`, `case_sensitive`, `normalize_whitespace` | type and matching rules of the frozen version (its `status` is not used) |
-| `question_options` | `id`, `question_version_id`, `is_correct` | the correct option of a choice version (`uq_question_options_one_correct`: exactly one) |
+| `question_options` | `id`, `question_version_id`, `is_correct` | the correct option of a choice version (`uq_question_options_one_correct`: exactly one). SCR-1: one or more correct options for a `multiple_choice` version |
 | `question_accepted_answers` | `question_version_id`, `answer_text` | accepted answers of a fill-in-the-blank version |
+| `response_options` (SCR-1) | `attempt_id`, `assessment_item_id`, `option_id` | the options a student ticked in a multiple-answer question |
 
 Views of `03_views.sql` are not used here; they read what this feature writes: `v_current_results`, `v_published_results`, `v_assessment_scores`, `v_published_assessment_scores`.
 
@@ -72,7 +75,8 @@ An attempt, seen from grading:
 ```text
 in_progress ──► submitted / auto_submitted ──(GradingJob, within about 10 s)──► has result version 1 (graded, basis auto)
      │                    │
-     │                    └── no result yet = "not graded"
+     │                    ├── no result yet = "not graded"
+     │                    └──► cancelled (feature 010): never graded afterwards; a result that already exists stays, unchanged
      └──► cancelled: never graded by this feature
 ```
 
@@ -83,6 +87,9 @@ in_progress ──► submitted / auto_submitted ──(GradingJob, within about
 | Graded, something correct | `submitted` / `auto_submitted` | `graded`, `total_marks` > 0 | marks |
 | Graded, nothing correct | `submitted` / `auto_submitted` | `graded`, `total_marks` = 0 | **zero** |
 | Cancelled before grading | `cancelled` | none | **cancelled**, no marks |
+| Cancelled after grading | `cancelled` | version 1 as written: `graded`, with its total | **cancelled**: the stored result does not count |
+
+"Cancelled" is always read from `attempts.status`. No row with `results.status = 'cancelled'` is written by any feature (decided 14 Nov 2026, E1), and a cancellation adds no result version.
 
 A result row is final: it has no state change in this feature. Later versions (2, 3, …) are added by features 009 and 010.
 
@@ -94,6 +101,7 @@ For every `assessment_items` row `i` of the attempt's assessment, with `v` = the
 |---|---|---|
 | `single_choice`, `true_false` | `r.selected_option_id` is the option of `v` with `is_correct` | 0 |
 | `fill_blank` | `r.text_answer` is not null and, after the rules of `v` (`case_sensitive`, `normalize_whitespace`) are applied to both sides, equals one `answer_text` of `v` | 0 |
+| `multiple_choice` (SCR-1) | the set of `response_options.option_id` of the attempt for `i` equals the set of options of `v` with `is_correct` | 0, also when nothing is ticked |
 
 `result_item_marks.marking_version_id` = `v.id`. `results.total_marks` = Σ `awarded_mark`.
 

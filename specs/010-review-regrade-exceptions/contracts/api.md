@@ -24,16 +24,16 @@ Marks are numbers with at most two decimals. Times are ISO instants.
 | `student` | `{ id, studentCode, fullName }` | present for lecturers; absent for the student |
 | `item` | `{ assessmentItemId, position }` \| null | null = the whole result |
 | `reason` | string | |
-| `status` | `'open'` \| `'accepted'` \| `'rejected'` \| `'withdrawn'` | |
+| `status` | `'open'` \| `'accepted'` \| `'rejected'` \| `'withdrawn'` | `withdrawn` exists in the database type and is never returned: no operation sets it |
 | `submittedAt` | string | |
 | `closedAt` | string \| null | |
 | `decidedBy` | `{ id, fullName }` \| null | |
 | `decisionNote` | string \| null | |
 | `resultingVersionNo` | integer \| null | version created by an acceptance |
 
-**AttemptReviewState**: `{ reviewDeadline: string, windowOpen: boolean, requests: ReviewRequest[] }` (requests newest first)
+**AttemptReviewState**: `{ reviewDeadline: string, windowOpen: boolean, requests: ReviewRequest[] }` (requests newest first). `reviewDeadline` is the first publication of a result of the attempt plus 7 × 24 hours; it is the same before and after a correction.
 
-**VersionKey**: `{ questionVersionId, versionNo, questionType, prompt, options: [{ position, content, isCorrect }], acceptedAnswers: string[], caseSensitive: boolean, normalizeWhitespace: boolean, reviewedAt }`
+**VersionKey**: `{ questionVersionId, versionNo, questionType, prompt, options: [{ position, content, isCorrect }], acceptedAnswers: string[], caseSensitive: boolean, normalizeWhitespace: boolean, reviewedAt }`. `questionType` is `single_choice`, `true_false` or `fill_blank`; after schema change request SCR-1 (`specs/005-question-bank/plan.md`) also `multiple_choice`, whose `options` may have several entries with `isCorrect: true`. The shape does not change.
 
 **RegradeItem**: `{ assessmentItemId, position, maxMark, questionType, prompt (first 200 characters), deliveredVersionNo, versionInUseNo }`
 
@@ -67,7 +67,9 @@ Marks are numbers with at most two decimals. Times are ISO instants.
 
 Notes:
 
-- `reviewDeadline` is the publication time of the latest published result version plus 7 days; `windowOpen` compares it with the database time.
+- `reviewDeadline` is the earliest publication time among the result versions of the attempt plus 7 × 24 hours (decided 14 Nov 2026); `windowOpen` compares it with the database time. A corrected version that is published later changes neither: after a correction on day 6 the student may still send a request until the same `reviewDeadline`; after a correction on day 8 `windowOpen` is false and `POST` answers 409 `review_window_closed`.
+- `POST …/decision` is not limited by `reviewDeadline`: a request that was sent in time can be decided later.
+- A cancelled attempt: `POST …/review-requests` answers 409 `review_requests_published_result`, and an acceptance answers 409 `attempt_cancelled`; the result of a cancelled attempt does not count and is not corrected.
 - An acceptance creates the next result version (cause `review`), published at once when the replaced version was published, notifies the student (`review_decision`) and writes the audit entries `review_request.decide` and `result.correct`. A rejection changes no result, notifies the student and writes `review_request.decide`.
 - There is no endpoint that withdraws, edits or deletes a request, or that corrects a result without a request.
 
@@ -91,7 +93,7 @@ POST /api/review-requests/0193…/decision
 Notes:
 
 - The version in use ("from") is not sent: the server takes the delivered version of the item or the corrected version of the item's latest decision.
-- A regrading gives every graded, submitted attempt of the assessment a new result version (cause `regrade`), published at once where the replaced version was published; students whose published total changed are notified (`result_corrected`); one audit entry `regrade.decide`.
+- A regrading gives every graded, submitted attempt of the assessment a new result version (cause `regrade`), also when its total does not change, published at once where the replaced version was published; cancelled attempts get none; students whose published total changed are notified (`result_corrected`); one audit entry `regrade.decide`.
 - There is no endpoint that changes or deletes a decision.
 
 ## Exceptions (`ExceptionsController`, module `attempts`)
@@ -117,7 +119,7 @@ Effects (applied by the database in the same transaction):
 
 - `time_extension`: with an attempt of the student in progress, its `deadlineAt` is later by `extraMinutes` and `attempt` shows it; without one, `attempt` is null and the minutes are added to the student's next attempt of this assessment.
 - `extra_attempt`: the student may start one more attempt; with a window, also while the assessment is closed, inside the window; the replaced attempt, when named, no longer counts; the score rule of the exception applies to the student in this assessment.
-- `cancellation`: the attempt has `status` `cancelled`; it still counts as a used attempt.
+- `cancellation`: the attempt has `status` `cancelled`; it still counts as a used attempt. Nothing is written to its result versions; every result endpoint shows the attempt as cancelled from the attempt's status.
 
 Each exception notifies the student (`exception_decision`) and writes the audit entry `assessment_exception.record`. There is no endpoint that changes or deletes an exception.
 

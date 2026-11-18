@@ -2,6 +2,8 @@
 
 For a developer or the tester. This feature has no screen: the checks take an attempt through the screens of feature 007 and then read the result rows in the database. Internal contract: [contracts/api.md](contracts/api.md).
 
+Parts A to E are also what the team shows in the Sprint 2 review (decided 14 Nov 2026, C22). Part F waits for the database change SCR-1.
+
 ## Prerequisites
 
 1. Features 001 to 003 and 005 to 007 are running (`docker compose up -d --build`), with `OIDC_STUB=true`, `ALLOW_TEST_ACCOUNTS=true`, `AUTO_SUBMIT_INTERVAL_MS=30000` and `GRADING_INTERVAL_MS=10000`.
@@ -59,8 +61,10 @@ The other rule combinations ("match case" on, "ignore extra spaces" off, accente
 | 3 | As S2 start attempt 3, select "Incremental development" for Q1, submit | The submission is confirmed as usual |
 | 4 | Wait 30 seconds; run Q | S2 attempt 3: `submitted`, all result columns empty: **not graded**, and not 0 |
 | 5 | Set `GRADING_INTERVAL_MS=10000` again, `docker compose up -d api`; wait 15 seconds after the start; run Q | S2 attempt 3 now has version 1, total `2.00`: the attempt left over from the stop was graded |
+| 6 | Cancel a graded attempt as the database owner (the screen for it comes with feature 010): `UPDATE attempts SET status = 'cancelled' WHERE id = '<S2 attempt 2 id>';` wait 15 seconds; run Q | S2 attempt 2: status `cancelled`; its result row is unchanged (version 1, `graded`, total `0.00`) and no second row was added. The result no longer counts: readers take "cancelled" from the attempt |
+| 7 | `SELECT count(*) FROM results WHERE status = 'cancelled';` | `0`: nothing writes the result state `cancelled` |
 
-A cancelled attempt (no result) cannot be produced through a screen before feature 010; it is covered by `grading-sweep.spec.ts` "cancelled".
+An attempt cancelled before grading (no result) arises when an attempt in progress is cancelled: by cancelling its assessment (features 006 and 007) or by the cancellation exception of feature 010. It is not produced here, because cancelling "Week 3 quiz" would end the other parts; it is covered by `grading-sweep.spec.ts` "cancelled".
 
 ## D. Frozen version and immutability
 
@@ -79,6 +83,17 @@ A cancelled attempt (no result) cannot be produced through a screen before featu
 |---|---|---|
 | 1 | After any submission: `SELECT r.created_at - t.finalized_at AS delay FROM results r JOIN attempts t ON t.id = r.attempt_id ORDER BY r.created_at DESC LIMIT 5;` | Every delay is under 30 seconds (usually under 11) |
 | 2 | After the load test of feature 007 (quickstart part H), one minute after the run: `SELECT count(*) FILTER (WHERE r.id IS NULL) AS not_graded, count(*) AS attempts FROM attempts t JOIN assessments a ON a.id = t.assessment_id AND a.title = 'Load quiz' LEFT JOIN results r ON r.attempt_id = t.id;` | `not_graded` 0 of 30 |
+
+## F. Multiple answers (story 4, after SCR-1)
+
+Only when SCR-1 (`specs/005-question-bank/plan.md`) is in the database and features 005 to 007 handle the type. Preparation through their screens: a question MQ of the type "Multiple answers", worth 2 marks, with four options of which the first and the third are correct, approved; a published practice assessment "Multi quiz" in class `SE101-A` with MQ and 3 attempts. Use query Q with the title 'Multi quiz'.
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | As `s1@lms.test` start "Multi quiz"; tick the first and the third option; submit; wait 15 seconds; run Q | S1 attempt 1: total `2.00`, marks `1:2.00` |
+| 2 | As S1 start attempt 2; tick only the first option; submit; wait; run Q | S1 attempt 2: total `0.00`, marks `1:0.00` (no partial marks) |
+| 3 | As `s2@lms.test` start attempt 1; tick the first, the third and the fourth option; submit; wait; run Q | S2 attempt 1: total `0.00` |
+| 4 | As S2 start attempt 2; tick the first option, then remove the tick; submit; wait; run Q | S2 attempt 2: result `graded`, total `0.00`: nothing ticked is zero, not "not graded" |
 
 ## Automated checks
 

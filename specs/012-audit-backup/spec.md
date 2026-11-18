@@ -60,9 +60,15 @@ The list (NFR7: roles, enrollment, publication, assessments, results; Architectu
 | Enrollment and teaching | enrollment created, enrollment status changed; teaching assignment started, ended, responsible lecturer replaced; roster delegation granted, removed |
 | Publication of materials | material published, hidden, shown again, published version switched, release conditions changed |
 | Question banks | bank permission granted, revoked |
-| Assessments | assessment published, cancelled, replaced; exam submitted for approval, approved, rejected, returned to draft; exam window recorded; exception recorded (time extension, extra attempt, cancellation of an attempt); an attempt finished after the student's enrollment stopped being active (BR23); responses released; correct answers released |
+| Assessments | assessment published, cancelled, replaced; exam submitted for approval, withdrawn from approval, approved, rejected, returned to draft; exam window recorded; exception recorded (time extension, extra attempt, cancellation of an attempt); an attempt finished after the student's enrollment stopped being active (BR23); responses released; correct answers released |
 | Results | results published; score corrected; review request decided; regrading decided |
 | Operations | backup created; restore performed |
+
+The Product Owner confirmed this list as sufficient: no area is added (Decided 14 Nov 2026). It was checked against the other decisions of that day:
+
+- **Withdrawal from approval** (a lecturer takes an exam back while it waits for approval) is added to the Assessments line: it is one more step of the approval of an exam, and every other step of it is already in the list.
+- **Cancelling an assessment** stays one entry, with who, when and why. The attempts in progress that are cancelled as its consequence get no entry of their own: the system cancels them, and they are found through the assessment that the entry names.
+- **Not added**: archiving a question (like an edit of a question, it changes no permission), deadline reminders (notifications that the system creates, not a change of roles, enrollment, publication, assessments or results), announcements and changes of a class's status.
 
 **Acceptance Scenarios**:
 
@@ -109,7 +115,7 @@ After data was lost or damaged, the system is brought back to the state of a cho
 5. **Given** a second machine with a fresh installation, **When** a backup from the first machine is restored there, **Then** the system works on the second machine. (NFR10: restore test once before the demo)
 6. **Given** a finished restore, **When** A1 opens the audit log, **Then** an entry "restore performed" with the name of the backup exists, with "System" as actor.
 
-A restore is [NEEDS CLARIFICATION: UC-25 lets the Admin choose a backup and confirm the restore inside the application; Architecture 6.1 stops the application before the data is replaced, which the application cannot do to itself. Is it accepted that the restore is a documented procedure run on the server machine by the person who operates it, while the "Backups" page lists the backups and shows the procedure?] The plan implements the procedure on the server machine.
+A restore is a written procedure that the person who operates the server machine runs there with a script; the "Backups" page lists the backups and shows the procedure. It is not a button inside the application: Architecture 6.1 stops the application before the data is replaced, which the application cannot do to itself. UC-25's "choose a backup and confirm" happens in the script. (Decided 14 Nov 2026)
 
 ---
 
@@ -137,7 +143,7 @@ Audit log (US-7.5)
 - **FR-002**: An Admin MUST be able to filter the entries by period (start and end date), by actor (part of the name or e-mail) and by kind of change (the kind of record, or the action). Filters combine. (Story 1; UC-23 step 3)
 - **FR-003**: Only a user who holds the Admin role may read audit entries; everyone else MUST be refused with "Not allowed", on the page and on a direct request. (Story 1; UC-23 1a; BR1)
 - **FR-004**: The system MUST offer no way to change or delete an audit entry, and the database MUST refuse such a change from the application's account. (Story 1; US-7.5; Architecture 6.2)
-- **FR-005**: An audit entry MUST NOT contain a password in any form, an answer key, the content of a response or a mark. Entries about results identify the result, its version numbers, the actor and the reason. (Stories 1 and 2; BR12; Architecture 6.3) [NEEDS CLARIFICATION: BR11 says a score correction "records who, when, the old and new scores and the reason", US-7.5 says entries show "old and new values", and BR12 keeps grading away from the Admin. This spec keeps the old and new scores in the result history, which the lecturers of the class and the student read, and keeps them out of the audit entry that the Admin reads. Is that the intended reading?]
+- **FR-005**: An audit entry MUST NOT contain a password in any form, an answer key, the content of a response or a mark. Entries about results identify the result, its version numbers, the actor and the reason. (Stories 1 and 2; BR12; Architecture 6.3) The old and new scores of a correction (BR11) are kept in the result history, which the lecturers of the class and the student read; the audit entry that the Admin reads holds identifiers and version numbers only. (Decided 14 Nov 2026)
 - **FR-006**: Each change in the list of story 2 MUST write one audit entry with actor, time, action, changed record, old and new values and, where the change has one, the reason. (Story 2; NFR7; BR15)
 - **FR-007**: The audit entry MUST be saved together with its change: either both are saved or neither. A refused change leaves no entry. (Story 2; Architecture 6.2)
 - **FR-008**: An entry written by the system without a signed-in user MUST have no actor and be shown as "System". (Story 1; Architecture 6.2)
@@ -160,7 +166,7 @@ Restore (US-7.6)
 - **FR-019**: During a restore the application MUST be stopped, and it MUST be started again afterwards. (Story 4; Architecture 6.1 restore steps 1 and 4)
 - **FR-020**: A finished restore MUST write an audit entry without actor that names the restored backup. (Story 4; Architecture 6.2 "covers ... backups")
 - **FR-021**: The restore procedure MUST be written down step by step where the team keeps its operating instructions, and MUST be carried out once on a second machine before the demo, with the result recorded in the test report. (Story 4; NFR10; Architecture 6.1 "Restore test")
-- **FR-022**: The system MUST NOT delete audit entries or backups automatically. (BR15; decision on retention)
+- **FR-022**: The system MUST NOT delete audit entries or backups automatically. A backup stays until a person removes it by hand. (BR15; decision on retention; Decided 14 Nov 2026)
 
 ### Key Entities
 
@@ -182,13 +188,24 @@ Restore (US-7.6)
 
 ## Assumptions
 
-- **Entries are written by each feature.** Features 002 to 006, 009 and 010 specify the audit entries of their own changes, written together with the change. This feature adds the page, checks the whole list with one test, and adds the entry wherever a listed change turns out to have none.
-- **List of audited changes.** NFR7 names roles, enrollment, publication, assessments and results; Architecture 6.2 adds backups; BR15 adds permission changes. The list in story 2 is this spec's reading of those words. Sign-in and sign-out, reading of data, saving of answers, automatic submission and grading, uploads of material versions, edits of questions and announcements are not in it.
+- **Entries are written by each feature.** Features 002 to 006, 009 and 010 specify the audit entries of their own changes, written together with the change. This feature adds the page, checks the whole list with one test, and adds the entry wherever a listed change turns out to have none. That every part of the system writes into the audit log is an accepted exception to the architecture and is recorded there. (Decided 14 Nov 2026)
+- **List of audited changes.** NFR7 names roles, enrollment, publication, assessments and results; Architecture 6.2 adds backups; BR15 adds permission changes. The list in story 2 is this spec's reading of those words, and the Product Owner confirmed it as sufficient (Decided 14 Nov 2026). Sign-in and sign-out, reading of data, saving of answers, automatic submission and grading, uploads of material versions, edits and archiving of questions, announcements, changes of a class's status and deadline reminders are not in it.
+- **Attempts cancelled together with their assessment** get no audit entry of their own; the entry of the cancelled assessment is their record (story 2). The decision on cancelling says nothing about the audit log, so this is an assumption to confirm.
 - **Kind-of-change filter.** "Kind of change" (UC-23) is the kind of record (account, enrollment, assessment, result, …) or the start of the action name.
 - **Network address.** Recorded when the earlier feature that writes the entry has it; not shown as a filter.
-- **Backup location.** One folder on the server machine. The copy "off the server machine" of Architecture 6.1 is made by hand by the person who operates the machine; the system does not send backups anywhere.
-- **Backups are not removed** by the system; the operator removes old ones by hand when space is needed.
-- **Restore is rare and is done by the person who operates the server machine**, who also holds the Admin role in the team's setup. See the clarification under story 4.
+- **Backup location.** One folder on the server machine. The copy "off the server machine" of Architecture 6.1 is made by hand by the person who operates the machine; the system does not send backups anywhere. (Decided 14 Nov 2026) That the backup reads the folder of the material files directly is an accepted exception to the architecture and is recorded there. (Decided 14 Nov 2026)
+- **Backups are not removed** by the system; the operator removes old ones by hand when space is needed. (Decided 14 Nov 2026)
+- **Restore is rare and is done by the person who operates the server machine**, who also holds the Admin role in the team's setup. The restore is a written procedure with a script, not a button in the application (Decided 14 Nov 2026; story 4).
 - **A restore brings back the audit log of backup time.** Entries written after the backup are lost with the other data; this is the meaning of "the state of the backup".
 - **The second machine** of the restore test has the repository and the tools of the installation guide, and the same version of the system as the first.
 - **Not in this feature**: retention periods, scheduled backups, encryption of backups, integrity monitoring (BR14, Later), export of the audit log.
+
+## Decisions of 14 Nov 2026
+
+Answered by the Product Owner and the Scrum Master (`Questions_Human.md`, D20 to D23 and E11). All five answers equal what the draft assumed; nothing in the design changes.
+
+- **D20**: the Admin does not see old and new scores in the audit log; an audit entry about a result holds identifiers and version numbers only (FR-005).
+- **D21**: the list of audited changes in story 2 is sufficient; announcements and changes of a class's status are not audited. The list was checked against the other decisions of the day: withdrawal from approval is added to the Assessments line, nothing else changes (see the notes under the list).
+- **D22**: a restore is a written procedure run with a script on the server machine, not a button in the application (story 4).
+- **D23**: a backup is kept until a person removes it by hand, and the copy to another machine is made by hand (FR-022, Assumptions).
+- **E11**: the two exceptions to the architecture are accepted and are recorded as exceptions in `docs/architecture/architecture.md`: every module writes the table `audit_logs`, and the `admin` module reads the folder of the material files for the backup.

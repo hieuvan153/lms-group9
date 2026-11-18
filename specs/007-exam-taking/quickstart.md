@@ -8,6 +8,7 @@ For a developer or the tester. Contract: [contracts/api.md](contracts/api.md). S
 2. Reset and reload the seed (quickstart of feature 001, part B step 7). Class `SE101-A`: S1 and S2 enrolled, L1 responsible, L2 supporting. Assessment AS1 "Week 3 quiz" is published and open: 3 questions (Q1 single choice, Q2 true/false, Q3 fill in the blank), 20 minutes, 3 attempts, score rule Highest. AS1 has no attempt in the seed.
 3. `psql` is reachable for the database checks: `docker compose exec db psql -U lms -d lms`.
 4. Run the parts in order.
+5. Since 14 Nov 2026 the questions, and the four options of Q1, are shown in an order that is shuffled per attempt. The steps name the questions Q1, Q2, Q3 by their content (Q1 "Which process model …?", Q2 the true/false question, Q3 the fill-in question), not by their place on the page.
 
 ## A. List, start, resume (US-4.1, US-4.2)
 
@@ -18,7 +19,7 @@ Sign in as `s1@lms.test`.
 | 1 | Menu "Assessments" | "Week 3 quiz" of `SE101-A`: Open, opening and closing time, 20 minutes, attempts 3 allowed / 0 used / 3 left, score rule Highest, action "Start". "Midterm exam" (a draft) is not listed |
 | 2 | "Start" | A dialog shows the instructions, the duration, the attempts left and the sentence that the time starts now and does not stop |
 | 3 | Confirm "Start" | The exam page opens at `/attempts/<id>`: three questions with their options, no answer marked, time left just under 20:00 in a header that stays visible, save status "Saved" |
-| 4 | Reload the page | The same attempt; the time left has gone on (it is not 20:00 again) |
+| 4 | Reload the page | The same attempt; the time left has gone on (it is not 20:00 again); the questions and the options of Q1 are in the same order as before the reload |
 | 5 | Open "Assessments" in a second tab | "Week 3 quiz": 1 used / 2 left, action "Resume" |
 | 6 | "Resume" | The same attempt page with the same deadline |
 | 7 | Set the clock of the computer two hours ahead, reload the page, then set the clock back | The time left is unchanged by the clock change |
@@ -106,10 +107,53 @@ cd ../e2e && k6 run load/exam-autosave.js   # 30 virtual students: start, save e
 
 Expected: no failed request; the 95th percentile of the save request is under 1,000 ms; afterwards `SELECT status, count(*) FROM attempts a JOIN assessments s ON s.id = a.assessment_id WHERE s.title = 'Load quiz' GROUP BY 1;` shows 30 attempts, none `in_progress` one minute after the run.
 
+## I. Order of questions and options (decision C18)
+
+Uses "Week 3 quiz", after part F. S1 needs an attempt in progress (the one of part F; if its time is over, start the next one), and S2 an attempt left to start (after part E, S2 has used one of three).
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | As S1 on the attempt in progress: write down the order of the three questions and of the four options of Q1 | – |
+| 2 | Reload twice; then open the same address in another browser, signed in as S1 | The same order every time |
+| 3 | As S2 start "Week 3 quiz" and write down the two orders | The same three questions and the same four options. Each attempt has its own order: with three questions and four options, two attempts show exactly the same two orders only in about 1 case of 144, so S2's order normally differs from S1's |
+| 4 | In both attempts look at Q2 | "True" is above "False" in every attempt |
+| 5 | As S1 with the developer tools: look at the answer of `GET /api/attempts/<id>` | `items` and `options` are in the order shown on the page; no item and no option has a field `position` |
+| 6 | As S1 select the option of Q1 that is shown first; database check: `SELECT o.content FROM responses r JOIN question_options o ON o.id = r.selected_option_id WHERE r.attempt_id = '<attempt id>';` | The text of the option that was selected, whatever its place on the page |
+| 7 | As `l1@lms.test`: `SE101-A` → "Assessments" → "Week 3 quiz" (feature 006) | The lecturer sees the questions in the order set for the assessment (Q1, Q2, Q3), not in the order of any attempt |
+
+## J. Cancelled assessment (decision C9)
+
+Needs the cancel action of feature 006. Preparation: as `l2@lms.test` create "Cancel quiz" in `SE101-A` (practice, weekly quiz, opens today 00:00, closes tomorrow, duration 20 minutes, 2 attempts) with Q1 and Q2; as `l1@lms.test` publish it.
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | As S1 start "Cancel quiz" and select an option of Q1. As S2, in a second browser, start it, select an option of Q1, wait for "Saved" and close the window | Both attempts are in progress; "Saved" |
+| 2 | As L1: "Cancel quiz" → "Cancel", reason "Wrong questions" | The assessment is cancelled (feature 006) |
+| 3 | As S1, on the exam page that is still open, select another option of Q1 | "Not saved"; then the page shows "Cancelled" with the sentence "This assessment was cancelled." and no question |
+| 4 | As S1 reload the page | The same message |
+| 5 | As S1 with the developer tools: `POST /api/attempts/<id>/submit`; then `POST /api/assessments/<Cancel quiz id>/attempts` | 200 with `attempt.status` `cancelled` (nothing is submitted); 409 `attempts_published_assessment` |
+| 6 | As S1: menu "Assessments" | "Cancel quiz" is not listed |
+| 7 | At most one minute after step 2, database check: `SELECT t.status, t.finalized_at IS NOT NULL AS closed, (SELECT count(*) FROM responses r WHERE r.attempt_id = t.id) AS answers FROM attempts t JOIN assessments a ON a.id = t.assessment_id WHERE a.title = 'Cancel quiz';` | Two rows `cancelled`, `t`, `1`: S2's attempt was cancelled by the job although S2 was not on the page; the saved answers are kept; S1's second option was not stored |
+| 8 | Database check: `SELECT count(*) FROM notification_events e JOIN attempts t ON t.id = e.entity_id JOIN assessments a ON a.id = t.assessment_id WHERE a.title = 'Cancel quiz' AND e.event_type = 'submission_confirmed';` and `SELECT count(*) FROM audit_logs l JOIN attempts t ON t.id = l.entity_id JOIN assessments a ON a.id = t.assessment_id WHERE a.title = 'Cancel quiz';` | `0` and `0`: no submission confirmation and no audit row per attempt (the audit row of the cancellation itself is `assessment.cancel`, feature 006) |
+| 9 | With feature 008 running, one minute later: `SELECT count(*) FROM results r JOIN attempts t ON t.id = r.attempt_id JOIN assessments a ON a.id = t.assessment_id WHERE a.title = 'Cancel quiz';` | `0`: a cancelled attempt is not graded |
+
+## K. Multiple answers (blocked by SCR-1)
+
+Only after the schema change request SCR-1 of `specs/005-question-bank/plan.md` is merged and features 005 and 008 support the type. Preparation: as L2 create and have approved a multiple-answers question with four options, two of them correct (feature 005); put it into a new practice assessment "Multi quiz" (20 minutes, 3 attempts) and publish it as L1.
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | As S1 start "Multi quiz" | The question shows four check boxes in a shuffled order; nothing says how many options are correct |
+| 2 | Tick two options | "Saving…" then "Saved" after each tick |
+| 3 | Reload | The same two options are ticked, in the same places |
+| 4 | Untick both; reload | "Saved"; no option is ticked; "Submit" counts the question as unanswered |
+| 5 | Tick the two correct options and submit; with feature 008, database check of its quickstart | The question gets the full mark; with one correct and one wrong option ticked in another attempt it gets 0 |
+
 ## Automated checks
 
 ```bash
-cd backend && npm test -- attempts            # unit tests (statements, views, service, job)
+cd backend && npm test -- attempts            # unit tests (statements, order, views, service, job)
 npm run test:api -- attempts                  # API tests, including the simultaneous-request tests
+cd ../frontend && npm test -- attempts        # client unit tests (Vitest): SaveQueue, countdown, pages and dialogs
 cd ../e2e && npx playwright test attempt- exam- my-assessments
 ```

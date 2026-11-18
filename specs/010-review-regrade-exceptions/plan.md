@@ -6,7 +6,7 @@
 
 ## Summary
 
-Three additions to module `results` and one to module `attempts`, all on tables and rules that already exist (R9 to R12 of `02_business_rules.sql`). `ReviewRequestsController` / `ReviewRequestsService` carry the messages of Sequence Diagram 6, parts 2 and 3: a student files a request (the 7-day period is checked in the service, "one open request per target" by the index `uq_review_requests_open`), the responsible lecturer accepts or rejects it. `ResultCorrectionService` is the shared "Correct score": it writes the next result version with copied and changed item marks. `RegradesController` / `RegradeService` record a `regrade_decisions` row and create a new version for every graded attempt of the assessment, marking the question with the corrected version through the marking rule of feature 008; the first grading of later attempts uses the same "effective marking version". `ExceptionsController` / `ExceptionsService` in module `attempts` insert `assessment_exceptions` and, where the exception applies to an attempt, `exception_attempts`; the database triggers then move the deadline or cancel the attempt. Every operation is one transaction with its notification and its audit row.
+Three additions to module `results` and one to module `attempts`, all on tables and rules that already exist (R9 to R12 of `02_business_rules.sql`). `ReviewRequestsController` / `ReviewRequestsService` carry the messages of Sequence Diagram 6, parts 2 and 3: a student files a request (the 7-day period, counted from the first publication of a result of the attempt, is checked in the service, "one open request per target" by the index `uq_review_requests_open`), the responsible lecturer accepts or rejects it. `ResultCorrectionService` is the shared "Correct score": it writes the next result version with copied and changed item marks. `RegradesController` / `RegradeService` record a `regrade_decisions` row and create a new version for every graded attempt of the assessment, marking the question with the corrected version through the marking rule of feature 008; the first grading of later attempts uses the same "effective marking version". `ExceptionsController` / `ExceptionsService` in module `attempts` insert `assessment_exceptions` and, where the exception applies to an attempt, `exception_attempts`; the database triggers then move the deadline or cancel the attempt. A cancellation writes nothing to `results`: the `results` module takes "cancelled" from `attempts.status` when it reads (decision E1 of 14 Nov 2026). Every operation is one transaction with its notification and its audit row.
 
 ## Technical Context
 
@@ -16,7 +16,7 @@ Three additions to module `results` and one to module `attempts`, all on tables 
 
 **Storage**: PostgreSQL 18; tables written: `review_requests`, `results`, `result_item_marks`, `regrade_decisions` (module `results`); `assessment_exceptions`, `exception_attempts` (module `attempts`); `audit_logs`; through `NotificationsService`: `notification_events`, `notifications`. Changed by database triggers as a consequence: `attempts.deadline_at`, `attempts.status`. Read: `attempts`, `responses`, `enrollments`, `student_profiles`, `users`, `classes`, `teaching_assignments`, `assessments`, `assessment_items`, `question_versions`, `question_options`, `question_accepted_answers`; views `v_current_results`, `v_published_results`
 
-**Testing**: Jest unit tests beside the code, Supertest API tests in `backend/test/results/` and `backend/test/attempts/`, Playwright journeys in `e2e/tests/`
+**Testing**: Jest unit tests beside the code, Supertest API tests in `backend/test/results/` and `backend/test/attempts/`, Vitest and React Testing Library unit tests beside the client code (`*.test.tsx`), Playwright journeys in `e2e/tests/`
 
 **Target Platform**: as feature 001
 
@@ -24,7 +24,7 @@ Three additions to module `results` and one to module `attempts`, all on tables 
 
 **Performance Goals**: a regrading of one question for 30 attempts in one transaction within 10 seconds (SC-004); an extension is one insert and takes effect in the same transaction (SC-005)
 
-**Constraints**: `results` may depend only on `attempts`, `notifications`, `auth`, `policy`, `prisma`; `attempts` only on `assessments`, `notifications`, `auth`, `policy`, `prisma` (Architecture 3.3); each table is written by its owner module; no schema change; `notification_event_type` is fixed; one marking rule in the code base (feature 008's), never a second copy
+**Constraints**: `results` may depend only on `attempts`, `notifications`, `auth`, `policy`, `prisma`; `attempts` only on `assessments`, `notifications`, `auth`, `policy`, `prisma` (Architecture 3.3); each table is written by its owner module; no schema change; `notification_event_type` is fixed; one marking rule in the code base (feature 008's), never a second copy; regrading a `multiple_choice` item waits for schema change request SCR-1 (`specs/005-question-bank/plan.md`), the three existing question types do not
 
 **Scale/Scope**: 4 stories, 9 endpoints, 3 new screens and 3 dialogs, changes to 2 pages of feature 009
 
@@ -34,8 +34,8 @@ Three additions to module `results` and one to module `attempts`, all on tables 
 
 | Principle | Result |
 |---|---|
-| I. Requirements come first | Pass. Traces to US-5.7, US-5.8, US-5.9, US-4.5, F5.7 to F5.9, F4.5, BR5, BR6, BR11, BR13, BR18, BR19, the decisions of 12 Nov 2026 (cancelled attempt counts; make-up only as extra attempt), Sequence 6. Three open points are marked in the spec. Nothing of the class diagram is built without a story (`withdraw()`). |
-| II. The database guards data, the application guards access | Pass. One open request per target, final decisions, append-only decisions and versions, complete and consistent item marks, valid regrade chains, the effect of each exception and the attempt limit are the database's (R9 to R12, R7). The services decide who may act (responsible lecturer, owner student) and the two rules the database leaves to them: the 7-day period and "a closed assessment needs a make-up window". Refusals are mapped by rule id. |
+| I. Requirements come first | Pass. Traces to US-5.7, US-5.8, US-5.9, US-4.5, F5.7 to F5.9, F4.5, BR5, BR6, BR11, BR13, BR18, BR19, the decisions of 12 Nov 2026 (cancelled attempt counts; make-up only as extra attempt), Sequence 6. The three open points of the draft were answered on 13 and 14 Nov 2026 (spec, last two sections); no marker remains. Nothing of the class diagram is built without a story (`withdraw()`). |
+| II. The database guards data, the application guards access | Pass. One open request per target, final decisions, append-only decisions and versions, complete and consistent item marks, valid regrade chains, the effect of each exception and the attempt limit are the database's (R9 to R12, R7). The services decide who may act (responsible lecturer, owner student) and the three rules the database leaves to them: the 7-day period, "a closed assessment needs a make-up window", and "the result of a cancelled attempt is not corrected" (rule `results_attempt_finalized` refuses only an attempt in progress). Refusals are mapped by rule id. |
 | III. Simplicity first | Pass. No new dependency. One shared correction function for review and regrade. Exceptions are plain inserts; their effects are the existing triggers. No job, no queue. |
 | IV. Think before coding | Pass. Assumptions in the spec; decisions and rejected alternatives in research.md; open questions below. |
 | V. Surgical changes | Pass. Outside the new files: one changed loader in the grading of feature 008 (`grading-input.ts`, D6), additions to two pages of feature 009, `rule-messages.ts`, the seed, `factories.ts`. |
@@ -64,7 +64,7 @@ backend/
 │   ├── prisma/rule-messages.ts            CHANGED: messages for the rule ids of this feature
 │   ├── results/
 │   │   ├── results.module.ts              CHANGED: classes below
-│   │   ├── review-window.ts               REVIEW_WINDOW_DAYS = 7; reviewDeadline(publishedAt)
+│   │   ├── review-window.ts               REVIEW_WINDOW_DAYS = 7; reviewDeadline(firstPublishedAt)
 │   │   ├── review-requests.controller.ts  ReviewRequestsController
 │   │   ├── review-requests.service.ts     ReviewRequestsService
 │   │   ├── result-correction.service.ts   ResultCorrectionService ("Correct score")
@@ -95,17 +95,20 @@ frontend/src/
 ├── features/results/
 │   ├── routes.tsx                         CHANGED: `classRoutes` entry "Review requests"; route of RegradePage
 │   ├── api.ts                             CHANGED: types and hooks of this feature
-│   ├── MyResultPage.tsx                   CHANGED: review panel (period, own requests, "Request a review")
+│   ├── MyResultPage.tsx                   CHANGED: mounts ReviewPanel
+│   ├── ReviewPanel.tsx                    review panel (period, own requests, "Request a review")
 │   ├── RequestReviewDialog.tsx
 │   ├── ReviewRequestsTab.tsx              class tab for lecturers
 │   ├── DecideReviewDialog.tsx
 │   ├── ClassResultsPage.tsx               CHANGED: links "Regrade a question", "Exceptions"
-│   └── RegradePage.tsx                    questions of the assessment, key in use, candidate versions, decisions so far
+│   ├── RegradePage.tsx                    questions of the assessment, key in use, candidate versions, decisions so far
+│   └── ReviewPanel.test.tsx, RequestReviewDialog.test.tsx, DecideReviewDialog.test.tsx, RegradePage.test.tsx   client unit tests (Vitest)
 └── features/attempts/
     ├── routes.tsx                         CHANGED: route of ExceptionsPage
     ├── api.ts                             CHANGED: types and hooks for exceptions
     ├── ExceptionsPage.tsx                 list and "Record exception"
-    └── RecordExceptionDialog.tsx
+    ├── RecordExceptionDialog.tsx
+    └── RecordExceptionDialog.test.tsx     client unit test (Vitest)
 e2e/
 ├── helpers/seed.ts                        CHANGED: name of Q3 version 2
 └── tests/review-request.spec.ts, regrade.spec.ts, exceptions.spec.ts
@@ -121,7 +124,7 @@ Sequence 6 puts `requestReview` and `decide` on `ResultsController` and `request
 
 | Class | Operations of Sequence 6 | Added |
 |---|---|---|
-| `MyResultPage` (feature 009) | `requestReview(reason, item)` | `loadReviewRequests()` |
+| `MyResultPage` (feature 009), through its component `ReviewPanel` | `requestReview(reason, item)` | `loadReviewRequests()` |
 | `ReviewRequestsTab` (the lecturer's page of part 3; the diagram reuses `ClassResultsPage`) | `decide(requestId, decision, note)` | `load(status)` |
 | `ReviewRequestsController` | `requestReview(attemptId, dto)`, `decide(requestId, dto)` (on `ResultsController` in the diagram) | `listForAttempt(attemptId)`, `listForClass(classId, query)` |
 | `ReviewRequestsService` | `requestReview(attemptId, dto, student)`, `decideReview(requestId, dto, actor)` (on `ResultsService` in the diagram) | `listForAttempt(attemptId, user)`, `listForClass(classId, actor, query)` |
@@ -135,11 +138,11 @@ Sequence 6 puts `requestReview` and `decide` on `ResultsController` and `request
 
 Deviations from Sequence 6, each for a stated reason:
 
-1. **No "NotificationEvent for the lecturer"** when a request is filed: `notification_event_type` has no value for it and the schema is finished (spec FR-006; open question 1).
+1. **No "NotificationEvent for the lecturer"** when a request is filed: decided on 14 Nov 2026 (question D9; spec FR-006); `notification_event_type` has no value for it either.
 2. **A refused request answers 409 with a code**, not 422 (the endpoint table under the diagram is an illustration; `specs/README.md` fixes 409).
-3. **"findMany(ReviewRequest, open, same target)" is not a query**: the unique index `uq_review_requests_open` refuses the duplicate (Constitution II). Only the publication date is read, for the 7-day check.
+3. **"findMany(ReviewRequest, open, same target)" is not a query**: the unique index `uq_review_requests_open` refuses the duplicate (Constitution II). Only the time of the first publication is read, for the 7-day check.
 4. **"close request as accepted" comes before "create Result version"** in the transaction: the conditional update of the request (`status = 'open'`) is the lock that stops two decisions at once.
-5. **`ReviewRequest.withdraw()`** of Class Diagram 3 is not built (spec assumption).
+5. **`ReviewRequest.withdraw()`** of Class Diagram 3 is not built (decided 14 Nov 2026, question D10).
 
 ### D2. Who may do what
 
@@ -153,19 +156,28 @@ An Admin without teaching assignment fails every check (BR12).
 
 ### D3. Review requests (`ReviewRequestsService`)
 
-`review-window.ts`: `REVIEW_WINDOW_DAYS = 7`; `reviewDeadline(publishedAt) = publishedAt + 7 × 24 h`. `publishedAt` is the `published_at` of the attempt's row in `v_published_results` (the version the student sees; spec clarification 1).
+`review-window.ts`: `REVIEW_WINDOW_DAYS = 7`; `reviewDeadline(firstPublishedAt) = firstPublishedAt + 7 × 24 h`.
+
+Start of the period (decided 14 Nov 2026, questions D7 and D8; changed from the draft): `firstPublishedAt` is the earliest `results.published_at` among the result versions of the attempt, read with one aggregate, `SELECT min(published_at) FROM results WHERE attempt_id = $1 AND published_at IS NOT NULL` (through Prisma: `results.aggregate({ _min: { published_at: true }, where: { attempt_id, published_at: { not: null } } })`). The view `v_published_results` is not used for this, because it returns the latest published version; it is still what D2 uses to know that the student has a published result. A corrected version (review or regrade) gets a later `published_at` and therefore never moves the minimum; `published_at` cannot be changed or removed once set (rule `results_published_once`) and result rows are never deleted, so the deadline of an attempt is fixed from its first publication on. The database does not check the period (comment of rule R11: the 7-day limit is left to the service); `trg_review_requests_guard` only requires a submitted attempt with at least one published result version.
+
+What the student sees after a correction, with the first publication on day 0:
+
+| Corrected version published | `reviewDeadline` | Result page | A new request |
+|---|---|---|---|
+| on day 6 (accepted review or regrading) | unchanged: day 0 + 7 × 24 h | new total, "Corrected", "You can request a review until <the same date as before>." | accepted until day 0 + 7 × 24 h, also about the corrected version; refused from that moment on |
+| on day 8 (regrading, or decision of a request filed in time) | unchanged, already past | new total, "Corrected", "The review period has ended.", no "Request a review" button | 409 `review_window_closed` |
 
 `requestReview(attemptId, { assessmentItemId?, reason }, student)`, one transaction:
 
 1. Ownership and published version (D2).
-2. `DbClock.now() >= reviewDeadline(publishedAt)` → 409 `review_window_closed` "The review period of 7 days after publication has ended."
+2. `DbClock.now() >= reviewDeadline(firstPublishedAt)` → 409 `review_window_closed` "The review period of 7 days after the first publication of the result has ended."
 3. `assigned_to` = `lecturer_id` of the current responsible assignment of the class (`teaching_role = 'responsible'`, `valid_to IS NULL`), or NULL when the class has none.
 4. Insert `review_requests` (`attempt_id`, `assessment_item_id` or NULL, `reason`, `assigned_to`; `status` stays `open` by default; `submitted_at` by the database default).
-5. The database may refuse: `uq_review_requests_open` (same target already open), `review_requests_published_result` (attempt not submitted, for example cancelled), `review_requests_item_in_assessment` (the item is not of this attempt's assessment). Mapped to 409 with their messages.
+5. The database may refuse: `uq_review_requests_open` (same target already open), `review_requests_published_result` (attempt not `submitted` or `auto_submitted`, that is cancelled), `review_requests_item_in_assessment` (the item is not of this attempt's assessment). Mapped to 409 with their messages. The refusal of a cancelled attempt is the database's; the service adds no check of its own for it (decision E1: the result of a cancelled attempt is not eligible for a review request).
 
-No notification and no audit row: the request is the student's own record, and NFR7 lists changes by staff.
+No notification and no audit row: the request is the student's own record, NFR7 lists changes by staff, and the lecturer is not notified of a new request (decided 14 Nov 2026, question D9).
 
-`listForAttempt(attemptId, user)`: for the owner student or a lecturer of the class: `{ reviewDeadline, windowOpen, requests }`, requests newest first, each with the version it led to (`results.review_request_id`).
+`listForAttempt(attemptId, user)`: for the owner student or a lecturer of the class: `{ reviewDeadline, windowOpen, requests }`, requests newest first, each with the version it led to (`results.review_request_id`). `reviewDeadline` is `reviewDeadline(firstPublishedAt)` as above and `windowOpen` is `DbClock.now() < reviewDeadline`; both are the same before and after a correction.
 
 `listForClass(classId, actor, { status?, page, limit })`: requests whose attempt belongs to an assessment of the class, with student, assessment title, item position; ordered by `submitted_at` descending.
 
@@ -176,17 +188,19 @@ DTO: `decision` `accepted` or `rejected`; `note` 1–2,000 characters; `itemMark
 One transaction:
 
 1. Load the request with attempt, assessment and class; `isResponsibleLecturer`, else `notAllowed()`.
-2. `accepted` and `attempts.status = 'cancelled'` → 409 `attempt_cancelled`.
+2. `accepted` and `attempts.status = 'cancelled'` → 409 `attempt_cancelled` (decision E1: the result of a cancelled attempt does not count and is not corrected; the database would accept the new version, because rule `results_attempt_finalized` refuses only an attempt in progress).
 3. `updateMany({ where: { id, status: 'open' }, data: { status, decided_by: actor.id, decision_note: note } })`; count 0 → 409 `review_requests_final` (the id of the database rule for a decided request). The trigger sets `closed_at`.
 4. `accepted`: `ResultCorrectionService.correct(tx, { attemptId, changes: itemMarks, basis: 'review', reviewRequestId, reason: note, actor })`.
 5. Notify the student: `review_decision`, `entityType` `'review_request'`, `entityId` = request id, payload `{ title: assessment.title, classId, attemptId, decision }`.
 6. Audit rows: `review_request.decide` (`entity_type` `review_request`, old `{ status: 'open' }`, new `{ status }` plus `result_id` when accepted, `reason` = note) and, when accepted, `result.correct` (D5).
 
+The review period is not checked here: a request filed in time is decided whenever the lecturer gets to it (spec, story 2 scenario 11). An acceptance publishes its version at once when the replaced version was published (D5 step 3; decided 14 Nov 2026, question D13); that publication does not move `reviewDeadline` (D3).
+
 ### D5. Correct score (`ResultCorrectionService.correct(tx, input)`)
 
 Input: `attemptId`; `changes`: `{ assessmentItemId, awardedMark, markingVersionId? }[]`; `basis` `'review'` or `'regrade'`; `reviewRequestId` or `regradeDecisionId`; `reason`; `actor`; `requireChange` (true for a review).
 
-1. Read the current version (highest `version_no`) of the attempt with its `result_item_marks`. None, or `status <> 'graded'` → 409 `result_not_graded`.
+1. Read the current version (highest `version_no`) of the attempt with its `result_item_marks`. None → 409 `result_not_graded`. Every result row has `status = 'graded'`: no code writes `results.status = 'cancelled'` (decision E1), so the status is not tested. `correct` is never called for a cancelled attempt: `decideReview` refuses the acceptance first (D4 step 2) and `regrade` selects only `submitted` and `auto_submitted` attempts (D7 step 4).
 2. New marks = the current marks with the changed items replaced (`marking_version_id` replaced only when given). `requireChange` and no `awarded_mark` differs → 409 `review_no_change` "An accepted review must change at least one mark."
 3. Insert `results`: `attempt_id`, `version_no` + 1, `status` `graded`, `total_marks` = sum, `basis`, the link column, `change_reason` = reason, `created_by` = actor; `published_by` = actor when the replaced version has `published_at` (the trigger then sets `published_at` at insert), else NULL (spec FR-011).
 4. Insert one `result_item_marks` row per item of the assessment.
@@ -209,6 +223,13 @@ Regrade: mark = `gradeItem(loadVersionKey(to), translateAnswer(response, options
 
 First grading (spec FR-015): `loadGradingInput` of feature 008 is changed so that an item with a regrade decision gets the key of its effective version, its answer translated in the same way, and that version as the `marking_version_id` that `GradingService.grade` stores. Without a decision the input is exactly what it is today, so no test of feature 008 changes. Marks stay `Decimal` values as in feature 008 (its D5); totals are summed with `Decimal.add`.
 
+**Multiple answers (blocked by SCR-1).** The question type `multiple_choice` (decision C3 of 14 Nov 2026) cannot be stored by the current schema; the change is requested once, as SCR-1 in `specs/005-question-bank/plan.md`, and its names are a proposal until the database change is merged. Feature 008 extends `gradeItem` for the type with the all-or-nothing rule: the full mark when the set of selected options equals the set of correct options, otherwise 0; an empty selection scores 0. This feature keeps calling `gradeItem` unchanged and only extends its two helpers for the type:
+
+- `loadVersionKey` returns, for a `multiple_choice` version, the key in the shape feature 008 defines for that type (`{ questionType: 'multiple_choice', correctOptionIds }` in its plan) plus `options: [{ id, position }]` as for the other types.
+- `translateAnswer` maps every id in `selectedOptionIds` of the answer (read by `loadGradingInput` of feature 008 from the table that SCR-1 adds for these answers, `response_options` in the proposal) to the id of the marking version's option at the same `position`; an empty selection stays empty.
+
+The check "same question type and same number of options" (D7 step 2) covers `multiple_choice` like `single_choice` and `true_false`. Nothing else in this feature depends on the type: `ResultCorrectionService`, the review decision (the lecturer types the mark) and the exceptions are the same for every question type. The tasks for this paragraph are marked `(blocked by SCR-1)` in tasks.md; regrading the three existing types is built and tested without them.
+
 ### D7. Regrading (`RegradeService`)
 
 `listForAssessment(assessmentId, actor)`: `{ items, decisions }`: every item with position, maximum, a short prompt, question type and the version number in use (`effectiveMarkingVersions`); every decision with item position, from and to version numbers, reason, lecturer, time and the number of result versions that carry it.
@@ -220,12 +241,12 @@ First grading (spec FR-015): `loadGradingInput` of feature 008 is changed so tha
 1. Item of this assessment and `isResponsibleLecturer`, else `notAllowed()`. Assessment `status <> 'published'` → 409 `assessment_not_published`.
 2. `from` = the item's effective marking version. Load `to`; question type differs from the delivered version, or the number of options differs for a choice type → 409 `regrade_version_mismatch`.
 3. Insert `regrade_decisions` (`assessment_item_id`, `from_question_version_id`, `to_question_version_id`, `reason`, `decided_by`, `decided_at` = `DbClock.now()`). The database refuses a wrong version: `regrade_decisions_versions` (not approved or another question), `ck_regrade_decisions_versions` (`to` equals `from`), `regrade_decisions_from_version` (another regrading of the item was recorded in between).
-4. For each attempt of the assessment with `status` in (`submitted`, `auto_submitted`) whose current result is `graded`: mark = `gradeItem` with the key of `to` and the translated response (D6); `ResultCorrectionService.correct(tx, { attemptId, changes: [{ assessmentItemId, awardedMark: mark, markingVersionId: to }], basis: 'regrade', regradeDecisionId, reason, actor, requireChange: false, audit: false })`.
+4. For each attempt of the assessment with `status` in (`submitted`, `auto_submitted`) that has a result version (decided 14 Nov 2026, question D12: every graded attempt, also when its total does not change): mark = `gradeItem` with the key of `to` and the translated response (D6); `ResultCorrectionService.correct(tx, { attemptId, changes: [{ assessmentItemId, awardedMark: mark, markingVersionId: to }], basis: 'regrade', regradeDecisionId, reason, actor, requireChange: false, audit: false })`.
 5. For each outcome with `created.published` and `created.totalMarks <> previous.totalMarks`: notify the student `result_corrected`, `entityType` `'attempt'`, `entityId` = attempt id, payload `{ title, classId, assessmentId, attemptId, cause: 'regrade' }`.
 6. One audit row `regrade.decide`: `entity_type` `regrade_decision`, new `{ assessment_item_id, from_question_version_id, to_question_version_id, results_created }`, `reason`.
 7. Return `{ decision, resultsCreated, totalsChanged }`.
 
-Attempts in progress and cancelled attempts are skipped; attempts submitted later are covered by D6.
+Attempts in progress and cancelled attempts are skipped; attempts submitted later are covered by D6. A cancelled attempt keeps its result versions as they are and gets no new one, whatever cancelled it: a `cancellation` exception (D8) or the cancellation of its assessment by feature 007 (decision E1).
 
 ### D8. Exceptions (`ExceptionsService.record(assessmentId, dto, actor)`, module `attempts`)
 
@@ -243,7 +264,7 @@ One transaction, `now` = `DbClock.now()`:
 2. Enrollment: for `cancellation` the enrollment of the attempt (the attempt must be of this assessment, else `notAllowed()`); otherwise the enrollment of the student with that code in the class of the assessment, any status; none → 409 `student_not_in_class` "No student with this code is enrolled in the class."
 3. Rules of the service (the database leaves them open):
    - `extra_attempt`, `assessments.kind = 'assessed'` and `answers_released_at` set → 409 `attempts_answers_released` (the id of the database rule that would refuse the start).
-   - `extra_attempt` without window while `now >= close_at` → 409 `makeup_window_required` "The assessment is closed. An extra attempt needs its own time window."
+   - `extra_attempt` without window while `now >= close_at` → 409 `makeup_window_required` "The assessment is closed. An extra attempt needs its own time window." (decided 14 Nov 2026, question D14)
    - `extra_attempt` with `effectiveUntil <= now` → 409 `makeup_window_past`.
 4. Insert `assessment_exceptions` (`assessment_id`, `enrollment_id`, `exception_type`, `reason`, `extra_minutes`, `score_policy`, `effective_from`, `effective_until`, `approved_by` = actor, `approved_at` = now).
 5. Link to an attempt (`exception_attempts`):
@@ -257,11 +278,13 @@ One transaction, `now` = `DbClock.now()`:
 
 `listForAssessment(assessmentId, actor)`: all exceptions of the assessment, newest first, with student, linked attempt and lecturer.
 
-The effects on attempts are not written by this service: `attempts.deadline_at` and `attempts.status` change only through the triggers (rule `attempts_deadline_locked` refuses any other change of a deadline). The limit of attempts needs no code either: the database counts `extra_attempt` exceptions when an attempt starts (`attempts_limit`), and a cancelled attempt keeps its number (decision 1 of 12 Nov 2026).
+The effects on attempts are not written by this service: `attempts.deadline_at` and `attempts.status` change only through the triggers (rule `attempts_deadline_locked` refuses any other change of a deadline). The limit of attempts needs no code either: the database counts `extra_attempt` exceptions when an attempt starts (`attempts_limit`: `attempt_no` may not exceed `max_attempts` plus the number of `extra_attempt` exceptions of the enrollment), and a cancelled attempt keeps its number and so counts as used (decision 1 of 12 Nov 2026). Since the decision of 14 Nov 2026 on the number of attempts (question C7, feature 006), a midterm or final exam has `max_attempts` 1, so an `extra_attempt` exception is the only way to a further sitting of it; a practice assessment has the `max_attempts` its lecturer set, and the exception adds one. The code of this feature is the same for both.
+
+A cancellation writes nothing to `results` (decision E1 of 14 Nov 2026): the trigger `exception_attempts_apply` sets `attempts.status = 'cancelled'` and that is the whole effect. No result version is added, no `results.status` is changed (no code writes the value `cancelled` of `result_status`), and module `attempts` does not call module `results`, which the dependency rule forbids. The `results` module derives "cancelled" from `attempts.status` when it reads (features 008 and 009); in this feature that means: no review request (database rule `review_requests_published_result`, D3), no correction (`attempt_cancelled`, D4) and no regrade (D7) for the result of a cancelled attempt. The same holds for an attempt that feature 007 cancelled because its assessment was cancelled; such an attempt has no exception row.
 
 ### D9. Client
 
-- `MyResultPage` (feature 009) gets a panel "Review": "You can request a review until <date>." or "The review period has ended."; the student's requests (target, reason, state label, decision note, times); button "Request a review" while the period is open → `RequestReviewDialog`: target ("The whole result" or one of the numbered questions), reason (required, counter to 2,000), "Cancel" left of "Send request". 409 messages are shown in the dialog.
+- `MyResultPage` (feature 009) gets a panel "Review", the component `ReviewPanel` of this feature, which the page mounts with the attempt id, the numbered questions and the cancelled flag of the result: "You can request a review until <date>." or "The review period has ended." (the date is `reviewDeadline` of the API, first publication plus 7 days, and stays the same after a correction); the student's requests (target, reason, state label, decision note, times); button "Request a review" while the period is open and the attempt is not cancelled → `RequestReviewDialog`: target ("The whole result" or one of the numbered questions), reason (required, counter to 2,000), "Cancel" left of "Send request". 409 messages are shown in the dialog.
 - `ReviewRequestsTab`: `classRoutes` entry `{ path: 'review-requests', label: 'Review requests', visible: myRole is responsible or supporting }`; filter by state (Open by default); table: student, assessment, target, reason, requested at, state; "Open attempt" links to `AttemptResultPage` of feature 009; "Decide" (responsible lecturer only) → `DecideReviewDialog`: the attempt's questions with answer, key and current mark (data of `GET /api/attempts/:attemptId/result`), a mark field per question prefilled with the current mark, "Accept" / "Reject" choice, note (required); "Accept" is disabled until a mark differs.
 - `RegradePage` (`/classes/:classId/results/:assessmentId/regrade`, linked from `ClassResultsPage` as "Regrade a question", responsible lecturer only): the questions of the assessment with the version in use; choosing one shows the key in use beside the key of each candidate version; reason (required); confirmation "Every graded attempt gets a new result version. Published results change at once and the students concerned are notified."; below, the decisions recorded so far.
 - `ExceptionsPage` (`features/attempts`, `/classes/:classId/assessments/:assessmentId/exceptions`, linked from `ClassResultsPage` as "Exceptions"): table of exceptions (type, student, effect, reason, by, at); "Record exception" (responsible lecturer only) → `RecordExceptionDialog`: type; for extension: student code, minutes; for extra attempt: student code, score rule, optional window (from, until, local time sent with offset), optional replaced attempt (attempt number of that student); for cancellation: the attempt, chosen from the row of the results list ("Cancel attempt" link with `attemptId` in the address); reason (required). The confirmation of a cancellation says "The attempt still counts as used. A retake needs an extra attempt."
@@ -310,10 +333,10 @@ Errors raised by the application:
 |---|---|---|
 | 403 | `not_allowed` | role, class or ownership check failed; unknown id; a result that is not published (student) |
 | 400 | `validation_failed` | DTO rule: reason or note missing or too long; marks shape; fields that do not fit the exception type; minutes out of range; window incomplete or reversed |
-| 409 | `review_window_closed` | request after the 7 days |
+| 409 | `review_window_closed` | request 7 × 24 hours or more after the first publication of a result of the attempt, whether or not a corrected version was published later |
 | 409 | `review_no_change` | accepted review that changes no mark |
-| 409 | `result_not_graded` | correction of an attempt without a graded current result |
-| 409 | `attempt_cancelled` | accept a review of a cancelled attempt |
+| 409 | `result_not_graded` | correction of an attempt that has no result version yet |
+| 409 | `attempt_cancelled` | accept a review of a cancelled attempt (its result does not count and is not corrected) |
 | 409 | `assessment_not_published` | regrade or exception for an assessment that is not published |
 | 409 | `regrade_version_mismatch` | corrected version of another question type or with another number of options |
 | 409 | `student_not_in_class` | exception for a student code without enrollment in the class |
@@ -324,8 +347,9 @@ Errors raised by the application:
 
 | Level | What | Where |
 |---|---|---|
-| Unit (real database) | `review-window.ts` at the boundary (one millisecond before and exactly at 7 days, `DbClock` overridden); `ResultCorrectionService.correct`: copied and changed marks, total, publication rule, no-change refusal, version collision; `effectiveMarkingVersions` with zero, one and two decisions; `translateAnswer` for the three question types; `RegradeService.regrade` on a small class; `ExceptionsService.record` for each type and each service rule | `backend/src/results/*.spec.ts`, `backend/src/attempts/exceptions.service.spec.ts` |
+| Unit (real database) | `review-window.ts` at the boundary (one millisecond before and exactly at 7 days, `DbClock` overridden); the first publication with two published versions (the earlier `published_at` counts); `ResultCorrectionService.correct`: copied and changed marks, total, publication rule, no-change refusal, version collision; `effectiveMarkingVersions` with zero, one and two decisions; `translateAnswer` for the three question types; `RegradeService.regrade` on a small class; `ExceptionsService.record` for each type and each service rule | `backend/src/results/*.spec.ts`, `backend/src/attempts/exceptions.service.spec.ts` |
 | API | every endpoint: allowed case and refused case per role (responsible, supporting, lecturer of another class, owner student, other student, Admin, no session); every rule id and application code of the tables above; notification and audit rows; the effect of each exception on the attempt and on the start of the next attempt (through direct inserts of attempts, which the same triggers guard); same answer for a foreign and an unknown id | `backend/test/results/*.api-spec.ts`, `backend/test/attempts/*.api-spec.ts` |
+| Client unit (Vitest, React Testing Library) | client logic only, not what Playwright covers: the review panel by state (period open, period ended, attempt cancelled), the validation of the three dialogs (reason required and counted, "Accept" disabled until a mark differs, fields by exception type), the regrade page by role and its confirmation | `frontend/src/features/results/*.test.tsx`, `frontend/src/features/attempts/RecordExceptionDialog.test.tsx` |
 | System | student requests, lecturer accepts, student sees the new total; lecturer regrades and both students' results change as expected; extension, cancellation and make-up attempt | `e2e/tests/review-request.spec.ts`, `regrade.spec.ts`, `exceptions.spec.ts` |
 | Manual | SC-004 with 30 attempts built by the factories; the exam screen of feature 007 after an extension and after a cancellation; three browsers | quickstart.md |
 
@@ -337,11 +361,26 @@ No violation of the constitution; nothing to justify.
 
 ## Open questions
 
-1. **Notification of the lecturer** (spec FR-006). Not possible without a new value in `notification_event_type`. If the Product Owner wants it, the database owner adds the value through change control; the call is then one statement in `requestReview`.
-2. **Start of the 7 days** (spec, story 1). Implemented: latest published version. If the answer is "first publication", `requestReview` reads the earliest `published_at` of the attempt's results instead; one query changes.
-3. **Closed class** (spec, edge cases). Implemented: review requests, decisions and regrading are allowed in a closed class; exceptions are not checked against the class state (the database refuses the start of an attempt in a class that is not active). If the answer is "read-only means no corrections either", the four writing operations get the `class_closed` check of feature 009.
+1. **Notification of the lecturer** (spec FR-006). Resolved 14 Nov 2026 (question D9): no notification; the list of requests is enough. No schema change.
+2. **Start of the 7 days** (spec, story 1). Resolved 14 Nov 2026 (questions D7 and D8), changed from the draft: exactly 7 × 24 hours from the first publication, the earliest `results.published_at` of the attempt; a corrected score does not restart the period (D3).
+3. **Closed class** (spec, edge cases). Resolved 13 Nov 2026 (question A5): review requests, decisions and regrading are allowed in a closed class, so none of these operations gets the `class_closed` check of feature 009. Exceptions are not checked against the class state either (the database refuses the start of an attempt in a class that is not active, rule `attempts_class_active`); A5 did not mention them, so this stays an assumption to confirm (spec, Assumptions).
 4. **`loadGradingInput` of feature 008** (D6) is changed by this feature so that later attempts are marked with the corrected version. The owner of feature 008 reviews the change; `gradeItem` itself is not touched.
 5. **Deadline on the open exam screen.** Feature 007 returns `deadlineAt` and `serverNow` with every save and when the window gets the focus again, so the student's timer follows an extension at the next save; nothing is needed here.
-6. **`result_status` value `cancelled`.** The plan of feature 008 (its D6) expects this feature to add the result state `cancelled`. This plan does not: a cancellation changes `attempts.status`, every reader takes "cancelled" from the attempt (feature 009, D6), and the score views skip cancelled attempts, so a result version with status `cancelled` would add nothing a user can see. Besides, `ExceptionsService` is in module `attempts`, which does not own `results`. If the result history must show the cancellation as a version, `results` needs an operation for it and the Tech Lead decides.
+6. **`result_status` value `cancelled`.** Resolved 14 Nov 2026 (question E1, option A): no code writes this value. The `results` module derives "cancelled" from `attempts.status` when it reads; a cancellation through a `cancellation` exception does not write to `results` (D8). The enum value stays in the schema, unused.
 7. **Review columns of `results`** (`reviewed_by`, `reviewed_at`) stay unused, as in feature 009.
-8. **Names for the diagrams**: see D1. Sequence 6 should move `requestReview` and `decide` to `ReviewRequestsController` / `ReviewRequestsService`, add `ResultCorrectionService` and `NotificationsService` as lifelines in part 3, drop "NotificationEvent for the lecturer" or add the event kind to the schema, replace "findMany(ReviewRequest, open, same target)" by the insert that the database may refuse, and change "422" to "409". `RegradesController`, `RegradeService`, `ExceptionsController` and `ExceptionsService` are new.
+8. **Names for the diagrams**: see D1. Sequence 6 should move `requestReview` and `decide` to `ReviewRequestsController` / `ReviewRequestsService`, add `ResultCorrectionService` and `NotificationsService` as lifelines in part 3, drop "NotificationEvent for the lecturer" (question D9), replace "findMany(ReviewRequest, open, same target)" by the insert that the database may refuse, and change "422" to "409". `RegradesController`, `RegradeService`, `ExceptionsController` and `ExceptionsService` are new.
+9. **Regrading a `multiple_choice` item** (D6, last paragraph) waits for schema change request SCR-1 (`specs/005-question-bank/plan.md`) and for the `multiple_choice` branch of `gradeItem` in feature 008. Until both exist, an assessment cannot contain such an item, so nothing in this feature has to refuse it.
+
+## Decisions of 14 Nov 2026
+
+From `Questions_Human.md` (D7 to D14, E1). One answer changes the design, one settles an open technical point, the others confirm the draft:
+
+1. **Start of the review period (D8, with D7): changed.** The 7 × 24 hours count from the earliest `results.published_at` among the result versions of the attempt, not from the version the student now sees. `ReviewRequestsService` reads `min(published_at)` of the attempt's `results` rows for the check in `requestReview` and for `reviewDeadline` in `listForAttempt` (D3). A corrected score never moves the deadline: after a correction on day 6 the student keeps the rest of the 7 days, after a correction on day 8 the panel shows "The review period has ended." and a request answers 409 `review_window_closed`. No schema change; the database does not check the period.
+2. **Result state `cancelled` (E1, option A): settled.** No code writes `results.status = 'cancelled'`. `ExceptionsService` in module `attempts` writes nothing to `results`; the `results` module reads `attempts.status`. In this feature the result of a cancelled attempt gets no review request (database rule `review_requests_published_result`), no correction (`attempt_cancelled` in `decideReview`) and no regrade (`regrade` selects `submitted` and `auto_submitted` attempts only). `ResultCorrectionService.correct` no longer tests the result status (D5 step 1).
+3. **Confirmed, no change:** D9 (no notification of the lecturer for a new request), D10 (no withdrawal), D11 (no correction without a review request or a regrading), D12 (a regrading gives every graded attempt a new version; only changed published totals are notified), D13 (a correction is published at once when the replaced version was published), D14 (`makeup_window_required` for an extra attempt of a closed assessment).
+
+Decisions of the same day in other features that this plan follows:
+
+4. **Multiple answers (C3, C20):** D6, last paragraph; open question 9; tasks marked `(blocked by SCR-1)`.
+5. **Number of attempts (C7) and cancelled assessments (C9):** no code here; D8, last two paragraphs, states what they mean for an `extra_attempt` exception and for cancelled attempts.
+6. **Unit tests of the web client (E8):** one Vitest task per story before its client tasks (Test approach; tasks.md).

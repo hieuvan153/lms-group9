@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,9 +31,11 @@
 
 ## Notes
 
-- **One [NEEDS CLARIFICATION] marker remains** (FR-011): may a lecturer with the manage permission also grant and revoke permissions on that bank? US-3.1, Use Case Diagram 2 and decision 5 name only the Admin; F3.1 and the schema comment on `bank_permission` say manage includes granting. The plan implements "Admin only", so development can start; the Product Owner must answer before the spec is approved.
+- **No [NEEDS CLARIFICATION] marker remains.** FR-011 (who grants) was answered on 13 Nov 2026 (A6: the Admin and a lecturer with the manage permission on the bank); C1 to C6 were answered on 14 Nov 2026 and are listed at the end of spec.md.
+- **Part of the spec cannot be built on the present database.** The question type "multiple answers" (FR-013, FR-028, FR-029; story 2 scenarios 12 and 13, story 3 scenario 7) waits for the schema change SCR-1, requested in plan.md. The spec names the request because these scenarios are blocked by it; everything else, including archiving (story 5), needs no schema change.
 - There is no SRS for Sprint 2 yet. The acceptance scenarios were derived from the "Done when" column of the backlog, BR17 and database rule R4; the use cases have names but no UC numbers.
 - Story 4 (retire) has no backlog story of its own. It comes from the operation `retire()` of Class Diagram 2 and the state `retired` of rule R4; it is small and can be dropped first if the sprint falls behind.
-- Assumptions that the Product Owner should confirm at backlog refinement: cumulative permission levels; every save is a new version and drafts are never deleted; the question type is fixed at creation; no rejection with a note for question versions; a use-permission holder sees the answer key of approved versions.
+- Story 5 (archive a question) and the type "multiple answers" have no backlog story either; they come from the answer to C3 of 14 Nov 2026. The backlog and Class Diagram 2 do not show them yet.
+- The assumptions of the draft (cumulative permission levels; every save is a new version and drafts are never deleted; the question type is fixed at creation; no rejection with a note; a use-permission holder sees the answer key) were confirmed on 14 Nov 2026. Still to confirm, none of them blocking (spec.md, Assumptions): "delete the old question" is built as archiving; the author permission is enough to archive, also a question with approved versions; an archived question is not restored and takes no new version or approval; a multiple-answers question has 2 to 10 options with at least one correct; the database name `multiple_choice` of the new type.
 - The text limits for prompt, feedback and options and the numbers of options and accepted answers are chosen for this spec; the requirements documents give none.
-- SC-001 and SC-002 are checked by hand with a stopwatch (quickstart.md); SC-003 to SC-006 by automated tests.
+- SC-001 and SC-002 are checked by hand with a stopwatch (quickstart.md); SC-003 to SC-007 by automated tests.

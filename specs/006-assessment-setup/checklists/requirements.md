@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,13 +31,15 @@
 
 ## Notes
 
-- **Three [NEEDS CLARIFICATION] markers remain.** Each has a default that the plan implements, so development can start; the Product Owner must answer them before the spec is approved:
-  1. Story 1, scenario 8 (FR-004): is "one attempt" a fixed rule for every assessed activity, or a default that the lecturer may raise?
-  2. Story 5, scenario 2 (FR-031): is the original cancelled automatically when its replacement is published?
-  3. Story 6, scenario 1: what happens to an attempt that is in progress when its assessment is cancelled?
+- **No [NEEDS CLARIFICATION] marker remains (updated 14 Nov 2026).** The three markers of the first draft were answered by the Product Owner and the Scrum Master (`Questions_Human.md`):
+  1. Story 1, scenario 8 (FR-004), C7: one attempt for midterm and final exams; for practice assessments the lecturer sets the attempts and the highest score counts.
+  2. Story 5, scenario 2 (FR-031), C8: the original is cancelled when its replacement is published.
+  3. Story 6, scenario 1, C9: attempts in progress are cancelled with the assessment (scenario 6, FR-039; carried out by feature 007).
+- The answers C12 (withdraw a pending exam) and C14 (reorder the questions) added scenarios (story 3 scenarios 10 to 13, story 1 scenarios 13 and 14) and FR-037 to FR-039. C10, C11 and C13 confirmed the assumptions of the draft. All are listed in spec.md "Decisions of 14 Nov 2026".
 - There is no SRS for Sprint 2 yet. The scenarios were derived from the "Done when" column of the backlog, BR4, BR16, BR21, ER6, ER7 and database rules R5 and R6.
 - Story 6 (cancel) has no backlog story. It is needed because assessments are never deleted (a mistaken draft must be discarded somehow) and ER7 names cancellation as a recorded decision.
-- **Priority conflict between the backlog and the schema**: US-3.5 (record the exam window) is "Could" and US-3.7 (approval) is "Should", but the database refuses to publish a midterm or final exam without a recorded window (`ck_assessments_exam_window`). If US-3.5 is dropped, US-3.7 can be shown only up to the state "approved".
+- **Priority conflict between the backlog and the schema**: resolved on 13 Nov 2026 (A1): US-3.5 (record the exam window) and US-3.7 (approval) are Must. Before, US-3.5 was "Could" although the database refuses to publish a midterm or final exam without a recorded window (`ck_assessments_exam_window`).
 - **Status code difference**: the endpoint table under Sequence 4 shows 422 for a refused publication; `specs/README.md` fixes 409 for a business rule. The plan follows `specs/README.md` (the table of Sequence 4 says it is only an illustration).
-- Assumptions that the Product Owner should confirm: nothing is edited after publication; a pending approval request cannot be withdrawn by the lecturer; the lead lecturer may approve an exam they wrote; no reorder action for items; the lecturers of a class read the answer keys of its assessments without a bank permission.
+- Assumptions that the Product Owner should still confirm (spec.md, Assumptions): an assessed weekly quiz and an assessed activity of purpose "other" also have exactly one attempt; the score rule of an assessed activity stays a choice of the lecturer; every lecturer of the class, responsible or supporting, may reorder items and withdraw a pending exam; the lead lecturer is not notified of a withdrawal; the approval history shows one request for "submit, withdraw, submit again" (a limit of the current database); a replacement still copies a question that was archived since; the lecturers of a class read the answer keys of its assessments without a bank permission.
+- Detail level: FR-038 and the Assumptions name the limit of the current database for a withdrawn request because it is visible to users (one line in the approval history); the mechanism is in plan.md.
 - SC-001 is checked by hand with a stopwatch (quickstart.md); the others by automated tests.

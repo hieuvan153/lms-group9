@@ -58,7 +58,8 @@ Marks are numbers with at most two decimals.
 Notes:
 
 - The client asks `unread-count` every 60 seconds while the page is visible.
-- There is no endpoint that creates a notification: they are created inside other operations (`NotificationsService.notify`, announcements).
+- There is no endpoint that creates a notification: they are created inside other operations (`NotificationsService.notify`, announcements) and, for deadline reminders, by the timer job of this module (plan.md D10; decided 14 Nov 2026, D17).
+- A deadline reminder is an ordinary Notification of these three endpoints: `kind` `'event'`, `eventType` `'deadline_reminder'`, `title` = title of the assessment, `classId` and `classCode` of its class, `entityType` `'assessment'`, `entityId` = assessment id, `payload` `{ "title": "…", "classId": "…", "openAt": "<ISO instant>", "closeAt": "<ISO instant>" }`. It is counted by `unread-count` and marked as read like every other notification.
 - There is no endpoint that marks a notification as unread, marks all as read, or deletes one.
 
 ## Announcements (`AnnouncementsController`)
@@ -67,6 +68,8 @@ Notes:
 |---|---|---|---|---|
 | GET `/api/classes/:classId/announcements` | Class member | Query: `page`, `limit` | 200 Announcement[], ordered by `publishedAt` descending; `meta` | 403 `not_allowed` |
 | POST `/api/classes/:classId/announcements` | Lecturer of the class | Body: `title` (string, 1–200 characters after trimming), `body` (string, 1–5,000 characters after trimming) | 201 Announcement; one notification for every student with an active enrollment in the class | 403 `not_allowed`; 409 `class_closed` |
+
+There is no endpoint that changes or removes an announcement (decided 14 Nov 2026, D18); such a request finds no route (404 `not_found` of feature 001).
 
 ## Progress and participation (`ProgressController`)
 
@@ -79,7 +82,8 @@ Notes:
 Notes:
 
 - `GET /api/me/progress` takes no student id: it always answers for the caller.
-- No endpoint of this group returns a mark of another person; `publishedScore` is the caller's own published score.
+- No endpoint of this group returns a mark of another person; `publishedScore` is the caller's own published score. With several attempts it is the score that counts under the score policy of the assessment (the highest for a practice assessment), and `state` is `submitted` from the first submitted attempt on.
+- A cancelled assessment appears in none of the three answers, whatever the state of its attempts.
 - States use the database time of the request.
 
 Example of `GET /api/me/progress`:

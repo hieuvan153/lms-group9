@@ -1,19 +1,19 @@
 # Data Model: Review requests, regrading and exceptions
 
-No table, column, constraint, trigger or view is added or changed. Names are those of `database/01_schema.sql`, `02_business_rules.sql` (rules R7, R9, R10, R11, R12) and `03_views.sql`.
+No table, column, constraint, trigger or view is added or changed. Names are those of `database/01_schema.sql`, `02_business_rules.sql` (rules R7, R9, R10, R11, R12) and `03_views.sql`. The one part that the current schema cannot carry is the regrading of a `multiple_choice` item (section 9); it waits for schema change request SCR-1 of feature 005.
 
 ## 1. Enums used
 
 | Enum | Values | Use here |
 |---|---|---|
-| `review_status` | `open`, `accepted`, `rejected`, `withdrawn` | written: `open` (default), `accepted`, `rejected`; `withdrawn` is never written |
-| `result_basis` | `auto`, `manual`, `regrade`, `review` | written: `review`, `regrade`; `manual` is never written |
-| `result_status` | `graded`, `cancelled` | written: `graded` |
+| `review_status` | `open`, `accepted`, `rejected`, `withdrawn` | written: `open` (default), `accepted`, `rejected`; `withdrawn` is never written (decided 14 Nov 2026, D10) |
+| `result_basis` | `auto`, `manual`, `regrade`, `review` | written: `review`, `regrade`; `manual` is never written (decided 14 Nov 2026, D11) |
+| `result_status` | `graded`, `cancelled` | written: `graded`. `cancelled` is written by no feature (decided 14 Nov 2026, E1): "cancelled" is read from `attempts.status` |
 | `exception_type` | `time_extension`, `extra_attempt`, `cancellation` | all three |
 | `score_policy` | `highest`, `latest` | score rule of an extra attempt |
 | `attempt_status` | `in_progress`, `submitted`, `auto_submitted`, `cancelled` | read; changed to `cancelled` by a trigger |
 | `question_version_status` | `draft`, `approved`, `retired` | a corrected version must be `approved` |
-| `question_type` | `single_choice`, `true_false`, `fill_blank` | marking rule per type |
+| `question_type` | `single_choice`, `true_false`, `fill_blank` | marking rule per type; `multiple_choice` does not exist yet (section 9) |
 | `notification_event_type` | … `result_corrected`, `review_decision`, `exception_decision` … | the three events of this feature |
 
 ## 2. `review_requests` (module `results`)
@@ -44,7 +44,7 @@ Constraints and triggers:
 | `review_requests_immutable` | `attempt_id`, `assessment_item_id`, `reason`, `submitted_at` |
 | `review_requests_no_delete` | no delete |
 
-Not guarded by the database, checked by the service: the 7-day period from `v_published_results.published_at` (the comment of rule R11 and the Database Design leave the 7-day limit to the service).
+Not guarded by the database, checked by the service: the 7-day period (the comment of rule R11 and the Database Design leave the 7-day limit to the service). Decided 14 Nov 2026 (D7, D8): the period is exactly 7 × 24 hours from the earliest `results.published_at` among the result versions of the attempt (`min(published_at)` over the attempt's `results` rows with `published_at IS NOT NULL`), not from `v_published_results.published_at`, which is the latest published version. `trg_review_requests_guard` (rule `review_requests_published_result`) asks only for an attempt that is `submitted` or `auto_submitted` and has at least one result row with `published_at` set, so it refuses a cancelled attempt and never a late request.
 
 State:
 
@@ -81,6 +81,8 @@ A correction inserts one `results` row and one `result_item_marks` row per item 
 
 Guards (all from R12 and R0): `uq_results_version`; rule `results_attempt_finalized`; rules `results_review_same_attempt`, `results_regrade_same_assessment`; `ck_results_reason` (reason from version 2), `ck_results_actor`, `ck_results_regrade`, `ck_results_review`, `ck_results_total`; rule `result_item_marks_valid` (item of the assessment, mark ≤ `max_mark`, version of the item's question); rule `result_item_marks_marking_basis` (delivered version or the `to` version of a regrade decision of the item); rule `results_marks_consistent` at COMMIT (a mark for every item; total = sum); `results_immutable`, `results_no_delete`, `result_item_marks_append_only`.
 
+Not guarded by the database, checked by the service: no correction for a cancelled attempt. Rule `results_attempt_finalized` refuses only an attempt that is `in_progress`, so the database would accept a new version for a cancelled attempt; `decideReview` answers `attempt_cancelled` and `regrade` leaves cancelled attempts out (decided 14 Nov 2026, E1). The first publication time of an attempt is fixed: `published_at` is set once by the trigger `results_release_once`, rule `results_published_once` refuses any later change, and a correction only adds a row with a later time.
+
 ## 4. `regrade_decisions` (module `results`; inserts only)
 
 | Column | Type | Written as |
@@ -97,7 +99,7 @@ Guards: `ck_regrade_decisions_versions` (`from` ≠ `to`); rule `regrade_decisio
 
 Effective marking version of an item (derived): `to_question_version_id` of its latest decision (`decided_at DESC, id DESC`), else `assessment_items.question_version_id`. Chain example: delivered v1 → decision 1 (v1 → v2) → decision 2 (v2 → v3); the effective version is v3.
 
-Not guarded by the database, checked by the service: same `question_type` and, for choice types, same number of `question_options` in the delivered and the corrected version (`regrade_version_mismatch`).
+Not guarded by the database, checked by the service: same `question_type` and, for the types with options (`single_choice`, `true_false`, and `multiple_choice` once it exists), same number of `question_options` in the delivered and the corrected version (`regrade_version_mismatch`).
 
 ## 5. `assessment_exceptions` and `exception_attempts` (module `attempts`; inserts only)
 
@@ -138,7 +140,8 @@ Guards and effects:
 | Table | Effect | By |
 |---|---|---|
 | `attempts.deadline_at` | later by `extra_minutes` | trigger `exception_attempts_apply`; any other change is refused (`attempts_deadline_locked`) |
-| `attempts.status` | `in_progress`, `submitted` or `auto_submitted` → `cancelled` | the same trigger |
+| `attempts.status` | `in_progress`, `submitted` or `auto_submitted` → `cancelled` | the same trigger (function `trg_exception_attempts_apply`: `UPDATE attempts SET status = 'cancelled'` for a `cancellation` exception; rule `attempts_status_transition` allows the three transitions) |
+| `results`, `result_item_marks` | none: a cancellation adds and changes no result row | decided 14 Nov 2026, E1; the `results` module reads `attempts.status` |
 | start of an attempt (feature 007) | a waiting `time_extension` (no link yet) is linked to the new attempt and its minutes are added | trigger `attempts_apply_extensions` |
 | start of an attempt | allowed up to `max_attempts` + number of `extra_attempt` exceptions of the enrollment; a cancelled attempt keeps its `attempt_no` and counts | rule `attempts_limit` |
 | start of an attempt outside `open_at`–`close_at` | allowed only inside the window of an `extra_attempt` exception; the deadline is the earlier of start + duration and `effective_until` | rule `attempts_window` |
@@ -155,8 +158,9 @@ Guards and effects:
 | `assessment_items` | items of the assessment, `position`, `max_mark`, `question_version_id`, `question_id` |
 | `question_versions`, `question_options`, `question_accepted_answers` | key of the version in use and of the candidate versions; `case_sensitive`, `normalize_whitespace` |
 | `responses` | the answer that is marked again |
-| `v_current_results` | the version a correction starts from |
-| `v_published_results` | `published_at` for the 7-day period; whether the replaced version is published |
+| `v_current_results` | the version a correction starts from; whether that version is published |
+| `v_published_results` | whether the student has a published result version (ownership check of a review request) |
+| `results` | `min(published_at)` of the attempt: the start of the 7-day period |
 
 ## 8. Seed row added (after the rows of feature 009, in the same transaction)
 
@@ -169,3 +173,9 @@ Guards and effects:
 Rules the seed must satisfy: the version is inserted as a draft, its accepted answers before the approval, and the reviewer L1 is not the author L2 (as in feature 005). AS3 keeps delivering version 1 (`assessment_items` is frozen).
 
 With this row the quickstart can regrade question 3 of AS3 "Week 2 test": S2 answered "stand up" (0 of 3 under version 1, 3 of 3 under version 2: total 3 → 6); S1 answered "Scrum" (3 of 3 under both: total stays 7).
+
+## 9. Dependence on schema change request SCR-1 (multiple answers)
+
+The question type `multiple_choice` (decision C3 of 14 Nov 2026) is not in the current schema: `question_type` has three values, the index `uq_question_options_one_correct` allows one correct option per version, and `responses.selected_option_id` holds one option. The change is requested once, as SCR-1 in `specs/005-question-bank/plan.md`, and is made by the database owner; this feature does not restate it and adds nothing to it.
+
+What this feature reads once SCR-1 is merged (names are a proposal until then): the correct options of a `multiple_choice` version from `question_options` (several rows with `is_correct`), and the options a student ticked from the table that SCR-1 adds for these answers, through `loadGradingInput` of feature 008. Regrading compares them by `position` and marks all or nothing (plan.md D6). No table of this feature changes: `regrade_decisions`, `results` and `result_item_marks` hold a `multiple_choice` item like any other.

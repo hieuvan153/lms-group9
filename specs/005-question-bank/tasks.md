@@ -9,25 +9,27 @@ description: "Task list for feature 005 Question bank"
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/api.md, quickstart.md
 
-**Depends on**: 001 (skeleton, `PrismaService.transaction`, `ruleIdOf`, `rule-messages.ts`, envelope, seed script, factories), 002 (`SessionGuard`, `RolesGuard`, `@Roles`, `@CurrentUser`, `loginAs`, `AppLayout`, lecturer search `GET /api/users?role=LECTURER`), 003 (courses and `GET /api/courses`, classes and enrollments for the conflict check, factories for classes and enrollments). Features 006 and 007 depend on `BankPolicy` (T005) and on the question list of this feature (T028, T029).
+**Depends on**: 001 (skeleton, `PrismaService.transaction`, `ruleIdOf`, `rule-messages.ts`, envelope, seed script, factories; Vitest, React Testing Library and `renderWithProviders` for the client unit tests), 002 (`SessionGuard`, `RolesGuard`, `@Roles`, `@CurrentUser`, `loginAs`, `AppLayout`, lecturer search `GET /api/users?role=LECTURER`), 003 (courses and `GET /api/courses`, classes and enrollments for the conflict check, factories for classes and enrollments). Features 006 and 007 depend on `BankPolicy` (T005) and on the question list of this feature (T028, T029). T061 to T067 (the question type multiple answers) also depend on the schema change SCR-1 of plan.md, which the database owner makes; no other task waits for it.
 
 **Tests**: required (Constitution VI). In every story the tests are written first and must fail before the implementation.
 
-**Organization**: one phase per user story of spec.md: US1 bank and access (US-3.1), US2 questions and versions (US-3.2), US3 review and approval (US-3.3), US4 retirement.
+**Organization**: one phase per user story of spec.md: US1 bank and access (US-3.1), US2 questions and versions (US-3.2), US3 review and approval (US-3.3), US4 retirement. The tasks added after the answers of 13 and 14 Nov 2026 continue the numbering: the client unit tests (T051 to T054) stand in the phase of their story; US5 (archive a question, T055 to T060) and the question type multiple answers (T061 to T067, blocked by SCR-1) are in the two sections at the end.
 
 ## Format: `- [ ] T000 [P] [US0] Description with file path → verify: how`
 
 - **[P]**: can run in parallel with its neighbours
 - Every task is half a day or less for one person
 - API tests sign in with `loginAs` (feature 002), read seed rows, and change only banks, questions, lecturers and classes they create with `backend/test/helpers/factories.ts`
+- Client unit tests (`*.test.tsx`) render with `renderWithProviders` of `frontend/src/test/render.tsx` and replace `shared/api/http` with `vi.mock` (feature 001); they are run with `npx vitest run <file>` in `frontend/`
+- `(blocked by SCR-1)` after the story label: the task cannot start before the schema change SCR-1 (plan.md, "Schema change request") is merged into `database/`
 
 ## Suggested split
 
 | Person | Tasks |
 |---|---|
-| Backend developer | T001–T005, T008, T011–T016, T021–T022, T024–T029, T035, T037–T038, T040–T041, T046 |
-| Frontend developer | T006, T017–T020, T030–T034, T039, T042 |
-| Tester | T007, T009–T010, T023, T036, T043–T045, T047 |
+| Backend developer | T001–T005, T008, T011–T016, T021–T022, T024–T029, T035, T037–T038, T040–T041, T046, T048–T049, T057–T058; after SCR-1: T061–T063, T065 |
+| Frontend developer | T006, T017–T020, T030–T034, T039, T042, T050–T054, T059–T060; after SCR-1: T066–T067 |
+| Tester | T007, T009–T010, T023, T036, T043–T045, T047, T055–T056; after SCR-1: T064 |
 
 The tester writes the Playwright journeys from quickstart.md and, in T043, the role and permission matrix of the API tests.
 
@@ -65,7 +67,7 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 > Write these tests first; they must fail before the implementation.
 
 - [ ] T008 [P] [US1] Write `backend/test/assessments/question-banks.api-spec.ts`: Admin creates a bank (201, course shown); same name in the same course → 409 `uq_question_banks_course_name`; same name in another course → 201; unknown course → 400; archived course → 409 `course_archived`; Admin list with `courseId` filter; `mine=true` as a lecturer lists only banks with a current grant and `myPermission`; `GET /:bankId` as Admin, as a granted lecturer, as a lecturer without grant (403) and for an unknown id (Admin 404, lecturer 403) → verify: fails (404 on the routes)
-- [ ] T009 [P] [US1] Write `backend/test/assessments/bank-grants.api-spec.ts`: grant `author` → 201 with `grantedBy`; the lecturer then lists the bank; second grant → 409 `uq_question_bank_grants_active`; grantee without the Lecturer role → 409 `lecturer_role_required`; grantee with an active enrollment in a class of the bank's course → 409 `grant_conflict_of_interest`, and the same person with a `withdrawn` enrollment → 201; revoke → 200, the lecturer's next `GET /:bankId` → 403; revoke again → 409 `question_bank_grants_revoked_once`; grant list shows current then revoked; `audit_logs` has one `question_bank.grant` and one `question_bank.revoke` row with bank, lecturer and permission; lecturer and student calling grant or revoke → 403 → verify: fails
+- [ ] T009 [P] [US1] Write `backend/test/assessments/bank-grants.api-spec.ts`: grant `author` → 201 with `grantedBy`; the lecturer then lists the bank; second grant → 409 `uq_question_bank_grants_active`; grantee without the Lecturer role → 409 `lecturer_role_required`; grantee with an active enrollment in a class of the bank's course → 409 `grant_conflict_of_interest`, and the same person with a `withdrawn` enrollment → 201; revoke → 200, the lecturer's next `GET /:bankId` → 403; revoke again → 409 `question_bank_grants_revoked_once`; grant list shows current then revoked; `audit_logs` has one `question_bank.grant` and one `question_bank.revoke` row with bank, lecturer and permission; a student, a lecturer without a grant and a lecturer with author on the bank calling grant or revoke → 403 (a lecturer with manage is allowed, T048) → verify: fails
 - [ ] T010 [P] [US1] Write `e2e/tests/question-bank-access.spec.ts` from quickstart.md part A steps 1 to 12 (two browser contexts: A1 and L3) → verify: fails
 
 ### Backend for User Story 1
@@ -75,10 +77,11 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 - [ ] T013 [US1] Add `GET /api/question-banks`, `POST /api/question-banks`, `GET /api/question-banks/:bankId` to `backend/src/assessments/question-banks.controller.ts` (without `mine`: `ADMIN` only; with `mine=true`: `LECTURER`) → verify: T008 passes
 - [ ] T014 [US1] Implement `QuestionBanksService.grantAccess` (plan D4 steps 1 to 4, one transaction, audit row `question_bank.grant`) → verify: the grant cases of T009 pass at service level (`question-banks.service.spec.ts`)
 - [ ] T015 [US1] Implement `QuestionBanksService.revokeGrant` (conditional `UPDATE … WHERE revoked_at IS NULL`, `statement_timestamp()`, audit row `question_bank.revoke`; 0 rows → 404 or 409 `question_bank_grants_revoked_once`) and `listGrants` → verify: unit tests for revoke, revoke twice and the list order pass
-- [ ] T016 [US1] Add `GET /api/question-banks/:bankId/grants`, `POST …/grants`, `POST …/grants/:grantId/revoke` to `question-banks.controller.ts` with `@Roles('ADMIN')` → verify: T009 passes
+- [ ] T016 [US1] Add `GET /api/question-banks/:bankId/grants`, `POST …/grants`, `POST …/grants/:grantId/revoke` to `question-banks.controller.ts` with `@Roles('ADMIN')` (T049 then also lets in a lecturer with manage on the bank, decided 13 Nov 2026) → verify: T009 passes
 
 ### Frontend for User Story 1
 
+- [ ] T051 [P] [US1] Write the client unit tests `frontend/src/features/assessments/BankGrantsDialog.test.tsx` (current grants are listed before past ones; "Revoke" is shown only on a current grant; the permission select offers use, author and manage with one explaining line each; the message of a 409 answer to "Grant access" is shown inside the dialog) and `MyQuestionBanksPage.test.tsx` (each bank shows my permission; with no bank the empty-state text of plan D7) → verify: `npx vitest run src/features/assessments/BankGrantsDialog.test.tsx src/features/assessments/MyQuestionBanksPage.test.tsx` fails (components missing); passes after T019 and T020
 - [ ] T017 [P] [US1] Add the hooks `useQuestionBanks(filter)`, `useMyQuestionBanks()`, `useQuestionBank(bankId)`, `useCreateQuestionBank()`, `useBankGrants(bankId)`, `useGrantBankPermission()`, `useRevokeBankGrant()`, `useCourses()` (calls `GET /api/courses`) to `frontend/src/features/assessments/api.ts` → verify: `npm run typecheck`
 - [ ] T018 [US1] Build `frontend/src/features/assessments/QuestionBanksAdminPage.tsx` and `CreateBankDialog.tsx` (table name, course, created; course filter; "New bank"; the 409 message shown in the dialog) and register `/admin/question-banks` inside `RequireRole` ADMIN in `frontend/src/features/assessments/routes.tsx` → verify: quickstart.md part A steps 1 to 4
 - [ ] T019 [US1] Build `frontend/src/features/assessments/BankGrantsDialog.tsx`: current and past grants, "Grant access" (lecturer search through `GET /api/users?role=LECTURER&search=`, permission select with one explaining line per level), "Revoke" behind a confirmation "Lecturer X will lose access to this bank at once." → verify: quickstart.md part A steps 5, 6, 9
@@ -111,6 +114,7 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 
 ### Frontend for User Story 2
 
+- [ ] T052 [P] [US2] Write the client unit tests `frontend/src/features/assessments/AnswerKeyFields.test.tsx` (single choice: fewer than two options, no correct option, an empty option text each show their message and no request is sent; fill in the blank: no accepted answer, the same answer twice; true/false: one of the two radios must be chosen; a valid key of each of the three types shows no message) and `QuestionBankPage.test.tsx` ("New question" is shown with `myPermission` author or manage and absent with use; the state label of the newest version) → verify: `npx vitest run src/features/assessments/AnswerKeyFields.test.tsx src/features/assessments/QuestionBankPage.test.tsx` fails (components missing); passes after T031 and T032
 - [ ] T030 [P] [US2] Add the hooks `useQuestions(bankId, filter)`, `useQuestion(questionId)`, `useCreateQuestion(bankId)`, `useAddQuestionVersion(questionId)` to `frontend/src/features/assessments/api.ts` → verify: `npm run typecheck`
 - [ ] T031 [US2] Build `frontend/src/features/assessments/QuestionBankPage.tsx` (table topic, type, newest version with the state label Draft / Approved / Retired, number of versions; filters search, type, "Available for assessments"; "New question" only when `myPermission` is author or manage) and register `/question-banks/:bankId` → verify: quickstart.md part B steps 1 and 9
 - [ ] T032 [P] [US2] Build `frontend/src/features/assessments/AnswerKeyFields.tsx`: single choice (option rows with add and remove, one radio "Correct"), true/false (two radios), fill in the blank (answer rows, check boxes "Match case" and "Ignore extra spaces"); client-side messages that mirror `validateAnswerKey` → verify: quickstart.md part B steps 2 and 5 show the messages without a server call
@@ -139,6 +143,7 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 
 ### Frontend for User Story 3
 
+- [ ] T053 [P] [US3] Write the client unit test `frontend/src/features/assessments/QuestionPage.test.tsx`: with `myPermission` manage and a draft written by someone else, "Approve" is shown; when the viewer is the author, no "Approve" and the hint "Written by you: another lecturer with the manage permission must approve it."; with author or use, no "Approve"; an approved version shows reviewer and review time; "Edit (saves a new version)" is absent with use → verify: `npx vitest run src/features/assessments/QuestionPage.test.tsx` fails on the approval cases; passes after T039
 - [ ] T039 [US3] Add to `frontend/src/features/assessments/QuestionPage.tsx` and `api.ts`: hook `useApproveQuestionVersion()`; "Approve" on each draft when `myPermission` is manage and the viewer is not the author; for the author the hint "Written by you: another lecturer with the manage permission must approve it."; reviewer and review time on approved versions → verify: quickstart.md part C steps 1 to 4
 
 **Checkpoint**: approved versions exist and can be selected by feature 006
@@ -161,6 +166,7 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 
 ### Frontend for User Story 4
 
+- [ ] T054 [P] [US4] Add to `frontend/src/features/assessments/QuestionPage.test.tsx`: "Retire" is shown only on an approved version and only with `myPermission` manage; pressing it opens the confirmation text of T042 before any request is sent → verify: the new cases fail; pass after T042
 - [ ] T042 [US4] Add the hook `useRetireQuestionVersion()` and the action "Retire" on approved versions (manage only) with the confirmation "A retired version can no longer be selected for new assessments. Assessments that already use it are not changed." to `frontend/src/features/assessments/QuestionPage.tsx` → verify: quickstart.md part D; T036 passes
 
 ---
@@ -169,17 +175,18 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 
 - [ ] T043 [P] Write `backend/test/assessments/question-bank-roles.api-spec.ts`: every endpoint of contracts/api.md called by Admin (without Lecturer role), lecturer with manage, author, use, lecturer without grant, student, and without a session; expected status per cell; the answer for a foreign bank equals the answer for a made-up id (status, code and message) → verify: passes; a deliberately removed `BankPolicy.require` call makes it fail
 - [ ] T044 [P] Check that no question content reaches the logs or the audit trail: run the API tests with the request log captured and assert in `backend/test/assessments/question-bank-roles.api-spec.ts` that `audit_logs.new_data` / `old_data` of this feature hold only `bank_id`, `lecturer_id`, `permission` → verify: passes
-- [ ] T045 Run quickstart.md parts A to E on a fresh seed in Chrome, Edge and Firefox and record the two timings → verify: every expected result is met; findings filed as cards
+- [ ] T045 Run quickstart.md parts A to F on a fresh seed in Chrome, Edge and Firefox and record the two timings (part G is run with T067, after SCR-1) → verify: every expected result is met; findings filed as cards
 - [ ] T046 [P] Check coverage of `backend/src/assessments/question-banks.service.ts`, `questions.service.ts`, `answer-key.ts` and `backend/src/policy/bank-policy.service.ts` → verify: `npm test -- --coverage` shows at least 80% of statements for each file
-- [ ] T047 [P] Update the documents that name these classes: add `QuestionBanksController`, `QuestionBanksService`, `QuestionsController`, `QuestionsService`, `BankPolicy` to the list for the Sprint 2 design class diagram in `docs/design/class-diagram.md`, and record the answer to FR-011 in spec.md when the Product Owner gives it → verify: reviewed by one other member
+- [ ] T047 [P] Update the documents that name these classes: add `QuestionBanksController`, `QuestionBanksService`, `QuestionsController`, `QuestionsService`, `BankPolicy` to the list for the Sprint 2 design class diagram in `docs/design/class-diagram.md`, together with the three points the answers of 13 and 14 Nov 2026 add to Class Diagram 2 and Use Case Diagram 2: the operation `Question.archive()`, the lecturer with manage as a second actor of "Grant bank permission", and (only once SCR-1 is merged) the question type multiple answers → verify: reviewed by one other member
 
 ---
 
 ## Dependencies & Execution Order
 
 - Phase 1 → Phase 2 → stories. T005 (`BankPolicy`) blocks every backend task of stories 2 to 4.
-- US1 has no dependency on the other stories. US2 needs a bank and a grant: in its tests they come from the factories of T003, so US2 can be built in parallel with US1. US3 needs draft versions (factory) and can start when T028 exists. US4 needs T037.
-- Within a story: tests, then DTOs and service, then controller, then client.
+- US1 has no dependency on the other stories. US2 needs a bank and a grant: in its tests they come from the factories of T003, so US2 can be built in parallel with US1. US3 needs draft versions (factory) and can start when T028 exists. US4 needs T037. US5 needs T028 (list and mappers) and T037 (the approval it refuses).
+- T061 to T067 start when SCR-1 is merged into `database/`; they need T024 to T034 and T039. Nothing else waits for them: a sprint can end with the three existing types and these seven tasks open.
+- Within a story: tests, then DTOs and service, then controller, then the client unit test, then the client.
 
 ### Parallel opportunities
 
@@ -192,7 +199,9 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 1. Setup and Foundational, then US1: the Admin can create a bank and decide who sees it (demo: quickstart part A).
 2. US2: questions of the three types with versions (part B).
 3. US3: approval; from here feature 006 can select real questions (part C).
-4. US4 only if time allows; it is the first candidate to drop.
+4. US5: archive a question (part F); small, and asked for by the Product Owner on 14 Nov 2026.
+5. US4 only if time allows; it is the first candidate to drop.
+6. Multiple answers (T061 to T067, part G) as soon as SCR-1 is merged; if that is after the sprint, these tasks move to the next sprint together with the matching tasks of features 007 and 008.
 
 ## Acceptance scenarios and their tests
 
@@ -207,29 +216,41 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 | US1 | 7 not a lecturer | `bank-grants.api-spec.ts` "lecturer_role_required" |
 | US1 | 8 conflict of interest | `bank-grants.api-spec.ts` "grant_conflict_of_interest" |
 | US1 | 9 Admin does not read questions | `question-bank-roles.api-spec.ts` "Admin"; `question-bank-access.spec.ts` step 11 |
-| US1 | 10 lecturer or student manages grants | `bank-grants.api-spec.ts` "403" |
+| US1 | 10 student, or lecturer without manage, manages grants | `bank-grants.api-spec.ts` "403" |
+| US1 | 11 lecturer with manage grants and revokes | `question-banks.api-spec.ts` "manage grants", "other bank 403", "own_grant" (T048) |
 | US2 | 1 single choice | `questions.api-spec.ts` "single_choice"; `question-authoring.spec.ts` |
-| US2 | 2 invalid single-choice key | `answer-key.spec.ts`; `questions.api-spec.ts` "400" |
+| US2 | 2 invalid single-choice key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` |
 | US2 | 3 true/false | `questions.api-spec.ts` "true_false"; `answer-key.spec.ts` "toKeyRows" |
 | US2 | 4 fill in the blank | `questions.api-spec.ts` "fill_blank" |
-| US2 | 5 invalid fill-in key | `answer-key.spec.ts`; `questions.api-spec.ts` "400" |
+| US2 | 5 invalid fill-in key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` |
 | US2 | 6 edit a draft | `questions.api-spec.ts` "new version"; `question-authoring.spec.ts` step 7 |
 | US2 | 7 edit an approved version | `questions.api-spec.ts` "approved untouched"; `question-review.api-spec.ts` "question_versions_immutable" |
-| US2 | 8 use cannot write | `questions.api-spec.ts` "use 403" |
+| US2 | 8 use cannot write | `questions.api-spec.ts` "use 403"; `QuestionBankPage.test.tsx` "New question" |
 | US2 | 9 use sees approved only | `questions.api-spec.ts` "use visibility"; `question-authoring.spec.ts` step 9 |
 | US2 | 10 two saves at once | `questions.api-spec.ts` "uq_question_versions_no" |
 | US2 | 11 type fixed | `questions.api-spec.ts` "type of new version" |
+| US2 | 12 multiple answers (blocked by SCR-1) | `questions.api-spec.ts` "multiple_choice"; `answer-key.spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G |
+| US2 | 13 invalid multiple-answers key (blocked by SCR-1) | `answer-key.spec.ts` "multiple_choice"; `questions.api-spec.ts` "multiple_choice 400"; `AnswerKeyFields.test.tsx` "multiple answers" |
+| US2 | 14 another type = new question, old one archived | `questions.api-spec.ts` "type of new version"; `question-archive.api-spec.ts` "archive"; `question-archive.spec.ts` |
 | US3 | 1 approve | `question-review.api-spec.ts` "approve"; `question-review.spec.ts` |
-| US3 | 2 author cannot approve | `question-review.api-spec.ts` "ck_question_versions_reviewer_not_author"; `question-review.spec.ts` step 3 |
+| US3 | 2 author cannot approve | `question-review.api-spec.ts` "ck_question_versions_reviewer_not_author"; `question-review.spec.ts` step 3; `QuestionPage.test.tsx` "author hint" |
 | US3 | 3 author or use level | `question-review.api-spec.ts` "403" |
 | US3 | 4 already approved or retired | `question-review.api-spec.ts` "question_versions_status_transition" |
 | US3 | 5 draft not offered | `question-review.api-spec.ts` "hasApproved" |
 | US3 | 6 two approved versions | `question-review.api-spec.ts` "version 2" |
+| US3 | 7 review of a multiple-answers version (blocked by SCR-1) | `QuestionPage.test.tsx` "multiple answers"; `question-review.api-spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G |
 | US4 | 1 retire | `question-review.api-spec.ts` "retire"; `question-review.spec.ts` part D |
 | US4 | 2 retire a draft | `question-review.api-spec.ts` "retire draft" |
 | US4 | 3 retired is final | `question-review.api-spec.ts` "approve retired", "question_versions_immutable" |
-| US4 | 4 author or use level | `question-review.api-spec.ts` "retire 403" |
-| – | FR-010 audit | `bank-grants.api-spec.ts` "audit"; T044 |
+| US4 | 4 author or use level | `question-review.api-spec.ts` "retire 403"; `QuestionPage.test.tsx` "Retire" |
+| US5 | 1 archive | `question-archive.api-spec.ts` "archive", "lists"; `question-archive.spec.ts` |
+| US5 | 2 assessment unchanged | `question-archive.api-spec.ts` "assessment item unchanged" |
+| US5 | 3 no new version, no approval | `question-archive.api-spec.ts` "question_archived" |
+| US5 | 4 filter "Archived" | `question-archive.api-spec.ts` "archived=true"; `QuestionBankPage.test.tsx` "Archived"; `question-archive.spec.ts` |
+| US5 | 5 use level | `question-archive.api-spec.ts` "403"; `QuestionPage.test.tsx` "Archive" |
+| US5 | 6 archive twice | `question-archive.api-spec.ts` "already archived" |
+| US5 | 7 nothing is deleted | `question-archive.api-spec.ts` "no delete route", "row counts" |
+| – | FR-010 audit; FR-030 audit of archiving | `bank-grants.api-spec.ts` "audit"; `question-archive.api-spec.ts` "audit"; T044 |
 | – | FR-027 server-side checks | `question-bank-roles.api-spec.ts` |
 
 ## Changes after the decisions of 13 Nov 2026
@@ -237,3 +258,40 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 - [ ] T048 [P] [US1] Add to the grant cases of `backend/test/assessments/question-banks.api-spec.ts`: a lecturer with manage lists, grants and revokes on that bank → 200 / 201; the same lecturer on another bank → 403; a lecturer with author → 403; a manage holder revoking the own grant → 409 `own_grant` → verify: fails before T049
 - [ ] T049 [US1] In the grant endpoints of `backend/src/assessments/` accept the Admin role or `BankPolicy.require(user, bankId, 'manage')`, and refuse revoking the own grant → verify: T048 passes
 - [ ] T050 [US1] Show the grant dialog in `frontend/src/features/assessments/QuestionBankPage.tsx` to holders of manage → verify: the journey of the quickstart works signed in as a lecturer with manage
+
+## Changes after the decisions of 14 Nov 2026
+
+`Questions_Human.md` C1 to C6 and E8. C1, C2, C4, C5 and C6 confirm the draft and change no task. New work:
+
+- Client unit tests (E8): T051 to T054, placed above in the phase of their story, before its frontend tasks.
+- US5, archive a question (C3): T055 to T060 below. No schema change is needed.
+- The question type multiple answers (C3): T061 to T067 below, all blocked by SCR-1.
+
+### User Story 5 - Archive a question (Priority: P4)
+
+**Goal**: spec story 5, FR-030 to FR-032
+
+**Independent Test**: quickstart.md part F
+
+- [ ] T055 [P] [US5] Write `backend/test/assessments/question-archive.api-spec.ts`: a lecturer with author archives a question that has an approved version and a draft → 200 with `archivedAt`, the versions unchanged; the question is absent from `GET /api/question-banks/:bankId/questions` and from `?hasApproved=true`, and present with `?archived=true` (also for a lecturer with use, approved version only); `GET /api/questions/:questionId` still answers 200 with `archivedAt`; new version → 409 `question_archived` and no row stored; approval of its draft → 409 `question_archived`; archive again → 409 `question_archived`; lecturer with use, lecturer without grant, Admin without the Lecturer role, student → 403 and the question stays in use; an `assessment_items` row that references its approved version (inserted with a factory before the archiving) is unchanged; `audit_logs` has one row `question.archive` with `entity_type` `question` and only `bank_id` in `new_data`; `DELETE /api/questions/:questionId` → 404 (no such route) and the row counts of `questions`, `question_versions`, `question_options` are the same before and after the file's requests → verify: fails (404 on the archive route)
+- [ ] T056 [P] [US5] Write `e2e/tests/question-archive.spec.ts` from quickstart.md part F steps 1 to 3 and 6 → verify: fails
+- [ ] T057 [US5] Implement `QuestionsService.archive(questionId, actor)` in `backend/src/assessments/questions.service.ts` (plan D5: resolve the bank, `require(..., 'author')`, conditional `UPDATE questions SET archived_at = statement_timestamp() … WHERE archived_at IS NULL`, audit row `question.archive` in the same transaction, 0 rows → 409 `question_archived`), and make `addVersion` and `approve` answer 409 `question_archived` for a question with `archived_at` set → verify: unit tests "archive", "archive twice", "new version of an archived question", "approve on an archived question" in `questions.service.spec.ts` pass
+- [ ] T058 [US5] Add `archived` (boolean, optional) to `backend/src/assessments/dto/list-questions.dto.ts`, the filter to `QuestionsService.listForBank` (left out: `archived_at IS NULL`; `true`: `archived_at IS NOT NULL`), `archivedAt` to the mappers Question and QuestionSummary in `backend/src/assessments/question-views.ts`, and `POST /api/questions/:questionId/archive` to `questions.controller.ts` → verify: T055 passes; T022 and T035 still pass
+- [ ] T059 [P] [US5] Add to `frontend/src/features/assessments/QuestionPage.test.tsx` and `QuestionBankPage.test.tsx`: "Archive" is shown with `myPermission` author or manage and absent with use; pressing it shows the confirmation text of plan D7 before any request is sent; a question with `archivedAt` shows the label "Archived" and none of "Edit", "Approve", "Archive"; ticking the filter "Archived" asks the list with `archived=true` and the rows carry the label → verify: the new cases fail; pass after T060
+- [ ] T060 [US5] Add `archivedAt` to the types and the hook `useArchiveQuestion()` to `frontend/src/features/assessments/api.ts`; the action "Archive" with its confirmation and the label "Archived" to `QuestionPage.tsx`; the filter "Archived" and the row label to `QuestionBankPage.tsx`; show the 409 `question_archived` message in `QuestionEditorPage.tsx` when a save is refused → verify: quickstart.md part F steps 1 to 3 and 6; T056 and T059 pass
+
+### Question type multiple answers (blocked by SCR-1)
+
+**Goal**: spec story 2 scenarios 12 and 13, story 3 scenario 7, FR-028 and FR-029
+
+**Start condition**: SCR-1 (plan.md, "Schema change request") is merged into `database/`; `SELECT enum_range(NULL::question_type)` contains `multiple_choice` and the index `uq_question_options_one_correct` no longer exists. If the merged names differ from the proposal, use the merged names in these tasks.
+
+**Independent Test**: quickstart.md part G
+
+- [ ] T061 [US2] (blocked by SCR-1) Reload the development and test databases from `database/`, run `npm run db:pull` in `backend/` and commit `backend/prisma/schema.prisma` with the new enum value; extend `makeQuestionVersion` in `backend/test/helpers/factories.ts` for the type `multiple_choice` (options and the set of correct positions given by the caller; default four options, two correct) → verify: `npm run db:check` exits 0; a throwaway test creates an approved `multiple_choice` version with two correct options and reads it back; the tests of T021, T022 and T035 still pass
+- [ ] T062 [P] [US2] (blocked by SCR-1) Add to `backend/src/assessments/answer-key.spec.ts` the cases of `multiple_choice`: valid with one correct option, with several, with all options correct; 1 option, 11 options, no correct option, an empty option text, an option text of 5,001 characters, `correctAnswer` or `acceptedAnswers` present → a message each; `toKeyRows` gives positions 1..n in the order given with `is_correct` on every ticked option → verify: the new cases fail
+- [ ] T063 [P] [US2] (blocked by SCR-1) Add to `backend/test/assessments/questions.api-spec.ts`: author creates a `multiple_choice` question → 201 with several options `isCorrect`; fewer than two options or no correct option → 400 and no row stored; a new version keeps the type; `?type=multiple_choice` lists only such questions. Add to `question-review.api-spec.ts`: manage approves a `multiple_choice` draft → 200; a `multiple_choice` draft whose correct marks were cleared by a direct statement → 409 `question_versions_answer_key`; a `single_choice` draft that got a second correct option by a direct statement → 409 `question_versions_answer_key` at approval → verify: the new cases fail
+- [ ] T064 [P] [US2] (blocked by SCR-1) Add to `e2e/tests/question-authoring.spec.ts` the journey of quickstart.md part G steps 1 to 5 → verify: fails
+- [ ] T065 [US2] (blocked by SCR-1) Add the branch `multiple_choice` to `validateAnswerKey` and `toKeyRows` in `backend/src/assessments/answer-key.ts` (plan D5: 2 to 10 options, option text 1 to 5,000 after trimming, at least one `isCorrect`) and accept the value in `questionType` of `backend/src/assessments/dto/create-question.dto.ts` and in `type` of `list-questions.dto.ts` → verify: T062 and T063 pass; the cases of the three other types still pass
+- [ ] T066 [P] [US2] (blocked by SCR-1) Add to `frontend/src/features/assessments/AnswerKeyFields.test.tsx` and `QuestionPage.test.tsx`: for the type multiple answers each option row has a check box "Correct" and no radio button; with no box ticked the message is shown and no request is sent; several ticked boxes are accepted; the question page marks every correct option and shows the note "Full mark only when exactly the marked options are ticked."; a new version shows the type as fixed text → verify: the new cases fail; pass after T067
+- [ ] T067 [US2] (blocked by SCR-1) Add `multiple_choice` with the label "Multiple answers" to the types in `frontend/src/features/assessments/api.ts`, to the type select of `QuestionEditorPage.tsx` and to the type filter and type column of `QuestionBankPage.tsx`; add the check-box variant and its hint to `AnswerKeyFields.tsx`; show the correct marks and the note on `QuestionPage.tsx` (plan D7) → verify: quickstart.md part G on a fresh seed; T064 and T066 pass

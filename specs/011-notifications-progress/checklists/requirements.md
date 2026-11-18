@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,8 +31,10 @@
 
 ## Notes
 
-- **One [NEEDS CLARIFICATION] marker remains** (story 1): should lecturers be notified of anything more than the BR23 record of feature 007? The plan implements the default "nothing more"; the Product Owner must answer before the spec is approved. A notification to the lecturer about a new review request (Sequence 6) cannot be stored today: the list of event kinds in the data model has no value for it, and the schema is finished.
+- **No [NEEDS CLARIFICATION] marker remains.** The one marker of the draft (story 1: notifications for lecturers) was answered on 14 Nov 2026 (D15): nothing more than the BR23 record of feature 007. The questions D15 to D19 are all answered; the section "Decisions of 14 Nov 2026" of the spec lists them.
+- **Deadline reminders were added on 14 Nov 2026 (D17)** as story 6 with FR-025 to FR-028 and SC-008; the draft had none. The answer fixes only that reminders are needed. The spec chose the simplest reading and lists it under Assumptions for the Product Owner to confirm: 24 hours before closing, once per assessment, students without a submitted attempt, every published assessment, a check every 5 minutes, and the rank of the story in the sprint. BR20 and the product backlog do not mention reminders yet.
+- FR-026 names the 5-minute check. Like FR-003, it is kept as a requirement because a success criterion (SC-008) depends on the interval.
 - FR-003 says that the page asks the server every 60 seconds and uses no permanent connection. This is a decision of the architecture (section 8) and of the Database Design, which the feature description asks to state; it is kept as a requirement because SC-001 depends on the interval.
-- Assumptions that a non-developer should confirm at backlog refinement: no notification for a material with a later release time; no deadline reminders; announcements cannot be edited or removed; any lecturer of the class may post; the 5,000-character limit; the meaning of "Missing" and "Upcoming"; progress only for classes with an active enrollment.
+- Confirmed on 14 Nov 2026 and no longer assumptions: no notification for a material with a later release time (D16); announcements cannot be edited or removed and any lecturer of the class may post (D18); the meaning of "Missing" and progress only for classes with an active enrollment (D19). Still assumptions that a non-developer should confirm at backlog refinement: the details of the reminder named above; the 5,000-character limit; "Upcoming" covering both not yet open and open; the added state "In progress".
 - US-6.2 belongs to this feature (plan task 3.8). The statistics of marks that the result review needs are in feature 009; the two do not overlap.
 - SC-003 (30 students, 3 seconds) uses the class size of the load target (NFR1); the requirements set no figure for notifications.

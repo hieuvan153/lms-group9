@@ -13,6 +13,7 @@ Only decisions that had a real alternative.
 - **Decision**: `AssessmentReleaseController` and `AssessmentReleaseService` in module `assessments`, although US-5.4 belongs to plan task 3.6 (results).
 - **Rationale**: the release columns are in the table `assessments`, and the architecture lets only the owner module write a table. `results` may not import `assessments` directly either (Architecture 3.3 lists `attempts`, `notifications`, `auth`, `policy`, `prisma`). Class Diagram 2 already gives the operation to the class `Assessment` (`releaseAnswers()`).
 - **Alternatives considered**: an update of `assessments` from `ResultsService`: breaks "each table is written by one module"; adding the two operations to `AssessmentsService` of feature 006: that file is already large and belongs to another sprint's work; two new files keep the change surgical.
+- **Confirmed** by the Tech Lead on 14 Nov 2026 (`Questions_Human.md` E12).
 
 ## 3. How the publication is written
 
@@ -31,6 +32,7 @@ Only decisions that had a real alternative.
 - **Decision**: correct answers of choice questions are returned as the `position` of the correct option of the marking version, and the student's choice as the `position` of the selected option.
 - **Rationale**: after a regrade (feature 010) the marking version is another question version with its own option rows; option ids of the two versions differ, positions are what they share. The client highlights the option at that position in the delivered question.
 - **Alternatives considered**: returning the option id of the marking version: it does not exist among the delivered options after a regrade; returning the corrected version's whole option list: the student would see a question text that was not the one delivered (BR19: the delivered content stays).
+- **After the decisions of 14 Nov 2026**: positions also fit the two new facts. The attempt shows questions and options in a shuffled order (C18), but the review uses the stored order, so `position` means the same for every reader. A multiple-answer question (C3, after SCR-1) is shown with arrays of positions for the ticked and the correct options.
 
 ## 6. Scope of the export
 
@@ -43,3 +45,15 @@ Only decisions that had a real alternative.
 - **Decision**: `makeSubmittedAttempt` and `makeResult` in `backend/test/helpers/factories.ts` insert attempts, responses, results and item marks directly, in the order the triggers require; the seed gets AS3 with two submitted attempts and their first results the same way.
 - **Rationale**: this feature can be built and tested while 007 and 008 are still in work, and its tests do not break when those endpoints change. The database rules (`attempts_guard`, `responses_guard`, `results_guard`, `results_marks_consistent`) still check every inserted row.
 - **Alternatives considered**: driving the tests through start, save and submit of feature 007: slower, and it couples every result test to the exam screens' API.
+
+## 8. Results of cancelled attempts
+
+- **Decision** (Tech Lead, 14 Nov 2026, `Questions_Human.md` E1): nothing writes `results.status = 'cancelled'`. Module `results` derives it when reading: a result whose attempt has `attempts.status = 'cancelled'` does not count.
+- **Rationale**: `results` already reads `attempts` (an allowed dependency), and the publication statement and both score views already take only submitted attempts, so the rule needs one condition in the mappers and no new writer. A result row is immutable (`results_immutable`), so "setting it to cancelled" would mean inserting another version for every cancellation.
+- **Alternatives considered**: a job in `results` that inserts a `cancelled` version for each cancelled attempt: a second source of the same fact, late by the job's interval, and one more version in every history; letting `attempts` call `results` when it cancels: breaks the one-way dependency `results` → `attempts` (Architecture 3.3).
+
+## 9. Which attempt counts
+
+- **Decision** (14 Nov 2026, `Questions_Human.md` C7): for a practice assessment the highest score counts. This feature takes the attempt that counts from `v_assessment_scores` (lecturer) and `v_published_assessment_scores` (student, export) and has no selection code of its own.
+- **Rationale**: the views exist for this purpose, apply `assessments.score_policy`, the `score_policy` of an `extra_attempt` exception, leave out replaced and cancelled attempts, and are the same for the three places that must agree (list, student's view, export).
+- **Alternatives considered**: `max(total_marks)` in TypeScript over the attempts of a student: would ignore the exception's rule and the replaced attempt, and would have to be written three times.

@@ -10,27 +10,27 @@ Only decisions that had a real alternative.
 
 ## 2. When a correction becomes visible
 
-- **Decision**: the new version is published in the same transaction when the version it replaces was published; otherwise it stays unpublished.
+- **Decision** (confirmed on 14 Nov 2026, question D13): the new version is published in the same transaction when the version it replaces was published; otherwise it stays unpublished.
 - **Rationale**: Sequence 6 publishes the corrected version of an accepted review at once; the student asked about a result they can see, so the answer must be visible. For a regrading before the first publication nothing was visible, and BR10 keeps it so until the responsible lecturer publishes. The actor of every correction is the responsible lecturer, the one person allowed to publish (BR16).
 - **Alternatives considered**: always unpublished until "Publish results" is pressed again: students would keep seeing a mark the lecturer has already declared wrong, and a notified decision "accepted" would show the old total; always published: a regrading would reveal marks of an assessment that was never published.
 
 ## 3. Which attempts a regrading touches
 
-- **Decision**: every graded, submitted attempt of the assessment gets a new version; attempts graded later use the corrected version from the start (`effectiveMarkingVersions`).
+- **Decision** (confirmed on 14 Nov 2026, question D12): every graded, submitted attempt of the assessment gets a new version; attempts graded later use the corrected version from the start (`effectiveMarkingVersions`).
 - **Rationale**: BR19 links the decision to "all affected attempts", and every attempt that contains the question is affected: its recorded answer key changes even when its mark does not, and the key shown after the release of answers must be the corrected one. A regrading can happen while a practice quiz is still open or a make-up sitting is pending, so later attempts must not fall back to the wrong key.
 - **Alternatives considered**: new versions only where the mark changes: attempts with an unchanged mark would keep pointing to the wrong key and show it to the student; refusing a regrading until every sitting has closed: a known wrong key would keep producing wrong marks, and an extra attempt granted afterwards would still be marked with it.
 
 ## 4. Comparing the answer of a choice question with a corrected version
 
-- **Decision**: by the position of the option: `translateAnswer` replaces the selected option by the corrected version's option at the same position, and `gradeItem` of feature 008 then marks it unchanged. The corrected version must have the same question type and the same number of options (`regrade_version_mismatch` otherwise).
+- **Decision**: by the position of the option: `translateAnswer` replaces the selected option by the corrected version's option at the same position, and `gradeItem` of feature 008 then marks it unchanged. The corrected version must have the same question type and the same number of options (`regrade_version_mismatch` otherwise). The same holds for every ticked option of a `multiple_choice` answer, once that type exists (SCR-1 in `specs/005-question-bank/plan.md`).
 - **Rationale**: a response stores the id of an option of the delivered version; a new version has option rows of its own, so ids never match. A key correction changes which option is right, not the order of the options that the students saw.
 - **Alternatives considered**: matching options by their text: a corrected typo in an option would break the match; re-linking responses to the new options: responses are the student's record and must not change (BR19: the delivered content stays).
 
 ## 5. Where the 7 days are checked
 
-- **Decision**: in `ReviewRequestsService`, with a constant `REVIEW_WINDOW_DAYS = 7` and the database clock, against the `published_at` of the latest published version.
-- **Rationale**: the Database Design leaves this rule to the service on purpose ("the 7-day limit is a configuration parameter"), and the trigger `results_release_once` guarantees that the publication time cannot be moved. The Business Description allows a change of the period only "through an explicit project change", so a named constant in one file is enough and a setting would invite accidental changes.
-- **Alternatives considered**: an environment setting: nothing asks for different values per installation; checking in the browser only: the constitution forbids client-only rules and client time.
+- **Decision** (changed on 14 Nov 2026, questions D7 and D8): in `ReviewRequestsService`, with a constant `REVIEW_WINDOW_DAYS = 7` and the database clock, exactly 7 × 24 hours from the first publication of a result of the attempt: the earliest `results.published_at` among the attempt's result versions.
+- **Rationale**: the Database Design leaves this rule to the service on purpose ("the 7-day limit is a configuration parameter"), and the trigger `results_release_once` guarantees that a publication time cannot be moved, so the earliest one is fixed for good. The Product Owner decided that a corrected score does not restart the period: the review period then has one end per attempt, which a correction cannot reopen. The Business Description allows a change of the period only "through an explicit project change", so a named constant in one file is enough and a setting would invite accidental changes.
+- **Alternatives considered**: counting from the latest published version (the draft): every correction would open 7 more days, and a result could be questioned again after each decision; rejected by the Product Owner. Counting to the end of the seventh calendar day: rejected with question D7. An environment setting: nothing asks for different values per installation; checking in the browser only: the constitution forbids client-only rules and client time.
 
 ## 6. Identifying the student of an exception
 
@@ -46,6 +46,12 @@ Only decisions that had a real alternative.
 
 ## 8. No notification for a new review request
 
-- **Decision**: none; the request appears in the lecturers' list.
+- **Decision** (confirmed on 14 Nov 2026, question D9): none; the request appears in the lecturers' list.
 - **Rationale**: `notification_event_type` has no value for it, BR20 does not list it, and the schema is finished. Using another kind (for example `review_decision`) would show the lecturer a wrong sentence and break the meaning of the kinds.
-- **Alternatives considered**: misusing an existing kind; adding a value to the enum: a schema change, left to the Product Owner and the database owner (plan, open question 1).
+- **Alternatives considered**: misusing an existing kind; adding a value to the enum: a schema change, which the Product Owner did not ask for (plan, open question 1).
+
+## 9. A cancelled attempt and its result
+
+- **Decision** (14 Nov 2026, question E1, option A): a cancellation changes `attempts.status` only. No code writes `results.status = 'cancelled'`; the `results` module takes "cancelled" from the attempt when it reads, and this feature refuses a review request, a correction and a regrade for the result of a cancelled attempt.
+- **Rationale**: `ExceptionsService` is in module `attempts`, which may not call or write `results` (dependencies run `results` → `attempts`). Every reader already has the attempt at hand, and the score views leave cancelled attempts out, so a result row with the state `cancelled` would show nothing new to a user.
+- **Alternatives considered**: a job in `results` that writes the state after a cancellation: a second copy of a fact the attempt already holds, and a delay in which the two disagree; letting `attempts` call `results`: turns the dependency rule of the architecture around for one status value.

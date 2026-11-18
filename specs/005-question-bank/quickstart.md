@@ -6,7 +6,7 @@ For a developer or the tester. Contract: [contracts/api.md](contracts/api.md). S
 
 1. Features 001 to 003 are running (`docker compose up -d --build`), with `OIDC_STUB=true` and `ALLOW_TEST_ACCOUNTS=true`.
 2. Reset and reload the seed (quickstart of feature 001, part B step 7). The seed now contains the bank "SE101 question bank" (QB1) with L1 = manage, L2 = author, three approved questions (Q1 to Q3, written by L2, approved by L1) and two drafts (Q4 by L2, Q5 by L1).
-3. Run the parts in order.
+3. Run the parts in order. Parts A to F work on the present database. Part G needs the schema change SCR-1 (plan.md, "Schema change request") and the tasks T061 to T067.
 
 ## A. Bank and access (US-3.1)
 
@@ -71,10 +71,37 @@ Sign in as `l2@lms.test` (author on QB1).
 
 With a stopwatch: an Admin who knows the screens creates a bank and grants one permission in under 1 minute; a lecturer writes and saves a four-option single-choice question in under 2 minutes.
 
+## F. Archive a question (story 5)
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | As `l2@lms.test` (author) open the question "Which role owns the sprint backlog?" of part B step 3 → "Archive" | A confirmation: "This question will no longer be listed or offered for new assessments. Assessments that already use it are not changed. This cannot be undone." |
+| 2 | Confirm | The page shows the label "Archived" with the time; "Edit", "Approve" and "Archive" are gone; version 1 is still shown as a draft with its content |
+| 3 | Back to "SE101 question bank" | The question is not listed. With the filter "Archived" on, it is listed with the label "Archived" |
+| 4 | With the developer tools as L2, send `POST /api/questions/<that question id>/versions` with a valid single-choice body and the CSRF header | 409 `question_archived`; no version 2 |
+| 5 | Send `POST /api/questions/<that question id>/archive` again | 409 `question_archived` |
+| 6 | As L2 open Q3 (approved) → "Archive", confirm. Then set the filter "Available for assessments" | Q3 is archived although it has an approved version (author is enough); the filter lists Q1 and Q2 only |
+| 7 | As `l3@lms.test` (use, from part B step 9) send `POST /api/questions/<Q1 id>/archive` | 403 `not_allowed`; Q1 is still listed |
+| 8 | Database check: `SELECT action, entity_type, new_data FROM audit_logs WHERE action = 'question.archive';` and `SELECT count(*) FROM questions WHERE archived_at IS NOT NULL;` | Two audit rows with `entity_type` `question` and only `bank_id` in `new_data`; the count is 2. No question row was deleted |
+
+## G. Multiple answers (only after SCR-1)
+
+Skip this part while `SELECT enum_range(NULL::question_type);` does not contain `multiple_choice`. Before SCR-1 the type select has three entries and a request with `"questionType": "multiple_choice"` is answered 400.
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | As L2 → "New question": type Multiple answers, prompt "Which of these are Scrum events?", options "Sprint planning", "Daily Scrum", "Code freeze", "Sprint review", no option ticked, Save | Refused in the form: at least one option must be marked correct; nothing is stored |
+| 2 | Tick "Sprint planning", "Daily Scrum" and "Sprint review", Save | The question page opens: version 1, Draft, type Multiple answers; the three options carry the mark "Correct"; the note "Full mark only when exactly the marked options are ticked." |
+| 3 | In the bank, set the type filter to "Multiple answers" | Only this question is listed |
+| 4 | "Edit (saves a new version)": the type is shown as the fixed text "Multiple answers" and the four options are filled in with their ticks; change "Code freeze" to "Release freeze", Save | Version 2 (Draft) of the same type with the new option; version 1 is unchanged |
+| 5 | As L1 (manage) open the question and press "Approve" on version 1 | Both versions show their options, marks and the note; version 1 is Approved, reviewer Lecturer One; version 2 stays a draft |
+| 6 | Database check as the owner: `UPDATE question_options SET is_correct = false WHERE question_version_id = '<version 2 id>';` and then, as L1, `POST /api/question-versions/<version 2 id>/approve` | The approval is refused with 409 `question_versions_answer_key` |
+
 ## Automated checks
 
 ```bash
 cd backend && npm test -- assessments policy     # unit tests of this feature
 npm run test:api -- assessments                  # API tests
+cd ../frontend && npx vitest run src/features/assessments   # client unit tests
 cd ../e2e && npx playwright test question-       # journeys
 ```

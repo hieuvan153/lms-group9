@@ -9,9 +9,9 @@ description: "Task list for feature 006 Assessment setup and publishing"
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/api.md, quickstart.md
 
-**Depends on**: 001 (skeleton, `PrismaService.transaction`, `DbClock`, `ruleIdOf`, `rule-messages.ts`, envelope, seed script, factories), 002 (`SessionGuard`, `RolesGuard`, `@Roles`, `@CurrentUser`, `ClassPolicy.classRoleOf` / `isResponsibleLecturer`, `loginAs`, `AppLayout`), 003 (classes, teaching assignments, enrollments, the class page frame with `classRoutes`, the Admin class list), 005 (`BankPolicy.require`, approved question versions, the QuestionVersion object, the question list endpoints, the factories `makeQuestionBank`, `makeBankGrant`, `makeQuestionVersion`). Feature 007 depends on published assessments (T028) and on `NotificationsService.notify` (T007); feature 008 on the frozen items.
+**Depends on**: 001 (skeleton, `PrismaService.transaction`, `DbClock`, `ruleIdOf`, `rule-messages.ts`, envelope, seed script, factories, Vitest and React Testing Library in `frontend/`), 002 (`SessionGuard`, `RolesGuard`, `@Roles`, `@CurrentUser`, `ClassPolicy.classRoleOf` / `isResponsibleLecturer`, `loginAs`, `AppLayout`), 003 (classes, teaching assignments, enrollments, the class page frame with `classRoutes`, the Admin class list), 005 (`BankPolicy.require`, approved question versions, the QuestionVersion object, the question list endpoints, the factories `makeQuestionBank`, `makeBankGrant`, `makeQuestionVersion`; the error code `question_archived`). Feature 007 depends on published assessments (T028), on `NotificationsService.notify` (T007) and on the state `cancelled` set by T053 and T049 (it cancels the attempts in progress); feature 008 on the frozen items.
 
-**Tests**: required (Constitution VI). In every story the tests are written first and must fail before the implementation.
+**Tests**: required (Constitution VI). In every story the tests are written first and must fail before the implementation. Client unit tests (Vitest, React Testing Library) are files `*.test.tsx` / `*.test.ts` next to the code in `frontend/src/features/assessments/`; they cover client logic only (form rules, computed lists, rendering by role or state), not what a Playwright journey already covers. Run them with `npx vitest run src/features/assessments` in `frontend/`.
 
 **Organization**: one phase per user story of spec.md: US1 draft and items (US-3.4), US2 publish (US-3.6), US3 approval (US-3.7), US4 exam window (US-3.5), US5 replacement (US-3.8), US6 cancellation.
 
@@ -25,8 +25,8 @@ description: "Task list for feature 006 Assessment setup and publishing"
 
 | Person | Tasks |
 |---|---|
-| Backend developer | T001–T008, T011–T012, T014–T020, T026, T028–T029, T031, T033–T037, T042–T044, T047–T049, T052–T053, T059 |
-| Frontend developer | T009, T021–T025, T030, T038–T041, T045, T050–T051, T054 |
+| Backend developer | T001–T008, T011–T012, T014–T020, T026, T028–T029, T031, T033–T037, T042–T044, T047–T049, T052–T053, T059, T061–T062, T066–T067 |
+| Frontend developer | T009, T021–T025, T030, T038–T041, T045, T050–T051, T054, T063–T065, T068–T072 |
 | Tester | T010, T013, T027, T032, T046, T055–T058, T060 |
 
 If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments.service.ts`) and the other stories 3 and 4 (`assessment-approvals.service.ts`, the exam window).
@@ -49,7 +49,7 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 - [ ] T005 Implement `AssessmentPolicy` in `backend/src/policy/assessment-policy.service.ts` (plan D2) and provide and export it in `backend/src/policy/policy.module.ts` → verify: T004 passes
 - [ ] T006 Write the failing test `backend/src/notifications/notifications.service.spec.ts`: `notify(tx, event, [a, b, a])` inside a transaction inserts one `notification_events` row with the given `event_type`, `entity_type`, `entity_id`, `payload`, `actor_id` and exactly two `notifications` rows; an empty recipient list writes nothing; a rollback of the transaction leaves no row → verify: fails
 - [ ] T007 Implement `NotificationsService.notify(tx, event, recipientIds)` in `backend/src/notifications/notifications.service.ts` (plan D11) and provide and export it in `backend/src/notifications/notifications.module.ts` → verify: T006 passes
-- [ ] T008 Write `backend/src/assessments/assessment-views.ts`: mappers from rows to AssessmentSummary, AssessmentDetail, AssessmentItem (re-using the QuestionVersion mapper of feature 005), ApprovalRequest, ExamWindowRow; a helper that reads `item_count` and `max_total` for a list of assessment ids from `v_assessment_totals` with `$queryRaw` (0 and 0 when the view has no row); decimals to JSON numbers → verify: unit test `assessment-views.spec.ts` maps a seed assessment and checks the totals of AS1 (3 and 5)
+- [ ] T008 Write `backend/src/assessments/assessment-views.ts`: mappers from rows to AssessmentSummary, AssessmentDetail, AssessmentItem (re-using the QuestionVersion mapper of feature 005), ApprovalRequest (with `withdrawn` = request `pending` and assessment not `pending_approval`), ExamWindowRow; a helper that reads `item_count` and `max_total` for a list of assessment ids from `v_assessment_totals` with `$queryRaw` (0 and 0 when the view has no row); decimals to JSON numbers → verify: unit test `assessment-views.spec.ts` maps a seed assessment and checks the totals of AS1 (3 and 5); a pending request of a draft exam maps to `withdrawn: true`, of a pending exam to `false`
 - [ ] T009 [P] Add the types of contracts/api.md to `frontend/src/features/assessments/api.ts`; add the menu entries "Exam approvals" (Lecturer view → `/exam-approvals`) and "Exam windows" (Admin view → `/admin/exam-windows`) to `frontend/src/app/AppLayout.tsx`; add the `classRoutes` entry `{ path: 'assessments', label: 'Assessments', visible: myRole is 'responsible' or 'supporting' }` with a placeholder `ClassAssessmentsPage.tsx` to `frontend/src/features/assessments/routes.tsx` → verify: `npm run typecheck`; as L1 the class page shows the tab, as S1 and as A1 it does not
 - [ ] T010 [P] Extend the seed with the rows of data-model.md section 6: `database/seed/seed-data.json`, `backend/scripts/seed.ts` (assessments inserted as drafts, items next, AS1 published last), the expectations in `backend/test/prisma/seed.api-spec.ts`, the names AS1 and AS2 in `e2e/helpers/seed.ts` → verify: `npm run db:reset && npm run db:seed` exits 0; `npm run test:api -- seed` passes; `SELECT title, status FROM assessments` gives "Week 3 quiz" published and "Midterm exam" draft
 
@@ -67,27 +67,31 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 > Write these tests first; they must fail before the implementation.
 
-- [ ] T011 [P] [US1] Write `backend/test/assessments/assessment-drafts.api-spec.ts`: supporting and responsible lecturer create a draft (201, `status` `draft`, defaults `maxAttempts` 1 and `scorePolicy` `highest`); each invalid setting of spec story 1 scenario 7 → 400; `kind` assessed with `maxAttempts` 2 → 400; closed class → 409 `assessments_class_closed`; list for the class shows all states with totals; `GET` detail; `PATCH` every setting of a draft; `PATCH` of a published, pending, approved and cancelled assessment (built with the factories) → 409 `assessment_not_draft`; lecturer of another class, student, Admin → 403 on create, list, get and patch; the answer for a foreign assessment equals the answer for a made-up id → verify: fails (404 on the routes)
-- [ ] T012 [P] [US1] Write `backend/test/assessments/assessment-items.api-spec.ts`: add two approved versions (201, positions 1 and 2, totals 2 and the sum); same question again, in the same and in another approved version → 409 `uq_assessment_items_question`; draft version and retired version → 409 `assessment_items_version`; approved version of a bank of another course → 409 `assessment_items_version`; lecturer of the class without a permission on the bank → 403; unknown version id → 403; `maxMark` 0, negative, three decimals, 10000 → 400; change marks → totals change; remove → 204 and totals change; change or remove with an unknown item id → 404 → verify: fails
-- [ ] T013 [P] [US1] Write `e2e/tests/assessment-build.spec.ts` from quickstart.md part A steps 1 to 10 → verify: fails
+- [ ] T011 [P] [US1] Write `backend/test/assessments/assessment-drafts.api-spec.ts`: supporting and responsible lecturer create a draft (201, `status` `draft`, defaults `maxAttempts` 1 and `scorePolicy` `highest`); each invalid setting of spec story 1 scenario 7 → 400; `kind` assessed with `maxAttempts` 2 → 400, for a weekly quiz and for a midterm; `kind` practice with `maxAttempts` 100 → 201; `kind` practice with `scorePolicy` `latest` → 400; `PATCH` of a practice draft with 3 attempts to `kind` assessed alone → 400, together with `maxAttempts` 1 → 200; closed class → 409 `assessments_class_closed`; list for the class shows all states with totals; `GET` detail; `PATCH` every setting of a draft; `PATCH` of a published, pending, approved and cancelled assessment (built with the factories) → 409 `assessment_not_draft`; lecturer of another class, student, Admin → 403 on create, list, get and patch; the answer for a foreign assessment equals the answer for a made-up id → verify: fails (404 on the routes)
+- [ ] T012 [P] [US1] Write `backend/test/assessments/assessment-items.api-spec.ts`: add two approved versions (201, positions 1 and 2, totals 2 and the sum); same question again, in the same and in another approved version → 409 `uq_assessment_items_question`; draft version and retired version → 409 `assessment_items_version`; approved version of a bank of another course → 409 `assessment_items_version`; approved version of a question that is archived (`questions.archived_at` set with SQL) → 409 `question_archived`; lecturer of the class without a permission on the bank → 403; unknown version id → 403; `maxMark` 0, negative, three decimals, 10000 → 400; change marks → totals change; remove → 204 and totals change; change or remove with an unknown item id → 404 → verify: fails
+- [ ] T013 [P] [US1] Write `e2e/tests/assessment-build.spec.ts` from quickstart.md part A steps 1 to 11 (the developer-tools requests of step 8 are left to the API tests) → verify: fails
 
 ### Backend for User Story 1
 
-- [ ] T014 [P] [US1] Write `backend/src/assessments/dto/create-assessment.dto.ts` and `update-assessment.dto.ts` with the rules of contracts/api.md "Settings in a request" (cross-field: `closeAt` after `openAt`; midterm and final require `kind` assessed; `kind` assessed requires `maxAttempts` 1), and `add-assessment-item.dto.ts`, `update-assessment-item.dto.ts` (`maxMark` > 0, ≤ 9999.99, at most two decimals) → verify: `npm run typecheck`; DTO unit test for each cross-field rule passes
+- [ ] T014 [P] [US1] Write `backend/src/assessments/dto/create-assessment.dto.ts` and `update-assessment.dto.ts` with the rules of contracts/api.md "Settings in a request" (cross-field: `closeAt` after `openAt`; midterm and final require `kind` assessed; and the function `attemptRuleErrors(kind, maxAttempts, scorePolicy)` of plan D3: `kind` assessed requires `maxAttempts` 1, `kind` practice requires `scorePolicy` `highest`), and `add-assessment-item.dto.ts`, `update-assessment-item.dto.ts` (`maxMark` > 0, ≤ 9999.99, at most two decimals) → verify: `npm run typecheck`; DTO unit test for each cross-field rule passes
 - [ ] T015 [US1] Implement `AssessmentsService.createDraft`, `listForClass` and `get` in `backend/src/assessments/assessments.service.ts` (plan D2, D3: class-lecturer check with `ClassPolicy.classRoleOf`; closed class → 409 `assessments_class_closed`; `get` for the class lecturers only in this task) → verify: unit test `assessments.service.spec.ts` "createDraft", "listForClass", "get" passes
-- [ ] T016 [US1] Implement `AssessmentsService.updateDraft`: merged-row cross-field checks, then `updateMany` with `status: 'draft'` in the WHERE clause and `updated_at` from `DbClock`; count 0 → 409 `assessment_not_draft` → verify: unit tests "update draft" and "not a draft" (for each other state) pass
+- [ ] T016 [US1] Implement `AssessmentsService.updateDraft`: merged-row cross-field checks (including `attemptRuleErrors` on the merged row), then `updateMany` with `status: 'draft'` in the WHERE clause and `updated_at` from `DbClock`; count 0 → 409 `assessment_not_draft` → verify: unit tests "update draft", "kind changed to assessed with 3 attempts stored" and "not a draft" (for each other state) pass
 - [ ] T017 [US1] Add `POST /api/classes/:classId/assessments`, `GET /api/classes/:classId/assessments`, `GET /api/assessments/:assessmentId`, `PATCH /api/assessments/:assessmentId` to `backend/src/assessments/assessments.controller.ts` with `@Roles('LECTURER')` → verify: T011 passes
-- [ ] T018 [US1] Implement `AssessmentsService.addItem` (plan D4: load version, question and bank; `BankPolicy.require(actor, bankId, 'use')`; unknown version or no permission → `notAllowed()`; insert with `position` = highest + 1) → verify: unit tests "add", "no bank permission", "question twice" pass
+- [ ] T018 [US1] Implement `AssessmentsService.addItem` (plan D4: load version, question and bank; `BankPolicy.require(actor, bankId, 'use')`; unknown version or no permission → `notAllowed()`; archived question → 409 `question_archived`; insert with `position` = highest + 1) → verify: unit tests "add", "no bank permission", "archived question", "question twice" pass
 - [ ] T019 [US1] Implement `AssessmentsService.updateItem` and `removeItem` (item of that assessment or 404) → verify: unit tests pass, including `assessment_items_locked` on a published assessment
 - [ ] T020 [US1] Add `POST /api/assessments/:assessmentId/items`, `PATCH …/items/:itemId`, `DELETE …/items/:itemId` to `assessments.controller.ts` → verify: T012 passes
+- [ ] T061 [P] [US1] Add the cases "reorder" to `backend/test/assessments/assessment-items.api-spec.ts` (spec story 1 scenarios 13 and 14): a draft with items A, B, C and `PUT …/items/order` with `[C, A, B]` → 200, `GET` lists C, A, B with positions 1, 2, 3 and the same totals; by the supporting and by the responsible lecturer; after a removal (positions 1 and 3 left) a reorder gives 1 and 2; a list with a missing id, with a foreign item id, and for an assessment without items → 409 `assessment_items_changed` and the order unchanged; an id twice, an empty list → 400; a published, a pending and an approved assessment → 409 `assessment_items_locked`; a draft holding an item whose version was retired with SQL → reorder and change of marks 409 `assessment_items_version`, and after removing that item the reorder succeeds; lecturer of another class, student, Admin → 403; two reorders at the same moment (`Promise.all`, repeated 20 times) → both 200 or one 409, never a 500, and the positions are 1..n without a gap → verify: fails (404 on the route)
+- [ ] T062 [US1] Write `backend/src/assessments/dto/reorder-assessment-items.dto.ts` (`itemIds`: UUIDs, at least one, no duplicate), implement `AssessmentsService.reorderItems` (plan D4: in one transaction lock the items `ORDER BY id FOR UPDATE`, compare the id sets → 409 `assessment_items_changed`, add the highest position to every position, write 1..n with `unnest … WITH ORDINALITY`) and add `PUT /api/assessments/:assessmentId/items/order` to `assessments.controller.ts` → verify: unit test "reorder" passes; T061 passes
 
 ### Frontend for User Story 1
 
-- [ ] T021 [P] [US1] Add the hooks `useClassAssessments(classId)`, `useAssessment(assessmentId)`, `useCreateAssessment(classId)`, `useUpdateAssessment()`, `useAddAssessmentItem()`, `useUpdateAssessmentItem()`, `useRemoveAssessmentItem()` to `frontend/src/features/assessments/api.ts` → verify: `npm run typecheck`
-- [ ] T022 [US1] Build `frontend/src/features/assessments/AssessmentSettingsForm.tsx` (fields of contracts/api.md; date-time inputs in the browser's time zone sent with offset; attempts fixed to 1 and disabled when the kind is Assessed; client-side messages that mirror the DTO) and `ClassAssessmentsPage.tsx` (table: title, kind, purpose, state label, opens, closes, questions, total marks; "New assessment" in a dialog, hidden in a closed class) → verify: quickstart.md part A steps 1, 2, 7, 8
+- [ ] T063 [P] [US1] Write the client unit tests `frontend/src/features/assessments/AssessmentSettingsForm.test.tsx` (choosing Assessed sets the attempts to 1 and disables the field; choosing Practice enables the attempts and shows the score rule Highest, disabled; a closing time before the opening time shows the message and does not call the save function; the submitted values carry `maxAttempts` 1 for Assessed and `scorePolicy` `highest` for Practice) and `frontend/src/features/assessments/item-order.test.ts` (`moveItem(itemIds, itemId, 'up' | 'down')` returns the new list; the first item up and the last item down return the same list) → verify: `npx vitest run src/features/assessments` fails because the form and `item-order.ts` are missing
+- [ ] T021 [P] [US1] Add the hooks `useClassAssessments(classId)`, `useAssessment(assessmentId)`, `useCreateAssessment(classId)`, `useUpdateAssessment()`, `useAddAssessmentItem()`, `useUpdateAssessmentItem()`, `useRemoveAssessmentItem()`, `useReorderAssessmentItems()` to `frontend/src/features/assessments/api.ts` → verify: `npm run typecheck`
+- [ ] T022 [US1] Build `frontend/src/features/assessments/AssessmentSettingsForm.tsx` (fields of contracts/api.md; date-time inputs in the browser's time zone sent with offset; attempts fixed to 1 and disabled when the kind is Assessed; score rule fixed to Highest and disabled when the kind is Practice; switching the kind sets the dependent field; client-side messages that mirror the DTO) and `ClassAssessmentsPage.tsx` (table: title, kind, purpose, state label, opens, closes, questions, total marks; "New assessment" in a dialog, hidden in a closed class) → verify: quickstart.md part A steps 1, 2, 7, 8; the form cases of T063 pass
 - [ ] T023 [US1] Build `frontend/src/features/assessments/AssessmentEditorPage.tsx` at `/assessments/:assessmentId/edit`: breadcrumb to the class tab, state label, settings panel (editable in a draft), item table with marks (inline change, remove) and the totals line "n questions, m marks" → verify: quickstart.md part A step 6
 - [ ] T024 [US1] Build `frontend/src/features/assessments/QuestionPickerDialog.tsx`: bank select from `GET /api/question-banks?mine=true`, question list from `GET /api/question-banks/:bankId/questions?hasApproved=true` with search, a marks field per row, "Add"; questions already in the assessment are marked "Added"; the 409 message is shown in the dialog → verify: quickstart.md part A steps 3, 4, 5
-- [ ] T025 [US1] Register the routes of plan D10 for this story in `frontend/src/features/assessments/routes.tsx` and show "Not allowed" for a 403 on the editor → verify: quickstart.md part A steps 9, 10; T013 passes
+- [ ] T025 [US1] Register the routes of plan D10 for this story in `frontend/src/features/assessments/routes.tsx` and show "Not allowed" for a 403 on the editor → verify: quickstart.md part A steps 9, 10
+- [ ] T064 [US1] Write `frontend/src/features/assessments/item-order.ts` (`moveItem`) and add to the item table of `AssessmentEditorPage.tsx`, in a draft only, the buttons "Move up" and "Move down" per row (disabled on the first and last row): a click sends the new id list with `useReorderAssessmentItems()`, a 409 shows its message and reloads the items; under the table the line "This is the order for lecturers, reviews and exports. Students see the questions in a shuffled order." → verify: quickstart.md part A steps 11, 12; the `item-order` cases of T063 pass; T013 passes
 
 **Checkpoint**: lecturers can prepare drafts
 
@@ -111,7 +115,8 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ### Frontend for User Story 2
 
-- [ ] T030 [US2] Add to `AssessmentEditorPage.tsx` and `api.ts`: hook `usePublishAssessment()`; the readiness list of plan D10 computed from the assessment data; "Publish" only for the responsible lecturer, disabled while the list is incomplete; the confirmation text of plan D10; the read-only view with the frozen notice after publication → verify: quickstart.md part B steps 1, 3, 4, 8; T027 passes
+- [ ] T065 [P] [US2] Write the client unit tests `frontend/src/features/assessments/readiness.test.ts` (`publishReadiness(assessment)` names "Opening and closing time", "Duration", "At least one question" when missing, adds "Exam window" and "Approved by the lead lecturer" only for a midterm or final exam, and is complete for a ready quiz) and `frontend/src/features/assessments/AssessmentEditorPage.test.tsx` (with the data hooks mocked: "Publish" is rendered only when `myClassRole` is `responsible`; it is disabled while the readiness list is incomplete; a published assessment shows the frozen notice and no editable field, no "Add questions", no "Move up") → verify: `npx vitest run src/features/assessments` fails for these cases
+- [ ] T030 [US2] Add to `AssessmentEditorPage.tsx` and `api.ts`: hook `usePublishAssessment()`; the readiness list of plan D10 computed from the assessment data by `publishReadiness(assessment)` in `frontend/src/features/assessments/readiness.ts`; "Publish" only for the responsible lecturer, disabled while the list is incomplete; the confirmation text of plan D10; the read-only view with the frozen notice after publication → verify: quickstart.md part B steps 1, 3, 4, 8; T065 and T027 pass
 
 **Checkpoint**: a quiz can be published; feature 007 can start on real data
 
@@ -121,7 +126,7 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 **Goal**: US-3.7, F3.8, BR21
 
-**Independent Test**: quickstart.md part C steps 1 to 10
+**Independent Test**: quickstart.md part C steps 1 to 10 and, for the withdrawal, steps 20 to 24
 
 ### Tests for User Story 3
 
@@ -130,18 +135,22 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ### Backend for User Story 3
 
-- [ ] T033 [US3] Implement `AssessmentApprovalsService.submitForApproval` in `backend/src/assessments/assessment-approvals.service.ts` (plan D6: schedule check; then in one transaction, in this order: lock the assessment row `FOR UPDATE`, insert the request, change the state, write the audit row) → verify: unit tests "submit", "no schedule", "not an exam" pass
+- [ ] T033 [US3] Implement `AssessmentApprovalsService.submitForApproval` in `backend/src/assessments/assessment-approvals.service.ts` (plan D6: schedule check; then in one transaction, in this order: lock the assessment row `FOR UPDATE` and read its state and purpose; insert the request, or, when a pending request of an earlier withdrawal exists, check the purpose and use that request again; change the state; write the audit row, with `resubmitted: true` in the second case) → verify: unit tests "submit", "no schedule", "not an exam", "already pending → uq_assessment_approvals_pending" pass
 - [ ] T034 [US3] Implement `AssessmentApprovalsService.decide` (plan D6: policy check, conditional update of the request with `statement_timestamp()`, state change of the exam, audit) and `backend/src/assessments/dto/decide-approval.dto.ts` (`decision` in `approved` | `rejected`; `note` 0–2,000, required for `rejected`) → verify: unit tests "approve", "reject", "already decided", "not the lead lecturer" pass
-- [ ] T035 [US3] Implement `AssessmentApprovalsService.returnToDraft` and `listForLead` (with `list-approvals.dto.ts`: `status` default `pending`, page) → verify: unit tests "return to draft", "old approval no longer counts", "list for a lecturer who leads nothing is empty" pass
+- [ ] T035 [US3] Implement `AssessmentApprovalsService.returnToDraft` and `listForLead` (with `list-approvals.dto.ts`: `status` default `pending`, page; a `pending` request is listed only while its assessment is `pending_approval`) → verify: unit tests "return to draft", "old approval no longer counts", "list for a lecturer who leads nothing is empty", "withdrawn request not listed" pass
 - [ ] T036 [US3] Add `POST /api/assessments/:assessmentId/approval-requests`, `POST /api/assessments/:assessmentId/return-to-draft`, `GET /api/assessment-approvals`, `POST /api/assessment-approvals/:approvalId/decision` to `backend/src/assessments/assessment-approvals.controller.ts` with `@Roles('LECTURER')` → verify: the submission and decision cases of T031 pass
-- [ ] T037 [US3] Extend `AssessmentsService.get` so that the lead lecturer may read a midterm or final exam that has at least one approval request (`AssessmentPolicy.isLeadLecturerOfClass`), with `approvals`, `myClassRole` and `canDecideApproval` filled → verify: T031 passes completely
+- [ ] T037 [US3] Extend `AssessmentsService.get` so that the lead lecturer may read a midterm or final exam that has at least one approval request (`AssessmentPolicy.isLeadLecturerOfClass`), with `approvals`, `myClassRole` and `canDecideApproval` (lead lecturer and the assessment is `pending_approval`) filled → verify: T031 passes completely
+- [ ] T066 [P] [US3] Add the cases "withdraw" to `backend/test/assessments/assessment-approvals.api-spec.ts` (spec story 3 scenarios 10 to 13): supporting and responsible lecturer withdraw a pending midterm → 200, assessment `draft`, the request still `pending` in the database and `withdrawn: true` in the detail, one audit row `assessment.withdraw_from_approval`; settings and items can be changed again; the lead lecturer's list (`pending` and `all`) no longer contains the request; decision on the withdrawn request → 409 `assessment_approvals_state`; submit again by the other lecturer → 201 with the same request id, `requestedBy` and `requestedAt`, `withdrawn: false`, exactly one `assessment_approvals` row for the exam, the request listed for the lead lecturer again, audit row `assessment.submit_for_approval` with `resubmitted: true`; approve it → `approved` and publishable (window set by factory); withdraw a draft, an approved, a published and a cancelled exam → 409 `assessments_status_transition`; a withdrawn exam whose purpose was changed to weekly quiz: submit → 409 `assessment_approvals_exam_only`, publish → 200; a withdrawn exam can be cancelled; lecturer of another class, lead lecturer without assignment, student, Admin → 403; a withdrawal and a decision at the same moment (`Promise.all`, repeated 20 times) → exactly one 200 and one 409, never a 500, and the final state is consistent → verify: fails (404 on the route)
+- [ ] T067 [US3] Implement `AssessmentApprovalsService.withdraw` (plan D6: `updateMany` `pending_approval` → `draft`, count 0 → 409 `assessments_status_transition`; audit `assessment.withdraw_from_approval` with old `{ status: 'pending_approval' }` and new `{ status: 'draft', approval_id }`; the request row is not written) and add `POST /api/assessments/:assessmentId/withdraw-from-approval` to `backend/src/assessments/assessment-approvals.controller.ts` → verify: unit tests "withdraw", "withdraw when not pending" pass; T066 passes
 
 ### Frontend for User Story 3
 
-- [ ] T038 [P] [US3] Add the hooks `useSubmitForApproval()`, `useReturnToDraft()`, `useApprovalRequests(filter)`, `useDecideApproval()` to `frontend/src/features/assessments/api.ts` → verify: `npm run typecheck`
+- [ ] T068 [P] [US3] Write the client unit tests `frontend/src/features/assessments/ApprovalHistoryPanel.test.tsx` (labels "Pending", "Withdrawn" for `withdrawn: true`, "Approved", "Rejected" with its reason), cases in `AssessmentEditorPage.test.tsx` ("Submit for approval" only on a draft midterm or final; "Withdraw from approval" only on a pending exam for a viewer with a class role; "Return to draft" only on an approved exam; none of them for a weekly quiz) and `frontend/src/features/assessments/ExamReviewPage.test.tsx` ("Reject" with an empty reason sends nothing and shows the message; with `canDecideApproval` false no action is rendered, and for a withdrawn request the notice "The lecturer withdrew this exam from approval.") → verify: `npx vitest run src/features/assessments` fails for these cases
+- [ ] T038 [P] [US3] Add the hooks `useSubmitForApproval()`, `useWithdrawFromApproval()`, `useReturnToDraft()`, `useApprovalRequests(filter)`, `useDecideApproval()` to `frontend/src/features/assessments/api.ts` → verify: `npm run typecheck`
 - [ ] T039 [US3] Add to `AssessmentEditorPage.tsx`: `ApprovalHistoryPanel.tsx` (requests with submitter, time, decision, decider, reason), "Submit for approval" on a draft midterm or final, "Return to draft" on an approved exam, the state texts "Waiting for the lead lecturer" and "Approved by …" → verify: quickstart.md part C steps 1, 4, 9
 - [ ] T040 [US3] Build `frontend/src/features/assessments/ExamApprovalsPage.tsx` at `/exam-approvals` (pending requests; filter for decided ones; empty state "No exam is waiting for your approval.") → verify: quickstart.md part C steps 5, 16
-- [ ] T041 [US3] Build `frontend/src/features/assessments/ExamReviewPage.tsx` at `/exam-approvals/:approvalId`: the exam read-only with settings, window, questions and answer keys; "Approve"; "Reject" with a required reason → verify: quickstart.md part C steps 6 to 8, 10; T032 passes
+- [ ] T041 [US3] Build `frontend/src/features/assessments/ExamReviewPage.tsx` at `/exam-approvals/:approvalId`: the exam read-only with settings, window, questions and answer keys; "Approve"; "Reject" with a required reason; the notice "The lecturer withdrew this exam from approval." and no action when the request is withdrawn → verify: quickstart.md part C steps 6 to 8, 10; T032 passes
+- [ ] T069 [US3] Add to `AssessmentEditorPage.tsx` and `ApprovalHistoryPanel.tsx`: the action "Withdraw from approval" on a pending exam for the lecturers of the class, behind the confirmation of plan D10, and the label "Withdrawn" for a request with `withdrawn: true` → verify: quickstart.md part C steps 20 to 23; T068 passes
 
 **Checkpoint**: a midterm reaches the state "approved"
 
@@ -164,7 +173,8 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ### Frontend for User Story 4
 
-- [ ] T045 [US4] Build `frontend/src/features/assessments/ExamWindowsPage.tsx` at `/admin/exam-windows` (class select from the Admin class list `GET /api/classes` of feature 003; table title, purpose, state, opens, closes, window, recorded by) and `RecordWindowDialog.tsx`; show the window read-only in `AssessmentEditorPage.tsx` and in the readiness list → verify: quickstart.md part C steps 11 to 14, 19
+- [ ] T070 [P] [US4] Write the client unit tests `frontend/src/features/assessments/RecordWindowDialog.test.tsx` (an end that is not after the start shows the message and sends nothing; a 409 `ck_assessments_in_window` answer shows its message inside the dialog) and `frontend/src/features/assessments/ExamWindowsPage.test.tsx` (the table renders title, purpose, state, times, window and "recorded by" and no question field; a 409 `exam_window_locked` answer shows its message) → verify: `npx vitest run src/features/assessments` fails for these cases
+- [ ] T045 [US4] Build `frontend/src/features/assessments/ExamWindowsPage.tsx` at `/admin/exam-windows` (class select from the Admin class list `GET /api/classes` of feature 003; table title, purpose, state, opens, closes, window, recorded by) and `RecordWindowDialog.tsx`; show the window read-only in `AssessmentEditorPage.tsx` and in the readiness list → verify: quickstart.md part C steps 11 to 14, 19; T070 passes
 - [ ] T046 [P] [US4] Extend `e2e/tests/exam-approval.spec.ts` with quickstart.md part C steps 11 to 15 (window refused, window saved, midterm published) → verify: passes after T045
 
 **Checkpoint**: a midterm can be published end to end
@@ -188,8 +198,9 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ### Frontend for User Story 5
 
+- [ ] T071 [P] [US5] Add client unit test cases "replace" to `frontend/src/features/assessments/AssessmentEditorPage.test.tsx`: "Replace" is rendered only on a published assessment for the responsible lecturer; the lines "Replaces: …" and "Replaced by: …" appear only when the ids are set; the notice lists the questions of `skippedItems` and is absent when the list is empty → verify: `npx vitest run src/features/assessments` fails for these cases
 - [ ] T050 [P] [US5] Add the hook `useReplaceAssessment()` to `frontend/src/features/assessments/api.ts` → verify: `npm run typecheck`
-- [ ] T051 [US5] Add to `AssessmentEditorPage.tsx` and `ClassAssessmentsPage.tsx`: "Replace" on a published assessment for the responsible lecturer (confirmation: "A new draft is created with the same settings and questions. The current assessment stays open until the replacement is published; it is then cancelled."), the lines "Replaces: …" and "Replaced by: …" with links, the notice listing skipped questions → verify: quickstart.md part D steps 1 to 3
+- [ ] T051 [US5] Add to `AssessmentEditorPage.tsx` and `ClassAssessmentsPage.tsx`: "Replace" on a published assessment for the responsible lecturer (confirmation: "A new draft is created with the same settings and questions. The current assessment stays open until the replacement is published; it is then cancelled, together with the attempts that are in progress on it."), the lines "Replaces: …" and "Replaced by: …" with links, the notice listing skipped questions → verify: quickstart.md part D steps 1 to 3; T071 passes
 
 ---
 
@@ -197,11 +208,11 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 **Goal**: ER7 cancellation; discarding drafts
 
-**Independent Test**: quickstart.md part D steps 5 to 9
+**Independent Test**: quickstart.md part D steps 5 to 9 (step 10 with feature 007)
 
 ### Tests for User Story 6
 
-- [ ] T052 [P] [US6] Write `backend/test/assessments/assessment-cancel.api-spec.ts`: responsible lecturer cancels a published assessment with a reason → `cancelled`, notification rows (`payload.change` `cancelled`) for the active students, audit row with the reason, existing `attempts` rows (inserted with SQL, one `in_progress`, one `submitted`) unchanged; cancel a draft and an approved exam → `cancelled`, no notification; cancel a pending exam → 409 `assessments_status_transition`; cancel twice → 409; empty reason → 400; supporting lecturer, student, Admin → 403; publish, patch, submit on a cancelled assessment → 409; `DELETE FROM assessments` by direct statement → `assessments_no_delete` → verify: fails
+- [ ] T052 [P] [US6] Write `backend/test/assessments/assessment-cancel.api-spec.ts`: responsible lecturer cancels a published assessment with a reason → `cancelled`, notification rows (`payload.change` `cancelled`) for the active students, exactly one `audit_logs` row `assessment.cancel` for the assessment, with the reason; a published assessment that has an `in_progress` attempt row (inserted with SQL) is cancelled all the same (200, never refused); a `submitted` attempt row (inserted and submitted with SQL) is unchanged; no assertion on the `in_progress` row after the cancellation (feature 007 cancels it and tests that); cancel a draft and an approved exam → `cancelled`, no notification; cancel a pending exam → 409 `assessments_status_transition`, and after a withdrawal → `cancelled`; cancel twice → 409; empty reason → 400; supporting lecturer, student, Admin → 403; publish, patch, submit on a cancelled assessment → 409; `DELETE FROM assessments` by direct statement → `assessments_no_delete` → verify: fails
 
 ### Backend for User Story 6
 
@@ -209,18 +220,19 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ### Frontend for User Story 6
 
-- [ ] T054 [US6] Build `frontend/src/features/assessments/CancelAssessmentDialog.tsx` (reason required; text for a published assessment: "Students can no longer start this assessment. Attempts already made are kept."; extra warning for a replacement draft: "The original cannot be replaced a second time.") and the action "Cancel" for the responsible lecturer in `AssessmentEditorPage.tsx` → verify: quickstart.md part D steps 5 to 7
+- [ ] T072 [P] [US6] Write the client unit tests `frontend/src/features/assessments/CancelAssessmentDialog.test.tsx` (an empty reason sends nothing and shows the message; for a published assessment the text says that attempts in progress are cancelled and submitted attempts are kept; for a replacement draft the extra warning is shown; for a draft neither text) and cases in `AssessmentEditorPage.test.tsx` ("Cancel" is rendered for the responsible lecturer on a draft, an approved and a published assessment, not on a pending or cancelled one and never for a supporting lecturer) → verify: `npx vitest run src/features/assessments` fails for these cases
+- [ ] T054 [US6] Build `frontend/src/features/assessments/CancelAssessmentDialog.tsx` (reason required; text for a published assessment: "Students can no longer start this assessment. Attempts in progress are cancelled: students who are taking it now are stopped and get no result. Submitted attempts are kept."; extra warning for a replacement draft: "The original cannot be replaced a second time.") and the action "Cancel" for the responsible lecturer in `AssessmentEditorPage.tsx` → verify: quickstart.md part D steps 5 to 7; T072 passes
 
 ---
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
 - [ ] T055 [P] Write `backend/test/assessments/assessment-roles.api-spec.ts`: every endpoint of contracts/api.md called by responsible lecturer, supporting lecturer, lecturer of another class, lead lecturer without assignment, student of the class, Admin, and without a session; expected status per cell; no answer to a student or an Admin contains `items`, `options`, `isCorrect` or `acceptedAnswers`; foreign assessment and made-up id answer the same → verify: passes; removing one policy call makes it fail
-- [ ] T056 [P] Write `backend/test/assessments/assessment-audit.api-spec.ts`: one `audit_logs` row with actor, action and data of plan D12 for publish, submit, approve, reject (reason), return to draft, exam window (old and new), replace, cancel (reason); no row contains question text → verify: passes
+- [ ] T056 [P] Write `backend/test/assessments/assessment-audit.api-spec.ts`: one `audit_logs` row with actor, action and data of plan D12 for publish, submit, withdraw from approval (`assessment.withdraw_from_approval`), submit again (`resubmitted: true`), approve, reject (reason), return to draft, exam window (old and new), replace, cancel (reason); a cancellation writes exactly one row, and the publication of a replacement exactly two (`assessment.publish`, `assessment.cancel` on the original); a reorder writes none; no row contains question text → verify: passes
 - [ ] T057 [P] Write `e2e/tests/assessment-replace-cancel.spec.ts` from quickstart.md part D steps 1 to 7 → verify: passes
-- [ ] T058 Run quickstart.md parts A to E on a fresh seed in Chrome, Edge and Firefox and record the timing of part E → verify: every expected result is met; findings filed as cards
+- [ ] T058 Run quickstart.md parts A to E on a fresh seed in Chrome, Edge and Firefox (part D step 10 only when feature 007 is merged) and record the timing of part E and of one reorder in a draft of 10 questions (SC-009) → verify: every expected result is met; findings filed as cards
 - [ ] T059 [P] Check coverage of `assessments.service.ts`, `assessment-approvals.service.ts`, `backend/src/policy/assessment-policy.service.ts` and `backend/src/notifications/notifications.service.ts` → verify: `npm test -- --coverage` shows at least 80% of statements for each file
-- [ ] T060 [P] Update the documents: the names and deviations of plan D1 in the note under Sequence 4 of `docs/design/sequence-diagram.md` (409 instead of 422; `BankPolicy`, `AssessmentPolicy`, `NotificationsService`; no `checkItem()` / `validateForPublication()`), and the answers to the three clarifications in spec.md when the Product Owner gives them → verify: reviewed by one other member
+- [ ] T060 [P] Update the documents: the names and deviations of plan D1 in the note under Sequence 4 of `docs/design/sequence-diagram.md` (409 instead of 422; `BankPolicy`, `AssessmentPolicy`, `NotificationsService`; no `checkItem()` / `validateForPublication()`; the operations `reorderItems` and `withdraw`), and the transition `pending_approval` → `draft` by a withdrawal in the state diagram of the assessment (plan open question 9). The three clarifications of spec.md were answered on 14 Nov 2026 and are already applied → verify: reviewed by one other member
 
 ---
 
@@ -228,18 +240,19 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 - Phase 1 → Phase 2 → stories. T005 and T007 block stories 2 and 3; T008 blocks every endpoint that returns an assessment.
 - US1 first. US2 needs US1's draft and items (or the factories in tests). US3 and US4 are independent of each other in the API tests (the window comes from a factory in T031, the approval from `makeApprovedExam` in T042); together they give the published midterm. US5 needs US2 (T028). US6 needs US1 only, plus US2 for the notification case.
-- Within a story: tests, then DTOs and service, then controller, then client.
+- Within a story: tests, then DTOs and service, then controller, then client. The client unit test task of a story (T063, T065, T068, T070, T071, T072) comes before its frontend tasks.
+- T062 (reorder) needs T018 to T020; T067 (withdraw) needs T033 and T036; T064 needs T023; T069 needs T039.
 
 ### Parallel opportunities
 
 - After T020, one backend developer continues with US2, US5, US6 while a second takes US3 and US4.
-- T011, T012, T013, T026, T031, T042, T047, T052 are in different files.
+- T011, T012, T013, T026, T031, T042, T047, T052 are in different files. T061 extends the file of T012 and T066 the file of T031, so each is written after its base task or by the same person.
 - The frontend developer builds T022 to T025 against the contract while the backend of US1 is written.
 
 ## Implementation Strategy
 
-1. Setup, Foundational, US1, US2: a lecturer builds and publishes a quiz (the Must stories; demo: quickstart parts A and B). Feature 007 can start as soon as T010 or T028 exists.
-2. US3 and US4 together: a midterm from draft to published.
+1. Setup, Foundational, US1, US2: a lecturer builds, orders and publishes a quiz (the Must stories; demo: quickstart parts A and B). Feature 007 can start as soon as T010 or T028 exists.
+2. US3 and US4 together: a midterm from draft to published. Both are Must since 13 Nov 2026. Withdrawal (T066, T067, T069) is the last part of US3.
 3. US6 (small) before US5 if time is short: without cancellation a mistaken draft stays in the list for ever.
 4. US5 last; it is the first story to drop.
 
@@ -250,18 +263,21 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 | US1 | 1 create draft | `assessment-drafts.api-spec.ts` "create"; `assessment-build.spec.ts` |
 | US1 | 2 add items, totals | `assessment-items.api-spec.ts` "add"; `assessment-build.spec.ts` |
 | US1 | 3 same question | `assessment-items.api-spec.ts` "uq_assessment_items_question" |
-| US1 | 4 draft, retired, other course | `assessment-items.api-spec.ts` "assessment_items_version" |
+| US1 | 4 draft, retired, other course, archived | `assessment-items.api-spec.ts` "assessment_items_version", "question_archived" |
 | US1 | 5 no bank permission | `assessment-items.api-spec.ts` "403" |
 | US1 | 6 change marks, remove | `assessment-items.api-spec.ts` "change", "remove" |
 | US1 | 7 invalid settings | `assessment-drafts.api-spec.ts` "400"; DTO unit test |
-| US1 | 8 assessed means one attempt | `assessment-drafts.api-spec.ts` "assessed attempts" |
+| US1 | 8 exam and assessed: one attempt | `assessment-drafts.api-spec.ts` "assessed attempts"; DTO unit test; `AssessmentSettingsForm.test.tsx` |
 | US1 | 9 not allowed | `assessment-drafts.api-spec.ts` "403"; `assessment-roles.api-spec.ts`; `assessment-build.spec.ts` steps 9, 10 |
 | US1 | 10 closed class | `assessment-drafts.api-spec.ts` "assessments_class_closed" |
 | US1 | 11 change only in draft | `assessment-drafts.api-spec.ts` "patch", "assessment_not_draft" |
+| US1 | 12 practice: attempts set, highest score | `assessment-drafts.api-spec.ts` "practice attempts", "practice score rule"; `AssessmentSettingsForm.test.tsx` |
+| US1 | 13 reorder | `assessment-items.api-spec.ts` "reorder"; `item-order.test.ts`; `assessment-build.spec.ts` |
+| US1 | 14 reorder refused | `assessment-items.api-spec.ts` "assessment_items_locked", "assessment_items_changed" |
 | US2 | 1 publish | `assessment-publish.api-spec.ts` "publish", "notifications"; `assessment-publish.spec.ts` |
 | US2 | 2 others refused | `assessment-publish.api-spec.ts` "403" |
 | US2 | 3 incomplete | `assessment-publish.api-spec.ts` "ck_assessments_publish_ready", "assessments_have_items" |
-| US2 | 4 frozen | `assessment-publish.api-spec.ts` "frozen", "parallel add" |
+| US2 | 4 frozen | `assessment-publish.api-spec.ts` "frozen", "parallel add"; `assessment-items.api-spec.ts` "assessment_items_locked" (reorder); `AssessmentEditorPage.test.tsx` |
 | US2 | 5 unapproved exam | `assessment-publish.api-spec.ts` "assessments_need_approval" |
 | US2 | 6 closed class | `assessment-publish.api-spec.ts` "assessments_class_closed" |
 | US2 | 7 publish twice | `assessment-publish.api-spec.ts` "assessments_status_transition" |
@@ -276,6 +292,10 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 | US3 | 7 quiz not submitted | `assessment-approvals.api-spec.ts` "assessment_approvals_exam_only" |
 | US3 | 8 incomplete exam | `assessment-approvals.api-spec.ts` "assessments_have_items", "ck_assessments_publish_ready" |
 | US3 | 9 decided twice | `assessment-approvals.api-spec.ts` "assessment_approvals_final", "parallel decisions" |
+| US3 | 10 withdraw | `assessment-approvals.api-spec.ts` "withdraw"; `ApprovalHistoryPanel.test.tsx`; `assessment-audit.api-spec.ts` |
+| US3 | 11 submit again after a withdrawal | `assessment-approvals.api-spec.ts` "submit again" |
+| US3 | 12 withdrawn request not decided | `assessment-approvals.api-spec.ts` "assessment_approvals_state", "withdrawal against decision"; `ExamReviewPage.test.tsx` |
+| US3 | 13 withdraw refused | `assessment-approvals.api-spec.ts` "withdraw wrong state", "403"; `AssessmentEditorPage.test.tsx` |
 | US4 | 1 record window | `exam-windows.api-spec.ts` "record" |
 | US4 | 2 times outside | `exam-windows.api-spec.ts` "lecturer times" |
 | US4 | 3 window does not contain times | `exam-windows.api-spec.ts` "ck_assessments_in_window"; `exam-approval.spec.ts` |
@@ -285,7 +305,7 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 | US4 | 7 lecturer or student | `exam-windows.api-spec.ts` "403" |
 | US4 | 8 published or cancelled | `exam-windows.api-spec.ts` "exam_window_locked" |
 | US5 | 1 replacement draft | `assessment-replacement.api-spec.ts` "replace"; `assessment-replace-cancel.spec.ts` |
-| US5 | 2 publish cancels original | `assessment-replacement.api-spec.ts` "publish replacement", "attempt stays" |
+| US5 | 2 publish cancels original | `assessment-replacement.api-spec.ts` "publish replacement", "attempt stays"; attempts in progress: tests of feature 007 |
 | US5 | 3 second replacement | `assessment-replacement.api-spec.ts` "uq_assessments_replaces" |
 | US5 | 4 not published | `assessment-replacement.api-spec.ts` "assessment_not_published" |
 | US5 | 5 supporting lecturer | `assessment-replacement.api-spec.ts` "403" |
@@ -294,7 +314,24 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 | US6 | 1 cancel published | `assessment-cancel.api-spec.ts` "published"; `assessment-replace-cancel.spec.ts` |
 | US6 | 2 cancel draft, approved | `assessment-cancel.api-spec.ts` "draft", "approved" |
 | US6 | 3 final | `assessment-cancel.api-spec.ts` "after cancel", "no delete" |
-| US6 | 4 pending approval | `assessment-cancel.api-spec.ts` "pending" |
-| US6 | 5 reason, roles | `assessment-cancel.api-spec.ts` "400", "403" |
+| US6 | 4 pending approval | `assessment-cancel.api-spec.ts` "pending", "after withdrawal" |
+| US6 | 5 reason, roles | `assessment-cancel.api-spec.ts` "400", "403"; `CancelAssessmentDialog.test.tsx` |
+| US6 | 6 attempts in progress | `assessment-cancel.api-spec.ts` "not refused with an attempt in progress"; `CancelAssessmentDialog.test.tsx`; the cancellation of the attempts: tests of feature 007 |
 | – | FR-034, FR-035 access | `assessment-roles.api-spec.ts` |
 | – | FR-036 audit | `assessment-audit.api-spec.ts` |
+| – | SC-008 attempt and score rules | `assessment-drafts.api-spec.ts` "assessed attempts", "practice score rule" |
+| – | SC-009 reorder timing | by hand, T058 |
+
+## Changes after the decisions of 14 Nov 2026
+
+From `Questions_Human.md` C7 to C14 (spec.md "Decisions of 14 Nov 2026", plan.md "Decisions of 14 Nov 2026"). The tasks above already carry the changes; this list says where.
+
+- C7 (attempts): changed T011, T014, T016, T022; new client test T063.
+- C9 (cancelling also cancels attempts in progress): changed T051, T052, T054; the cancellation of the attempts is a task of feature 007.
+- C12 (withdrawal): changed T008, T033, T035, T037, T038, T041, T056; new T066, T067, T068, T069.
+- C14 (reorder): changed T013, T021, T025 (the journey T013 now passes with T064); new T061, T062, T063, T064.
+- C8, C10, C11, C13 (confirmed): no task changed; T060 no longer waits for answers.
+- Archived questions of feature 005 (C3): changed T012, T018.
+- Client unit tests (E8): new T063, T065, T068, T070, T071, T072; changed T030 (the readiness list is the function `publishReadiness`); the verify lines of T022, T030, T045, T051 and T054 name their client test.
+- Polish: changed T058 (reorder timing, part D step 10) and T060 (diagrams).
+- Numbering: T061 to T072 are new and stand in the phase of their story, so they are not in numeric order; no existing number changed.

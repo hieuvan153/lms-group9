@@ -34,13 +34,14 @@ A lecturer of a class looks at the results of an assessment before they are publ
 
 1. **Given** class A has assessments with attempts, **When** L1 or L2 opens "Results" of class A, **Then** each published assessment is listed with the number of submitted attempts, how many results are published and how many are not yet published, and whether responses and answers have been released.
 2. **Given** an assessment with submitted attempts, **When** the lecturer opens it, **Then** one line per attempt shows the student (code and name), the attempt number, the state of the attempt (in progress, submitted, submitted automatically, cancelled), the marks of its current result out of the maximum, and whether that result is published. (US-5.2 "lists show status and marks per student")
-3. **Given** a student with several attempts of a practice quiz, **When** the lecturer reads the list, **Then** all attempts are listed and the one whose score counts under the score rule is marked. (BR6)
-4. **Given** an attempt that scored zero, one that is not graded yet and one that was cancelled, **When** they are listed, **Then** the first shows "0", the second "Not graded" and the third "Cancelled": the three are never shown alike. (BR8)
+3. **Given** a student with several attempts of a practice quiz, **When** the lecturer reads the list, **Then** all attempts are listed and the one whose score counts is marked: for a practice quiz that is the attempt with the highest score. (BR6; decided 14 Nov 2026, C7)
+4. **Given** an attempt that scored zero, one that is not graded yet and one that was cancelled, **When** they are listed, **Then** the first shows "0", the second "Not graded" and the third "Cancelled" without marks, also when it was graded before it was cancelled: the three are never shown alike. (BR8; decided 14 Nov 2026, E1)
 5. **Given** an assessment with graded attempts, **When** the lecturer opens it, **Then** the figures of the class are shown: number of students with a score, average, highest and lowest score, each out of the maximum, counting for each student the score that the score rule selects.
-6. **Given** an attempt in the list, **When** the lecturer opens it, **Then** each question is shown with its text, the student's answer, the correct answer, the mark awarded and the maximum; an unanswered question shows "No answer" and 0. (F5.2 "review responses")
+6. **Given** an attempt in the list, **When** the lecturer opens it, **Then** each question is shown, in the order the lecturer gave the questions in the assessment, with its text, the student's answer, the correct answer, the mark awarded and the maximum; an unanswered question shows "No answer" and 0. (F5.2 "review responses"; order decided 14 Nov 2026, C18)
 7. **Given** a result that was corrected, **When** the lecturer opens the attempt, **Then** all versions of the result are listed with number, total, cause, reason, who made it and when, and the current one is marked. (BR11: earlier versions are kept)
 8. **Given** L3, who does not teach class A, a student, or an Admin, **When** they open the results of class A or request them directly, **Then** they get "Not allowed" and see nothing. (BR12)
 9. **Given** the results of a closed class, **When** a lecturer of the class opens them, **Then** they can still be read.
+10. **Given** an attempt with a question of the type "multiple answers", **When** the lecturer opens the attempt, **Then** every option the student ticked is marked, every correct option is shown, and the mark is the full mark or 0. (Decided 14 Nov 2026, C3 and C20; this type needs the database change SCR-1 of feature 005)
 
 ---
 
@@ -62,7 +63,7 @@ The responsible lecturer publishes the results of an assessment; only then do th
 6. **Given** all current results are already published, **When** L1 publishes again, **Then** nothing changes, nobody is notified, and the page says that there was nothing to publish.
 7. **Given** a published result, **When** anyone tries to withdraw the publication or change its time, **Then** it is impossible: the application offers no such function and the data refuses it. (Database Design: publication is set once)
 8. **Given** the results of an assessment are not published, **When** S1 looks for them in any way, including by the address of the result, **Then** S1 sees nothing and cannot tell whether a result exists. (US-5.3 "students see nothing before publication")
-9. **Given** class A is closed, **When** L1 tries to publish results in it, **Then** it is refused because a closed class is read-only for publishing. [NEEDS CLARIFICATION: SRS version 1 says that in a closed class "nothing new is published". Does this also stop the publication of results, and the release of responses and answers, for attempts made before the class was closed? If results must still be publishable after the end of term, the rule needs an exception.]
+9. **Given** class A is closed, **When** L1 tries to publish results in it, **Then** it is refused because a closed class is read-only for publishing. (Decided 13 Nov 2026, A5: nothing new is published or released in a closed class, also for attempts made before the class was closed; the responsible lecturer publishes before the class is closed.)
 
 ---
 
@@ -79,11 +80,11 @@ A student sees the published results of their own attempts, and nothing else. (U
 1. **Given** S1 has published results, **When** S1 opens "My results", **Then** each is listed with the class, the assessment, the attempt number, the marks out of the maximum and the date of publication. (US-5.6)
 2. **Given** S1 has an attempt whose result is not published, **When** S1 opens "My results", **Then** that attempt is not listed and its result cannot be opened. (BR10)
 3. **Given** S2's attempt, **When** S1 requests its result by address, **Then** S1 gets "Not allowed", exactly as for an address that does not exist. (BR12; NFR6)
-4. **Given** S1 has several attempts of a practice quiz with published results, **When** S1 opens "My results", **Then** every attempt is listed and the one whose score counts is marked; the selection uses published results only. (BR6)
+4. **Given** S1 has several attempts of a practice quiz with published results, **When** S1 opens "My results", **Then** every attempt is listed and the one whose score counts is marked: the highest among the published results of the practice quiz; the selection uses published results only. (BR6; decided 14 Nov 2026, C7)
 5. **Given** a result was corrected and the correction is published, **When** S1 opens the result, **Then** S1 sees the new marks, that the result was corrected, and the earlier published totals with the reason of each change; a correction that is not published is not visible in any form. (BR11; Database Design, `v_published_results`)
-6. **Given** only the marks are published, **When** S1 opens a result, **Then** S1 sees the total, the maximum, and the list of question numbers with their maximum marks, but no question text, no answer and no mark per question. (BR10: three separate actions)
+6. **Given** only the marks are published, **When** S1 opens a result, **Then** S1 sees the total, the maximum, and the list of question numbers with their maximum marks, but no question text, no answer and no mark per question. (BR10: three separate actions; decided 14 Nov 2026, D1: the total only)
 7. **Given** S1's enrollment in the class was suspended or withdrawn, or the class is closed, **When** S1 opens "My results", **Then** the published results of that class are still shown. (BR2)
-8. **Given** S1's attempt was cancelled after its result was published, **When** S1 opens "My results", **Then** the attempt is shown as "Cancelled" without marks and does not count.
+8. **Given** S1's attempt was cancelled after its result was published, **When** S1 opens "My results", **Then** the attempt is shown as "Cancelled" without marks, without its earlier totals and without its questions, and does not count; when S1 has another published attempt of the same assessment, that one counts. (Decided 14 Nov 2026, E1)
 9. **Given** a lecturer or an Admin without the Student role, **When** they request "My results", **Then** they get "Not allowed".
 
 ---
@@ -98,9 +99,9 @@ The responsible lecturer downloads the results of the class as an Excel file to 
 
 **Acceptance Scenarios**:
 
-1. **Given** class A with published results, **When** L1 exports, **Then** an .xlsx file is downloaded that opens in Excel, with a header row and exactly one row per student enrolled in the class: student code, full name, e-mail, enrollment status, and one column per published assessment with the student's published score. (US-5.5 "one row per student")
+1. **Given** class A with published results, **When** L1 exports, **Then** an .xlsx file is downloaded that opens in Excel, with a header row and exactly one row per student enrolled in the class: student code, full name, e-mail, enrollment status, and one column per published assessment with the student's published score. (US-5.5 "one row per student"; decided 14 Nov 2026, D3: published scores only)
 2. **Given** a student without a published score for an assessment (no attempt, not published, or cancelled), **When** the file is opened, **Then** that cell is empty, not 0. (BR8)
-3. **Given** a student with several attempts, **When** the file is opened, **Then** the cell holds the score that the score rule selects among the published results. (BR6)
+3. **Given** a student with several attempts, **When** the file is opened, **Then** the cell holds the score that counts among the published results: the highest for a practice quiz; a cancelled attempt is never the one that counts. (BR6; decided 14 Nov 2026, C7 and E1)
 4. **Given** L2, an Admin, a student or a lecturer of another class, **When** they try to export, **Then** it is refused with "Not allowed". (BR16: exporting belongs to the responsible lecturer)
 5. **Given** a class without students or without published assessment, **When** L1 exports, **Then** the file has the header row and no data row, or no assessment column.
 
@@ -116,7 +117,7 @@ The responsible lecturer decides, separately from the marks, when students may s
 
 **Acceptance Scenarios**:
 
-1. **Given** published results and nothing released, **When** L1 releases the responses, **Then** each student sees, in their own published result, the text of every question, its options and the answer they gave; correct answers and marks per question stay hidden. (BR10)
+1. **Given** published results and nothing released, **When** L1 releases the responses, **Then** each student sees, in their own published result, the text of every question, its options and the answer they gave, in the order the lecturer gave the questions in the assessment; correct answers and marks per question stay hidden. (BR10; order decided 14 Nov 2026, C18)
 2. **Given** released responses, **When** L1 releases the correct answers, **Then** each student also sees, per question, the correct answer, the mark awarded and the explanation of the question when it has one. (BR10)
 3. **Given** an assessed assessment whose closing time has not passed, **When** L1 tries to release the answers, **Then** it is refused with the reason. (BR10; Database Design)
 4. **Given** an assessed assessment with an attempt still in progress, or with a make-up sitting that has not ended, **When** L1 tries to release the answers, **Then** it is refused with the reason. (US-5.4 "cannot be released while an attempt is running"; BR10 "every sitting has closed")
@@ -125,19 +126,24 @@ The responsible lecturer decides, separately from the marks, when students may s
 7. **Given** responses or answers were released, **When** L1 presses the same button again, **Then** nothing changes; the first release time and person stay. There is no function to take a release back.
 8. **Given** a release, **When** the Admin opens the audit log, **Then** an entry records who released what for which assessment and when. (BR15)
 9. **Given** answers are released but a student's result is not published, **When** that student looks for the result, **Then** nothing is shown: a release never shows more than the published result it belongs to.
+10. **Given** a published result with a question of the type "multiple answers", **When** the responses are released, **Then** the student sees every option they ticked; **When** the answers are released, **Then** the student also sees every correct option and the mark. (Decided 14 Nov 2026, C3; this type needs the database change SCR-1 of feature 005)
 
-Marks per question: [NEEDS CLARIFICATION: when only the marks are published, may a student see the mark of each question, or only the total? A mark per question tells the correct answer of a true/false question and narrows it for multiple choice, while BR10 wants answers hidden until every sitting has closed. This spec shows the mark per question only once the answers are released.]
+Marks per question (decided 14 Nov 2026, D1): when only the marks are published a student sees the total only. The mark of each question appears once the answers are released, because a mark per question tells the correct answer of a true/false question and narrows it for a choice question, while BR10 keeps answers hidden until every sitting has closed.
 
 ---
 
 ### Edge Cases
 
 - **Attempt in progress at publication**: it has no result yet; it is not published and its student is not notified. A later publication picks it up (story 2, scenario 5).
-- **Cancelled attempts** are never published, never counted in the figures and never exported.
+- **Cancelled attempts** are never published, never counted in the figures, never chosen as the attempt that counts and never exported. A cancelled attempt keeps its line, shown as "Cancelled" without marks, also when it was graded or published before it was cancelled. Nothing rewrites its result: the system reads the state of the attempt each time it shows or counts a result. (Decided 14 Nov 2026, E1)
+- **Cancelled attempt opened by a lecturer**: the page says that the attempt was cancelled and that its result does not count; the responses and the versions of the result stay readable as a record.
 - **Attempt replaced by an extra attempt** (feature 010): listed and marked as "replaced"; it does not count in the score rule.
+- **Extra attempt with its own score rule** (feature 010): for that student the rule stated in the exception (highest or latest) applies instead of the rule of the assessment, in the lecturer's list, the student's list and the export alike.
+- **Several attempts with the same highest score**: the latest of them is marked as the one that counts; the score is the same.
+- **Order of questions**: every review of responses and answers, for the lecturer and for the student, lists the questions in the order the lecturer gave them in the assessment and the options in the order of the question. During the attempt the student saw a shuffled order (feature 007), so question 3 of the review need not be the third question the student answered. (Decided 14 Nov 2026, C18)
 - **Not graded**: a submitted attempt without a result (grading failed or is pending) is listed as "Not graded" and blocks nothing; it is published once it has a result.
 - **Result corrected but correction unpublished**: the lecturer's list shows the current version and "published: version n"; the student keeps seeing version n. (Feature 010 publishes its corrections at once, so this state is short.)
-- **Assessment cancelled after attempts were made**: its results stay readable for lecturers and, when published, for students.
+- **Assessment cancelled after attempts were made**: its results stay readable for lecturers and, when published, for students. Attempts that were in progress when the assessment was cancelled are cancelled with it (feature 007, decided 14 Nov 2026, C9); they are listed as "Cancelled" and have no result.
 - **Student removed from the class**: lines of their attempts stay in the lecturer's list; the export shows their enrollment status.
 - **Two lecturers publish at the same moment**: each result is published once; the second request finds nothing to publish.
 - **Responsible lecturer replaced**: the new one publishes; results published by the former one keep their name.
@@ -165,7 +171,7 @@ Publication (US-5.3)
 - **FR-007**: Only the responsible lecturer of the class MUST be able to publish the results of an assessment. Publishing marks every current result of a submitted attempt of that assessment that is not yet published, with the lecturer and the server's time. (Story 2; BR10, BR16)
 - **FR-008**: A publication MUST be permanent: it cannot be withdrawn and its time and person cannot change. Publishing again publishes only what is not yet published. (Story 2; Database Design, rule R12)
 - **FR-009**: Publishing MUST notify, once, each student who has a newly published result, and MUST write one audit entry with the lecturer, the assessment and the number of results published. The entry holds no mark. (Story 2; US-5.3; BR15, BR20, BR12)
-- **FR-010**: Publishing in a closed class MUST be refused. (Story 2; SRS version 1, US-1.2; see the clarification in story 2)
+- **FR-010**: Publishing in a closed class MUST be refused. (Story 2; SRS version 1, US-1.2; decided 13 Nov 2026, A5)
 - **FR-011**: Before publication a student MUST NOT be able to see a result or learn that it exists, by any page or address. (Stories 2 and 3; BR10; NFR6)
 
 Own results (US-5.6)
@@ -174,7 +180,7 @@ Own results (US-5.6)
 - **FR-013**: A student MUST always see the latest published version of a result, never an unpublished one, together with the earlier published totals and the reason of each change. (Story 3; BR11)
 - **FR-014**: A student MUST NOT see any result, response or mark of another student; a request for one is refused with "Not allowed", as for a record that does not exist. (Story 3; BR12; NFR6)
 - **FR-015**: A student MUST keep access to their own published results after their enrollment ends or the class is closed. (Story 3; BR2)
-- **FR-016**: A cancelled attempt MUST be shown to its student as cancelled, without marks. (Story 3; BR8)
+- **FR-016**: A cancelled attempt MUST be shown to its student as cancelled, without marks, without earlier totals and without questions. (Story 3; BR8; FR-025)
 
 Export (US-5.5)
 
@@ -184,21 +190,25 @@ Release (US-5.4)
 
 - **FR-018**: Only the responsible lecturer MUST be able to release the students' own responses of an assessment, and, as a separate action, its correct answers with the explanations. Each release records the lecturer and the server's time, happens once and cannot be taken back. (Story 5; BR10, BR16)
 - **FR-019**: The correct answers of an assessed assessment MUST NOT be released before its closing time, while an attempt of it is in progress, or while a make-up sitting of it has not ended. (Story 5; BR10; US-5.4)
-- **FR-020**: What a student sees in a published result MUST depend on the releases: marks published: total, maximum and the numbered questions with their maximum marks; responses released: also question texts, options and the student's own answers; answers released: also the correct answer, the mark and the explanation per question. Nothing is shown for an unpublished result. (Stories 3 and 5; BR10)
+- **FR-020**: What a student sees in a published result MUST depend on the releases: marks published: total, maximum and the numbered questions with their maximum marks; responses released: also question texts, options and the student's own answers; answers released: also the correct answer, the mark and the explanation per question. Nothing is shown for an unpublished result. (Stories 3 and 5; BR10; decided 14 Nov 2026, D1: no mark per question before the answers are released)
 - **FR-021**: Each release MUST write an audit entry. Releases in a closed class are refused like publications. (Story 5; BR15; FR-010)
 
 General
 
 - **FR-022**: The Admin role alone MUST give no access to any function of this feature. (BR12; Constitution II)
 - **FR-023**: Publication and release times MUST be the server's time. (Constitution, Technical Constraints)
+- **FR-024**: Where a student has several graded attempts of one assessment, the score that counts MUST be chosen by the score rule of the assessment, which is "highest" for a practice assessment, and by the rule of the student's extra-attempt exception when there is one. The same choice MUST be used in the lecturer's list and figures (over current results) and in the student's list and the export (over published results only). (Stories 1, 3, 4; BR6; decided 14 Nov 2026, C7)
+- **FR-025**: The result of a cancelled attempt MUST NOT count anywhere: it is not shown as a score in any list, not included in the figures, never the attempt that counts, not published and not exported. The system decides this from the state of the attempt each time it reads a result; no result is changed when an attempt is cancelled. (Stories 1, 3, 4; BR8; decided 14 Nov 2026, E1)
+- **FR-026**: Every review of responses and answers, for a lecturer and for a student, MUST list the questions in the order the lecturer gave them in the assessment and the options in the order of the question, not in the shuffled order of the attempt. (Stories 1 and 5; decided 14 Nov 2026, C18)
+- **FR-027**: For a question of the type "multiple answers" the review MUST show every option the student ticked and, where correct answers may be shown (to a lecturer, and to the student once the answers are released), every correct option. This requirement can be built only after the database change SCR-1 of feature 005; the three existing question types do not depend on it. (Story 1 scenario 10, story 5 scenario 10; decided 14 Nov 2026, C3)
 
 ### Key Entities
 
-- **Result**: the grading of one attempt, in versions. Each version has a number, a state (graded or cancelled), the total marks, the cause (automatic, manual, regrade, review), a reason from the second version on, and who published it and when. The latest version is the current one; the latest published version is what the student sees. (ER9)
+- **Result**: the grading of one attempt, in versions. Each version has a number, a state (graded or cancelled), the total marks, the cause (automatic, manual, regrade, review), a reason from the second version on, and who published it and when. The latest version is the current one; the latest published version is what the student sees. Nothing sets the state "cancelled" on a version: a result does not count when its attempt is cancelled (decided 14 Nov 2026, E1). (ER9)
 - **Mark per question**: for each version, the mark awarded for each question of the assessment and the answer key that was used. (ER9)
 - **Attempt** and **Response**: the sitting and the answers that are reviewed; read only here. (ER8)
 - **Assessment**: carries the two releases: responses (who, when) and answers (who, when). (ER7)
-- **Selected score**: the score that counts for one student in one assessment under the score rule (highest or latest), over valid submitted attempts; one variant counts all current results (for lecturers), the other only published ones (for students and the export). Derived, not stored. (ER9; BR6)
+- **Selected score**: the score that counts for one student in one assessment under the score rule, over valid submitted attempts (not cancelled, not replaced by an extra attempt); one variant counts all current results (for lecturers), the other only published ones (for students and the export). The rule is "highest" for a practice assessment; an assessed assessment has one attempt, so its rule matters only together with an extra attempt, whose exception states the rule (highest or latest). Derived, not stored. (ER9; BR6; decided 14 Nov 2026, C7)
 
 ## Success Criteria *(mandatory)*
 
@@ -215,20 +225,50 @@ General
 ## Assumptions
 
 - **Results exist when this feature starts.** Automatic grading (feature 008) writes the first version of a result for every submitted attempt. This feature writes no result; it sets the publication of results and the two releases of an assessment.
-- **"Review" is reading.** US-5.2 asks for lists and for the responses. The data model can also store who reviewed a result and when; no story asks for a "mark as reviewed" step, so none is built and publication does not depend on it.
+- **"Review" is reading.** US-5.2 asks for lists and for the responses. The data model can also store who reviewed a result and when; no "mark as reviewed" step is built and publication does not depend on one. (Decided 14 Nov 2026, D4)
 - **Publication is per assessment**, for all its unpublished results at once, as Sequence Diagram 6 shows. Publishing a single student's result alone is not offered.
-- **Practice quizzes are published like any other assessment.** BR10 makes no exception; a student sees the score of a practice attempt only after the responsible lecturer has published it.
+- **Practice quizzes are published like any other assessment.** BR10 makes no exception; a student sees the score of a practice attempt only after the responsible lecturer has published it. (Decided 14 Nov 2026, D2)
+- **Which score counts.** A practice assessment has the number of attempts its lecturer set and the highest score counts; midterm and final exams have one attempt (decided 14 Nov 2026, C7; the settings are made in feature 006). This feature does not choose the score itself: it shows the choice of the two score lists of the Database Design, which already apply the rule of the assessment, the rule of an extra-attempt exception, and leave out cancelled and replaced attempts.
 - **Class figures** (FR-004) come from the Lecturer's responsibilities in the Business Description ("view basic class statistics"); the backlog has no acceptance sentence for them. They use the current results, published or not, because they serve the check before publication.
-- **The export contains published scores only**, so that the file handed to the training office never shows a mark the students have not been told. It contains every student who has an enrollment in the class, whatever its status, with that status in a column.
+- **The export contains published scores only**, so that the file handed to the training office never shows a mark the students have not been told (decided 14 Nov 2026, D3). It contains every student who has an enrollment in the class, whatever its status, with that status in a column.
 - **Releasing responses does not need a closing time check.** BR10 restricts only answers. A released response shows the student the questions again; the responsible lecturer decides when that is acceptable.
 - **A release shows nothing without a published result** (story 5, scenario 9).
-- **No notification on release.** BR20 lists result publication, not the release of responses or answers.
-- **Lecturers of the class see the questions and the correct answers of its assessments** when they review, whatever their question bank permission: reviewing results is their duty in the class (BP5), and they cannot be students of it (BR1).
+- **No notification on release.** BR20 lists result publication, not the release of responses or answers. (Decided 14 Nov 2026, D5)
+- **Lecturers of the class see the questions and the correct answers of its assessments** when they review, whatever their question bank permission: reviewing results is their duty in the class (BP5), and they cannot be students of it (BR1). (Decided 14 Nov 2026, D6)
+- **The two releases are built in the part of the system that owns assessments**, not in the part that owns results, because the release is a property of the assessment. (Decided 14 Nov 2026, E12)
+- **Assumptions to confirm**, made while applying the answers of 14 Nov 2026 (each is the simplest reading of the sources):
+  - A cancelled attempt keeps its line: the lecturer's list shows it as "Cancelled", and the student's list shows it as "Cancelled" when its result had been published before the cancellation; only its marks, earlier totals and questions are left out. It does not disappear from the lists (BR8 asks that "cancelled" can be told apart from zero and from ungraded).
+  - A lecturer who opens a cancelled attempt still sees the responses and the versions of its result as a record, under a notice that the result does not count.
+  - An extra-attempt exception that states the rule "latest" overrides "highest" for that one student, also in a practice assessment (BR6: the exception states which score rule applies).
+  - When several attempts share the highest score, the latest of them is marked as the one that counts.
+  - The question numbers of a review follow the lecturer's order and can differ from the order the student saw during the attempt; no page shows the shuffled order again.
+  - A multiple-answer response is shown at the same three levels as the other types: the ticked options with the released responses, the correct options and the mark with the released answers.
 - **Audit entries carry no marks** (feature 012, FR-005).
 - **Not in this feature**: review requests, score corrections, regrading, exceptions (feature 010); participation counts (feature 011); official transcripts and GPA (outside the MVP); export formats other than .xlsx.
-- **Depends on**: sign-in and class checks (002), classes and enrollments (003), assessments (006), attempts and responses (007), automatic grading (008), `NotificationsService.notify` (created by 006), the spreadsheet library chosen by 003.
+- **Depends on**: sign-in and class checks (002), classes and enrollments (003), assessments (006), attempts and responses (007), automatic grading (008), `NotificationsService.notify` (created by 006), the spreadsheet library chosen by 003. The display of multiple-answer questions (FR-027) also depends on the schema change request SCR-1 in `specs/005-question-bank/plan.md`; everything else is built on the current database.
 
 ## Decisions of 13 Nov 2026
 
 - Closed class (`Questions_Human.md` A5 confirmed): nothing new is published or released in a closed class; review requests, score corrections and regrading stay possible.
-- The questions of part D for this feature are not answered yet; the assumptions marked in this spec still stand.
+- The questions of part D for this feature were answered on 14 Nov 2026; see the next section.
+
+## Decisions of 14 Nov 2026
+
+Answered by the Product Owner and the Scrum Master (`Questions_Human.md`, D1 to D6 and C7) and by the Tech Lead (E1, E12):
+
+- D1: when only the marks are published, a student sees the total only; the mark of each question appears with the released answers.
+- D2: a practice quiz needs publication by the responsible lecturer like every other assessment.
+- D3: the Excel export holds published scores only.
+- D4: "review" before publication is reading; there is no "mark as reviewed" step and publication does not wait for one.
+- D5: students are not notified when responses or answers are released.
+- D6: a lecturer of the class sees the correct answers of its assessments without a question bank permission.
+- E1: the result of a cancelled attempt does not count; the system derives this from the state of the attempt when it reads results, and nothing sets a result to "cancelled" (the question had no assumed option; the draft already displayed cancelled attempts this way, and FR-025 now states it as a rule for lists, figures, the student's view and the export).
+- E12: the two release operations are built in the module that owns assessments.
+- C7, the part on which score counts: practice assessments have the number of attempts the lecturer sets and the highest score counts; midterm and final exams have one attempt (changed from the draft of feature 006; in this feature the scenarios now name "highest", FR-024 is added, and the design is unchanged because the score lists of the database already choose the attempt).
+
+Also applied from answers that belong to other features:
+
+- C18 (feature 007): students take the questions in a shuffled order; every review of responses and answers here uses the lecturer's order (FR-026).
+- C3 (feature 005): a new question type "multiple answers"; a review shows all ticked and all correct options (FR-027), once the database change SCR-1 exists.
+- C9 (features 006 and 007): attempts in progress are cancelled when their assessment is cancelled; here they are listed as "Cancelled" without a result.
+- E8 (all features): the web client gets unit tests; see tasks.md.

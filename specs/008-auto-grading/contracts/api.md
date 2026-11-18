@@ -25,7 +25,7 @@ Pure functions (`grading.rules.ts`):
 |---|---|
 | `normalizeAnswer(text, { caseSensitive, normalizeWhitespace })` | the text in canonical accent form (NFC); trimmed with runs of white space collapsed to one space when `normalizeWhitespace`; lower-cased when not `caseSensitive` |
 | `matchesAccepted(text, { acceptedAnswers, caseSensitive, normalizeWhitespace })` | true when the normalized text equals a normalized accepted answer |
-| `gradeItem(key, answer, maxMark)` | `maxMark` or `0` (as `Decimal`) by the table of data-model.md section 5 |
+| `gradeItem(key, answer, maxMark)` | `maxMark` or `0` (as `Decimal`) by the table of data-model.md section 5; throws `Unsupported question type` for a type it does not know. The `multiple_choice` row of that table is added by tasks T025 and T026 (blocked by SCR-1, `specs/005-question-bank/plan.md`) |
 
 ## Rows written (the contract for features 009 and 010)
 
@@ -51,6 +51,7 @@ Guarantees:
 - At most one version 1 per attempt, whatever calls `grade` and however often.
 - No result for an attempt that is in progress or cancelled at the time of grading.
 - **Not graded** = no `results` row for the attempt. **Zero** = a row with `status = 'graded'` and `total_marks = 0`. A reader must show the first as "Not graded", never as 0.
+- **Cancelled** = `attempts.status = 'cancelled'`, with or without a `results` row (decided 14 Nov 2026, E1). This feature never writes `results.status = 'cancelled'`, and it writes nothing when an attempt is cancelled: a version 1 that exists stays as it is. A reader must treat the result of a cancelled attempt as not counting: no score shown, not exported, not open to review or correction, ignored when the highest attempt is chosen. `v_assessment_scores` and `v_published_assessment_scores` already leave cancelled attempts out; `v_current_results` and `v_published_results` do not look at the attempt, so their reader joins `attempts`.
 - The rows are never updated or deleted by this feature. Later versions are new rows.
 - Nothing is sent to the student and no notification is written by grading.
 
@@ -64,6 +65,7 @@ Guarantees:
 
 ```sql
 SELECT t.id AS attempt_id, t.status AS attempt_status,
+       (t.status = 'cancelled') AS cancelled,      -- true: show "Cancelled", never the total
        r.total_marks,                              -- NULL = not graded
        (r.id IS NULL) AS not_graded
   FROM attempts t

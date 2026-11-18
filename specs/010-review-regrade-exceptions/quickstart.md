@@ -15,13 +15,13 @@ Seed rows used: AS3 "Week 2 test" (assessed, maximum 10, closed two days ago) wi
 
 | # | Step | Expected result |
 |---|---|---|
-| 1 | As `s2@lms.test`: "My results" → "Week 2 test" → "Open" | Total 3 of 10. Panel "Review": "You can request a review until <publication time + 7 days>." and the button "Request a review" |
+| 1 | As `s2@lms.test`: "My results" → "Week 2 test" → "Open" | Total 3 of 10. Panel "Review": "You can request a review until <time of the first publication + 7 days>." and the button "Request a review". Note the date for part B |
 | 2 | "Request a review": target "Question 3", reason "I wrote 'stand up', which is the same as 'stand-up'." → "Send request" | The request is listed: Question 3, "Open", the time |
 | 3 | The same again for "Question 3" | Refused in the dialog: "A review request for this result or question is already open." |
 | 4 | "Request a review": target "The whole result", reason "Please check my total." | Accepted; two open requests |
 | 5 | "Request a review" with an empty reason | "Send request" stays disabled; a direct `POST` without reason answers 400 `validation_failed` |
 | 6 | As `s1@lms.test`: `POST /api/attempts/<id of AT2>/review-requests` with a reason, from the browser tools | 403 `not_allowed` |
-| 7 | Late request: `npm run test:api -- review-requests -t "after 7 days"` in `backend/` (the test moves the clock; a result cannot be made 8 days old by hand because the database sets and locks the publication time) | The case passes: 409 `review_window_closed` "The review period of 7 days after publication has ended." |
+| 7 | Late request: `npm run test:api -- review-requests -t "after 7 days"` in `backend/` (the test moves the clock; a result cannot be made 8 days old by hand because the database sets and locks the publication time) | The case passes: 409 `review_window_closed` "The review period of 7 days after the first publication of the result has ended." |
 | 8 | As `admin@lms.test`: suspend Student Two in the roster with reason "Quickstart". As S2: open the result | The requests are still shown and "Request a review" is still offered. Put Student Two back to Active |
 
 ## B. Decide (story 2)
@@ -34,12 +34,13 @@ Seed rows used: AS3 "Week 2 test" (assessed, maximum 10, closed two days ago) wi
 | 4 | Set the mark of question 3 to 4 (maximum 3), note "Accepted.", send | Refused: "A mark must belong to a question of this assessment and cannot be higher than its maximum." |
 | 5 | Set the mark of question 3 to 3, note "\"stand up\" is the same answer as \"stand-up\".", send | The request shows "Accepted" with the note. In "Results" → "Week 2 test", Student Two shows "6 / 10", "Published" |
 | 6 | Open Student Two's attempt | Two versions: 2 (Review, 6, the note, Lecturer One, published) and 1 (Automatic, 3) |
-| 7 | As `s2@lms.test`: "My results" → "Open" | Total 6 of 10, "Corrected", history: version 2 with the reason, version 1 with 3. The request shows "Accepted" and the note. With feature 011: a notification "Your review request was accepted: Week 2 test" |
+| 7 | As `s2@lms.test`: "My results" → "Open" | Total 6 of 10, "Corrected", history: version 2 with the reason, version 1 with 3. The request shows "Accepted" and the note. The panel "Review" still shows the date of part A step 1: the correction did not move it. With feature 011: a notification "Your review request was accepted: Week 2 test" |
 | 8 | As L1: "Decide" on the request for the whole result → "Reject", note "The total is the sum of the three questions." | "Rejected" with the note; the result stays 6 (no third version) |
 | 9 | As L1: `POST /api/review-requests/<id of the first request>/decision` again from the browser tools | 409 `review_requests_final` "This review request has already been decided." |
 | 10 | As L2 and as `admin@lms.test`: the same `POST` on any request | 403 `not_allowed` |
 | 11 | As A1: "Audit log", or `docker compose exec db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select action, old_data, new_data, reason from audit_logs where action in ('review_request.decide','result.correct') order by occurred_at"` | Two `review_request.decide` (accepted, rejected) and one `result.correct` with `version_no` 1 → 2 and the note; no mark in any row |
-| 12 | As S2: "Request a review" for "Question 3" again, reason "Thank you, one more point." | Accepted: the earlier request is closed, and the period now runs from the publication of version 2 |
+| 12 | As S2: "Request a review" for "Question 3" again, reason "Thank you, one more point." | Accepted: the earlier request is closed and the 7 days from the first publication have not ended. The date in the panel is still that of part A step 1 |
+| 13 | Late request after a correction: `npm run test:api -- review-requests -t "first publication"` in `backend/` (the test publishes a version 2 and moves the clock to 7 days after the publication of version 1) | The case passes: `reviewDeadline` is unchanged by version 2, and the request answers 409 `review_window_closed` although version 2 is younger than 7 days |
 
 ## C. Regrade (story 3)
 
@@ -52,7 +53,7 @@ Reload the seed and publish the results of "Week 2 test" (prerequisites 2 and 3)
 | 3 | Choose version 2, reason "\"stand up\" must be accepted.", confirm | "2 result versions created, 1 total changed." The decision is listed: question 3, version 1 → 2, Lecturer One, the time |
 | 4 | Back to "Week 2 test" | Student One "7 / 10", Student Two "6 / 10", both "Published" |
 | 5 | Open both attempts | Each has version 2 (Regrade, the reason). Student Two: question 3 now 3 / 3. Student One: marks unchanged. Question 3 shows the text that was delivered, and as accepted answers the four of version 2 |
-| 6 | As `s2@lms.test` | "My results": 6 of 10, "Corrected". With feature 011: "Your result was corrected: Week 2 test". As `s1@lms.test`: 7 of 10, "Corrected" in the history, no notification |
+| 6 | As `s2@lms.test` | "My results": 6 of 10, "Corrected". The panel "Review" shows the same date as before the regrading. With feature 011: "Your result was corrected: Week 2 test". As `s1@lms.test`: 7 of 10, "Corrected" in the history, no notification |
 | 7 | As L1: regrade question 3 again with version 2 | Version 2 is no longer offered; a direct `POST` answers 409 `ck_regrade_decisions_versions` "This version is already used for marking." |
 | 8 | As L1: `POST /api/assessments/<id of AS3>/regrades` with question 1 and the id of Q3 version 2 | 409 `regrade_decisions_versions` "The corrected version must be an approved version of the same question." |
 | 9 | As L2 and as A1: the `POST` of step 3 | 403 `not_allowed` |
@@ -66,7 +67,7 @@ Reload the seed and publish the results of "Week 2 test" (prerequisites 2 and 3)
 | 1 | As `s1@lms.test`: start AS1 "Week 3 quiz" and leave the exam open | The screen shows about 20 minutes left |
 | 2 | As `l1@lms.test`: "Results" → "Week 3 quiz" → "Exceptions" → "Record exception": type "Time extension", student code `20260001`, 10 minutes, reason "Network failure in the room." | Listed: Time extension, Student One, 10 minutes, attempt 1 with a deadline 10 minutes later than before |
 | 3 | As S1: save an answer or reload the exam | About 10 minutes more are shown. With feature 011: "A time extension was recorded for you: Week 3 quiz" |
-| 4 | As L1: "Results" → "Week 3 quiz" → "Cancel attempt" on Student One's attempt, reason "Started by mistake on a shared computer." | The confirmation says "The attempt still counts as used. A retake needs an extra attempt." After confirming, the attempt shows "Cancelled" |
+| 4 | As L1: "Results" → "Week 3 quiz" → "Cancel attempt" on Student One's attempt, reason "Started by mistake on a shared computer." | The confirmation says "The attempt still counts as used. A retake needs an extra attempt." After confirming, the attempt shows "Cancelled". `… psql … -c "select count(*) from results where status = 'cancelled'"` answers 0: the cancellation is kept on the attempt only |
 | 5 | As S1: try to save an answer | Refused; the exam screen says the attempt was cancelled. On the assessment page, 1 of 3 attempts is used (the cancelled one counts) |
 | 6 | As L1: "Cancel attempt" on the same attempt again (direct `POST`) | 409 `exception_attempts_state` |
 | 7 | Make-up sitting: as `s2@lms.test` try to start "Week 2 test" | Refused: the test closed two days ago and S2 has used the one attempt |

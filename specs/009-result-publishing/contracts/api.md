@@ -36,9 +36,9 @@ Marks are numbers with at most two decimals. Times are ISO instants.
 | `attemptNo` | integer | |
 | `attemptStatus` | `'in_progress'` \| `'submitted'` \| `'auto_submitted'` \| `'cancelled'` | |
 | `finalizedAt` | string \| null | |
-| `result` | ResultSummary \| null | the current version; null = no result (in progress or not graded) |
-| `publishedVersionNo` | integer \| null | version the student sees; null = nothing published |
-| `counts` | boolean | this attempt gives the student's selected score |
+| `result` | ResultSummary \| null | the current version; null = no result (in progress or not graded), and always null when `attemptStatus` is `cancelled`, also when a result exists: the result of a cancelled attempt does not count |
+| `publishedVersionNo` | integer \| null | version the student sees; null = nothing published, and always null for a cancelled attempt |
+| `counts` | boolean | this attempt gives the student's selected score: under `highest` (every practice assessment) the highest total, between equal totals the latest attempt; never true for a cancelled or replaced attempt |
 | `replaced` | boolean | replaced by an extra attempt |
 
 **ResultItem** (lecturer view: all fields; student view: fields by level, see below):
@@ -60,11 +60,20 @@ Marks are numbers with at most two decimals. Times are ISO instants.
 
 A field above the student's level is absent from the object.
 
-**AttemptResultDetail** (lecturer): `{ attemptId, attemptNo, attemptStatus, startedAt, finalizedAt, student: { id, studentCode, fullName }, assessment: { id, title, classId }, maxTotal, counts, replaced, versions: ResultSummary[] (newest first), items: ResultItem[] }`
+Order: `items` are always ordered by `position`, the order the lecturer gave the questions in the assessment, and `options` by their `position` in the question. This holds for the lecturer and for the student; the shuffled order of the attempt (feature 007) is not returned by any endpoint here.
+
+Multiple-answer questions (blocked by SCR-1, `specs/005-question-bank/plan.md`; field names are a proposal until the database change is merged). Until then `questionType` has the three values above. Afterwards an item with `questionType: 'multiple_choice'` has two more fields, and the three existing types are unchanged:
+
+| Field | Type | Level for a student |
+|---|---|---|
+| `response.selectedPositions` | integer[]: positions of all ticked options, ascending; empty = no answer (`selectedPosition` and `textAnswer` are null) | Responses |
+| `correctPositions` | integer[]: positions of all correct options of the marking version, ascending (`correctPosition` is null, `acceptedAnswers` is empty) | Answers |
+
+**AttemptResultDetail** (lecturer): `{ attemptId, attemptNo, attemptStatus, startedAt, finalizedAt, student: { id, studentCode, fullName }, assessment: { id, title, classId }, maxTotal, counts, replaced, versions: ResultSummary[] (newest first), items: ResultItem[] }`. For a cancelled attempt `attemptStatus` is `cancelled` and `counts` is false; `versions` and `items` are still returned, as a record for the lecturer.
 
 **MyResultSummary** (student): `{ attemptId, attemptNo, cancelled: boolean, class: { id, classCode }, assessment: { id, title, kind }, versionNo, totalMarks: number | null, maxTotal, publishedAt, corrected: boolean, counts: boolean }`
 
-**MyResultDetail** (student): MyResultSummary plus `level: 'marks' | 'responses' | 'answers'`, `responsesReleasedAt`, `answersReleasedAt`, `history: [{ versionNo, totalMarks, publishedAt, changeReason }]` (published versions, newest first), `items: ResultItem[]` (empty when `cancelled`)
+**MyResultDetail** (student): MyResultSummary plus `level: 'marks' | 'responses' | 'answers'`, `responsesReleasedAt`, `answersReleasedAt`, `history: [{ versionNo, totalMarks, publishedAt, changeReason }]` (published versions, newest first; empty when `cancelled`), `items: ResultItem[]` (empty when `cancelled`)
 
 **PublishOutcome**: `{ publishedCount: integer, publishedAt: string | null }`
 
@@ -84,8 +93,9 @@ Notes:
 
 - A successful publication with `publishedCount` greater than 0 creates one notification `result_published` for each student with a newly published result and one audit entry `result.publish`.
 - There is no endpoint that withdraws a publication, publishes a single result, or marks a result as reviewed.
+- The result of a cancelled attempt is never published, also when it was graded before the cancellation.
 
-Workbook of the export: sheet "Results"; row 1: "Student code", "Full name", "E-mail", "Enrollment status", then one column per assessment of the class with status `published`, ordered by `openAt` then title, headed "<title> (max <maxTotal>)"; one row per enrollment of the class ordered by student code; a score cell holds the student's published selected score as a number or is empty.
+Workbook of the export: sheet "Results"; row 1: "Student code", "Full name", "E-mail", "Enrollment status", then one column per assessment of the class with status `published`, ordered by `openAt` then title, headed "<title> (max <maxTotal>)"; one row per enrollment of the class ordered by student code; a score cell holds the student's published selected score as a number or is empty. The selected score is the one of `counts` above, taken over published results only: for a practice assessment the highest published score. A cancelled attempt gives no score; when it was the student's only attempt the cell is empty.
 
 ## Own results (`ResultsController`)
 
@@ -97,7 +107,9 @@ Workbook of the export: sheet "Results"; row 1: "Student code", "Full name", "E-
 Notes:
 
 - Both endpoints answer for the caller only; no parameter names another student.
-- `totalMarks`, `items` and `history` come from published versions only. For a cancelled attempt `cancelled` is true, `totalMarks` is null and `items` is empty.
+- `totalMarks`, `items` and `history` come from published versions only. For a cancelled attempt `cancelled` is true, `totalMarks` is null, `counts` is false, and `items` and `history` are empty. A cancelled attempt is listed only when its result had been published before the cancellation.
+- `counts` uses published results only: of several published attempts of a practice assessment the one with the highest total has `counts: true`.
+- At the level `marks` no mark per question is returned; `awardedMark` appears at the level `answers` only.
 
 Example of `GET /api/me/results/:attemptId` at level `marks`:
 
@@ -131,6 +143,6 @@ Example of `GET /api/me/results/:attemptId` at level `marks`:
 
 Notes:
 
-- Each first release writes one audit entry (`assessment.release_responses`, `assessment.release_answers`).
+- Each first release writes one audit entry (`assessment.release_responses`, `assessment.release_answers`). No release creates a notification (decided 14 Nov 2026, D5).
 - There is no endpoint that takes a release back.
 - After the answers of an assessed assessment are released, the database refuses the start of a new attempt of it (`attempts_answers_released`, an error of feature 007).

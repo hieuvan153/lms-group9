@@ -2,17 +2,19 @@
 
 No table, column, constraint, trigger or view is added or changed. Names are those of `database/01_schema.sql`, `02_business_rules.sql` (rules R5, R12) and `03_views.sql`.
 
+One part waits for a database change that this feature does not make: showing a multiple-answer response needs the enum value `multiple_choice` and the table `response_options` of the schema change request SCR-1 (`specs/005-question-bank/plan.md`). Neither exists today; they are named below only where marked "SCR-1", and the names are a proposal until the change is merged.
+
 ## 1. Enums used
 
 | Enum | Values | Use here |
 |---|---|---|
-| `result_status` | `graded`, `cancelled` | shown; nothing here writes it |
+| `result_status` | `graded`, `cancelled` | every row read here is `graded`: no feature writes `cancelled` (decided 14 Nov 2026, E1). A result does not count when its attempt is `cancelled` (section 6) |
 | `result_basis` | `auto`, `manual`, `regrade`, `review` | shown as the cause of a version ("Automatic", "Manual", "Regrade", "Review") |
-| `attempt_status` | `in_progress`, `submitted`, `auto_submitted`, `cancelled` | shown; publication takes `submitted` and `auto_submitted` |
+| `attempt_status` | `in_progress`, `submitted`, `auto_submitted`, `cancelled` | shown; publication and the score views take `submitted` and `auto_submitted`; `cancelled` is where "the result does not count" is read from |
 | `assessment_status` | `draft`, `pending_approval`, `approved`, `published`, `cancelled` | lists take `published` and `cancelled`; releases and the export take `published` |
 | `assessment_kind` | `practice`, `assessed` | decides the database rule for the release of answers |
-| `score_policy` | `highest`, `latest` | applied by the score views |
-| `question_type` | `single_choice`, `true_false`, `fill_blank` | how a response and its key are shown |
+| `score_policy` | `highest`, `latest` | applied by the score views; `highest` for every practice assessment (decided 14 Nov 2026, C7; set by feature 006); `latest` can reach this feature through `assessment_exceptions.score_policy` of an `extra_attempt` exception |
+| `question_type` | `single_choice`, `true_false`, `fill_blank` | how a response and its key are shown. SCR-1 proposes a fourth value `multiple_choice`, which does not exist yet (plan.md D12) |
 | `class_status` | `draft`, `active`, `closed` | `closed`: publish and release refused |
 | `notification_event_type` | … `result_published` … | the event of a publication |
 
@@ -32,7 +34,7 @@ No table, column, constraint, trigger or view is added or changed. Names are tho
 | `change_reason` | text, required from version 2 | shown in the version list and in the student's history |
 | `created_by` | uuid → `users`, NULL = graded by the system | |
 | `created_at` | timestamptz | |
-| `reviewed_by`, `reviewed_at` | uuid, timestamptz, NULL | not used (plan.md, open question 3) |
+| `reviewed_by`, `reviewed_at` | uuid, timestamptz, NULL | not used: review is reading (decided 14 Nov 2026, D4; plan.md, open question 3) |
 | `published_by` | uuid → `users`, NULL | **written here**: the responsible lecturer |
 | `published_at` | timestamptz, NULL | set by the trigger `results_release_once` to the statement time when `published_by` is set |
 
@@ -82,10 +84,11 @@ One event per publication that published at least one result: `event_type` `resu
 | `student_profiles`, `users` | `student_code`; `full_name`, `email` | names |
 | `classes` | `id`, `class_code`, `status` | class of an assessment; closed check |
 | `responses` | `attempt_id`, `assessment_item_id`, `selected_option_id`, `text_answer` | the answers shown |
-| `assessment_items` | `id`, `assessment_id`, `question_version_id`, `position`, `max_mark` | questions of the assessment, in order |
+| `response_options` (SCR-1; does not exist yet) | `attempt_id`, `assessment_item_id`, `option_id` | the ticked options of a multiple-answer response (plan.md D12) |
+| `assessment_items` | `id`, `assessment_id`, `question_version_id`, `position`, `max_mark` | questions of the assessment; `position` is the order of every review here (decided 14 Nov 2026, C18) |
 | `result_item_marks` | `result_id`, `assessment_item_id`, `awarded_mark`, `marking_version_id` | mark per question and the key that was used |
 | `question_versions` | `id`, `question_type`, `prompt`, `feedback`, `version_no` | delivered text; explanation of the marking version |
-| `question_options` | `id`, `question_version_id`, `position`, `content`, `is_correct` | options of the delivered version; correct position of the marking version |
+| `question_options` | `id`, `question_version_id`, `position`, `content`, `is_correct` | options of the delivered version, shown in `position` order; correct position of the marking version |
 | `question_accepted_answers` | `question_version_id`, `answer_text` | accepted answers of the marking version |
 | `exception_attempts`, `assessment_exceptions` | `attempt_id`; `exception_type = 'extra_attempt'` | the "Replaced" mark of an attempt |
 | `teaching_assignments` | through `ClassPolicy` | lecturer of the class, responsible lecturer |
@@ -100,7 +103,9 @@ One event per publication that published at least one result: `event_type` `resu
 | `v_assessment_scores` | `enrollment_id`, `assessment_id`, `attempt_id`, `selected_marks`, `policy` | lecturer: which attempt counts; figures (current versions) |
 | `v_published_assessment_scores` | same columns | student: which attempt counts; the export (published versions only) |
 
-Both score views count only attempts with `status` `submitted` or `auto_submitted` whose result is `graded`, leave out attempts linked to an `extra_attempt` exception (replaced), and take the score rule from the latest `extra_attempt` exception of the student when there is one, else from the assessment.
+Both score views count only attempts with `status` `submitted` or `auto_submitted` whose result is `graded`, leave out attempts linked to an `extra_attempt` exception (replaced), and take the score rule from the latest `extra_attempt` exception of the student when there is one, else from the assessment. Under `highest` the row is the attempt with the highest `total_marks`, and between equal totals the one with the highest `attempt_no`; under `latest` it is the attempt with the highest `attempt_no`. A cancelled attempt is therefore never the attempt that counts, and "the highest score counts" for practice assessments (decided 14 Nov 2026, C7) is what the views return for `score_policy = 'highest'`; no code of this feature chooses a score.
+
+`v_current_results` and `v_published_results` do not look at the attempt: they also return the result of an attempt that was cancelled after it was graded. The mappers apply the rule of section 6 to such rows.
 
 ## 5. States
 
@@ -128,14 +133,16 @@ What a student sees of one attempt:
 | yes | no | yes | plus correct answers, marks per question, explanations (question texts and own answers are included, because a key without its question means nothing) |
 | yes | yes | yes | everything above |
 
-In the fourth line the release of answers implies the content of the release of responses for display; the two columns of the assessment stay independent.
+In the fourth line the release of answers implies the content of the release of responses for display; the two columns of the assessment stay independent. Marks per question belong to the release of answers, not to the publication of marks (decided 14 Nov 2026, D1). The table holds for an attempt that is not cancelled; a cancelled attempt whose result was published shows "Cancelled" and nothing else (section 6).
 
 ## 6. Derived values (not stored)
 
 | Value | Definition |
 |---|---|
-| Line state of an attempt | `Cancelled` when `attempts.status = 'cancelled'`; else `In progress` when `in_progress`; else `Not graded` when no result row exists; else the current result: marks when `graded`, `Cancelled` when its `status = 'cancelled'` |
-| Counts | the attempt is the `attempt_id` of the score view row of its enrollment and assessment |
+| Line state of an attempt | `Cancelled` when `attempts.status = 'cancelled'`, whatever result rows exist; else `In progress` when `in_progress`; else `Not graded` when no result row exists; else the current result: marks when `graded`, `Cancelled` when its `status = 'cancelled'` (kept only because the enum value exists; nothing writes it) |
+| Cancelled result (decided 14 Nov 2026, E1) | a result whose attempt has `attempts.status = 'cancelled'`. Not stored: derived at every read. Such a result is not returned as marks in the lecturer's list or to the student, is not published, not counted in the figures, not exported and never the attempt that counts (plan.md D11) |
+| Counts | the attempt is the `attempt_id` of the score view row of its enrollment and assessment; never true for a cancelled or replaced attempt |
+| Order of a review | items by `assessment_items.position`, options by `question_options.position`; the shuffled order of the attempt (feature 007) is not stored and not used |
 | Replaced | an `exception_attempts` row links the attempt to an exception of type `extra_attempt` |
 | Figures of an assessment | over `v_assessment_scores` with `assessment_id = $1`: `count(*)`, `round(avg(selected_marks), 2)`, `max`, `min` |
 

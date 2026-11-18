@@ -58,7 +58,7 @@ Seed rows used (data-model.md section 7): the assessed quiz AS3 "Week 2 test" (m
 | # | Step | Expected result |
 |---|---|---|
 | 1 | As `l1@lms.test`: "Week 2 test" → "Release responses" → confirm | The page shows "Responses released" with the time |
-| 2 | As `s1@lms.test`: "My results" → "Open" | Each question now shows its text, its options and S1's answer ("Incremental development", "False", "Scrum"); still no correct answer and no mark per question; the notice "The correct answers have not been released." remains |
+| 2 | As `s1@lms.test`: "My results" → "Open" | Each question now shows its text, its options and S1's answer ("Incremental development", "False", "Scrum"), in the same order of questions and options as the lecturer saw in part A step 3, whatever order the attempt showed; still no correct answer and no mark per question; the notice "The correct answers have not been released." remains |
 | 3 | As L1: "Release answers"; the dialog warns "No new attempt can be started afterwards." → confirm | "Answers released" with the time (AS3 closed two days ago and no attempt is in progress) |
 | 4 | As S1: reload the result | Question 1: correct, 4 / 4; question 2: correct answer "True", 0 / 3; question 3: accepted answers listed, 3 / 3 |
 | 5 | As L1: press "Release answers" again | Nothing changes; the first time stays |
@@ -67,6 +67,23 @@ Seed rows used (data-model.md section 7): the assessed quiz AS3 "Week 2 test" (m
 | 8 | Assessed assessment that is still open: as L1 create and publish an assessed weekly quiz in `SE101-A` that closes tomorrow (feature 006), then `POST /api/assessments/<its id>/release-answers` | 409 `ck_assessments_answers_after_close` "The correct answers of an assessed assessment can be released only after its closing time." |
 | 9 | Practice quiz that is still open: as L1 `POST /api/assessments/<id of AS1>/release-answers` | 200: accepted for a practice quiz |
 
-## F. Reset
+## F. Several attempts and a cancelled attempt (decisions of 14 Nov 2026)
+
+The seed has no student with two attempts and no cancelled attempt, so this part makes them with the exam screens of feature 007 and the grading of feature 008. AS1 "Week 3 quiz" is a practice quiz with 3 attempts, open, maximum 5; a practice quiz stays open for attempts after part E step 9.
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | As `s1@lms.test`: take "Week 3 quiz" twice (feature 007): submit the first attempt without answering, answer at least one question correctly in the second; wait half a minute for the grading | Two submitted attempts |
+| 2 | As `l1@lms.test`: class `SE101-A` → "Results" → "Week 3 quiz" | Two lines for Student One: attempt 1 "0 / 5" without "Counts"; attempt 2 with its marks (call them n) and "Counts". Figures: 1 student, average, highest and lowest all n |
+| 3 | "Publish results"; as S1: "My results" | Both attempts of "Week 3 quiz" are listed; "Counts" stands on attempt 2 |
+| 4 | As L1: "Export to Excel" and open the file | The cell of Student One under "Week 3 quiz (max 5)" holds n, the highest published score; the cell of Student Two is empty |
+| 5 | Cancel attempt 2 of Student One: with feature 010, as L1 record a cancellation with the reason "Quickstart"; without it, `docker compose exec db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "update attempts set status = 'cancelled' where id = '<id of attempt 2>'"` | Accepted |
+| 6 | As L1: reload "Week 3 quiz" | Attempt 2 shows "Cancelled" and no marks; "Counts" has moved to attempt 1 ("0 / 5"); figures: 1 student, average, highest and lowest 0 |
+| 7 | As L1: open attempt 2 | The notice "This attempt was cancelled. Its result does not count."; the responses and version 1 are still shown |
+| 8 | As S1: "My results"; open attempt 2 | Attempt 2 is listed as "Cancelled" without marks; attempt 1 shows "0 / 5" and "Counts". The opened attempt 2 says "This attempt was cancelled." and shows no total, no history and no question |
+| 9 | As L1: export again | The cell of Student One under "Week 3 quiz (max 5)" holds 0 (a number, not an empty cell) |
+| 10 | `docker compose exec db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select status, total_marks from results where attempt_id = '<id of attempt 2>'"` | Still `graded` with n: nothing rewrote the result |
+
+## G. Reset
 
 Reload the seed before the quickstarts of features 010 and 011: they start from unpublished results.

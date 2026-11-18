@@ -5,7 +5,7 @@ Only decisions that had a real alternative.
 ## 1. Who writes the audit rows
 
 - **Decision**: each service writes the row of its own change with `tx.audit_logs.create` inside its transaction, as features 002 to 005 already specify. This feature adds no writer class; it adds the reader and one coverage test over all changes.
-- **Rationale**: Architecture 6.2 says "written by the service that makes the change, in the same transaction". A shared writer would have to live in a module that all others may import; `admin` is not one (Architecture 3.3), and the call is a single statement.
+- **Rationale**: Architecture 6.2 says "written by the service that makes the change, in the same transaction". A shared writer would have to live in a module that all others may import; `admin` is not one (Architecture 3.3), and the call is a single statement. That every module writes the table `audit_logs` was accepted on 14 Nov 2026 and is recorded as an exception in Architecture 3.3.
 - **Alternatives considered**: a database trigger per table that writes the row: it cannot know the acting user, the reason or the network address, and it would log the system's own writes as changes; an `AuditService` in `admin`: forbidden dependency for `classes`, `materials`, `assessments`, `attempts`, `results`; an interceptor that logs every state-changing request: it runs outside the transaction, so a change could commit without its row, and it cannot give old values.
 
 ## 2. Where the backup runs
@@ -18,7 +18,7 @@ Only decisions that had a real alternative.
 
 - **Decision**: a shell script on the server machine (`scripts/restore.sh`), not an endpoint.
 - **Rationale**: Architecture 6.1 stops the api container first and restores "into an empty database". The API cannot drop the database it is connected to, nor stop itself and come back. The script is the four steps of the architecture plus the two checks of UC-25 (confirmation, readable backup).
-- **Alternatives considered**: an endpoint that runs `pg_restore --clean` while the API is up: other sessions keep writing during the restore and the API's own connections block the drop; a second small service that the page calls to stop the API, restore and start it: a new component for an operation done a few times a year (Constitution III). The spec marks this point for the Product Owner.
+- **Alternatives considered**: an endpoint that runs `pg_restore --clean` while the API is up: other sessions keep writing during the restore and the API's own connections block the drop; a second small service that the page calls to stop the API, restore and start it: a new component for an operation done a few times a year (Constitution III). The Product Owner confirmed the script on 14 Nov 2026.
 
 ## 4. Which account makes the dump
 

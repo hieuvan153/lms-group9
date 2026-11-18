@@ -1,6 +1,6 @@
 # Data Model: Assessment setup and publishing
 
-This feature adds no table, column, constraint or trigger. Names are those of `database/01_schema.sql` (section 5) and `database/02_business_rules.sql` (R0, R5, R6).
+This feature adds no table, column, constraint or trigger, also after the decisions of 14 Nov 2026 (C7 to C14): the attempt and score rules are application checks, the order of the items uses the existing column `position`, a withdrawal uses the existing transition `pending_approval>draft` and the existing request row. Names are those of `database/01_schema.sql` (section 5) and `database/02_business_rules.sql` (R0, R5, R6).
 
 ## 1. Enums
 
@@ -28,8 +28,8 @@ This feature adds no table, column, constraint or trigger. Names are those of `d
 | `status` | `assessment_status`, NOT NULL, default `draft` | state changes of section 4 |
 | `open_at`, `close_at` | timestamptz | draft |
 | `duration_minutes` | integer | draft; 1 to 600 |
-| `max_attempts` | smallint, NOT NULL, default 1 | draft; 1 to 100; 1 when `kind = 'assessed'` (service rule, FR-004) |
-| `score_policy` | `score_policy`, NOT NULL, default `highest` | draft |
+| `max_attempts` | smallint, NOT NULL, default 1 | draft; 1 to 100 (`ck_assessments_max_attempts`); 1 when `kind = 'assessed'`, which includes every midterm and final exam; set by the lecturer when `kind = 'practice'` (service rules, FR-004; the database checks only the range) |
+| `score_policy` | `score_policy`, NOT NULL, default `highest` | draft; `highest` when `kind = 'practice'` (service rule, FR-004) |
 | `window_starts_at`, `window_ends_at` | timestamptz | the Admin (exam window) |
 | `window_recorded_by` | uuid, FK → `users` | the Admin |
 | `replaces_assessment_id` | uuid, FK → `assessments` | at creation of a replacement |
@@ -85,12 +85,16 @@ Trigger `assessments_guard` (rule R5):
 | `assessment_id` | uuid, FK → `assessments`, NOT NULL | at insert |
 | `question_id` | uuid, NOT NULL | the question of the selected version |
 | `question_version_id` | uuid, NOT NULL | the selected version; composite FK `fk_assessment_items_version` (`question_version_id`, `question_id`) → `question_versions (id, question_id)` |
-| `position` | smallint, NOT NULL, > 0 | highest position of the assessment + 1 |
+| `position` | smallint, NOT NULL, > 0 | at insert: highest position of the assessment + 1; rewritten to 1..n by a reorder of a draft (plan D4). It is the order of lecturer views, reviews and exports; the shuffled order that students see is derived per attempt by feature 007 and is not stored |
 | `max_mark` | numeric(6,2), NOT NULL, > 0 | from the request; changeable in a draft |
 
 Constraints: `uq_assessment_items_position` (`assessment_id`, `position`); `uq_assessment_items_question` (`assessment_id`, `question_id`): a question once per assessment, in any version; `ck_assessment_items_position`; `ck_assessment_items_max_mark`.
 
-Trigger `assessment_items_guard` (rule R6): `assessment_items_locked` (insert, update, delete only while the assessment is a draft; locks the assessment row `FOR SHARE`); `assessment_items_version` (the version is `approved` and its bank belongs to the course of the class).
+Trigger `assessment_items_guard` (rule R6): `assessment_items_locked` (insert, update, delete only while the assessment is a draft; locks the assessment row `FOR SHARE`); `assessment_items_version` (the version is `approved` and its bank belongs to the course of the class; checked on insert and on every update of the row, so also when `max_mark` or `position` changes).
+
+Reordering: `uq_assessment_items_position` is not deferrable, so two rows can never hold the same position, not even inside one statement. The reorder first adds the highest position to every position of the assessment, then writes 1..n (plan D4).
+
+Not guarded by the database: `questions.archived_at`. The service refuses to add an item whose question is archived (409 `question_archived`); items that exist stay.
 
 ### `assessment_approvals`
 
@@ -106,6 +110,8 @@ Trigger `assessment_items_guard` (rule R6): `assessment_items_locked` (insert, u
 | `decision_note` | text | required for a rejection (`ck_assessment_approvals_reject_note`) |
 
 Constraints: `uq_assessment_approvals_pending` (`assessment_id`) WHERE `status = 'pending'`; `ck_assessment_approvals_decision` (decided fields exactly when not pending); `ck_assessment_approvals_reject_note`.
+
+A request of an exam that was withdrawn from approval (plan D6) is not changed: it keeps `status = 'pending'` while its assessment is a `draft` (or, later, `cancelled` or of another purpose). No value of `approval_status` says "withdrawn"; the API derives it (`withdrawn` = request `pending` and assessment not `pending_approval`). The same row serves the next submission, because `uq_assessment_approvals_pending` allows one pending row per assessment and rows cannot be deleted.
 
 Trigger `assessment_approvals_guard`: `assessment_approvals_initial_status`; `assessment_approvals_exam_only` (purpose midterm or final); `assessment_approvals_state` (new request only for a draft or pending exam; decision only while the exam is pending); `assessment_approvals_order` (each request is later than all earlier ones of the exam); `assessment_approvals_final` (a decided request never changes); `assessment_approvals_leader` (`decided_by` is `departments.leader_id` of the course's department). `assessment_approvals_immutable`, `assessment_approvals_no_delete`.
 
@@ -131,7 +137,7 @@ Actions of plan D12.
 ## 4. State transitions (`assessments.status`)
 
 ```text
-                         ┌────────────── reject (lead lecturer) ──────────────┐
+                         ┌ reject (lead lecturer) / withdraw (class lecturer) ┐
                          ▼                                                    │
 (insert) ──► draft ──submit (lecturer of the class; midterm, final)──► pending_approval
                │  ▲                                                           │
@@ -142,15 +148,17 @@ Actions of plan D12.
                └── cancel ──► cancelled ◄── cancel (from approved) ◄────────┘ cancel; or replaced
 ```
 
-Allowed by the database: `draft>pending_approval`, `draft>published`, `draft>cancelled`, `pending_approval>draft`, `pending_approval>approved`, `approved>draft`, `approved>published`, `approved>cancelled`, `published>cancelled`. This feature uses `pending_approval>draft` only for a rejection. `cancelled` is final; `published` never goes back.
+Allowed by the database: `draft>pending_approval`, `draft>published`, `draft>cancelled`, `pending_approval>draft`, `pending_approval>approved`, `approved>draft`, `approved>published`, `approved>cancelled`, `published>cancelled`. This feature uses `pending_approval>draft` for a rejection by the lead lecturer and for a withdrawal by a lecturer of the class (decided 14 Nov 2026, C12). `cancelled` is final; `published` never goes back. `pending_approval>cancelled` does not exist: a pending exam is withdrawn or decided before it can be cancelled.
 
-Approval request (`assessment_approvals.status`): `pending` → `approved` or `rejected`, once.
+Approval request (`assessment_approvals.status`): `pending` → `approved` or `rejected`, once. A withdrawal does not change the request.
+
+Cancelling a published assessment (directly or as the original of a published replacement) changes only `assessments.status` here. The attempts in progress on it are set to `cancelled` by the module `attempts` (feature 007; `in_progress>cancelled` of rule `attempts_status_transition`); this feature does not write `attempts`.
 
 ## 5. What is frozen when
 
 | Moment | Frozen by the database | Frozen by the service |
 |---|---|---|
-| Leaves the draft state (submitted or published) | items (`assessment_items_locked`); `kind`, `purpose`, `max_attempts`, `score_policy` (`assessments_config_locked`) | every setting: the update statement has `status = 'draft'` in its WHERE clause |
+| Leaves the draft state (submitted or published) | items and their order (`assessment_items_locked`); `kind`, `purpose`, `max_attempts`, `score_policy` (`assessments_config_locked`) | every setting: the update statement has `status = 'draft'` in its WHERE clause |
 | Pending approval or approved | also `title`, `instructions`, `open_at`, `close_at`, `duration_minutes` (`assessments_under_approval_locked`) | – |
 | Published | `published_by`, `published_at` (`assessments_published_once`); question versions are immutable once approved (feature 005) | title, instructions, times (see above) |
 | Any time | the exam window may still be recorded by the Admin until publication (service rule `exam_window_locked` afterwards) | – |

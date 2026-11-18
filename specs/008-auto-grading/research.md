@@ -37,4 +37,10 @@ Only decisions that had a real alternative. No new library is needed.
 
 - **Decision**: no controller.
 - **Rationale**: US-5.1 is satisfied by the stored result; reading results is US-5.2 (feature 009) and a result list here would duplicate that feature's endpoint.
-- **Alternatives considered**: a minimal lecturer endpoint for the Sprint 2 demo: left as a decision for the Product Owner (plan, open question 2).
+- **Alternatives considered**: a minimal lecturer endpoint for the Sprint 2 demo, or pulling the result list of feature 009 forward: not chosen. Decided 14 Nov 2026 (C22): the review shows the result rows with the queries of quickstart.md.
+
+## R7. "Cancelled" is derived from the attempt, not written into `results` (decided 14 Nov 2026, E1)
+
+- **Decision**: no code writes `results.status = 'cancelled'`. Grading skips cancelled attempts and does nothing when an attempt is cancelled after grading; the readers of module `results` treat the result of an attempt with `attempts.status = 'cancelled'` as not counting.
+- **Rationale**: `results` may read `attempts` (Architecture 3.3), so the information is already where it is needed, in one place. A result row cannot be updated (`results_immutable` covers `status`), so "setting the state" would mean adding a version without a total for every cancelled attempt, which no screen needs. The score views already count only attempts that are `submitted` or `auto_submitted`.
+- **Alternatives considered**: (b) a job in `results` that adds a `cancelled` version for each cancelled attempt: one more job and one more row that only repeats `attempts.status`. (c) let `attempts` call `results` at the cancellation: breaks the one-way module rule.

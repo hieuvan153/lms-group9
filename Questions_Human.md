@@ -1,6 +1,6 @@
 # Câu hỏi cần Văn và Long trả lời
 
-> **Trạng thái ngày 13/11/2026:** Văn và Long đã trả lời phần A và B (21 câu). Năm câu chọn khác phương án giả định: A1, A6, B5, B7, B14; các file liên quan đã được sửa theo. Phần C, D, E chưa có câu trả lời.
+> **Trạng thái ngày 14/11/2026:** Văn và Long đã trả lời hết phần A đến E. Các câu chọn khác phương án giả định: A1, A4 (24 giờ thay cho 12 giờ), A6, B5, B7, B14, C3 (thêm dạng câu hỏi nhiều đáp án), C7, C9, C12, C14, C18, D8, D17, E8. E1 chọn phương án đề xuất A. Spec, plan và tài liệu liên quan đã được sửa theo; riêng dạng câu hỏi nhiều đáp án còn chờ sửa schema database.
 
 Các câu hỏi này gom từ spec và plan của 12 feature (`specs/001` đến `specs/012`). Trả lời xong thì spec mới được duyệt và nhóm mới bắt đầu code phần đó.
 
@@ -150,72 +150,73 @@ Nếu chọn B: phải chọn thêm một thư viện.
 
 **C1. Ba mức quyền ngân hàng câu hỏi có cộng dồn không? (005)**
 
-- [ ] A ★ Có: manage làm được việc của author, author làm được việc của use
+- [x] A ★ Có: manage làm được việc của author, author làm được việc của use
 - [ ] B. Ba mức độc lập
 
 Nếu chọn B: đổi schema.
 
 **C2. Sửa câu hỏi (005).**
 
-- [ ] A ★ Mỗi lần lưu tạo một phiên bản mới; bản nháp không sửa tại chỗ, không xóa
+- [x] A ★ Mỗi lần lưu tạo một phiên bản mới; bản nháp không sửa tại chỗ, không xóa
 - [ ] B. Bản nháp được sửa tại chỗ cho tới khi duyệt
 
-**C3. Dạng câu hỏi (một đáp án, đúng sai, điền khuyết) có đổi được ở phiên bản sau không? (005)**
+**C3. Dạng câu hỏi (một đáp án, đúng sai, điền khuyết) có đổi được ở phiên bản sau không? (005)** Ghi thêm của người trả lời: bổ sung dạng câu hỏi nhiều đáp án.
 
-- [ ] A ★ Không, cố định từ lúc tạo câu hỏi
+- [x] A ★ Không, cố định từ lúc tạo câu hỏi, muốn sửa thì tạo câu mới, xóa câu cũ
 - [ ] B. Đổi được
 
 **C4. Khi duyệt câu hỏi, người duyệt có "từ chối kèm ghi chú" được không? (005)**
 
-- [ ] A ★ Không; chỉ có duyệt, hoặc để nguyên bản nháp
+- [x] A ★ Không; chỉ có duyệt, hoặc để nguyên bản nháp
 - [ ] B. Có
 
 Nếu chọn B: schema chưa có chỗ lưu ghi chú, phải đổi schema.
 
 **C5. Giảng viên chỉ có quyền use có thấy đáp án của câu đã duyệt không? (005)**
 
-- [ ] A ★ Có
+- [x] A ★ Có
 - [ ] B. Chỉ thấy đề bài
 
 **C6. Xung đột lợi ích: giảng viên có quyền ngân hàng đồng thời là sinh viên của học phần đó (005, 007).**
 
-- [ ] A ★ Từ chối cấp quyền nếu người đó đang học học phần; từ chối cho làm bài nếu người đó đang có quyền
+- [x] A ★ Từ chối cấp quyền nếu người đó đang học học phần; từ chối cho làm bài nếu người đó đang có quyền
 - [ ] B. Như A, và tự thu hồi quyền khi người đó được ghi danh
 
 **C7. Số lượt làm của đề tính điểm (006).**
 
 - [ ] A ★ Cố định 1 lượt; muốn thêm phải có ngoại lệ
 - [ ] B. Mặc định 1, giảng viên sửa được
+- [x] Tùy đề: đề giữa kỳ hoặc cuối kỳ thì 1 lượt; đề ôn tập thì giảng viên đặt số lượt và lấy lượt có điểm cao nhất (câu trả lời viết thêm; ô này chưa được tick trong bản online)
 
 **C8. Khi công bố đề thay thế, đề gốc thế nào? (006)**
 
-- [ ] A ★ Tự hủy trong cùng bước
+- [x] A ★ Tự hủy trong cùng bước
 - [ ] B. Vẫn mở cho tới khi giảng viên hủy tay
 
 **C9. Hủy đề khi đang có sinh viên làm bài (006).**
 
 - [ ] A ★ Lượt đang làm chạy tới hết giờ rồi được nộp
 - [ ] B. Không cho hủy khi còn lượt đang làm
-- [ ] C. Hủy luôn các lượt đang làm
+- [x] C. Hủy luôn các lượt đang làm
 
 **C10. Giảng viên hỗ trợ được làm gì với đề? (006)**
 
-- [ ] A ★ Soạn nháp, trình duyệt, đưa đề đã duyệt về nháp; chỉ giảng viên phụ trách được công bố, thay thế, hủy
+- [x] A ★ Soạn nháp, trình duyệt, đưa đề đã duyệt về nháp; chỉ giảng viên phụ trách được công bố, thay thế, hủy
 - [ ] B. Chỉ giảng viên phụ trách được làm mọi việc với đề
 
 **C11. Sau khi công bố đề, có sửa được tiêu đề hoặc giờ mở, giờ đóng không? (006)**
 
-- [ ] A ★ Không sửa gì; muốn đổi thì công bố đề thay thế
+- [x] A ★ Không sửa gì; muốn đổi thì công bố đề thay thế
 - [ ] B. Cho dời lịch, có ghi lại và thông báo
 
 **C12. Giảng viên có rút lại được đề đang chờ duyệt không? (006)**
 
 - [ ] A ★ Không; trưởng nhóm chuyên môn từ chối thì đề về nháp
-- [ ] B. Có
+- [x] B. Có
 
 **C13. Trưởng nhóm chuyên môn có được duyệt đề do chính mình soạn không? (006)**
 
-- [ ] A ★ Được
+- [x] A ★ Được
 - [ ] B. Không, cần người thứ hai
 
 Nếu chọn B: chưa có quy định ai là người thứ hai.
@@ -223,139 +224,139 @@ Nếu chọn B: chưa có quy định ai là người thứ hai.
 **C14. Có cần chức năng sắp xếp lại thứ tự câu trong đề không? (006)**
 
 - [ ] A ★ Không; thứ tự là thứ tự thêm vào
-- [ ] B. Có
+- [x] B. Có
 
 **C15. Ghi nhận việc enrollment đổi khi sinh viên đang thi (BR23) (007).**
 
-- [ ] A ★ Ghi audit và gửi thông báo cho giảng viên phụ trách khi lượt làm được chốt
+- [x] A ★ Ghi audit và gửi thông báo cho giảng viên phụ trách khi lượt làm được chốt
 - [ ] B. Ghi và thông báo ngay lúc enrollment đổi
 - [ ] C. Chỉ ghi audit, không thông báo
 
 **C16. Có ân hạn vài giây sau deadline không? (007)**
 
-- [ ] A ★ Không
+- [x] A ★ Không
 - [ ] B. Có
 
 Nếu chọn B: phải sửa luật trong database.
 
 **C17. Câu trả lời chưa kịp lưu khi tải lại trang (007).**
 
-- [ ] A ★ Mất; trang cảnh báo trước khi rời
+- [x] A ★ Mất; trang cảnh báo trước khi rời
 - [ ] B. Giữ bản nháp trong trình duyệt
 
 **C18. Trình bày đề (007).**
 
 - [ ] A ★ Mọi câu trên một trang, cùng thứ tự cho mọi sinh viên
-- [ ] B. Xáo thứ tự câu hoặc phương án
+- [x] B. Xáo thứ tự câu hoặc phương án
 
 **C19. Sau khi nộp, sinh viên thấy gì? (007)**
 
-- [ ] A ★ Chỉ thấy xác nhận đã nộp, cho tới khi điểm được công bố
+- [x] A ★ Chỉ thấy xác nhận đã nộp, cho tới khi điểm được công bố
 - [ ] B. Thấy lại bài làm của mình ngay
 
 **C20. Cách cho điểm từng câu (008).**
 
-- [ ] A ★ Đúng thì trọn điểm, sai thì 0
+- [x] A ★ Đúng thì trọn điểm, sai thì 0
 - [ ] B. Có điểm một phần hoặc điểm trừ
 
 **C21. So khớp câu điền khuyết (008).**
 
-- [ ] A ★ Khi bật "bỏ khoảng trắng thừa": cắt đầu cuối và gộp khoảng trắng ở giữa. Chữ có dấu gõ bằng bộ gõ khác nhau vẫn khớp
+- [x] A ★ Khi bật "bỏ khoảng trắng thừa": cắt đầu cuối và gộp khoảng trắng ở giữa. Chữ có dấu gõ bằng bộ gõ khác nhau vẫn khớp
 - [ ] B. Luôn cắt khoảng trắng đầu cuối, kể cả khi tắt tùy chọn
 
 **C22. Trình diễn chấm điểm ở buổi review Sprint 2 (008).** Feature 008 không có màn hình.
 
-- [ ] A ★ Xem bằng truy vấn database trong quickstart
+- [x] A ★ Xem bằng truy vấn database trong quickstart
 - [ ] B. Kéo danh sách kết quả của feature 009 lên Sprint 2
 
 ## D. Sprint 3 (feature 009 đến 012)
 
 **D1. Khi mới công bố điểm (chưa mở đáp án), sinh viên thấy gì? (009)**
 
-- [ ] A ★ Chỉ tổng điểm; điểm từng câu hiện khi mở đáp án
+- [x] A ★ Chỉ tổng điểm; điểm từng câu hiện khi mở đáp án
 - [ ] B. Thấy điểm từng câu
 
 Nếu chọn B: với câu đúng sai, sinh viên đoán được đáp án.
 
 **D2. Quiz luyện tập có cần giảng viên công bố điểm không? (009)**
 
-- [ ] A ★ Có, như mọi đề khác
+- [x] A ★ Có, như mọi đề khác
 - [ ] B. Hiện điểm ngay sau khi chấm
 
 **D3. File Excel xuất kết quả chứa gì? (009)**
 
-- [ ] A ★ Chỉ điểm đã công bố
+- [x] A ★ Chỉ điểm đã công bố
 - [ ] B. Điểm hiện tại, kể cả chưa công bố
 
 **D4. "Rà soát kết quả" trước khi công bố là gì? (009)**
 
-- [ ] A ★ Giảng viên đọc; không cần bấm xác nhận
+- [x] A ★ Giảng viên đọc; không cần bấm xác nhận
 - [ ] B. Phải bấm đánh dấu đã rà soát rồi mới công bố được
 
 **D5. Sinh viên có được thông báo khi mở bài làm hoặc mở đáp án không? (009)**
 
-- [ ] A ★ Không
+- [x] A ★ Không
 - [ ] B. Có
 
 **D6. Giảng viên của lớp xem được đáp án của đề trong lớp mà không cần quyền ngân hàng? (009, 010)**
 
-- [ ] A ★ Được
+- [x] A ★ Được
 - [ ] B. Chỉ khi có quyền ngân hàng
 
 Nếu chọn B: một số giảng viên không rà soát và chấm lại được.
 
 **D7. "7 ngày" để yêu cầu xem xét kết quả tính thế nào? (010)**
 
-- [ ] A ★ Đúng 7 × 24 giờ từ lúc công bố
+- [x] A ★ Đúng 7 × 24 giờ từ lúc công bố
 - [ ] B. Tới hết ngày thứ 7
 
 **D8. Sau khi điểm được sửa, 7 ngày có tính lại không? (010)**
 
 - [ ] A ★ Có, tính từ phiên bản điểm sinh viên đang thấy
-- [ ] B. Không, chỉ tính từ lần công bố đầu
+- [x] B. Không, chỉ tính từ lần công bố đầu
 
 **D9. Giảng viên phụ trách có được thông báo khi sinh viên gửi yêu cầu xem xét không? (010)**
 
-- [ ] A ★ Không; xem trong danh sách là đủ
+- [x] A ★ Không; xem trong danh sách là đủ
 - [ ] B. Có
 
 Nếu chọn B: phải thêm một loại sự kiện vào database (đổi schema).
 
 **D10. Sinh viên có rút lại được yêu cầu xem xét không? (010)**
 
-- [ ] A ★ Không
+- [x] A ★ Không
 - [ ] B. Có
 
 **D11. Giảng viên có được sửa điểm khi không có yêu cầu xem xét và không có chấm lại? (010)**
 
-- [ ] A ★ Không
+- [x] A ★ Không
 - [ ] B. Có
 
 **D12. Sau khi chấm lại vì sửa đáp án (010).**
 
-- [ ] A ★ Mọi lượt đã chấm có phiên bản kết quả mới; chỉ báo cho sinh viên có tổng điểm thay đổi
+- [x] A ★ Mọi lượt đã chấm có phiên bản kết quả mới; chỉ báo cho sinh viên có tổng điểm thay đổi
 - [ ] B. Chỉ tạo phiên bản mới cho lượt có điểm thay đổi
 
 **D13. Điểm đã sửa hiện cho sinh viên khi nào? (010)**
 
-- [ ] A ★ Ngay, nếu điểm cũ đã được công bố
+- [x] A ★ Ngay, nếu điểm cũ đã được công bố
 - [ ] B. Chỉ sau khi giảng viên bấm công bố lần nữa
 
 **D14. Cấp thêm lượt làm khi đề đã đóng (010).**
 
-- [ ] A ★ Bắt buộc kèm khung giờ riêng, không có thì từ chối
+- [x] A ★ Bắt buộc kèm khung giờ riêng, không có thì từ chối
 - [ ] B. Không bắt buộc
 
 Nếu chọn B: lượt đó không bao giờ bắt đầu được.
 
 **D15. Giảng viên có nhận thông báo nào khác ngoài ghi nhận BR23 không? (011)**
 
-- [ ] A ★ Không
+- [x] A ★ Không
 - [ ] B. Có nhận thông báo từ announcement của đồng nghiệp
 
 **D16. Học liệu công bố với giờ mở trong tương lai: thông báo lúc nào? (011)**
 
-- [ ] A ★ Không thông báo
+- [x] A ★ Không thông báo
 - [ ] B. Thông báo đúng giờ mở
 
 Nếu chọn B: cần thêm một job hẹn giờ.
@@ -363,106 +364,106 @@ Nếu chọn B: cần thêm một job hẹn giờ.
 **D17. Có cần nhắc hạn (deadline reminder) không? (011)**
 
 - [ ] A ★ Không làm trong MVP
-- [ ] B. Có
+- [x] B. Có
 
 **D18. Announcement (011).**
 
-- [ ] A ★ Mọi giảng viên của lớp được đăng; đăng rồi không sửa, không xóa
+- [x] A ★ Mọi giảng viên của lớp được đăng; đăng rồi không sửa, không xóa
 - [ ] B. Chỉ giảng viên phụ trách được đăng
 - [ ] C. Cho sửa sau khi đăng
 
 **D19. Trang tiến độ của sinh viên (011).** "Missing" nghĩa là đề đã đóng mà chưa nộp; trang chỉ hiện các lớp đang ghi danh active.
 
-- [ ] A ★ Đúng
+- [x] A ★ Đúng
 - [ ] B. Định nghĩa khác (ghi ở dưới)
 
 Ghi chú:
 
 **D20. Admin có thấy điểm cũ và điểm mới trong audit log không? (012)**
 
-- [ ] A ★ Không; audit chỉ ghi mã và số phiên bản
+- [x] A ★ Không; audit chỉ ghi mã và số phiên bản
 - [ ] B. Có
 
 **D21. Danh sách thay đổi được ghi audit (012).** Spec liệt kê ở story 2 của `specs/012-audit-backup/spec.md`; chưa gồm announcement và đổi trạng thái lớp.
 
-- [ ] A ★ Danh sách đó là đủ
+- [x] A ★ Danh sách đó là đủ
 - [ ] B. Thêm mục (ghi ở dưới)
 
 Ghi chú:
 
 **D22. Khôi phục dữ liệu từ bản sao lưu (012).**
 
-- [ ] A ★ Là một quy trình viết sẵn, chạy script trên máy chủ
+- [x] A ★ Là một quy trình viết sẵn, chạy script trên máy chủ
 - [ ] B. Phải là một nút trong ứng dụng
 
 Nếu chọn B: cần thêm một thành phần mới để dừng và chạy lại API.
 
 **D23. Giữ bản sao lưu (012).**
 
-- [ ] A ★ Giữ tới khi có người xóa tay; chép ra máy khác bằng tay
+- [x] A ★ Giữ tới khi có người xóa tay; chép ra máy khác bằng tay
 - [ ] B. Tự chép hoặc tự dọn
 
 ## E. Câu hỏi kỹ thuật (Tech Lead)
 
 **E1. Trạng thái `cancelled` của kết quả khi lượt làm bị hủy (008, 010).** Plan 008 chờ 010 đặt trạng thái này; plan 010 không đặt vì module làm bài không được ghi bảng kết quả. Chưa có phương án mặc định.
 
-- [ ] A. Module kết quả tự suy ra khi đọc: lượt đã hủy thì kết quả không tính (đề xuất)
+- [x] A. Module kết quả tự suy ra khi đọc: lượt đã hủy thì kết quả không tính (đề xuất)
 - [ ] B. Một job trong module kết quả đặt trạng thái
 - [ ] C. Cho module làm bài gọi module kết quả, sửa luật phụ thuộc
 
 **E2. Tên lớp trong Sequence 4, 5, 6 sẽ sửa theo tên đã chốt trong plan** (ví dụ `AutoSubmitJob`, `GradingJob`, `ReviewRequestsService`).
 
-- [ ] A ★ Đồng ý, sửa khi làm tài liệu Sprint 2 và 3
+- [x] A ★ Đồng ý, sửa khi làm tài liệu Sprint 2 và 3
 - [ ] B. Giữ hình, sửa plan theo hình
 
 **E3. Mã lỗi khi một luật nghiệp vụ từ chối yêu cầu.**
 
-- [ ] A ★ 409 kèm mã luật, theo `specs/README.md`
+- [x] A ★ 409 kèm mã luật, theo `specs/README.md`
 - [ ] B. 422 như bảng dưới các sequence
 
 **E4. Prisma migration.** `CONTRIBUTING.md` và tài liệu thiết kế CSDL còn nhắc migration do Prisma sinh; constitution nói file SQL là nguồn duy nhất.
 
-- [ ] A ★ Theo constitution; sửa hai tài liệu kia
+- [x] A ★ Theo constitution; sửa hai tài liệu kia
 - [ ] B. Dùng migration của Prisma, sửa constitution
 
 **E5. File quyền database mới `database/setup/app_role.sql` (001).**
 
-- [ ] A ★ Giữ là file riêng
+- [x] A ★ Giữ là file riêng
 - [ ] B. Gộp vào các script gốc
 
 **E6. Tên model Prisma cho bảng `classes` (001).**
 
-- [ ] A ★ Giữ tên introspect `classes`, không sửa tay `schema.prisma`
+- [x] A ★ Giữ tên introspect `classes`, không sửa tay `schema.prisma`
 - [ ] B. Đặt `CourseClass` như tài liệu thiết kế CSDL
 
 **E7. Lỗi validate theo từng ô nhập (001).**
 
-- [ ] A ★ Gộp vào một `message`; form tự validate thêm ở trình duyệt
+- [x] A ★ Gộp vào một `message`; form tự validate thêm ở trình duyệt
 - [ ] B. Mở rộng khuôn phản hồi để trả lỗi theo từng ô
 
 **E8. Unit test cho web client (001).**
 
 - [ ] A ★ Không; chỉ có Playwright
-- [ ] B. Có, thêm công cụ test vào constitution
+- [x] B. Có, thêm công cụ test vào constitution
 
 **E9. Phiên bản Node.js (001).**
 
-- [ ] A ★ Node.js 24 LTS
+- [x] A ★ Node.js 24 LTS
 - [ ] B. Phiên bản khác (ghi ở dưới)
 
 Ghi chú:
 
 **E10. Vị trí `UsersService` (002).** Plan đặt trong module `auth`; class diagram ghi trong `admin`.
 
-- [ ] A ★ Trong `auth`; sửa class diagram
+- [x] A ★ Trong `auth`; sửa class diagram
 - [ ] B. Trong `admin`
 
 **E11. Hai ngoại lệ so với kiến trúc (012).** Mọi module đều ghi bảng `audit_logs`; module `admin` đọc thư mục file học liệu để sao lưu.
 
-- [ ] A ★ Chấp nhận, ghi thành ngoại lệ trong tài liệu kiến trúc
+- [x] A ★ Chấp nhận, ghi thành ngoại lệ trong tài liệu kiến trúc
 - [ ] B. Không chấp nhận; cần thiết kế lại
 
 **E12. Feature 009 thêm hai file vào module `assessments`** (mở bài làm, mở đáp án) vì các cột đó nằm ở bảng `assessments`.
 
-- [ ] A ★ Đồng ý
+- [x] A ★ Đồng ý
 - [ ] B. Đặt trong module `results`

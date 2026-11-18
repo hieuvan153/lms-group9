@@ -6,7 +6,7 @@ Seed rows used: the announcement AN1 "Welcome to SE101-A" with one unread notifi
 
 ## Prerequisites
 
-1. Features 001 to 007 are running (`docker compose up -d --build`), with `OIDC_STUB=true` and `ALLOW_TEST_ACCOUNTS=true`. Part B step 4 needs the exam screen of feature 007; part D step 4 needs the seeded results of feature 009. Without them, skip these steps.
+1. Features 001 to 007 are running (`docker compose up -d --build`), with `OIDC_STUB=true` and `ALLOW_TEST_ACCOUNTS=true`. Part B step 4 needs the exam screen of feature 007; part D step 4 needs the seeded results of feature 009. Without them, skip these steps. Part F needs `DEADLINE_REMINDER_INTERVAL_MS` at its default of 300000 (5 minutes) in `.env`; with 0 the reminder job is off.
 2. Reset and reload the seed (quickstart of feature 001, part B step 7).
 3. Use two browsers (or one normal and one private window) so that a lecturer and a student are signed in at the same time.
 
@@ -73,3 +73,19 @@ Seed rows used: the announcement AN1 "Welcome to SE101-A" with one unread notifi
 | 4 | As `l2@lms.test`: the same tab | Same numbers |
 | 5 | As `l3@lms.test`, `s1@lms.test` and `admin@lms.test`: `GET /api/classes/<id of SE101-A>/participation` from the browser tools | 403 `not_allowed` for each |
 | 6 | Look at the page and at the answers in the browser tools | No mark and no answer anywhere |
+
+## F. Deadline reminder (story 6)
+
+The reminder job runs when the API starts and then every 5 minutes. Where a step says "wait for the job", wait up to 5 minutes or run `docker compose restart api`, which makes it run at once. Do parts A to E first: an assessment that closes within 24 hours adds a notification and changes the counts of part A.
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | Reload the seed. As `l1@lms.test`: class `SE101-A` → "Assessments": create the practice assessment "Far deadline" with one question, opening now and closing in 30 hours, and publish it. Wait for the job | As `s1@lms.test`: "New assessment: Far deadline" and no reminder (the assessment closes in more than 24 hours) |
+| 2 | As L1: create the practice assessment "Reminder check" with one question, opening now and closing in 2 hours, and publish it | As S1 and as `s2@lms.test`: "New assessment: Reminder check" at once |
+| 3 | Wait for the job | As S1 and as S2: one new line "Deadline reminder: Reminder check closes at <time>", unread and counted at the symbol; the time is the closing time of step 2 |
+| 4 | As S1: select the line | It is marked as read and the page of class `SE101-A` opens |
+| 5 | Run `docker compose restart api` twice, one minute apart, and wait 5 more minutes | S1 and S2 still have exactly one reminder for "Reminder check" (SC-008) |
+| 6 | As `l1@lms.test`, `l2@lms.test` and `admin@lms.test`: "Notifications" | No reminder for any of them |
+| 7 | `docker compose exec db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select entity_type, actor_id, payload from notification_events where event_type = 'deadline_reminder'"` | One row: `assessment`, `actor_id` empty, `payload` with `title`, `classId`, `openAt`, `closeAt` |
+| 8 | As L1: create the practice assessment "Reminder check 2" with one question, opening now and closing in 2 hours, and leave it a draft. Run `docker compose restart api`: the next run of the job is then 5 minutes away. At once: L1 publishes it, S2 starts it and submits it. Then wait 5 minutes for the job (no restart) | As S1: a reminder for "Reminder check 2". As S2: none for it (S2 has submitted); S2's reminder of step 3 is still in the list |
+| 9 | As L1: cancel "Far deadline". Wait for the job | As S1: "Assessment cancelled: Far deadline" and still no reminder for it (that a cancelled assessment gets none when its last 24 hours begin is checked by the API tests) |
