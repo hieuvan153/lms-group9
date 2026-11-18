@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsEnum, IsString, ValidateIf } from 'class-validator';
+import { IsEnum, IsString, Length, ValidateIf } from 'class-validator';
 import { PageQueryDto } from '../../common/pagination.js';
 import { enrollment_status } from '../../generated/prisma/client.js';
 
@@ -15,4 +15,14 @@ export class ListEnrollmentsDto extends PageQueryDto {
   @Transform(trim)
   @IsString()
   search?: string;
+}
+
+export class ChangeEnrollmentStatusDto {
+  @IsEnum(enrollment_status)
+  status!: enrollment_status;
+
+  @Transform(trim)
+  @IsString()
+  @Length(1, 500)
+  reason!: string;
 }

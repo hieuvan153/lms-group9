@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsEnum, IsString, IsUUID, Length, Matches, ValidateIf } from 'class-validator';
+import { IsBoolean, IsEnum, IsString, IsUUID, Length, Matches, ValidateIf } from 'class-validator';
 import { PageQueryDto } from '../../common/pagination.js';
 import { class_status, teaching_role } from '../../generated/prisma/client.js';
 
@@ -52,4 +52,9 @@ export class EndAssignmentDto {
   @IsString()
   @Length(1, 500)
   reason?: string;
+}
+
+export class RosterDelegationDto {
+  @IsBoolean()
+  allowed!: boolean;
 }

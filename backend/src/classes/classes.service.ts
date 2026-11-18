@@ -346,6 +346,48 @@ export class ClassesService {
     });
   }
 
+  setRosterDelegation(classId: string, allowed: boolean, actor: { id: string }) {
+    return this.prisma.transaction(async (tx) => {
+      await lockClass(tx, classId);
+      const responsible = await findResponsible(tx, classId);
+      if (!responsible)
+        throw ruleRefused('no_responsible_lecturer', 'The class has no responsible lecturer.');
+      if (responsible.can_manage_roster !== allowed) {
+        const now = await this.clock.now();
+        await tx.teaching_assignments.update({
+          where: { id: responsible.id },
+          data: {
+            valid_to: now,
+            end_reason: allowed ? 'Roster delegation granted' : 'Roster delegation removed',
+          },
+        });
+        const row = await tx.teaching_assignments.create({
+          data: {
+            ...assignmentData(responsible),
+            valid_from: now,
+            can_manage_roster: allowed,
+            assigned_by: actor.id,
+          },
+        });
+        await tx.audit_logs.create({
+          data: {
+            actor_id: actor.id,
+            action: allowed ? 'roster_delegation.grant' : 'roster_delegation.remove',
+            entity_type: 'teaching_assignment',
+            entity_id: row.id,
+            old_data: { can_manage_roster: responsible.can_manage_roster },
+            new_data: { can_manage_roster: allowed },
+          },
+        });
+      }
+      const row = await tx.classes.findUniqueOrThrow({
+        where: { id: classId },
+        include: classRelations,
+      });
+      return this.toDetail(tx, row, null, true);
+    });
+  }
+
   private changeStatus(classId: string, from: class_status, to: class_status) {
     return this.prisma.transaction(async (tx) => {
       const [row] = await tx.classes.updateManyAndReturn({

@@ -120,4 +120,31 @@ describe('teaching assignments', () => {
       code: 'teaching_assignments_period',
     });
   });
+
+  it('grants and removes delegation without rewriting the old assignment', async () => {
+    const classroom = await createClass(prisma, { status: 'active' });
+    const actor = { id: classroom.created_by };
+    await expect(classes.setRosterDelegation(classroom.id, true, actor)).resolves.toMatchObject({
+      status: 'active',
+      rosterDelegated: true,
+    });
+    await classes.setRosterDelegation(classroom.id, true, actor);
+    await expect(classes.listAssignments(classroom.id)).resolves.toHaveLength(2);
+    await expect(classes.setRosterDelegation(classroom.id, false, actor)).resolves.toMatchObject({
+      rosterDelegated: false,
+    });
+    const history = await classes.listAssignments(classroom.id);
+    expect(history).toHaveLength(3);
+    expect(history[0]).toMatchObject({ canManageRoster: false, validTo: null });
+    expect(history.slice(1)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ endReason: 'Roster delegation granted', canManageRoster: false }),
+        expect.objectContaining({ endReason: 'Roster delegation removed', canManageRoster: true }),
+      ]),
+    );
+    const draft = await createClass(prisma);
+    await expect(classes.setRosterDelegation(draft.id, true, actor)).rejects.toMatchObject({
+      code: 'no_responsible_lecturer',
+    });
+  });
 });

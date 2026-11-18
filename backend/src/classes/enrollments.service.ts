@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { notAllowed } from '../common/api-error.js';
+import { ApiError, notAllowed, notFound, ruleRefused } from '../common/api-error.js';
 import type { PageQueryDto } from '../common/pagination.js';
 import type { enrollment_status, Prisma } from '../generated/prisma/client.js';
+import { DbClock } from '../prisma/db-clock.js';
 import { ruleIdOf } from '../prisma/db-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ClassAccess, ClassActor } from './classes.service.js';
@@ -16,11 +17,12 @@ const history = {
   orderBy: [{ changed_at: 'desc' }, { id: 'desc' }],
   include: { users: { select: { id: true, full_name: true } } },
 } satisfies Prisma.enrollment_status_historyFindManyArgs;
+const detailRelations = { student_profiles: profile, enrollment_status_history: history } as const;
 const listRelations = {
   student_profiles: profile,
   enrollment_status_history: { ...history, take: 1 },
 } as const;
-type EnrollmentRow = Prisma.enrollmentsGetPayload<{ include: typeof listRelations }>;
+type EnrollmentRow = Prisma.enrollmentsGetPayload<{ include: typeof detailRelations }>;
 
 function toEnrollment(row: EnrollmentRow) {
   const student = row.student_profiles;
@@ -40,9 +42,24 @@ function toEnrollment(row: EnrollmentRow) {
   };
 }
 
+function toDetail(row: EnrollmentRow) {
+  return {
+    ...toEnrollment(row),
+    history: row.enrollment_status_history.map((event) => ({
+      status: event.status,
+      changedBy: { id: event.users.id, fullName: event.users.full_name },
+      changedAt: event.changed_at,
+      reason: event.reason,
+    })),
+  };
+}
+
 @Injectable()
 export class EnrollmentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly clock: DbClock,
+  ) {}
 
   enroll(
     classId: string,
@@ -121,6 +138,68 @@ export class EnrollmentsService {
       this.prisma.enrollments.count({ where }),
     ]);
     return { items: rows.map(toEnrollment), total, page, limit };
+  }
+
+  async get(enrollmentId: string, actor: ClassActor, access: RosterAccess) {
+    const row = await this.prisma.enrollments.findUnique({
+      where: { id: enrollmentId },
+      include: detailRelations,
+    });
+    if (!row) throw actor.roles.includes('ADMIN') ? notFound() : notAllowed();
+    await this.checkRosterAccess(row.class_id, actor, access);
+    return toDetail(row);
+  }
+
+  changeStatus(
+    enrollmentId: string,
+    status: enrollment_status,
+    reason: string,
+    actor: ClassActor,
+    access: RosterAccess,
+  ) {
+    return this.prisma.transaction(async (tx) => {
+      const [before] = await tx.$queryRaw<{ class_id: string; status: enrollment_status }[]>`
+        SELECT class_id, status FROM enrollments WHERE id = ${enrollmentId}::uuid FOR NO KEY UPDATE
+      `;
+      if (!before) throw actor.roles.includes('ADMIN') ? notFound() : notAllowed();
+      await this.checkRosterAccess(before.class_id, actor, access);
+      const trimmedReason = reason.trim();
+      if (trimmedReason.length === 0 || trimmedReason.length > 500) {
+        throw new ApiError(
+          400,
+          'validation_failed',
+          'The reason must contain 1 to 500 characters.',
+        );
+      }
+      if (before.status === status) {
+        throw ruleRefused('enrollment_status_unchanged', 'The enrollment already has this status.');
+      }
+      const endedAt =
+        status === 'withdrawn' || status === 'completed' ? await this.clock.now() : null;
+      const row = await tx.enrollments.update({
+        where: { id: enrollmentId },
+        data: {
+          status,
+          ended_at: endedAt,
+          enrollment_status_history: {
+            create: { status, changed_by: actor.id, reason: trimmedReason },
+          },
+        },
+        include: detailRelations,
+      });
+      await tx.audit_logs.create({
+        data: {
+          action: 'enrollment.status_change',
+          entity_type: 'enrollment',
+          entity_id: enrollmentId,
+          actor_id: actor.id,
+          old_data: { status: before.status },
+          new_data: { status },
+          reason: trimmedReason,
+        },
+      });
+      return toDetail(row);
+    });
   }
 
   private async checkRosterAccess(classId: string, actor: ClassActor, access: RosterAccess) {

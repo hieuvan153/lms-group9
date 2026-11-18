@@ -216,7 +216,7 @@ The backend share is the largest: if two people work on the backend, one takes s
 ## Phase 8: Polish & Cross-Cutting Concerns
 
 - [ ] T067 [P] Go through every endpoint of contracts/api.md and add missing refused cases per role to the files of `backend/test/classes/` (Admin, responsible lecturer with and without delegation, supporting lecturer, student, no session, missing CSRF token on one state-changing route per controller) → verify: a table in the pull request lists each of the 24 endpoints with its refused cases and test names
-- [ ] T068 [P] Check coverage of `backend/src/classes/*.service.ts` → verify: `npm test` reports 80% or more statements for these files; add unit cases where it does not
+- [x] T068 [P] Check coverage of `backend/src/classes/*.service.ts` → verify: `npm test` reports 80% or more statements for these files; add unit cases where it does not
 - [ ] T069 [P] Check the screens of this feature in Chrome, Edge and Firefox at laptop width against UI sketches 2 and 4 (NFR8) → verify: record differences in the Trello card; no control is cut off
 - [ ] T070 [P] Measure SC-002: generate a roster of 200 new students with `buildRoster` and import it on the test machine → verify: the summary appears within 30 seconds; record the time
 - [ ] T071 Bring the two open decisions of the spec (draft classes in "My classes"; allowed status changes) and the three assumptions named in checklists/requirements.md to the backlog refinement → verify: each has an answer on its Trello card; if an answer differs from the default, a follow-up task exists

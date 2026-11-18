@@ -8,6 +8,7 @@ import {
   createTeachingAssignment,
   createUser,
 } from '../../test/helpers/factories.js';
+import { DbClock } from '../prisma/db-clock.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { EnrollmentsService } from './enrollments.service.js';
 import { RosterImportService, type RosterAccounts } from './roster-import.service.js';
@@ -18,7 +19,7 @@ describe('RosterImportService', () => {
     ROSTER_MAX_BYTES: 5_242_880,
   });
   const prisma = new PrismaService(config);
-  const enrollment = new EnrollmentsService(prisma);
+  const enrollment = new EnrollmentsService(prisma, new DbClock(prisma));
   const roster = new RosterImportService(prisma, enrollment, config);
   const access = {
     canManageRoster: () => Promise.resolve(true),
