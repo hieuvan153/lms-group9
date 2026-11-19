@@ -1,0 +1,39 @@
+# Research: Audit log and backup
+
+Only decisions that had a real alternative.
+
+## 1. Who writes the audit rows
+
+- **Decision**: each service writes the row of its own change with `tx.audit_logs.create` inside its transaction, as features 002 to 005 already specify. This feature adds no writer class; it adds the reader and one coverage test over all changes.
+- **Rationale**: Architecture 6.2 says "written by the service that makes the change, in the same transaction". A shared writer would have to live in a module that all others may import; `admin` is not one (Architecture 3.3), and the call is a single statement. That every module writes the table `audit_logs` was accepted on 14 Nov 2026 and is recorded as an exception in Architecture 3.3.
+- **Alternatives considered**: a database trigger per table that writes the row: it cannot know the acting user, the reason or the network address, and it would log the system's own writes as changes; an `AuditService` in `admin`: forbidden dependency for `classes`, `materials`, `assessments`, `attempts`, `results`; an interceptor that logs every state-changing request: it runs outside the transaction, so a change could commit without its row, and it cannot give old values.
+
+## 2. Where the backup runs
+
+- **Decision**: the API runs `pg_dump` and `tar` as child processes when the Admin presses "Start backup"; the PostgreSQL 18 client programs are added to the api image; the result goes to a host folder mounted at `/backups`.
+- **Rationale**: UC-24 and Architecture 6.1 ("the Admin screen of F7.6 … runs the procedure above") want the backup started from the page. The API already has the two things to copy: the database connection and the files volume. A custom-format dump is what the architecture names, and `pg_restore` can list it without restoring (used for the readability check).
+- **Alternatives considered**: a host script only (`docker compose exec db pg_dump`): simplest, but the Admin page could not start it; giving the api container the Docker socket to run the dump inside the `db` container: far too much power for the API; copying tables with SQL from the API: would lose triggers, constraints and views, so it is not a backup of "the database"; a separate backup container on a timer: no source asks for scheduled backups.
+
+## 3. Where the restore runs
+
+- **Decision**: a shell script on the server machine (`scripts/restore.sh`), not an endpoint.
+- **Rationale**: Architecture 6.1 stops the api container first and restores "into an empty database". The API cannot drop the database it is connected to, nor stop itself and come back. The script is the four steps of the architecture plus the two checks of UC-25 (confirmation, readable backup).
+- **Alternatives considered**: an endpoint that runs `pg_restore --clean` while the API is up: other sessions keep writing during the restore and the API's own connections block the drop; a second small service that the page calls to stop the API, restore and start it: a new component for an operation done a few times a year (Constitution III). The Product Owner confirmed the script on 14 Nov 2026.
+
+## 4. Which account makes the dump
+
+- **Decision**: the API's account `lms_app`.
+- **Rationale**: it already has SELECT on every table, which is what a dump needs; the owner's password stays out of the api container. The restore runs as the owner inside the `db` container, where that account already exists.
+- **Alternatives considered**: a second connection setting with the owner's credentials in the API: more secret material in the container that faces the network. If the verification task shows a missing right, the fix is a GRANT (plan, open question 3).
+
+## 5. Where the list of backups comes from
+
+- **Decision**: from the folder (`manifest.json` per backup), not from `audit_logs`.
+- **Rationale**: after a restore the database is older than some backups; the folder is the only place that still knows them. The manifest also gives "started by" without a database lookup.
+- **Alternatives considered**: a table of backups: no such table exists and the schema is finished; listing from `audit_logs` rows `backup.create`: loses backups made after the restored one.
+
+## 6. Testing the backup without `pg_dump`
+
+- **Decision**: `BackupRunner` is its own small class; unit and API tests replace it by a fake that writes two small files or throws. The real programs are exercised by the manual restore test, which NFR10 requires anyway.
+- **Rationale**: CI and developer machines without Docker have no PostgreSQL 18 client; a test that silently skips is worth nothing.
+- **Alternatives considered**: installing the client in CI: possible, but the dump would still have to be restored somewhere to prove anything, which is the manual test.
