@@ -13,6 +13,33 @@ import { Dialog } from '../../shared/ui/Dialog';
 import { DialogActions, ErrorBanner, FormField } from '../../shared/ui/FormField';
 import { getErrorMessage } from '../../shared/ui/format';
 
+/**
+ * Converts an ISO-8601 UTC string into a local `datetime-local` input value
+ * (YYYY-MM-DDTHH:mm) so the user edits times in their own timezone.
+ * Using `.slice(0, 16)` on the raw UTC string would shift the displayed time.
+ */
+function toLocalDateTimeInput(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
+    d.getHours(),
+  )}:${pad(d.getMinutes())}`;
+}
+
+/**
+ * Converts a local `datetime-local` value (YYYY-MM-DDTHH:mm, no timezone) into
+ * an ISO-8601 UTC string. Builds the Date from local components so the result
+ * never depends on the runtime's date-string parsing rules.
+ */
+function localDateTimeToIso(localStr: string): string {
+  const [datePart, timePart = '00:00'] = localStr.split('T');
+  const [y, m, d] = datePart.split('-').map(Number);
+  const [hh, mm] = timePart.split(':').map(Number);
+  return new Date(y, m - 1, d, hh, mm).toISOString();
+}
+
+
 interface PublishDialogProps {
   classId?: string;
   classCode?: string;
@@ -57,9 +84,9 @@ export const PublishDialog: React.FC<PublishDialogProps> = ({
       setUnitType(existingPub?.unitType ?? 'week');
       setUnitNo(existingPub?.unitNo ?? 2);
       setSortOrder(existingPub ? existingPub.sortOrder : 1);
-      setReleaseAt(existingPub?.releaseAt ? existingPub.releaseAt.slice(0, 16) : '');
+      setReleaseAt(existingPub?.releaseAt ? toLocalDateTimeInput(existingPub.releaseAt) : '');
       setAvailableUntil(
-        existingPub?.availableUntil ? existingPub.availableUntil.slice(0, 16) : '',
+        existingPub?.availableUntil ? toLocalDateTimeInput(existingPub.availableUntil) : '',
       );
       const canDisable =
         material.latestVersion.kind === 'file' &&
@@ -105,8 +132,8 @@ export const PublishDialog: React.FC<PublishDialogProps> = ({
           unitType,
           unitNo: Number(unitNo),
           sortOrder: Number(sortOrder),
-          releaseAt: releaseAt ? new Date(releaseAt).toISOString() : null,
-          availableUntil: availableUntil ? new Date(availableUntil).toISOString() : null,
+          releaseAt: releaseAt ? localDateTimeToIso(releaseAt) : null,
+          availableUntil: availableUntil ? localDateTimeToIso(availableUntil) : null,
           allowDownload: canToggleAllowDownload ? allowDownload : true,
         });
       } else {
@@ -116,8 +143,8 @@ export const PublishDialog: React.FC<PublishDialogProps> = ({
           unitType,
           unitNo: Number(unitNo),
           sortOrder: Number(sortOrder),
-          releaseAt: releaseAt ? new Date(releaseAt).toISOString() : null,
-          availableUntil: availableUntil ? new Date(availableUntil).toISOString() : null,
+          releaseAt: releaseAt ? localDateTimeToIso(releaseAt) : null,
+          availableUntil: availableUntil ? localDateTimeToIso(availableUntil) : null,
           allowDownload: canToggleAllowDownload ? allowDownload : true,
         });
       }

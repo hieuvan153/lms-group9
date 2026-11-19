@@ -77,6 +77,7 @@ describe('http', () => {
   it('answers from the mock backend without calling the server in mock mode', async () => {
     vi.stubEnv('MODE', 'mock');
 
+    await http.post('/auth/login', { email: 'admin@lms.test', password: 'any' });
     const result = await http.get<{ email: string }>('/auth/me');
 
     expect(fetchMock).not.toHaveBeenCalled();

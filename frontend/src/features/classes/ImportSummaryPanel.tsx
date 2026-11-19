@@ -14,7 +14,6 @@ export const ImportSummaryPanel: React.FC<ImportSummaryPanelProps> = ({
   errorMessage,
   fileName,
   onClose,
-  onImportAgain,
 }) => {
   if (!summary && !errorMessage) {
     return null;

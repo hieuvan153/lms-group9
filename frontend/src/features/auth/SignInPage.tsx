@@ -39,21 +39,15 @@ export const SignInPage: React.FC = () => {
     setMessage(text);
   };
 
-  const signIn = async () => {
+  const signIn = () => {
     showMessage(null);
-    setSubmitting(true);
-    try {
-      const res = await http.get<{ redirectUrl?: string }>('/auth/microsoft');
-      if (res.data?.redirectUrl) {
-        window.location.assign(res.data.redirectUrl);
-        return;
-      }
+    if (import.meta.env.DEV && import.meta.env.MODE === 'mock') {
+      // The standalone mock has no identity provider; surface the neutral message.
       showMessage('Microsoft sign-in is not available.');
-    } catch (err) {
-      showMessage(getErrorMessage(err, 'Microsoft sign-in is not available.'));
-    } finally {
-      setSubmitting(false);
+      return;
     }
+    // The backend issues a 302 redirect to the Microsoft identity provider.
+    window.location.assign('/api/auth/microsoft');
   };
 
   const signInLocal = async (inputEmail: string, inputPassword: string) => {

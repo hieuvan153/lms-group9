@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink, Outlet, useParams } from 'react-router-dom';
 import { ClassDetail, ClassTabRoute, useClass } from './api';
 import { useSession } from '../../shared/api/session';
+import { ApiError } from '../../shared/api/http';
 import { useRoleView } from '../../app/role-view';
 import { NotAllowedPage } from '../../app/NotAllowedPage';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
@@ -29,7 +30,7 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
   }
 
   if (error || !classDetail) {
-    const status = (error as any)?.status;
+    const status = error instanceof ApiError ? error.status : undefined;
     if (status === 404 && user?.roles.includes('ADMIN')) {
       return (
         <div className="bg-white rounded-2xl p-8 border border-[#EBE8E3] shadow-xs">
@@ -42,7 +43,7 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
   }
 
   const visibleTabs = tabs.filter((t) =>
-    t.visible ? t.visible(classDetail, user as any) : true,
+    t.visible ? t.visible(classDetail, user ?? null) : true,
   );
 
   return (

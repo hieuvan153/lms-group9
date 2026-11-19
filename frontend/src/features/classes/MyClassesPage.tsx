@@ -21,7 +21,6 @@ export const MyClassesPage: React.FC = () => {
     () => (isAdminView ? adminClasses.data?.items : myClasses.data) ?? [],
     [isAdminView, adminClasses.data, myClasses.data],
   );
-  const { refetch } = isAdminView ? adminClasses : myClasses;
   // Until the role view is known neither list is requested, so that state counts as loading too.
   const isLoading = roleView === null || (isAdminView ? adminClasses.isLoading : myClasses.isLoading);
 
