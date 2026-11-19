@@ -1,15 +1,8 @@
 name: database
 
+# Called by ci.yml when database/ or a workflow changed.
 on:
-  pull_request:
-    paths:
-      - "database/**"
-      - ".github/workflows/database.yml"
-  push:
-    branches: [main]
-    paths:
-      - "database/**"
-      - ".github/workflows/database.yml"
+  workflow_call:
 
 permissions:
   contents: read
