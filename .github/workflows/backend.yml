@@ -1,19 +1,8 @@
 name: backend
 
+# Called by ci.yml when backend/, database/ or a workflow changed.
 on:
-  pull_request:
-    paths:
-      - "backend/**"
-      - "database/**"
-      - ".github/workflows/backend.yml"
-      - ".nvmrc"
-  push:
-    branches: [main]
-    paths:
-      - "backend/**"
-      - "database/**"
-      - ".github/workflows/backend.yml"
-      - ".nvmrc"
+  workflow_call:
 
 permissions:
   contents: read
