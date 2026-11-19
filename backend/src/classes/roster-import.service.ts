@@ -1,7 +1,7 @@
 import { Injectable, Logger, PayloadTooLargeException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { notAllowed, notFound, ruleRefused } from '../common/api-error.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import type { class_status, Prisma } from '../generated/prisma/client.js';
 import { ruleIdOf } from '../prisma/db-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ClassActor } from './classes.service.js';
@@ -34,7 +34,8 @@ interface RosterImportAccess extends RosterAccess {
   isTeaching(userId: string, classId: string): Promise<boolean>;
 }
 
-type Refusal = Exclude<EnrollResult, { outcome: 'enrolled' }>;
+type Refusal =
+  Exclude<EnrollResult, { outcome: 'enrolled' }> | { outcome: 'rejected'; reason: 'class_closed' };
 class RefusedRow extends Error {
   constructor(readonly result: Refusal) {
     super(result.reason);
@@ -101,14 +102,23 @@ export class RosterImportService {
       rejected: 0,
       details: [],
     };
+    let classClosed = false;
     for (const row of rows) {
       let detail: ImportDetail;
       try {
-        const rejection = await validateRosterRow(row, accounts);
+        const rejection = classClosed ? 'class_closed' : await validateRosterRow(row, accounts);
         if (rejection) {
           detail = summarize(row, { outcome: 'rejected', reason: rejection });
         } else {
           const created = await this.prisma.transaction(async (tx) => {
+            // Closing the class updates this same row, so it cannot overtake an import row.
+            const [current] = await tx.$queryRaw<{ status: class_status }[]>`
+              SELECT status FROM classes WHERE id = ${classId}::uuid FOR NO KEY UPDATE
+            `;
+            if (!current) throw actor.roles.includes('ADMIN') ? notFound() : notAllowed();
+            if (current.status === 'closed') {
+              throw new RefusedRow({ outcome: 'rejected', reason: 'class_closed' });
+            }
             const { user, created } = await accounts.findOrCreateStudent(
               row.studentCode,
               row.fullName,
@@ -130,6 +140,7 @@ export class RosterImportService {
       } catch (error) {
         detail = this.refusedDetail(row, error, requestId);
       }
+      if (detail.reason === 'class_closed') classClosed = true;
       summary[detail.outcome]++;
       summary.details.push(detail);
     }

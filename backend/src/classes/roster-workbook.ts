@@ -1,6 +1,7 @@
 import { isEmail } from 'class-validator';
 import ExcelJS from 'exceljs';
-import { unprocessable } from '../common/api-error.js';
+import { ApiError, unprocessable } from '../common/api-error.js';
+import { checkRosterArchive } from './roster-archive.js';
 import type { RosterRow, RosterValidationReason } from './roster-row.js';
 
 export interface RosterFile {
@@ -23,8 +24,10 @@ export async function parseRosterWorkbook({ name, buffer }: RosterFile): Promise
   }
   const workbook = new ExcelJS.Workbook();
   try {
+    await checkRosterArchive(buffer);
     await workbook.xlsx.load(Uint8Array.from(buffer).buffer);
-  } catch {
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw invalidWorkbook('The file could not be read as an .xlsx workbook.');
   }
   const sheet = workbook.worksheets[0];

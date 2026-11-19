@@ -10,6 +10,7 @@ import {
 } from '../../test/helpers/factories.js';
 import { DbClock } from '../prisma/db-clock.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ClassesService } from './classes.service.js';
 import { EnrollmentsService } from './enrollments.service.js';
 import { RosterImportService, type RosterAccounts } from './roster-import.service.js';
 
@@ -124,5 +125,55 @@ describe('RosterImportService', () => {
     await expect(
       roster.importRoster(randomUUID(), file, actor, access, accounts),
     ).rejects.toMatchObject({ code: 'not_found' });
+  });
+
+  it('keeps committed rows and rejects the rest when the class closes during import', async () => {
+    const classroom = await createClass(prisma, { status: 'active' });
+    const students = await Promise.all(
+      ['Close01', 'Close02', 'Close03'].map((studentCode) =>
+        createUser(prisma, { roles: ['STUDENT'], studentCode }),
+      ),
+    );
+    const actor = { id: classroom.created_by, roles: ['ADMIN'] };
+    const classes = new ClassesService(prisma, new DbClock(prisma));
+    const accountCalls: string[] = [];
+    const accounts: RosterAccounts = {
+      findByEmail: () => Promise.resolve(null),
+      async findByStudentCode(code) {
+        if (code === 'Close02') await classes.close(classroom.id);
+        return students[['Close01', 'Close02', 'Close03'].indexOf(code)];
+      },
+      findOrCreateStudent(code) {
+        accountCalls.push(code);
+        return Promise.resolve({
+          user: students[['Close01', 'Close02', 'Close03'].indexOf(code)],
+          created: false,
+        });
+      },
+    };
+    const buffer = await buildRoster(
+      students.map((student, index) => [`Close0${index + 1}`, '', student.email]),
+    );
+    const summary = await roster.importRoster(
+      classroom.id,
+      { name: 'closing.xlsx', buffer },
+      actor,
+      access,
+      accounts,
+    );
+    expect(summary).toMatchObject({
+      totalRows: 3,
+      enrolled: 1,
+      created: 0,
+      rejected: 2,
+      details: [
+        { row: 3, reason: 'class_closed' },
+        { row: 4, reason: 'class_closed' },
+      ],
+    });
+    expect(accountCalls).toEqual(['Close01']);
+    await expect(
+      prisma.enrollments.findMany({ where: { class_id: classroom.id } }),
+    ).resolves.toMatchObject([{ student_id: students[0].id }]);
   });
 });

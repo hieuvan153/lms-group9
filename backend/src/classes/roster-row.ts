@@ -10,7 +10,8 @@ export type RosterValidationReason =
   | 'email_mismatch';
 
 type SkippedReason = 'already_enrolled' | 'enrollment_not_active';
-type RejectedReason = RosterValidationReason | 'teaches_class' | 'could_not_import';
+type RejectedReason =
+  RosterValidationReason | 'teaches_class' | 'class_closed' | 'could_not_import';
 
 export interface RosterRow {
   row: number;
@@ -52,6 +53,7 @@ export const ROSTER_REASON_MESSAGES: Record<SkippedReason | RejectedReason, stri
   email_belongs_to_other_student: 'The e-mail is already used by another student code.',
   email_mismatch: 'E-mail differs from the account of this student code.',
   teaches_class: 'This person is currently teaching the class.',
+  class_closed: 'The class closed during import; this row was not imported.',
   could_not_import: 'The row could not be imported.',
   already_enrolled: 'The student is already enrolled.',
   enrollment_not_active: 'The existing enrollment was not reactivated.',
