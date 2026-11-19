@@ -220,38 +220,38 @@ T001 is done by whoever starts first. The backend developer reviews the frontend
 
 ## Acceptance scenarios and their tests
 
-| Story | Scenario | Test |
+| Acceptance criterion | Scenario | Test |
 |---|---|---|
-| US1 | 1 start command → start page | `e2e/tests/smoke.spec.ts`; quickstart A3–A5 |
-| US1 | 2 health without sign-in | `backend/test/health/health.api-spec.ts` "returns ok" |
-| US1 | 3 database stopped | `health.api-spec.ts` "database down → 503"; quickstart A7 |
-| US1 | 4 restart keeps data, scripts once | quickstart A8 (manual); T010 verify |
-| US1 | 5 missing setting | `backend/src/config/env.spec.ts`; quickstart A9 |
-| US1 | 6 development mode | quickstart C1–C2 (manual) |
-| US2 | 1 definitions equal the scripts | `npm run db:check` in `backend.yml` step "schema in sync" |
-| US2 | 2 all-or-nothing | `backend/test/prisma/transaction.api-spec.ts` "rolls back" |
-| US2 | 3 rule function → 409 | `backend/test/prisma/db-error.api-spec.ts` "membership_exclusive" |
-| US2 | 4 named constraint → 409 | `db-error.api-spec.ts` "uq_users_email", "ck_academic_terms_dates", "classes_course_id_fkey", and the HTTP case of T031 |
-| US2 | 5 rule at end of transaction | `db-error.api-spec.ts` "enrollments_history_in_sync"; `transaction.api-spec.ts` "deferred rule" |
-| US2 | 6 other database error → 500 | `backend/src/prisma/db-error.spec.ts` "not a rule"; `envelope.api-spec.ts` "500" |
-| US2 | 7 database clock, replaceable | `backend/src/prisma/db-clock.spec.ts` |
-| US3 | 1 object envelope | `backend/src/common/envelope.interceptor.spec.ts`; `envelope.api-spec.ts` "object" |
-| US3 | 2 page with meta, limit rule | `envelope.api-spec.ts` "page", "limit 101" |
-| US3 | 3 invalid input → 400 | `envelope.api-spec.ts` "missing field", "unknown field" |
-| US3 | 4 unknown address → 404 | `envelope.api-spec.ts` "404" |
-| US3 | 5 unexpected failure, log | `envelope.api-spec.ts` "500"; `request-logger.middleware.spec.ts` |
-| US3 | 6 client helper | `frontend/src/shared/api/http.test.ts`; `frontend/src/app/HomePage.test.tsx`; `e2e/tests/smoke.spec.ts` after T045 |
-| US4 | 1 accounts | `backend/test/prisma/seed.api-spec.ts` "accounts" |
-| US4 | 2 term, courses, classes | `seed.api-spec.ts` "academic structure" |
-| US4 | 3 materials and files | `seed.api-spec.ts` "materials" |
-| US4 | 4 reset and reload | quickstart B7; `global-setup.ts` runs it on every test run |
-| US4 | 5 missing or short password | `backend/test/prisma/seed-guards.api-spec.ts` "password" |
-| US4 | 6 not empty | `seed-guards.api-spec.ts` "reset first"; quickstart B6 |
-| US5 | 1 API checks | quickstart F1–F2 |
-| US5 | 2 client checks | quickstart F4–F5 |
-| US5 | 3 definitions out of date | quickstart F3; T036 verify |
-| US5 | 4 coverage below 80% | T053 verify |
-| US5 | 5 same commands locally | quickstart C5–C6, C8 |
+| AC-001-US1-01 | start command → start page | `e2e/tests/smoke.spec.ts`; quickstart A3–A5 |
+| AC-001-US1-02 | health without sign-in | `backend/test/health/health.api-spec.ts` "returns ok" |
+| AC-001-US1-03 | database stopped | `health.api-spec.ts` "database down → 503"; quickstart A7 |
+| AC-001-US1-04 | restart keeps data, scripts once | quickstart A8 (manual); T010 verify |
+| AC-001-US1-05 | missing setting | `backend/src/config/env.spec.ts`; quickstart A9 |
+| AC-001-US1-06 | development mode | quickstart C1–C2 (manual) |
+| AC-001-US2-01 | definitions equal the scripts | `npm run db:check` in `backend.yml` step "schema in sync" |
+| AC-001-US2-02 | all-or-nothing | `backend/test/prisma/transaction.api-spec.ts` "rolls back" |
+| AC-001-US2-03 | rule function → 409 | `backend/test/prisma/db-error.api-spec.ts` "membership_exclusive" |
+| AC-001-US2-04 | named constraint → 409 | `db-error.api-spec.ts` "uq_users_email", "ck_academic_terms_dates", "classes_course_id_fkey", and the HTTP case of T031 |
+| AC-001-US2-05 | rule at end of transaction | `db-error.api-spec.ts` "enrollments_history_in_sync"; `transaction.api-spec.ts` "deferred rule" |
+| AC-001-US2-06 | other database error → 500 | `backend/src/prisma/db-error.spec.ts` "not a rule"; `envelope.api-spec.ts` "500" |
+| AC-001-US2-07 | database clock, replaceable | `backend/src/prisma/db-clock.spec.ts` |
+| AC-001-US3-01 | object envelope | `backend/src/common/envelope.interceptor.spec.ts`; `envelope.api-spec.ts` "object" |
+| AC-001-US3-02 | page with meta, limit rule | `envelope.api-spec.ts` "page", "limit 101" |
+| AC-001-US3-03 | invalid input → 400 | `envelope.api-spec.ts` "missing field", "unknown field" |
+| AC-001-US3-04 | unknown address → 404 | `envelope.api-spec.ts` "404" |
+| AC-001-US3-05 | unexpected failure, log | `envelope.api-spec.ts` "500"; `request-logger.middleware.spec.ts` |
+| AC-001-US3-06 | client helper | `frontend/src/shared/api/http.test.ts`; `frontend/src/app/HomePage.test.tsx`; `e2e/tests/smoke.spec.ts` after T045 |
+| AC-001-US4-01 | accounts | `backend/test/prisma/seed.api-spec.ts` "accounts" |
+| AC-001-US4-02 | term, courses, classes | `seed.api-spec.ts` "academic structure" |
+| AC-001-US4-03 | materials and files | `seed.api-spec.ts` "materials" |
+| AC-001-US4-04 | reset and reload | quickstart B7; `global-setup.ts` runs it on every test run |
+| AC-001-US4-05 | missing or short password | `backend/test/prisma/seed-guards.api-spec.ts` "password" |
+| AC-001-US4-06 | not empty | `seed-guards.api-spec.ts` "reset first"; quickstart B6 |
+| AC-001-US5-01 | API checks | quickstart F1–F2 |
+| AC-001-US5-02 | client checks | quickstart F4–F5 |
+| AC-001-US5-03 | definitions out of date | quickstart F3; T036 verify |
+| AC-001-US5-04 | coverage below 80% | T053 verify |
+| AC-001-US5-05 | same commands locally | quickstart C5–C6, C8 |
 
 ## Changes after the decisions of 14 Nov 2026
 

@@ -250,66 +250,66 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 ## Acceptance scenarios and their tests
 
-| Story | Scenario | Test (test plan case) |
+| Acceptance criterion | Scenario | Test (test plan case) |
 |---|---|---|
-| US1 | 1 create course | `courses.api-spec.ts` "create"; `class-setup.spec.ts` (T-1.1-3) |
-| US1 | 2 duplicate course code | `courses.api-spec.ts` "duplicate"; `CoursesPage.test.tsx` "409 in the dialog"; `class-setup.spec.ts` (T-1.1-1) |
-| US1 | 3 edit course | `courses.api-spec.ts` "patch" |
-| US1 | 4 archive | `courses.api-spec.ts` "archive"; `classes.api-spec.ts` "course_archived" |
-| US1 | 5 delete course | `courses.api-spec.ts` "delete in use", "delete unused" |
-| US1 | 6 create term | `terms.api-spec.ts` "create" |
-| US1 | 7 term dates, duplicate code | `terms.api-spec.ts` "dates", "duplicate"; `TermsPage.test.tsx` "end date"; `class-setup.spec.ts` (T-1.1-2) |
-| US1 | 8 edit term | `terms.api-spec.ts` "patch" |
-| US1 | 9 delete term | `terms.api-spec.ts` "delete" |
-| US1 | 10 not an Admin | `courses.api-spec.ts`, `terms.api-spec.ts` "403" |
-| US2 | 1 create class | `classes.api-spec.ts` "create"; `class-setup.spec.ts` (T-1.2-5) |
-| US2 | 2 duplicate class code | `classes.api-spec.ts` "duplicate", "other term"; `class-setup.spec.ts` (T-1.2-1) |
-| US2 | 3 activate | `classes.api-spec.ts` "activate" |
-| US2 | 4 activate without responsible | `classes.api-spec.ts` "no responsible"; `class-setup.spec.ts` (T-1.2-2) |
-| US2 | 5 close | `classes.api-spec.ts` "close"; `my-classes.spec.ts` "closed class" |
-| US2 | 6 other status changes | `classes.api-spec.ts` "class_status_transition" |
-| US2 | 7 student's list | `my-classes.api-spec.ts` "S1"; `my-classes.spec.ts` (T-1.2-3) |
-| US2 | 8 lecturer's list with role | `my-classes.api-spec.ts` "L1", "L2" |
-| US2 | 9 empty list | `my-classes.api-spec.ts` "S3"; `MyClassesPage.test.tsx` "empty"; `my-classes.spec.ts` "empty" |
-| US2 | 10 closed class read-only | `my-classes.api-spec.ts` "readOnly"; `MyClassesPage.test.tsx` "read-only action"; `ClassLayout.test.tsx` "notice"; `my-classes.spec.ts` "closed class" (first half of T-1.2-4; second half in feature 004) |
-| US2 | 11 class by address | `my-classes.api-spec.ts` "class page cases"; `my-classes.spec.ts` (T-7.3-2, T-7.3-3, T-7.3-5) |
-| US2 | 12 Admin list | `classes.api-spec.ts` "list" |
-| US2 | 13 draft class not listed | `my-classes.api-spec.ts` "draft" |
-| US3 | 1 supporting | `teaching-assignments.api-spec.ts` "supporting" |
-| US3 | 2 responsible | `teaching-assignments.api-spec.ts` "responsible" |
-| US3 | 3 second responsible | `teaching-assignments.api-spec.ts` "second responsible"; `class-setup.spec.ts` (T-1.3-1) |
-| US3 | 4 replace in one step | `teaching-assignments.api-spec.ts` "replace"; `classes.service.spec.ts`; `class-setup.spec.ts` (T-1.3-2) |
-| US3 | 5 enrolled person | `teaching-assignments.api-spec.ts` "membership_exclusive"; `class-setup.spec.ts` (T-1.3-3) |
-| US3 | 6 no Lecturer role | `teaching-assignments.api-spec.ts` "lecturer_role_required" |
-| US3 | 7 end supporting | `teaching-assignments.api-spec.ts` "end" |
-| US3 | 8 end responsible of active class | `teaching-assignments.api-spec.ts` "end responsible" |
-| US3 | 9 assigned twice | `teaching-assignments.api-spec.ts` "same lecturer" |
-| US3 | 10 history list | `teaching-assignments.api-spec.ts` "list"; `TeachingAssignmentsPage.test.tsx` "current and past" |
-| US4 | 1 new students | `roster-import.api-spec.ts` "new"; `roster.spec.ts` (T-1.4-1) |
-| US4 | 2 missing e-mail | `roster-import.api-spec.ts` "missing e-mail"; `roster.spec.ts` (T-1.4-2) |
-| US4 | 3 already enrolled | `roster-import.api-spec.ts` "enrolled"; `roster.spec.ts` (T-1.4-3) |
-| US4 | 4 teaches the class | `roster-import.api-spec.ts` "lecturer"; `roster.spec.ts` (T-1.4-4) |
-| US4 | 5 no delegation | `roster-import.api-spec.ts` "403"; `roster.spec.ts` (T-1.4-5) |
-| US4 | 6 with delegation | `roster-import.api-spec.ts` "delegated"; `roster.spec.ts` (T-1.4-6) |
-| US4 | 7 bad e-mail | `roster-import.api-spec.ts` "bad e-mail"; `roster.spec.ts` (T-1.4-7) |
-| US4 | 8 other student code | `roster-import.api-spec.ts` "other code"; `roster.spec.ts` (T-1.4-8) |
-| US4 | 9 withdrawn not reactivated | `roster-import.api-spec.ts` "withdrawn"; `enrollments.service.spec.ts` |
-| US4 | 10 unreadable file, missing column | `roster-import.service.spec.ts` "parse"; `roster-import.api-spec.ts` "422"; `ImportSummaryPanel.test.tsx` "422 message" |
-| US4 | 11 closed class | `roster-import.api-spec.ts` "class_closed" |
-| US4 | 12 created account and history | `roster-import.api-spec.ts` "new" (account and history assertions) |
-| US4 | 13 roster page | `enrollments-list.api-spec.ts`; `ImportSummaryPanel.test.tsx` "numbers and rows"; `RosterPage.test.tsx`; `roster.spec.ts` |
-| US5 | 1 suspend | `enrollment-status.api-spec.ts` "suspend"; `enrollment-status.spec.ts` (T-1.5-1) |
-| US5 | 2 empty reason | `enrollment-status.api-spec.ts` "400"; `ChangeStatusDialog.test.tsx` "Save disabled"; `enrollment-status.spec.ts` (T-1.5-2) |
-| US5 | 3 reactivate | `enrollment-status.api-spec.ts` "reactivate"; `enrollment-status.spec.ts` (T-1.5-3) |
-| US5 | 4 withdraw, complete | `enrollment-status.api-spec.ts` "withdrawn", "completed" |
-| US5 | 5 teaches the class | `enrollment-status.api-spec.ts` "membership_exclusive" |
-| US5 | 6 same status | `enrollment-status.api-spec.ts` "unchanged" |
-| US5 | 7 not allowed | `enrollment-status.api-spec.ts` permission cases |
-| US5 | 8 grant delegation | `roster-delegation.api-spec.ts` "grant"; `enrollment-status.spec.ts` "delegation" |
-| US5 | 9 remove delegation | `roster-delegation.api-spec.ts` "remove" |
-| US5 | 10 no responsible lecturer | `roster-delegation.api-spec.ts` "no_responsible_lecturer"; `RosterPage.test.tsx` "check box disabled" |
-| US5 | 11 history | `enrollment-status.api-spec.ts` "history newest first" |
-| US5 | 12 any status to any other | `enrollment-status.api-spec.ts` "completed → suspended", "withdrawn → active" |
+| AC-003-US1-01 | create course | `courses.api-spec.ts` "create"; `class-setup.spec.ts` (T-1.1-3) |
+| AC-003-US1-02 | duplicate course code | `courses.api-spec.ts` "duplicate"; `CoursesPage.test.tsx` "409 in the dialog"; `class-setup.spec.ts` (T-1.1-1) |
+| AC-003-US1-03 | edit course | `courses.api-spec.ts` "patch" |
+| AC-003-US1-04 | archive | `courses.api-spec.ts` "archive"; `classes.api-spec.ts` "course_archived" |
+| AC-003-US1-05 | delete course | `courses.api-spec.ts` "delete in use", "delete unused" |
+| AC-003-US1-06 | create term | `terms.api-spec.ts` "create" |
+| AC-003-US1-07 | term dates, duplicate code | `terms.api-spec.ts` "dates", "duplicate"; `TermsPage.test.tsx` "end date"; `class-setup.spec.ts` (T-1.1-2) |
+| AC-003-US1-08 | edit term | `terms.api-spec.ts` "patch" |
+| AC-003-US1-09 | delete term | `terms.api-spec.ts` "delete" |
+| AC-003-US1-10 | not an Admin | `courses.api-spec.ts`, `terms.api-spec.ts` "403" |
+| AC-003-US2-01 | create class | `classes.api-spec.ts` "create"; `class-setup.spec.ts` (T-1.2-5) |
+| AC-003-US2-02 | duplicate class code | `classes.api-spec.ts` "duplicate", "other term"; `class-setup.spec.ts` (T-1.2-1) |
+| AC-003-US2-03 | activate | `classes.api-spec.ts` "activate" |
+| AC-003-US2-04 | activate without responsible | `classes.api-spec.ts` "no responsible"; `class-setup.spec.ts` (T-1.2-2) |
+| AC-003-US2-05 | close | `classes.api-spec.ts` "close"; `my-classes.spec.ts` "closed class" |
+| AC-003-US2-06 | other status changes | `classes.api-spec.ts` "class_status_transition" |
+| AC-003-US2-07 | student's list | `my-classes.api-spec.ts` "S1"; `my-classes.spec.ts` (T-1.2-3) |
+| AC-003-US2-08 | lecturer's list with role | `my-classes.api-spec.ts` "L1", "L2" |
+| AC-003-US2-09 | empty list | `my-classes.api-spec.ts` "S3"; `MyClassesPage.test.tsx` "empty"; `my-classes.spec.ts` "empty" |
+| AC-003-US2-10 | closed class read-only | `my-classes.api-spec.ts` "readOnly"; `MyClassesPage.test.tsx` "read-only action"; `ClassLayout.test.tsx` "notice"; `my-classes.spec.ts` "closed class" (first half of T-1.2-4; second half in feature 004) |
+| AC-003-US2-11 | class by address | `my-classes.api-spec.ts` "class page cases"; `my-classes.spec.ts` (T-7.3-2, T-7.3-3, T-7.3-5) |
+| AC-003-US2-12 | Admin list | `classes.api-spec.ts` "list" |
+| AC-003-US2-13 | draft class not listed | `my-classes.api-spec.ts` "draft" |
+| AC-003-US3-01 | supporting | `teaching-assignments.api-spec.ts` "supporting" |
+| AC-003-US3-02 | responsible | `teaching-assignments.api-spec.ts` "responsible" |
+| AC-003-US3-03 | second responsible | `teaching-assignments.api-spec.ts` "second responsible"; `class-setup.spec.ts` (T-1.3-1) |
+| AC-003-US3-04 | replace in one step | `teaching-assignments.api-spec.ts` "replace"; `classes.service.spec.ts`; `class-setup.spec.ts` (T-1.3-2) |
+| AC-003-US3-05 | enrolled person | `teaching-assignments.api-spec.ts` "membership_exclusive"; `class-setup.spec.ts` (T-1.3-3) |
+| AC-003-US3-06 | no Lecturer role | `teaching-assignments.api-spec.ts` "lecturer_role_required" |
+| AC-003-US3-07 | end supporting | `teaching-assignments.api-spec.ts` "end" |
+| AC-003-US3-08 | end responsible of active class | `teaching-assignments.api-spec.ts` "end responsible" |
+| AC-003-US3-09 | assigned twice | `teaching-assignments.api-spec.ts` "same lecturer" |
+| AC-003-US3-10 | history list | `teaching-assignments.api-spec.ts` "list"; `TeachingAssignmentsPage.test.tsx` "current and past" |
+| AC-003-US4-01 | new students | `roster-import.api-spec.ts` "new"; `roster.spec.ts` (T-1.4-1) |
+| AC-003-US4-02 | missing e-mail | `roster-import.api-spec.ts` "missing e-mail"; `roster.spec.ts` (T-1.4-2) |
+| AC-003-US4-03 | already enrolled | `roster-import.api-spec.ts` "enrolled"; `roster.spec.ts` (T-1.4-3) |
+| AC-003-US4-04 | teaches the class | `roster-import.api-spec.ts` "lecturer"; `roster.spec.ts` (T-1.4-4) |
+| AC-003-US4-05 | no delegation | `roster-import.api-spec.ts` "403"; `roster.spec.ts` (T-1.4-5) |
+| AC-003-US4-06 | with delegation | `roster-import.api-spec.ts` "delegated"; `roster.spec.ts` (T-1.4-6) |
+| AC-003-US4-07 | bad e-mail | `roster-import.api-spec.ts` "bad e-mail"; `roster.spec.ts` (T-1.4-7) |
+| AC-003-US4-08 | other student code | `roster-import.api-spec.ts` "other code"; `roster.spec.ts` (T-1.4-8) |
+| AC-003-US4-09 | withdrawn not reactivated | `roster-import.api-spec.ts` "withdrawn"; `enrollments.service.spec.ts` |
+| AC-003-US4-10 | unreadable file, missing column | `roster-import.service.spec.ts` "parse"; `roster-import.api-spec.ts` "422"; `ImportSummaryPanel.test.tsx` "422 message" |
+| AC-003-US4-11 | closed class | `roster-import.api-spec.ts` "class_closed" |
+| AC-003-US4-12 | created account and history | `roster-import.api-spec.ts` "new" (account and history assertions) |
+| AC-003-US4-13 | roster page | `enrollments-list.api-spec.ts`; `ImportSummaryPanel.test.tsx` "numbers and rows"; `RosterPage.test.tsx`; `roster.spec.ts` |
+| AC-003-US5-01 | suspend | `enrollment-status.api-spec.ts` "suspend"; `enrollment-status.spec.ts` (T-1.5-1) |
+| AC-003-US5-02 | empty reason | `enrollment-status.api-spec.ts` "400"; `ChangeStatusDialog.test.tsx` "Save disabled"; `enrollment-status.spec.ts` (T-1.5-2) |
+| AC-003-US5-03 | reactivate | `enrollment-status.api-spec.ts` "reactivate"; `enrollment-status.spec.ts` (T-1.5-3) |
+| AC-003-US5-04 | withdraw, complete | `enrollment-status.api-spec.ts` "withdrawn", "completed" |
+| AC-003-US5-05 | teaches the class | `enrollment-status.api-spec.ts` "membership_exclusive" |
+| AC-003-US5-06 | same status | `enrollment-status.api-spec.ts` "unchanged" |
+| AC-003-US5-07 | not allowed | `enrollment-status.api-spec.ts` permission cases |
+| AC-003-US5-08 | grant delegation | `roster-delegation.api-spec.ts` "grant"; `enrollment-status.spec.ts` "delegation" |
+| AC-003-US5-09 | remove delegation | `roster-delegation.api-spec.ts` "remove" |
+| AC-003-US5-10 | no responsible lecturer | `roster-delegation.api-spec.ts` "no_responsible_lecturer"; `RosterPage.test.tsx` "check box disabled" |
+| AC-003-US5-11 | history | `enrollment-status.api-spec.ts` "history newest first" |
+| AC-003-US5-12 | any status to any other | `enrollment-status.api-spec.ts` "completed → suspended", "withdrawn → active" |
 | – | FR-030 audit | `audit.api-spec.ts` |
 
 ## Changes after the decisions of 13 Nov 2026

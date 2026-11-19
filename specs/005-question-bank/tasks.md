@@ -205,51 +205,51 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 
 ## Acceptance scenarios and their tests
 
-| Story | Scenario | Test |
+| Acceptance criterion | Scenario | Test |
 |---|---|---|
-| US1 | 1 create bank | `question-banks.api-spec.ts` "create"; `question-bank-access.spec.ts` |
-| US1 | 2 same name | `question-banks.api-spec.ts` "uq_question_banks_course_name", "other course" |
-| US1 | 3 grant | `bank-grants.api-spec.ts` "grant"; `question-bank-access.spec.ts` |
-| US1 | 4 no permission, by address | `question-banks.api-spec.ts` "403"; `question-bank-roles.api-spec.ts`; `question-bank-access.spec.ts` |
-| US1 | 5 revoke | `bank-grants.api-spec.ts` "revoke"; `bank-policy.service.spec.ts` "revoked" |
-| US1 | 6 second grant | `bank-grants.api-spec.ts` "uq_question_bank_grants_active" |
-| US1 | 7 not a lecturer | `bank-grants.api-spec.ts` "lecturer_role_required" |
-| US1 | 8 conflict of interest | `bank-grants.api-spec.ts` "grant_conflict_of_interest" |
-| US1 | 9 Admin does not read questions | `question-bank-roles.api-spec.ts` "Admin"; `question-bank-access.spec.ts` step 11 |
-| US1 | 10 student, or lecturer without manage, manages grants | `bank-grants.api-spec.ts` "403" |
-| US1 | 11 lecturer with manage grants and revokes | `question-banks.api-spec.ts` "manage grants", "other bank 403", "own_grant" (T048) |
-| US2 | 1 single choice | `questions.api-spec.ts` "single_choice"; `question-authoring.spec.ts` |
-| US2 | 2 invalid single-choice key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` |
-| US2 | 3 true/false | `questions.api-spec.ts` "true_false"; `answer-key.spec.ts` "toKeyRows" |
-| US2 | 4 fill in the blank | `questions.api-spec.ts` "fill_blank" |
-| US2 | 5 invalid fill-in key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` |
-| US2 | 6 edit a draft | `questions.api-spec.ts` "new version"; `question-authoring.spec.ts` step 7 |
-| US2 | 7 edit an approved version | `questions.api-spec.ts` "approved untouched"; `question-review.api-spec.ts` "question_versions_immutable" |
-| US2 | 8 use cannot write | `questions.api-spec.ts` "use 403"; `QuestionBankPage.test.tsx` "New question" |
-| US2 | 9 use sees approved only | `questions.api-spec.ts` "use visibility"; `question-authoring.spec.ts` step 9 |
-| US2 | 10 two saves at once | `questions.api-spec.ts` "uq_question_versions_no" |
-| US2 | 11 type fixed | `questions.api-spec.ts` "type of new version" |
-| US2 | 12 multiple answers (blocked by SCR-1) | `questions.api-spec.ts` "multiple_choice"; `answer-key.spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G |
-| US2 | 13 invalid multiple-answers key (blocked by SCR-1) | `answer-key.spec.ts` "multiple_choice"; `questions.api-spec.ts` "multiple_choice 400"; `AnswerKeyFields.test.tsx` "multiple answers" |
-| US2 | 14 another type = new question, old one archived | `questions.api-spec.ts` "type of new version"; `question-archive.api-spec.ts` "archive"; `question-archive.spec.ts` |
-| US3 | 1 approve | `question-review.api-spec.ts` "approve"; `question-review.spec.ts` |
-| US3 | 2 author cannot approve | `question-review.api-spec.ts` "ck_question_versions_reviewer_not_author"; `question-review.spec.ts` step 3; `QuestionPage.test.tsx` "author hint" |
-| US3 | 3 author or use level | `question-review.api-spec.ts` "403" |
-| US3 | 4 already approved or retired | `question-review.api-spec.ts` "question_versions_status_transition" |
-| US3 | 5 draft not offered | `question-review.api-spec.ts` "hasApproved" |
-| US3 | 6 two approved versions | `question-review.api-spec.ts` "version 2" |
-| US3 | 7 review of a multiple-answers version (blocked by SCR-1) | `QuestionPage.test.tsx` "multiple answers"; `question-review.api-spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G |
-| US4 | 1 retire | `question-review.api-spec.ts` "retire"; `question-review.spec.ts` part D |
-| US4 | 2 retire a draft | `question-review.api-spec.ts` "retire draft" |
-| US4 | 3 retired is final | `question-review.api-spec.ts` "approve retired", "question_versions_immutable" |
-| US4 | 4 author or use level | `question-review.api-spec.ts` "retire 403"; `QuestionPage.test.tsx` "Retire" |
-| US5 | 1 archive | `question-archive.api-spec.ts` "archive", "lists"; `question-archive.spec.ts` |
-| US5 | 2 assessment unchanged | `question-archive.api-spec.ts` "assessment item unchanged" |
-| US5 | 3 no new version, no approval | `question-archive.api-spec.ts` "question_archived" |
-| US5 | 4 filter "Archived" | `question-archive.api-spec.ts` "archived=true"; `QuestionBankPage.test.tsx` "Archived"; `question-archive.spec.ts` |
-| US5 | 5 use level | `question-archive.api-spec.ts` "403"; `QuestionPage.test.tsx` "Archive" |
-| US5 | 6 archive twice | `question-archive.api-spec.ts` "already archived" |
-| US5 | 7 nothing is deleted | `question-archive.api-spec.ts` "no delete route", "row counts" |
+| AC-005-US1-01 | create bank | `question-banks.api-spec.ts` "create"; `question-bank-access.spec.ts` |
+| AC-005-US1-02 | same name | `question-banks.api-spec.ts` "uq_question_banks_course_name", "other course" |
+| AC-005-US1-03 | grant | `bank-grants.api-spec.ts` "grant"; `question-bank-access.spec.ts` |
+| AC-005-US1-04 | no permission, by address | `question-banks.api-spec.ts` "403"; `question-bank-roles.api-spec.ts`; `question-bank-access.spec.ts` |
+| AC-005-US1-05 | revoke | `bank-grants.api-spec.ts` "revoke"; `bank-policy.service.spec.ts` "revoked" |
+| AC-005-US1-06 | second grant | `bank-grants.api-spec.ts` "uq_question_bank_grants_active" |
+| AC-005-US1-07 | not a lecturer | `bank-grants.api-spec.ts` "lecturer_role_required" |
+| AC-005-US1-08 | conflict of interest | `bank-grants.api-spec.ts` "grant_conflict_of_interest" |
+| AC-005-US1-09 | Admin does not read questions | `question-bank-roles.api-spec.ts` "Admin"; `question-bank-access.spec.ts` step 11 |
+| AC-005-US1-10 | student, or lecturer without manage, manages grants | `bank-grants.api-spec.ts` "403" |
+| AC-005-US1-11 | lecturer with manage grants and revokes | `question-banks.api-spec.ts` "manage grants", "other bank 403", "own_grant" (T048) |
+| AC-005-US2-01 | single choice | `questions.api-spec.ts` "single_choice"; `question-authoring.spec.ts` |
+| AC-005-US2-02 | invalid single-choice key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` |
+| AC-005-US2-03 | true/false | `questions.api-spec.ts` "true_false"; `answer-key.spec.ts` "toKeyRows" |
+| AC-005-US2-04 | fill in the blank | `questions.api-spec.ts` "fill_blank" |
+| AC-005-US2-05 | invalid fill-in key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` |
+| AC-005-US2-06 | edit a draft | `questions.api-spec.ts` "new version"; `question-authoring.spec.ts` step 7 |
+| AC-005-US2-07 | edit an approved version | `questions.api-spec.ts` "approved untouched"; `question-review.api-spec.ts` "question_versions_immutable" |
+| AC-005-US2-08 | use cannot write | `questions.api-spec.ts` "use 403"; `QuestionBankPage.test.tsx` "New question" |
+| AC-005-US2-09 | use sees approved only | `questions.api-spec.ts` "use visibility"; `question-authoring.spec.ts` step 9 |
+| AC-005-US2-10 | two saves at once | `questions.api-spec.ts` "uq_question_versions_no" |
+| AC-005-US2-11 | type fixed | `questions.api-spec.ts` "type of new version" |
+| AC-005-US2-12 | multiple answers (blocked by SCR-1) | `questions.api-spec.ts` "multiple_choice"; `answer-key.spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G |
+| AC-005-US2-13 | invalid multiple-answers key (blocked by SCR-1) | `answer-key.spec.ts` "multiple_choice"; `questions.api-spec.ts` "multiple_choice 400"; `AnswerKeyFields.test.tsx` "multiple answers" |
+| AC-005-US2-14 | another type = new question, old one archived | `questions.api-spec.ts` "type of new version"; `question-archive.api-spec.ts` "archive"; `question-archive.spec.ts` |
+| AC-005-US3-01 | approve | `question-review.api-spec.ts` "approve"; `question-review.spec.ts` |
+| AC-005-US3-02 | author cannot approve | `question-review.api-spec.ts` "ck_question_versions_reviewer_not_author"; `question-review.spec.ts` step 3; `QuestionPage.test.tsx` "author hint" |
+| AC-005-US3-03 | author or use level | `question-review.api-spec.ts` "403" |
+| AC-005-US3-04 | already approved or retired | `question-review.api-spec.ts` "question_versions_status_transition" |
+| AC-005-US3-05 | draft not offered | `question-review.api-spec.ts` "hasApproved" |
+| AC-005-US3-06 | two approved versions | `question-review.api-spec.ts` "version 2" |
+| AC-005-US3-07 | review of a multiple-answers version (blocked by SCR-1) | `QuestionPage.test.tsx` "multiple answers"; `question-review.api-spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G |
+| AC-005-US4-01 | retire | `question-review.api-spec.ts` "retire"; `question-review.spec.ts` part D |
+| AC-005-US4-02 | retire a draft | `question-review.api-spec.ts` "retire draft" |
+| AC-005-US4-03 | retired is final | `question-review.api-spec.ts` "approve retired", "question_versions_immutable" |
+| AC-005-US4-04 | author or use level | `question-review.api-spec.ts` "retire 403"; `QuestionPage.test.tsx` "Retire" |
+| AC-005-US5-01 | archive | `question-archive.api-spec.ts` "archive", "lists"; `question-archive.spec.ts` |
+| AC-005-US5-02 | assessment unchanged | `question-archive.api-spec.ts` "assessment item unchanged" |
+| AC-005-US5-03 | no new version, no approval | `question-archive.api-spec.ts` "question_archived" |
+| AC-005-US5-04 | filter "Archived" | `question-archive.api-spec.ts` "archived=true"; `QuestionBankPage.test.tsx` "Archived"; `question-archive.spec.ts` |
+| AC-005-US5-05 | use level | `question-archive.api-spec.ts` "403"; `QuestionPage.test.tsx` "Archive" |
+| AC-005-US5-06 | archive twice | `question-archive.api-spec.ts` "already archived" |
+| AC-005-US5-07 | nothing is deleted | `question-archive.api-spec.ts` "no delete route", "row counts" |
 | – | FR-010 audit; FR-030 audit of archiving | `bank-grants.api-spec.ts` "audit"; `question-archive.api-spec.ts` "audit"; T044 |
 | – | FR-027 server-side checks | `question-bank-roles.api-spec.ts` |
 

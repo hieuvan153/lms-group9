@@ -14,7 +14,7 @@
 
 **Use cases / function codes**: UC-23 View audit log (F7.5), UC-24 Back up data, UC-25 Restore data (F7.6). SRS version 1 gives these three use cases as outlines "that the next version of this document completes"; this spec completes them.
 
-**Business rules**: BR15 (significant permission, publication, enrollment, assessment and result changes are logged with actor and time; nothing is deleted automatically), BR12 (the Admin role alone gives no access to answer keys, student responses or grading). Non-functional: NFR7 (auditability), NFR10 (a backup can be restored to a working system). BR14 (integrity monitoring) was named with this feature but has status "Later" in the business rules: this feature contains nothing for it.
+**Business rules**: BR15 (significant permission, publication, enrollment, assessment and result changes are logged with actor and time; nothing is deleted automatically), BR12 (the Admin role alone gives no access to answer keys, student responses or grading). Non-functional: NFR7 (auditability), NFR10 (a backup can be restored to a working system). BR14 (integrity monitoring) was named with this feature but has status "Later" in the business rules: this feature contains nothing for it. Also checked by acceptance criteria of this feature: BR1 (role permissions). The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks.
 
 **Input**: Product backlog (Sprint 3, ranks 8 and 9), SRS version 1 section 3.3 (UC-23 to UC-25), System Architecture sections 6.1 (backup and restore) and 6.2 (audit trail), Database Design (table `audit_logs`, operations notes), the audit rows already written by features 002 to 005.
 
@@ -32,15 +32,15 @@ An Admin opens the audit log and finds who changed what and when. (US-7.5; UC-23
 
 **Acceptance Scenarios**:
 
-1. **Given** entries exist, **When** A1 opens the audit log, **Then** the entries are listed newest first, and each shows the time, the actor (name and e-mail), the action, the kind and identifier of the changed record, the old and new values, and the reason when one was recorded.
-2. **Given** entries from several days, **When** A1 sets a start and an end date, **Then** only the entries of that period are listed.
-3. **Given** entries by several users, **When** A1 filters by an actor's name or e-mail, **Then** only that actor's entries are listed.
-4. **Given** entries of several kinds, **When** A1 filters by the kind of change (for example enrollment changes), **Then** only entries of that kind are listed.
-5. **Given** a filter that matches nothing, **When** A1 applies it, **Then** an empty list with the text "No entries match." is shown. (UC-23 3a)
-6. **Given** a lecturer or a student, **When** they open the audit log page or request its data directly, **Then** they get "Not allowed" and see no entry. (UC-23 1a)
-7. **Given** an entry written by the system without a signed-in user (for example a restore), **When** A1 reads it, **Then** the actor is shown as "System".
-8. **Given** any entry, **When** anyone tries to change or delete it, **Then** it is refused: the application offers no such function, and a direct change with the application's own database account is refused by the database. (US-7.5 "they cannot be edited")
-9. **Given** an entry about a result (publication, correction, regrading) or about a question bank, **When** A1 reads it, **Then** it identifies the record, the actor, the time and the reason, and it contains no mark, no answer key and no response content. (BR12)
+1. **AC-012-US1-01** **Given** entries exist, **When** A1 opens the audit log, **Then** the entries are listed newest first, and each shows the time, the actor (name and e-mail), the action, the kind and identifier of the changed record, the old and new values, and the reason when one was recorded. **Rules:** BR15.
+2. **AC-012-US1-02** **Given** entries from several days, **When** A1 sets a start and an end date, **Then** only the entries of that period are listed. **Rules:** none.
+3. **AC-012-US1-03** **Given** entries by several users, **When** A1 filters by an actor's name or e-mail, **Then** only that actor's entries are listed. **Rules:** none.
+4. **AC-012-US1-04** **Given** entries of several kinds, **When** A1 filters by the kind of change (for example enrollment changes), **Then** only entries of that kind are listed. **Rules:** none.
+5. **AC-012-US1-05** **Given** a filter that matches nothing, **When** A1 applies it, **Then** an empty list with the text "No entries match." is shown. (UC-23 3a) **Rules:** none.
+6. **AC-012-US1-06** **Given** a lecturer or a student, **When** they open the audit log page or request its data directly, **Then** they get "Not allowed" and see no entry. (UC-23 1a) **Rules:** BR1.
+7. **AC-012-US1-07** **Given** an entry written by the system without a signed-in user (for example a restore), **When** A1 reads it, **Then** the actor is shown as "System". **Rules:** none.
+8. **AC-012-US1-08** **Given** any entry, **When** anyone tries to change or delete it, **Then** it is refused: the application offers no such function, and a direct change with the application's own database account is refused by the database. (US-7.5 "they cannot be edited") **Rules:** BR15.
+9. **AC-012-US1-09** **Given** an entry about a result (publication, correction, regrading) or about a question bank, **When** A1 reads it, **Then** it identifies the record, the actor, the time and the reason, and it contains no mark, no answer key and no response content. (BR12) **Rules:** BR12.
 
 ---
 
@@ -72,10 +72,10 @@ The Product Owner confirmed this list as sufficient: no area is added (Decided 1
 
 **Acceptance Scenarios**:
 
-1. **Given** each change of the list, **When** it is performed successfully, **Then** the audit log has exactly one new entry for it with the actor, the time, the changed record and its old and new values (and the reason where the change has one).
-2. **Given** a change that is refused (by a permission check or a business rule), **When** the request ends, **Then** the audit log has no entry for it.
-3. **Given** a change whose entry cannot be written, **When** the change is attempted, **Then** the change itself is not saved either. (Architecture 6.2: "a change cannot be committed without its audit row")
-4. **Given** any entry, **When** it is inspected, **Then** it contains no password in any form, no answer key, no response content and no mark.
+1. **AC-012-US2-01** **Given** each change of the list, **When** it is performed successfully, **Then** the audit log has exactly one new entry for it with the actor, the time, the changed record and its old and new values (and the reason where the change has one). **Rules:** BR15.
+2. **AC-012-US2-02** **Given** a change that is refused (by a permission check or a business rule), **When** the request ends, **Then** the audit log has no entry for it. **Rules:** none.
+3. **AC-012-US2-03** **Given** a change whose entry cannot be written, **When** the change is attempted, **Then** the change itself is not saved either. (Architecture 6.2: "a change cannot be committed without its audit row") **Rules:** BR15.
+4. **AC-012-US2-04** **Given** any entry, **When** it is inspected, **Then** it contains no password in any form, no answer key, no response content and no mark. **Rules:** BR12.
 
 ---
 
@@ -89,12 +89,12 @@ An Admin starts a backup from the administration pages and sees it in the list o
 
 **Acceptance Scenarios**:
 
-1. **Given** a running system, **When** A1 starts a backup, **Then** a new backup is created that holds the whole database and all uploaded material files, taken in this order, under one name made of its date and time, and it appears first in the list with its time and its size. (UC-24; Architecture 6.1)
-2. **Given** a finished backup, **When** A1 opens the audit log, **Then** an entry "backup created" by A1 exists. (Architecture 6.1 step 4)
-3. **Given** the backup cannot be completed (for example the backup folder cannot be written), **When** A1 starts it, **Then** the error is reported, earlier backups are unchanged, and no incomplete backup appears in the list. (UC-24 2a)
-4. **Given** a backup is running, **When** a second one is started, **Then** the second is refused with the reason.
-5. **Given** a lecturer or a student, **When** they open "Backups" or call its functions directly, **Then** they get "Not allowed".
-6. **Given** backups made earlier, including backups made before a restore, **When** A1 opens "Backups", **Then** all of them are listed, newest first.
+1. **AC-012-US3-01** **Given** a running system, **When** A1 starts a backup, **Then** a new backup is created that holds the whole database and all uploaded material files, taken in this order, under one name made of its date and time, and it appears first in the list with its time and its size. (UC-24; Architecture 6.1) **Rules:** none.
+2. **AC-012-US3-02** **Given** a finished backup, **When** A1 opens the audit log, **Then** an entry "backup created" by A1 exists. (Architecture 6.1 step 4) **Rules:** BR15.
+3. **AC-012-US3-03** **Given** the backup cannot be completed (for example the backup folder cannot be written), **When** A1 starts it, **Then** the error is reported, earlier backups are unchanged, and no incomplete backup appears in the list. (UC-24 2a) **Rules:** none.
+4. **AC-012-US3-04** **Given** a backup is running, **When** a second one is started, **Then** the second is refused with the reason. **Rules:** none.
+5. **AC-012-US3-05** **Given** a lecturer or a student, **When** they open "Backups" or call its functions directly, **Then** they get "Not allowed". **Rules:** BR1.
+6. **AC-012-US3-06** **Given** backups made earlier, including backups made before a restore, **When** A1 opens "Backups", **Then** all of them are listed, newest first. **Rules:** none.
 
 ---
 
@@ -108,12 +108,12 @@ After data was lost or damaged, the system is brought back to the state of a cho
 
 **Acceptance Scenarios**:
 
-1. **Given** a backup B and changes made after it, **When** the operator restores B and confirms, **Then** the data and the material files are those of B: a user of that time signs in, opens a material and sees a published result, and the later changes are gone. (UC-25; Architecture 6.1 restore step 4)
-2. **Given** the restore asks for confirmation, **When** the operator does not confirm, **Then** nothing changes. (UC-25 1a)
-3. **Given** a backup that cannot be read, **When** a restore of it is started, **Then** it stops before anything is replaced and the current data stays. (UC-25 2a)
-4. **Given** a restore that fails after the replacement of the data has begun, **When** the operator looks at the backup folder, **Then** a safety copy of the data as it was just before the restore is there and can itself be restored. (UC-25 2a)
-5. **Given** a second machine with a fresh installation, **When** a backup from the first machine is restored there, **Then** the system works on the second machine. (NFR10: restore test once before the demo)
-6. **Given** a finished restore, **When** A1 opens the audit log, **Then** an entry "restore performed" with the name of the backup exists, with "System" as actor.
+1. **AC-012-US4-01** **Given** a backup B and changes made after it, **When** the operator restores B and confirms, **Then** the data and the material files are those of B: a user of that time signs in, opens a material and sees a published result, and the later changes are gone. (UC-25; Architecture 6.1 restore step 4) **Rules:** none.
+2. **AC-012-US4-02** **Given** the restore asks for confirmation, **When** the operator does not confirm, **Then** nothing changes. (UC-25 1a) **Rules:** none.
+3. **AC-012-US4-03** **Given** a backup that cannot be read, **When** a restore of it is started, **Then** it stops before anything is replaced and the current data stays. (UC-25 2a) **Rules:** none.
+4. **AC-012-US4-04** **Given** a restore that fails after the replacement of the data has begun, **When** the operator looks at the backup folder, **Then** a safety copy of the data as it was just before the restore is there and can itself be restored. (UC-25 2a) **Rules:** none.
+5. **AC-012-US4-05** **Given** a second machine with a fresh installation, **When** a backup from the first machine is restored there, **Then** the system works on the second machine. (NFR10: restore test once before the demo) **Rules:** none.
+6. **AC-012-US4-06** **Given** a finished restore, **When** A1 opens the audit log, **Then** an entry "restore performed" with the name of the backup exists, with "System" as actor. **Rules:** BR15.
 
 A restore is a written procedure that the person who operates the server machine runs there with a script; the "Backups" page lists the backups and shows the procedure. It is not a button inside the application: Architecture 6.1 stops the application before the data is replaced, which the application cannot do to itself. UC-25's "choose a backup and confirm" happens in the script. (Decided 14 Nov 2026)
 

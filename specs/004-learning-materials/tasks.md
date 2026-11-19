@@ -200,53 +200,53 @@ The tester writes the Playwright journeys and the decision-table test from test 
 
 ## Acceptance scenarios and their tests
 
-| Story | Scenario | Test (test plan case) |
+| Acceptance criterion | Scenario | Test (test plan case) |
 |---|---|---|
-| US1 | 1 new material with a file | `materials.api-spec.ts` "create with file" |
-| US1 | 2 new version with note | `versions.api-spec.ts` "next version"; `materials-upload.spec.ts` (T-2.1-1) |
-| US1 | 3 forbidden type | `materials.api-spec.ts`, `versions.api-spec.ts` "setup.exe"; `UploadDialog.test.tsx` "file type"; `materials-upload.spec.ts` (T-2.1-2) |
-| US1 | 4 link as version | `materials.api-spec.ts` "create with link"; `materials-upload.spec.ts` (T-2.1-3) |
-| US1 | 5 exactly 50 MB | `versions.api-spec.ts` "exact limit" (T-2.1-4) |
-| US1 | 6 one byte over | `versions.api-spec.ts` "over limit" (T-2.1-5); `UploadDialog.test.tsx` "size limit" (check in the browser) |
-| US1 | 7 not a web link | `materials.api-spec.ts` "bad link"; `UploadDialog.test.tsx` "link" |
-| US1 | 8 missing title, both, neither | `materials.api-spec.ts` "400 cases"; `UploadDialog.test.tsx` "title", "never both" |
-| US1 | 9 lecturer not of the course | `materials.api-spec.ts` "403 cases" |
-| US1 | 10 versions listed and openable | `versions.api-spec.ts` "old version file"; `materials.service.spec.ts` |
-| US1 | 11 Admin syllabus | `syllabus.api-spec.ts` "create", "new version" |
-| US1 | 12 Admin other category | `syllabus.api-spec.ts` "403" |
-| US1 | 13 student | `materials.api-spec.ts`, `versions.api-spec.ts` "student 403" |
-| US2 | 1 publish at once | `publish.api-spec.ts` "publish" |
-| US2 | 2 release time tomorrow | `publish.api-spec.ts` "scheduled"; `materials-publish.spec.ts` (T-2.2-3) |
-| US2 | 3 supporting lecturer, Admin | `publish.api-spec.ts` "403"; `materials-publish.spec.ts` (T-2.2-1) |
-| US2 | 4 other course | `publish.api-spec.ts` "same_course"; `materials-publish.spec.ts` (T-2.2-4) |
-| US2 | 5 end not after release | `publish.api-spec.ts` "window"; `placement.api-spec.ts` "bad window"; `PublishDialog.test.tsx` "end time" |
-| US2 | 6 switch version | `switch-hide-show.api-spec.ts` "switch"; `materials-publish.spec.ts` (T-2.2-2) |
-| US2 | 7 hide | `switch-hide-show.api-spec.ts` "hide"; `materials-student.spec.ts` (T-2.3-2) |
-| US2 | 8 show | `switch-hide-show.api-spec.ts` "show" |
-| US2 | 9 download flag | `placement.api-spec.ts` "release conditions"; `materials-student.spec.ts` (T-2.3-4) |
-| US2 | 10 one publication per material | `publish.api-spec.ts` "already_published"; `placement.api-spec.ts` "placed twice" |
-| US2 | 11 place and move as draft | `placement.api-spec.ts` |
-| US2 | 12 closed class | `closed-class.api-spec.ts` |
-| US2 | 13 wrong or same version | `switch-hide-show.api-spec.ts` "other material", "unchanged" |
-| US2 | 14 lecturer view with states and history | `publication-view.spec.ts`; `switch-hide-show.api-spec.ts` "history"; `PublishMaterialPage.test.tsx` "state label", "supporting lecturer" |
+| AC-004-US1-01 | new material with a file | `materials.api-spec.ts` "create with file" |
+| AC-004-US1-02 | new version with note | `versions.api-spec.ts` "next version"; `materials-upload.spec.ts` (T-2.1-1) |
+| AC-004-US1-03 | forbidden type | `materials.api-spec.ts`, `versions.api-spec.ts` "setup.exe"; `UploadDialog.test.tsx` "file type"; `materials-upload.spec.ts` (T-2.1-2) |
+| AC-004-US1-04 | link as version | `materials.api-spec.ts` "create with link"; `materials-upload.spec.ts` (T-2.1-3) |
+| AC-004-US1-05 | exactly 50 MB | `versions.api-spec.ts` "exact limit" (T-2.1-4) |
+| AC-004-US1-06 | one byte over | `versions.api-spec.ts` "over limit" (T-2.1-5); `UploadDialog.test.tsx` "size limit" (check in the browser) |
+| AC-004-US1-07 | not a web link | `materials.api-spec.ts` "bad link"; `UploadDialog.test.tsx` "link" |
+| AC-004-US1-08 | missing title, both, neither | `materials.api-spec.ts` "400 cases"; `UploadDialog.test.tsx` "title", "never both" |
+| AC-004-US1-09 | lecturer not of the course | `materials.api-spec.ts` "403 cases" |
+| AC-004-US1-10 | versions listed and openable | `versions.api-spec.ts` "old version file"; `materials.service.spec.ts` |
+| AC-004-US1-11 | Admin syllabus | `syllabus.api-spec.ts` "create", "new version" |
+| AC-004-US1-12 | Admin other category | `syllabus.api-spec.ts` "403" |
+| AC-004-US1-13 | student | `materials.api-spec.ts`, `versions.api-spec.ts` "student 403" |
+| AC-004-US2-01 | publish at once | `publish.api-spec.ts` "publish" |
+| AC-004-US2-02 | release time tomorrow | `publish.api-spec.ts` "scheduled"; `materials-publish.spec.ts` (T-2.2-3) |
+| AC-004-US2-03 | supporting lecturer, Admin | `publish.api-spec.ts` "403"; `materials-publish.spec.ts` (T-2.2-1) |
+| AC-004-US2-04 | other course | `publish.api-spec.ts` "same_course"; `materials-publish.spec.ts` (T-2.2-4) |
+| AC-004-US2-05 | end not after release | `publish.api-spec.ts` "window"; `placement.api-spec.ts` "bad window"; `PublishDialog.test.tsx` "end time" |
+| AC-004-US2-06 | switch version | `switch-hide-show.api-spec.ts` "switch"; `materials-publish.spec.ts` (T-2.2-2) |
+| AC-004-US2-07 | hide | `switch-hide-show.api-spec.ts` "hide"; `materials-student.spec.ts` (T-2.3-2) |
+| AC-004-US2-08 | show | `switch-hide-show.api-spec.ts` "show" |
+| AC-004-US2-09 | download flag | `placement.api-spec.ts` "release conditions"; `materials-student.spec.ts` (T-2.3-4) |
+| AC-004-US2-10 | one publication per material | `publish.api-spec.ts` "already_published"; `placement.api-spec.ts` "placed twice" |
+| AC-004-US2-11 | place and move as draft | `placement.api-spec.ts` |
+| AC-004-US2-12 | closed class | `closed-class.api-spec.ts` |
+| AC-004-US2-13 | wrong or same version | `switch-hide-show.api-spec.ts` "other material", "unchanged" |
+| AC-004-US2-14 | lecturer view with states and history | `publication-view.spec.ts`; `switch-hide-show.api-spec.ts` "history"; `PublishMaterialPage.test.tsx` "state label", "supporting lecturer" |
 | US2 | FR-018 audit | `audit.api-spec.ts` |
 | US2 | Edge case and FR-021: download off only for PDF files and images | the cases of T064 (`download_required`); `PublishDialog.test.tsx` "Allow download"; `materials-publish.spec.ts` (T066) |
-| US3 | 1 list and open | `file-download.api-spec.ts` "list", "inline"; `access-decision-table.api-spec.ts` R1; `materials-student.spec.ts` (T-2.3-1) |
-| US3 | 2 hidden by direct link | `access-decision-table.api-spec.ts` R4; `materials-student.spec.ts` (T-2.3-2) |
-| US3 | 3 not enrolled | `access-decision-table.api-spec.ts` R5; `materials-student.spec.ts` (T-2.3-3) |
-| US3 | 4 download not allowed | `file-download.api-spec.ts` "allowDownload false"; `ClassMaterialsPage.test.tsx` "View only"; `materials-student.spec.ts` (T-2.3-4) |
-| US3 | 5 at the release time | `access-decision-table.api-spec.ts` R1 boundary (T-2.3-5) |
-| US3 | 6 one second before | `access-decision-table.api-spec.ts` R2 (T-2.3-6) |
-| US3 | 7 after the end time | `access-decision-table.api-spec.ts` R3 (T-2.3-7) |
-| US3 | 8 class lecturer and hidden | `access-decision-table.api-spec.ts` R6; `materials-student.spec.ts` (T-2.3-8) |
-| US3 | 9 lecturer without assignment | `access-decision-table.api-spec.ts` R7; `materials-student.spec.ts` (T-2.3-9) |
-| US3 | 10 other files download, link opens | `file-download.api-spec.ts` "docx", "link"; `ClassMaterialsPage.test.tsx` "actions by kind"; `materials-publish.spec.ts` (T-2.1-3) |
-| US3 | 11 suspended enrollment | `file-download.api-spec.ts` "enrollment status"; `materials-student.spec.ts` (T-1.5-1, T-1.5-3) |
-| US3 | 12 closed class | `closed-class.api-spec.ts` "student still opens"; `materials-student.spec.ts` (T-1.2-4) |
-| US3 | 13 draft entry | `placement.api-spec.ts` "student"; `access-decision-table.api-spec.ts` R4 draft |
-| US3 | 14 other class, made-up id | `access-decision-table.api-spec.ts` "random id identical"; `MaterialLinkPage.test.tsx` "Not allowed" |
-| US3 | 15 current version only | `switch-hide-show.api-spec.ts` "student gets version 2" |
-| US3 | 16 Admin | `access-decision-table.api-spec.ts` "Admin 403" |
+| AC-004-US3-01 | list and open | `file-download.api-spec.ts` "list", "inline"; `access-decision-table.api-spec.ts` R1; `materials-student.spec.ts` (T-2.3-1) |
+| AC-004-US3-02 | hidden by direct link | `access-decision-table.api-spec.ts` R4; `materials-student.spec.ts` (T-2.3-2) |
+| AC-004-US3-03 | not enrolled | `access-decision-table.api-spec.ts` R5; `materials-student.spec.ts` (T-2.3-3) |
+| AC-004-US3-04 | download not allowed | `file-download.api-spec.ts` "allowDownload false"; `ClassMaterialsPage.test.tsx` "View only"; `materials-student.spec.ts` (T-2.3-4) |
+| AC-004-US3-05 | at the release time | `access-decision-table.api-spec.ts` R1 boundary (T-2.3-5) |
+| AC-004-US3-06 | one second before | `access-decision-table.api-spec.ts` R2 (T-2.3-6) |
+| AC-004-US3-07 | after the end time | `access-decision-table.api-spec.ts` R3 (T-2.3-7) |
+| AC-004-US3-08 | class lecturer and hidden | `access-decision-table.api-spec.ts` R6; `materials-student.spec.ts` (T-2.3-8) |
+| AC-004-US3-09 | lecturer without assignment | `access-decision-table.api-spec.ts` R7; `materials-student.spec.ts` (T-2.3-9) |
+| AC-004-US3-10 | other files download, link opens | `file-download.api-spec.ts` "docx", "link"; `ClassMaterialsPage.test.tsx` "actions by kind"; `materials-publish.spec.ts` (T-2.1-3) |
+| AC-004-US3-11 | suspended enrollment | `file-download.api-spec.ts` "enrollment status"; `materials-student.spec.ts` (T-1.5-1, T-1.5-3) |
+| AC-004-US3-12 | closed class | `closed-class.api-spec.ts` "student still opens"; `materials-student.spec.ts` (T-1.2-4) |
+| AC-004-US3-13 | draft entry | `placement.api-spec.ts` "student"; `access-decision-table.api-spec.ts` R4 draft |
+| AC-004-US3-14 | other class, made-up id | `access-decision-table.api-spec.ts` "random id identical"; `MaterialLinkPage.test.tsx` "Not allowed" |
+| AC-004-US3-15 | current version only | `switch-hide-show.api-spec.ts` "student gets version 2" |
+| AC-004-US3-16 | Admin | `access-decision-table.api-spec.ts` "Admin 403" |
 
 ## Changes after the decisions of 13 Nov 2026
 

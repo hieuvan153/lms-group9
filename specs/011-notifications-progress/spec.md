@@ -14,7 +14,7 @@
 
 **Use cases / function codes**: Use Case Diagram 3: View notifications, Mark notification as read (F6.4), Post announcement (F6.3), View own progress (F6.1), View class statistics (F6.2), and the shared use case Notify affected users. There is no SRS for Sprint 3 yet; the use cases have no UC number.
 
-**Business rules**: BR20 (affected users are notified in the application of class announcements, material updates, assessment changes, submission confirmation, result publication, corrections and review decisions; read state is kept per recipient; deadline reminders are not in the list of BR20 and come from decision D17), BR12 (a student cannot see another student's progress; staff see student work only in assigned classes; the Admin role alone sees none), BR2 (only an active enrollment gives access to current class content), BR10 (a student sees only published results); relationship ER12. Non-functional: NFR5, NFR6.
+**Business rules**: BR20 (affected users are notified in the application of class announcements, material updates, assessment changes, submission confirmation, result publication, corrections and review decisions; read state is kept per recipient; deadline reminders are not in the list of BR20 and come from decision D17), BR12 (a student cannot see another student's progress; staff see student work only in assigned classes; the Admin role alone sees none), BR2 (only an active enrollment gives access to current class content), BR10 (a student sees only published results); relationship ER12. Non-functional: NFR5, NFR6. Also checked by acceptance criteria of this feature: BR1 (role permissions). The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks.
 
 **Input**: Product backlog (Sprint 3, ranks 4, 11, 12, 15), requirements outline (BP6), Business Description (BP6, ER12), Use Case Diagram 3, Class Diagram 3 (Announcement, NotificationEvent, Notification), System Architecture (sections 3.3 rule 4 and 8: `notifications` is a sink, the client polls), Database Design (tables `announcements`, `notification_events`, `notifications`, view `v_enrollment_progress`; polling every 60 seconds).
 
@@ -32,16 +32,16 @@ A signed-in user sees how many notifications are unread, opens the list, and mar
 
 **Acceptance Scenarios**:
 
-1. **Given** S1 has notifications, **When** S1 opens "Notifications", **Then** they are listed newest first, each with a sentence that says what happened, the class or assessment it concerns, and the time; unread ones are marked.
-2. **Given** S1 has three unread notifications, **When** S1 is on any page, **Then** the number 3 is shown beside the notification symbol. (US-6.4 "unread count is shown")
-3. **Given** S1 has a page open and does nothing, **When** a new notification for S1 is created, **Then** the unread count on the open page rises within 60 seconds without a reload.
-4. **Given** an unread notification, **When** S1 marks it as read, **Then** it is shown as read, the unread count falls by one, and it stays read after a reload and on another device.
-5. **Given** one event that notified S1 and S2, **When** S1 marks the notification as read, **Then** S2's notification of the same event is still unread. (US-6.4 "read state is per user"; ER12)
-6. **Given** a notification of S2, **When** S1 asks for it or tries to mark it as read by its identifier, **Then** S1 gets "Not allowed" and nothing changes. (BR12)
-7. **Given** a notification that is already read, **When** S1 marks it as read again, **Then** nothing changes and no error is shown.
-8. **Given** read and unread notifications, **When** S1 chooses "Unread only", **Then** only the unread ones are listed.
-9. **Given** a user with no notification (a lecturer or an Admin, for example), **When** they open "Notifications", **Then** the text "No notifications." is shown and the count is not displayed.
-10. **Given** a notification about a class the user can open, **When** the user selects it, **Then** it is marked as read and the page of that class is opened.
+1. **AC-011-US1-01** **Given** S1 has notifications, **When** S1 opens "Notifications", **Then** they are listed newest first, each with a sentence that says what happened, the class or assessment it concerns, and the time; unread ones are marked. **Rules:** BR20.
+2. **AC-011-US1-02** **Given** S1 has three unread notifications, **When** S1 is on any page, **Then** the number 3 is shown beside the notification symbol. (US-6.4 "unread count is shown") **Rules:** BR20.
+3. **AC-011-US1-03** **Given** S1 has a page open and does nothing, **When** a new notification for S1 is created, **Then** the unread count on the open page rises within 60 seconds without a reload. **Rules:** none.
+4. **AC-011-US1-04** **Given** an unread notification, **When** S1 marks it as read, **Then** it is shown as read, the unread count falls by one, and it stays read after a reload and on another device. **Rules:** BR20.
+5. **AC-011-US1-05** **Given** one event that notified S1 and S2, **When** S1 marks the notification as read, **Then** S2's notification of the same event is still unread. (US-6.4 "read state is per user"; ER12) **Rules:** BR20.
+6. **AC-011-US1-06** **Given** a notification of S2, **When** S1 asks for it or tries to mark it as read by its identifier, **Then** S1 gets "Not allowed" and nothing changes. (BR12) **Rules:** BR12.
+7. **AC-011-US1-07** **Given** a notification that is already read, **When** S1 marks it as read again, **Then** nothing changes and no error is shown. **Rules:** none.
+8. **AC-011-US1-08** **Given** read and unread notifications, **When** S1 chooses "Unread only", **Then** only the unread ones are listed. **Rules:** none.
+9. **AC-011-US1-09** **Given** a user with no notification (a lecturer or an Admin, for example), **When** they open "Notifications", **Then** the text "No notifications." is shown and the count is not displayed. **Rules:** none.
+10. **AC-011-US1-10** **Given** a notification about a class the user can open, **When** the user selects it, **Then** it is marked as read and the page of that class is opened. **Rules:** none.
 
 Notifications for lecturers (Decided 14 Nov 2026, D15): a lecturer receives no notification besides the record of BR23 (a student's enrollment stopped being active during an attempt), which feature 007 sends to the responsible lecturer. US-6.4 is written for "a student or lecturer" and F6.4 names Student, Lecturer and Admin: every user has the list and the count, and the notifications that this feature creates go to students only. A notification about a colleague's announcement or about a new review request (Sequence 6) is not part of the MVP.
 
@@ -57,13 +57,13 @@ The list shows every event of BR20. Material updates, which feature 004 left to 
 
 **Acceptance Scenarios**:
 
-1. **Given** class A with the active students S1 and S2, **When** the responsible lecturer publishes a material that students can open at once, **Then** S1 and S2 each get one notification "New material" with the title of the material. (BR20 "material updates")
-2. **Given** a material published in class A, **When** the responsible lecturer switches it to a newer version, **Then** S1 and S2 each get one notification "Material updated".
-3. **Given** a student of class A whose enrollment is suspended, withdrawn or completed, **When** a material is published or updated, **Then** that student gets no notification. (BR2)
-4. **Given** a material published with a release time in the future, or hidden, **When** it is saved, **Then** nobody is notified; nobody is notified when the release time arrives either. (Decided 14 Nov 2026, D16)
-5. **Given** S1 has an attempt in progress, **When** S1 submits it, or the system submits it at the deadline, **Then** S1 gets one notification "Submission received" with the title of the assessment and the time. (BR20 "submission confirmation")
-6. **Given** a publication or a submission that is refused, **When** the request ends, **Then** nobody is notified.
-7. **Given** the notifications created by other features (assessment published or cancelled; results published; result corrected; review decided; exception recorded; for the responsible lecturer, a student's enrollment changed during an attempt), **When** the recipient opens the list, **Then** each is shown with a sentence of its own that names the assessment.
+1. **AC-011-US2-01** **Given** class A with the active students S1 and S2, **When** the responsible lecturer publishes a material that students can open at once, **Then** S1 and S2 each get one notification "New material" with the title of the material. (BR20 "material updates") **Rules:** BR20.
+2. **AC-011-US2-02** **Given** a material published in class A, **When** the responsible lecturer switches it to a newer version, **Then** S1 and S2 each get one notification "Material updated". **Rules:** BR20.
+3. **AC-011-US2-03** **Given** a student of class A whose enrollment is suspended, withdrawn or completed, **When** a material is published or updated, **Then** that student gets no notification. (BR2) **Rules:** BR2.
+4. **AC-011-US2-04** **Given** a material published with a release time in the future, or hidden, **When** it is saved, **Then** nobody is notified; nobody is notified when the release time arrives either. (Decided 14 Nov 2026, D16) **Rules:** BR20.
+5. **AC-011-US2-05** **Given** S1 has an attempt in progress, **When** S1 submits it, or the system submits it at the deadline, **Then** S1 gets one notification "Submission received" with the title of the assessment and the time. (BR20 "submission confirmation") **Rules:** BR20.
+6. **AC-011-US2-06** **Given** a publication or a submission that is refused, **When** the request ends, **Then** nobody is notified. **Rules:** none.
+7. **AC-011-US2-07** **Given** the notifications created by other features (assessment published or cancelled; results published; result corrected; review decided; exception recorded; for the responsible lecturer, a student's enrollment changed during an attempt), **When** the recipient opens the list, **Then** each is shown with a sentence of its own that names the assessment. **Rules:** BR20.
 
 ---
 
@@ -77,15 +77,15 @@ A lecturer of a class posts an announcement; every enrolled student is notified 
 
 **Acceptance Scenarios**:
 
-1. **Given** L2 teaches class A as responsible or supporting lecturer, **When** L2 posts an announcement with a title and a text, **Then** it is saved with L2 as author and the time of posting, it appears first in the "Announcements" of the class, and every student with an active enrollment in class A gets one notification with the title. (US-6.3 "Enrolled students are notified")
-2. **Given** an announcement in class A, **When** S1 (enrolled) opens the announcements of class A, **Then** S1 reads title, text, author and time.
-3. **Given** S3 is not enrolled in class A, or a lecturer does not teach it, **When** they request the announcements of class A, **Then** they get "Not allowed".
-4. **Given** a student of class A whose enrollment is suspended, **When** an announcement is posted, **Then** that student gets no notification.
-5. **Given** an empty title, an empty text, or a title of more than 200 characters, **When** the lecturer posts, **Then** it is refused with the reason and nothing is saved.
-6. **Given** a student, an Admin, or a lecturer who does not teach class A, **When** they try to post in class A, **Then** they get "Not allowed".
-7. **Given** class A is closed, **When** a lecturer tries to post, **Then** it is refused because a closed class is read-only; the earlier announcements can still be read.
-8. **Given** a student who is enrolled after an announcement was posted, **When** the student opens the class announcements, **Then** the earlier announcement is listed; no notification is created for it afterwards.
-9. **Given** an announcement that was posted, **When** its author or any other user looks for a way to change or remove it, **Then** there is none. (Decided 14 Nov 2026, D18)
+1. **AC-011-US3-01** **Given** L2 teaches class A as responsible or supporting lecturer, **When** L2 posts an announcement with a title and a text, **Then** it is saved with L2 as author and the time of posting, it appears first in the "Announcements" of the class, and every student with an active enrollment in class A gets one notification with the title. (US-6.3 "Enrolled students are notified") **Rules:** BR20.
+2. **AC-011-US3-02** **Given** an announcement in class A, **When** S1 (enrolled) opens the announcements of class A, **Then** S1 reads title, text, author and time. **Rules:** none.
+3. **AC-011-US3-03** **Given** S3 is not enrolled in class A, or a lecturer does not teach it, **When** they request the announcements of class A, **Then** they get "Not allowed". **Rules:** BR1, BR2.
+4. **AC-011-US3-04** **Given** a student of class A whose enrollment is suspended, **When** an announcement is posted, **Then** that student gets no notification. **Rules:** BR2.
+5. **AC-011-US3-05** **Given** an empty title, an empty text, or a title of more than 200 characters, **When** the lecturer posts, **Then** it is refused with the reason and nothing is saved. **Rules:** none.
+6. **AC-011-US3-06** **Given** a student, an Admin, or a lecturer who does not teach class A, **When** they try to post in class A, **Then** they get "Not allowed". **Rules:** BR1.
+7. **AC-011-US3-07** **Given** class A is closed, **When** a lecturer tries to post, **Then** it is refused because a closed class is read-only; the earlier announcements can still be read. **Rules:** none.
+8. **AC-011-US3-08** **Given** a student who is enrolled after an announcement was posted, **When** the student opens the class announcements, **Then** the earlier announcement is listed; no notification is created for it afterwards. **Rules:** none.
+9. **AC-011-US3-09** **Given** an announcement that was posted, **When** its author or any other user looks for a way to change or remove it, **Then** there is none. (Decided 14 Nov 2026, D18) **Rules:** none.
 
 ---
 
@@ -99,14 +99,14 @@ A student sees, for each of their classes, which assessments are submitted, miss
 
 **Acceptance Scenarios**:
 
-1. **Given** S1 has an active enrollment in class A with published assessments, **When** S1 opens "My progress", **Then** class A is shown with the number of published assessments, the number S1 has submitted, and the list of assessments with opening time, closing time and a state. (US-6.1)
-2. **Given** an assessment for which S1 has at least one submitted attempt (by hand or by the system), **Then** its state is "Submitted".
-3. **Given** an assessment whose closing time has passed and for which S1 has no submitted attempt, **Then** its state is "Missing". (Decided 14 Nov 2026, D19)
-4. **Given** an assessment that has not closed yet and for which S1 has no submitted attempt, **Then** its state is "Upcoming" with its closing time as the deadline; if S1 has an attempt running, the state is "In progress". Upcoming assessments are listed first, the nearest deadline first.
-5. **Given** S1's result of an assessment is published, **Then** the page shows the published score beside the assessment; **Given** it is not published, **Then** no score is shown. When S1 has several attempts with a published result, the score shown is the one that counts: for a practice assessment the highest. (BR10; decision C7 of 14 Nov 2026)
-6. **Given** an assessment that is a draft, waiting for approval or cancelled, **Then** it is not listed; an attempt that was cancelled together with its assessment is therefore never shown as "Missing". (Decision C9 of 14 Nov 2026)
-7. **Given** S1, **When** S1 opens "My progress", **Then** only S1's own data is shown, and there is no way to ask for another student's progress. (BR12)
-8. **Given** a lecturer or an Admin without the Student role, **When** they request "My progress", **Then** they get "Not allowed".
+1. **AC-011-US4-01** **Given** S1 has an active enrollment in class A with published assessments, **When** S1 opens "My progress", **Then** class A is shown with the number of published assessments, the number S1 has submitted, and the list of assessments with opening time, closing time and a state. (US-6.1) **Rules:** none.
+2. **AC-011-US4-02** **Given** an assessment for which S1 has at least one submitted attempt (by hand or by the system), **Then** its state is "Submitted". **Rules:** none.
+3. **AC-011-US4-03** **Given** an assessment whose closing time has passed and for which S1 has no submitted attempt, **Then** its state is "Missing". (Decided 14 Nov 2026, D19) **Rules:** none.
+4. **AC-011-US4-04** **Given** an assessment that has not closed yet and for which S1 has no submitted attempt, **Then** its state is "Upcoming" with its closing time as the deadline; if S1 has an attempt running, the state is "In progress". Upcoming assessments are listed first, the nearest deadline first. **Rules:** none.
+5. **AC-011-US4-05** **Given** S1's result of an assessment is published, **Then** the page shows the published score beside the assessment; **Given** it is not published, **Then** no score is shown. When S1 has several attempts with a published result, the score shown is the one that counts: for a practice assessment the highest. (BR10; decision C7 of 14 Nov 2026) **Rules:** BR10.
+6. **AC-011-US4-06** **Given** an assessment that is a draft, waiting for approval or cancelled, **Then** it is not listed; an attempt that was cancelled together with its assessment is therefore never shown as "Missing". (Decision C9 of 14 Nov 2026) **Rules:** none.
+7. **AC-011-US4-07** **Given** S1, **When** S1 opens "My progress", **Then** only S1's own data is shown, and there is no way to ask for another student's progress. (BR12) **Rules:** BR12.
+8. **AC-011-US4-08** **Given** a lecturer or an Admin without the Student role, **When** they request "My progress", **Then** they get "Not allowed". **Rules:** BR1.
 
 ---
 
@@ -120,11 +120,11 @@ A lecturer of a class sees, per assessment, how many students have submitted and
 
 **Acceptance Scenarios**:
 
-1. **Given** class A with published assessments, **When** L1 or L2 opens "Participation", **Then** each published assessment is listed with its closing time and the numbers of students who submitted, who have an attempt in progress and who have not submitted, out of the students with an active enrollment. (US-6.2 "counts of submitted and missing attempts per assessment")
-2. **Given** an assessment in the list, **When** the lecturer opens its "Not submitted" list, **Then** the students without a submitted attempt are listed with student code and name, and whether an attempt is in progress. (US-6.2 "so that I see who has not submitted")
-3. **Given** a student whose enrollment is suspended, withdrawn or completed, **Then** the student is not counted and not listed.
-4. **Given** a lecturer who does not teach class A, a student, or an Admin, **When** they request the participation of class A, **Then** they get "Not allowed". (BR12)
-5. **Given** the participation page, **Then** it shows no mark and no answer.
+1. **AC-011-US5-01** **Given** class A with published assessments, **When** L1 or L2 opens "Participation", **Then** each published assessment is listed with its closing time and the numbers of students who submitted, who have an attempt in progress and who have not submitted, out of the students with an active enrollment. (US-6.2 "counts of submitted and missing attempts per assessment") **Rules:** none.
+2. **AC-011-US5-02** **Given** an assessment in the list, **When** the lecturer opens its "Not submitted" list, **Then** the students without a submitted attempt are listed with student code and name, and whether an attempt is in progress. (US-6.2 "so that I see who has not submitted") **Rules:** none.
+3. **AC-011-US5-03** **Given** a student whose enrollment is suspended, withdrawn or completed, **Then** the student is not counted and not listed. **Rules:** BR2.
+4. **AC-011-US5-04** **Given** a lecturer who does not teach class A, a student, or an Admin, **When** they request the participation of class A, **Then** they get "Not allowed". (BR12) **Rules:** BR12.
+5. **AC-011-US5-05** **Given** the participation page, **Then** it shows no mark and no answer. **Rules:** BR12.
 
 ---
 
@@ -138,16 +138,16 @@ A student who has not submitted an assessment gets one reminder in the notificat
 
 **Acceptance Scenarios**:
 
-1. **Given** a published assessment of class A that closes in at most 24 hours, and S1 with an active enrollment in class A and no submitted attempt of it, **When** the system makes its next check (at most 5 minutes later), **Then** S1 gets one notification "Deadline reminder" with the title of the assessment and its closing time.
-2. **Given** S2 has a submitted attempt of that assessment (submitted by hand or by the system), **When** the reminder is created, **Then** S2 gets none.
-3. **Given** S1 has an attempt in progress and no submitted attempt, **When** the reminder is created, **Then** S1 gets it.
-4. **Given** the reminder of an assessment was created, **When** the system checks again, any number of times and also after a restart, **Then** nobody gets a second reminder of that assessment.
-5. **Given** an assessment that closes in more than 24 hours, or that has already closed, **When** the system checks, **Then** no reminder is created for it.
-6. **Given** an assessment that is a draft, waiting for approval, approved but not published, or cancelled, or an assessment of a closed class, **When** the system checks, **Then** no reminder is created for it.
-7. **Given** a student of class A whose enrollment is suspended, withdrawn or completed, **When** the reminder is created, **Then** that student gets none. (BR2)
-8. **Given** an assessment that is published less than 24 hours before it closes, **When** it is published, **Then** the students get the notification "New assessment" at once and the reminder at the system's next check (at most 5 minutes later).
-9. **Given** S1 received a reminder, **When** S1 opens "Notifications", **Then** the reminder is in the same list as every other notification, it is counted in the unread count, it can be marked as read, and selecting it opens the page of the class.
-10. **Given** the lecturers of class A and the Admin, **When** the reminder is created, **Then** none of them gets one. (D15)
+1. **AC-011-US6-01** **Given** a published assessment of class A that closes in at most 24 hours, and S1 with an active enrollment in class A and no submitted attempt of it, **When** the system makes its next check (at most 5 minutes later), **Then** S1 gets one notification "Deadline reminder" with the title of the assessment and its closing time. **Rules:** BR20.
+2. **AC-011-US6-02** **Given** S2 has a submitted attempt of that assessment (submitted by hand or by the system), **When** the reminder is created, **Then** S2 gets none. **Rules:** BR20.
+3. **AC-011-US6-03** **Given** S1 has an attempt in progress and no submitted attempt, **When** the reminder is created, **Then** S1 gets it. **Rules:** BR20.
+4. **AC-011-US6-04** **Given** the reminder of an assessment was created, **When** the system checks again, any number of times and also after a restart, **Then** nobody gets a second reminder of that assessment. **Rules:** none.
+5. **AC-011-US6-05** **Given** an assessment that closes in more than 24 hours, or that has already closed, **When** the system checks, **Then** no reminder is created for it. **Rules:** BR20.
+6. **AC-011-US6-06** **Given** an assessment that is a draft, waiting for approval, approved but not published, or cancelled, or an assessment of a closed class, **When** the system checks, **Then** no reminder is created for it. **Rules:** none.
+7. **AC-011-US6-07** **Given** a student of class A whose enrollment is suspended, withdrawn or completed, **When** the reminder is created, **Then** that student gets none. (BR2) **Rules:** BR2.
+8. **AC-011-US6-08** **Given** an assessment that is published less than 24 hours before it closes, **When** it is published, **Then** the students get the notification "New assessment" at once and the reminder at the system's next check (at most 5 minutes later). **Rules:** BR20.
+9. **AC-011-US6-09** **Given** S1 received a reminder, **When** S1 opens "Notifications", **Then** the reminder is in the same list as every other notification, it is counted in the unread count, it can be marked as read, and selecting it opens the page of the class. **Rules:** BR20.
+10. **AC-011-US6-10** **Given** the lecturers of class A and the Admin, **When** the reminder is created, **Then** none of them gets one. (D15) **Rules:** none.
 
 ---
 

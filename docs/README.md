@@ -7,6 +7,7 @@ Documents change through pull requests, like code. Create a folder when its firs
 | Feasibility report | [reports/feasibility-report.md](reports/feasibility-report.md) | 0.3 |
 | Stakeholder and viewpoint analysis | [requirements/stakeholder-analysis.md](requirements/stakeholder-analysis.md) | 0.4 |
 | System-wide requirements outline | [requirements/requirements-outline.md](requirements/requirements-outline.md) | 0.5 |
+| Business rules BR1–BR23 (single source; traced to stories, acceptance criteria and tests in [`specs/traceability.md`](../specs/traceability.md)) | [requirements/business-rules.md](requirements/business-rules.md) | 0.2, 0.5 |
 | Product backlog and release plan | [requirements/product-backlog.md](requirements/product-backlog.md) | 0.6 |
 | Definition of Done and sprint calendar | [process/definition-of-done.md](process/definition-of-done.md) | 0.8 |
 | SRS version 1 (Sprint 1 scope) | [requirements/srs-v1.md](requirements/srs-v1.md) | 1.3 |
