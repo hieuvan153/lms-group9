@@ -49,12 +49,12 @@ Reason: a seven-person student team must understand and explain all of it.
 
 - Every user story has acceptance scenarios (Given / When / Then) that can be run. A task is a goal with a check: "do X → verify by Y".
 - Tests for a story are written before its implementation and fail first.
-- Test levels: unit (services and policy, coverage goal 80%), integration (API with Supertest against a real PostgreSQL; database smoke test), system (Playwright journeys), acceptance (Product Owner with the checklist).
+- Test levels: unit (services and policy, coverage goal 80%; client logic such as form validation and data hooks), integration (API with Supertest against a real PostgreSQL; database smoke test), system (Playwright journeys), acceptance (Product Owner with the checklist).
 - Each rule has at least one allowed and one refused case. Access rules are tested per role.
 
 ## Technical Constraints
 
-- Stack: TypeScript everywhere; React + Vite + TanStack Query + shadcn/ui; NestJS + Prisma; PostgreSQL 18; Docker Compose with Caddy. Tests: Jest, Supertest, Playwright, k6.
+- Stack: TypeScript everywhere; React + Vite + TanStack Query + shadcn/ui; NestJS + Prisma; PostgreSQL 18; Docker Compose with Caddy. Tests: Jest, Supertest, Vitest with React Testing Library (web client), Playwright, k6.
 - Structure: API modules `auth`, `policy`, `admin`, `classes`, `materials`, `assessments`, `attempts`, `results`, `notifications` and the shared `prisma` package, with one-way dependencies as in `docs/architecture/architecture.md`. Client folders `app` → `features/<module>` → `shared`.
 - Sign-in: university Microsoft account (OpenID Connect) for students and lecturers; local password (Argon2) only for Admin and test accounts. Server-side sessions with an HttpOnly cookie; CSRF protection on state-changing requests.
 - Time: the server clock decides. Deadlines, release times and publication times are never taken from the client.
@@ -73,4 +73,4 @@ Reason: a seven-person student team must understand and explain all of it.
 
 This constitution overrides habits and personal preference. A plan that breaks a principle records the reason in its Complexity Tracking table and needs the Tech Lead's approval. Amendments are made by pull request, reviewed by the Product Owner and the Tech Lead, with the version and date updated below.
 
-**Version**: 1.0.0 | **Ratified**: pending team review | **Last Amended**: 2026-11-12
+**Version**: 1.1.0 | **Ratified**: pending team review | **Last Amended**: 2026-11-14

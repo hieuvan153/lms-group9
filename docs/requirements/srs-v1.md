@@ -20,7 +20,7 @@ Online Learning & Assessment System (LMS), Group 9. Course Milestone 2. Version 
 
 **Sign-in.** Students and lecturers sign in with their university Microsoft account. The LMS only accepts a Microsoft account whose e-mail belongs to the university's domain and already has an active LMS account, created by an Admin or by a roster import. Admin and test accounts sign in with a local password, which is temporary when the account is created and must be changed at the first sign-in.
 
-**Constraints.** No self-registration, no e-mail sending, no integration with other university systems. This version sets no rule that locks an account after failed sign-ins. A session ends after 12 hours without use or at sign-out.
+**Constraints.** No self-registration, no e-mail sending, no integration with other university systems. This version sets no rule that locks an account after failed sign-ins. A session ends after 24 hours without use or at sign-out.
 
 ## 3. Use cases in this version
 
@@ -494,7 +494,7 @@ Decided by the Product Owner and the Scrum Master on 13 Nov 2026:
 8. Download can be switched off only for PDF files and images.
 9. The Admin types the temporary password of an account. An Admin cannot suspend the own account or revoke the own Admin role.
 10. A lecturer and a course must each belong to a department.
-11. A session ends after 12 hours without use.
+11. A session ends after 24 hours without use.
 
 Still an assumption:
 

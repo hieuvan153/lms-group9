@@ -10,13 +10,13 @@ Create the monorepo that features 002 to 012 fill in: `backend/` (NestJS, modula
 
 ## Technical Context
 
-**Language/Version**: TypeScript (strict) on Node.js 24 LTS, pinned in `.nvmrc` and in both Dockerfiles
+**Language/Version**: TypeScript (strict) on Node.js 24 LTS (decided 14 Nov 2026), pinned in `.nvmrc` and in both Dockerfiles
 
-**Primary Dependencies**: NestJS, Prisma ORM 7.4 or later with `@prisma/adapter-pg`, class-validator and class-transformer, `@nestjs/config`, argon2 (seed passwords); React, Vite, TanStack Query, React Router, Tailwind CSS with shadcn/ui; Caddy; Docker Compose. Exact versions are the latest stable ones when task T002/T003 runs and are fixed by the lockfiles.
+**Primary Dependencies**: NestJS, Prisma ORM 7.4 or later with `@prisma/adapter-pg`, class-validator and class-transformer, `@nestjs/config`, argon2 (seed passwords); React, Vite, TanStack Query, React Router, Tailwind CSS with shadcn/ui; Caddy; Docker Compose. Development dependencies of the client for its unit tests: Vitest, jsdom, React Testing Library (`@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`). Exact versions are the latest stable ones when task T002/T003/T061 runs and are fixed by the lockfiles.
 
 **Storage**: PostgreSQL 18 (`db-data` volume), schema from `database/*.sql`; material files in the named volume `material-files`, mounted in the api container
 
-**Testing**: Jest (unit tests beside the code), Jest with Supertest (API tests in `backend/test/`), Playwright (`e2e/`), the existing SQL smoke test
+**Testing**: Jest (unit tests beside the code), Jest with Supertest (API tests in `backend/test/`), Vitest with React Testing Library (unit tests of the client beside the code in `frontend/src/`), Playwright (`e2e/`), the existing SQL smoke test
 
 **Target Platform**: Docker Engine on a team laptop (Windows, macOS or Linux); current Chrome, Edge, Firefox
 
@@ -34,10 +34,10 @@ Create the monorepo that features 002 to 012 fill in: `backend/` (NestJS, modula
 
 | Principle | Result |
 |---|---|
-| I. Requirements come first | Pass. The spec traces to plan task 1.7, NFR9, NFR11, the architecture and test plan section 4. Four assumptions are listed for confirmation; none contradicts a source. |
+| I. Requirements come first | Pass. The spec traces to plan task 1.7, NFR9, NFR11, the architecture and test plan section 4. Three assumptions are listed for confirmation (the seed department, browser journeys outside the pull-request checks, no coverage threshold for the client); none contradicts a source. |
 | II. The database guards data, the application guards access | Pass. Schema only from `database/*.sql`; `schema.prisma` is introspected and checked in CI; one rule-to-error mapping in `backend/src/prisma/`; the API runs as `lms_app`, which cannot change history rows. Access control itself is feature 002. |
 | III. Simplicity first | Pass. Three plain packages without a workspace tool; one Node script sets up the database for Docker, tests and developers; no cache, queue or extra service. Every dependency is justified in research.md. |
-| IV. Think before coding | Pass. Assumptions are in the spec; decisions and rejected alternatives in research.md; open questions at the end of this plan. |
+| IV. Think before coding | Pass. Assumptions are in the spec; decisions and rejected alternatives in research.md; the open questions of the draft were answered on 14 Nov 2026 (end of this plan). |
 | V. Surgical changes | Pass. Existing files changed: `docker-compose.yml`, `.env.example`, `README.md`, `.gitignore` (one line), `docs/architecture/architecture.md` (status paragraph). Nothing under `database/` is edited; two folders are added there. |
 | VI. Goal-driven, test-first work | Pass. Each story has runnable scenarios; tasks put the failing test before the code; one worked example per test level. |
 
@@ -113,14 +113,15 @@ backend/
     ├── common/envelope.api-spec.ts
     └── prisma/db-error.api-spec.ts, transaction.api-spec.ts, seed.api-spec.ts
 frontend/
-├── package.json, package-lock.json, vite.config.ts, tsconfig*.json, eslint.config.js
+├── package.json, package-lock.json, vite.config.ts (also the Vitest `test` block), tsconfig*.json, eslint.config.js
 ├── index.html, components.json, Dockerfile (build → Caddy image), Caddyfile
 └── src/
     ├── main.tsx, index.css
-    ├── app/App.tsx, app/router.tsx, app/HomePage.tsx
+    ├── app/App.tsx, app/router.tsx, app/HomePage.tsx, app/HomePage.test.tsx
     ├── features/{auth,admin,classes,materials,assessments,attempts,results,notifications}/routes.tsx
-    ├── shared/api/http.ts, shared/api/query-client.ts
-    └── shared/ui/                   shadcn/ui components (button, card at first)
+    ├── shared/api/http.ts, shared/api/http.test.ts, shared/api/query-client.ts
+    ├── shared/ui/                   shadcn/ui components (button, card at first)
+    └── test/setup.ts, test/render.tsx   set-up of the client unit tests; `renderWithProviders`
 e2e/
 ├── package.json, package-lock.json, playwright.config.ts
 └── tests/smoke.spec.ts
@@ -154,7 +155,7 @@ npm scripts: `db:setup`, `db:reset` (= `db:setup -- --reset`), `db:pull` (`prism
 
 ### D3. Prisma
 
-- `prisma/schema.prisma`: only the `generator` and `datasource` blocks are written by hand, once (driver adapter `@prisma/adapter-pg`, `previewFeatures = ["partialIndexes"]` as the Database Design requires for the partial unique indexes). Everything else comes from `prisma db pull`. Model and enum names stay exactly as in the SQL (`users`, `classes`, `material_publications`, `enrollment_status`): no renaming, so the file is never edited by hand.
+- `prisma/schema.prisma`: only the `generator` and `datasource` blocks are written by hand, once (driver adapter `@prisma/adapter-pg`, `previewFeatures = ["partialIndexes"]` as the Database Design requires for the partial unique indexes). Everything else comes from `prisma db pull`. Model and enum names stay exactly as in the SQL (`users`, `classes`, `material_publications`, `enrollment_status`): no renaming, so the file is never edited by hand. (Decided 14 Nov 2026: the model of table `classes` is `classes`, not `CourseClass`.)
 - `PrismaService` extends the generated client and adds `transaction<T>(work: (tx) => Promise<T>): Promise<T>`, a thin wrapper around the interactive transaction of Prisma. Services receive `tx` and pass it on; they never call `$transaction` themselves. The other operations of the design class (`findUnique`, `findMany`, `create`, `update`, `upsert`) are the delegates of the generated client (`prisma.users.findUnique(...)`), as the note under the class table in `class-diagram.md` says.
 - `DbClock.now(): Promise<Date>` runs `SELECT now()`. Services use it for every time they compare or store (release windows, `published_at`, `valid_to`, `ended_at`). API tests replace it with `overrideProvider(DbClock)`.
 - Views are not introspected in this feature (no Sprint 1 story reads them).
@@ -170,7 +171,7 @@ npm scripts: `db:setup`, `db:reset` (= `db:setup -- --reset`), `db:pull` (`prism
 
 - `EnvelopeInterceptor`: a handler result `x` becomes `{ success: true, data: x, error: null }`; a `Page<T>` (`{ items, total, page, limit }`) becomes `data: items` plus `meta`; `undefined` with status 204 stays empty. Handlers that return a `StreamableFile` or use the response object directly (redirects) are not wrapped.
 - `ApiError(status, code, message)` extends `HttpException`. Helpers: `notAllowed()` → 403 `not_allowed` "Not allowed"; `notFound()` → 404 `not_found`; `ruleRefused(code, message)` → 409; `unprocessable(code, message)` → 422.
-- `ApiExceptionFilter` (global): `ApiError` → its status and code; class-validator failure → 400 `validation_failed`, message = the validator messages joined with "; "; other `HttpException` → its status with code `not_found` (404), `file_too_large` (413) or `http_error`; database rule → D4; anything else → 500 `internal_error` "Something went wrong. Reference: <request id>" and the stack trace in the log.
+- `ApiExceptionFilter` (global): `ApiError` → its status and code; class-validator failure → 400 `validation_failed`, message = the validator messages joined with "; " (decided 14 Nov 2026: the envelope gets no per-field errors; a form validates in the browser as well and shows this message as one text); other `HttpException` → its status with code `not_found` (404), `file_too_large` (413) or `http_error`; database rule → D4; anything else → 500 `internal_error` "Something went wrong. Reference: <request id>" and the stack trace in the log.
 - Global `ValidationPipe` with `whitelist`, `forbidNonWhitelisted`, `transform`.
 - `PageQueryDto`: `page` integer ≥ 1 default 1; `limit` integer 1 to 100 default 20.
 - `RequestLoggerMiddleware`: takes `X-Request-Id` from the request or creates a UUID, returns it in the response header, and writes one line per request to standard output: time, method, path, status, duration in ms, user id (set by feature 002), request id. Request bodies, cookies and headers are not logged.
@@ -195,11 +196,12 @@ Exports `seed(prisma, options)` and runs it when called as a script. Reads `seed
 - `app/router.tsx` builds the route tree from `features/<module>/routes.tsx` (each exports `routes: RouteObject[]`, empty for now) so a feature adds screens without editing another feature's files.
 - `app/HomePage.tsx` calls `GET /api/health` through `http` and shows "API: ok, database: ok" or the error message. Feature 002 replaces it by the role home page.
 - Vite development server proxies `/api` to `http://localhost:3000`.
+- Unit tests (decided 14 Nov 2026). Vitest runs `src/**/*.test.ts` and `src/**/*.test.tsx` in the `jsdom` environment; its settings are the `test` block of `vite.config.ts`, so the tests use the same aliases and plugins as the build. `src/test/setup.ts` loads the matchers of `@testing-library/jest-dom` and unmounts the rendered component after each test. `src/test/render.tsx` exports `renderWithProviders(ui, { route })`, which wraps a component in a fresh `QueryClient` (no retry) and a `MemoryRouter`. A test file sits next to the file it tests: under `features/<module>/` for the screens of a feature, and next to the file for the few tests of `app/` and `shared/api/`. A component test replaces `shared/api/http` with `vi.mock`; `http.test.ts` stubs `fetch`; no request leaves the test process. The tests cover client logic only (form validation, data hooks, what is rendered per role or state), not what a Playwright journey already shows. No coverage threshold is set for the client. Script: `npm test` (`vitest run`).
 
 ### D10. CI
 
 - `backend.yml`: on pull requests and pushes to `main` that touch `backend/**`, `database/**` or the workflow. Service `postgres:18`. Steps: `npm ci`; `npm run db:setup` (database `lms`); `npm run db:check`; `npm run lint`; `npm run format:check`; `npm run typecheck`; `npm test` (unit, coverage threshold); `npm run test:api`; `npm run build`. Throwaway credentials for the CI container only, as in the existing `database.yml`.
-- `frontend.yml`: on changes under `frontend/**`: `npm ci`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build`.
+- `frontend.yml`: on changes under `frontend/**`: `npm ci`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (client unit tests), `npm run build`.
 - The existing `database.yml` (SQL smoke test) is unchanged.
 
 ## Database rules and API errors
@@ -222,8 +224,11 @@ Other errors of the skeleton: 400 `validation_failed`, 404 `not_found`, 413 `fil
 |---|---|---|
 | Unit | `ruleIdOf` on recorded error shapes; `EnvelopeInterceptor`; `ApiExceptionFilter`; settings validation; health controller | `backend/src/**/*.spec.ts` |
 | API | health up and down; envelope for object, page, 400, 404, 500; the five rule kinds; transaction rollback; seed content; reset guard | `backend/test/**` |
+| Client unit | `http`: envelope unwrapped, `ApiError` on a failure, non-JSON answer; `HomePage`: the ok text and the error message | `frontend/src/shared/api/http.test.ts`, `frontend/src/app/HomePage.test.tsx` |
 | System | start page shows "API: ok, database: ok" through the proxy | `e2e/tests/smoke.spec.ts` |
-| Manual | clean clone to start page with a stopwatch (SC-001); CI checks on three deliberately broken pull requests | quickstart.md |
+| Manual | clean clone to start page with a stopwatch (SC-001); CI checks on four deliberately broken pull requests | quickstart.md |
+
+The two client unit tests are the worked example that features 002 to 012 copy: one unit-test task per user story that has client tasks, written before the client code of that story.
 
 ## Complexity Tracking
 
@@ -231,9 +236,19 @@ No violation of the constitution; nothing to justify.
 
 ## Open questions
 
-1. **API database role.** `database/setup/app_role.sql` is a new file under `database/` (rights only). The database owner should approve it, and say whether the grants belong in the baseline scripts instead.
-2. **Prisma migrations.** `CONTRIBUTING.md` ("every schema change ships as a migration") and the Database Design ("`prisma migrate dev --create-only`") still describe migrations. The constitution says the SQL scripts are the only source and generated migrations are not used; this plan follows the constitution. The two documents should be corrected through change control.
-3. **Model name for `classes`.** The Database Design suggests the Prisma model name `CourseClass` with `@@map("classes")`. This plan keeps the introspected name `classes` so that `schema.prisma` is never edited by hand (`specs/README.md`). `classes` is not a reserved word.
-4. **Field-level validation errors.** The shared envelope has only `code` and `message`. The skeleton joins the validator messages in `message`. If screens need to mark single fields from the server answer, `specs/README.md` must be extended; until then forms also validate in the browser.
-5. **Web client unit tests.** None are planned (assumption in the spec). If the team wants them, the test runner must be added to the constitution, which lists Jest, Supertest, Playwright and k6.
-6. **Node.js version.** Node.js 24 LTS is assumed. The Tech Lead confirms the version when `.nvmrc` is committed.
+None. The six questions of the draft were answered on 14 Nov 2026; see below.
+
+## Decisions of 14 Nov 2026
+
+From `Questions_Human.md`, section E. One answer changes the design:
+
+- **Client unit tests (E8; open question 5 of the draft).** The web client gets unit tests with Vitest and React Testing Library, which the constitution now lists. This feature installs and wires them (D9: dependencies, the `test` block of `vite.config.ts`, `src/test/setup.ts`, `src/test/render.tsx`, the script `test`), adds the step "unit tests" to `frontend.yml` (D10) and writes two tests as the worked example (`http.test.ts`, `HomePage.test.tsx`). Tasks T061 and T062 are new; T042, T045, T055 and T057 changed.
+
+Answered as assumed, no change to the design:
+
+- E3: a refusal by a business rule answers 409 with the rule id (D4).
+- E4 (open question 2): the SQL scripts are the only source of schema changes; no Prisma migrations. `CONTRIBUTING.md` and the Database Design are corrected outside this feature.
+- E5 (open question 1): `database/setup/app_role.sql` stays a separate file.
+- E6 (open question 3): the Prisma model of table `classes` keeps the introspected name `classes` (D3).
+- E7 (open question 4): validation errors are joined in one `message`; forms also validate in the browser (D5).
+- E9 (open question 6): Node.js 24 LTS.

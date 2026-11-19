@@ -26,7 +26,7 @@ description: "Task list for feature 004 Learning materials"
 | Person | Tasks |
 |---|---|
 | Backend developer | T001–T008, T010–T014, T016–T020, T026–T030, T032–T038, T044–T045, T049–T052, T057, T061 |
-| Frontend developer | T009, T021–T025, T039–T043, T053–T055, T059 |
+| Frontend developer | T009, T021–T025, T039–T043, T053–T055, T059, T067–T069 |
 | Tester | T015, T031, T046–T048, T056, T058, T060, T062–T063 |
 
 The tester writes the Playwright journeys and the decision-table test from test plan section 5.3; the backend developer reviews them.
@@ -81,8 +81,9 @@ The tester writes the Playwright journeys and the decision-table test from test 
 
 ### Frontend for User Story 1
 
+- [ ] T067 [P] [US1] Write the client unit tests of story 1 (Vitest and React Testing Library from feature 001, `renderWithProviders`, `shared/api/http` replaced by `vi.mock`). `frontend/src/features/materials/UploadDialog.test.tsx`: for a new material a missing title marks the field and sends nothing; in the mode "File" a file named `setup.exe` shows "This file type is not allowed." and sends nothing; a `File` whose `size` is stubbed to 52,428,801 shows the size message and sends nothing, one of exactly 52,428,800 is sent; the request is multipart with the text fields before the part `file`; in the mode "Link" `ftp://files.example.org/a.pdf` and plain text mark the field and send nothing, `https://example.org/reading` is sent as `externalUrl` without a file; changing the mode clears the other input, so a request never carries both; for a new version the dialog shows the change note and no title; the message of a 413 or 422 answer is shown in the dialog, which stays open → verify: `npm test` in `frontend/` fails because the dialog does not exist
 - [ ] T021 [P] [US1] Add to `frontend/src/features/materials/api.ts` the hooks `useCourseMaterials(courseId)`, `useMaterial(materialId)`, `useCreateMaterial(courseId)`, `useUploadVersion(materialId)` (multipart through `http.upload`) and the helper `versionFileUrl(versionId, download?)` → verify: `npm run typecheck`
-- [ ] T022 [US1] Write `frontend/src/features/materials/UploadDialog.tsx` (UI 5 note 5: for a new material title, category and description; for both modes a choice "File" or "Link", the file chooser limited to the allowed endings with the text "PDF, Word, PowerPoint, Excel, image or zip, up to 50 MB", a link field, a change note for new versions; ending and size checked in the browser before sending; the server message of 400, 413 and 422 shown in the dialog; "Cancel" left of "Upload") → verify: quickstart.md part A steps 2 to 5
+- [ ] T022 [US1] Write `frontend/src/features/materials/UploadDialog.tsx` (UI 5 note 5: for a new material title, category and description; for both modes a choice "File" or "Link", the file chooser limited to the allowed endings with the text "PDF, Word, PowerPoint, Excel, image or zip, up to 50 MB", a link field, a change note for new versions; ending and size checked in the browser before sending; the server message of 400, 413 and 422 shown in the dialog; "Cancel" left of "Upload") → verify: T067 passes; quickstart.md part A steps 2 to 5
 - [ ] T023 [US1] Write the first version of `frontend/src/features/materials/PublishMaterialPage.tsx` (table of the course's materials with title, category, newest version and number of versions; "New material"; per row "Upload version" and a "Versions" panel listing number, file name or link, size, change note, uploader, time and "Open"; operation `uploadVersion(file, note)`) and show it in `ClassMaterialsTab.tsx` when `myRole` is `responsible` or `supporting` → verify: quickstart.md part A steps 1, 2 and 6; T015 passes
 - [ ] T024 [P] [US1] Write `frontend/src/features/materials/SyllabusPage.tsx` (Admin: syllabus materials of the course with their versions; "Upload syllabus" with title and file or link; "New version" with a change note) at `/admin/courses/:courseId/syllabus` behind `RequireRole` → verify: quickstart.md part A step 8
 - [ ] T025 [P] [US1] Add the link "Syllabus" per course row to `frontend/src/features/classes/CoursesPage.tsx` (a plain link to `/admin/courses/<id>/syllabus`; no import from `features/materials`) → verify: `npm run lint` passes; the link opens the syllabus page
@@ -117,10 +118,11 @@ The tester writes the Playwright journeys and the decision-table test from test 
 
 ### Frontend for User Story 2
 
+- [ ] T068 [P] [US2] Write the client unit tests of story 2 (Vitest and React Testing Library from feature 001, `renderWithProviders`, `shared/api/http` replaced by `vi.mock`). `frontend/src/features/materials/PublishDialog.test.tsx`: "Allow download" is ticked by default; with a PDF or image version chosen (file ending pdf, png, jpg, jpeg, gif or webp) it can be unticked and `allowDownload` false is sent; with any other file, or a link, the box is disabled and ticked; changing the version from a PDF to a `.docx` while the box is unticked ticks it again (decided 13 Nov 2026: download can be switched off only for PDF files and images); an end time that is not after the release time shows "The end time must be after the release time." and sends nothing; a chapter or week number outside 1 to 99 marks the field; release time and end time are sent as ISO date-time with offset and left out when empty; the message of a 409 answer (`download_required`, `ck_material_publications_window`) is shown in the dialog, which stays open. `frontend/src/features/materials/PublishMaterialPage.test.tsx`: the state label follows `visibility` (Shown, Scheduled, Expired, Hidden, Draft) and is "Not placed" for a material without an entry in the class; the middle button is "Publish" for no entry and for `status` `draft`, "Hide" for `published`, "Show" for `hidden`; with `myRole` `supporting` the buttons "Publish", "Hide", "Show", "Change version" and "Release settings" are not rendered and "Place" is; in a class with `readOnly` true no write action is rendered → verify: `npm test` in `frontend/` fails because the dialog does not exist and the page has no publication columns yet
 - [ ] T038 [P] [US2] Add to `frontend/src/features/materials/api.ts` the hooks `useClassPublications(classId)`, `usePlace(classId)`, `usePublish(classId)`, `useUpdatePublication()`, `useSwitchVersion()`, `useHide()`, `useShow()`, `usePublicationHistory(id)`; each mutation invalidates the class publications → verify: `npm run typecheck`
-- [ ] T039 [US2] Extend `frontend/src/features/materials/PublishMaterialPage.tsx` to UI 5 notes 1 to 4: join the course's materials with the class's publications in the browser; columns newest version, version in this class with chapter or week, order and release time, and the state label Shown, Scheduled, Expired, Hidden, Draft or Not placed; the middle button "Publish" / "Hide" / "Show" by state, "Change version", "Release settings" for the responsible lecturer only (not rendered for others); "Place" for all class lecturers; "History"; no write action in a closed class; operations `publish(versionId, unit, releaseAt)`, `switchVersion(versionId)`, `hide()`, `show()` → verify: quickstart.md part B steps 1, 9
-- [ ] T040 [US2] Write `frontend/src/features/materials/PublishDialog.tsx` (UI 5 notes 6, 7: version select, chapter or week with number, order, optional release time and end time in local time sent as ISO with offset, "Allow download" ticked by default with the hint "Students will not be able to open this file." when unticked for a file that is not a PDF or image; the server message of a 409 shown in the dialog; "Cancel" left of "Publish") and `frontend/src/features/materials/PlaceDialog.tsx` (chapter or week, number, order) → verify: quickstart.md part B steps 2, 3, 6
-- [ ] T041 [US2] Write `frontend/src/features/materials/ChangeVersionDialog.tsx` (list of versions with the published one marked, optional note) and `frontend/src/features/materials/ConditionsDialog.tsx` ("Release settings": release time, end time, "Allow download"; the window message of the server shown in place) → verify: quickstart.md part B steps 4, 5, 8
+- [ ] T039 [US2] Extend `frontend/src/features/materials/PublishMaterialPage.tsx` to UI 5 notes 1 to 4: join the course's materials with the class's publications in the browser; columns newest version, version in this class with chapter or week, order and release time, and the state label Shown, Scheduled, Expired, Hidden, Draft or Not placed; the middle button "Publish" / "Hide" / "Show" by state, "Change version", "Release settings" for the responsible lecturer only (not rendered for others); "Place" for all class lecturers; "History"; no write action in a closed class; operations `publish(versionId, unit, releaseAt)`, `switchVersion(versionId)`, `hide()`, `show()` → verify: the `PublishMaterialPage` cases of T068 pass; quickstart.md part B steps 1, 9
+- [ ] T040 [US2] Write `frontend/src/features/materials/PublishDialog.tsx` (UI 5 notes 6, 7: version select, chapter or week with number, order, optional release time and end time in local time sent as ISO with offset, "Allow download" ticked by default, to be unticked only for a PDF or image version and otherwise disabled and ticked (decided 13 Nov 2026; see T066); the server message of a 409 shown in the dialog; "Cancel" left of "Publish") and `frontend/src/features/materials/PlaceDialog.tsx` (chapter or week, number, order) → verify: the `PublishDialog` cases of T068 pass; quickstart.md part B steps 2, 3, 6
+- [ ] T041 [US2] Write `frontend/src/features/materials/ChangeVersionDialog.tsx` (list of versions with the published one marked, optional note) and `frontend/src/features/materials/ConditionsDialog.tsx` ("Release settings": release time, end time, "Allow download" with the same PDF-or-image rule as in `PublishDialog`; the window message of the server shown in place) → verify: quickstart.md part B steps 4, 5, 8
 - [ ] T042 [P] [US2] Write `frontend/src/features/materials/HistoryDialog.tsx` (UI 5 note 8: version number, file name or link, who, when, note; newest first) → verify: quickstart.md part B step 5
 - [ ] T043 [US2] Run `e2e/tests/materials-publish.spec.ts` against the finished dialogs and fix what fails → verify: T031 passes except the student steps, which pass after T055
 
@@ -151,9 +153,10 @@ The tester writes the Playwright journeys and the decision-table test from test 
 
 ### Frontend for User Story 3
 
+- [ ] T069 [P] [US3] Write the client unit tests of story 3 (Vitest and React Testing Library from feature 001, `renderWithProviders`, `shared/api/http` replaced by `vi.mock`). `frontend/src/features/materials/ClassMaterialsPage.test.tsx`: the entries are grouped under "Chapter n" and "Week n" in the order of the list; "Open" is rendered only when `canOpenInBrowser` is true; "Download" only for a file with `allowDownload` true; with `allowDownload` false the entry has the label "View only" and no "Download"; an entry of kind `link` has only "Open link", pointing to `externalUrl` with `target="_blank"` and `rel="noopener noreferrer"`; an empty list shows "No materials have been released yet." `frontend/src/features/materials/MaterialLinkPage.test.tsx`: a 403 answer of `GET /api/publications/:id` shows "Not allowed"; a 200 answer shows the one entry with the same actions as in the list → verify: `npm test` in `frontend/` fails because the pages do not exist
 - [ ] T053 [P] [US3] Add to `frontend/src/features/materials/api.ts` the hook `usePublication(id)` and the helpers `publicationFileUrl(id)` and `publicationDownloadUrl(id)` → verify: `npm run typecheck`
-- [ ] T054 [US3] Write `frontend/src/features/materials/ClassMaterialsPage.tsx` (UI 3: `load()`, `openMaterial(publicationId)`; groups "Chapter n" and "Week n" in order; per entry title, category, type and size; "Open" for PDF and images in a new tab; "Download" unless "View only"; "Open link" in a new tab with `rel="noopener noreferrer"`; label "View only"; empty state "No materials have been released yet.") and show it in `frontend/src/features/materials/ClassMaterialsTab.tsx` when `myRole` is `student` → verify: quickstart.md part C steps 1, 2, 6, 8
-- [ ] T055 [US3] Write `frontend/src/features/materials/MaterialLinkPage.tsx` at `/classes/:classId/materials/:publicationId` (the one entry with its actions, or "Not allowed" on 403) and add the route to `frontend/src/features/materials/routes.tsx` → verify: quickstart.md part C step 9; T047, T048 and the student steps of T031 pass
+- [ ] T054 [US3] Write `frontend/src/features/materials/ClassMaterialsPage.tsx` (UI 3: `load()`, `openMaterial(publicationId)`; groups "Chapter n" and "Week n" in order; per entry title, category, type and size; "Open" for PDF and images in a new tab; "Download" unless "View only"; "Open link" in a new tab with `rel="noopener noreferrer"`; label "View only"; empty state "No materials have been released yet.") and show it in `frontend/src/features/materials/ClassMaterialsTab.tsx` when `myRole` is `student` → verify: the `ClassMaterialsPage` cases of T069 pass; quickstart.md part C steps 1, 2, 6, 8
+- [ ] T055 [US3] Write `frontend/src/features/materials/MaterialLinkPage.tsx` at `/classes/:classId/materials/:publicationId` (the one entry with its actions, or "Not allowed" on 403) and add the route to `frontend/src/features/materials/routes.tsx` → verify: the `MaterialLinkPage` cases of T069 pass; quickstart.md part C step 9; T047, T048 and the student steps of T031 pass
 
 **Checkpoint**: the Sprint 1 goal is met: an enrolled student opens a material published by the responsible lecturer
 
@@ -178,15 +181,15 @@ The tester writes the Playwright journeys and the decision-table test from test 
 - US1 needs T004–T007. T020 needs T016–T019.
 - US2 needs US1 (materials and versions exist through the API; tests use factories, so the backend of US2 can start after Phase 2). T037 needs T032–T036.
 - US3 backend needs only Phase 2 and factory publications; it can be built in parallel with US2 by a second backend developer. T051 needs T049, T050.
-- Client: T023 needs T021, T022 and the class frame of feature 003; T039 needs T038; T054, T055 need T053.
+- Client: T023 needs T021, T022 and the class frame of feature 003; T039 needs T038; T054, T055 need T053. The client unit-test task of a story (T067, T068, T069) is written before the client tasks of that story.
 - The journeys T031, T047, T048 need the screens of all three stories and the roster page of feature 003 (for T048).
 
 ### Parallel opportunities
 
 - T003–T005, T007–T010 in Phase 2.
-- T011–T015 together; T021, T024, T025 while the backend developer does T016–T020.
-- T026–T031 together; T038, T042 while the backend developer does T032–T037.
-- T044–T048 together; T053 while the backend developer does T049–T052.
+- T011–T015 together; T067, T021, T024, T025 while the backend developer does T016–T020.
+- T026–T031 together; T068, T038, T042 while the backend developer does T032–T037.
+- T044–T048 together; T069 and T053 while the backend developer does T049–T052.
 - US2 backend and US3 backend by two people after Phase 2.
 
 ## Implementation Strategy
@@ -201,12 +204,12 @@ The tester writes the Playwright journeys and the decision-table test from test 
 |---|---|---|
 | US1 | 1 new material with a file | `materials.api-spec.ts` "create with file" |
 | US1 | 2 new version with note | `versions.api-spec.ts` "next version"; `materials-upload.spec.ts` (T-2.1-1) |
-| US1 | 3 forbidden type | `materials.api-spec.ts`, `versions.api-spec.ts` "setup.exe"; `materials-upload.spec.ts` (T-2.1-2) |
+| US1 | 3 forbidden type | `materials.api-spec.ts`, `versions.api-spec.ts` "setup.exe"; `UploadDialog.test.tsx` "file type"; `materials-upload.spec.ts` (T-2.1-2) |
 | US1 | 4 link as version | `materials.api-spec.ts` "create with link"; `materials-upload.spec.ts` (T-2.1-3) |
 | US1 | 5 exactly 50 MB | `versions.api-spec.ts` "exact limit" (T-2.1-4) |
-| US1 | 6 one byte over | `versions.api-spec.ts` "over limit" (T-2.1-5) |
-| US1 | 7 not a web link | `materials.api-spec.ts` "bad link" |
-| US1 | 8 missing title, both, neither | `materials.api-spec.ts` "400 cases" |
+| US1 | 6 one byte over | `versions.api-spec.ts` "over limit" (T-2.1-5); `UploadDialog.test.tsx` "size limit" (check in the browser) |
+| US1 | 7 not a web link | `materials.api-spec.ts` "bad link"; `UploadDialog.test.tsx` "link" |
+| US1 | 8 missing title, both, neither | `materials.api-spec.ts` "400 cases"; `UploadDialog.test.tsx` "title", "never both" |
 | US1 | 9 lecturer not of the course | `materials.api-spec.ts` "403 cases" |
 | US1 | 10 versions listed and openable | `versions.api-spec.ts` "old version file"; `materials.service.spec.ts` |
 | US1 | 11 Admin syllabus | `syllabus.api-spec.ts` "create", "new version" |
@@ -216,7 +219,7 @@ The tester writes the Playwright journeys and the decision-table test from test 
 | US2 | 2 release time tomorrow | `publish.api-spec.ts` "scheduled"; `materials-publish.spec.ts` (T-2.2-3) |
 | US2 | 3 supporting lecturer, Admin | `publish.api-spec.ts` "403"; `materials-publish.spec.ts` (T-2.2-1) |
 | US2 | 4 other course | `publish.api-spec.ts` "same_course"; `materials-publish.spec.ts` (T-2.2-4) |
-| US2 | 5 end not after release | `publish.api-spec.ts` "window"; `placement.api-spec.ts` "bad window" |
+| US2 | 5 end not after release | `publish.api-spec.ts` "window"; `placement.api-spec.ts` "bad window"; `PublishDialog.test.tsx` "end time" |
 | US2 | 6 switch version | `switch-hide-show.api-spec.ts` "switch"; `materials-publish.spec.ts` (T-2.2-2) |
 | US2 | 7 hide | `switch-hide-show.api-spec.ts` "hide"; `materials-student.spec.ts` (T-2.3-2) |
 | US2 | 8 show | `switch-hide-show.api-spec.ts` "show" |
@@ -225,22 +228,23 @@ The tester writes the Playwright journeys and the decision-table test from test 
 | US2 | 11 place and move as draft | `placement.api-spec.ts` |
 | US2 | 12 closed class | `closed-class.api-spec.ts` |
 | US2 | 13 wrong or same version | `switch-hide-show.api-spec.ts` "other material", "unchanged" |
-| US2 | 14 lecturer view with states and history | `publication-view.spec.ts`; `switch-hide-show.api-spec.ts` "history" |
+| US2 | 14 lecturer view with states and history | `publication-view.spec.ts`; `switch-hide-show.api-spec.ts` "history"; `PublishMaterialPage.test.tsx` "state label", "supporting lecturer" |
 | US2 | FR-018 audit | `audit.api-spec.ts` |
+| US2 | Edge case and FR-021: download off only for PDF files and images | the cases of T064 (`download_required`); `PublishDialog.test.tsx` "Allow download"; `materials-publish.spec.ts` (T066) |
 | US3 | 1 list and open | `file-download.api-spec.ts` "list", "inline"; `access-decision-table.api-spec.ts` R1; `materials-student.spec.ts` (T-2.3-1) |
 | US3 | 2 hidden by direct link | `access-decision-table.api-spec.ts` R4; `materials-student.spec.ts` (T-2.3-2) |
 | US3 | 3 not enrolled | `access-decision-table.api-spec.ts` R5; `materials-student.spec.ts` (T-2.3-3) |
-| US3 | 4 download not allowed | `file-download.api-spec.ts` "allowDownload false"; `materials-student.spec.ts` (T-2.3-4) |
+| US3 | 4 download not allowed | `file-download.api-spec.ts` "allowDownload false"; `ClassMaterialsPage.test.tsx` "View only"; `materials-student.spec.ts` (T-2.3-4) |
 | US3 | 5 at the release time | `access-decision-table.api-spec.ts` R1 boundary (T-2.3-5) |
 | US3 | 6 one second before | `access-decision-table.api-spec.ts` R2 (T-2.3-6) |
 | US3 | 7 after the end time | `access-decision-table.api-spec.ts` R3 (T-2.3-7) |
 | US3 | 8 class lecturer and hidden | `access-decision-table.api-spec.ts` R6; `materials-student.spec.ts` (T-2.3-8) |
 | US3 | 9 lecturer without assignment | `access-decision-table.api-spec.ts` R7; `materials-student.spec.ts` (T-2.3-9) |
-| US3 | 10 other files download, link opens | `file-download.api-spec.ts` "docx", "link"; `materials-publish.spec.ts` (T-2.1-3) |
+| US3 | 10 other files download, link opens | `file-download.api-spec.ts` "docx", "link"; `ClassMaterialsPage.test.tsx` "actions by kind"; `materials-publish.spec.ts` (T-2.1-3) |
 | US3 | 11 suspended enrollment | `file-download.api-spec.ts` "enrollment status"; `materials-student.spec.ts` (T-1.5-1, T-1.5-3) |
 | US3 | 12 closed class | `closed-class.api-spec.ts` "student still opens"; `materials-student.spec.ts` (T-1.2-4) |
 | US3 | 13 draft entry | `placement.api-spec.ts` "student"; `access-decision-table.api-spec.ts` R4 draft |
-| US3 | 14 other class, made-up id | `access-decision-table.api-spec.ts` "random id identical" |
+| US3 | 14 other class, made-up id | `access-decision-table.api-spec.ts` "random id identical"; `MaterialLinkPage.test.tsx` "Not allowed" |
 | US3 | 15 current version only | `switch-hide-show.api-spec.ts` "student gets version 2" |
 | US3 | 16 Admin | `access-decision-table.api-spec.ts` "Admin 403" |
 
@@ -248,4 +252,14 @@ The tester writes the Playwright journeys and the decision-table test from test 
 
 - [ ] T064 [P] [US2] Add to `backend/test/materials/publication.api-spec.ts`: publish a .docx version with `allowDownload` false → 409 `download_required`; the same for a PDF → 201; switch a view-only PDF publication to a .docx version → 409 `download_required` → verify: fails before T065
 - [ ] T065 [US2] In `backend/src/materials/materials.service.ts` (`publish`, `updatePublication`, `switchVersion`) refuse `allowDownload` false unless the version is a PDF or an image → verify: T064 passes
-- [ ] T066 [US2] In `frontend/src/features/materials/PublishMaterialPage.tsx` hide or disable switching "Allow download" off for versions that are not PDF or image → verify: `e2e/tests/materials-publish.spec.ts` shows the option disabled for the Word file of the seed
+- [ ] T066 [US2] In `frontend/src/features/materials/PublishMaterialPage.tsx` hide or disable switching "Allow download" off for versions that are not PDF or image → verify: the "Allow download" cases of T068 pass; `e2e/tests/materials-publish.spec.ts` shows the option disabled for a Word file (`notes.docx` of `e2e/fixtures/files/`, uploaded in the journey; the seed has PDF files only)
+
+## Changes after the decisions of 14 Nov 2026
+
+The web client gets unit tests with Vitest and React Testing Library (`Questions_Human.md` E8). Three new tasks, numbered on from T066 and placed first under "Frontend for User Story" of their story; they run with `npm test` in `frontend/` (feature 001, T061):
+
+- T067 (story 1): upload form (file ending, size limit, link, exactly one of file and link).
+- T068 (story 2): publish form, including the rule of 13 Nov 2026 that download can be switched off only for PDF files and images, and the lecturer page (state labels, actions by state, role and closed class).
+- T069 (story 3): students' materials page and the page of one material opened by its address.
+
+The client tasks T022, T039, T040, T054, T055 and T066 name these tests in their verification. T040 and T041 now state the PDF-or-image rule instead of the earlier warning text, and T066 is checked with a Word file uploaded in the journey, because the seed has PDF files only. No backend task changes. E3 (a refusal by a business rule answers 409 with the rule id) is confirmed; the 422 of T006 and T011 (`file_type_not_allowed`) is a file of a type that is not allowed, not a business rule, and stays.

@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,11 +31,9 @@
 
 ## Notes
 
-- **Two [NEEDS CLARIFICATION] markers remain.** Both have a default that the plan implements, so development can start; the Product Owner must answer them before the spec is approved:
-  1. Story 2, scenario 13: do draft classes appear in "My classes" of lecturers and students? (UI sketch 2 lists the lecturer case as open.)
-  2. Story 5, scenario 12: which changes of enrollment status are allowed: any change (UC-12) or only those drawn in State diagram 2?
+- **No [NEEDS CLARIFICATION] marker remains.** The two of the draft were answered on 13 Nov 2026: draft classes are not listed in "My classes" (story 2, scenario 13), and an enrollment status may be changed to any other status with a reason (story 5, scenario 12). The answer of 14 Nov 2026 (unit tests for the web client) changes no requirement and is listed at the end of the spec.
 - ".xlsx" and "Excel" appear in the spec because the file format is a requirement of US-1.4 and UC-11, not a design choice.
-- Three assumptions deserve a confirmation at backlog refinement because the sources are silent: an existing student code with another e-mail in the file is enrolled by its code; an account found by e-mail without a student code receives the Student role; the roster is visible only to the Admin and the delegated responsible lecturer.
+- Two assumptions deserve a confirmation at backlog refinement because the sources are silent: an account found by e-mail without a student code receives the Student role; the roster is visible only to the Admin and the delegated responsible lecturer. The third of the draft is decided (13 Nov 2026): an existing student code with another e-mail in the file is rejected.
 - The SRS and the schema disagree on one point that affects this spec: UC-17 creates a course with code, title and credits, the schema also requires a department. The spec follows the schema and says so.
 - SC-002 (200 rows in 30 seconds) is a target chosen for this spec; the requirements documents set no performance figure for the import.
 - T-1.2-4 (a student still opens a published material after the class is closed) and the "S2 opens M1" halves of T-1.5-1 and T-1.5-3 need the materials of feature 004 and are tested there; this feature tests the class page and "My classes" for the same situations.

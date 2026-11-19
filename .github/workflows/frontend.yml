@@ -1,0 +1,41 @@
+name: frontend
+
+on:
+  pull_request:
+    paths:
+      - "frontend/**"
+      - ".github/workflows/frontend.yml"
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/frontend.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: install
+        run: npm ci
+      # The steps "lint" and "format check" of the project skeleton are added when
+      # the ESLint configuration exists and the sources are formatted.
+      - name: types
+        run: npm run typecheck
+      - name: unit tests
+        run: npm test
+      - name: build
+        run: npm run build
+      - name: no demo data in the production bundle
+        run: "! grep -rlE 'demo-csrf-token|handleMockRequest' dist"

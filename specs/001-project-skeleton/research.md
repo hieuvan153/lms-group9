@@ -1,6 +1,6 @@
 # Research: Project skeleton
 
-Only decisions that had a real alternative. The stack itself (TypeScript, NestJS, Prisma, PostgreSQL 18, React with Vite, TanStack Query, shadcn/ui, Caddy, Docker Compose, Jest, Supertest, Playwright) is fixed by the constitution and is not discussed.
+Only decisions that had a real alternative. The stack itself (TypeScript, NestJS, Prisma, PostgreSQL 18, React with Vite, TanStack Query, shadcn/ui, Caddy, Docker Compose, Jest, Supertest, Vitest with React Testing Library, Playwright) is fixed by the constitution and is not discussed.
 
 ## R1. How the SQL scripts reach the database
 
@@ -55,3 +55,9 @@ Only decisions that had a real alternative. The stack itself (TypeScript, NestJS
 - **Decision**: React Router, with one `routes.tsx` per feature folder composed in `app/router.tsx`.
 - **Rationale**: the architecture puts "routing, layout per role, sign-in redirect" in `app`; a router is needed and React Router is the most widely used one for a Vite single-page client. Per-feature route files let seven people add screens without editing the same file.
 - **Alternatives considered**: TanStack Router (type-safe, but a second new library to learn besides TanStack Query); hand-written routing on `location` (more code than the dependency saves).
+
+## R10. Set-up of the client unit tests
+
+- **Decision** (after the answer of 14 Nov 2026 that the client gets unit tests): Vitest is configured in the `test` block of `frontend/vite.config.ts` and runs in the `jsdom` environment; React Testing Library renders the components, with the matchers of `@testing-library/jest-dom` and the typing and clicking of `@testing-library/user-event`. A component test replaces the request helper `shared/api/http` with `vi.mock`.
+- **Rationale**: Vitest reads the Vite configuration of the client, so TypeScript, JSX and path aliases work in tests without a second build set-up. `jsdom` is the environment the React Testing Library documentation uses. All data of a screen passes through `http`, so replacing that one module is enough to test a form or a hook without a server.
+- **Alternatives considered**: Jest for the client as well (one runner in the repository, but it needs its own transform set-up for the Vite client; the constitution names Vitest); `happy-dom` (faster, less complete than `jsdom`); a mock server library such as Mock Service Worker (a further dependency for something `vi.mock` on one module already does); testing client logic only through Playwright (the draft; rejected by the decision of 14 Nov 2026).

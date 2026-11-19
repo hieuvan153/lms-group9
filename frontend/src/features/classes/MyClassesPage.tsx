@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ClassSummary, useMyClasses } from './api';
+import { ClassSummary, useClasses, useMyClasses } from './api';
 import { useSession } from '../../shared/api/session';
 import { useRoleView } from '../../app/role-view';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
@@ -14,7 +14,16 @@ export const MyClassesPage: React.FC = () => {
   const navigate = useNavigate();
   const { data: user } = useSession();
   const [roleView] = useRoleView(user?.roles ?? []);
-  const { data: allClasses = [], isLoading, refetch } = useMyClasses();
+  const isAdminView = roleView === 'ADMIN';
+  const myClasses = useMyClasses(roleView !== null && !isAdminView);
+  const adminClasses = useClasses({ limit: 100 }, isAdminView);
+  const allClasses: ClassSummary[] = useMemo(
+    () => (isAdminView ? adminClasses.data?.items : myClasses.data) ?? [],
+    [isAdminView, adminClasses.data, myClasses.data],
+  );
+  const { refetch } = isAdminView ? adminClasses : myClasses;
+  // Until the role view is known neither list is requested, so that state counts as loading too.
+  const isLoading = roleView === null || (isAdminView ? adminClasses.isLoading : myClasses.isLoading);
 
   const [termFilter, setTermFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'closed'>('all');
@@ -86,7 +95,7 @@ export const MyClassesPage: React.FC = () => {
       <div className="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-6 sm:p-7 relative overflow-hidden mb-6 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xs">
         <div className="max-w-xl z-10">
           <div className="text-xs font-semibold text-[#79152E] mb-1">
-            Good morning, {user?.fullName ?? 'Nguyen Tra My'}
+            Good morning{user ? `, ${user.fullName}` : ''}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight mb-2">
             {isAdmin ? 'Classes' : 'My classes'}
@@ -349,10 +358,10 @@ export const MyClassesPage: React.FC = () => {
                       {/* Role or Lecturer */}
                       <td className="py-3.5 px-5 text-gray-700 whitespace-nowrap">
                         {roleView === 'STUDENT' || roleView === 'ADMIN'
-                          ? cls.responsibleLecturer?.fullName ?? 'Lecturer One'
+                          ? cls.responsibleLecturer?.fullName ?? '—'
                           : cls.myRole
                             ? CLASS_ROLE_LABELS[cls.myRole] ?? cls.myRole
-                            : 'Responsible lecturer'}
+                            : '—'}
                       </td>
 
                       {/* Action button */}

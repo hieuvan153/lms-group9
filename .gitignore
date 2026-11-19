@@ -12,6 +12,7 @@ build/
 coverage/
 .vite/
 *.tsbuildinfo
+/backend/src/generated/
 npm-debug.log*
 yarn-error.log*
 pnpm-debug.log*

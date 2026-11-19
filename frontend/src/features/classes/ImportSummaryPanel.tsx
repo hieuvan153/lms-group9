@@ -12,7 +12,7 @@ interface ImportSummaryPanelProps {
 export const ImportSummaryPanel: React.FC<ImportSummaryPanelProps> = ({
   summary,
   errorMessage,
-  fileName = 'roster-mixed.xlsx',
+  fileName,
   onClose,
   onImportAgain,
 }) => {
@@ -36,12 +36,14 @@ export const ImportSummaryPanel: React.FC<ImportSummaryPanelProps> = ({
       <div className="flex items-center justify-between pb-4 border-b border-[#F1ECEE]">
         <div className="flex items-center gap-3">
           <h2 className="text-base font-bold text-gray-900">Import result</h2>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 text-xs font-mono font-medium">
-            <svg className="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            <span>{fileName}</span>
-          </div>
+          {fileName && (
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 text-xs font-mono font-medium">
+              <svg className="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>{fileName}</span>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-3">
@@ -154,7 +156,6 @@ export const ImportSummaryPanel: React.FC<ImportSummaryPanelProps> = ({
                 <tbody className="divide-y divide-[#F1ECEE]">
                   {summary.details.map((item, index) => {
                     const isRejected = item.outcome === 'rejected';
-                    const isEnrolled = item.outcome === 'enrolled';
                     const isSkipped = item.outcome === 'skipped';
 
                     return (
@@ -167,11 +168,6 @@ export const ImportSummaryPanel: React.FC<ImportSummaryPanelProps> = ({
                           {item.studentCode || '—'}
                         </td>
                         <td className="py-2.5 px-4">
-                          {isEnrolled && (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#DBF5E7] text-[#009D57]">
-                              Enrolled
-                            </span>
-                          )}
                           {isSkipped && (
                             <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-600">
                               Skipped

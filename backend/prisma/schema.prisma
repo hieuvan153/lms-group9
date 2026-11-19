@@ -1,0 +1,848 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  previewFeatures     = ["partialIndexes"]
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model academic_terms {
+  id         String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  code       String    @unique(map: "uq_academic_terms_code") @db.VarChar(10)
+  name       String    @db.VarChar(100)
+  start_date DateTime  @db.Date
+  end_date   DateTime  @db.Date
+  classes    classes[]
+}
+
+model announcements {
+  id            String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  class_id      String          @db.Uuid
+  author_id     String          @db.Uuid
+  title         String          @db.VarChar(200)
+  body          String
+  published_at  DateTime?       @db.Timestamptz(6)
+  created_at    DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime        @default(now()) @db.Timestamptz(6)
+  users         users           @relation(fields: [author_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  classes       classes         @relation(fields: [class_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  notifications notifications[]
+
+  @@index([class_id, published_at(sort: Desc)], map: "ix_announcements_class")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model assessment_approvals {
+  id                                             String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  assessment_id                                  String          @unique(map: "uq_assessment_approvals_pending", where: raw("(status = 'pending'::approval_status)")) @db.Uuid
+  requested_by                                   String          @db.Uuid
+  requested_at                                   DateTime        @default(now()) @db.Timestamptz(6)
+  status                                         approval_status @default(pending)
+  decided_by                                     String?         @db.Uuid
+  decided_at                                     DateTime?       @db.Timestamptz(6)
+  decision_note                                  String?
+  assessments                                    assessments     @relation(fields: [assessment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_assessment_approvals_decided_byTousers   users?          @relation("assessment_approvals_decided_byTousers", fields: [decided_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_assessment_approvals_requested_byTousers users           @relation("assessment_approvals_requested_byTousers", fields: [requested_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([assessment_id, requested_at], map: "ix_assessment_approvals_assessment")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model assessment_exceptions {
+  id                 String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  assessment_id      String              @db.Uuid
+  enrollment_id      String              @db.Uuid
+  exception_type     exception_type
+  reason             String
+  extra_minutes      Int?
+  score_policy       score_policy?
+  effective_from     DateTime?           @db.Timestamptz(6)
+  effective_until    DateTime?           @db.Timestamptz(6)
+  approved_by        String              @db.Uuid
+  approved_at        DateTime            @default(now()) @db.Timestamptz(6)
+  users              users               @relation(fields: [approved_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  assessments        assessments         @relation(fields: [assessment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  enrollments        enrollments         @relation(fields: [enrollment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  exception_attempts exception_attempts?
+
+  @@index([enrollment_id], map: "ix_assessment_exceptions_enrollment")
+  @@index([assessment_id, enrollment_id], map: "ix_assessment_exceptions_target")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model assessment_items {
+  id                  String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  assessment_id       String              @db.Uuid
+  question_id         String              @db.Uuid
+  question_version_id String              @db.Uuid
+  position            Int                 @db.SmallInt
+  max_mark            Decimal             @db.Decimal(6, 2)
+  assessments         assessments         @relation(fields: [assessment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  question_versions   question_versions   @relation(fields: [question_version_id, question_id], references: [id, question_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_assessment_items_version")
+  regrade_decisions   regrade_decisions[]
+  responses           responses[]
+  result_item_marks   result_item_marks[]
+  review_requests     review_requests[]
+
+  @@unique([assessment_id, position], map: "uq_assessment_items_position")
+  @@unique([assessment_id, question_id], map: "uq_assessment_items_question")
+  @@index([question_version_id], map: "ix_assessment_items_version")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model assessments {
+  id                                             String                  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  class_id                                       String                  @db.Uuid
+  title                                          String                  @db.VarChar(200)
+  instructions                                   String?
+  kind                                           assessment_kind
+  purpose                                        assessment_purpose
+  status                                         assessment_status       @default(draft)
+  open_at                                        DateTime?               @db.Timestamptz(6)
+  close_at                                       DateTime?               @db.Timestamptz(6)
+  duration_minutes                               Int?
+  max_attempts                                   Int                     @default(1) @db.SmallInt
+  score_policy                                   score_policy            @default(highest)
+  window_starts_at                               DateTime?               @db.Timestamptz(6)
+  window_ends_at                                 DateTime?               @db.Timestamptz(6)
+  window_recorded_by                             String?                 @db.Uuid
+  replaces_assessment_id                         String?                 @unique(map: "uq_assessments_replaces") @db.Uuid
+  created_by                                     String                  @db.Uuid
+  created_at                                     DateTime                @default(now()) @db.Timestamptz(6)
+  updated_at                                     DateTime                @default(now()) @db.Timestamptz(6)
+  published_by                                   String?                 @db.Uuid
+  published_at                                   DateTime?               @db.Timestamptz(6)
+  responses_released_by                          String?                 @db.Uuid
+  responses_released_at                          DateTime?               @db.Timestamptz(6)
+  answers_released_by                            String?                 @db.Uuid
+  answers_released_at                            DateTime?               @db.Timestamptz(6)
+  assessment_approvals                           assessment_approvals?
+  assessment_exceptions                          assessment_exceptions[]
+  assessment_items                               assessment_items[]
+  users_assessments_answers_released_byTousers   users?                  @relation("assessments_answers_released_byTousers", fields: [answers_released_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  classes                                        classes                 @relation(fields: [class_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_assessments_created_byTousers            users                   @relation("assessments_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_assessments_published_byTousers          users?                  @relation("assessments_published_byTousers", fields: [published_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  assessments                                    assessments?            @relation("assessmentsToassessments", fields: [replaces_assessment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_assessments                              assessments?            @relation("assessmentsToassessments")
+  users_assessments_responses_released_byTousers users?                  @relation("assessments_responses_released_byTousers", fields: [responses_released_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_assessments_window_recorded_byTousers    users?                  @relation("assessments_window_recorded_byTousers", fields: [window_recorded_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  attempts                                       attempts[]
+
+  @@index([class_id, open_at], map: "ix_assessments_class")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model attempts {
+  id                 String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  enrollment_id      String               @db.Uuid
+  assessment_id      String               @db.Uuid
+  attempt_no         Int                  @db.SmallInt
+  status             attempt_status       @default(in_progress)
+  started_at         DateTime             @default(now()) @db.Timestamptz(6)
+  deadline_at        DateTime             @default(now()) @db.Timestamptz(6)
+  finalized_at       DateTime?            @db.Timestamptz(6)
+  assessments        assessments          @relation(fields: [assessment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  enrollments        enrollments          @relation(fields: [enrollment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  exception_attempts exception_attempts[]
+  responses          responses[]
+  results            results[]
+  review_requests    review_requests[]
+
+  @@unique([enrollment_id, assessment_id, attempt_no], map: "uq_attempts_no")
+  @@unique([enrollment_id, assessment_id], map: "uq_attempts_one_active", where: raw("(status = 'in_progress'::attempt_status)"))
+  @@index([assessment_id, status], map: "ix_attempts_assessment")
+  @@index([deadline_at], map: "ix_attempts_due", where: raw("(status = 'in_progress'::attempt_status)"))
+}
+
+model audit_logs {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  actor_id    String?  @db.Uuid
+  action      String   @db.VarChar(100)
+  entity_type String   @db.VarChar(50)
+  entity_id   String?  @db.Uuid
+  old_data    Json?
+  new_data    Json?
+  reason      String?
+  ip_address  String?  @db.Inet
+  occurred_at DateTime @default(now()) @db.Timestamptz(6)
+  users       users?   @relation(fields: [actor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([actor_id, occurred_at(sort: Desc)], map: "ix_audit_logs_actor")
+  @@index([entity_type, entity_id, occurred_at(sort: Desc)], map: "ix_audit_logs_entity")
+}
+
+model classes {
+  id                    String                  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  course_id             String                  @db.Uuid
+  term_id               String                  @db.Uuid
+  class_code            String                  @db.VarChar(20)
+  status                class_status            @default(draft)
+  created_by            String                  @db.Uuid
+  created_at            DateTime                @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime                @default(now()) @db.Timestamptz(6)
+  announcements         announcements[]
+  assessments           assessments[]
+  courses               courses                 @relation(fields: [course_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users                 users                   @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  academic_terms        academic_terms          @relation(fields: [term_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  enrollments           enrollments[]
+  material_publications material_publications[]
+  teaching_assignments  teaching_assignments?
+
+  @@unique([term_id, class_code], map: "uq_classes_term_code")
+  @@index([course_id], map: "ix_classes_course")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model courses {
+  id             String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  code           String           @unique(map: "uq_courses_code") @db.VarChar(20)
+  title          String           @db.VarChar(200)
+  credits        Int?             @db.SmallInt
+  department_id  String           @db.Uuid
+  created_at     DateTime         @default(now()) @db.Timestamptz(6)
+  archived_at    DateTime?        @db.Timestamptz(6)
+  classes        classes[]
+  departments    departments      @relation(fields: [department_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  materials      materials[]
+  question_banks question_banks[]
+
+  @@index([department_id], map: "ix_courses_department")
+}
+
+model departments {
+  id                                                             String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  code                                                           String              @unique(map: "uq_departments_code") @db.VarChar(20)
+  name                                                           String              @db.VarChar(150)
+  leader_id                                                      String?             @unique(map: "uq_departments_leader") @db.Uuid
+  created_at                                                     DateTime            @default(now()) @db.Timestamptz(6)
+  courses                                                        courses[]
+  lecturer_profiles_departments_leader_id_idTolecturer_profiles  lecturer_profiles?  @relation("departments_leader_id_idTolecturer_profiles", fields: [leader_id, id], references: [user_id, department_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_departments_leader")
+  lecturer_profiles_lecturer_profiles_department_idTodepartments lecturer_profiles[] @relation("lecturer_profiles_department_idTodepartments")
+
+  @@unique([leader_id, id], map: "uq_departments_leader_dept")
+}
+
+model enrollment_status_history {
+  id            String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  enrollment_id String            @db.Uuid
+  status        enrollment_status
+  changed_by    String            @db.Uuid
+  changed_at    DateTime          @default(now()) @db.Timestamptz(6)
+  reason        String?
+  users         users             @relation(fields: [changed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  enrollments   enrollments       @relation(fields: [enrollment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([enrollment_id, changed_at], map: "ix_enrollment_history_enrollment")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model enrollments {
+  id                        String                      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  class_id                  String                      @db.Uuid
+  student_id                String                      @db.Uuid
+  status                    enrollment_status           @default(active)
+  approved_by               String                      @db.Uuid
+  enrolled_at               DateTime                    @default(now()) @db.Timestamptz(6)
+  ended_at                  DateTime?                   @db.Timestamptz(6)
+  assessment_exceptions     assessment_exceptions[]
+  attempts                  attempts[]
+  enrollment_status_history enrollment_status_history[]
+  users                     users                       @relation(fields: [approved_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  classes                   classes                     @relation(fields: [class_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  student_profiles          student_profiles            @relation(fields: [student_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([class_id, student_id], map: "uq_enrollments_class_student")
+  @@index([student_id], map: "ix_enrollments_student")
+}
+
+model exception_attempts {
+  exception_id          String                @id @db.Uuid
+  attempt_id            String                @db.Uuid
+  attempts              attempts              @relation(fields: [attempt_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  assessment_exceptions assessment_exceptions @relation(fields: [exception_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([attempt_id], map: "ix_exception_attempts_attempt")
+}
+
+model lecturer_profiles {
+  user_id                                                  String                 @id @db.Uuid
+  staff_code                                               String                 @unique(map: "uq_lecturer_profiles_code") @db.VarChar(20)
+  department_id                                            String                 @db.Uuid
+  academic_title                                           String?                @db.VarChar(50)
+  departments_departments_leader_id_idTolecturer_profiles  departments?           @relation("departments_leader_id_idTolecturer_profiles")
+  departments_lecturer_profiles_department_idTodepartments departments            @relation("lecturer_profiles_department_idTodepartments", fields: [department_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users                                                    users                  @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  question_bank_grants                                     question_bank_grants[]
+  teaching_assignments                                     teaching_assignments[]
+
+  @@unique([user_id, department_id], map: "uq_lecturer_profiles_user_dept")
+  @@index([department_id], map: "ix_lecturer_profiles_department")
+}
+
+model material_publication_versions {
+  id                    String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  publication_id        String                @db.Uuid
+  material_version_id   String                @db.Uuid
+  changed_by            String                @db.Uuid
+  changed_at            DateTime              @default(now()) @db.Timestamptz(6)
+  note                  String?
+  users                 users                 @relation(fields: [changed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  material_versions     material_versions     @relation(fields: [material_version_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  material_publications material_publications @relation(fields: [publication_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([publication_id, changed_at], map: "ix_material_publication_versions_publication")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model material_publications {
+  id                            String                          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  class_id                      String                          @db.Uuid
+  material_id                   String                          @db.Uuid
+  material_version_id           String                          @db.Uuid
+  unit_type                     unit_type
+  unit_no                       Int                             @db.SmallInt
+  sort_order                    Int                             @default(0) @db.SmallInt
+  status                        publication_status              @default(draft)
+  release_at                    DateTime?                       @db.Timestamptz(6)
+  available_until               DateTime?                       @db.Timestamptz(6)
+  allow_download                Boolean                         @default(true)
+  published_by                  String?                         @db.Uuid
+  published_at                  DateTime?                       @db.Timestamptz(6)
+  created_at                    DateTime                        @default(now()) @db.Timestamptz(6)
+  updated_at                    DateTime                        @default(now()) @db.Timestamptz(6)
+  material_publication_versions material_publication_versions[]
+  material_versions             material_versions               @relation(fields: [material_version_id, material_id], references: [id, material_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_material_publications_version")
+  classes                       classes                         @relation(fields: [class_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users                         users?                          @relation(fields: [published_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([class_id, material_id], map: "uq_material_publications_class_material")
+  @@index([material_version_id], map: "ix_material_publications_version")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model material_versions {
+  id                            String                          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  material_id                   String                          @db.Uuid
+  version_no                    Int
+  storage_key                   String?                         @unique(map: "uq_material_versions_storage") @db.VarChar(500)
+  file_name                     String?                         @db.VarChar(255)
+  mime_type                     String?                         @db.VarChar(100)
+  size_bytes                    Int?
+  external_url                  String?                         @db.VarChar(2048)
+  change_note                   String?
+  created_by                    String                          @db.Uuid
+  created_at                    DateTime                        @default(now()) @db.Timestamptz(6)
+  material_publication_versions material_publication_versions[]
+  material_publications         material_publications[]
+  users                         users                           @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  materials                     materials                       @relation(fields: [material_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([id, material_id], map: "uq_material_versions_id_material")
+  @@unique([material_id, version_no], map: "uq_material_versions_no")
+}
+
+model materials {
+  id                String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  course_id         String              @db.Uuid
+  title             String              @db.VarChar(200)
+  category          material_category   @default(lecture)
+  description       String?
+  created_by        String              @db.Uuid
+  created_at        DateTime            @default(now()) @db.Timestamptz(6)
+  archived_at       DateTime?           @db.Timestamptz(6)
+  material_versions material_versions[]
+  courses           courses             @relation(fields: [course_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users             users               @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([course_id], map: "ix_materials_course")
+}
+
+model notification_events {
+  id            String                  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  event_type    notification_event_type
+  entity_type   String                  @db.VarChar(50)
+  entity_id     String                  @db.Uuid
+  payload       Json                    @default("{}")
+  actor_id      String?                 @db.Uuid
+  created_at    DateTime                @default(now()) @db.Timestamptz(6)
+  users         users?                  @relation(fields: [actor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  notifications notifications[]
+
+  @@index([entity_type, entity_id], map: "ix_notification_events_entity")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model notifications {
+  id                  String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  recipient_id        String               @db.Uuid
+  announcement_id     String?              @db.Uuid
+  event_id            String?              @db.Uuid
+  created_at          DateTime             @default(now()) @db.Timestamptz(6)
+  delivered_at        DateTime?            @db.Timestamptz(6)
+  read_at             DateTime?            @db.Timestamptz(6)
+  announcements       announcements?       @relation(fields: [announcement_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  notification_events notification_events? @relation(fields: [event_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users               users                @relation(fields: [recipient_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([recipient_id, announcement_id], map: "uq_notifications_announcement")
+  @@unique([recipient_id, event_id], map: "uq_notifications_event")
+  @@index([announcement_id], map: "ix_notifications_announcement", where: raw("(announcement_id IS NOT NULL)"))
+  @@index([event_id], map: "ix_notifications_event", where: raw("(event_id IS NOT NULL)"))
+  @@index([recipient_id, created_at(sort: Desc)], map: "ix_notifications_recipient")
+  @@index([recipient_id], map: "ix_notifications_unread", where: raw("(read_at IS NULL)"))
+}
+
+model question_accepted_answers {
+  id                  String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  question_version_id String            @db.Uuid
+  answer_text         String            @db.VarChar(500)
+  question_versions   question_versions @relation(fields: [question_version_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([question_version_id, answer_text], map: "uq_question_accepted_answers")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model question_bank_grants {
+  id                                           String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  bank_id                                      String            @db.Uuid
+  lecturer_id                                  String            @db.Uuid
+  permission                                   bank_permission
+  granted_by                                   String            @db.Uuid
+  granted_at                                   DateTime          @default(now()) @db.Timestamptz(6)
+  revoked_by                                   String?           @db.Uuid
+  revoked_at                                   DateTime?         @db.Timestamptz(6)
+  question_banks                               question_banks    @relation(fields: [bank_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_question_bank_grants_granted_byTousers users             @relation("question_bank_grants_granted_byTousers", fields: [granted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  lecturer_profiles                            lecturer_profiles @relation(fields: [lecturer_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  users_question_bank_grants_revoked_byTousers users?            @relation("question_bank_grants_revoked_byTousers", fields: [revoked_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([bank_id, lecturer_id], map: "uq_question_bank_grants_active", where: raw("(revoked_at IS NULL)"))
+  @@index([lecturer_id], map: "ix_question_bank_grants_lecturer", where: raw("(revoked_at IS NULL)"))
+}
+
+model question_banks {
+  id                   String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  course_id            String                 @db.Uuid
+  name                 String                 @db.VarChar(150)
+  description          String?
+  created_by           String                 @db.Uuid
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  archived_at          DateTime?              @db.Timestamptz(6)
+  question_bank_grants question_bank_grants[]
+  courses              courses                @relation(fields: [course_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users                users                  @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  questions            questions[]
+
+  @@unique([course_id, name], map: "uq_question_banks_course_name")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model question_options {
+  id                  String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  question_version_id String            @unique(map: "uq_question_options_one_correct", where: raw("is_correct")) @db.Uuid
+  position            Int               @db.SmallInt
+  content             String
+  is_correct          Boolean           @default(false)
+  question_versions   question_versions @relation(fields: [question_version_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  responses           responses[]
+
+  @@unique([question_version_id, position], map: "uq_question_options_position")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model question_versions {
+  id                                                                              String                      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  question_id                                                                     String                      @db.Uuid
+  version_no                                                                      Int
+  question_type                                                                   question_type
+  prompt                                                                          String
+  feedback                                                                        String?
+  case_sensitive                                                                  Boolean                     @default(false)
+  normalize_whitespace                                                            Boolean                     @default(true)
+  status                                                                          question_version_status     @default(draft)
+  created_by                                                                      String                      @db.Uuid
+  created_at                                                                      DateTime                    @default(now()) @db.Timestamptz(6)
+  reviewed_by                                                                     String?                     @db.Uuid
+  reviewed_at                                                                     DateTime?                   @db.Timestamptz(6)
+  assessment_items                                                                assessment_items[]
+  question_accepted_answers                                                       question_accepted_answers[]
+  question_options                                                                question_options?
+  users_question_versions_created_byTousers                                       users                       @relation("question_versions_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  questions                                                                       questions                   @relation(fields: [question_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_question_versions_reviewed_byTousers                                      users?                      @relation("question_versions_reviewed_byTousers", fields: [reviewed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  regrade_decisions_regrade_decisions_from_question_version_idToquestion_versions regrade_decisions[]         @relation("regrade_decisions_from_question_version_idToquestion_versions")
+  regrade_decisions_regrade_decisions_to_question_version_idToquestion_versions   regrade_decisions[]         @relation("regrade_decisions_to_question_version_idToquestion_versions")
+  result_item_marks                                                               result_item_marks[]
+
+  @@unique([id, question_id], map: "uq_question_versions_id_question")
+  @@unique([question_id, version_no], map: "uq_question_versions_no")
+}
+
+model questions {
+  id                String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  bank_id           String              @db.Uuid
+  topic             String?             @db.VarChar(150)
+  created_by        String              @db.Uuid
+  created_at        DateTime            @default(now()) @db.Timestamptz(6)
+  archived_at       DateTime?           @db.Timestamptz(6)
+  question_versions question_versions[]
+  question_banks    question_banks      @relation(fields: [bank_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users             users               @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([bank_id], map: "ix_questions_bank")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model regrade_decisions {
+  id                                                                              String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  assessment_item_id                                                              String            @db.Uuid
+  from_question_version_id                                                        String            @db.Uuid
+  to_question_version_id                                                          String            @db.Uuid
+  reason                                                                          String
+  decided_by                                                                      String            @db.Uuid
+  decided_at                                                                      DateTime          @default(now()) @db.Timestamptz(6)
+  assessment_items                                                                assessment_items  @relation(fields: [assessment_item_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users                                                                           users             @relation(fields: [decided_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  question_versions_regrade_decisions_from_question_version_idToquestion_versions question_versions @relation("regrade_decisions_from_question_version_idToquestion_versions", fields: [from_question_version_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  question_versions_regrade_decisions_to_question_version_idToquestion_versions   question_versions @relation("regrade_decisions_to_question_version_idToquestion_versions", fields: [to_question_version_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  results                                                                         results[]
+
+  @@index([assessment_item_id], map: "ix_regrade_decisions_item")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model responses {
+  attempt_id         String            @db.Uuid
+  assessment_item_id String            @db.Uuid
+  selected_option_id String?           @db.Uuid
+  text_answer        String?           @db.VarChar(1000)
+  revision           Int               @default(1)
+  saved_at           DateTime          @default(now()) @db.Timestamptz(6)
+  assessment_items   assessment_items  @relation(fields: [assessment_item_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  attempts           attempts          @relation(fields: [attempt_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  question_options   question_options? @relation(fields: [selected_option_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([attempt_id, assessment_item_id])
+  @@index([assessment_item_id], map: "ix_responses_item")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model result_item_marks {
+  result_id          String            @db.Uuid
+  assessment_item_id String            @db.Uuid
+  awarded_mark       Decimal           @db.Decimal(6, 2)
+  marking_version_id String            @db.Uuid
+  assessment_items   assessment_items  @relation(fields: [assessment_item_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  question_versions  question_versions @relation(fields: [marking_version_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  results            results           @relation(fields: [result_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([result_id, assessment_item_id])
+  @@index([assessment_item_id], map: "ix_result_item_marks_item")
+  @@index([marking_version_id], map: "ix_result_item_marks_version")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model results {
+  id                                String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  attempt_id                        String              @db.Uuid
+  version_no                        Int                 @db.SmallInt
+  status                            result_status       @default(graded)
+  total_marks                       Decimal?            @db.Decimal(7, 2)
+  basis                             result_basis        @default(auto)
+  regrade_decision_id               String?             @db.Uuid
+  review_request_id                 String?             @db.Uuid
+  change_reason                     String?
+  created_by                        String?             @db.Uuid
+  created_at                        DateTime            @default(now()) @db.Timestamptz(6)
+  reviewed_by                       String?             @db.Uuid
+  reviewed_at                       DateTime?           @db.Timestamptz(6)
+  published_by                      String?             @db.Uuid
+  published_at                      DateTime?           @db.Timestamptz(6)
+  result_item_marks                 result_item_marks[]
+  attempts                          attempts            @relation(fields: [attempt_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_results_created_byTousers   users?              @relation("results_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_results_published_byTousers users?              @relation("results_published_byTousers", fields: [published_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  regrade_decisions                 regrade_decisions?  @relation(fields: [regrade_decision_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  review_requests                   review_requests?    @relation(fields: [review_request_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_results_reviewed_byTousers  users?              @relation("results_reviewed_byTousers", fields: [reviewed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([attempt_id, version_no], map: "uq_results_version")
+  @@index([regrade_decision_id], map: "ix_results_regrade", where: raw("(regrade_decision_id IS NOT NULL)"))
+  @@index([review_request_id], map: "ix_results_review", where: raw("(review_request_id IS NOT NULL)"))
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model review_requests {
+  id                                       String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  attempt_id                               String            @db.Uuid
+  assessment_item_id                       String?           @db.Uuid
+  reason                                   String
+  status                                   review_status     @default(open)
+  assigned_to                              String?           @db.Uuid
+  submitted_at                             DateTime          @default(now()) @db.Timestamptz(6)
+  closed_at                                DateTime?         @db.Timestamptz(6)
+  decided_by                               String?           @db.Uuid
+  decision_note                            String?
+  results                                  results[]
+  assessment_items                         assessment_items? @relation(fields: [assessment_item_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_review_requests_assigned_toTousers users?            @relation("review_requests_assigned_toTousers", fields: [assigned_to], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  attempts                                 attempts          @relation(fields: [attempt_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_review_requests_decided_byTousers  users?            @relation("review_requests_decided_byTousers", fields: [decided_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([attempt_id, assessment_item_id], map: "uq_review_requests_open", where: raw("(status = 'open'::review_status)"))
+  @@index([assigned_to], map: "ix_review_requests_assignee", where: raw("(status = 'open'::review_status)"))
+  @@index([attempt_id], map: "ix_review_requests_attempt")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model roles {
+  code        String       @id @db.VarChar(20)
+  name        String       @db.VarChar(50)
+  description String?
+  user_roles  user_roles[]
+}
+
+model session {
+  sid    String   @id @db.VarChar
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], map: "IDX_session_expire")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model student_profiles {
+  user_id      String        @id @db.Uuid
+  student_code String        @unique(map: "uq_student_profiles_code") @db.VarChar(20)
+  intake_year  Int?          @db.SmallInt
+  enrollments  enrollments[]
+  users        users         @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model teaching_assignments {
+  id                String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  class_id          String            @unique(map: "uq_teaching_assignments_responsible", where: raw("((teaching_role = 'responsible'::teaching_role) AND (valid_to IS NULL))")) @db.Uuid
+  lecturer_id       String            @db.Uuid
+  teaching_role     teaching_role
+  can_manage_roster Boolean           @default(false)
+  assigned_by       String            @db.Uuid
+  valid_from        DateTime          @default(now()) @db.Timestamptz(6)
+  valid_to          DateTime?         @db.Timestamptz(6)
+  end_reason        String?
+  users             users             @relation(fields: [assigned_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  classes           classes           @relation(fields: [class_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  lecturer_profiles lecturer_profiles @relation(fields: [lecturer_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([class_id, lecturer_id], map: "uq_teaching_assignments_current", where: raw("(valid_to IS NULL)"))
+  @@index([lecturer_id, valid_to], map: "ix_teaching_assignments_lecturer")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model user_roles {
+  id                                 String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  user_id                            String    @db.Uuid
+  role_code                          String    @db.VarChar(20)
+  granted_by                         String?   @db.Uuid
+  granted_at                         DateTime  @default(now()) @db.Timestamptz(6)
+  revoked_by                         String?   @db.Uuid
+  revoked_at                         DateTime? @db.Timestamptz(6)
+  users_user_roles_granted_byTousers users?    @relation("user_roles_granted_byTousers", fields: [granted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_user_roles_revoked_byTousers users?    @relation("user_roles_revoked_byTousers", fields: [revoked_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  roles                              roles     @relation(fields: [role_code], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  users_user_roles_user_idTousers    users     @relation("user_roles_user_idTousers", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([user_id, role_code], map: "uq_user_roles_active", where: raw("(revoked_at IS NULL)"))
+  @@index([role_code], map: "ix_user_roles_role", where: raw("(revoked_at IS NULL)"))
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model users {
+  id                                                            String                          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  email                                                         String                          @unique(map: "uq_users_email") @db.VarChar(254)
+  password_hash                                                 String?
+  must_change_password                                          Boolean                         @default(false)
+  full_name                                                     String                          @db.VarChar(150)
+  status                                                        user_status                     @default(active)
+  created_at                                                    DateTime                        @default(now()) @db.Timestamptz(6)
+  updated_at                                                    DateTime                        @default(now()) @db.Timestamptz(6)
+  announcements                                                 announcements[]
+  assessment_approvals_assessment_approvals_decided_byTousers   assessment_approvals[]          @relation("assessment_approvals_decided_byTousers")
+  assessment_approvals_assessment_approvals_requested_byTousers assessment_approvals[]          @relation("assessment_approvals_requested_byTousers")
+  assessment_exceptions                                         assessment_exceptions[]
+  assessments_assessments_answers_released_byTousers            assessments[]                   @relation("assessments_answers_released_byTousers")
+  assessments_assessments_created_byTousers                     assessments[]                   @relation("assessments_created_byTousers")
+  assessments_assessments_published_byTousers                   assessments[]                   @relation("assessments_published_byTousers")
+  assessments_assessments_responses_released_byTousers          assessments[]                   @relation("assessments_responses_released_byTousers")
+  assessments_assessments_window_recorded_byTousers             assessments[]                   @relation("assessments_window_recorded_byTousers")
+  audit_logs                                                    audit_logs[]
+  classes                                                       classes[]
+  enrollment_status_history                                     enrollment_status_history[]
+  enrollments                                                   enrollments[]
+  lecturer_profiles                                             lecturer_profiles?
+  material_publication_versions                                 material_publication_versions[]
+  material_publications                                         material_publications[]
+  material_versions                                             material_versions[]
+  materials                                                     materials[]
+  notification_events                                           notification_events[]
+  notifications                                                 notifications[]
+  question_bank_grants_question_bank_grants_granted_byTousers   question_bank_grants[]          @relation("question_bank_grants_granted_byTousers")
+  question_bank_grants_question_bank_grants_revoked_byTousers   question_bank_grants[]          @relation("question_bank_grants_revoked_byTousers")
+  question_banks                                                question_banks[]
+  question_versions_question_versions_created_byTousers         question_versions[]             @relation("question_versions_created_byTousers")
+  question_versions_question_versions_reviewed_byTousers        question_versions[]             @relation("question_versions_reviewed_byTousers")
+  questions                                                     questions[]
+  regrade_decisions                                             regrade_decisions[]
+  results_results_created_byTousers                             results[]                       @relation("results_created_byTousers")
+  results_results_published_byTousers                           results[]                       @relation("results_published_byTousers")
+  results_results_reviewed_byTousers                            results[]                       @relation("results_reviewed_byTousers")
+  review_requests_review_requests_assigned_toTousers            review_requests[]               @relation("review_requests_assigned_toTousers")
+  review_requests_review_requests_decided_byTousers             review_requests[]               @relation("review_requests_decided_byTousers")
+  student_profiles                                              student_profiles?
+  teaching_assignments                                          teaching_assignments[]
+  user_roles_user_roles_granted_byTousers                       user_roles[]                    @relation("user_roles_granted_byTousers")
+  user_roles_user_roles_revoked_byTousers                       user_roles[]                    @relation("user_roles_revoked_byTousers")
+  user_roles_user_roles_user_idTousers                          user_roles[]                    @relation("user_roles_user_idTousers")
+}
+
+enum approval_status {
+  pending
+  approved
+  rejected
+}
+
+enum assessment_kind {
+  practice
+  assessed
+}
+
+enum assessment_purpose {
+  weekly_quiz
+  midterm
+  final
+  other
+}
+
+enum assessment_status {
+  draft
+  pending_approval
+  approved
+  published
+  cancelled
+}
+
+enum attempt_status {
+  in_progress
+  submitted
+  auto_submitted
+  cancelled
+}
+
+enum bank_permission {
+  use
+  author
+  manage
+}
+
+enum class_status {
+  draft
+  active
+  closed
+}
+
+enum enrollment_status {
+  active
+  suspended
+  withdrawn
+  completed
+}
+
+enum exception_type {
+  time_extension
+  extra_attempt
+  cancellation
+}
+
+enum material_category {
+  syllabus
+  lecture
+  reading
+  exercise
+  other
+}
+
+enum notification_event_type {
+  material_update
+  assessment_change
+  deadline_reminder
+  submission_confirmed
+  result_published
+  result_corrected
+  review_decision
+  exception_decision
+}
+
+enum publication_status {
+  draft
+  published
+  hidden
+}
+
+enum question_type {
+  single_choice
+  true_false
+  fill_blank
+}
+
+enum question_version_status {
+  draft
+  approved
+  retired
+}
+
+enum result_basis {
+  auto
+  manual
+  regrade
+  review
+}
+
+enum result_status {
+  graded
+  cancelled
+}
+
+enum review_status {
+  open
+  accepted
+  rejected
+  withdrawn
+}
+
+enum score_policy {
+  highest
+  latest
+}
+
+enum teaching_role {
+  responsible
+  supporting
+}
+
+enum unit_type {
+  chapter
+  week
+}
+
+enum user_status {
+  active
+  suspended
+  deactivated
+}

@@ -184,8 +184,8 @@ A student with an active enrollment sees the published materials of the class wh
 
 ## Assumptions
 
-- **Lecturers and hidden or unreleased material.** A lecturer who currently teaches the class opens its publications in any state (test plan 5.3, rule R6 and case T-2.3-8; the plan notes it is to be confirmed at backlog refinement).
-- **Admin and class materials.** Refused until the Product Owner decides (story 3, scenario 16). The Admin does see and open the syllabus materials of a course, which the Admin uploads.
+- **Lecturers and hidden or unreleased material.** A lecturer who currently teaches the class opens its publications in any state (test plan 5.3, rule R6 and case T-2.3-8; confirmed by the Product Owner on 13 Nov 2026).
+- **Admin and class materials.** Refused (decided 13 Nov 2026; story 3, scenario 16). The Admin does see and open the syllabus materials of a course, which the Admin uploads.
 - **Who places and who publishes** follows SRS assumption 3: any lecturer of the class places and moves entries; only the responsible lecturer publishes, hides, shows, switches the version and changes release conditions.
 - **Moving a published entry.** A supporting lecturer may also change the chapter, week or order of an entry that is already published (UC-7 3a sets no limit); this changes where students find it, not whether.
 - **"Common image formats"** are PNG, JPEG, GIF and WebP. The default list of allowed file endings is pdf, doc, docx, ppt, pptx, xls, xlsx, png, jpg, jpeg, gif, webp, zip. SVG is left out because it can carry scripts.
@@ -209,3 +209,9 @@ Answered by the Product Owner and the Scrum Master (`Questions_Human.md`, B11 to
 - "Download not allowed" exists only for PDF files and images (changed from the first draft).
 - Uploads are checked by file ending and size only.
 - A closed class refuses new publications and version switches.
+
+## Decisions of 14 Nov 2026
+
+Answered by the Tech Lead (`Questions_Human.md`, section E):
+
+- E8: the web client gets unit tests (changed from the draft, which tested the client through browser journeys only). In this feature they cover the upload form (file ending, size, link), the publish form, including the rule of 13 Nov 2026 that download can be switched off only for PDF files and images, the lecturer page with its state labels and actions per role, and the students' materials page. No requirement of this spec changes.

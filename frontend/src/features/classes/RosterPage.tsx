@@ -11,6 +11,7 @@ import {
   useImportRoster,
   useSetRosterDelegation,
 } from './api';
+import { ApiError } from '../../shared/api/http';
 import { useSession } from '../../shared/api/session';
 import { useRoleView } from '../../app/role-view';
 import { NotAllowedPage } from '../../app/NotAllowedPage';
@@ -45,19 +46,8 @@ export const RosterPage: React.FC = () => {
   const isStudent = roleView === 'STUDENT';
   const isLecturer = roleView === 'LECTURER';
 
-  if (isStudent) {
-    return <NotAllowedPage />;
-  }
-
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'' | EnrollmentStatus>('');
-
-  const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
-  const [newStudentCode, setNewStudentCode] = useState('');
-  const [newFullName, setNewFullName] = useState('');
-  const [newEmail, setNewEmail] = useState('');
-  const [addError, setAddError] = useState<string | null>(null);
-  const [manualEnrollments, setManualEnrollments] = useState<Enrollment[]>([]);
 
   const {
     data: enrollmentsData,
@@ -73,66 +63,14 @@ export const RosterPage: React.FC = () => {
   const changeStatusMutation = useChangeEnrollmentStatus(classId);
   const delegationMutation = useSetRosterDelegation(classId);
 
-  // Default sample summary matching the reference screenshot
-  const [summary, setSummary] = useState<ImportSummary | null>({
-    totalRows: 5,
-    enrolled: 2,
-    created: 1,
-    skipped: 1,
-    rejected: 2,
-    details: [
-      {
-        row: 2,
-        studentCode: '20215120',
-        outcome: 'enrolled',
-        reason: 'existing_account',
-        message: 'Existing account added to this class',
-      },
-      {
-        row: 3,
-        studentCode: '20216101',
-        outcome: 'enrolled',
-        reason: 'new_account',
-        message: 'New account created and added to this class',
-      },
-      {
-        row: 4,
-        studentCode: '20260001',
-        outcome: 'skipped',
-        reason: 'already_enrolled',
-        message: 'Already enrolled in this class',
-      },
-      {
-        row: 5,
-        studentCode: '—',
-        outcome: 'rejected',
-        reason: 'missing_code',
-        message: 'Student code is missing',
-      },
-      {
-        row: 6,
-        studentCode: '20217788',
-        outcome: 'rejected',
-        reason: 'invalid_domain',
-        message: 'E-mail is outside the university domain',
-      },
-    ],
-  });
+  const [summary, setSummary] = useState<ImportSummary | null>(null);
 
   const [importError, setImportError] = useState<string | null>(null);
-  const [uploadedFileName, setUploadedFileName] = useState<string | undefined>('roster-mixed.xlsx');
+  const [uploadedFileName, setUploadedFileName] = useState<string | undefined>(undefined);
 
   const [changingEnrollment, setChangingEnrollment] = useState<Enrollment | null>(null);
   const [historyEnrollmentId, setHistoryEnrollmentId] = useState<string | null>(null);
   const [delegationError, setDelegationError] = useState<string | null>(null);
-
-  if (listError && (listError as any)?.status === 403) {
-    return <NotAllowedPage />;
-  }
-
-  if (classDetail && !classDetail.canManageRoster) {
-    return <NotAllowedPage />;
-  }
 
   const showSummary = (nextSummary: ImportSummary) => {
     setImportError(null);
@@ -143,57 +81,7 @@ export const RosterPage: React.FC = () => {
   };
 
   const handleImportClick = () => {
-    // If no summary currently shown, load sample result or trigger file picker
-    if (!summary) {
-      setSummary({
-        totalRows: 5,
-        enrolled: 2,
-        created: 1,
-        skipped: 1,
-        rejected: 2,
-        details: [
-          {
-            row: 2,
-            studentCode: '20215120',
-            outcome: 'enrolled',
-            reason: 'existing_account',
-            message: 'Existing account added to this class',
-          },
-          {
-            row: 3,
-            studentCode: '20216101',
-            outcome: 'enrolled',
-            reason: 'new_account',
-            message: 'New account created and added to this class',
-          },
-          {
-            row: 4,
-            studentCode: '20260001',
-            outcome: 'skipped',
-            reason: 'already_enrolled',
-            message: 'Already enrolled in this class',
-          },
-          {
-            row: 5,
-            studentCode: '—',
-            outcome: 'rejected',
-            reason: 'missing_code',
-            message: 'Student code is missing',
-          },
-          {
-            row: 6,
-            studentCode: '20217788',
-            outcome: 'rejected',
-            reason: 'invalid_domain',
-            message: 'E-mail is outside the university domain',
-          },
-        ],
-      });
-    }
     fileInputRef.current?.click();
-    setTimeout(() => {
-      importSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 120);
   };
 
   const importRoster = async (file: File) => {
@@ -232,43 +120,9 @@ export const RosterPage: React.FC = () => {
     await importRoster(file);
   };
 
-  const handleAddStudent = (e: React.FormEvent) => {
-    e.preventDefault();
-    const code = newStudentCode.trim();
-    if (!code) {
-      setAddError('Student code is required.');
-      return;
-    }
-    const name = newFullName.trim() || `Student ${code}`;
-    const email = newEmail.trim() || `s${code}@sis.hust.edu.vn`;
-
-    const newEnrollment: Enrollment = {
-      id: `manual-${Date.now()}`,
-      classId,
-      student: {
-        id: `std-${code}`,
-        studentCode: code,
-        fullName: name,
-        email,
-      },
-      status: 'active',
-      statusSince: new Date().toISOString(),
-      enrolledAt: new Date().toISOString(),
-      endedAt: null,
-    };
-
-    setManualEnrollments((prev) => [newEnrollment, ...prev]);
-    setIsAddStudentOpen(false);
-    setNewStudentCode('');
-    setNewFullName('');
-    setNewEmail('');
-    setAddError(null);
-  };
-
-  const baseEnrollments = enrollmentsData?.items ?? [];
+  const loadedEnrollments = enrollmentsData?.items;
   const enrollments = useMemo(() => {
-    const combined = [...manualEnrollments, ...baseEnrollments];
-    return combined.filter((e) => {
+    return (loadedEnrollments ?? []).filter((e) => {
       if (statusFilter && e.status !== statusFilter) return false;
       if (search) {
         const q = search.toLowerCase();
@@ -278,12 +132,13 @@ export const RosterPage: React.FC = () => {
       }
       return true;
     });
-  }, [manualEnrollments, baseEnrollments, statusFilter, search]);
+  }, [loadedEnrollments, statusFilter, search]);
 
   const hasResponsibleLecturer = Boolean(classDetail?.responsibleLecturer);
   const isClosed = Boolean(classDetail?.readOnly || classDetail?.status === 'closed');
   const isDelegated = Boolean(classDetail?.rosterDelegated);
-  const canManageRoster = isAdmin || (isLecturer && isDelegated);
+  const canManageRoster =
+    Boolean(classDetail?.canManageRoster) && (isAdmin || (isLecturer && isDelegated));
 
   // Compute stat card numbers
   const activeCount = enrollments.filter((e) => e.status === 'active').length;
@@ -300,6 +155,18 @@ export const RosterPage: React.FC = () => {
     const bgs = ['bg-[#DBEAFE]', 'bg-[#FFDCE4]', 'bg-[#DBF5E7]', 'bg-[#FEF3E2]'];
     return bgs[idx % bgs.length];
   };
+
+  if (isStudent) {
+    return <NotAllowedPage />;
+  }
+
+  if (listError instanceof ApiError && listError.status === 403) {
+    return <NotAllowedPage />;
+  }
+
+  if (classDetail && !classDetail.canManageRoster) {
+    return <NotAllowedPage />;
+  }
 
   return (
     <div data-testid="roster-page" className="w-full">
@@ -395,20 +262,9 @@ export const RosterPage: React.FC = () => {
           ) : null}
         </div>
 
-        {/* Action Button: Add student & Import from Excel - Only for Admin or Delegated Lecturer, when not closed */}
+        {/* Import from Excel: only for a roster manager, when the class is not closed */}
         {!isClosed && canManageRoster && (
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsAddStudentOpen(true)}
-              className="inline-flex items-center gap-1.5 bg-white hover:bg-gray-50 text-[#79152E] border border-[#79152E] px-3.5 py-2 rounded-xl text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-              <span>Add student</span>
-            </button>
-
             <input
               ref={fileInputRef}
               type="file"
@@ -554,99 +410,6 @@ export const RosterPage: React.FC = () => {
         enrollmentId={historyEnrollmentId}
         onClose={() => setHistoryEnrollmentId(null)}
       />
-
-      {/* Add Student by Student Code Modal */}
-      {isAddStudentOpen && (
-        <div className="fixed inset-0 bg-black/45 backdrop-blur-2xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-gray-200 animate-in fade-in zoom-in duration-150">
-            <div className="bg-[#79152E] text-white px-5 py-4 flex items-center justify-between">
-              <h3 className="font-bold text-sm">Enroll student by student code</h3>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsAddStudentOpen(false);
-                  setAddError(null);
-                }}
-                className="text-white/80 hover:text-white text-xl leading-none cursor-pointer"
-              >
-                ×
-              </button>
-            </div>
-
-            <form onSubmit={handleAddStudent} className="p-5">
-              <p className="text-xs text-gray-500 mb-4 leading-relaxed">
-                Manually enroll an individual student into this class by their student ID.
-              </p>
-
-              {addError && (
-                <div className="p-2.5 mb-3 bg-red-50 text-red-700 text-xs rounded-lg border border-red-200">
-                  {addError}
-                </div>
-              )}
-
-              <div className="mb-3">
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Student code (Mã số sinh viên) <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. 20215120"
-                  value={newStudentCode}
-                  onChange={(e) => setNewStudentCode(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:border-[#79152E] focus:outline-none"
-                  autoFocus
-                  required
-                />
-              </div>
-
-              <div className="mb-3">
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Full name (Họ và tên)
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. Nguyen Van An"
-                  value={newFullName}
-                  onChange={(e) => setNewFullName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:border-[#79152E] focus:outline-none"
-                />
-              </div>
-
-              <div className="mb-5">
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  E-mail
-                </label>
-                <input
-                  type="email"
-                  placeholder="e.g. an.nv215120@sis.hust.edu.vn"
-                  value={newEmail}
-                  onChange={(e) => setNewEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:border-[#79152E] focus:outline-none"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2.5 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsAddStudentOpen(false);
-                    setAddError(null);
-                  }}
-                  className="px-4 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#79152E] hover:bg-[#621024] rounded-lg shadow-xs cursor-pointer"
-                >
-                  Enroll student
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

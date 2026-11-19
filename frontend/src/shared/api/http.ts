@@ -1,5 +1,4 @@
 import { queryClient } from './query-client';
-import { handleMockRequest } from './mock-backend';
 import { navigateTo } from './navigation';
 
 export interface ApiMeta {
@@ -24,6 +23,13 @@ export class ApiError extends Error {
   }
 }
 
+interface ApiEnvelope {
+  success?: boolean;
+  data?: unknown;
+  error?: { code?: string; message?: string } | null;
+  meta?: ApiMeta;
+}
+
 let currentCsrfToken = '';
 
 export function setCsrfToken(token: string): void {
@@ -40,6 +46,13 @@ async function request<T>(
   body?: unknown,
   isFormData = false,
 ): Promise<ApiResult<T>> {
+  // Demo data is used only by `npm run dev:mock`. The condition starts with the build-time
+  // constant DEV, so a production build drops this branch and the mock module with it.
+  if (import.meta.env.DEV && import.meta.env.MODE === 'mock') {
+    const { handleMockRequest } = await import('./mock-backend');
+    return handleMockRequest<T>(method, path, body, isFormData);
+  }
+
   const url = path.startsWith('/api') ? path : `/api${path.startsWith('/') ? path : `/${path}`}`;
   const headers: Record<string, string> = {};
 
@@ -60,25 +73,17 @@ async function request<T>(
       body: isFormData ? (body as FormData) : body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    return handleMockRequest<T>(method, path, body, isFormData);
+    throw new ApiError(0, 'network_error', 'The server cannot be reached.');
   }
 
   if (response.status === 204) {
     return { data: undefined as unknown as T };
   }
 
-  let parsed: {
-    success?: boolean;
-    data?: T;
-    meta?: ApiMeta;
-    error?: { code?: string; message?: string };
-  };
+  let parsed: ApiEnvelope;
   try {
-    parsed = await response.json();
+    parsed = (await response.json()) as ApiEnvelope;
   } catch {
-    if (response.status >= 500) {
-      return handleMockRequest<T>(method, path, body, isFormData);
-    }
     throw new ApiError(response.status, 'http_error', response.statusText || 'Request failed');
   }
 

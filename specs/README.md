@@ -21,7 +21,7 @@ Status of every document here: draft until the Product Owner (spec) and the Tech
 | 011 | Notifications and progress | 3 | 3.8 | US-6.1–6.4 | notifications |
 | 012 | Audit log and backup | 3 | 3.9 | US-7.5–7.6 | admin |
 
-Folders 001 to 004 (Sprint 1) are written. Features 005 to 012 are listed for the roadmap; their folders are written before their sprint starts.
+All twelve folders are written. 001 to 004 (Sprint 1) are under review; 005 to 012 (Sprints 2 and 3) are first drafts for the Product Owner. Open questions for the Product Owner and the Scrum Master are collected in `Questions_Human.md` at the repository root; how each member uses these folders is in `docs/process/working-with-specs.md`.
 
 Order of work inside a sprint follows the "Depends on" line at the top of each `tasks.md`.
 
@@ -66,6 +66,6 @@ Response envelope:
 
 **Time.** Use the database clock for deadlines and publication times; never a client value.
 
-**Tests.** Unit tests beside the code; API tests in `backend/test/<module>` against a PostgreSQL loaded from `database/` plus seed data; Playwright journeys in `e2e/`. Every endpoint has an allowed case and a refused case per role.
+**Tests.** Unit tests beside the code (backend `*.spec.ts` with Jest; web client `*.test.ts` and `*.test.tsx` next to the code under `frontend/src/` with Vitest and React Testing Library, run with `npm test` in `frontend/`, for client logic only: form validation, data hooks, rendering by role or state); API tests in `backend/test/<module>` against a PostgreSQL loaded from `database/` plus seed data; Playwright journeys in `e2e/`. Every endpoint has an allowed case and a refused case per role.
 
 **Tasks.** Format `- [ ] T001 [P] [US1] Description with file path`. `[P]` means it can run in parallel with its neighbours. Every task ends with how to verify it. Tests come before the code they test.

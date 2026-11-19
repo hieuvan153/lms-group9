@@ -93,4 +93,5 @@ Reload the seed.
 |---|---|
 | `npm test` in `backend/` | Unit tests of `materials` pass; coverage of services ≥ 80% |
 | `npm run test:api -- materials` in `backend/` | All files of `backend/test/materials` pass |
+| `npm test` in `frontend/` | The client unit tests of `features/materials` pass |
 | `npm test` in `e2e/` (seed reloaded) | `materials-upload`, `materials-publish`, `materials-student` pass |

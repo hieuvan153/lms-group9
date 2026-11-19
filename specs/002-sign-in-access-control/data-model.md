@@ -116,7 +116,7 @@ The letters-and-digits rule for the codes is an assumption (the SRS gives no for
 | Name | Meaning |
 |---|---|
 | `SESSION_SECRET` | Signs the session cookie; at least 32 random characters; required |
-| `SESSION_TTL_HOURS` | Idle lifetime of a session; default 12 |
+| `SESSION_TTL_HOURS` | Idle lifetime of a session in hours: a session ends after this time without a request; default 24 (decided; corrected from 12 on 14 Nov 2026) |
 | `MICROSOFT_TENANT_ID`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_REDIRECT_URI` | Attributes of `MicrosoftOidcClient`; may be empty (Microsoft sign-in then answers "unavailable") |
 | `UNIVERSITY_EMAIL_DOMAIN` | `allowedDomain`; required; `lms.test` on development and test machines |
 | `OIDC_STUB` | `true` replaces Microsoft by the stub provider; refused with `NODE_ENV=production`; default false |

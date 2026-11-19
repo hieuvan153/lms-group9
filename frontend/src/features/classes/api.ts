@@ -109,8 +109,8 @@ export interface EnrollmentDetail extends Enrollment {
 export interface ImportDetail {
   row: number;
   studentCode: string;
-  outcome: 'enrolled' | 'skipped' | 'rejected';
-  reason?: string;
+  outcome: 'skipped' | 'rejected';
+  reason: string;
   message: string;
 }
 
@@ -304,9 +304,10 @@ export function useDeleteTerm() {
 
 // --- US2: Classes & My Classes ---
 
-export function useMyClasses() {
+export function useMyClasses(enabled = true) {
   return useQuery<ClassSummary[]>({
     queryKey: ['my-classes'],
+    enabled,
     queryFn: async () => {
       const res = await http.get<ClassSummary[]>('/me/classes');
       return res.data;
@@ -331,9 +332,10 @@ export function useClasses(filter: {
   search?: string;
   page?: number;
   limit?: number;
-} = {}) {
+} = {}, enabled = true) {
   return useQuery<PaginatedResult<AdminClassSummary>>({
     queryKey: ['classes', filter],
+    enabled,
     queryFn: async () => {
       const qs = buildQuery(filter);
       const res = await http.get<AdminClassSummary[]>(`/classes${qs}`);
