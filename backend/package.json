@@ -25,7 +25,8 @@
     "db:reset": "npm run db:setup -- --reset",
     "db:pull": "prisma db pull && prisma generate",
     "db:check": "node scripts/db-check.ts",
-    "db:seed": "node --env-file-if-exists=../.env dist/scripts/seed.js"
+    "db:seed": "node --env-file-if-exists=../.env dist/scripts/seed.js",
+    "fixtures:rosters": "node test/classes/roster-fixtures.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
@@ -37,9 +38,12 @@
     "argon2": "^0.45.2",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.2",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "saxes": "^6.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -40,6 +40,7 @@ services:
       PGPASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
       SEED_DIR: /seed
       FILES_DIR: /data/files
+      ROSTER_MAX_BYTES: ${ROSTER_MAX_BYTES:-5242880}
       SEED_PASSWORD: ${SEED_PASSWORD:-}
       SEED_TEMP_PASSWORD: ${SEED_TEMP_PASSWORD:-}
     volumes:
