@@ -3,6 +3,7 @@ import type {
   Prisma,
   class_status,
   teaching_role,
+  user_status,
   users,
 } from '../../src/generated/prisma/client.js';
 
@@ -23,6 +24,10 @@ export async function createUser(
     staffCode?: string;
     departmentId?: string;
     grantedBy?: string;
+    email?: string;
+    passwordHash?: string;
+    mustChangePassword?: boolean;
+    status?: user_status;
   } = {},
 ): Promise<users> {
   const roles = options.roles ?? [];
@@ -35,8 +40,11 @@ export async function createUser(
 
   return db.users.create({
     data: {
-      email: `${code('u')}@example.test`,
+      email: options.email ?? `${code('u')}@example.test`,
       full_name: 'Test user',
+      password_hash: options.passwordHash,
+      must_change_password: options.mustChangePassword,
+      status: options.status,
       user_roles_user_roles_user_idTousers: {
         create: roles.map((role_code) => ({ role_code, granted_by: grantedBy })),
       },

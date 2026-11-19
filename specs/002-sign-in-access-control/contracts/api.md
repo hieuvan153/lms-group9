@@ -62,7 +62,7 @@ No response ever contains a password or `password_hash`.
 | Who | Public; no CSRF token needed |
 | Body | `email` string, required, valid e-mail; `password` string, required, at most 128 characters |
 | Success | 200, data: SessionUser. Sets the session cookie `lms.sid` (HttpOnly, SameSite=Lax, Secure in production). The session ends after 24 hours without a request (`SESSION_TTL_HOURS`); every request renews it |
-| Errors | 401 `invalid_credentials` with the message "Sign-in failed. Check your details or contact your administrator." for: unknown e-mail, wrong password, account without local password, account not active |
+| Errors | 401 `invalid_credentials` with the message "Sign-in failed. Check your details or contact your administrator." for: unknown e-mail, wrong password, account without local password, account not active; 429 `too_many_attempts` ("Too many failed sign-ins. Try again in N minutes.") after `LOGIN_MAX_FAILURES` (5) refused attempts for the same e-mail within `LOGIN_LOCK_MINUTES` (15), for that many minutes, also with the right password and also for an e-mail without an account (decided 19 Nov 2026) |
 
 ### GET /api/auth/me — `AuthController.me()`
 
@@ -130,7 +130,7 @@ No response ever contains a password or `password_hash`.
 | Who | Admin |
 | Body | none |
 | Success | 200, data: Account with `status` `suspended`; the account's sessions are deleted. Already suspended → 200, no change |
-| Errors | 404 `not_found`; 409 `cannot_change_own_access` |
+| Errors | 404 `not_found`; 409 `cannot_change_own_access`; 409 `last_active_admin` (the account is the last active Admin; decided 19 Nov 2026) |
 
 ### POST /api/users/:id/reactivate — `UsersService.setStatus(userId, 'active')`
 
@@ -168,7 +168,7 @@ Granting ADMIN does not set a password; the Admin then uses reset-password.
 | Who | Admin |
 | Path | `role`: `STUDENT`, `LECTURER` or `ADMIN` |
 | Success | 204; the active assignment gets `revoked_at` and `revoked_by`; no row is deleted |
-| Errors | 404 `not_found` (account unknown or role not held); 409 `cannot_change_own_access` (own ADMIN role); 409 `user_roles_revoked_once` |
+| Errors | 404 `not_found` (account unknown or role not held); 409 `cannot_change_own_access` (own ADMIN role); 409 `last_active_admin` (the ADMIN role of the last active Admin); 409 `user_roles_revoked_once` |
 
 ### GET /api/departments — `DepartmentsController.list`
 
