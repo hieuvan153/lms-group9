@@ -1,9 +1,13 @@
+import type { Type } from '@nestjs/common';
 import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/app.setup.js';
 
-export async function createTestApp(overrides?: (builder: TestingModuleBuilder) => void) {
-  const builder = Test.createTestingModule({ imports: [AppModule] });
+export async function createTestApp(
+  overrides?: (builder: TestingModuleBuilder) => void,
+  controllers: Type[] = [],
+) {
+  const builder = Test.createTestingModule({ imports: [AppModule], controllers });
   overrides?.(builder);
   const module = await builder.compile();
   const app = module.createNestApplication();

@@ -1,0 +1,100 @@
+import { describe, expect, it } from '@jest/globals';
+import { ruleIdOf, toApiError } from './db-error.js';
+
+function wrapped(cause: unknown) {
+  return { meta: { driverAdapterError: { cause } } };
+}
+
+describe('ruleIdOf', () => {
+  it.each([
+    [
+      'membership_exclusive',
+      wrapped({ originalCode: '23514', originalMessage: '[membership_exclusive] Rule refused' }),
+    ],
+    ['uq_users_email', wrapped({ originalCode: '23505', constraint: { index: 'uq_users_email' } })],
+    [
+      'ck_academic_terms_dates',
+      wrapped({
+        originalCode: '23514',
+        originalMessage: 'new row violates check constraint "ck_academic_terms_dates"',
+      }),
+    ],
+    [
+      'classes_course_id_fkey',
+      wrapped({
+        originalCode: '23503',
+        constraint: { index: 'classes_course_id_fkey' },
+      }),
+    ],
+    [
+      'enrollments_history_in_sync',
+      {
+        name: 'DriverAdapterError',
+        cause: {
+          originalCode: '23514',
+          originalMessage: '[enrollments_history_in_sync] Rule refused',
+        },
+      },
+    ],
+  ])('extracts %s from the observed PostgreSQL error shape', (ruleId, error) => {
+    expect(ruleIdOf(error)).toBe(ruleId);
+  });
+
+  it('prefers the rule prefix over a constraint identifier', () => {
+    expect(
+      ruleIdOf({
+        code: '23514',
+        message: '[membership_exclusive] Rule refused',
+        constraint: 'other_constraint',
+      }),
+    ).toBe('membership_exclusive');
+  });
+
+  it('accepts a named PostgreSQL constraint reported by a Prisma raw query', () => {
+    expect(
+      ruleIdOf({
+        code: 'P2010',
+        meta: { code: '23505', message: 'violates unique constraint "uq_users_email"' },
+      }),
+    ).toBe('uq_users_email');
+  });
+
+  it('ignores non-database errors and errors without a named constraint', () => {
+    expect(ruleIdOf(new Error('[membership_exclusive] Ordinary error'))).toBeUndefined();
+    expect(
+      ruleIdOf(
+        wrapped({
+          originalCode: '42P01',
+          originalMessage: 'relation does not exist',
+        }),
+      ),
+    ).toBeUndefined();
+    expect(
+      ruleIdOf(
+        wrapped({
+          originalCode: '23502',
+          constraint: { fields: ['email'] },
+        }),
+      ),
+    ).toBeUndefined();
+  });
+});
+
+describe('toApiError', () => {
+  it('returns an English 409 message for a known rule', () => {
+    const result = toApiError({ code: '23505', constraint: 'uq_users_email' });
+    expect(result?.getStatus()).toBe(409);
+    expect(result?.code).toBe('uq_users_email');
+    expect(result?.message).toBe('This email address is already in use.');
+  });
+
+  it('uses a safe fallback for an unknown named constraint', () => {
+    const result = toApiError({
+      code: '23514',
+      constraint: 'example_rule',
+      message: 'Private detail',
+    });
+    expect(result?.message).toBe('The change was refused by rule "example_rule".');
+    expect(toApiError(new Error('Ordinary error'))).toBeUndefined();
+  });
+});

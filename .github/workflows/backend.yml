@@ -1,0 +1,71 @@
+name: backend
+
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - "database/**"
+      - ".github/workflows/backend.yml"
+      - ".nvmrc"
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "database/**"
+      - ".github/workflows/backend.yml"
+      - ".nvmrc"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          # Throwaway credentials for the CI container only
+          POSTGRES_USER: lms
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: lms
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lms -d lms"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://lms:ci-only@127.0.0.1:5432/lms
+      TEST_DATABASE_URL: postgresql://lms:ci-only@127.0.0.1:5432/lms_test
+      APP_DB_USER: lms_app
+      APP_DB_PASSWORD: ci-app-only
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: install
+        run: npm ci
+      - name: setup database
+        run: npm run db:setup
+      - name: schema in sync
+        run: npm run db:check
+      - name: lint
+        run: npm run lint
+      - name: format check
+        run: npm run format:check
+      - name: types
+        run: npm run typecheck
+      - name: unit tests
+        run: npm test
+      - name: API tests
+        run: npm run test:api
+      - name: build
+        run: npm run build

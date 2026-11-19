@@ -9,21 +9,27 @@ For a developer or the tester. Commands are run from the repository root in Git 
 
 ## A. Clean clone to running system (story 1)
 
+For the backend alone, configure `.env` as in step 2, then run `docker compose up -d --build`. Check that `docker compose ps -a` shows `db` and `api` healthy and `db-setup` exited with code 0.
+
+The full-stack steps below enable the `frontend` profile. They require `frontend/Dockerfile` and `frontend/Caddyfile` from T025.
+
 | # | Step | Expected result |
 |---|---|---|
 | 1 | `git clone <repository-url> lms && cd lms` | The folders `backend/`, `frontend/`, `e2e/`, `database/` exist |
 | 2 | `cp .env.example .env`, then set `POSTGRES_PASSWORD`, `APP_DB_PASSWORD`, `SEED_PASSWORD`, `SEED_TEMP_PASSWORD` (10 characters or more each) and put the same database password into `DATABASE_URL` and `TEST_DATABASE_URL` | `.env` exists and `git status` does not list it |
-| 3 | `docker compose up -d --build` | Four services are created. `docker compose ps -a` shows `db` healthy, `db-setup` exited with code 0, `api` healthy, `proxy` running |
+| 3 | `docker compose --profile frontend up -d --build` | Four services are created. `docker compose --profile frontend ps -a` shows `db` healthy, `db-setup` exited with code 0, `api` healthy, `proxy` running |
 | 4 | `docker compose logs db-setup` | Three lines "applied 01_schema.sql", "applied 02_business_rules.sql", "applied 03_views.sql", then "role lms_app ready" |
 | 5 | Open `https://localhost` in the browser (accept the local certificate once) | The start page shows "API: ok, database: ok" |
 | 6 | `curl -k https://localhost/api/health` | `{"success":true,"data":{"status":"ok","database":"up"},"error":null}` |
 | 7 | `docker compose stop db`, then repeat step 6 | Status 503 and `"code":"database_unavailable"`; no stack trace in the body. Then `docker compose start db` |
-| 8 | `docker compose down`, then `docker compose up -d` | `db-setup` logs "schema already applied"; data is kept |
-| 9 | Remove `POSTGRES_PASSWORD` from `.env`, run `docker compose up -d` | The command stops with "set POSTGRES_PASSWORD in .env". Put the value back |
+| 8 | `docker compose --profile frontend down`, then `docker compose --profile frontend up -d` | `db-setup` logs "schema already applied"; data is kept |
+| 9 | Remove `POSTGRES_PASSWORD` from `.env`, run `docker compose --profile frontend up -d` | The command stops with "set POSTGRES_PASSWORD in .env". Put the value back |
 
 SC-001: steps 1 to 5 take 15 minutes or less for a member who has not run the project before (time it once on a second laptop).
 
 ## B. Seed data (story 4)
+
+To seed a local development database directly, run `npm run build` once in `backend/` before `npm run db:seed`. The Docker image builds the script during image creation.
 
 | # | Step | Expected result |
 |---|---|---|
