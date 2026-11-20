@@ -222,33 +222,33 @@ If the sprint falls behind, US-7.5 and US-7.6 are both "Should": US4 with its re
 
 ## Acceptance scenarios and their tests
 
-| Story | Scenario | Test |
+| Acceptance criterion | Scenario | Test |
 |---|---|---|
-| US1 | 1 list newest first with all fields | `audit-log.api-spec.ts` "default order"; `audit-log.service.spec.ts` |
-| US1 | 2 period filter | `audit-log.api-spec.ts` "from", "to"; `audit-log.service.spec.ts` "bounds"; `AuditLogPage.test.tsx` "dates" (T040) |
-| US1 | 3 actor filter | `audit-log.api-spec.ts` "actor" |
-| US1 | 4 kind-of-change filter | `audit-log.api-spec.ts` "entityType", "action"; `audit-log.spec.ts` |
-| US1 | 5 no match | `audit-log.api-spec.ts` "empty"; `AuditLogPage.test.tsx` "empty states" (T040); quickstart A7 |
-| US1 | 6 lecturer or student refused | `audit-log.api-spec.ts` "403"; `audit-log.spec.ts` "Not allowed" |
-| US1 | 7 system entry | `audit-log.api-spec.ts` "actor null"; `AuditLogPage.test.tsx` "System" (T040); quickstart D8 |
-| US1 | 8 cannot be changed or deleted | `audit-append-only.api-spec.ts`; quickstart A11, A12 |
-| US1 | 9 no mark, key or response content | `audit-coverage.api-spec.ts` "forbidden keys" (T016 b, T020) |
-| US2 | 1 one entry per listed change | `audit-coverage.api-spec.ts` cases of T014, T015, T019 (with the withdrawal from approval), T020 |
-| US2 | 2 refused change leaves no entry | `audit-coverage.api-spec.ts` "refused" (T016 a) |
-| US2 | 3 no change without its entry | `audit-rollback.spec.ts` (T017) |
-| US2 | 4 nothing forbidden in an entry | `audit-coverage.api-spec.ts` "forbidden keys"; quickstart B3 |
-| US3 | 1 backup created and listed | `backup.service.spec.ts` "create"; `backup.api-spec.ts` "201"; `backup.spec.ts`; quickstart C3–C6 |
-| US3 | 2 audit entry of the backup | `backup.service.spec.ts` "audit row"; `backup.spec.ts`; quickstart C7 |
-| US3 | 3 failed backup | `backup.service.spec.ts` "runner throws"; `backup.api-spec.ts` "500"; `BackupPage.test.tsx` "500 message" (T041); quickstart C8 |
-| US3 | 4 second backup refused | `backup.service.spec.ts` "in progress"; `BackupPage.test.tsx` "409 message" (T041) |
-| US3 | 5 non-Admin refused | `backup.api-spec.ts` "403"; `backup.spec.ts` "Not allowed" |
-| US3 | 6 all backups listed, also after a restore | `backup.service.spec.ts` "list"; quickstart D9 |
-| US4 | 1 restore brings back the state of the backup | quickstart D5–D7 (T035) |
-| US4 | 2 not confirmed | quickstart D3 (T035) |
-| US4 | 3 unreadable backup | quickstart D4 (T035) |
-| US4 | 4 safety copy | quickstart D10 (T035) |
-| US4 | 5 second machine | quickstart E (T036) |
-| US4 | 6 audit entry of the restore | quickstart D8 (T035) |
+| AC-012-US1-01 | list newest first with all fields | `audit-log.api-spec.ts` "default order"; `audit-log.service.spec.ts` |
+| AC-012-US1-02 | period filter | `audit-log.api-spec.ts` "from", "to"; `audit-log.service.spec.ts` "bounds"; `AuditLogPage.test.tsx` "dates" (T040) |
+| AC-012-US1-03 | actor filter | `audit-log.api-spec.ts` "actor" |
+| AC-012-US1-04 | kind-of-change filter | `audit-log.api-spec.ts` "entityType", "action"; `audit-log.spec.ts` |
+| AC-012-US1-05 | no match | `audit-log.api-spec.ts` "empty"; `AuditLogPage.test.tsx` "empty states" (T040); quickstart A7 |
+| AC-012-US1-06 | lecturer or student refused | `audit-log.api-spec.ts` "403"; `audit-log.spec.ts` "Not allowed" |
+| AC-012-US1-07 | system entry | `audit-log.api-spec.ts` "actor null"; `AuditLogPage.test.tsx` "System" (T040); quickstart D8 |
+| AC-012-US1-08 | cannot be changed or deleted | `audit-append-only.api-spec.ts`; quickstart A11, A12 |
+| AC-012-US1-09 | no mark, key or response content | `audit-coverage.api-spec.ts` "forbidden keys" (T016 b, T020) |
+| AC-012-US2-01 | one entry per listed change | `audit-coverage.api-spec.ts` cases of T014, T015, T019 (with the withdrawal from approval), T020 |
+| AC-012-US2-02 | refused change leaves no entry | `audit-coverage.api-spec.ts` "refused" (T016 a) |
+| AC-012-US2-03 | no change without its entry | `audit-rollback.spec.ts` (T017) |
+| AC-012-US2-04 | nothing forbidden in an entry | `audit-coverage.api-spec.ts` "forbidden keys"; quickstart B3 |
+| AC-012-US3-01 | backup created and listed | `backup.service.spec.ts` "create"; `backup.api-spec.ts` "201"; `backup.spec.ts`; quickstart C3–C6 |
+| AC-012-US3-02 | audit entry of the backup | `backup.service.spec.ts` "audit row"; `backup.spec.ts`; quickstart C7 |
+| AC-012-US3-03 | failed backup | `backup.service.spec.ts` "runner throws"; `backup.api-spec.ts` "500"; `BackupPage.test.tsx` "500 message" (T041); quickstart C8 |
+| AC-012-US3-04 | second backup refused | `backup.service.spec.ts` "in progress"; `BackupPage.test.tsx` "409 message" (T041) |
+| AC-012-US3-05 | non-Admin refused | `backup.api-spec.ts` "403"; `backup.spec.ts` "Not allowed" |
+| AC-012-US3-06 | all backups listed, also after a restore | `backup.service.spec.ts` "list"; quickstart D9 |
+| AC-012-US4-01 | restore brings back the state of the backup | quickstart D5–D7 (T035) |
+| AC-012-US4-02 | not confirmed | quickstart D3 (T035) |
+| AC-012-US4-03 | unreadable backup | quickstart D4 (T035) |
+| AC-012-US4-04 | safety copy | quickstart D10 (T035) |
+| AC-012-US4-05 | second machine | quickstart E (T036) |
+| AC-012-US4-06 | audit entry of the restore | quickstart D8 (T035) |
 
 ## Notes
 

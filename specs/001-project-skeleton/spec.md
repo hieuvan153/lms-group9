@@ -30,12 +30,12 @@ A new team member clones the repository, copies the example settings file, runs 
 
 **Acceptance Scenarios**:
 
-1. **Given** a fresh clone and a settings file copied from the example with a database password filled in, **When** the member runs the documented start command, **Then** the database is created from the three SQL scripts in their order, the API and the web client start, and the start page opens in the browser and shows "API: ok, database: ok".
-2. **Given** the system is running, **When** anyone requests the health address of the API, **Then** the answer says that the API is up and the database is reachable, without needing to sign in.
-3. **Given** the system is running and the database is then stopped, **When** the health address is requested, **Then** the answer is a failure that says the database is unavailable and shows no technical detail.
-4. **Given** the system was started before and holds data, **When** it is stopped and started again, **Then** the data is still there and the SQL scripts are not applied a second time.
-5. **Given** a required setting (for example the database password) is missing, **When** the member runs the start command, **Then** the start stops with a message that names the missing setting.
-6. **Given** a member wants to change code, **When** they run the documented development commands, **Then** the API and the web client run in development mode against the same database and reload after a change.
+1. **AC-001-US1-01** **Given** a fresh clone and a settings file copied from the example with a database password filled in, **When** the member runs the documented start command, **Then** the database is created from the three SQL scripts in their order, the API and the web client start, and the start page opens in the browser and shows "API: ok, database: ok". **Rules:** none.
+2. **AC-001-US1-02** **Given** the system is running, **When** anyone requests the health address of the API, **Then** the answer says that the API is up and the database is reachable, without needing to sign in. **Rules:** none.
+3. **AC-001-US1-03** **Given** the system is running and the database is then stopped, **When** the health address is requested, **Then** the answer is a failure that says the database is unavailable and shows no technical detail. **Rules:** none.
+4. **AC-001-US1-04** **Given** the system was started before and holds data, **When** it is stopped and started again, **Then** the data is still there and the SQL scripts are not applied a second time. **Rules:** none.
+5. **AC-001-US1-05** **Given** a required setting (for example the database password) is missing, **When** the member runs the start command, **Then** the start stops with a message that names the missing setting. **Rules:** none.
+6. **AC-001-US1-06** **Given** a member wants to change code, **When** they run the documented development commands, **Then** the API and the web client run in development mode against the same database and reload after a change. **Rules:** none.
 
 ---
 
@@ -49,13 +49,13 @@ A developer writes a service against the existing database. The table and column
 
 **Acceptance Scenarios**:
 
-1. **Given** a database built from the SQL scripts, **When** a developer regenerates the data-access definitions, **Then** every table and enumeration of the scripts is present with exactly the names of the scripts, and the result is identical to the definitions committed in the repository.
-2. **Given** a change that writes two tables inside one transaction, **When** the second write fails, **Then** the first write is not stored.
-3. **Given** a write that a database rule refuses through the rule function (for example an active enrollment for a person who teaches the class, rule `membership_exclusive`), **When** the write is attempted through the API, **Then** the caller receives the answer "refused by a business rule" whose error code is `membership_exclusive`.
-4. **Given** a write that breaks a named constraint (for example a second user with the same e-mail, `uq_users_email`), **When** it is attempted, **Then** the caller receives the same kind of answer with the constraint name as error code.
-5. **Given** a rule that the database checks only at the end of the transaction (for example `enrollments_history_in_sync`), **When** the transaction ends and the rule refuses it, **Then** the caller receives the same kind of answer with that rule name, and nothing of the transaction is stored.
-6. **Given** a database error that is not a rule or constraint (for example the connection is lost), **When** it happens, **Then** the caller receives a neutral "internal error" answer with a request number, and the detail is written only to the server log.
-7. **Given** a service needs the current time for a deadline or a publication time, **When** it asks the shared clock, **Then** it gets the time of the database, and an automated test can replace that clock by a fixed time.
+1. **AC-001-US2-01** **Given** a database built from the SQL scripts, **When** a developer regenerates the data-access definitions, **Then** every table and enumeration of the scripts is present with exactly the names of the scripts, and the result is identical to the definitions committed in the repository. **Rules:** none.
+2. **AC-001-US2-02** **Given** a change that writes two tables inside one transaction, **When** the second write fails, **Then** the first write is not stored. **Rules:** none.
+3. **AC-001-US2-03** **Given** a write that a database rule refuses through the rule function (for example an active enrollment for a person who teaches the class, rule `membership_exclusive`), **When** the write is attempted through the API, **Then** the caller receives the answer "refused by a business rule" whose error code is `membership_exclusive`. **Rules:** none.
+4. **AC-001-US2-04** **Given** a write that breaks a named constraint (for example a second user with the same e-mail, `uq_users_email`), **When** it is attempted, **Then** the caller receives the same kind of answer with the constraint name as error code. **Rules:** none.
+5. **AC-001-US2-05** **Given** a rule that the database checks only at the end of the transaction (for example `enrollments_history_in_sync`), **When** the transaction ends and the rule refuses it, **Then** the caller receives the same kind of answer with that rule name, and nothing of the transaction is stored. **Rules:** none.
+6. **AC-001-US2-06** **Given** a database error that is not a rule or constraint (for example the connection is lost), **When** it happens, **Then** the caller receives a neutral "internal error" answer with a request number, and the detail is written only to the server log. **Rules:** none.
+7. **AC-001-US2-07** **Given** a service needs the current time for a deadline or a publication time, **When** it asks the shared clock, **Then** it gets the time of the database, and an automated test can replace that clock by a fixed time. **Rules:** none.
 
 ---
 
@@ -69,12 +69,12 @@ A backend developer returns data from an endpoint and a frontend developer reads
 
 **Acceptance Scenarios**:
 
-1. **Given** an endpoint that returns an object, **When** it is called, **Then** the answer is `{ "success": true, "data": <object>, "error": null }`.
-2. **Given** an endpoint that returns one page of a list, **When** it is called with `page` and `limit`, **Then** the answer also carries `meta` with `total`, `page` and `limit`; `limit` defaults to 20 and a value above 100 is refused as invalid input.
-3. **Given** a request whose body breaks a validation rule of the endpoint, **When** it is sent, **Then** the answer has status 400, `success` false, `data` null and `error` with code `validation_failed` and a message that names the fields; nothing is stored.
-4. **Given** a request to an address that does not exist, **When** it is sent, **Then** the answer has status 404 and the same error shape with code `not_found`.
-5. **Given** an unexpected failure inside an endpoint, **When** it happens, **Then** the answer has status 500, code `internal_error`, a neutral message and the request number; the server log holds one line for the request and the error detail under the same request number, and never a password, token or session identifier.
-6. **Given** a screen of the web client calls the API through the shared request helper, **When** the answer is a success, **Then** the helper returns `data` (and `meta` for lists); **When** it is a failure, **Then** the helper raises an error that carries the status, the code and the message.
+1. **AC-001-US3-01** **Given** an endpoint that returns an object, **When** it is called, **Then** the answer is `{ "success": true, "data": <object>, "error": null }`. **Rules:** none.
+2. **AC-001-US3-02** **Given** an endpoint that returns one page of a list, **When** it is called with `page` and `limit`, **Then** the answer also carries `meta` with `total`, `page` and `limit`; `limit` defaults to 20 and a value above 100 is refused as invalid input. **Rules:** none.
+3. **AC-001-US3-03** **Given** a request whose body breaks a validation rule of the endpoint, **When** it is sent, **Then** the answer has status 400, `success` false, `data` null and `error` with code `validation_failed` and a message that names the fields; nothing is stored. **Rules:** none.
+4. **AC-001-US3-04** **Given** a request to an address that does not exist, **When** it is sent, **Then** the answer has status 404 and the same error shape with code `not_found`. **Rules:** none.
+5. **AC-001-US3-05** **Given** an unexpected failure inside an endpoint, **When** it happens, **Then** the answer has status 500, code `internal_error`, a neutral message and the request number; the server log holds one line for the request and the error detail under the same request number, and never a password, token or session identifier. **Rules:** none.
+6. **AC-001-US3-06** **Given** a screen of the web client calls the API through the shared request helper, **When** the answer is a success, **Then** the helper returns `data` (and `meta` for lists); **When** it is a failure, **Then** the helper raises an error that carries the status, the code and the message. **Rules:** none.
 
 ---
 
@@ -88,12 +88,12 @@ The tester, and every developer writing API tests, loads one agreed set of ficti
 
 **Acceptance Scenarios**:
 
-1. **Given** an empty database built from the SQL scripts and the two seed passwords set in the local settings, **When** the tester runs the seed command, **Then** the accounts A1, A2, L1, L2, L3, S1, S2, S3 exist with the e-mails, roles and codes of the test plan; A2 is marked as having a temporary password; all eight accounts have a local password.
-2. **Given** the seed is loaded, **Then** term `2026-1` (07 Sep 2026 to 17 Jan 2027), courses `SE101` and `DB101`, class `SE101-A` (active, L1 responsible, L2 supporting, S1 and S2 actively enrolled, no roster delegation) and class `SE101-B` (draft, no lecturer) exist.
-3. **Given** the seed is loaded, **Then** material M1 "Week 1 slides" has versions 1 and 2 as PDF files, version 1 is published to class A in week 1 with no release time, no end time and download allowed, and its publication history has one row; M2 "Week 2 slides" (one version) and M3 "DB syllabus" of course `DB101` (one version) are not published; the stored file of every version can be read.
-4. **Given** the data was changed by tests, **When** the tester runs the documented "reset and reload" commands, **Then** the database is again exactly in the state of scenarios 1 to 3.
-5. **Given** a seed password is missing from the local settings or is shorter than 10 characters, **When** the seed command runs, **Then** it stops with a message and writes nothing.
-6. **Given** the database already holds accounts, **When** the seed command runs, **Then** it stops with a message that says to reset first, and changes nothing.
+1. **AC-001-US4-01** **Given** an empty database built from the SQL scripts and the two seed passwords set in the local settings, **When** the tester runs the seed command, **Then** the accounts A1, A2, L1, L2, L3, S1, S2, S3 exist with the e-mails, roles and codes of the test plan; A2 is marked as having a temporary password; all eight accounts have a local password. **Rules:** none.
+2. **AC-001-US4-02** **Given** the seed is loaded, **Then** term `2026-1` (07 Sep 2026 to 17 Jan 2027), courses `SE101` and `DB101`, class `SE101-A` (active, L1 responsible, L2 supporting, S1 and S2 actively enrolled, no roster delegation) and class `SE101-B` (draft, no lecturer) exist. **Rules:** none.
+3. **AC-001-US4-03** **Given** the seed is loaded, **Then** material M1 "Week 1 slides" has versions 1 and 2 as PDF files, version 1 is published to class A in week 1 with no release time, no end time and download allowed, and its publication history has one row; M2 "Week 2 slides" (one version) and M3 "DB syllabus" of course `DB101` (one version) are not published; the stored file of every version can be read. **Rules:** none.
+4. **AC-001-US4-04** **Given** the data was changed by tests, **When** the tester runs the documented "reset and reload" commands, **Then** the database is again exactly in the state of scenarios 1 to 3. **Rules:** none.
+5. **AC-001-US4-05** **Given** a seed password is missing from the local settings or is shorter than 10 characters, **When** the seed command runs, **Then** it stops with a message and writes nothing. **Rules:** none.
+6. **AC-001-US4-06** **Given** the database already holds accounts, **When** the seed command runs, **Then** it stops with a message that says to reset first, and changes nothing. **Rules:** none.
 
 ---
 
@@ -107,11 +107,11 @@ A developer opens a pull request. The style, type, unit and API checks run witho
 
 **Acceptance Scenarios**:
 
-1. **Given** a pull request that changes API code or the SQL scripts, **When** it is opened or updated, **Then** the API checks run: style, formatting, types, unit tests with a coverage report, and API tests against a database built from the scripts and loaded with the seed.
-2. **Given** a pull request that changes web client code, **When** it is opened or updated, **Then** the client checks run: style, formatting, types, the unit tests of the client and a production build. (Unit tests added by the decision of 14 Nov 2026.)
-3. **Given** the committed data-access definitions no longer match the SQL scripts, **When** the API checks run, **Then** they fail and name the definitions as out of date.
-4. **Given** the unit tests cover less than 80% of the statements of services and permission policies, **When** the API checks run, **Then** they fail.
-5. **Given** a developer wants to check before pushing, **When** they run the documented commands locally, **Then** the same checks run with the same result.
+1. **AC-001-US5-01** **Given** a pull request that changes API code or the SQL scripts, **When** it is opened or updated, **Then** the API checks run: style, formatting, types, unit tests with a coverage report, and API tests against a database built from the scripts and loaded with the seed. **Rules:** none.
+2. **AC-001-US5-02** **Given** a pull request that changes web client code, **When** it is opened or updated, **Then** the client checks run: style, formatting, types, the unit tests of the client and a production build. (Unit tests added by the decision of 14 Nov 2026.) **Rules:** none.
+3. **AC-001-US5-03** **Given** the committed data-access definitions no longer match the SQL scripts, **When** the API checks run, **Then** they fail and name the definitions as out of date. **Rules:** none.
+4. **AC-001-US5-04** **Given** the unit tests cover less than 80% of the statements of services and permission policies, **When** the API checks run, **Then** they fail. **Rules:** none.
+5. **AC-001-US5-05** **Given** a developer wants to check before pushing, **When** they run the documented commands locally, **Then** the same checks run with the same result. **Rules:** none.
 
 ---
 

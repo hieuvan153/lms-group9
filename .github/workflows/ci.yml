@@ -27,6 +27,7 @@ jobs:
       backend: ${{ steps.diff.outputs.backend }}
       database: ${{ steps.diff.outputs.database }}
       frontend: ${{ steps.diff.outputs.frontend }}
+      specs: ${{ steps.diff.outputs.specs }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,6 +62,7 @@ jobs:
           check backend "^(backend/|database/)|$shared"
           check database "^database/|$shared"
           check frontend "^frontend/|$shared"
+          check specs "^(specs/|docs/requirements/business-rules\.md$|scripts/spec_trace\.py$)|$shared"
 
   backend:
     needs: changes
@@ -77,10 +79,21 @@ jobs:
     if: needs.changes.outputs.frontend == 'true'
     uses: ./.github/workflows/frontend.yml
 
+  # Acceptance criteria keep their ids and rule names, and specs/traceability.md is current.
+  specs:
+    name: specs / traceability
+    needs: changes
+    if: needs.changes.outputs.specs == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: business rules, acceptance criteria and tests are linked
+        run: python3 scripts/spec_trace.py --check
+
   passed:
     name: CI passed
     if: always()
-    needs: [changes, backend, database, frontend]
+    needs: [changes, backend, database, frontend, specs]
     runs-on: ubuntu-latest
     steps:
       - name: every started check passed
@@ -89,10 +102,11 @@ jobs:
           BACKEND: ${{ needs.backend.result }}
           DATABASE: ${{ needs.database.result }}
           FRONTEND: ${{ needs.frontend.result }}
+          SPECS: ${{ needs.specs.result }}
         run: |
-          echo "changes=$CHANGES backend=$BACKEND database=$DATABASE frontend=$FRONTEND"
+          echo "changes=$CHANGES backend=$BACKEND database=$DATABASE frontend=$FRONTEND specs=$SPECS"
           [ "$CHANGES" = success ] || exit 1
-          for result in "$BACKEND" "$DATABASE" "$FRONTEND"; do
+          for result in "$BACKEND" "$DATABASE" "$FRONTEND" "$SPECS"; do
             case "$result" in success | skipped) ;; *) exit 1 ;; esac
           done
 

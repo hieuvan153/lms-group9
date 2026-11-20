@@ -26,7 +26,8 @@ Every pull request and every push to `main` runs the workflow `ci` (`.github/wor
 | `backend/` or `database/` | `backend / checks` | PostgreSQL 18, database setup and schema check, lint, format, types, unit tests, API tests, build |
 | `database/` | `database / smoke-test` | the three SQL scripts and `database/tests/smoke_test.sql` |
 | `frontend/` | `frontend / checks` | types, unit tests, build, no mock code in the bundle |
-| `.github/workflows/` or `.nvmrc` | all three | |
+| `specs/` or `docs/requirements/business-rules.md` | `specs / traceability` | `python scripts/spec_trace.py --check`: every acceptance criterion has its id and its business rules, and `specs/traceability.md` is up to date |
+| `.github/workflows/` or `.nvmrc` | all four | |
 
 The job **CI passed** sums them up; it is the check that `main` requires. A pull request that changes only documents runs no check and passes at once.
 
