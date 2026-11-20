@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink, Outlet, useParams } from 'react-router-dom';
 import { ClassDetail, ClassTabRoute, useClass } from './api';
+import { ApiError } from '../../shared/api/http';
 import { useSession } from '../../shared/api/session';
 import { useRoleView } from '../../app/role-view';
 import { NotAllowedPage } from '../../app/NotAllowedPage';
@@ -16,19 +17,17 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
   const [roleView] = useRoleView(user?.roles ?? []);
   const { data: classDetail, isLoading, error } = useClass(classId);
 
-  const isAdmin = roleView === 'ADMIN';
-  const isLecturer = roleView === 'LECTURER';
   const isStudent = roleView === 'STUDENT';
 
-  // Roster is strictly hidden from Student. Visible to Admin and Lecturer with delegation.
-  const canViewRoster = isAdmin || (isLecturer && Boolean(classDetail?.canManageRoster));
+  // Roster is strictly hidden from Student. Visible only when the server authorizes roster management.
+  const canViewRoster = !isStudent && Boolean(classDetail?.canManageRoster);
 
   if (isLoading) {
     return <div className="p-8 text-center text-xs text-gray-500">Loading class...</div>;
   }
 
   if (error || !classDetail) {
-    const status = (error as any)?.status;
+    const status = error instanceof ApiError ? error.status : undefined;
     if (status === 404 && user?.roles.includes('ADMIN')) {
       return (
         <div className="bg-white rounded-2xl p-8 border border-[#EBE8E3] shadow-xs">

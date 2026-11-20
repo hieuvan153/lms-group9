@@ -144,4 +144,17 @@ describe('RosterPage', () => {
 
     expect(await screen.findByRole('heading', { name: /access denied/i })).toBeInTheDocument();
   });
+
+  it('hides the roster import in a closed class while keeping "Change status" available', async () => {
+    answerGet({
+      '/auth/me': admin,
+      '/classes/c1': { ...classA, status: 'closed', readOnly: true },
+      '/classes/c1/enrollments': [enrollment],
+    });
+    renderRoster();
+
+    await screen.findByText('Student One');
+    expect(screen.queryByRole('button', { name: /import from excel/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /change status/i })).toBeInTheDocument();
+  });
 });

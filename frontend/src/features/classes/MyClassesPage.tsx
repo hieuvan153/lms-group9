@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { ClassSummary, useClasses, useMyClasses } from './api';
 import { useSession } from '../../shared/api/session';
 import { useRoleView } from '../../app/role-view';
+import { ErrorBanner } from '../../shared/ui/FormField';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
-import { CLASS_ROLE_LABELS } from '../../shared/ui/format';
+import { CLASS_ROLE_LABELS, getErrorMessage } from '../../shared/ui/format';
 
 /**
  * UI 2: MyClassesPage (or Admin Classes Management)
@@ -21,12 +22,12 @@ export const MyClassesPage: React.FC = () => {
     () => (isAdminView ? adminClasses.data?.items : myClasses.data) ?? [],
     [isAdminView, adminClasses.data, myClasses.data],
   );
-  const { refetch } = isAdminView ? adminClasses : myClasses;
+  const listError = isAdminView ? adminClasses.error : myClasses.error;
   // Until the role view is known neither list is requested, so that state counts as loading too.
   const isLoading = roleView === null || (isAdminView ? adminClasses.isLoading : myClasses.isLoading);
 
   const [termFilter, setTermFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'closed'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'draft' | 'active' | 'closed'>('all');
   const [search, setSearch] = useState('');
 
   const openClass = (classId: string) => {
@@ -58,13 +59,16 @@ export const MyClassesPage: React.FC = () => {
     return Array.from(map.values());
   }, [roleFilteredClasses]);
 
+  const isAdmin = roleView === 'ADMIN';
+  const effectiveStatusFilter = !isAdmin && statusFilter === 'draft' ? 'all' : statusFilter;
+
   const filteredClasses = useMemo(() => {
     const q = search.trim().toLowerCase();
     return roleFilteredClasses.filter((cls: ClassSummary) => {
       if (termFilter && cls.term.id !== termFilter) {
         return false;
       }
-      if (statusFilter !== 'all' && cls.status.toLowerCase() !== statusFilter) {
+      if (effectiveStatusFilter !== 'all' && cls.status.toLowerCase() !== effectiveStatusFilter) {
         return false;
       }
       if (
@@ -77,16 +81,17 @@ export const MyClassesPage: React.FC = () => {
       }
       return true;
     });
-  }, [roleFilteredClasses, termFilter, statusFilter, search]);
+  }, [roleFilteredClasses, termFilter, effectiveStatusFilter, search]);
 
   const totalCount = roleFilteredClasses.length;
   const activeCount = roleFilteredClasses.filter((c) => c.status === 'active').length;
   const closedCount = roleFilteredClasses.filter((c) => c.status === 'closed').length;
 
-  const isAdmin = roleView === 'ADMIN';
-
   return (
     <div data-testid="my-classes-page" className="w-full">
+      <ErrorBanner
+        message={listError ? getErrorMessage(listError, 'Could not load classes.') : null}
+      />
       {/* Hero Banner Card */}
       <div className="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-6 sm:p-7 relative overflow-hidden mb-6 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xs">
         <div className="max-w-xl z-10">
@@ -247,18 +252,31 @@ export const MyClassesPage: React.FC = () => {
               type="button"
               onClick={() => setStatusFilter('all')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-                statusFilter === 'all'
+                effectiveStatusFilter === 'all'
                   ? 'bg-[#79152E] text-white shadow-xs'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               All
             </button>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setStatusFilter('draft')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+                  effectiveStatusFilter === 'draft'
+                    ? 'bg-[#79152E] text-white shadow-xs'
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                Draft
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setStatusFilter('active')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-                statusFilter === 'active'
+                effectiveStatusFilter === 'active'
                   ? 'bg-[#79152E] text-white shadow-xs'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
@@ -269,7 +287,7 @@ export const MyClassesPage: React.FC = () => {
               type="button"
               onClick={() => setStatusFilter('closed')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-                statusFilter === 'closed'
+                effectiveStatusFilter === 'closed'
                   ? 'bg-[#79152E] text-white shadow-xs'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
@@ -289,6 +307,10 @@ export const MyClassesPage: React.FC = () => {
       <div className="bg-white rounded-2xl border border-[#EBE8E3] shadow-xs overflow-hidden">
         {isLoading ? (
           <div className="p-8 text-center text-xs text-gray-500">Loading classes...</div>
+        ) : listError ? (
+          <div className="p-8 text-center text-xs text-red-600">
+            {getErrorMessage(listError, 'Could not load classes.')}
+          </div>
         ) : roleFilteredClasses.length === 0 ? (
           <div className="p-8 text-center text-xs text-gray-500">You have no classes yet.</div>
         ) : (
@@ -301,11 +323,7 @@ export const MyClassesPage: React.FC = () => {
                   <th className="py-3.5 px-5 font-semibold">Term</th>
                   <th className="py-3.5 px-5 font-semibold min-w-[130px] w-36 whitespace-nowrap">Status</th>
                   <th className="py-3.5 px-5 font-semibold">
-                    {roleView === 'STUDENT'
-                      ? 'Lecturer'
-                      : roleView === 'ADMIN'
-                        ? 'Responsible lecturer'
-                        : 'My role'}
+                    {roleView === 'ADMIN' ? 'Responsible lecturer' : 'My role'}
                   </th>
                   <th className="py-3.5 px-5 text-right font-semibold"></th>
                 </tr>
@@ -351,9 +369,9 @@ export const MyClassesPage: React.FC = () => {
                         <StatusBadge status={cls.status} />
                       </td>
 
-                      {/* Role or Lecturer */}
+                      {/* Role or Responsible Lecturer */}
                       <td className="py-3.5 px-5 text-gray-700 whitespace-nowrap">
-                        {roleView === 'STUDENT' || roleView === 'ADMIN'
+                        {roleView === 'ADMIN'
                           ? cls.responsibleLecturer?.fullName ?? '—'
                           : cls.myRole
                             ? CLASS_ROLE_LABELS[cls.myRole] ?? cls.myRole

@@ -483,10 +483,11 @@ export function useEndAssignment(classId: string) {
 export function useEnrollments(
   classId: string | undefined,
   filter: { status?: EnrollmentStatus; search?: string; page?: number; limit?: number } = {},
+  enabled = true,
 ) {
   return useQuery<PaginatedResult<Enrollment>>({
     queryKey: ['enrollments', classId, filter],
-    enabled: Boolean(classId),
+    enabled: Boolean(classId) && enabled,
     queryFn: async () => {
       const qs = buildQuery(filter);
       const res = await http.get<Enrollment[]>(`/classes/${classId}/enrollments${qs}`);

@@ -1156,40 +1156,40 @@
 
                 <!-- Student 3 -->
                 <tr>
-                  <td style="font-weight: 700; font-family: monospace;">20215033</td>
+                  <td style="font-weight: 700; font-family: monospace;">20260003</td>
                   <td>
                     <div style="display: flex; align-items: center; gap: 8px;">
                       <div style="width: 28px; height: 28px; border-radius: 50%; background: #DBF5E7; display: flex; align-items: center; justify-content: center; font-size: 13px;">👩🏻‍💻</div>
-                      <span style="font-weight: 500;">Le Thi Cuc</span>
+                      <span style="font-weight: 500;">Student Three</span>
                     </div>
                   </td>
-                  <td style="color: #4B5563; font-family: monospace; font-size: 12px;">cuc.lt215033@sis.hust.edu.vn</td>
+                  <td style="color: #4B5563; font-family: monospace; font-size: 12px;">s3@lms.test</td>
                   <td><span class="status-badge badge-suspended">● Suspended</span></td>
                   <td style="color: #6B7280;">02 Oct 2026</td>
                   <td style="text-align: right; white-space: nowrap;">
                     <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: nowrap; white-space: nowrap;">
-                      <button class="btn-action-outline" onclick="openHistoryModal('20215033', 'Le Thi Cuc', 'cuc.lt215033@sis.hust.edu.vn', 'suspended', '02 Oct 2026')">History</button>
-                      <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20215033', 'Le Thi Cuc', 'suspended')">Change status</button>
+                      <button class="btn-action-outline" onclick="openHistoryModal('20260003', 'Student Three', 's3@lms.test', 'suspended', '02 Oct 2026')">History</button>
+                      <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20260003', 'Student Three', 'suspended')">Change status</button>
                     </div>
                   </td>
                 </tr>
 
                 <!-- Student 4 -->
                 <tr>
-                  <td style="font-weight: 700; font-family: monospace;">20215047</td>
+                  <td style="font-weight: 700; font-family: monospace;">20260004</td>
                   <td>
                     <div style="display: flex; align-items: center; gap: 8px;">
                       <div style="width: 28px; height: 28px; border-radius: 50%; background: #FEF3E2; display: flex; align-items: center; justify-content: center; font-size: 13px;">👨🏽‍🎓</div>
-                      <span style="font-weight: 500;">Pham Van Dung</span>
+                      <span style="font-weight: 500;">Student Four</span>
                     </div>
                   </td>
-                  <td style="color: #4B5563; font-family: monospace; font-size: 12px;">dung.pv215047@sis.hust.edu.vn</td>
+                  <td style="color: #4B5563; font-family: monospace; font-size: 12px;">s4@lms.test</td>
                   <td><span class="status-badge badge-withdrawn">● Withdrawn</span></td>
                   <td style="color: #6B7280;">15 Oct 2026</td>
                   <td style="text-align: right; white-space: nowrap;">
                     <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: nowrap; white-space: nowrap;">
-                      <button class="btn-action-outline" onclick="openHistoryModal('20215047', 'Pham Van Dung', 'dung.pv215047@sis.hust.edu.vn', 'withdrawn', '15 Oct 2026')">History</button>
-                      <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20215047', 'Pham Van Dung', 'withdrawn')">Change status</button>
+                      <button class="btn-action-outline" onclick="openHistoryModal('20260004', 'Student Four', 's4@lms.test', 'withdrawn', '15 Oct 2026')">History</button>
+                      <button class="btn-action-outline btn-change-status" onclick="openChangeStatusModal('20260004', 'Student Four', 'withdrawn')">Change status</button>
                     </div>
                   </td>
                 </tr>
@@ -1433,7 +1433,7 @@
             <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #374151;">
               E-mail
             </label>
-            <input type="email" id="addStudentEmail" placeholder="e.g. an.nv215120@sis.hust.edu.vn" style="width: 100%; padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 13px;" />
+            <input type="email" id="addStudentEmail" placeholder="e.g. an.nv@lms.test" style="width: 100%; padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 13px;" />
           </div>
 
           <div class="modal-footer">
@@ -1716,7 +1716,7 @@
       e.preventDefault();
       const code = document.getElementById('addStudentCode').value.trim();
       const name = document.getElementById('addStudentName').value.trim() || ('Student ' + code);
-      const email = document.getElementById('addStudentEmail').value.trim() || ('s' + code + '@sis.hust.edu.vn');
+      const email = document.getElementById('addStudentEmail').value.trim() || ('s' + code + '@lms.test');
       const today = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date());
 
       if (!code) return;
