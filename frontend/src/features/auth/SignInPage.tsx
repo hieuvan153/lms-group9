@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { http, setCsrfToken } from '../../shared/api/http';
 import { queryClient } from '../../shared/api/query-client';
 import { CurrentUser } from '../../shared/api/session';
@@ -21,6 +21,10 @@ export const NEUTRAL_SIGNIN_MESSAGE =
 export const SignInPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  // RequireAuth passes the page the user was trying to reach, so sign-in can
+  // return them there instead of always dropping them on the default landing.
+  const fromPath = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
 
   const [email, setEmail] = useState('admin@lms.test');
   const [password, setPassword] = useState('');
@@ -64,6 +68,8 @@ export const SignInPage: React.FC = () => {
       queryClient.setQueryData(['session'], res.data);
       if (res.data.mustChangePassword) {
         navigate('/change-password', { replace: true });
+      } else if (fromPath) {
+        navigate(fromPath, { replace: true });
       } else if (res.data.roles.includes('ADMIN')) {
         setStoredRoleView('ADMIN');
         navigate('/accounts', { replace: true });

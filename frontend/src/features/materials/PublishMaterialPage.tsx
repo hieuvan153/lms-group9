@@ -533,7 +533,7 @@ export const PublishMaterialPage: React.FC<PublishMaterialPageProps> = ({ classD
                         <span>v{p.version.versionNo}</span>
                         <span>·</span>
                         <span>{p.version.fileName ?? 'External link'}</span>
-                        {p.version.sizeBytes && (
+                        {(p.version.sizeBytes ?? 0) > 0 && (
                           <>
                             <span>·</span>
                             <span>{formatFileSize(p.version.sizeBytes)}</span>

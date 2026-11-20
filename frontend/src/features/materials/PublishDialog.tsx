@@ -79,8 +79,12 @@ export const PublishDialog: React.FC<PublishDialogProps> = ({
 
   useEffect(() => {
     if (target) {
-      const { material, existingPub } = target;
-      setVersionId(material.latestVersion.id);
+      const { material, existingPub, mode } = target;
+      // Release settings edit the version already published; publishing or
+      // switching starts from the newest version.
+      const initialVersion =
+        mode === 'settings' && existingPub ? existingPub.version : material.latestVersion;
+      setVersionId(initialVersion.id);
       setUnitType(existingPub?.unitType ?? 'week');
       setUnitNo(existingPub?.unitNo ?? 2);
       setSortOrder(existingPub ? existingPub.sortOrder : 1);
@@ -89,8 +93,7 @@ export const PublishDialog: React.FC<PublishDialogProps> = ({
         existingPub?.availableUntil ? toLocalDateTimeInput(existingPub.availableUntil) : '',
       );
       const canDisable =
-        material.latestVersion.kind === 'file' &&
-        isInlineFile(material.latestVersion.fileName);
+        initialVersion.kind === 'file' && isInlineFile(initialVersion.fileName);
       setAllowDownload(canDisable ? (existingPub?.allowDownload ?? true) : true);
       setNote('');
       setError(null);
@@ -102,9 +105,13 @@ export const PublishDialog: React.FC<PublishDialogProps> = ({
   }
 
   const { material, existingPub, mode } = target;
-  const availableVersions = materialDetail?.versions ?? [material.latestVersion];
+  // Before the detail query resolves, fall back to the version the dialog was
+  // opened for so a settings change can never be judged against the wrong file.
+  const fallbackVersion =
+    mode === 'settings' && existingPub ? existingPub.version : material.latestVersion;
+  const availableVersions = materialDetail?.versions ?? [fallbackVersion];
   const selectedVersionObj =
-    availableVersions.find((v) => v.id === versionId) ?? material.latestVersion;
+    availableVersions.find((v) => v.id === versionId) ?? fallbackVersion;
   const canToggleAllowDownload =
     selectedVersionObj.kind === 'file' && isInlineFile(selectedVersionObj.fileName);
 

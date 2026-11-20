@@ -34,6 +34,9 @@ export const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({
   const [temporaryPassword, setTemporaryPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
 
+  // Reset only when the dialog opens. The department default is resolved from
+  // `departments[0]` at render/submit time, so the empty `[]` fallback (a new
+  // array on every render) must not be a dependency here.
   useEffect(() => {
     if (open) {
       setEmail('');
@@ -41,11 +44,11 @@ export const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({
       setRoles(['STUDENT']);
       setStudentCode('');
       setStaffCode('');
-      setDepartmentId(departments[0]?.id ?? '');
+      setDepartmentId('');
       setTemporaryPassword('');
       setError(null);
     }
-  }, [open, departments]);
+  }, [open]);
 
   const toggleRole = (r: RoleType) => {
     setRoles((prev) => (prev.includes(r) ? prev.filter((x) => x !== r) : [...prev, r]));

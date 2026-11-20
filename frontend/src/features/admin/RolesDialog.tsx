@@ -29,20 +29,27 @@ export const RolesDialog: React.FC<RolesDialogProps> = ({
   const revokeRoleMutation = useRevokeRole();
 
   const [selectedRoles, setSelectedRoles] = useState<RoleType[]>([]);
+  // The roles currently on the server for this account. It advances as grants or
+  // revokes succeed, so a retry after a partial failure only sends what is left.
+  const [baselineRoles, setBaselineRoles] = useState<RoleType[]>([]);
   const [studentCode, setStudentCode] = useState('');
   const [staffCode, setStaffCode] = useState('');
   const [departmentId, setDepartmentId] = useState('');
   const [error, setError] = useState<string | null>(null);
 
+  // Reset only when the account changes. The department default is resolved from
+  // `departments[0]` at render/submit time, so the empty `[]` fallback (a new
+  // array on every render) must not be a dependency here.
   useEffect(() => {
     if (account) {
       setSelectedRoles([...account.roles]);
+      setBaselineRoles([...account.roles]);
       setStudentCode(account.studentCode ?? '');
       setStaffCode(account.staffCode ?? '');
-      setDepartmentId(account.department?.id ?? departments[0]?.id ?? '');
+      setDepartmentId(account.department?.id ?? '');
       setError(null);
     }
-  }, [account, departments]);
+  }, [account]);
 
   if (!account) {
     return null;
@@ -50,6 +57,8 @@ export const RolesDialog: React.FC<RolesDialogProps> = ({
 
   const isOwnAccount = Boolean(currentUserId && account.id === currentUserId);
   const isOwnAdminLocked = isOwnAccount && account.roles.includes('ADMIN');
+  // Real date the Admin role was granted, not the account creation date.
+  const adminGrant = account.roleHistory?.find((h) => h.role === 'ADMIN' && !h.revokedAt);
 
   const toggleRole = (r: RoleType) => {
     if (r === 'ADMIN' && isOwnAdminLocked) {
@@ -64,9 +73,8 @@ export const RolesDialog: React.FC<RolesDialogProps> = ({
     e.preventDefault();
     setError(null);
 
-    const original = account.roles;
-    const toGrant = selectedRoles.filter((r) => !original.includes(r));
-    const toRevoke = original.filter((r) => !selectedRoles.includes(r));
+    const toGrant = selectedRoles.filter((r) => !baselineRoles.includes(r));
+    const toRevoke = baselineRoles.filter((r) => !selectedRoles.includes(r));
 
     if (toGrant.includes('STUDENT') && !account.studentCode && !studentCode.trim()) {
       setError('Student code is required when granting the Student role.');
@@ -77,6 +85,10 @@ export const RolesDialog: React.FC<RolesDialogProps> = ({
       return;
     }
 
+    // Advance the baseline as each call succeeds so that, after a partial
+    // failure, pressing Save again resends only the roles still outstanding
+    // instead of repeating grants that already went through (which would 409).
+    let applied = [...baselineRoles];
     try {
       for (const role of toGrant) {
         await grantRoleMutation.mutateAsync({
@@ -87,16 +99,20 @@ export const RolesDialog: React.FC<RolesDialogProps> = ({
           departmentId:
             role === 'LECTURER' ? departmentId || departments[0]?.id : undefined,
         });
+        applied = [...applied, role];
       }
       for (const role of toRevoke) {
         await revokeRoleMutation.mutateAsync({
           userId: account.id,
           role,
         });
+        applied = applied.filter((r) => r !== role);
       }
+      setBaselineRoles(applied);
       onUpdated(account.fullName);
       onClose();
     } catch (err) {
+      setBaselineRoles(applied);
       setError(getErrorMessage(err, 'Could not update roles.'));
     }
   };
@@ -175,7 +191,9 @@ export const RolesDialog: React.FC<RolesDialogProps> = ({
               {isOwnAdminLocked
                 ? 'own Admin role (cannot revoke)'
                 : account.roles.includes('ADMIN')
-                  ? `granted ${formatDate(account.createdAt)}`
+                  ? adminGrant
+                    ? `granted ${formatDate(adminGrant.grantedAt)}`
+                    : 'granted'
                   : 'system administration'}
             </span>
           </label>

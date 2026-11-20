@@ -6,7 +6,7 @@ import { RequireAuth } from './RequireAuth';
 import { RequireRole } from './RequireRole';
 import { MyClassesPage } from '../features/classes/MyClassesPage';
 import { ClassLayout } from '../features/classes/ClassLayout';
-import { RosterPage } from '../features/classes/RosterPage';
+import { ClassIndexRedirect } from '../features/classes/ClassIndexRedirect';
 import { classRoutes as classRoutesClasses } from '../features/classes/routes';
 import { classRoutes as classRoutesMaterials } from '../features/materials/routes';
 import { SignInPage } from '../features/auth/SignInPage';
@@ -48,7 +48,7 @@ export const router = createBrowserRouter([
                 children: [
                   {
                     index: true,
-                    element: <RosterPage />,
+                    element: <ClassIndexRedirect />,
                   },
                   ...classRoutes.map((r) => ({
                     path: r.path,
