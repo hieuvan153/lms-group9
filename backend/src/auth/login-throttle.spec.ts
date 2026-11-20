@@ -28,6 +28,30 @@ describe('LoginThrottle', () => {
     expect(() => limit.assertAllowed('a@x.test', start + 16 * MINUTE)).not.toThrow();
   });
 
+  it('counts an attempt when it begins, so attempts that overlap stop at the limit', () => {
+    const limit = throttle();
+    const outcomes = Array.from({ length: 7 }, () => {
+      try {
+        limit.beginAttempt('a@x.test', 0);
+        return 'checked';
+      } catch {
+        return 'locked';
+      }
+    });
+    expect(outcomes).toEqual([
+      'checked',
+      'checked',
+      'checked',
+      'checked',
+      'checked',
+      'locked',
+      'locked',
+    ]);
+    // A success clears the count, as with recordFailure.
+    limit.reset('a@x.test');
+    expect(() => limit.beginAttempt('a@x.test', 1)).not.toThrow();
+  });
+
   it('forgets failures older than the lock time and after a success', () => {
     const limit = throttle();
     for (let i = 0; i < 4; i++) limit.recordFailure('a@x.test', i);

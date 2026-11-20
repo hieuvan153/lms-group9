@@ -65,7 +65,7 @@ describe('UsersService', () => {
       });
     });
 
-    it('gives the Student role back to a student found by code whose role was revoked', async () => {
+    it('refuses a student found by code whose Student role an Admin revoked', async () => {
       const admin = await createUser(prisma, { roles: ['ADMIN'] });
       const code = unique('S');
       const student = await createUser(prisma, {
@@ -75,9 +75,10 @@ describe('UsersService', () => {
       });
       await users.revokeRole(student.id, 'STUDENT', admin);
       await expect(
-        users.findOrCreateStudent(code, 'Name', 'ignored@example.test', admin),
-      ).resolves.toMatchObject({ user: { id: student.id }, created: false });
-      await expect(users.getActiveRoles(student.id)).resolves.toEqual(['STUDENT']);
+        users.findOrCreateStudent(code, 'Name', student.email, admin),
+      ).rejects.toMatchObject({ code: 'student_role_revoked' });
+      // The import does not undo the Admin's decision: the role stays revoked.
+      await expect(users.getActiveRoles(student.id)).resolves.toEqual([]);
     });
 
     it('creates an account with the Student role, a profile and no password', async () => {

@@ -150,6 +150,7 @@ An Admin, or the delegated responsible lecturer, suspends, withdraws, reactivate
 - The same student appears twice in one roster file: the first row enrolls, the second is skipped as already enrolled.
 - A row whose student code already has an account, with a different e-mail in the file: the row is rejected with the reason "e-mail differs from the account of this student code". (Decided 13 Nov 2026)
 - A row whose e-mail belongs to an existing account without a student code (for example a lecturer who does not teach this class): that account gets the Student role and the student code of the row, and is enrolled.
+- A row whose account had its Student role revoked by an Admin: rejected with the reason "the Student role of this account was revoked"; the import does not grant the role again. (Decided 20 Nov 2026)
 - A row whose student code has no account and whose full name is empty: rejected, because an account cannot be created without a name.
 - Completely empty rows in the file, and columns after the third: ignored.
 - A roster with a header only: accepted; the summary shows zeros.

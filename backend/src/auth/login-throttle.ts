@@ -45,6 +45,16 @@ export class LoginThrottle {
     }
   }
 
+  /**
+   * Starts a password check: throws 429 while the e-mail is locked, else counts the attempt as
+   * a failure now, before the slow password verification. Attempts that overlap therefore stop
+   * at the limit; the caller calls `reset` when the password turns out to be right.
+   */
+  beginAttempt(key: string, now: number = Date.now()): void {
+    this.assertAllowed(key, now);
+    this.recordFailure(key, now);
+  }
+
   recordFailure(key: string, now: number = Date.now()): void {
     const current = this.entries.get(key);
     const entry =

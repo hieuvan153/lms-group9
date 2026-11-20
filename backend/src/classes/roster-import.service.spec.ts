@@ -8,6 +8,7 @@ import {
   createTeachingAssignment,
   createUser,
 } from '../../test/helpers/factories.js';
+import { ruleRefused } from '../common/api-error.js';
 import { DbClock } from '../prisma/db-clock.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ClassesService } from './classes.service.js';
@@ -175,5 +176,53 @@ describe('RosterImportService', () => {
     await expect(
       prisma.enrollments.findMany({ where: { class_id: classroom.id } }),
     ).resolves.toMatchObject([{ student_id: students[0].id }]);
+  });
+
+  it('rejects a row whose account had its Student role revoked and imports the others', async () => {
+    const classroom = await createClass(prisma, { status: 'active' });
+    const [revoked, active] = await Promise.all(
+      ['Revoked01', 'Active01'].map((studentCode) =>
+        createUser(prisma, { roles: ['STUDENT'], studentCode }),
+      ),
+    );
+    const byCode = new Map([
+      ['Revoked01', revoked],
+      ['Active01', active],
+    ]);
+    const accounts: RosterAccounts = {
+      findByEmail: () => Promise.resolve(null),
+      findByStudentCode: (code) => Promise.resolve(byCode.get(code) ?? null),
+      findOrCreateStudent(code) {
+        if (code === 'Revoked01') {
+          return Promise.reject(ruleRefused('student_role_revoked', 'The role was revoked.'));
+        }
+        return Promise.resolve({ user: byCode.get(code)!, created: false });
+      },
+    };
+    const buffer = await buildRoster([
+      ['Revoked01', '', revoked.email],
+      ['Active01', '', active.email],
+    ]);
+    const summary = await roster.importRoster(
+      classroom.id,
+      { name: 'revoked.xlsx', buffer },
+      { id: classroom.created_by, roles: ['ADMIN'] },
+      access,
+      accounts,
+    );
+    expect(summary).toMatchObject({
+      totalRows: 2,
+      enrolled: 1,
+      rejected: 1,
+      details: [
+        {
+          row: 2,
+          outcome: 'rejected',
+          reason: 'student_role_revoked',
+          message:
+            'Row 2: The Student role of this account was revoked; an Admin must grant it again.',
+        },
+      ],
+    });
   });
 });

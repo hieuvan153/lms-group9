@@ -17,13 +17,22 @@ const toRef = (row: { id: string; email: string; full_name: string }): StudentRe
   fullName: row.full_name,
 });
 
-/** Grants STUDENT again when the account no longer holds it (a revoked role is not reused). */
+/**
+ * Grants STUDENT to an account that never held it. A role an Admin revoked stays revoked: the
+ * import refuses the row (409 `student_role_revoked`) instead of undoing that decision.
+ */
 async function ensureStudentRole(db: Db, userId: string, actor: Actor): Promise<void> {
-  const held = await db.user_roles.findFirst({
-    where: { user_id: userId, role_code: 'STUDENT', revoked_at: null },
-    select: { id: true },
+  const rows = await db.user_roles.findMany({
+    where: { user_id: userId, role_code: 'STUDENT' },
+    select: { revoked_at: true },
   });
-  if (held) return;
+  if (rows.some((row) => row.revoked_at === null)) return;
+  if (rows.length > 0) {
+    throw ruleRefused(
+      'student_role_revoked',
+      'The Student role of this account was revoked; an Admin must grant it again.',
+    );
+  }
   await db.user_roles.create({
     data: { user_id: userId, role_code: 'STUDENT', granted_by: actor.id },
   });

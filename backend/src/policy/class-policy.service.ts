@@ -86,9 +86,10 @@ export class ClassPolicy {
     return row !== null;
   }
 
-  async isTeachingCourse(userId: string, courseId: string): Promise<boolean> {
+  async isTeachingCourse(user: PolicyUser, courseId: string): Promise<boolean> {
+    if (!user.roles.includes('LECTURER')) return false;
     const row = await this.prisma.teaching_assignments.findFirst({
-      where: { lecturer_id: userId, valid_to: null, classes: { course_id: courseId } },
+      where: { lecturer_id: user.id, valid_to: null, classes: { course_id: courseId } },
       select: { id: true },
     });
     return row !== null;

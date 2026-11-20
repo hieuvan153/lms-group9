@@ -1,6 +1,6 @@
 import { Injectable, Logger, PayloadTooLargeException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { notAllowed, notFound, ruleRefused } from '../common/api-error.js';
+import { ApiError, notAllowed, notFound, ruleRefused } from '../common/api-error.js';
 import type { class_status, Prisma } from '../generated/prisma/client.js';
 import { ruleIdOf } from '../prisma/db-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -149,6 +149,9 @@ export class RosterImportService {
 
   private refusedDetail(row: RosterRow, error: unknown, requestId: string | undefined) {
     if (error instanceof RefusedRow) return summarize(row, error.result);
+    if (error instanceof ApiError && error.code === 'student_role_revoked') {
+      return summarize(row, { outcome: 'rejected', reason: 'student_role_revoked' });
+    }
     const rule = ruleIdOf(error);
     if (rule === 'membership_exclusive') {
       return summarize(row, { outcome: 'rejected', reason: 'teaches_class' });

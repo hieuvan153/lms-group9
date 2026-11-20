@@ -90,6 +90,35 @@ describe('AuthService', () => {
         expect(request.session.userId).toBeUndefined();
       }
     });
+
+    it('stops wrong passwords sent at the same time at the limit', async () => {
+      const user = await createUser(prisma, { roles: ['ADMIN'], passwordHash });
+      const results = await Promise.allSettled(
+        Array.from({ length: 8 }, () =>
+          auth.loginLocal(fakeRequest(), user.email, 'wrong-password'),
+        ),
+      );
+      const codes = results.map((result) =>
+        result.status === 'rejected' ? (result.reason as { code: string }).code : 'signed-in',
+      );
+      expect(codes.filter((code) => code === 'invalid_credentials')).toHaveLength(5);
+      expect(codes.filter((code) => code === 'too_many_attempts')).toHaveLength(3);
+    });
+
+    it('accepts the right password on the last allowed attempt and starts the count again', async () => {
+      const user = await createUser(prisma, { roles: ['ADMIN'], passwordHash });
+      for (let i = 0; i < 4; i++) {
+        await expect(
+          auth.loginLocal(fakeRequest(), user.email, 'wrong-password'),
+        ).rejects.toMatchObject({ code: 'invalid_credentials' });
+      }
+      await expect(auth.loginLocal(fakeRequest(), user.email, PASSWORD)).resolves.toMatchObject({
+        id: user.id,
+      });
+      await expect(
+        auth.loginLocal(fakeRequest(), user.email, 'wrong-password'),
+      ).rejects.toMatchObject({ code: 'invalid_credentials' });
+    });
   });
 
   describe('changeLocalPassword', () => {
@@ -106,6 +135,21 @@ describe('AuthService', () => {
       await expect(
         auth.changeLocalPassword(asCurrent(user), PASSWORD, PASSWORD),
       ).rejects.toMatchObject({ code: 'new_password_same' });
+    });
+
+    it('counts wrong current passwords toward the sign-in limit of the e-mail', async () => {
+      const user = await createUser(prisma, { roles: ['ADMIN'], passwordHash });
+      for (let i = 0; i < 5; i++) {
+        await expect(
+          auth.changeLocalPassword(asCurrent(user), 'wrong-current', 'new-password-1'),
+        ).rejects.toMatchObject({ code: 'current_password_incorrect' });
+      }
+      await expect(
+        auth.changeLocalPassword(asCurrent(user), PASSWORD, 'new-password-1'),
+      ).rejects.toMatchObject({ code: 'too_many_attempts' });
+      await expect(auth.loginLocal(fakeRequest(), user.email, PASSWORD)).rejects.toMatchObject({
+        code: 'too_many_attempts',
+      });
     });
 
     it('stores the new hash and clears the temporary-password mark', async () => {

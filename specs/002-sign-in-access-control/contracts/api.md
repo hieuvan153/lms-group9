@@ -59,7 +59,7 @@ No response ever contains a password or `password_hash`.
 
 | | |
 |---|---|
-| Who | Public; no CSRF token needed |
+| Who | Public; no CSRF token needed. The body must be JSON (`Content-Type: application/json`), so that a form on another site cannot sign a browser in: any other body answers 403 `csrf_token_invalid` (decided 20 Nov 2026) |
 | Body | `email` string, required, valid e-mail; `password` string, required, at most 128 characters |
 | Success | 200, data: SessionUser. Sets the session cookie `lms.sid` (HttpOnly, SameSite=Lax, Secure in production). The session ends after 24 hours without a request (`SESSION_TTL_HOURS`); every request renews it |
 | Errors | 401 `invalid_credentials` with the message "Sign-in failed. Check your details or contact your administrator." for: unknown e-mail, wrong password, account without local password, account not active; 429 `too_many_attempts` ("Too many failed sign-ins. Try again in N minutes.") after `LOGIN_MAX_FAILURES` (5) refused attempts for the same e-mail within `LOGIN_LOCK_MINUTES` (15), for that many minutes, also with the right password and also for an e-mail without an account (decided 19 Nov 2026) |
@@ -79,14 +79,14 @@ No response ever contains a password or `password_hash`.
 | Who | Any signed-in user who has a local password, also while a password change is required |
 | Body | `currentPassword` string, required; `newPassword` string, 10 to 128 characters |
 | Success | 204; `must_change_password` is now false |
-| Errors | 400 `validation_failed` (new password shorter than 10 characters); 400 `current_password_incorrect`; 400 `new_password_same`; 409 `no_local_password` |
+| Errors | 400 `validation_failed` (new password shorter than 10 characters); 400 `current_password_incorrect`; 400 `new_password_same`; 409 `no_local_password`; 429 `too_many_attempts`: a wrong current password counts toward the limit of local sign-in for the account's e-mail, and reaching it locks both (decided 20 Nov 2026) |
 
 ### POST /api/auth/sign-out — `AuthController.signOut()`
 
 | | |
 |---|---|
-| Who | Public (so that it also works when the session is already gone); no CSRF token needed |
-| Success | 204; the session is destroyed and the cookie cleared |
+| Who | Public (so that it also works when the session is already gone). A request that carries a live session needs its `X-CSRF-Token`, else 403 `csrf_token_invalid` and the session stays (decided 20 Nov 2026) |
+| Success | 204; the session is destroyed and the cookie cleared; also 204 without a session |
 
 ### GET /api/auth/stub — `StubOidcController` (only when `OIDC_STUB=true`)
 

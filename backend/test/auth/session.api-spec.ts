@@ -36,10 +36,27 @@ describe('sessions (feature 002)', () => {
     const user = await factoryUser();
     const signedIn = await loginAs(app, user.email, PASSWORD);
     await signedIn.get('/api/auth/me').expect(200);
-    const out = await signedIn.agent.post('/api/auth/sign-out').expect(204);
+    const out = await signedIn.post('/api/auth/sign-out').expect(204);
     expect(out.headers['set-cookie']?.[0]).toMatch(/^lms\.sid=;/);
     await signedIn.get('/api/auth/me').expect(401);
     await request(app.getHttpServer()).post('/api/auth/sign-out').expect(204);
+  });
+
+  it('keeps the session when a sign-out carries its cookie without the right CSRF token', async () => {
+    const user = await factoryUser();
+    const signedIn = await loginAs(app, user.email, PASSWORD);
+    for (const token of [undefined, 'not-the-token']) {
+      const attempt = signedIn.agent.post('/api/auth/sign-out');
+      if (token) attempt.set('X-CSRF-Token', token);
+      await attempt
+        .expect(403)
+        .expect(({ body }) => expect(body.error.code).toBe('csrf_token_invalid'));
+    }
+    await signedIn
+      .post('/api/auth/sign-out')
+      .set('Content-Type', 'application/x-www-form-urlencoded')
+      .expect(403);
+    await signedIn.get('/api/auth/me').expect(200);
   });
 
   it('refuses a session that ended after 24 hours without use and renews a live one', async () => {

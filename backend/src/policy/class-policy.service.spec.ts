@@ -141,9 +141,13 @@ describe('ClassPolicy', () => {
     ).resolves.toBe(false);
   });
 
-  it('isTeachingCourse', async () => {
-    await expect(policy.isTeachingCourse(seed.l1.id, courseSE101)).resolves.toBe(true);
-    await expect(policy.isTeachingCourse(seed.l1.id, courseDB101)).resolves.toBe(false);
+  it('isTeachingCourse: a current assignment in the course, while the user holds LECTURER', async () => {
+    await expect(policy.isTeachingCourse(seed.l1, courseSE101)).resolves.toBe(true);
+    await expect(policy.isTeachingCourse(seed.l1, courseDB101)).resolves.toBe(false);
+    // A revoked Lecturer role ends the access, although the assignment stays in the data.
+    await expect(
+      policy.isTeachingCourse({ id: seed.l1.id, roles: ['STUDENT'] }, courseSE101),
+    ).resolves.toBe(false);
   });
 
   describe('canViewMaterial (now = 2026-11-19T10:00:00Z)', () => {

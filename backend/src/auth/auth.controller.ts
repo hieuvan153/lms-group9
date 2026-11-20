@@ -1,6 +1,11 @@
 import { Body, Controller, Get, HttpCode, Post, Query, Redirect, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { AuthService, type CallbackQuery, type SessionUser } from './auth.service.js';
+import {
+  AuthService,
+  csrfTokenInvalid,
+  type CallbackQuery,
+  type SessionUser,
+} from './auth.service.js';
 import { AllowedDuringPasswordChange, CurrentUser, Public } from './decorators.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -67,6 +72,11 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
+    // Public so that it also answers without a session; a live session still needs its token.
+    const session = this.auth.findSession(request);
+    if (session && !this.auth.csrfMatches(session, request.get('X-CSRF-Token'))) {
+      throw csrfTokenInvalid();
+    }
     await this.auth.endSession(request, response);
   }
 }

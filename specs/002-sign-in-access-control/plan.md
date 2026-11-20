@@ -140,7 +140,7 @@ All names and operations are those of the table "Lớp thiết kế Sprint 1 và
 | `MicrosoftOidcClient` | `backend/src/auth/microsoft-oidc.client.ts` | `buildAuthorizationUrl(state, nonce)`, `exchangeCode(code, nonce)`, private `verifyIdToken(idToken, nonce)`; attributes `tenantId`, `clientId`, `clientSecret`, `redirectUri`, `allowedDomain` |
 | `Session` | `backend/src/auth/session.ts` | attributes `id`, `csrfToken`, `createdAt`, `expiresAt`, plus `userId`; `isExpired()` |
 | `SessionGuard`, `RolesGuard` | `backend/src/auth/` | `canActivate(context)` |
-| `ClassPolicy` | `backend/src/policy/class-policy.service.ts` | `canManageRoster(user, classId)`, `isResponsibleLecturer(user, classId)`, `isTeaching(userId, classId)`, `hasActiveEnrollment(userId, classId)`, `canViewMaterial(user, publication)`; added: `classRoleOf(user, classId)`, `isTeachingCourse(userId, courseId)` |
+| `ClassPolicy` | `backend/src/policy/class-policy.service.ts` | `canManageRoster(user, classId)`, `isResponsibleLecturer(user, classId)`, `isTeaching(userId, classId)`, `hasActiveEnrollment(userId, classId)`, `canViewMaterial(user, publication)`; added: `classRoleOf(user, classId)`, `isTeachingCourse(user, courseId)` |
 | `UsersService` | `backend/src/auth/users.service.ts` | `findByEmail(email)`, `findOrCreateStudent(studentCode, fullName, email)`, `getActiveRoles(userId)`, `createAccount(dto)`, `setStatus(userId, status)`; added: `findByStudentCode`, `listAccounts`, `getAccount`, `resetPassword`, `grantRole`, `revokeRole` |
 | `PrismaService` | feature 001 | unchanged |
 
@@ -165,7 +165,7 @@ Deviations from the diagrams, each for a stated reason (point 1 is no longer a d
 
 `SessionGuard.canActivate`:
 
-1. Route marked `@Public()` → allow.
+1. Route marked `@Public()` → allow, except a state-changing request whose body is not JSON (a `Content-Type` other than `application/json`) → 403 `csrf_token_invalid`, so that a form on another site cannot sign a browser in (decided 20 Nov 2026). `POST /api/auth/sign-out` itself checks the CSRF token when the request carries a live session.
 2. No session with a `userId` → 401 `unauthenticated`.
 3. Load the user and `UsersService.getActiveRoles(userId)`. User missing or `status` ≠ `active` → end the session, 401 `unauthenticated`.
 4. Method is not GET, HEAD or OPTIONS and header `X-CSRF-Token` ≠ `session.csrfToken` (constant-time compare) → 403 `csrf_token_invalid`.
@@ -200,7 +200,7 @@ Public routes: `GET /api/health`, `GET /api/auth/microsoft`, `GET /api/auth/call
 - `grantRole(userId, dto, actor)`: insert `user_roles`; create the profile when it does not exist yet (code and, for LECTURER, department required then); when the profile exists the stored code is kept. Duplicate active role → database `uq_user_roles_active`. Audit `role.grant`.
 - `revokeRole(userId, roleCode, actor)`: set `revoked_at` (database time) and `revoked_by` on the active row; no active row → 404; own ADMIN role → 409 `cannot_change_own_access`. Profiles are kept. Audit `role.revoke`.
 - `getActiveRoles(userId)`: `role_code` of the rows with `revoked_at IS NULL`.
-- `findOrCreateStudent(studentCode, fullName, email, actor, tx?)`: by student code; else by e-mail (existing account without a student profile: add the STUDENT role and the profile); else create account, role and profile. Sign-in method Microsoft (no password). Used by feature 003.
+- `findOrCreateStudent(studentCode, fullName, email, actor, tx?)`: by student code; else by e-mail (existing account without a student profile: add the STUDENT role and the profile); else create account, role and profile. Sign-in method Microsoft (no password). An account found whose STUDENT role was revoked and not granted again → 409 `student_role_revoked`: the import does not undo an Admin's revocation (decided 20 Nov 2026). Used by feature 003.
 - `listAccounts(filter)`: search over `full_name`, `email`, `student_code`, `staff_code` (case-insensitive contains), filters `role` and `status`, paginated, ordered by `full_name`.
 
 ### D7. Class checks (`ClassPolicy`)
@@ -212,7 +212,7 @@ Public routes: `GET /api/health`, `GET /api/auth/microsoft`, `GET /api/auth/call
 | `classRoleOf(user, classId)` | returns `'responsible'` or `'supporting'` when the user holds LECTURER and has a current assignment with that `teaching_role`; else `'student'` when the user holds STUDENT and has an active enrollment; else `null` |
 | `isResponsibleLecturer(user, classId)` | `classRoleOf` is `'responsible'` |
 | `canManageRoster(user, classId)` | the user holds ADMIN, or holds LECTURER and the current responsible assignment of the class is theirs with `can_manage_roster = true` |
-| `isTeachingCourse(userId, courseId)` | the user has a current assignment in at least one class of that course |
+| `isTeachingCourse(user, courseId)` | the user holds LECTURER and has a current assignment in at least one class of that course |
 | `canViewMaterial(user, publication)` | `classRoleOf(user, publication.class_id)` is a lecturer role; or it is `'student'` and `publication.status = 'published'` and (`release_at` is null or `release_at <= now`) and (`available_until` is null or `now < available_until`), with `now` from `DbClock` |
 
 `isTeaching` and `hasActiveEnrollment` take a user id and ignore roles: they are also used for the exclusivity check of the roster import. Every access decision goes through an operation that takes the `user` and so respects revoked roles.
@@ -312,3 +312,13 @@ From the Tech Lead after the security review of the implementation:
 1. **Failed local sign-ins are limited** (replaces "No lockout" in the Constitution Check). After `LOGIN_MAX_FAILURES` (default 5) refused attempts for the same e-mail within `LOGIN_LOCK_MINUTES` (default 15), local sign-in of that e-mail answers 429 `too_many_attempts` for `LOGIN_LOCK_MINUTES`, also with the right password. Unknown e-mails are counted the same way. A successful sign-in clears the count. The counters live in the API process (`LoginThrottle`), which runs as one instance; no new dependency and no schema change.
 2. **The last active Admin is kept.** Suspending an active Admin or revoking the ADMIN role answers 409 `last_active_admin` when no other active Admin would remain. Such changes take one transaction-level advisory lock, so two Admins who suspend or demote each other at the same time are handled one after the other and the second is refused.
 3. **Sessions end with a password reset or change** (D6), and **Microsoft sign-in reads `preferred_username` first and checks `tid`** (D5).
+
+## Decisions of 20 Nov 2026
+
+From the Tech Lead after the tester's review of #12:
+
+1. **An attempt is counted when it begins.** `LoginThrottle.beginAttempt` checks the lock and counts the attempt as a failure before the password is verified; a right password clears the count. Attempts sent at the same moment therefore stop at `LOGIN_MAX_FAILURES`.
+2. **A wrong current password counts too.** `POST /api/auth/change-password` uses the same limit as local sign-in of the account's e-mail: after the limit, 429 `too_many_attempts`, and local sign-in of that e-mail is locked as well.
+3. **Public state-changing routes take JSON only.** A sign-in posted as a form or as plain text answers 403 `csrf_token_invalid` (D3). A sign-out that carries a live session needs its `X-CSRF-Token`; without a session it still answers 204.
+4. **The roster import keeps a revoked Student role revoked** (D6 `findOrCreateStudent`): the row is rejected with `student_role_revoked`. An existing account that never had a student code still gets the role, as spec 003 says.
+5. **`isTeachingCourse` takes the user** and is true only while the user holds LECTURER (D7), like the other access operations.

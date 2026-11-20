@@ -33,6 +33,12 @@ export interface CallbackQuery {
 export const invalidCredentials = () => new ApiError(401, 'invalid_credentials', SIGN_IN_REFUSED);
 export const unauthenticated = () =>
   new ApiError(401, 'unauthenticated', 'Your session has ended. Sign in again.');
+export const csrfTokenInvalid = () =>
+  new ApiError(
+    403,
+    'csrf_token_invalid',
+    'The request could not be verified. Reload the page and try again.',
+  );
 
 const SIGN_IN_PAGE = '/sign-in';
 const randomToken = () => randomBytes(32).toString('base64url');
@@ -62,7 +68,8 @@ export class AuthService {
 
   async loginLocal(request: Request, email: string, password: string): Promise<SessionUser> {
     const key = normalizeEmail(email);
-    this.throttle.assertAllowed(key);
+    // Counted before the slow verification, so that attempts sent together stop at the limit.
+    this.throttle.beginAttempt(key);
     const user = await this.users.findByEmail(key);
     // Verify against a fixed hash when there is none, so that the answer time does not
     // reveal whether the e-mail has an account with a local password.
@@ -71,7 +78,6 @@ export class AuthService {
       password,
     );
     if (!user || user.status !== 'active' || !user.passwordHash || !passwordMatches) {
-      this.throttle.recordFailure(key);
       throw invalidCredentials();
     }
     this.throttle.reset(key);
@@ -94,9 +100,13 @@ export class AuthService {
     if (!record?.passwordHash) {
       throw ruleRefused('no_local_password', 'This account signs in with Microsoft only.');
     }
+    // A wrong current password counts toward the sign-in limit of the account's e-mail.
+    const key = normalizeEmail(user.email);
+    this.throttle.beginAttempt(key);
     if (!(await verifyPassword(record.passwordHash, current))) {
       throw new ApiError(400, 'current_password_incorrect', 'The current password is not correct.');
     }
+    this.throttle.reset(key);
     if (next === current) {
       throw new ApiError(
         400,

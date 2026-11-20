@@ -47,6 +47,23 @@ describe('POST /api/auth/login', () => {
     expect(expires).toBeLessThan(Date.now() + day + 5_000);
   });
 
+  it('refuses a sign-in that a form on another site could send', async () => {
+    const credentials = `email=admin%40lms.test&password=${encodeURIComponent(seedPassword())}`;
+    for (const type of [
+      'application/x-www-form-urlencoded',
+      'multipart/form-data; boundary=x',
+      'text/plain',
+    ]) {
+      const response = await request(app.getHttpServer())
+        .post('/api/auth/login')
+        .set('Content-Type', type)
+        .send(credentials)
+        .expect(403);
+      expect(response.body.error.code).toBe('csrf_token_invalid');
+      expect(response.headers['set-cookie']).toBeUndefined();
+    }
+  });
+
   it('accepts an e-mail with capitals and spaces', async () => {
     await login('  Admin@LMS.Test ', seedPassword()).expect(200);
   });
