@@ -29,11 +29,7 @@ export class MaterialUploadGuard implements CanActivate {
     if (typeof id !== 'string' || !isUUID(id)) {
       throw new ApiError(400, 'validation_failed', 'The resource id must be a UUID.');
     }
-    if (courseId)
-      request.materialUploadScope = await this.materials.assertCourseUploadAccess(
-        id,
-        request.materialActor,
-      );
+    if (courseId) await this.materials.assertCourseUploadAccess(id, request.materialActor);
     else await this.materials.assertVersionUploadAccess(id, request.materialActor);
     return true;
   }

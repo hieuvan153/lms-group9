@@ -141,6 +141,37 @@ describe('Learning materials API (real PostgreSQL and test-only feature-002 adap
     );
     expect(await prisma.material_publications.count({ where: { class_id: f.cls.id } })).toBe(1);
   });
+  it('returns not_found for missing stored files on both authorized file endpoints', async () => {
+    const f = await fixture();
+    const material = await upload(f);
+    const publication = await publish(f, material);
+    const version = await prisma.material_versions.findUniqueOrThrow({
+      where: { id: material.latestVersion.id },
+    });
+    await rm(join(root, version.storage_key!));
+    for (const [path, session] of [
+      [`/material-versions/${version.id}/file`, f.lead],
+      [`/publications/${publication.id}/file`, f.learner],
+    ] as const) {
+      const response = await call('get', path, session).expect(404);
+      expect(response.body.error.code).toBe('not_found');
+    }
+  });
+  it('accepts an Admin syllabus with the file part before category and cleans up refused categories', async () => {
+    const f = await fixture();
+    await call('post', `/courses/${f.course.id}/materials`, f.adminSession)
+      .attach('file', Buffer.from('syllabus'), 'syllabus.pdf')
+      .field('title', 'Syllabus')
+      .field('category', 'syllabus')
+      .expect(201);
+    await call('post', `/courses/${f.course.id}/materials`, f.adminSession)
+      .attach('file', Buffer.from('refused'), 'notes.pdf')
+      .field('title', 'Notes')
+      .field('category', 'lecture')
+      .expect(403);
+    expect(await prisma.materials.count({ where: { course_id: f.course.id } })).toBe(1);
+    expect(await readdir(join(root, 'tmp'))).toEqual([]);
+  });
   it('keeps main bootable, fails closed without 002, and supports adapter composition', async () => {
     const withoutAccess = await createTestApp();
     try {

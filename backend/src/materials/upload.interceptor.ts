@@ -12,8 +12,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { Request } from 'express';
 import { catchError, concatMap } from 'rxjs';
-import { ApiError, notAllowed, unprocessable } from '../common/api-error.js';
-import type { MaterialsRequest } from './materials-access.js';
+import { ApiError, unprocessable } from '../common/api-error.js';
 import { isAllowed } from './file-types.js';
 @Injectable()
 export class MaterialUploadInterceptor implements NestInterceptor {
@@ -32,13 +31,7 @@ export class MaterialUploadInterceptor implements NestInterceptor {
         files: 1,
         fieldSize: 8192,
       },
-      fileFilter: (request, file, callback) => {
-        if (
-          (request as MaterialsRequest).materialUploadScope === 'admin' &&
-          request.body.category !== 'syllabus'
-        ) {
-          return callback(notAllowed(), false);
-        }
+      fileFilter: (_request, file, callback) => {
         const decoded = Buffer.from(file.originalname, 'latin1').toString('utf8');
         if (!decoded.includes('\uFFFD')) file.originalname = decoded;
         if (

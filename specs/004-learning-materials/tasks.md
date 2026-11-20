@@ -268,10 +268,19 @@ The client tasks T022, T039, T040, T054, T055 and T066 name these tests in their
 
 ## Review revision of 19 Nov 2026
 
-- [x] T070 Check course/material access in `materials.guard.ts` before the upload interceptor, and reject non-syllabus Admin file uploads before storage → verify: the API regression spies on the upload interceptor, sees zero calls for refused requests and one for an allowed upload.
+- [x] T070 Check course/material access in `materials.guard.ts` before the upload interceptor → verify: the API regression spies on the upload interceptor, sees zero calls for refused course/material access and one for an allowed upload. Admin category validation is performed after multipart parsing (T077).
 - [x] T071 Map a publication unique conflict to `already_published` and split publication work into helpers under 50 lines → verify: the concurrent API case, unique-error regression and method-length check.
 - [x] T072 Rebase on merged main and retain its workflow, Docker/Compose protections, database utilities and shared factories → verify: shared files match main; Compose changes are limited to the two material settings.
 - [x] T073 Remove feature-002 runtime code/dependencies and the mandatory session setting; move fixture/session helpers under `test/materials/` → verify: main's environment test works without a session secret, health works and materials fails closed without the adapter.
 - [x] T074 Document `download_required` for switching versions and record the unresolved link-setting discrepancy for the Product Owner → verify: API test checks the error code; the original spec edge case is retained pending the decision.
 
 Runtime activation remains dependent on feature 002 wiring `MaterialsModule.withAccess(...)`; it is not marked complete by these review fixes. T061's Product Owner/backlog decision record also remains open.
+
+## Review revision of 20 Nov 2026
+
+- [x] T075 Map `ENOENT` while opening a stored file to 404 `not_found` in `materials.service.ts` → verify: authorized version-file and student publication-file API requests return 404 after the stored file is removed.
+- [x] T076 Take the same material-row lock in `place()` and `publishInTransaction()` → verify: pause a real PostgreSQL publish after its draft lookup, start placement concurrently, then resume; publish succeeds and only one published entry remains.
+- [x] T077 Remove category-dependent validation from the upload file filter → verify: an Admin can send the file part before `category=syllabus`; other categories still return 403 with no row or temporary file.
+- [x] T078 Preserve the original creation/version error if stored-file compensation fails → verify: both operations rethrow the original database error while cleanup failure is logged.
+- [x] T079 Replace the storage existence-check/rename sequence with atomic `link`/`unlink` → verify: two concurrent saves to one key produce one winner and one `EEXIST`, with the winner's bytes unchanged and the losing temporary source preserved.
+- [ ] T080 After PR #12 is merged, rebase onto main and connect materials to its session guard and ClassPolicy, replacing the fixture-only authentication/policy adapter in API tests → verify: the BP2 suite passes with production session middleware and shared policy, including real sign-in and CSRF checks.

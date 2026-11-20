@@ -40,4 +40,15 @@ describe('LocalVolumeStorage', () => {
       await expect(storage.delete(key)).rejects.toThrow('storage key');
     }
   });
+  it('atomically accepts only one writer for a storage key and preserves the other source', async () => {
+    const sources = [join(root, 'first'), join(root, 'second')];
+    await Promise.all(sources.map((source, index) => writeFile(source, `content-${index}`)));
+    const key = 'materials/a/shared.pdf';
+    const results = await Promise.allSettled(sources.map((source) => storage.save(key, source)));
+    const winner = results.findIndex((result) => result.status === 'fulfilled');
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    expect(results[1 - winner]).toMatchObject({ status: 'rejected', reason: { code: 'EEXIST' } });
+    expect(await readFile(join(root, key), 'utf8')).toBe(`content-${winner}`);
+    expect(await readFile(sources[1 - winner], 'utf8')).toBe(`content-${1 - winner}`);
+  });
 });

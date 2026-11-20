@@ -12,7 +12,6 @@ export interface MaterialActor {
 export type ClassRole = 'responsible' | 'supporting' | 'student' | null;
 export interface MaterialsRequest extends Request {
   materialActor: MaterialActor;
-  materialUploadScope?: 'admin' | 'lecturer';
 }
 
 // Feature 002 supplies this adapter at composition time. No session/policy implementation lives here.

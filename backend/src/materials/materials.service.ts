@@ -1,4 +1,4 @@
-import { Inject, Injectable, StreamableFile } from '@nestjs/common';
+import { Inject, Injectable, Logger, StreamableFile } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { MATERIALS_ACCESS, type MaterialActor, type MaterialsAccess } from './materials-access.js';
@@ -54,6 +54,7 @@ function publishedValues(dto: PublishMaterialDto, actorId: string, now: Date) {
 
 @Injectable()
 export class MaterialsService {
+  private readonly logger = new Logger(MaterialsService.name);
   constructor(
     private readonly prisma: PrismaService,
     @Inject(MATERIALS_ACCESS) private readonly policy: MaterialsAccess,
@@ -104,6 +105,14 @@ export class MaterialsService {
       mime_type: mimeTypeOf(extension),
     };
   }
+  private async discardSource(source: { storage_key?: string }) {
+    if (!source.storage_key) return;
+    try {
+      await this.storage.delete(source.storage_key);
+    } catch {
+      this.logger.error(`Could not remove uncommitted material file ${source.storage_key}.`);
+    }
+  }
   async createMaterial(
     courseId: string,
     dto: CreateMaterialDto,
@@ -133,8 +142,7 @@ export class MaterialsService {
       });
       return materialView(row, true);
     } catch (error) {
-      if ('storage_key' in source && source.storage_key)
-        await this.storage.delete(source.storage_key);
+      await this.discardSource(source);
       throw error;
     }
   }
@@ -168,8 +176,7 @@ export class MaterialsService {
         );
       });
     } catch (error) {
-      if ('storage_key' in source && source.storage_key)
-        await this.storage.delete(source.storage_key);
+      await this.discardSource(source);
       throw error;
     }
   }
@@ -214,8 +221,14 @@ export class MaterialsService {
       /['()*]/g,
       (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
     );
-    const stream = this.storage.read(version.storage_key);
-    await once(stream, 'open');
+    let stream: ReturnType<FileStorage['read']>;
+    try {
+      stream = this.storage.read(version.storage_key);
+      await once(stream, 'open');
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') throw notFound();
+      throw error;
+    }
     return new StreamableFile(stream, {
       type: version.mime_type!,
       length: version.size_bytes!,
@@ -273,6 +286,7 @@ export class MaterialsService {
     await this.lecturer(classId, actor);
     const row = await this.prisma.transaction(async (tx) => {
       await this.classForWrite(tx, classId);
+      await tx.$queryRaw`SELECT id FROM materials WHERE id = ${dto.materialId}::uuid FOR UPDATE`;
       const version = await tx.material_versions.findFirst({
         where: { material_id: dto.materialId },
         orderBy: { version_no: 'desc' },

@@ -8,6 +8,8 @@ import { createScenario } from '../../test/materials/helpers.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { DbClock } from '../prisma/db-clock.js';
 import { ruleIdOf } from '../prisma/db-error.js';
+import type { Prisma, material_publications } from '../generated/prisma/client.js';
+import { setTimeout as delay } from 'node:timers/promises';
 import { TestMaterialsAccess } from '../../test/materials/test-access.js';
 import type { MaterialActor, MaterialRole as Role } from './materials-access.js';
 import { LocalVolumeStorage } from './local-volume-storage.js';
@@ -71,6 +73,152 @@ describe('MaterialsService transactions and business decisions', () => {
     ).rejects.toThrow();
     expect(await readdir(join(root, 'materials', created.id))).toHaveLength(before);
     expect(await prisma.material_versions.count({ where: { material_id: created.id } })).toBe(1);
+  });
+  it.each(['create', 'version'])(
+    'preserves the original %s error when storage cleanup fails',
+    async (operation) => {
+      const f = await createScenario(prisma);
+      const user = actor(f.responsible, 'LECTURER');
+      const material = await service.createMaterial(
+        f.course.id,
+        Object.assign(new CreateMaterialDto(), {
+          title: 'Existing',
+          externalUrl: 'https://example.org',
+        }),
+        undefined,
+        user,
+      );
+      const storage = new LocalVolumeStorage(new ConfigService({ FILES_DIR: root }));
+      let savedKey: string | undefined;
+      const candidate = new MaterialsService(
+        prisma,
+        new TestMaterialsAccess(prisma, new DbClock(prisma)),
+        new DbClock(prisma),
+        {
+          save: async (key, path) => {
+            savedKey = key;
+            return storage.save(key, path);
+          },
+          read: (key) => storage.read(key),
+          delete: async () => {
+            throw new Error('Cleanup failed');
+          },
+        },
+      );
+      const original = new Error('Original database failure');
+      const transaction = jest.spyOn(prisma, 'transaction').mockRejectedValueOnce(original);
+      try {
+        const upload = await file('handout.pdf');
+        const result =
+          operation === 'create'
+            ? candidate.createMaterial(
+                f.course.id,
+                Object.assign(new CreateMaterialDto(), { title: 'New' }),
+                upload,
+                user,
+              )
+            : candidate.addVersion(material.id, {}, upload, user);
+        await expect(result).rejects.toBe(original);
+      } finally {
+        transaction.mockRestore();
+        if (savedKey) await storage.delete(savedKey);
+      }
+    },
+  );
+  it('serializes placement with a publish that has already checked for a draft', async () => {
+    const f = await createScenario(prisma);
+    const user = actor(f.responsible, 'LECTURER');
+    const material = await service.createMaterial(
+      f.course.id,
+      Object.assign(new CreateMaterialDto(), { title: 'Race', externalUrl: 'https://example.org' }),
+      undefined,
+      user,
+    );
+    const applicationName = `materials-race-${randomUUID()}`;
+    const url = new URL(process.env.DATABASE_URL!);
+    url.searchParams.set('application_name', applicationName);
+    const racingDb = new PrismaService(new ConfigService({ DATABASE_URL: url.toString() }));
+    const clock = new DbClock(racingDb);
+    const racing = new MaterialsService(
+      racingDb,
+      new TestMaterialsAccess(racingDb, clock),
+      clock,
+      new LocalVolumeStorage(new ConfigService({ FILES_DIR: root })),
+    );
+    let checked!: () => void;
+    let resume!: () => void;
+    const ready = new Promise<void>((resolve) => {
+      checked = resolve;
+    });
+    const gate = new Promise<void>((resolve) => {
+      resume = resolve;
+    });
+    const target = racing as unknown as {
+      existingPublication(
+        tx: Prisma.TransactionClient,
+        classId: string,
+        materialId: string,
+      ): Promise<material_publications | null>;
+    };
+    const find = target.existingPublication.bind(racing);
+    const spy = jest.spyOn(target, 'existingPublication').mockImplementation(async (...args) => {
+      const row = await find(...args);
+      checked();
+      await gate;
+      return row;
+    });
+    const publish = racing.publish(
+      f.cls.id,
+      Object.assign(new PublishMaterialDto(), {
+        materialId: material.id,
+        materialVersionId: material.latestVersion.id,
+        unitType: 'week',
+        unitNo: 1,
+      }),
+      user,
+    );
+    // Attach handlers immediately, including when reproducing the unfixed race.
+    const publication = Promise.allSettled([publish]);
+    await ready;
+    let placementFinished = false;
+    const placement = Promise.allSettled([
+      racing.place(
+        f.cls.id,
+        Object.assign(new PlaceMaterialDto(), {
+          materialId: material.id,
+          unitType: 'week',
+          unitNo: 1,
+        }),
+        user,
+      ),
+    ]).then((result) => {
+      placementFinished = true;
+      return result;
+    });
+    try {
+      const deadline = Date.now() + 2_000;
+      while (!placementFinished && Date.now() < deadline) {
+        const [state] = await prisma.$queryRaw<{ waiting: boolean }[]>`
+          SELECT EXISTS (SELECT 1 FROM pg_stat_activity
+            WHERE application_name = ${applicationName} AND wait_event_type = 'Lock') AS waiting`;
+        if (state.waiting) break;
+        await delay(10);
+      }
+      resume();
+      expect((await publication)[0]).toMatchObject({
+        status: 'fulfilled',
+        value: { created: true },
+      });
+      expect((await placement)[0].status).toBe('rejected');
+      expect(
+        await prisma.material_publications.findMany({ where: { class_id: f.cls.id } }),
+      ).toMatchObject([{ status: 'published', material_id: material.id }]);
+    } finally {
+      resume();
+      await Promise.all([publication, placement]);
+      spy.mockRestore();
+      await racingDb.$disconnect();
+    }
   });
   it('preserves publication history across draft publication and repeated version changes', async () => {
     const f = await createScenario(prisma);
