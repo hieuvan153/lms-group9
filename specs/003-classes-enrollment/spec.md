@@ -14,7 +14,7 @@
 
 **Use cases / function codes**: UC-17 Manage courses, UC-18 Manage terms, UC-15 Create class, UC-16 Change class status, UC-4 View my classes, UC-14 Assign lecturers, UC-11 Import class roster, UC-12 Change enrollment status, UC-13 Delegate roster management; F1.1 to F1.7
 
-**Business rules**: BR1 (an active enrollment and an active teaching assignment in the same class exclude each other), BR2 (enrollment, its statuses and history), BR16 (exactly one responsible lecturer in an active class), BR15 (enrollment and permission changes are recorded); relationships ER2, ER3. Non-functional: NFR5, NFR7.
+**Business rules**: BR1 (an active enrollment and an active teaching assignment in the same class exclude each other), BR2 (enrollment, its statuses and history), BR16 (exactly one responsible lecturer in an active class), BR15 (enrollment and permission changes are recorded); relationships ER2, ER3. Non-functional: NFR5, NFR7. The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks.
 
 **Input**: SRS version 1, sections 3.3 (the nine use cases above), 4.2, 5 (Activity 1, State 1, State 2) and 9 (assumptions 1, 4, 5); UI sketches 2 and 4.
 
@@ -32,16 +32,16 @@ An Admin keeps the course catalog and the list of academic terms, so that classe
 
 **Acceptance Scenarios**:
 
-1. **Given** no course has the code `SE102`, **When** A1 creates a course with code `SE102`, title "Software Testing", 3 credits and a department, **Then** the course is saved and listed. (T-1.1-3)
-2. **Given** course `SE101` exists, **When** A1 creates a course with code `SE101`, **Then** it is refused and the form stays open with the reason. (T-1.1-1)
-3. **Given** a course, **When** A1 changes its title or credits, **Then** the change is saved; the code cannot be changed to one that is in use.
-4. **Given** a course with classes, **When** A1 archives it, **Then** it is marked archived, its classes stay, and it is no longer offered when a class is created.
-5. **Given** a course that has classes, **When** A1 deletes it, **Then** it is refused; **Given** a course with no class and nothing else attached, **When** A1 deletes it, **Then** it is removed.
-6. **Given** no term has the code `2026-2`, **When** A1 creates a term with code, name, start date 01 Feb 2027 and end date 30 Jun 2027, **Then** the term is saved and listed.
-7. **Given** the term form, **When** A1 enters start date 01 Feb 2027 and end date 31 Jan 2027, **Then** it is refused; the same holds for a term code that is in use. (T-1.1-2)
-8. **Given** a term, **When** A1 edits it, **Then** the same checks run and the change is saved.
-9. **Given** a term that has classes, **When** A1 deletes it, **Then** it is refused; a term without classes is removed.
-10. **Given** a signed-in user without the Admin role, **When** the user asks for the course or term administration, **Then** the answer is "not allowed".
+1. **AC-003-US1-01** **Given** no course has the code `SE102`, **When** A1 creates a course with code `SE102`, title "Software Testing", 3 credits and a department, **Then** the course is saved and listed. (T-1.1-3) **Rules:** none.
+2. **AC-003-US1-02** **Given** course `SE101` exists, **When** A1 creates a course with code `SE101`, **Then** it is refused and the form stays open with the reason. (T-1.1-1) **Rules:** none.
+3. **AC-003-US1-03** **Given** a course, **When** A1 changes its title or credits, **Then** the change is saved; the code cannot be changed to one that is in use. **Rules:** none.
+4. **AC-003-US1-04** **Given** a course with classes, **When** A1 archives it, **Then** it is marked archived, its classes stay, and it is no longer offered when a class is created. **Rules:** BR15.
+5. **AC-003-US1-05** **Given** a course that has classes, **When** A1 deletes it, **Then** it is refused; **Given** a course with no class and nothing else attached, **When** A1 deletes it, **Then** it is removed. **Rules:** BR15.
+6. **AC-003-US1-06** **Given** no term has the code `2026-2`, **When** A1 creates a term with code, name, start date 01 Feb 2027 and end date 30 Jun 2027, **Then** the term is saved and listed. **Rules:** none.
+7. **AC-003-US1-07** **Given** the term form, **When** A1 enters start date 01 Feb 2027 and end date 31 Jan 2027, **Then** it is refused; the same holds for a term code that is in use. (T-1.1-2) **Rules:** none.
+8. **AC-003-US1-08** **Given** a term, **When** A1 edits it, **Then** the same checks run and the change is saved. **Rules:** none.
+9. **AC-003-US1-09** **Given** a term that has classes, **When** A1 deletes it, **Then** it is refused; a term without classes is removed. **Rules:** BR15.
+10. **AC-003-US1-10** **Given** a signed-in user without the Admin role, **When** the user asks for the course or term administration, **Then** the answer is "not allowed". **Rules:** BR1.
 
 ---
 
@@ -55,19 +55,19 @@ An Admin creates a class for one course and one term, activates it when it has i
 
 **Acceptance Scenarios**:
 
-1. **Given** term `2026-1` has no class `SE101-C`, **When** A1 creates a class with that code for course `SE101` in term `2026-1`, **Then** the class exists as a draft. (T-1.2-5)
-2. **Given** class `SE101-A` exists in term `2026-1`, **When** A1 creates another class with code `SE101-A` in that term, **Then** it is refused and the form stays open; the same code in another term is accepted. (T-1.2-1)
-3. **Given** a draft class with exactly one responsible lecturer, **When** A1 chooses "Activate", **Then** the class is active.
-4. **Given** class B is a draft without a responsible lecturer, **When** A1 chooses "Activate", **Then** it is refused with the reason that a responsible lecturer is missing. (T-1.2-2)
-5. **Given** an active class, **When** A1 chooses "Close", **Then** the class is closed and shown as closed; it is read-only from then on: nothing new is published in it and no new attempt starts (enforced by the features that publish and by the database).
-6. **Given** a class, **When** A1 asks for any other change of status (activate a closed class, close a draft), **Then** it is refused.
-7. **Given** S1 is actively enrolled in class A only, **When** S1 opens "My classes", **Then** exactly class A is listed with its course, term and status. (T-1.2-3)
-8. **Given** L1 has a current teaching assignment in class A, **When** L1 opens "My classes", **Then** class A is listed with L1's role in it (responsible or supporting).
-9. **Given** a user with no class, **When** the user opens "My classes", **Then** an empty list with a short message is shown.
-10. **Given** a closed class in a user's list, **Then** it is listed as closed and its action reads "Open (read-only)"; the class page shows a read-only notice.
-11. **Given** S3 is not enrolled in class A and L2 has no assignment in class B, **When** S3 opens the address of class A or L2 the address of class B, **Then** the answer is "not allowed", the same answer as for a class that does not exist; **When** S1 opens class A, **Then** the class page opens. (T-7.3-2, T-7.3-3, T-7.3-5)
-12. **Given** many classes, **When** A1 opens the class administration, **Then** all classes are listed with course, term, status and responsible lecturer, and can be filtered by term and status and searched by class or course code.
-13. **Given** a draft class with enrolled students and assigned lecturers, **When** they open "My classes", **Then** the draft class is not listed; only an Admin sees draft classes, in the class administration. (Decided 13 Nov 2026)
+1. **AC-003-US2-01** **Given** term `2026-1` has no class `SE101-C`, **When** A1 creates a class with that code for course `SE101` in term `2026-1`, **Then** the class exists as a draft. (T-1.2-5) **Rules:** none.
+2. **AC-003-US2-02** **Given** class `SE101-A` exists in term `2026-1`, **When** A1 creates another class with code `SE101-A` in that term, **Then** it is refused and the form stays open; the same code in another term is accepted. (T-1.2-1) **Rules:** none.
+3. **AC-003-US2-03** **Given** a draft class with exactly one responsible lecturer, **When** A1 chooses "Activate", **Then** the class is active. **Rules:** BR16.
+4. **AC-003-US2-04** **Given** class B is a draft without a responsible lecturer, **When** A1 chooses "Activate", **Then** it is refused with the reason that a responsible lecturer is missing. (T-1.2-2) **Rules:** BR16.
+5. **AC-003-US2-05** **Given** an active class, **When** A1 chooses "Close", **Then** the class is closed and shown as closed; it is read-only from then on: nothing new is published in it and no new attempt starts (enforced by the features that publish and by the database). **Rules:** none.
+6. **AC-003-US2-06** **Given** a class, **When** A1 asks for any other change of status (activate a closed class, close a draft), **Then** it is refused. **Rules:** none.
+7. **AC-003-US2-07** **Given** S1 is actively enrolled in class A only, **When** S1 opens "My classes", **Then** exactly class A is listed with its course, term and status. (T-1.2-3) **Rules:** BR1, BR2.
+8. **AC-003-US2-08** **Given** L1 has a current teaching assignment in class A, **When** L1 opens "My classes", **Then** class A is listed with L1's role in it (responsible or supporting). **Rules:** BR1.
+9. **AC-003-US2-09** **Given** a user with no class, **When** the user opens "My classes", **Then** an empty list with a short message is shown. **Rules:** none.
+10. **AC-003-US2-10** **Given** a closed class in a user's list, **Then** it is listed as closed and its action reads "Open (read-only)"; the class page shows a read-only notice. **Rules:** none.
+11. **AC-003-US2-11** **Given** S3 is not enrolled in class A and L2 has no assignment in class B, **When** S3 opens the address of class A or L2 the address of class B, **Then** the answer is "not allowed", the same answer as for a class that does not exist; **When** S1 opens class A, **Then** the class page opens. (T-7.3-2, T-7.3-3, T-7.3-5) **Rules:** BR1, BR2.
+12. **AC-003-US2-12** **Given** many classes, **When** A1 opens the class administration, **Then** all classes are listed with course, term, status and responsible lecturer, and can be filtered by term and status and searched by class or course code. **Rules:** none.
+13. **AC-003-US2-13** **Given** a draft class with enrolled students and assigned lecturers, **When** they open "My classes", **Then** the draft class is not listed; only an Admin sees draft classes, in the class administration. (Decided 13 Nov 2026) **Rules:** none.
 
 ---
 
@@ -81,16 +81,16 @@ An Admin records which lecturers teach a class and which one is responsible. Cha
 
 **Acceptance Scenarios**:
 
-1. **Given** a class and a user with the Lecturer role, **When** A1 assigns the user as supporting lecturer, **Then** the assignment is current and shows its start date.
-2. **Given** a class without a responsible lecturer, **When** A1 assigns a lecturer as responsible, **Then** the class has that responsible lecturer.
-3. **Given** L1 is the responsible lecturer of class A, **When** A1 adds L2 as a second responsible lecturer, **Then** it is refused. (T-1.3-1)
-4. **Given** L1 is responsible and L2 supporting in class A, **When** A1 replaces the responsible lecturer by L2, **Then** in one step L1's assignment ends, L2's supporting assignment ends and L2's responsible assignment starts; all of them stay in the history with their dates, and the class is never without a responsible lecturer. (T-1.3-2)
-5. **Given** S1 is actively enrolled in class A and also holds the Lecturer role, **When** A1 assigns S1 to teach class A, **Then** it is refused. (T-1.3-3)
-6. **Given** a user without the Lecturer role, **When** A1 assigns the user to a class, **Then** it is refused.
-7. **Given** a supporting lecturer of a class, **When** A1 ends the assignment, **Then** it is no longer current and stays in the history with its end date; the lecturer loses the class from the next request.
-8. **Given** an active class, **When** A1 ends the assignment of its responsible lecturer without naming a new one, **Then** it is refused.
-9. **Given** a lecturer with a current assignment in a class, **When** A1 assigns the same lecturer again, **Then** it is refused.
-10. **Given** a class, **When** A1 opens its teaching assignments, **Then** current and past assignments are listed with lecturer, role, roster delegation, start and end.
+1. **AC-003-US3-01** **Given** a class and a user with the Lecturer role, **When** A1 assigns the user as supporting lecturer, **Then** the assignment is current and shows its start date. **Rules:** none.
+2. **AC-003-US3-02** **Given** a class without a responsible lecturer, **When** A1 assigns a lecturer as responsible, **Then** the class has that responsible lecturer. **Rules:** BR16.
+3. **AC-003-US3-03** **Given** L1 is the responsible lecturer of class A, **When** A1 adds L2 as a second responsible lecturer, **Then** it is refused. (T-1.3-1) **Rules:** BR16.
+4. **AC-003-US3-04** **Given** L1 is responsible and L2 supporting in class A, **When** A1 replaces the responsible lecturer by L2, **Then** in one step L1's assignment ends, L2's supporting assignment ends and L2's responsible assignment starts; all of them stay in the history with their dates, and the class is never without a responsible lecturer. (T-1.3-2) **Rules:** BR16.
+5. **AC-003-US3-05** **Given** S1 is actively enrolled in class A and also holds the Lecturer role, **When** A1 assigns S1 to teach class A, **Then** it is refused. (T-1.3-3) **Rules:** BR1.
+6. **AC-003-US3-06** **Given** a user without the Lecturer role, **When** A1 assigns the user to a class, **Then** it is refused. **Rules:** BR1.
+7. **AC-003-US3-07** **Given** a supporting lecturer of a class, **When** A1 ends the assignment, **Then** it is no longer current and stays in the history with its end date; the lecturer loses the class from the next request. **Rules:** BR1, BR16.
+8. **AC-003-US3-08** **Given** an active class, **When** A1 ends the assignment of its responsible lecturer without naming a new one, **Then** it is refused. **Rules:** BR16.
+9. **AC-003-US3-09** **Given** a lecturer with a current assignment in a class, **When** A1 assigns the same lecturer again, **Then** it is refused. **Rules:** none.
+10. **AC-003-US3-10** **Given** a class, **When** A1 opens its teaching assignments, **Then** current and past assignments are listed with lecturer, role, roster delegation, start and end. **Rules:** BR16.
 
 ---
 
@@ -104,19 +104,19 @@ An Admin, or the responsible lecturer when roster management is delegated, uploa
 
 **Acceptance Scenarios**:
 
-1. **Given** S3 is not enrolled and no account has student code 20260004, **When** A1 imports `roster-new.xlsx` into class A, **Then** S3 is enrolled, an account with the Student role and e-mail `n4@lms.test` is created for 20260004 and enrolled, and the summary shows 2 enrolled, 1 account created, 0 skipped, 0 rejected. (T-1.4-1)
-2. **Given** `roster-missing-email.xlsx`, **When** A1 imports it, **Then** row 3 is imported and row 2 is listed with its row number and the reason "e-mail missing"; no account is created for row 2. (T-1.4-2)
-3. **Given** S1 is enrolled in class A, **When** A1 imports `roster-enrolled.xlsx`, **Then** S1 is skipped and reported as already enrolled; there is no second enrollment. (T-1.4-3)
-4. **Given** L1 teaches class A, **When** A1 imports `roster-lecturer.xlsx` (student code 20260009 with L1's e-mail), **Then** the row is rejected with the reason "teaches this class"; L1 gets no Student role and no enrollment. (T-1.4-4)
-5. **Given** L1 is the responsible lecturer of class A without roster delegation, **When** L1 imports `roster-delegated.xlsx`, **Then** the answer is "not allowed" and nothing is imported. (T-1.4-5)
-6. **Given** A1 has granted L1 roster delegation for class A, **When** L1 imports `roster-delegated.xlsx`, **Then** it is allowed and the summary shows 1 enrolled, 1 account created. (T-1.4-6)
-7. **Given** `roster-bad-email.xlsx`, **When** A1 imports it, **Then** row 2 is rejected with the reason "e-mail badly formed" and no account is created. (T-1.4-7)
-8. **Given** `s2@lms.test` belongs to student code 20260002, **When** A1 imports `roster-other-code.xlsx` (code 20260010 with that e-mail), **Then** row 2 is rejected with the reason "e-mail belongs to another student code". (T-1.4-8)
-9. **Given** a student whose enrollment in the class is withdrawn, suspended or completed, **When** the student appears in an imported file, **Then** the row is skipped and reported with the current status; the enrollment is not reactivated. (SRS assumption 1)
-10. **Given** a file that cannot be read as .xlsx, or whose header row lacks one of the columns student code, full name, e-mail, **When** it is uploaded, **Then** the problem is reported and nothing is imported.
-11. **Given** a closed class, **When** anyone uploads a roster, **Then** it is refused. (SRS assumption 4)
-12. **Given** an account created by the import, **Then** it has the Student role, the e-mail and name of the row, signs in with Microsoft (no local password), and its enrollment has a first history row with the importing user and the time.
-13. **Given** the roster page of a class, **Then** it lists each enrolled student with student code, full name, e-mail, status and the date since which the status holds, and after an import it shows the four numbers and the table of skipped and rejected rows.
+1. **AC-003-US4-01** **Given** S3 is not enrolled and no account has student code 20260004, **When** A1 imports `roster-new.xlsx` into class A, **Then** S3 is enrolled, an account with the Student role and e-mail `n4@lms.test` is created for 20260004 and enrolled, and the summary shows 2 enrolled, 1 account created, 0 skipped, 0 rejected. (T-1.4-1) **Rules:** BR2.
+2. **AC-003-US4-02** **Given** `roster-missing-email.xlsx`, **When** A1 imports it, **Then** row 3 is imported and row 2 is listed with its row number and the reason "e-mail missing"; no account is created for row 2. (T-1.4-2) **Rules:** none.
+3. **AC-003-US4-03** **Given** S1 is enrolled in class A, **When** A1 imports `roster-enrolled.xlsx`, **Then** S1 is skipped and reported as already enrolled; there is no second enrollment. (T-1.4-3) **Rules:** none.
+4. **AC-003-US4-04** **Given** L1 teaches class A, **When** A1 imports `roster-lecturer.xlsx` (student code 20260009 with L1's e-mail), **Then** the row is rejected with the reason "teaches this class"; L1 gets no Student role and no enrollment. (T-1.4-4) **Rules:** BR1.
+5. **AC-003-US4-05** **Given** L1 is the responsible lecturer of class A without roster delegation, **When** L1 imports `roster-delegated.xlsx`, **Then** the answer is "not allowed" and nothing is imported. (T-1.4-5) **Rules:** BR2.
+6. **AC-003-US4-06** **Given** A1 has granted L1 roster delegation for class A, **When** L1 imports `roster-delegated.xlsx`, **Then** it is allowed and the summary shows 1 enrolled, 1 account created. (T-1.4-6) **Rules:** BR2.
+7. **AC-003-US4-07** **Given** `roster-bad-email.xlsx`, **When** A1 imports it, **Then** row 2 is rejected with the reason "e-mail badly formed" and no account is created. (T-1.4-7) **Rules:** none.
+8. **AC-003-US4-08** **Given** `s2@lms.test` belongs to student code 20260002, **When** A1 imports `roster-other-code.xlsx` (code 20260010 with that e-mail), **Then** row 2 is rejected with the reason "e-mail belongs to another student code". (T-1.4-8) **Rules:** none.
+9. **AC-003-US4-09** **Given** a student whose enrollment in the class is withdrawn, suspended or completed, **When** the student appears in an imported file, **Then** the row is skipped and reported with the current status; the enrollment is not reactivated. (SRS assumption 1) **Rules:** BR2.
+10. **AC-003-US4-10** **Given** a file that cannot be read as .xlsx, or whose header row lacks one of the columns student code, full name, e-mail, **When** it is uploaded, **Then** the problem is reported and nothing is imported. **Rules:** none.
+11. **AC-003-US4-11** **Given** a closed class, **When** anyone uploads a roster, **Then** it is refused. (SRS assumption 4) **Rules:** none.
+12. **AC-003-US4-12** **Given** an account created by the import, **Then** it has the Student role, the e-mail and name of the row, signs in with Microsoft (no local password), and its enrollment has a first history row with the importing user and the time. **Rules:** BR2.
+13. **AC-003-US4-13** **Given** the roster page of a class, **Then** it lists each enrolled student with student code, full name, e-mail, status and the date since which the status holds, and after an import it shows the four numbers and the table of skipped and rejected rows. **Rules:** none.
 
 ---
 
@@ -130,18 +130,18 @@ An Admin, or the delegated responsible lecturer, suspends, withdraws, reactivate
 
 **Acceptance Scenarios**:
 
-1. **Given** S2 is actively enrolled in class A, **When** A1 changes the enrollment to suspended with the reason "Long absence", **Then** the status is suspended, the history has one more row with A1, the time and the reason, and from S2's next request class A is gone from "My classes" and its content answers "not allowed". (T-1.5-1)
-2. **Given** S1 is enrolled in class A, **When** A1 changes the enrollment to withdrawn with an empty reason, **Then** it is refused and nothing changes. (T-1.5-2)
-3. **Given** S2's enrollment is suspended, **When** A1 changes it to active with the reason "Returned", **Then** a history row is added and S2 reaches class A again. (T-1.5-3)
-4. **Given** an active enrollment, **When** A1 changes it to withdrawn or to completed with a reason, **Then** the enrollment is ended with that status, the history has the row, and the student no longer reaches the content of the class.
-5. **Given** a user with a suspended enrollment who now teaches the class, **When** A1 changes the enrollment to active, **Then** it is refused.
-6. **Given** the status asked for is the one the enrollment already has, **When** the change is sent, **Then** it is refused.
-7. **Given** L1 is the responsible lecturer of class A without delegation, **When** L1 opens the roster or changes a status, **Then** the answer is "not allowed"; a supporting lecturer and a student get the same answer.
-8. **Given** class A has the responsible lecturer L1, **When** A1 grants roster delegation, **Then** the delegation is recorded with A1 and the time, and from L1's next request L1 may open the roster, import a roster and change statuses of class A.
-9. **Given** delegation is on, **When** A1 removes it, **Then** the change is recorded and L1 loses these rights from the next request.
-10. **Given** a class without a responsible lecturer, **When** A1 tries to grant delegation, **Then** nothing changes and the reason is shown.
-11. **Given** an enrollment, **When** A1 or the delegated lecturer opens it, **Then** its status and the full history (status, who, when, reason) are shown, newest first.
-12. **Given** any enrollment, **When** an allowed user chooses a new status, **Then** each of the four statuses can be chosen from any other status. (Decided 13 Nov 2026: any change to a different status is allowed, with a reason.)
+1. **AC-003-US5-01** **Given** S2 is actively enrolled in class A, **When** A1 changes the enrollment to suspended with the reason "Long absence", **Then** the status is suspended, the history has one more row with A1, the time and the reason, and from S2's next request class A is gone from "My classes" and its content answers "not allowed". (T-1.5-1) **Rules:** BR2, BR15.
+2. **AC-003-US5-02** **Given** S1 is enrolled in class A, **When** A1 changes the enrollment to withdrawn with an empty reason, **Then** it is refused and nothing changes. (T-1.5-2) **Rules:** BR2.
+3. **AC-003-US5-03** **Given** S2's enrollment is suspended, **When** A1 changes it to active with the reason "Returned", **Then** a history row is added and S2 reaches class A again. (T-1.5-3) **Rules:** BR2.
+4. **AC-003-US5-04** **Given** an active enrollment, **When** A1 changes it to withdrawn or to completed with a reason, **Then** the enrollment is ended with that status, the history has the row, and the student no longer reaches the content of the class. **Rules:** BR2.
+5. **AC-003-US5-05** **Given** a user with a suspended enrollment who now teaches the class, **When** A1 changes the enrollment to active, **Then** it is refused. **Rules:** BR1.
+6. **AC-003-US5-06** **Given** the status asked for is the one the enrollment already has, **When** the change is sent, **Then** it is refused. **Rules:** none.
+7. **AC-003-US5-07** **Given** L1 is the responsible lecturer of class A without delegation, **When** L1 opens the roster or changes a status, **Then** the answer is "not allowed"; a supporting lecturer and a student get the same answer. **Rules:** BR1, BR2.
+8. **AC-003-US5-08** **Given** class A has the responsible lecturer L1, **When** A1 grants roster delegation, **Then** the delegation is recorded with A1 and the time, and from L1's next request L1 may open the roster, import a roster and change statuses of class A. **Rules:** BR2, BR15.
+9. **AC-003-US5-09** **Given** delegation is on, **When** A1 removes it, **Then** the change is recorded and L1 loses these rights from the next request. **Rules:** BR2, BR15.
+10. **AC-003-US5-10** **Given** a class without a responsible lecturer, **When** A1 tries to grant delegation, **Then** nothing changes and the reason is shown. **Rules:** none.
+11. **AC-003-US5-11** **Given** an enrollment, **When** A1 or the delegated lecturer opens it, **Then** its status and the full history (status, who, when, reason) are shown, newest first. **Rules:** BR2.
+12. **AC-003-US5-12** **Given** any enrollment, **When** an allowed user chooses a new status, **Then** each of the four statuses can be chosen from any other status. (Decided 13 Nov 2026: any change to a different status is allowed, with a reason.) **Rules:** BR2.
 
 ---
 

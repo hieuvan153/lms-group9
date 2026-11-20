@@ -257,51 +257,51 @@ If the sprint falls behind, the Product Owner drops US5 first, then US4. Without
 
 ## Acceptance scenarios and their tests
 
-| Story | Scenario | Test |
+| Acceptance criterion | Scenario | Test |
 |---|---|---|
-| US1 | 1 class overview | `class-results.api-spec.ts` "overview"; `results-review-publish.spec.ts` |
-| US1 | 2 one line per attempt | `class-results.api-spec.ts` "rows"; `results-review-publish.spec.ts` |
-| US1 | 3 attempt that counts (highest for practice) | `class-results.api-spec.ts` "counts"; `result-queries.spec.ts` "highest", "tie", "exception policy"; `ClassResultsPage.test.tsx` "Counts" |
-| US1 | 4 zero, not graded, cancelled (also when graded before) | `class-results.api-spec.ts` "three states", "cancelled with a result"; `result-views.spec.ts`; `ClassResultsPage.test.tsx` "marks cell" |
-| US1 | 5 class figures | `class-results.api-spec.ts` "figures"; `result-queries.spec.ts`; quickstart A1 (T053) |
-| US1 | 6 one attempt with answers, keys, marks, in the lecturer's order | `attempt-result.api-spec.ts` "items", "order by position"; `ResultItemList.test.tsx` "lecturer mode"; `results-review-publish.spec.ts` |
-| US1 | 7 versions of a result | `attempt-result.api-spec.ts` "versions" |
-| US1 | 8 who may review | `results-roles.api-spec.ts` "review" |
-| US1 | 9 closed class readable | `class-results.api-spec.ts` "closed class" |
-| US1 | 10 multiple answers (blocked by SCR-1) | `attempt-result.api-spec.ts` "multiple answers" (T061); `ResultItemList.test.tsx` "multiple answers" (T064) |
-| US2 | 1 publish current results | `publish-results.api-spec.ts` "publish"; `results.service.spec.ts`; `results-review-publish.spec.ts` |
-| US2 | 2 students notified once | `publish-results.api-spec.ts` "notifications" |
-| US2 | 3 audit entry | `publish-results.api-spec.ts` "audit"; `audit-coverage.api-spec.ts` (feature 012) |
-| US2 | 4 who may publish | `results-roles.api-spec.ts` "publish"; `ClassResultsPage.test.tsx` "Publish results by role"; `results-review-publish.spec.ts` "L2" |
-| US2 | 5 later publication of new results | `publish-results.api-spec.ts` "third call" |
-| US2 | 6 nothing to publish | `publish-results.api-spec.ts` "second call"; `ClassResultsPage.test.tsx` "nothing new" |
-| US2 | 7 publication is permanent | `publish-results.api-spec.ts` "published once", "no unpublish route" |
-| US2 | 8 nothing visible before publication | `result-visibility.api-spec.ts` "before publication" (T052); `results-review-publish.spec.ts` |
-| US2 | 9 closed class | `publish-results.api-spec.ts` "closed class"; `ClassResultsPage.test.tsx` "closed class" |
-| US3 | 1 list of own published results | `my-results.api-spec.ts` "list"; `my-results.spec.ts` |
-| US3 | 2 unpublished attempt absent | `my-results.api-spec.ts` "unpublished absent"; `result-visibility.api-spec.ts` |
-| US3 | 3 another student's result | `result-visibility.api-spec.ts` "identical 403"; `my-results.spec.ts` |
-| US3 | 4 attempt that counts (highest), published only | `my-results.api-spec.ts` "counts"; `MyResultsPage.test.tsx` "Counts" |
-| US3 | 5 corrected result and history | `result-visibility.api-spec.ts` "versions" |
-| US3 | 6 marks only (total, no mark per question) | `result-visibility.api-spec.ts` "level marks"; `result-views.spec.ts`; `MyResultPage.test.tsx` "level marks"; `my-results.spec.ts` |
-| US3 | 7 after enrollment ends or class closes | `my-results.api-spec.ts` "withdrawn", "closed" |
-| US3 | 8 cancelled after publication | `my-results.api-spec.ts` "cancelled", "counts moves"; `result-views.spec.ts` "cancelled"; `MyResultsPage.test.tsx` and `MyResultPage.test.tsx` "cancelled" |
-| US3 | 9 not a student | `my-results.api-spec.ts` "403" |
-| US4 | 1 file with one row per student | `results-export.api-spec.ts` "workbook"; `results-export.spec.ts`; quickstart D2 |
-| US4 | 2 empty cell, not 0 | `results-export.api-spec.ts` "empty cell"; `results-export.service.spec.ts` |
-| US4 | 3 selected score (highest; never a cancelled attempt) | `results-export.api-spec.ts` "highest", "higher attempt cancelled" |
-| US4 | 4 who may export | `results-export.api-spec.ts` "403"; `ClassResultsTab.test.tsx` "export link by role"; `results-export.spec.ts` "L2" |
-| US4 | 5 empty class | `results-export.api-spec.ts` "header only" |
-| US5 | 1 responses released, in the lecturer's order | `assessment-release.api-spec.ts` "responses"; `result-visibility.api-spec.ts` "level responses", "order by position"; `ResultItemList.test.tsx` "student mode"; `results-release.spec.ts` |
-| US5 | 2 answers released | `assessment-release.api-spec.ts` "answers"; `result-visibility.api-spec.ts` "level answers"; `ResultItemList.test.tsx` "student mode"; `results-release.spec.ts` |
-| US5 | 3 before the closing time | `assessment-release.api-spec.ts` "after close" |
-| US5 | 4 attempt in progress or make-up open | `assessment-release.api-spec.ts` "sittings open" (two cases) |
-| US5 | 5 practice quiz | `assessment-release.api-spec.ts` "practice" |
-| US5 | 6 who may release | `assessment-release.api-spec.ts` "403"; `ClassResultsPage.test.tsx` "release buttons by role" |
-| US5 | 7 release once | `assessment-release.api-spec.ts` "second call" |
-| US5 | 8 audit entry | `assessment-release.api-spec.ts` "audit"; `audit-coverage.api-spec.ts` (feature 012) |
-| US5 | 9 nothing without a published result | `result-visibility.api-spec.ts` "released but unpublished" |
-| US5 | 10 multiple answers (blocked by SCR-1) | `result-visibility.api-spec.ts` "multiple answers" (T062); `ResultItemList.test.tsx` "multiple answers" (T064) |
+| AC-009-US1-01 | class overview | `class-results.api-spec.ts` "overview"; `results-review-publish.spec.ts` |
+| AC-009-US1-02 | one line per attempt | `class-results.api-spec.ts` "rows"; `results-review-publish.spec.ts` |
+| AC-009-US1-03 | attempt that counts (highest for practice) | `class-results.api-spec.ts` "counts"; `result-queries.spec.ts` "highest", "tie", "exception policy"; `ClassResultsPage.test.tsx` "Counts" |
+| AC-009-US1-04 | zero, not graded, cancelled (also when graded before) | `class-results.api-spec.ts` "three states", "cancelled with a result"; `result-views.spec.ts`; `ClassResultsPage.test.tsx` "marks cell" |
+| AC-009-US1-05 | class figures | `class-results.api-spec.ts` "figures"; `result-queries.spec.ts`; quickstart A1 (T053) |
+| AC-009-US1-06 | one attempt with answers, keys, marks, in the lecturer's order | `attempt-result.api-spec.ts` "items", "order by position"; `ResultItemList.test.tsx` "lecturer mode"; `results-review-publish.spec.ts` |
+| AC-009-US1-07 | versions of a result | `attempt-result.api-spec.ts` "versions" |
+| AC-009-US1-08 | who may review | `results-roles.api-spec.ts` "review" |
+| AC-009-US1-09 | closed class readable | `class-results.api-spec.ts` "closed class" |
+| AC-009-US1-10 | multiple answers (blocked by SCR-1) | `attempt-result.api-spec.ts` "multiple answers" (T061); `ResultItemList.test.tsx` "multiple answers" (T064) |
+| AC-009-US2-01 | publish current results | `publish-results.api-spec.ts` "publish"; `results.service.spec.ts`; `results-review-publish.spec.ts` |
+| AC-009-US2-02 | students notified once | `publish-results.api-spec.ts` "notifications" |
+| AC-009-US2-03 | audit entry | `publish-results.api-spec.ts` "audit"; `audit-coverage.api-spec.ts` (feature 012) |
+| AC-009-US2-04 | who may publish | `results-roles.api-spec.ts` "publish"; `ClassResultsPage.test.tsx` "Publish results by role"; `results-review-publish.spec.ts` "L2" |
+| AC-009-US2-05 | later publication of new results | `publish-results.api-spec.ts` "third call" |
+| AC-009-US2-06 | nothing to publish | `publish-results.api-spec.ts` "second call"; `ClassResultsPage.test.tsx` "nothing new" |
+| AC-009-US2-07 | publication is permanent | `publish-results.api-spec.ts` "published once", "no unpublish route" |
+| AC-009-US2-08 | nothing visible before publication | `result-visibility.api-spec.ts` "before publication" (T052); `results-review-publish.spec.ts` |
+| AC-009-US2-09 | closed class | `publish-results.api-spec.ts` "closed class"; `ClassResultsPage.test.tsx` "closed class" |
+| AC-009-US3-01 | list of own published results | `my-results.api-spec.ts` "list"; `my-results.spec.ts` |
+| AC-009-US3-02 | unpublished attempt absent | `my-results.api-spec.ts` "unpublished absent"; `result-visibility.api-spec.ts` |
+| AC-009-US3-03 | another student's result | `result-visibility.api-spec.ts` "identical 403"; `my-results.spec.ts` |
+| AC-009-US3-04 | attempt that counts (highest), published only | `my-results.api-spec.ts` "counts"; `MyResultsPage.test.tsx` "Counts" |
+| AC-009-US3-05 | corrected result and history | `result-visibility.api-spec.ts` "versions" |
+| AC-009-US3-06 | marks only (total, no mark per question) | `result-visibility.api-spec.ts` "level marks"; `result-views.spec.ts`; `MyResultPage.test.tsx` "level marks"; `my-results.spec.ts` |
+| AC-009-US3-07 | after enrollment ends or class closes | `my-results.api-spec.ts` "withdrawn", "closed" |
+| AC-009-US3-08 | cancelled after publication | `my-results.api-spec.ts` "cancelled", "counts moves"; `result-views.spec.ts` "cancelled"; `MyResultsPage.test.tsx` and `MyResultPage.test.tsx` "cancelled" |
+| AC-009-US3-09 | not a student | `my-results.api-spec.ts` "403" |
+| AC-009-US4-01 | file with one row per student | `results-export.api-spec.ts` "workbook"; `results-export.spec.ts`; quickstart D2 |
+| AC-009-US4-02 | empty cell, not 0 | `results-export.api-spec.ts` "empty cell"; `results-export.service.spec.ts` |
+| AC-009-US4-03 | selected score (highest; never a cancelled attempt) | `results-export.api-spec.ts` "highest", "higher attempt cancelled" |
+| AC-009-US4-04 | who may export | `results-export.api-spec.ts` "403"; `ClassResultsTab.test.tsx` "export link by role"; `results-export.spec.ts` "L2" |
+| AC-009-US4-05 | empty class | `results-export.api-spec.ts` "header only" |
+| AC-009-US5-01 | responses released, in the lecturer's order | `assessment-release.api-spec.ts` "responses"; `result-visibility.api-spec.ts` "level responses", "order by position"; `ResultItemList.test.tsx` "student mode"; `results-release.spec.ts` |
+| AC-009-US5-02 | answers released | `assessment-release.api-spec.ts` "answers"; `result-visibility.api-spec.ts` "level answers"; `ResultItemList.test.tsx` "student mode"; `results-release.spec.ts` |
+| AC-009-US5-03 | before the closing time | `assessment-release.api-spec.ts` "after close" |
+| AC-009-US5-04 | attempt in progress or make-up open | `assessment-release.api-spec.ts` "sittings open" (two cases) |
+| AC-009-US5-05 | practice quiz | `assessment-release.api-spec.ts` "practice" |
+| AC-009-US5-06 | who may release | `assessment-release.api-spec.ts` "403"; `ClassResultsPage.test.tsx` "release buttons by role" |
+| AC-009-US5-07 | release once | `assessment-release.api-spec.ts` "second call" |
+| AC-009-US5-08 | audit entry | `assessment-release.api-spec.ts` "audit"; `audit-coverage.api-spec.ts` (feature 012) |
+| AC-009-US5-09 | nothing without a published result | `result-visibility.api-spec.ts` "released but unpublished" |
+| AC-009-US5-10 | multiple answers (blocked by SCR-1) | `result-visibility.api-spec.ts` "multiple answers" (T062); `ResultItemList.test.tsx` "multiple answers" (T064) |
 
 Requirements added on 14 Nov 2026 and their scenarios: FR-024 (US1 3, US3 4, US4 3), FR-025 (US1 4, US3 8, US4 2 and 3, and the case "d: cancelled with a result is not published" of `publish-results.api-spec.ts`), FR-026 (US1 6, US5 1), FR-027 (US1 10, US5 10).
 
