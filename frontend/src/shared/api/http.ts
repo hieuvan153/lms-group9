@@ -1,4 +1,5 @@
 import { queryClient } from './query-client';
+import { navigateTo } from './navigation';
 
 export interface ApiMeta {
   total: number;
@@ -93,14 +94,14 @@ async function request<T>(
     if (response.status === 401 && code === 'unauthenticated') {
       queryClient.setQueryData(['session'], null);
       if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/sign-in')) {
-        window.location.assign('/sign-in');
+        navigateTo('/sign-in', { replace: true });
       }
     } else if (response.status === 403 && code === 'password_change_required') {
       if (
         typeof window !== 'undefined' &&
         !window.location.pathname.startsWith('/change-password')
       ) {
-        window.location.assign('/change-password');
+        navigateTo('/change-password', { replace: true });
       }
     }
 

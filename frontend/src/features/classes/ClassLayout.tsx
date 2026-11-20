@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink, Outlet, useParams } from 'react-router-dom';
 import { ClassDetail, ClassTabRoute, useClass } from './api';
 import { useSession } from '../../shared/api/session';
+import { ApiError } from '../../shared/api/http';
 import { useRoleView } from '../../app/role-view';
 import { NotAllowedPage } from '../../app/NotAllowedPage';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
@@ -18,17 +19,18 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
 
   const isAdmin = roleView === 'ADMIN';
   const isLecturer = roleView === 'LECTURER';
-  const isStudent = roleView === 'STUDENT';
 
   // Roster is strictly hidden from Student. Visible to Admin and Lecturer with delegation.
   const canViewRoster = isAdmin || (isLecturer && Boolean(classDetail?.canManageRoster));
+  // Materials are visible to Lecturer and Student, not Admin (BR12)
+  const canViewMaterials = !isAdmin;
 
   if (isLoading) {
     return <div className="p-8 text-center text-xs text-gray-500">Loading class...</div>;
   }
 
   if (error || !classDetail) {
-    const status = (error as any)?.status;
+    const status = error instanceof ApiError ? error.status : undefined;
     if (status === 404 && user?.roles.includes('ADMIN')) {
       return (
         <div className="bg-white rounded-2xl p-8 border border-[#EBE8E3] shadow-xs">
@@ -39,6 +41,10 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
     }
     return <NotAllowedPage />;
   }
+
+  const visibleTabs = tabs.filter((t) =>
+    t.visible ? t.visible(classDetail, user ?? null) : true,
+  );
 
   return (
     <div className="w-full">
@@ -82,19 +88,15 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
 
             {/* Bottom row: Cute student avatar bubbles */}
             <div className="flex items-center gap-2 pt-3 justify-center">
-              {/* Avatar 1 (Pink/Red) */}
               <div className="w-8 h-8 rounded-full bg-[#FFDCE4] border-2 border-white flex items-center justify-center text-xs shadow-xs" title="Student 1">
                 👩🏻
               </div>
-              {/* Avatar 2 (Blue) */}
               <div className="w-8 h-8 rounded-full bg-[#DBEAFE] border-2 border-white flex items-center justify-center text-xs shadow-xs" title="Student 2">
                 👦🏽
               </div>
-              {/* Avatar 3 (Green) */}
               <div className="w-8 h-8 rounded-full bg-[#DBF5E7] border-2 border-white flex items-center justify-center text-xs shadow-xs" title="Student 3">
                 👧🏼
               </div>
-              {/* Avatar 4 (Brown/Beige) */}
               <div className="w-8 h-8 rounded-full bg-[#FEF3E2] border-2 border-white flex items-center justify-center text-xs shadow-xs" title="Student 4">
                 👩🏾
               </div>
@@ -109,37 +111,33 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
           <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
-          <span>This class is closed. All class data and rosters are read-only.</span>
+          <span>This class is closed (read-only). You can still open and download published materials; nothing new will be published.</span>
         </div>
       )}
 
-      {/* Navigation Tabs - Dynamically filtered per role */}
+      {/* Navigation Tabs - Dynamically built from feature routes */}
       <div className="flex items-center gap-6 border-b border-[#EBE8E3] mb-6">
-        {canViewRoster && (
-          <NavLink
-            to={`/classes/${classDetail.id}/roster`}
-            className={({ isActive }) =>
-              `pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
-                isActive
-                  ? 'border-[#79152E] text-[#79152E]'
-                  : 'border-transparent text-gray-500 hover:text-gray-800'
-              }`
-            }
-          >
-            Roster
-          </NavLink>
-        )}
-        <button
-          type="button"
-          className={`pb-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
-            !canViewRoster
-              ? 'border-[#79152E] text-[#79152E] font-bold'
-              : 'border-transparent text-gray-400 hover:text-gray-600'
-          }`}
-          onClick={() => alert('Materials module (UI 3 / UI 5) is available for learning content.')}
-        >
-          Materials
-        </button>
+        {visibleTabs.map((tab) => {
+          const isRoster = tab.path === 'roster';
+          const isMaterials = tab.path === 'materials';
+          if (isRoster && !canViewRoster) return null;
+          if (isMaterials && !canViewMaterials) return null;
+          return (
+            <NavLink
+              key={tab.path}
+              to={`/classes/${classDetail.id}/${tab.path}`}
+              className={({ isActive }) =>
+                `pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+                  isActive
+                    ? 'border-[#79152E] text-[#79152E]'
+                    : 'border-transparent text-gray-500 hover:text-gray-800'
+                }`
+              }
+            >
+              {tab.label}
+            </NavLink>
+          );
+        })}
       </div>
 
       <Outlet context={classDetail satisfies ClassDetail} />

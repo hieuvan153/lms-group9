@@ -21,7 +21,6 @@ export const MyClassesPage: React.FC = () => {
     () => (isAdminView ? adminClasses.data?.items : myClasses.data) ?? [],
     [isAdminView, adminClasses.data, myClasses.data],
   );
-  const { refetch } = isAdminView ? adminClasses : myClasses;
   // Until the role view is known neither list is requested, so that state counts as loading too.
   const isLoading = roleView === null || (isAdminView ? adminClasses.isLoading : myClasses.isLoading);
 
@@ -30,7 +29,10 @@ export const MyClassesPage: React.FC = () => {
   const [search, setSearch] = useState('');
 
   const openClass = (classId: string) => {
-    navigate(`/classes/${classId}/roster`);
+    // The class index route redirects to the first tab the user may open, so a
+    // supporting lecturer without roster delegation lands on Materials instead of
+    // being shown "Not allowed" on the Roster tab.
+    navigate(`/classes/${classId}`);
   };
 
   const roleFilteredClasses = useMemo(() => {

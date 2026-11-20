@@ -23,10 +23,18 @@ export default {
           foreground: "#6b7280",
         },
       },
+      boxShadow: {
+        "2xs": "0 1px rgb(0 0 0 / 0.05)",
+        xs: "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+      },
       borderRadius: {
+        xs: "2px",
         lg: "8px",
         md: "6px",
         sm: "4px",
+      },
+      backdropBlur: {
+        xs: "2px",
       },
       fontFamily: {
         sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
