@@ -120,7 +120,7 @@ Deviations: `addVersion` also takes the acting user (for `created_by`) and accep
 
 | Action | Allowed |
 |---|---|
-| List course materials, open a material, open any version file | Holds LECTURER and `ClassPolicy.isTeachingCourse(user.id, courseId)`. Admin: only materials with `category = 'syllabus'` |
+| List course materials, open a material, open any version file | `ClassPolicy.isTeachingCourse(user, courseId)` (holds LECTURER and teaches a class of the course). Admin: only materials with `category = 'syllabus'` |
 | Create material, add version | The same lecturers. Admin: only create with `category = 'syllabus'` and add versions to a syllabus |
 | Place, move (chapter, week, order) | `ClassPolicy.classRoleOf(user, classId)` is `responsible` or `supporting` |
 | Publish, show, hide, switch version, change release conditions | `ClassPolicy.isResponsibleLecturer(user, classId)` |

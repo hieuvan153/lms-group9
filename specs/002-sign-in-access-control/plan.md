@@ -36,7 +36,7 @@ Fill the modules `auth`, `policy` and `admin` with the design classes of Class D
 |---|---|
 | I. Requirements come first | Pass. Implements US-7.1 to US-7.4, UC-1, UC-2, UC-20 to UC-22, BR1, BR12, BR22. The two `[NEEDS CLARIFICATION]` items of the draft (FR-022, FR-023) were decided on 13 Nov 2026; none remains. |
 | II. The database guards data, the application guards access | Pass. Uniqueness and role history are left to `uq_users_email`, `uq_student_profiles_code`, `uq_lecturer_profiles_code`, `uq_user_roles_active`, `user_roles_revoked_once`; the service does not pre-check them. Access is checked on the server on every request; refusals are uniform. |
-| III. Simplicity first | Pass. Three new dependencies, each justified in research.md. CSRF is checked inside `SessionGuard` with a token kept in the session: no extra library, no third guard. No lockout, no refresh tokens, no e-mail. |
+| III. Simplicity first | Pass. Three new dependencies, each justified in research.md. CSRF is checked inside `SessionGuard` with a token kept in the session: no extra library, no third guard. No refresh tokens, no e-mail; the limit on failed sign-ins (decided 19 Nov 2026) is kept in memory without a library. |
 | IV. Think before coding | Pass. Assumptions and decisions are in the spec; deviations from the diagrams are listed in "Design decisions". |
 | V. Surgical changes | Pass. Files of 001 that change are listed below with the reason. |
 | VI. Goal-driven, test-first work | Pass. Each scenario maps to a test at the end of tasks.md; every endpoint has an allowed and a refused case per role. |
@@ -140,7 +140,7 @@ All names and operations are those of the table "Lớp thiết kế Sprint 1 và
 | `MicrosoftOidcClient` | `backend/src/auth/microsoft-oidc.client.ts` | `buildAuthorizationUrl(state, nonce)`, `exchangeCode(code, nonce)`, private `verifyIdToken(idToken, nonce)`; attributes `tenantId`, `clientId`, `clientSecret`, `redirectUri`, `allowedDomain` |
 | `Session` | `backend/src/auth/session.ts` | attributes `id`, `csrfToken`, `createdAt`, `expiresAt`, plus `userId`; `isExpired()` |
 | `SessionGuard`, `RolesGuard` | `backend/src/auth/` | `canActivate(context)` |
-| `ClassPolicy` | `backend/src/policy/class-policy.service.ts` | `canManageRoster(user, classId)`, `isResponsibleLecturer(user, classId)`, `isTeaching(userId, classId)`, `hasActiveEnrollment(userId, classId)`, `canViewMaterial(user, publication)`; added: `classRoleOf(user, classId)`, `isTeachingCourse(userId, courseId)` |
+| `ClassPolicy` | `backend/src/policy/class-policy.service.ts` | `canManageRoster(user, classId)`, `isResponsibleLecturer(user, classId)`, `isTeaching(userId, classId)`, `hasActiveEnrollment(userId, classId)`, `canViewMaterial(user, publication)`; added: `classRoleOf(user, classId)`, `isTeachingCourse(user, courseId)` |
 | `UsersService` | `backend/src/auth/users.service.ts` | `findByEmail(email)`, `findOrCreateStudent(studentCode, fullName, email)`, `getActiveRoles(userId)`, `createAccount(dto)`, `setStatus(userId, status)`; added: `findByStudentCode`, `listAccounts`, `getAccount`, `resetPassword`, `grantRole`, `revokeRole` |
 | `PrismaService` | feature 001 | unchanged |
 
@@ -165,7 +165,7 @@ Deviations from the diagrams, each for a stated reason (point 1 is no longer a d
 
 `SessionGuard.canActivate`:
 
-1. Route marked `@Public()` → allow.
+1. Route marked `@Public()` → allow, except a state-changing request whose body is not JSON (a `Content-Type` other than `application/json`) → 403 `csrf_token_invalid`, so that a form on another site cannot sign a browser in (decided 20 Nov 2026). `POST /api/auth/sign-out` itself checks the CSRF token when the request carries a live session.
 2. No session with a `userId` → 401 `unauthenticated`.
 3. Load the user and `UsersService.getActiveRoles(userId)`. User missing or `status` ≠ `active` → end the session, 401 `unauthenticated`.
 4. Method is not GET, HEAD or OPTIONS and header `X-CSRF-Token` ≠ `session.csrfToken` (constant-time compare) → 403 `csrf_token_invalid`.
@@ -187,7 +187,7 @@ Public routes: `GET /api/health`, `GET /api/auth/microsoft`, `GET /api/auth/call
 
 - `startSignIn()`: create `state` and `nonce` (random), store them in the session, return `MicrosoftOidcClient.buildAuthorizationUrl(state, nonce)`. Scopes `openid profile email`.
 - `completeSignIn(code, state)`: `verifyState(state)` against the session and remove the stored pair; `exchangeCode(code, nonce)`; `UsersService.findByEmail(claims.email)`; refuse when no user or `status` ≠ `active`; `createSession(user)`.
-- `MicrosoftOidcClient` uses `openid-client` with the issuer `https://login.microsoftonline.com/<tenantId>/v2.0`, discovered at the first sign-in, not at start (so local login works without Microsoft). `verifyIdToken` checks signature, issuer, audience, expiry and nonce (done by the library), takes the e-mail from the claim `email` or, when absent, `preferred_username`, lower-cases it, and refuses when it does not end in `@<allowedDomain>`.
+- `MicrosoftOidcClient` uses `openid-client` with the issuer `https://login.microsoftonline.com/<tenantId>/v2.0`, discovered at the first sign-in, not at start (so local login works without Microsoft). `verifyIdToken` checks signature, issuer, audience, expiry and nonce (done by the library), takes the e-mail from the claim `preferred_username` or, when absent, `email`, lower-cases it, and refuses when it does not end in `@<allowedDomain>`. The token must also carry `tid` = `MICROSOFT_TENANT_ID`. (Changed on 19 Nov 2026 after the security review: Entra ID does not verify `email`, so it no longer comes first, and a guest of another tenant is refused.)
 - `handleCallback`: any failure (state mismatch, error parameter from Microsoft, token rejected, domain, no account, suspended) → 302 `/sign-in?error=refused`; user cancelled (`error=access_denied`) → 302 `/sign-in`; success → 302 `/`.
 - Microsoft settings empty → `signIn()` redirects to `/sign-in?error=unavailable`.
 - **Stub identity provider** (test plan 2.2): with `OIDC_STUB=true`, `AuthModule` provides `StubOidcClient` in place of `MicrosoftOidcClient`. It overrides `buildAuthorizationUrl` (returns `/api/auth/stub?state=<state>`) and the network step of `exchangeCode` (the code is the e-mail); the domain check of the parent class still runs. `StubOidcController` serves a one-field HTML form "Stub identity provider: sign in as" that navigates to `/api/auth/callback?code=<email>&state=<state>`. The API refuses to start with `OIDC_STUB=true` and `NODE_ENV=production`. API tests use `overrideProvider(MicrosoftOidcClient)` with the same stub class.
@@ -196,11 +196,11 @@ Public routes: `GET /api/health`, `GET /api/auth/microsoft`, `GET /api/auth/call
 
 - `createAccount(dto, actor)`: one transaction: insert `users` (e-mail trimmed and lower-cased; `password_hash` and `must_change_password = true` when a temporary password is given); one `user_roles` row per role with `granted_by = actor.id`; `student_profiles` and/or `lecturer_profiles`; one `audit_logs` row (`account.create`). Rules checked in the service: at least one role; STUDENT needs `studentCode`; LECTURER needs `staffCode` and an existing `departmentId`; ADMIN needs `temporaryPassword`; a temporary password without the ADMIN role is allowed only when `ALLOW_TEST_ACCOUNTS=true` (else 409 `local_password_not_allowed`). Uniqueness is left to the database.
 - `setStatus(userId, status, actor)`: `active` ↔ `suspended`; own account → 409 `cannot_change_own_access`; same state → no change, 200. On suspension, in the same transaction: `DELETE FROM "session" WHERE sess->>'userId' = <id>`. Audit `account.suspend` / `account.reactivate`.
-- `resetPassword(userId, temporaryPassword, actor)`: allowed when the account holds ADMIN or `ALLOW_TEST_ACCOUNTS=true`, else 409 `local_password_not_allowed`; sets the hash and `must_change_password = true`; audit `account.reset_password` without any password data.
+- `resetPassword(userId, temporaryPassword, actor)`: allowed when the account holds ADMIN or `ALLOW_TEST_ACCOUNTS=true`, else 409 `local_password_not_allowed`; sets the hash and `must_change_password = true` and deletes the account's rows of `session` in the same transaction; audit `account.reset_password` without any password data. A user's own password change also ends the user's other sessions and keeps the current one (both added on 19 Nov 2026 after the security review).
 - `grantRole(userId, dto, actor)`: insert `user_roles`; create the profile when it does not exist yet (code and, for LECTURER, department required then); when the profile exists the stored code is kept. Duplicate active role → database `uq_user_roles_active`. Audit `role.grant`.
 - `revokeRole(userId, roleCode, actor)`: set `revoked_at` (database time) and `revoked_by` on the active row; no active row → 404; own ADMIN role → 409 `cannot_change_own_access`. Profiles are kept. Audit `role.revoke`.
 - `getActiveRoles(userId)`: `role_code` of the rows with `revoked_at IS NULL`.
-- `findOrCreateStudent(studentCode, fullName, email, actor, tx?)`: by student code; else by e-mail (existing account without a student profile: add the STUDENT role and the profile); else create account, role and profile. Sign-in method Microsoft (no password). Used by feature 003.
+- `findOrCreateStudent(studentCode, fullName, email, actor, tx?)`: by student code; else by e-mail (existing account without a student profile: add the STUDENT role and the profile); else create account, role and profile. Sign-in method Microsoft (no password). An account found whose STUDENT role was revoked and not granted again → 409 `student_role_revoked`: the import does not undo an Admin's revocation (decided 20 Nov 2026). Used by feature 003.
 - `listAccounts(filter)`: search over `full_name`, `email`, `student_code`, `staff_code` (case-insensitive contains), filters `role` and `status`, paginated, ordered by `full_name`.
 
 ### D7. Class checks (`ClassPolicy`)
@@ -212,7 +212,7 @@ Public routes: `GET /api/health`, `GET /api/auth/microsoft`, `GET /api/auth/call
 | `classRoleOf(user, classId)` | returns `'responsible'` or `'supporting'` when the user holds LECTURER and has a current assignment with that `teaching_role`; else `'student'` when the user holds STUDENT and has an active enrollment; else `null` |
 | `isResponsibleLecturer(user, classId)` | `classRoleOf` is `'responsible'` |
 | `canManageRoster(user, classId)` | the user holds ADMIN, or holds LECTURER and the current responsible assignment of the class is theirs with `can_manage_roster = true` |
-| `isTeachingCourse(userId, courseId)` | the user has a current assignment in at least one class of that course |
+| `isTeachingCourse(user, courseId)` | the user holds LECTURER and has a current assignment in at least one class of that course |
 | `canViewMaterial(user, publication)` | `classRoleOf(user, publication.class_id)` is a lecturer role; or it is `'student'` and `publication.status = 'published'` and (`release_at` is null or `release_at <= now`) and (`available_until` is null or `now < available_until`), with `now` from `DbClock` |
 
 `isTeaching` and `hasActiveEnrollment` take a user id and ignore roles: they are also used for the exclusivity check of the roster import. Every access decision goes through an operation that takes the `user` and so respects revoked roles.
@@ -259,6 +259,8 @@ Errors raised by the application:
 | 409 | `no_local_password` | change password on an account without one |
 | 409 | `local_password_not_allowed` | temporary password for a non-Admin account while test accounts are off |
 | 409 | `cannot_change_own_access` | suspend self, revoke own Admin role |
+| 409 | `last_active_admin` | suspend the last active Admin, or revoke the Admin role of the last one (decided 19 Nov 2026) |
+| 429 | `too_many_attempts` | local login after 5 refused attempts for the same e-mail within 15 minutes (decided 19 Nov 2026) |
 
 ## Test approach
 
@@ -302,3 +304,21 @@ From `Questions_Human.md` (A4 and section E):
 4. **Error status of a business rule (E3): 409 with the rule id.** Confirmed; the tables above already follow it. 422 is not used by this feature.
 
 Still open: 5 (registration with the university tenant), which waits for the university, not for a decision of the team.
+
+## Decisions of 19 Nov 2026
+
+From the Tech Lead after the security review of the implementation:
+
+1. **Failed local sign-ins are limited** (replaces "No lockout" in the Constitution Check). After `LOGIN_MAX_FAILURES` (default 5) refused attempts for the same e-mail within `LOGIN_LOCK_MINUTES` (default 15), local sign-in of that e-mail answers 429 `too_many_attempts` for `LOGIN_LOCK_MINUTES`, also with the right password. Unknown e-mails are counted the same way. A successful sign-in clears the count. The counters live in the API process (`LoginThrottle`), which runs as one instance; no new dependency and no schema change.
+2. **The last active Admin is kept.** Suspending an active Admin or revoking the ADMIN role answers 409 `last_active_admin` when no other active Admin would remain. Such changes take one transaction-level advisory lock, so two Admins who suspend or demote each other at the same time are handled one after the other and the second is refused.
+3. **Sessions end with a password reset or change** (D6), and **Microsoft sign-in reads `preferred_username` first and checks `tid`** (D5).
+
+## Decisions of 20 Nov 2026
+
+From the Tech Lead after the tester's review of #12:
+
+1. **An attempt is counted when it begins.** `LoginThrottle.beginAttempt` checks the lock and counts the attempt as a failure before the password is verified; a right password clears the count. Attempts sent at the same moment therefore stop at `LOGIN_MAX_FAILURES`.
+2. **A wrong current password counts too.** `POST /api/auth/change-password` uses the same limit as local sign-in of the account's e-mail: after the limit, 429 `too_many_attempts`, and local sign-in of that e-mail is locked as well.
+3. **Public state-changing routes take JSON only.** A sign-in posted as a form or as plain text answers 403 `csrf_token_invalid` (D3). A sign-out that carries a live session needs its `X-CSRF-Token`; without a session it still answers 204.
+4. **The roster import keeps a revoked Student role revoked** (D6 `findOrCreateStudent`): the row is rejected with `student_role_revoked`. An existing account that never had a student code still gets the role, as spec 003 says.
+5. **`isTeachingCourse` takes the user** and is true only while the user holds LECTURER (D7), like the other access operations.

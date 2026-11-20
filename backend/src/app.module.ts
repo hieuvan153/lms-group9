@@ -1,9 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
 import { AdminModule } from './admin/admin.module.js';
 import { AssessmentsModule } from './assessments/assessments.module.js';
 import { AttemptsModule } from './attempts/attempts.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { RolesGuard } from './auth/roles.guard.js';
+import { SessionGuard } from './auth/session.guard.js';
 import { ClassesModule } from './classes/classes.module.js';
 import { RequestLoggerMiddleware } from './common/request-logger.middleware.js';
 import { validateEnv } from './config/env.js';
@@ -29,6 +32,11 @@ import { ResultsModule } from './results/results.module.js';
     ResultsModule,
     NotificationsModule,
   ],
-  providers: [RequestLoggerMiddleware],
+  providers: [
+    RequestLoggerMiddleware,
+    // Global guards, in this order: session first, then roles (plan.md D3).
+    { provide: APP_GUARD, useExisting: SessionGuard },
+    { provide: APP_GUARD, useExisting: RolesGuard },
+  ],
 })
 export class AppModule {}

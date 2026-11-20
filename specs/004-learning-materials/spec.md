@@ -111,7 +111,7 @@ A student with an active enrollment sees the published materials of the class wh
 - Two lecturers upload a version of the same material at the same moment: both succeed and get consecutive version numbers.
 - The upload is interrupted or refused: no version exists and no file remains.
 - A material that cannot be shown in the browser (anything but a PDF file or an image, for example a Word or zip file): "download not allowed" cannot be chosen for it. The form hides or disables the option and the system refuses such a request; these files are always downloadable. (Decided 13 Nov 2026)
-- An external link is published with download not allowed: the setting has no effect on a link.
+- An external link with download not allowed: "download not allowed" cannot be chosen for a link either. The form keeps the option ticked and disabled, and the system refuses a request that publishes a link, changes the settings of a link publication, or switches to a link version with download not allowed, as it does for the files above (409 `download_required` in contracts/api.md). (Decided 19 Nov 2026)
 - The release time is set in the past: the material is visible at once.
 - A release time without an end time, or an end time without a release time: both are accepted.
 - At the exact end time the material is no longer visible.
@@ -153,7 +153,7 @@ A student with an active enrollment sees the published materials of the class wh
 
 - **FR-019**: A student with an active enrollment MUST see the published materials of the class whose release time has passed (or is not set) and whose end time has not been reached (or is not set), grouped by chapter or week and ordered as the lecturer set. (US-2.3; UC-3)
 - **FR-020**: PDF files and images MUST open in the browser; other files MUST download; an external link MUST open in a new tab. (US-2.3; UC-3 5, 5a, 5b)
-- **FR-021**: When download is not allowed for a publication, students MUST be offered only the view in the browser, and a request for the download MUST be refused. Download can be disallowed only for PDF files and images; for every other file the system MUST refuse to switch download off. (US-2.3; UC-3 5c; decision of 13 Nov 2026)
+- **FR-021**: When download is not allowed for a publication, students MUST be offered only the view in the browser, and a request for the download MUST be refused. Download can be disallowed only for PDF files and images; for every other file and for an external link the system MUST refuse to switch download off. (US-2.3; UC-3 5c; decisions of 13 and 19 Nov 2026)
 - **FR-022**: Every request for a published material or its file MUST be checked again for enrollment, publication state and release window, also when it comes from a direct link; a request for a material that is hidden, a draft, not yet released, expired, or of a class the student is not actively enrolled in MUST be refused as "not allowed", in the same way as for a material that does not exist. (US-2.3; BR3; UC-3 3a, 4a; NFR6)
 - **FR-023**: A lecturer with a current assignment in the class MUST be able to open the class's publications in any state. (test plan 5.3, rule R6)
 - **FR-024**: Students MUST always receive the version that is currently published, never another version of the material. (US-2.2; BR3)
@@ -192,7 +192,7 @@ A student with an active enrollment sees the published materials of the class wh
 - **Type check by file ending.** A file is accepted when its name ends in an allowed ending; the content is not inspected. It is always handed out as the type of its ending.
 - **Change note** is optional (the database allows none and no use case refuses a missing note).
 - **Category of a lecturer's material.** A lecturer may choose any category, including syllabus.
-- **"View only" and files the browser cannot show.** Download not allowed means: the LMS offers no download and refuses the download address. It cannot stop a browser from saving a file it displays. For a file that the browser cannot show (not a PDF and not an image) the option does not exist: download is always allowed (Decided 13 Nov 2026).
+- **"View only" and files the browser cannot show.** Download not allowed means: the LMS offers no download and refuses the download address. It cannot stop a browser from saving a file it displays. For a file that the browser cannot show (not a PDF and not an image) the option does not exist: download is always allowed (Decided 13 Nov 2026). The same holds for an external link, which the LMS never downloads (Decided 19 Nov 2026).
 - **End time** is exclusive: at the end time itself the material is no longer visible. The SRS says "end time has not [passed]"; the release time is inclusive (test plan 5.2).
 - **Students in a draft class** see released materials like in an active class; the SRS only makes a closed class special.
 - **No editing or archiving of a material's title, category or description, and no deletion of versions** in Sprint 1: no use case asks for them.
