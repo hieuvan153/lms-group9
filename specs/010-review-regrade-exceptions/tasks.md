@@ -245,59 +245,59 @@ If the sprint falls behind, the Product Owner drops US4 first (the last-but-one 
 
 ## Acceptance scenarios and their tests
 
-| Story | Scenario | Test |
+| Acceptance criterion | Scenario | Test |
 |---|---|---|
-| US1 | 1 request for the whole result | `review-requests.api-spec.ts` "whole result"; `review-request.spec.ts` |
-| US1 | 2 request for one question | `review-requests.api-spec.ts` "item"; `review-request.spec.ts` |
-| US1 | 3 duplicate refused, other targets accepted | `review-requests.api-spec.ts` "duplicate", "other target"; `review-request.spec.ts` |
-| US1 | 4 after 7 days from the first publication | `review-requests.api-spec.ts` "after 7 days", "first publication"; `review-window.spec.ts` |
-| US1 | 5 no reason | `review-requests.api-spec.ts` "400" |
-| US1 | 6 unpublished, cancelled, foreign | `review-requests.api-spec.ts` "identical 403", "cancelled" |
-| US1 | 7 enrollment ended | `review-requests.api-spec.ts` "withdrawn" |
-| US1 | 8 decision visible; new request after a decision | `review-requests.api-spec.ts` "read"; `review-decisions.api-spec.ts` "accepted"; quickstart B12 |
-| US1 | 9 period shown | `review-requests.api-spec.ts` "read: reviewDeadline"; `ReviewPanel.test.tsx`; quickstart A1 |
-| US1 | 10 correction on day 6: same end of the period | `review-requests.api-spec.ts` "first publication: correction on day 6"; `review-decisions.api-spec.ts` "reviewDeadline unchanged"; quickstart B7, B12 |
-| US1 | 11 correction on day 8: period stays ended | `review-requests.api-spec.ts` "first publication: correction on day 8"; `ReviewPanel.test.tsx` "period ended"; quickstart B13 |
-| US2 | 1 lecturers list requests | `review-decisions.api-spec.ts` "class list" |
-| US2 | 2 accept creates and publishes a version | `review-decisions.api-spec.ts` "accepted"; `result-correction.service.spec.ts`; `review-request.spec.ts` |
-| US2 | 3 reject keeps the result | `review-decisions.api-spec.ts` "rejected"; `review-request.spec.ts` |
-| US2 | 4 note and changed mark required | `review-decisions.api-spec.ts` "400", "no change"; `decide-review.dto.spec.ts` |
-| US2 | 5 mark out of range | `review-decisions.api-spec.ts` "above maximum", "negative" |
-| US2 | 6 who may decide | `review-regrade-roles.api-spec.ts` "decision" |
-| US2 | 7 decision is final | `review-decisions.api-spec.ts` "decided twice", "direct update" |
-| US2 | 8 audit entries without marks | `review-decisions.api-spec.ts` "audit"; `audit-coverage.api-spec.ts` (feature 012) |
-| US2 | 9 both versions readable | `result-correction.service.spec.ts` "version 1 unchanged"; T055 |
-| US2 | 10 cancelled attempt | `review-decisions.api-spec.ts` "attempt cancelled" |
-| US2 | 11 decision after the period has ended | `review-decisions.api-spec.ts` "decided after the period" |
-| US3 | 1 decision recorded | `regrades.api-spec.ts` "decision row" |
-| US3 | 2 every graded attempt gets a version | `regrades.api-spec.ts` "versions"; `regrade.service.spec.ts` |
-| US3 | 3 published at once or not; who is notified | `regrades.api-spec.ts` "published", "notification" |
-| US3 | 4 later attempts use the corrected key | `regrade-later-attempts.api-spec.ts` |
-| US3 | 5 cancelled attempt not regraded | `regrades.api-spec.ts` "cancelled attempt" |
-| US3 | 6 delivered content, corrected key shown | `regrades.api-spec.ts` "attempt view" |
-| US3 | 7 wrong version refused | `regrades.api-spec.ts` "refusals" |
-| US3 | 8 second regrading starts from the first | `regrades.api-spec.ts` "chain"; `marking-basis.spec.ts` |
-| US3 | 9 who may regrade | `review-regrade-roles.api-spec.ts` "regrade" |
-| US3 | 10 audit entry | `regrades.api-spec.ts` "audit"; `audit-coverage.api-spec.ts` (feature 012) |
-| US3 | 11 decision cannot change | `regrades.api-spec.ts` "append-only" |
-| US3 | 12 multiple answers, all or nothing (blocked by SCR-1) | `marking-basis.spec.ts` "multiple answers"; `regrades.api-spec.ts` "multiple answers" (T063) |
-| US4 | 1 extension of a running attempt | `exceptions-extension.api-spec.ts` "running" |
-| US4 | 2 extension waits for the next attempt | `exceptions-extension.api-spec.ts` "no attempt", "next attempt" |
-| US4 | 3 extension opens no sitting | `exceptions-extension.api-spec.ts` "closed window" |
-| US4 | 4 extra attempt raises the limit | `exceptions-extra-attempt.api-spec.ts` "limit" |
-| US4 | 5 make-up window | `exceptions-extra-attempt.api-spec.ts` "window"; `exceptions.spec.ts` |
-| US4 | 6 closed assessment needs a window | `exceptions-extra-attempt.api-spec.ts` "makeup_window_required"; `exceptions.service.spec.ts` |
-| US4 | 7 replaced attempt and score rule | `exceptions-extra-attempt.api-spec.ts` "replaces" |
-| US4 | 8 answers released | `exceptions-extra-attempt.api-spec.ts` "answers released" |
-| US4 | 9 cancellation; nothing written to the result | `exceptions-cancellation.api-spec.ts` "submitted", "results unchanged", "in progress"; `exceptions.spec.ts` |
-| US4 | 10 cancelled attempt counts as used | `exceptions-cancellation.api-spec.ts` "counts as used" |
-| US4 | 11 cancel twice | `exceptions-cancellation.api-spec.ts` "again" |
-| US4 | 12 missing reason, minutes, score rule | `record-exception.dto.spec.ts`; the three API files "400" |
-| US4 | 13 who may record | `exceptions-roles.api-spec.ts` "POST 403" |
-| US4 | 14 list of exceptions | `exceptions-roles.api-spec.ts` "list"; `exceptions.spec.ts` |
-| US4 | 15 exception cannot change | `exceptions-roles.api-spec.ts` "immutable", "no delete" |
-| US4 | 16 audit entry | the three API files "audit"; `audit-coverage.api-spec.ts` (feature 012) |
-| US4 | 17 student not in the class | `exceptions-extension.api-spec.ts` "student_not_in_class" |
+| AC-010-US1-01 | request for the whole result | `review-requests.api-spec.ts` "whole result"; `review-request.spec.ts` |
+| AC-010-US1-02 | request for one question | `review-requests.api-spec.ts` "item"; `review-request.spec.ts` |
+| AC-010-US1-03 | duplicate refused, other targets accepted | `review-requests.api-spec.ts` "duplicate", "other target"; `review-request.spec.ts` |
+| AC-010-US1-04 | after 7 days from the first publication | `review-requests.api-spec.ts` "after 7 days", "first publication"; `review-window.spec.ts` |
+| AC-010-US1-05 | no reason | `review-requests.api-spec.ts` "400" |
+| AC-010-US1-06 | unpublished, cancelled, foreign | `review-requests.api-spec.ts` "identical 403", "cancelled" |
+| AC-010-US1-07 | enrollment ended | `review-requests.api-spec.ts` "withdrawn" |
+| AC-010-US1-08 | decision visible; new request after a decision | `review-requests.api-spec.ts` "read"; `review-decisions.api-spec.ts` "accepted"; quickstart B12 |
+| AC-010-US1-09 | period shown | `review-requests.api-spec.ts` "read: reviewDeadline"; `ReviewPanel.test.tsx`; quickstart A1 |
+| AC-010-US1-10 | correction on day 6: same end of the period | `review-requests.api-spec.ts` "first publication: correction on day 6"; `review-decisions.api-spec.ts` "reviewDeadline unchanged"; quickstart B7, B12 |
+| AC-010-US1-11 | correction on day 8: period stays ended | `review-requests.api-spec.ts` "first publication: correction on day 8"; `ReviewPanel.test.tsx` "period ended"; quickstart B13 |
+| AC-010-US2-01 | lecturers list requests | `review-decisions.api-spec.ts` "class list" |
+| AC-010-US2-02 | accept creates and publishes a version | `review-decisions.api-spec.ts` "accepted"; `result-correction.service.spec.ts`; `review-request.spec.ts` |
+| AC-010-US2-03 | reject keeps the result | `review-decisions.api-spec.ts` "rejected"; `review-request.spec.ts` |
+| AC-010-US2-04 | note and changed mark required | `review-decisions.api-spec.ts` "400", "no change"; `decide-review.dto.spec.ts` |
+| AC-010-US2-05 | mark out of range | `review-decisions.api-spec.ts` "above maximum", "negative" |
+| AC-010-US2-06 | who may decide | `review-regrade-roles.api-spec.ts` "decision" |
+| AC-010-US2-07 | decision is final | `review-decisions.api-spec.ts` "decided twice", "direct update" |
+| AC-010-US2-08 | audit entries without marks | `review-decisions.api-spec.ts` "audit"; `audit-coverage.api-spec.ts` (feature 012) |
+| AC-010-US2-09 | both versions readable | `result-correction.service.spec.ts` "version 1 unchanged"; T055 |
+| AC-010-US2-10 | cancelled attempt | `review-decisions.api-spec.ts` "attempt cancelled" |
+| AC-010-US2-11 | decision after the period has ended | `review-decisions.api-spec.ts` "decided after the period" |
+| AC-010-US3-01 | decision recorded | `regrades.api-spec.ts` "decision row" |
+| AC-010-US3-02 | every graded attempt gets a version | `regrades.api-spec.ts` "versions"; `regrade.service.spec.ts` |
+| AC-010-US3-03 | published at once or not; who is notified | `regrades.api-spec.ts` "published", "notification" |
+| AC-010-US3-04 | later attempts use the corrected key | `regrade-later-attempts.api-spec.ts` |
+| AC-010-US3-05 | cancelled attempt not regraded | `regrades.api-spec.ts` "cancelled attempt" |
+| AC-010-US3-06 | delivered content, corrected key shown | `regrades.api-spec.ts` "attempt view" |
+| AC-010-US3-07 | wrong version refused | `regrades.api-spec.ts` "refusals" |
+| AC-010-US3-08 | second regrading starts from the first | `regrades.api-spec.ts` "chain"; `marking-basis.spec.ts` |
+| AC-010-US3-09 | who may regrade | `review-regrade-roles.api-spec.ts` "regrade" |
+| AC-010-US3-10 | audit entry | `regrades.api-spec.ts` "audit"; `audit-coverage.api-spec.ts` (feature 012) |
+| AC-010-US3-11 | decision cannot change | `regrades.api-spec.ts` "append-only" |
+| AC-010-US3-12 | multiple answers, all or nothing (blocked by SCR-1) | `marking-basis.spec.ts` "multiple answers"; `regrades.api-spec.ts` "multiple answers" (T063) |
+| AC-010-US4-01 | extension of a running attempt | `exceptions-extension.api-spec.ts` "running" |
+| AC-010-US4-02 | extension waits for the next attempt | `exceptions-extension.api-spec.ts` "no attempt", "next attempt" |
+| AC-010-US4-03 | extension opens no sitting | `exceptions-extension.api-spec.ts` "closed window" |
+| AC-010-US4-04 | extra attempt raises the limit | `exceptions-extra-attempt.api-spec.ts` "limit" |
+| AC-010-US4-05 | make-up window | `exceptions-extra-attempt.api-spec.ts` "window"; `exceptions.spec.ts` |
+| AC-010-US4-06 | closed assessment needs a window | `exceptions-extra-attempt.api-spec.ts` "makeup_window_required"; `exceptions.service.spec.ts` |
+| AC-010-US4-07 | replaced attempt and score rule | `exceptions-extra-attempt.api-spec.ts` "replaces" |
+| AC-010-US4-08 | answers released | `exceptions-extra-attempt.api-spec.ts` "answers released" |
+| AC-010-US4-09 | cancellation; nothing written to the result | `exceptions-cancellation.api-spec.ts` "submitted", "results unchanged", "in progress"; `exceptions.spec.ts` |
+| AC-010-US4-10 | cancelled attempt counts as used | `exceptions-cancellation.api-spec.ts` "counts as used" |
+| AC-010-US4-11 | cancel twice | `exceptions-cancellation.api-spec.ts` "again" |
+| AC-010-US4-12 | missing reason, minutes, score rule | `record-exception.dto.spec.ts`; the three API files "400" |
+| AC-010-US4-13 | who may record | `exceptions-roles.api-spec.ts` "POST 403" |
+| AC-010-US4-14 | list of exceptions | `exceptions-roles.api-spec.ts` "list"; `exceptions.spec.ts` |
+| AC-010-US4-15 | exception cannot change | `exceptions-roles.api-spec.ts` "immutable", "no delete" |
+| AC-010-US4-16 | audit entry | the three API files "audit"; `audit-coverage.api-spec.ts` (feature 012) |
+| AC-010-US4-17 | student not in the class | `exceptions-extension.api-spec.ts` "student_not_in_class" |
 
 ## Notes
 

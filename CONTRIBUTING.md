@@ -17,6 +17,25 @@ Rules for the seven members of Group 9. They apply to code, SQL and documents al
 4. Put the link of the Trello card in the pull request description.
 5. Wait for the automatic checks and one approving review, then **squash and merge**. Delete the branch.
 
+## Automatic checks and delivery
+
+Every pull request and every push to `main` runs the workflow `ci` (`.github/workflows/ci.yml`). It looks at the changed folders and runs only what they need:
+
+| Changed | Check | What it runs |
+|---|---|---|
+| `backend/` or `database/` | `backend / checks` | PostgreSQL 18, database setup and schema check, lint, format, types, unit tests, API tests, build |
+| `database/` | `database / smoke-test` | the three SQL scripts and `database/tests/smoke_test.sql` |
+| `frontend/` | `frontend / checks` | types, unit tests, build, no mock code in the bundle |
+| `specs/` or `docs/requirements/business-rules.md` | `specs / traceability` | `python scripts/spec_trace.py --check`: every acceptance criterion has its id and its business rules, and `specs/traceability.md` is up to date |
+| `.github/workflows/` or `.nvmrc` | all four | |
+
+The job **CI passed** sums them up; it is the check that `main` requires. A pull request that changes only documents runs no check and passes at once.
+
+After a push to `main`, or a baseline tag (`sprint-N`, `vX.Y`), and once the checks pass:
+
+- the API image is published to the GitHub Container Registry as `ghcr.io/hieuvan153/lms-group9-api`, tagged `sha-<commit>`, `main`, and the tag name (`latest` for `vX.Y`). Pull it with `docker pull ghcr.io/hieuvan153/lms-group9-api:main` after `docker login ghcr.io` with a token that can read packages;
+- the client build is kept as the artifact `frontend-dist-<commit>` of the run for 30 days, until the client has its own image (task T025 of feature 001).
+
 ## Branch names
 
 `<type>/<module>-<short-description>`, lowercase, hyphens.

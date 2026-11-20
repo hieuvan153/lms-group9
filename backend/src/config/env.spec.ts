@@ -19,4 +19,16 @@ describe('validateEnv', () => {
       'NODE_ENV',
     );
   });
+
+  it('defaults the roster upload limit to 5 MiB and rejects non-positive limits', () => {
+    expect(validateEnv({ DATABASE_URL: databaseUrl })).toMatchObject({
+      ROSTER_MAX_BYTES: 5_242_880,
+    });
+    expect(validateEnv({ DATABASE_URL: databaseUrl, ROSTER_MAX_BYTES: '1024' })).toMatchObject({
+      ROSTER_MAX_BYTES: 1024,
+    });
+    expect(() => validateEnv({ DATABASE_URL: databaseUrl, ROSTER_MAX_BYTES: '0' })).toThrow(
+      'ROSTER_MAX_BYTES',
+    );
+  });
 });

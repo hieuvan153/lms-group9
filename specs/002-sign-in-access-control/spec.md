@@ -14,7 +14,7 @@
 
 **Use cases / function codes**: UC-1 Sign in, UC-2 Sign out, UC-20 Change local password, UC-21 Manage user accounts, UC-22 Change user roles; F7.1, F7.2, F7.3, F7.4. US-7.3 has no use case: it is the check behind the "not allowed" exceptions of every use case.
 
-**Business rules**: BR1 (role permissions), BR12 (data privacy; Admin alone gives no access to answer keys, responses or grading), BR22 (sign-in), BR15 (permission changes are recorded). Non-functional: NFR5, NFR6, NFR7, NFR12.
+**Business rules**: BR1 (role permissions), BR12 (data privacy; Admin alone gives no access to answer keys, responses or grading), BR22 (sign-in), BR15 (permission changes are recorded); checked here on behalf of the features that use the shared class checks: BR2 (only an active enrollment gives access), BR3 (material visibility), BR16 (publishing belongs to the responsible lecturer). Non-functional: NFR5, NFR6, NFR7, NFR12. The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks.
 
 **Input**: SRS version 1, sections 2 (Sign-in, Constraints), 3.3 (UC-1, UC-2, UC-20, UC-21, UC-22), 4.1 and 9; UI sketches 1, 2 and 6; decisions of 12 Nov 2026 (point 4).
 
@@ -32,17 +32,19 @@ An Admin or a test user signs in with e-mail and a local password, without a Mic
 
 **Acceptance Scenarios**:
 
-1. **Given** A1 is active and has a local password, **When** A1 enters the e-mail and the correct password, **Then** a session starts and the Admin home page opens. (T-7.2-7)
-2. **Given** A1 is active, **When** someone enters A1's e-mail with a wrong password, **Then** sign-in is refused with the neutral sign-in message and no session exists. (T-7.2-3)
-3. **Given** an Admin has suspended S2, **When** S2 enters the e-mail and the correct local password, **Then** sign-in is refused with exactly the same message as in scenario 2 and no session exists. (T-7.2-4)
-4. **Given** an account that has no local password (it signs in with Microsoft), **When** someone enters its e-mail and any password, **Then** sign-in is refused with the same message.
-5. **Given** A2 has a temporary password, **When** A2 signs in with it and then opens the accounts page by its address, **Then** the change-password page is shown instead, with no menu and only the form and "Sign out"; no other page opens and every other request of this session is refused until a new password is set. (T-7.2-1)
-6. **Given** A2 is on the change-password page, **When** A2 enters a new password of 9 characters, **Then** it is refused, the message is shown next to the field, and the password is not changed. (T-7.2-2)
-7. **Given** A2 is on the change-password page, **When** A2 enters the temporary password again as the new one, **Then** it is refused and the password is not changed. (T-7.2-5)
-8. **Given** A2 is on the change-password page, **When** A2 enters the current (temporary) password and a new password of 10 characters that differs from it, **Then** the change is confirmed, the account is no longer marked temporary, the Admin home page opens, and the temporary password no longer works. (T-7.2-6)
-9. **Given** A1 is signed in with a local password that is not temporary, **When** A1 opens "Change password" and enters the current password and a valid new one, **Then** the password is changed; **When** the current password entered is wrong, **Then** the change is refused and the password stays.
-10. **Given** S1 is signed in and has copied the address of a page, **When** S1 chooses "Sign out" and then opens the copied address, **Then** the session is ended and the sign-in page is shown. (T-7.1-4)
-11. **Given** a user whose session was already ended (for example the account was suspended), **When** the user chooses "Sign out", **Then** the sign-in page is shown without an error.
+1. **AC-002-US1-01** **Given** A1 is active and has a local password, **When** A1 enters the e-mail and the correct password, **Then** a session starts and the Admin home page opens. (T-7.2-7) **Rules:** BR22.
+2. **AC-002-US1-02** **Given** A1 is active, **When** someone enters A1's e-mail with a wrong password, **Then** sign-in is refused with the neutral sign-in message and no session exists. (T-7.2-3) **Rules:** BR22.
+3. **AC-002-US1-03** **Given** an Admin has suspended S2, **When** S2 enters the e-mail and the correct local password, **Then** sign-in is refused with exactly the same message as in scenario 2 and no session exists. (T-7.2-4) **Rules:** BR22.
+4. **AC-002-US1-04** **Given** an account that has no local password (it signs in with Microsoft), **When** someone enters its e-mail and any password, **Then** sign-in is refused with the same message. **Rules:** BR22.
+5. **AC-002-US1-05** **Given** A2 has a temporary password, **When** A2 signs in with it and then opens the accounts page by its address, **Then** the change-password page is shown instead, with no menu and only the form and "Sign out"; no other page opens and every other request of this session is refused until a new password is set. (T-7.2-1) **Rules:** BR22.
+6. **AC-002-US1-06** **Given** A2 is on the change-password page, **When** A2 enters a new password of 9 characters, **Then** it is refused, the message is shown next to the field, and the password is not changed. (T-7.2-2) **Rules:** none.
+7. **AC-002-US1-07** **Given** A2 is on the change-password page, **When** A2 enters the temporary password again as the new one, **Then** it is refused and the password is not changed. (T-7.2-5) **Rules:** BR22.
+8. **AC-002-US1-08** **Given** A2 is on the change-password page, **When** A2 enters the current (temporary) password and a new password of 10 characters that differs from it, **Then** the change is confirmed, the account is no longer marked temporary, the Admin home page opens, and the temporary password no longer works. (T-7.2-6) **Rules:** BR22.
+9. **AC-002-US1-09** **Given** A1 is signed in with a local password that is not temporary, **When** A1 opens "Change password" and enters the current password and a valid new one, **Then** the password is changed; **When** the current password entered is wrong, **Then** the change is refused and the password stays. **Rules:** none.
+10. **AC-002-US1-10** **Given** S1 is signed in and has copied the address of a page, **When** S1 chooses "Sign out" and then opens the copied address, **Then** the session is ended and the sign-in page is shown. (T-7.1-4) **Rules:** none.
+11. **AC-002-US1-11** **Given** a user whose session was already ended (for example the account was suspended), **When** the user chooses "Sign out", **Then** the sign-in page is shown without an error. **Rules:** none.
+12. **AC-002-US1-12** **Given** A1 is active, **When** someone enters A1's e-mail with a wrong password 5 times within 15 minutes, **Then** local sign-in for that e-mail is refused for the next 15 minutes with the message "Too many failed sign-ins. Try again in N minutes.", also with the correct password; the same happens for an e-mail that has no account, so the lock does not show whether an account exists; a successful sign-in before the fifth failure starts the count again. (Decided 19 Nov 2026) **Rules:** BR22.
+13. **AC-002-US1-13** **Given** A1 is signed in on two browsers, **When** A1 changes the password in one of them, **Then** the session of the other browser is ended and the session that made the change stays. (Decided 19 Nov 2026) **Rules:** BR22.
 
 ---
 
@@ -56,17 +58,17 @@ Every page and every request is checked on the server against the user's roles, 
 
 **Acceptance Scenarios**:
 
-1. **Given** no session, **When** any request other than sign-in or the health check is sent, **Then** it is refused as "not signed in", and any page of the client leads to the sign-in page. (T-7.3-4)
-2. **Given** S1 is signed in as a student, **When** S1 opens the Admin accounts page by its address, **Then** "Not allowed" is shown and the request for the account list is refused. (T-7.3-1)
-3. **Given** S1 has an active enrollment in class A, **When** the system checks S1's access to class A, **Then** access is granted as a student. (T-7.3-5)
-4. **Given** S3 has no enrollment in class A, **When** S3 asks for anything of class A, **Then** the answer is "not allowed", and it is the same answer S3 gets for a class that does not exist. (T-7.3-2)
-5. **Given** L2 teaches class A but has no teaching assignment in class B, **When** L2 asks for anything of class B, **Then** the answer is "not allowed". (T-7.3-3)
-6. **Given** S2's enrollment in class A is suspended or withdrawn, **When** the system checks S2's access to the content of class A, **Then** access is refused at once, on the next request.
-7. **Given** a lecturer whose teaching assignment in a class has ended, **When** the lecturer asks for anything of that class, **Then** the answer is "not allowed".
-8. **Given** L1 is the responsible lecturer of class A and L2 a supporting lecturer, **When** the system checks who may publish in class A, **Then** only L1 may; **When** it checks who may manage the roster of class A, **Then** A1 may, and L1 may only while roster management is delegated to L1.
-9. **Given** A1 holds only the Admin role, **When** A1 asks for class content that is reserved to the members of a class, **Then** the answer is "not allowed": the Admin role opens the administration pages, not class content, answer keys, student responses or grading. (BR12)
-10. **Given** S1 is an active student of class A, **When** S1 asks for a material of class A that is hidden, not yet released or past its end time, **Then** the check refuses; a lecturer who currently teaches class A is allowed. (The screens that use this check are in feature 004.)
-11. **Given** a signed-in user, **When** a request that changes data arrives without the proof that it was sent by the LMS client of this session, **Then** it is refused and nothing changes. (NFR5)
+1. **AC-002-US2-01** **Given** no session, **When** any request other than sign-in or the health check is sent, **Then** it is refused as "not signed in", and any page of the client leads to the sign-in page. (T-7.3-4) **Rules:** none.
+2. **AC-002-US2-02** **Given** S1 is signed in as a student, **When** S1 opens the Admin accounts page by its address, **Then** "Not allowed" is shown and the request for the account list is refused. (T-7.3-1) **Rules:** BR1.
+3. **AC-002-US2-03** **Given** S1 has an active enrollment in class A, **When** the system checks S1's access to class A, **Then** access is granted as a student. (T-7.3-5) **Rules:** BR1, BR2.
+4. **AC-002-US2-04** **Given** S3 has no enrollment in class A, **When** S3 asks for anything of class A, **Then** the answer is "not allowed", and it is the same answer S3 gets for a class that does not exist. (T-7.3-2) **Rules:** BR1, BR2.
+5. **AC-002-US2-05** **Given** L2 teaches class A but has no teaching assignment in class B, **When** L2 asks for anything of class B, **Then** the answer is "not allowed". (T-7.3-3) **Rules:** BR1.
+6. **AC-002-US2-06** **Given** S2's enrollment in class A is suspended or withdrawn, **When** the system checks S2's access to the content of class A, **Then** access is refused at once, on the next request. **Rules:** BR2.
+7. **AC-002-US2-07** **Given** a lecturer whose teaching assignment in a class has ended, **When** the lecturer asks for anything of that class, **Then** the answer is "not allowed". **Rules:** BR1.
+8. **AC-002-US2-08** **Given** L1 is the responsible lecturer of class A and L2 a supporting lecturer, **When** the system checks who may publish in class A, **Then** only L1 may; **When** it checks who may manage the roster of class A, **Then** A1 may, and L1 may only while roster management is delegated to L1. **Rules:** BR2, BR16.
+9. **AC-002-US2-09** **Given** A1 holds only the Admin role, **When** A1 asks for class content that is reserved to the members of a class, **Then** the answer is "not allowed": the Admin role opens the administration pages, not class content, answer keys, student responses or grading. (BR12) **Rules:** BR12.
+10. **AC-002-US2-10** **Given** S1 is an active student of class A, **When** S1 asks for a material of class A that is hidden, not yet released or past its end time, **Then** the check refuses; a lecturer who currently teaches class A is allowed. (The screens that use this check are in feature 004.) **Rules:** BR3.
+11. **AC-002-US2-11** **Given** a signed-in user, **When** a request that changes data arrives without the proof that it was sent by the LMS client of this session, **Then** it is refused and nothing changes. (NFR5) **Rules:** none.
 
 ---
 
@@ -80,17 +82,19 @@ An Admin creates accounts by e-mail with one or more roles, suspends and reactiv
 
 **Acceptance Scenarios**:
 
-1. **Given** no account has `l4@lms.test` or staff code GV004, **When** A1 creates an account with that e-mail, the name "Lecturer Four", the role Lecturer, staff code GV004 and a department, **Then** the account is created and listed as active with sign-in method Microsoft. (T-7.4-4)
-2. **Given** S1 exists, **When** A1 creates an account with e-mail `s1@lms.test`, **Then** it is refused because the e-mail is already used, the message is shown in the form, and nothing is created; the same holds for a student code or a staff code that is already used. (T-7.4-1)
-3. **Given** the create form, **When** A1 chooses the Student role without a student code, or the Lecturer role without a staff code, **Then** the account is refused and nothing is created.
-4. **Given** the create form, **When** A1 creates an account with the Admin role and a temporary password, **Then** the account is created with sign-in method Local, and its first sign-in leads to the forced change of story 1.
-5. **Given** L2 is signed in on a second browser, **When** A1 suspends L2 and confirms, **Then** L2's open sessions are ended, L2's next request is refused, and L2 cannot sign in with Microsoft or with a local password; **When** A1 reactivates L2, **Then** L2 can sign in again, and the sessions that were ended stay ended. (T-7.4-2)
-6. **Given** A2 has a local password, **When** A1 gives A2 a new temporary password, **Then** A2's next sign-in with it leads to the forced change; at no point does the system show A1 an existing password.
-7. **Given** L2 is signed in on a second browser, **When** A1 revokes L2's Lecturer role, **Then** L2 loses the lecturer pages on the next request and the revocation is recorded with A1 and the time; **When** A1 grants the role again, **Then** L2 has it again on the next request, without entering the staff code again, and the grant is recorded. (T-7.4-3)
-8. **Given** an account without the Student role, **When** A1 grants it the Student role with a student code, **Then** the role applies from the user's next request and is recorded with A1 and the time.
-9. **Given** many accounts, **When** A1 searches by name, e-mail or code and filters by role and state, **Then** the list shows the matching accounts with name, e-mail, roles, student or staff code, sign-in method (Microsoft or Local) and state.
-10. **Given** A1 is signed in, **When** A1 tries to suspend the own account or to revoke the own Admin role, **Then** it is refused.
-11. **Given** a signed-in user without the Admin role, **When** the user sends any account or role request, **Then** it is refused as "not allowed".
+1. **AC-002-US3-01** **Given** no account has `l4@lms.test` or staff code GV004, **When** A1 creates an account with that e-mail, the name "Lecturer Four", the role Lecturer, staff code GV004 and a department, **Then** the account is created and listed as active with sign-in method Microsoft. (T-7.4-4) **Rules:** BR1, BR22.
+2. **AC-002-US3-02** **Given** S1 exists, **When** A1 creates an account with e-mail `s1@lms.test`, **Then** it is refused because the e-mail is already used, the message is shown in the form, and nothing is created; the same holds for a student code or a staff code that is already used. (T-7.4-1) **Rules:** none.
+3. **AC-002-US3-03** **Given** the create form, **When** A1 chooses the Student role without a student code, or the Lecturer role without a staff code, **Then** the account is refused and nothing is created. **Rules:** none.
+4. **AC-002-US3-04** **Given** the create form, **When** A1 creates an account with the Admin role and a temporary password, **Then** the account is created with sign-in method Local, and its first sign-in leads to the forced change of story 1. **Rules:** BR22.
+5. **AC-002-US3-05** **Given** L2 is signed in on a second browser, **When** A1 suspends L2 and confirms, **Then** L2's open sessions are ended, L2's next request is refused, and L2 cannot sign in with Microsoft or with a local password; **When** A1 reactivates L2, **Then** L2 can sign in again, and the sessions that were ended stay ended. (T-7.4-2) **Rules:** BR22.
+6. **AC-002-US3-06** **Given** A2 has a local password, **When** A1 gives A2 a new temporary password, **Then** A2's next sign-in with it leads to the forced change; at no point does the system show A1 an existing password. **Rules:** BR22.
+7. **AC-002-US3-07** **Given** L2 is signed in on a second browser, **When** A1 revokes L2's Lecturer role, **Then** L2 loses the lecturer pages on the next request and the revocation is recorded with A1 and the time; **When** A1 grants the role again, **Then** L2 has it again on the next request, without entering the staff code again, and the grant is recorded. (T-7.4-3) **Rules:** BR1, BR15.
+8. **AC-002-US3-08** **Given** an account without the Student role, **When** A1 grants it the Student role with a student code, **Then** the role applies from the user's next request and is recorded with A1 and the time. **Rules:** BR1, BR15.
+9. **AC-002-US3-09** **Given** many accounts, **When** A1 searches by name, e-mail or code and filters by role and state, **Then** the list shows the matching accounts with name, e-mail, roles, student or staff code, sign-in method (Microsoft or Local) and state. **Rules:** none.
+10. **AC-002-US3-10** **Given** A1 is signed in, **When** A1 tries to suspend the own account or to revoke the own Admin role, **Then** it is refused. **Rules:** none.
+11. **AC-002-US3-11** **Given** a signed-in user without the Admin role, **When** the user sends any account or role request, **Then** it is refused as "not allowed". **Rules:** BR1.
+12. **AC-002-US3-12** **Given** A1 and A2 are the only active Admins, **When** one of them is suspended and the other one would then be suspended or lose the Admin role, also when both requests arrive at the same moment, **Then** the second change is refused with the reason that at least one active Admin must remain; exactly one active Admin is left. (Decided 19 Nov 2026) **Rules:** BR1.
+13. **AC-002-US3-13** **Given** A2 is signed in, **When** A1 gives A2 a new temporary password, **Then** A2's open sessions are ended and A2 has to sign in again with the temporary password. (Decided 19 Nov 2026) **Rules:** BR22.
 
 ---
 
@@ -104,16 +108,16 @@ A student or lecturer chooses "Sign in with Microsoft", proves who they are on M
 
 **Acceptance Scenarios**:
 
-1. **Given** S1 is active, **When** S1 chooses "Sign in with Microsoft" and Microsoft confirms `s1@lms.test`, **Then** a session starts and the student home page ("My classes") opens. (T-7.1-1)
-2. **Given** no LMS account has `nobody@lms.test`, **When** Microsoft confirms that e-mail, **Then** sign-in is refused with the neutral sign-in message and no session exists. (T-7.1-2)
-3. **Given** an Admin has suspended S1, **When** Microsoft confirms `s1@lms.test`, **Then** sign-in is refused with the same message as in scenario 2 and no session exists. (T-7.1-3)
-4. **Given** the university's domain is `lms.test`, **When** Microsoft confirms `guest@other.test`, **Then** sign-in is refused with the same message and no session exists, even if an LMS account had that e-mail. (T-7.1-5)
-5. **Given** the user is on Microsoft's page, **When** the user cancels or Microsoft does not confirm the identity, **Then** the sign-in page is shown again and no session exists.
-6. **Given** an account stored as `s1@lms.test`, **When** Microsoft returns `S1@LMS.TEST`, **Then** the account is matched.
-7. **Given** a user who holds several roles, **When** the user signs in, **Then** one role view opens and a "View as" menu offers the other roles; changing it changes the menu and the home page. A user with one role sees no such menu.
-8. **Given** a signed-in user, **When** the user chooses "Sign out", **Then** the LMS session ends and every page asks for sign-in again. (T-7.1-4)
-9. **Given** Microsoft sign-in is not configured or not reachable, **When** an Admin or test user signs in with a local password, **Then** sign-in works as in story 1; "Sign in with Microsoft" answers with a message that it is unavailable. (NFR12)
-10. **Given** an answer that returns from Microsoft's page but does not belong to a sign-in that this browser started, **When** it reaches the LMS, **Then** it is refused and no session exists.
+1. **AC-002-US4-01** **Given** S1 is active, **When** S1 chooses "Sign in with Microsoft" and Microsoft confirms `s1@lms.test`, **Then** a session starts and the student home page ("My classes") opens. (T-7.1-1) **Rules:** BR22.
+2. **AC-002-US4-02** **Given** no LMS account has `nobody@lms.test`, **When** Microsoft confirms that e-mail, **Then** sign-in is refused with the neutral sign-in message and no session exists. (T-7.1-2) **Rules:** BR22.
+3. **AC-002-US4-03** **Given** an Admin has suspended S1, **When** Microsoft confirms `s1@lms.test`, **Then** sign-in is refused with the same message as in scenario 2 and no session exists. (T-7.1-3) **Rules:** BR22.
+4. **AC-002-US4-04** **Given** the university's domain is `lms.test`, **When** Microsoft confirms `guest@other.test`, **Then** sign-in is refused with the same message and no session exists, even if an LMS account had that e-mail. (T-7.1-5) **Rules:** BR22.
+5. **AC-002-US4-05** **Given** the user is on Microsoft's page, **When** the user cancels or Microsoft does not confirm the identity, **Then** the sign-in page is shown again and no session exists. **Rules:** none.
+6. **AC-002-US4-06** **Given** an account stored as `s1@lms.test`, **When** Microsoft returns `S1@LMS.TEST`, **Then** the account is matched. **Rules:** BR22.
+7. **AC-002-US4-07** **Given** a user who holds several roles, **When** the user signs in, **Then** one role view opens and a "View as" menu offers the other roles; changing it changes the menu and the home page. A user with one role sees no such menu. **Rules:** BR1.
+8. **AC-002-US4-08** **Given** a signed-in user, **When** the user chooses "Sign out", **Then** the LMS session ends and every page asks for sign-in again. (T-7.1-4) **Rules:** none.
+9. **AC-002-US4-09** **Given** Microsoft sign-in is not configured or not reachable, **When** an Admin or test user signs in with a local password, **Then** sign-in works as in story 1; "Sign in with Microsoft" answers with a message that it is unavailable. (NFR12) **Rules:** BR22.
+10. **AC-002-US4-10** **Given** an answer that returns from Microsoft's page but does not belong to a sign-in that this browser started, **When** it reaches the LMS, **Then** it is refused and no session exists. **Rules:** none.
 
 ---
 
@@ -175,6 +179,9 @@ A student or lecturer chooses "Sign in with Microsoft", proves who they are on M
 - **FR-028**: An Admin MUST NOT be able to suspend the own account or revoke the own Admin role. (Assumption; see below)
 - **FR-029**: Creating an account, suspending or reactivating it, resetting its password, and granting or revoking a role MUST each leave an audit entry with actor, time and old and new values; a password or its stored form MUST never appear in an entry. (NFR7; BR15)
 - **FR-030**: Only an Admin MUST be able to use the account and role functions. (BR1)
+- **FR-031**: After 5 refused local sign-ins for the same e-mail within 15 minutes, local sign-in for that e-mail MUST be refused for 15 minutes, also with the correct password and also for an e-mail without an account; a successful sign-in clears the count. Both figures MUST be settings. (BR22; decided 19 Nov 2026)
+- **FR-032**: At least one active Admin MUST always remain: suspending an active Admin or revoking the Admin role MUST be refused when no other active Admin would be left, also when two such changes arrive at the same moment. (BR1; decided 19 Nov 2026)
+- **FR-033**: A password reset by an Admin MUST end the sessions of the account; a change of the own password MUST end the other sessions of the account and keep the one that made the change. (BR22; decided 19 Nov 2026)
 
 ### Key Entities
 
@@ -235,3 +242,11 @@ Answered by the Product Owner and the Tech Lead (`Questions_Human.md`, A4 and se
 - E3: a business rule that refuses a request answers status 409 with the rule id as error code; confirmed, nothing in this feature answers otherwise.
 - E8: the web client gets unit tests (changed from the draft, which tested the client through browser journeys only). In this feature they cover the sign-in form, the change-password form, the role views and the account dialogs.
 - E10: the account service (`UsersService`) belongs to the sign-in module `auth`, as this feature assumed; the class diagram is corrected.
+
+## Decisions of 19 Nov 2026
+
+By the Tech Lead after the security review of the implementation (plan.md, "Decisions of 19 Nov 2026"); they extend BR22 and BR1 in `docs/requirements/business-rules.md`:
+
+- Failed local sign-ins are limited: 5 failures within 15 minutes lock local sign-in of that e-mail for 15 minutes (AC-002-US1-12, FR-031).
+- The last active Admin cannot be suspended or lose the Admin role (AC-002-US3-12, FR-032).
+- A password reset ends the sessions of the account; a password change ends its other sessions (AC-002-US1-13, AC-002-US3-13, FR-033).

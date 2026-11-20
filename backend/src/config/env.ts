@@ -18,6 +18,11 @@ class Environment {
   @IsString()
   @IsNotEmpty()
   FILES_DIR = './storage';
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  ROSTER_MAX_BYTES = 5_242_880;
 }
 
 export function validateEnv(values: Record<string, unknown>) {

@@ -279,57 +279,57 @@ If the sprint falls behind, the Product Owner drops from the end: US5 first, the
 
 ## Acceptance scenarios and their tests
 
-| Story | Scenario | Test |
+| Acceptance criterion | Scenario | Test |
 |---|---|---|
-| US1 | 1 list newest first | `notifications.api-spec.ts` "list"; `notifications.service.spec.ts` |
-| US1 | 2 unread count shown | `notifications.api-spec.ts` "unread-count"; `NotificationBell.test.tsx` (T052); `notifications.spec.ts` |
-| US1 | 3 count follows within 60 seconds | `notifications.spec.ts` "clock advanced"; quickstart A8 (T050) |
-| US1 | 4 mark as read persists | `notifications.api-spec.ts` "read"; `notifications.spec.ts` |
-| US1 | 5 read state per user | `notifications.api-spec.ts` "same event, other user"; `notifications.spec.ts` |
-| US1 | 6 another user's notification | `notifications.api-spec.ts` "403" |
-| US1 | 7 mark twice | `notifications.api-spec.ts` "read again" |
-| US1 | 8 unread only | `notifications.api-spec.ts` "unread=true"; `notifications.spec.ts` |
-| US1 | 9 no notifications | `notifications.api-spec.ts` "lecturer, Admin"; quickstart A11 |
-| US1 | 10 select opens the class page | `notifications.spec.ts` "opens target"; quickstart A9 |
-| US2 | 1 material published | `notification-events.api-spec.ts` "publish"; `notifications.spec.ts` |
-| US2 | 2 version switched | `notification-events.api-spec.ts` "switch" |
-| US2 | 3 not active, not notified | `notification-events.api-spec.ts` "suspended"; `notifications.service.spec.ts` "classRecipients" |
-| US2 | 4 later release or hidden | `notification-events.api-spec.ts` "future release", "hide, show" |
-| US2 | 5 submission received | `notification-events.api-spec.ts` "submit", "auto-submit", "submit twice" (events of feature 007) |
-| US2 | 6 refused change | `notification-events.api-spec.ts` "refused"; `notifications.service.spec.ts` "rollback" |
-| US2 | 7 a sentence per kind | `notification-text.test.ts` (T052, T053); `notification-events.api-spec.ts` "enrollment changed"; quickstart B2–B4; kinds of 009 and 010 in their own journeys |
-| US3 | 1 post and notify | `announcements.api-spec.ts` "post"; `announcements.spec.ts` |
-| US3 | 2 student reads | `announcements.api-spec.ts` "GET as student"; `announcements.spec.ts` |
-| US3 | 3 not a member | `announcements.api-spec.ts` "GET 403"; `announcements.spec.ts` "S3" |
-| US3 | 4 suspended student | `announcements.api-spec.ts` "suspended" |
-| US3 | 5 invalid title or text | `announcements.api-spec.ts` "400"; `PostAnnouncementDialog.test.tsx` (T054) |
-| US3 | 6 who may post | `announcements.api-spec.ts` "post 403"; `AnnouncementsTab.test.tsx` (T054) |
-| US3 | 7 closed class | `announcements.api-spec.ts` "closed"; quickstart C7 |
-| US3 | 8 enrolled later | `announcements.api-spec.ts` "enrolled later" |
-| US3 | 9 no change, no removal | `announcements.api-spec.ts` "no route to change or remove" |
-| US4 | 1 card with numbers and list | `progress.api-spec.ts` "progress"; `MyProgressPage.test.tsx` (T055) |
-| US4 | 2 Submitted | `progress.api-spec.ts` "states"; `MyProgressPage.test.tsx` "labels" (T055) |
-| US4 | 3 Missing | `progress.api-spec.ts` "states"; `progress.service.spec.ts` "at close_at"; `progress.spec.ts` |
-| US4 | 4 Upcoming, In progress, order | `progress.api-spec.ts` "states", "order"; `progress.spec.ts` |
-| US4 | 5 score only when published; the highest of several attempts | `progress.api-spec.ts` "score", "two attempts" (T035); `MyProgressPage.test.tsx` "score" (T055) |
-| US4 | 6 draft and cancelled not listed; cancelled attempt not missing | `progress.api-spec.ts` "absent" (T034) |
-| US4 | 7 own data only | `progress.api-spec.ts` "other student's result" |
-| US4 | 8 not a student | `progress.api-spec.ts` "403" |
-| US5 | 1 counts | `participation.api-spec.ts` "counts"; `progress.service.spec.ts` "sum"; `progress.spec.ts` |
-| US5 | 2 not-submitted list | `participation.api-spec.ts` "not-submitted"; `ParticipationTab.test.tsx` (T056); `progress.spec.ts` |
-| US5 | 3 not active not counted | `participation.api-spec.ts` "suspended" |
-| US5 | 4 who may see | `participation.api-spec.ts` "403" |
-| US5 | 5 no mark | `participation.api-spec.ts` "no marks" |
-| US6 | 1 reminder for a student who has not submitted | `deadline-reminders.api-spec.ts` "a" (T057); `notifications.service.spec.ts` "24 hours" (T059); `deadline-reminder.job.spec.ts` "interval" (T059); `notification-text.test.ts` (T060); quickstart F3 |
-| US6 | 2 submitted, no reminder | `deadline-reminders.api-spec.ts` "c, d" (T057); quickstart F8 |
-| US6 | 3 attempt in progress, reminder | `deadline-reminders.api-spec.ts` "b" (T057) |
-| US6 | 4 never a second reminder | `deadline-reminders.api-spec.ts` "second and third call" (T057); `deadline-reminder.job.spec.ts` "not re-entrant" (T059); quickstart F5 |
-| US6 | 5 more than 24 hours, or closed | `deadline-reminders.api-spec.ts` "25 hours", "closed 1 hour ago" (T058); `notifications.service.spec.ts` "limits" (T059); quickstart F1 |
-| US6 | 6 not published, cancelled, closed class | `deadline-reminders.api-spec.ts` "draft, cancelled", "class closed" (T058) |
-| US6 | 7 enrollment not active | `deadline-reminders.api-spec.ts` "e" (T057) |
-| US6 | 8 published less than 24 hours before closing | `deadline-reminders.api-spec.ts` "published through the endpoint" (T058); quickstart F2, F3 |
-| US6 | 9 same list, count, mark as read | `deadline-reminders.api-spec.ts` "GET, unread-count, read" (T057); `notification-text.test.ts` (T060); quickstart F3, F4 |
-| US6 | 10 no reminder for lecturers and Admin | `deadline-reminders.api-spec.ts` "lecturers" (T057); quickstart F6 |
+| AC-011-US1-01 | list newest first | `notifications.api-spec.ts` "list"; `notifications.service.spec.ts` |
+| AC-011-US1-02 | unread count shown | `notifications.api-spec.ts` "unread-count"; `NotificationBell.test.tsx` (T052); `notifications.spec.ts` |
+| AC-011-US1-03 | count follows within 60 seconds | `notifications.spec.ts` "clock advanced"; quickstart A8 (T050) |
+| AC-011-US1-04 | mark as read persists | `notifications.api-spec.ts` "read"; `notifications.spec.ts` |
+| AC-011-US1-05 | read state per user | `notifications.api-spec.ts` "same event, other user"; `notifications.spec.ts` |
+| AC-011-US1-06 | another user's notification | `notifications.api-spec.ts` "403" |
+| AC-011-US1-07 | mark twice | `notifications.api-spec.ts` "read again" |
+| AC-011-US1-08 | unread only | `notifications.api-spec.ts` "unread=true"; `notifications.spec.ts` |
+| AC-011-US1-09 | no notifications | `notifications.api-spec.ts` "lecturer, Admin"; quickstart A11 |
+| AC-011-US1-10 | select opens the class page | `notifications.spec.ts` "opens target"; quickstart A9 |
+| AC-011-US2-01 | material published | `notification-events.api-spec.ts` "publish"; `notifications.spec.ts` |
+| AC-011-US2-02 | version switched | `notification-events.api-spec.ts` "switch" |
+| AC-011-US2-03 | not active, not notified | `notification-events.api-spec.ts` "suspended"; `notifications.service.spec.ts` "classRecipients" |
+| AC-011-US2-04 | later release or hidden | `notification-events.api-spec.ts` "future release", "hide, show" |
+| AC-011-US2-05 | submission received | `notification-events.api-spec.ts` "submit", "auto-submit", "submit twice" (events of feature 007) |
+| AC-011-US2-06 | refused change | `notification-events.api-spec.ts` "refused"; `notifications.service.spec.ts` "rollback" |
+| AC-011-US2-07 | a sentence per kind | `notification-text.test.ts` (T052, T053); `notification-events.api-spec.ts` "enrollment changed"; quickstart B2–B4; kinds of 009 and 010 in their own journeys |
+| AC-011-US3-01 | post and notify | `announcements.api-spec.ts` "post"; `announcements.spec.ts` |
+| AC-011-US3-02 | student reads | `announcements.api-spec.ts` "GET as student"; `announcements.spec.ts` |
+| AC-011-US3-03 | not a member | `announcements.api-spec.ts` "GET 403"; `announcements.spec.ts` "S3" |
+| AC-011-US3-04 | suspended student | `announcements.api-spec.ts` "suspended" |
+| AC-011-US3-05 | invalid title or text | `announcements.api-spec.ts` "400"; `PostAnnouncementDialog.test.tsx` (T054) |
+| AC-011-US3-06 | who may post | `announcements.api-spec.ts` "post 403"; `AnnouncementsTab.test.tsx` (T054) |
+| AC-011-US3-07 | closed class | `announcements.api-spec.ts` "closed"; quickstart C7 |
+| AC-011-US3-08 | enrolled later | `announcements.api-spec.ts` "enrolled later" |
+| AC-011-US3-09 | no change, no removal | `announcements.api-spec.ts` "no route to change or remove" |
+| AC-011-US4-01 | card with numbers and list | `progress.api-spec.ts` "progress"; `MyProgressPage.test.tsx` (T055) |
+| AC-011-US4-02 | Submitted | `progress.api-spec.ts` "states"; `MyProgressPage.test.tsx` "labels" (T055) |
+| AC-011-US4-03 | Missing | `progress.api-spec.ts` "states"; `progress.service.spec.ts` "at close_at"; `progress.spec.ts` |
+| AC-011-US4-04 | Upcoming, In progress, order | `progress.api-spec.ts` "states", "order"; `progress.spec.ts` |
+| AC-011-US4-05 | score only when published; the highest of several attempts | `progress.api-spec.ts` "score", "two attempts" (T035); `MyProgressPage.test.tsx` "score" (T055) |
+| AC-011-US4-06 | draft and cancelled not listed; cancelled attempt not missing | `progress.api-spec.ts` "absent" (T034) |
+| AC-011-US4-07 | own data only | `progress.api-spec.ts` "other student's result" |
+| AC-011-US4-08 | not a student | `progress.api-spec.ts` "403" |
+| AC-011-US5-01 | counts | `participation.api-spec.ts` "counts"; `progress.service.spec.ts` "sum"; `progress.spec.ts` |
+| AC-011-US5-02 | not-submitted list | `participation.api-spec.ts` "not-submitted"; `ParticipationTab.test.tsx` (T056); `progress.spec.ts` |
+| AC-011-US5-03 | not active not counted | `participation.api-spec.ts` "suspended" |
+| AC-011-US5-04 | who may see | `participation.api-spec.ts` "403" |
+| AC-011-US5-05 | no mark | `participation.api-spec.ts` "no marks" |
+| AC-011-US6-01 | reminder for a student who has not submitted | `deadline-reminders.api-spec.ts` "a" (T057); `notifications.service.spec.ts` "24 hours" (T059); `deadline-reminder.job.spec.ts` "interval" (T059); `notification-text.test.ts` (T060); quickstart F3 |
+| AC-011-US6-02 | submitted, no reminder | `deadline-reminders.api-spec.ts` "c, d" (T057); quickstart F8 |
+| AC-011-US6-03 | attempt in progress, reminder | `deadline-reminders.api-spec.ts` "b" (T057) |
+| AC-011-US6-04 | never a second reminder | `deadline-reminders.api-spec.ts` "second and third call" (T057); `deadline-reminder.job.spec.ts` "not re-entrant" (T059); quickstart F5 |
+| AC-011-US6-05 | more than 24 hours, or closed | `deadline-reminders.api-spec.ts` "25 hours", "closed 1 hour ago" (T058); `notifications.service.spec.ts` "limits" (T059); quickstart F1 |
+| AC-011-US6-06 | not published, cancelled, closed class | `deadline-reminders.api-spec.ts` "draft, cancelled", "class closed" (T058) |
+| AC-011-US6-07 | enrollment not active | `deadline-reminders.api-spec.ts` "e" (T057) |
+| AC-011-US6-08 | published less than 24 hours before closing | `deadline-reminders.api-spec.ts` "published through the endpoint" (T058); quickstart F2, F3 |
+| AC-011-US6-09 | same list, count, mark as read | `deadline-reminders.api-spec.ts` "GET, unread-count, read" (T057); `notification-text.test.ts` (T060); quickstart F3, F4 |
+| AC-011-US6-10 | no reminder for lecturers and Admin | `deadline-reminders.api-spec.ts` "lecturers" (T057); quickstart F6 |
 
 ## Notes
 

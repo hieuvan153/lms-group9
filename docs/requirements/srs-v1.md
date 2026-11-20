@@ -10,7 +10,7 @@ Online Learning & Assessment System (LMS), Group 9. Course Milestone 2. Version 
 
 **Definitions.** Course: a subject in the catalog. Term: an academic period. Class: one offering of a course in a term, with its own roster and lecturers. Enrollment: a student's membership of a class. Responsible lecturer: the lecturer of a class who publishes and decides. Material version: one uploaded file or link of a material. Publication: a material version made available to one class.
 
-**References.** Business Description (processes BP1–BP7, relationships ER1–ER13), Business Rules BR1–BR23, App Functionalities (F codes), Use Case, Class, Sequence, Activity and State Diagrams, ERD and Database Design, Product Backlog, System-wide Requirements Outline, [System Architecture](../architecture/architecture.md), [User interface sketches](../design/ui-sketch.md).
+**References.** Business Description (processes BP1–BP7, relationships ER1–ER13), Business Rules BR1–BR23 ([business-rules.md](business-rules.md)), App Functionalities (F codes), Use Case, Class, Sequence, Activity and State Diagrams, ERD and Database Design, Product Backlog, System-wide Requirements Outline, [System Architecture](../architecture/architecture.md), [User interface sketches](../design/ui-sketch.md).
 
 ## 2. Overall description
 

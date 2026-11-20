@@ -37,7 +37,7 @@ Who may call:
 | `rejected` | integer | rows that were not valid |
 | `details` | array | one entry per skipped or rejected row: `{ row, studentCode, outcome: 'skipped' | 'rejected', reason, message }` |
 
-`row` is the row number in the file (the header is row 1). `reason` is one of: `missing_student_code`, `invalid_student_code`, `missing_email`, `invalid_email`, `missing_full_name`, `email_belongs_to_other_student`, `email_mismatch` (the student code has an account with another e-mail; decided 13 Nov 2026), `teaches_class`, `could_not_import` (rejected); `already_enrolled`, `enrollment_not_active` (skipped). `message` is the English sentence shown to the user, for example "Row 2: the e-mail is missing." or "Row 2: already enrolled (status withdrawn); not reactivated."
+`row` is the row number in the file (the header is row 1). `reason` is one of: `missing_student_code`, `invalid_student_code`, `missing_email`, `invalid_email`, `missing_full_name`, `email_belongs_to_other_student`, `email_mismatch` (the student code has an account with another e-mail; decided 13 Nov 2026), `teaches_class`, `class_closed` (the class closed during import), `could_not_import` (rejected); `already_enrolled`, `enrollment_not_active` (skipped). `message` is the English sentence shown to the user, for example "Row 2: the e-mail is missing." or "Row 2: already enrolled (status withdrawn); not reactivated."
 
 ## Courses (`CoursesController`)
 
@@ -163,7 +163,11 @@ Who may call:
 | Who | Roster manager |
 | Request | `multipart/form-data` with one part `file`: an `.xlsx` workbook, at most `ROSTER_MAX_BYTES` (5 MB). First worksheet, row 1 = headers `student code`, `full name`, `email` in columns A to C |
 | Success | 200 ImportSummary (also when every row was skipped or rejected) |
-| Errors | 403 `not_allowed`; 400 `validation_failed` (no file part); 409 `class_closed`; 413 `file_too_large`; 422 `roster_file_invalid` (not a readable .xlsx workbook, or a header column missing); in both 4xx file cases nothing is imported |
+| Errors | 403 `not_allowed`; 400 `validation_failed` (no file part); 409 `class_closed`; 413 `file_too_large`; 422 `roster_file_invalid` (not a readable .xlsx workbook, a header column missing, or a workbook resource limit exceeded); in both 4xx file cases nothing is imported |
+
+Before ExcelJS loads the workbook, ZIP entries are checked sequentially with a limit of 128 entries, 16 MiB of actual expanded data, and 100,000 XML elements across the archive. Each worksheet is limited to 5,000 data rows after the header, including sparse row positions; cell content is limited to 1,000 characters. These bounds apply to all sheets, shared strings and other workbook parts, including content outside the three imported columns. A limit violation refuses the whole file before account or enrollment writes.
+
+Each imported row locks and checks the class in its transaction before account changes. If the class closes between rows, committed rows remain imported; the current and remaining rows are rejected with `class_closed` in the 200 summary. A class already closed before parsing still returns 409.
 
 ### GET /api/classes/:id/enrollments — `listEnrollments`
 
