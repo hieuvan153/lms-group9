@@ -176,20 +176,9 @@ export const PublishMaterialPage: React.FC<PublishMaterialPageProps> = ({ classD
     return map;
   }, [publications]);
 
-  const allCourseMaterials = useMemo<Material[]>(() => {
-    if (courseMaterials.length > 0) return courseMaterials;
-    return publications.map((p) => ({
-      id: p.material.id,
-      courseId,
-      title: p.material.title,
-      category: p.material.category,
-      description: null,
-      createdBy: p.publishedBy ?? { id: 'user-l1', fullName: 'Lecturer One' },
-      createdAt: p.version.createdAt,
-      latestVersion: p.version,
-      versionCount: p.version.versionNo,
-    }));
-  }, [courseMaterials, publications, courseId]);
+  // Only the course's own list: when it cannot be loaded, the error says so instead of
+  // rows rebuilt from publications with a made-up author and version count.
+  const allCourseMaterials: Material[] = courseMaterials;
 
   if (pubLoading || matLoading) {
     return <div className="p-8 text-center text-xs text-gray-500">Loading materials...</div>;

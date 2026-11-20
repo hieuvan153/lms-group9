@@ -70,6 +70,10 @@ export const ChangePasswordPage: React.FC = () => {
       setError('New password must be at least 10 characters.');
       return;
     }
+    if (newPassword.length > 128) {
+      setError('New password must be at most 128 characters.');
+      return;
+    }
     if (newPassword === currentPassword) {
       setError('New password must be different from the temporary password.');
       return;

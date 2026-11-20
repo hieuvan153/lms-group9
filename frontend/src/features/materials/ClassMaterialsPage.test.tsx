@@ -85,10 +85,12 @@ describe('ClassMaterialsPage (student view)', () => {
     expect(screen.getByText('LINK')).toBeInTheDocument();
   });
 
-  it('shows a View only badge when download is disabled for a file', async () => {
+  it('shows a View only badge and no Download link when download is disabled for a file', async () => {
     answerGet([{ ...releasedPdf, allowDownload: false }]);
     renderPage();
     await waitFor(() => expect(screen.getByText('View only')).toBeInTheDocument());
+    expect(screen.getByText('Open')).toBeInTheDocument();
+    expect(screen.queryByText('Download')).not.toBeInTheDocument();
   });
 
   it('renders an Open link that targets the publication file URL', async () => {

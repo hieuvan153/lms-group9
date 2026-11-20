@@ -6,6 +6,8 @@ import { queryClient } from '../shared/api/query-client';
 
 interface RenderOptions {
   route?: string;
+  /** History state of the first entry, as `navigate(path, { state })` would set it. */
+  state?: unknown;
 }
 
 /**
@@ -16,14 +18,19 @@ interface RenderOptions {
  * `SignInPage`). Without clearing it, stale state from a previous test can leak
  * into the current one even though a fresh client is provided via context.
  */
-export function renderWithProviders(ui: ReactElement, { route = '/' }: RenderOptions = {}): RenderResult {
+export function renderWithProviders(
+  ui: ReactElement,
+  { route = '/', state }: RenderOptions = {},
+): RenderResult {
   queryClient.clear();
   const testQueryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   return render(
     <QueryClientProvider client={testQueryClient}>
-      <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+      <MemoryRouter initialEntries={[state === undefined ? route : { pathname: route, state }]}>
+        {ui}
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }

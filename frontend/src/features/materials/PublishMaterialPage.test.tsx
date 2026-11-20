@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { http } from '../../shared/api/http';
+import { ApiError, http } from '../../shared/api/http';
 import { renderWithProviders } from '../../test/render';
 import { PublishMaterialPage } from './PublishMaterialPage';
 import type { Material, Publication } from './api';
@@ -79,9 +79,51 @@ function answerGets(publications: unknown, materials: unknown): void {
   });
 }
 
-function renderPage(): void {
-  renderWithProviders(<PublishMaterialPage classDetail={classDetail} />);
+function renderPage(change: Partial<ClassDetail> = {}): void {
+  renderWithProviders(<PublishMaterialPage classDetail={{ ...classDetail, ...change }} />);
 }
+
+describe('PublishMaterialPage access rules', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    vi.clearAllMocks();
+  });
+
+  it.each(['responsible', 'supporting'] as const)(
+    'lets a %s lecturer of the class place a material',
+    async (myRole) => {
+      answerGets([], [material]);
+      renderPage({ myRole });
+      expect(await screen.findByRole('button', { name: 'Place' })).toBeInTheDocument();
+    },
+  );
+
+  it('shows Publish to the responsible lecturer only', async () => {
+    answerGets([], [material]);
+    renderPage({ myRole: 'supporting' });
+    await screen.findByRole('button', { name: 'Place' });
+    expect(screen.queryByRole('button', { name: 'Publish' })).not.toBeInTheDocument();
+  });
+
+  it('locks placing, moving and publishing in a closed class', async () => {
+    answerGets([publication], [material]);
+    renderPage({ status: 'closed', readOnly: true });
+    await screen.findAllByText('Week 1 Slides');
+    for (const name of ['Place', 'Move', 'Publish', 'Hide', 'Release settings']) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    }
+  });
+
+  it('makes up no course materials when the course list cannot be loaded', async () => {
+    vi.mocked(http.get).mockImplementation((path: string) => {
+      if (path.includes('/publications')) return Promise.resolve({ data: [publication] } as never);
+      return Promise.reject(new ApiError(500, 'internal_error', 'Server error'));
+    });
+    renderPage();
+    expect(await screen.findByText(/Server error/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Upload version' })).not.toBeInTheDocument();
+  });
+});
 
 describe('PublishMaterialPage (lecturer view)', () => {
   beforeEach(() => {

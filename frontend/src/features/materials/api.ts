@@ -151,38 +151,10 @@ export function useReleasedMaterials(classId: string | undefined) {
   return useQuery<ReleasedMaterial[]>({
     queryKey: ['released-materials', classId],
     queryFn: async () => {
-      const { data } = await http.get<Array<ReleasedMaterial | Publication>>(
-        `/classes/${classId}/publications`,
-      );
-      return data
-        .filter((item): item is ReleasedMaterial | Publication => {
-          if ('visibility' in item) {
-            return item.visibility === 'shown';
-          }
-          return true;
-        })
-        .map((item): ReleasedMaterial => {
-          if ('material' in item && 'version' in item) {
-            return {
-              id: item.id,
-              classId: item.classId,
-              title: item.material.title,
-              category: item.material.category,
-              unitType: item.unitType,
-              unitNo: item.unitNo,
-              sortOrder: item.sortOrder,
-              kind: item.version.kind,
-              fileName: item.version.fileName,
-              mimeType: item.version.mimeType,
-              sizeBytes: item.version.sizeBytes,
-              externalUrl: item.version.externalUrl,
-              canOpenInBrowser:
-                item.version.kind === 'file' && isInlineFile(item.version.fileName),
-              allowDownload: item.allowDownload,
-            };
-          }
-          return item;
-        });
+      // Only a student of the class calls this (ClassMaterialsTab chooses by the class role),
+      // and the server answers a student with the released entries only (contract 004).
+      const { data } = await http.get<ReleasedMaterial[]>(`/classes/${classId}/publications`);
+      return data;
     },
     enabled: Boolean(classId),
   });

@@ -26,7 +26,7 @@ export const SignInPage: React.FC = () => {
   // return them there instead of always dropping them on the default landing.
   const fromPath = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
 
-  const [email, setEmail] = useState('admin@lms.test');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);

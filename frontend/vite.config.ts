@@ -14,6 +14,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Vietnam time (UTC+7), also on CI (UTC), so the time-zone tests can fail.
+    env: { TZ: 'Asia/Ho_Chi_Minh' },
     environment: 'jsdom',
     setupFiles: ['src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],

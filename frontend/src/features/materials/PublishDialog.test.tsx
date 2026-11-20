@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { http } from '../../shared/api/http';
 import { renderWithProviders } from '../../test/render';
@@ -70,6 +70,33 @@ describe('PublishDialog', () => {
     vi.clearAllMocks();
     vi.mocked(http.get).mockResolvedValue({ data: { ...material, versions: [material.latestVersion] } } as never);
     vi.mocked(http.patch).mockResolvedValue({ data: existingPub } as never);
+  });
+
+  it.each([
+    ['week1.pdf', true],
+    ['diagram.png', true],
+    ['notes.docx', false],
+  ])('offers the download switch for %s: %s', async (fileName, canSwitch) => {
+    const version = { ...material.latestVersion, fileName };
+    const fileMaterial = { ...material, latestVersion: version };
+    vi.mocked(http.get).mockResolvedValue({ data: { ...fileMaterial, versions: [version] } } as never);
+    renderWithProviders(
+      <PublishDialog
+        classId="c1"
+        classCode="SE101-A"
+        target={{ material: fileMaterial, mode: 'publish' }}
+        onClose={() => undefined}
+      />,
+    );
+    const label = (await screen.findByText('Allow download')).closest('label')!;
+    const toggle = within(label).getByRole('checkbox');
+    if (canSwitch) {
+      expect(toggle).toBeEnabled();
+    } else {
+      expect(toggle).toBeDisabled();
+      expect(toggle).toBeChecked();
+      expect(screen.getByText(/View-only applies to PDF/)).toBeInTheDocument();
+    }
   });
 
   it('displays an existing UTC release time in the local timezone', async () => {
