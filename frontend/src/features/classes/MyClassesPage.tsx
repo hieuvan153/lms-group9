@@ -31,7 +31,10 @@ export const MyClassesPage: React.FC = () => {
   const [search, setSearch] = useState('');
 
   const openClass = (classId: string) => {
-    navigate(`/classes/${classId}/roster`);
+    // The class index route redirects to the first tab the user may open, so a
+    // supporting lecturer without roster delegation lands on Materials instead of
+    // being shown "Not allowed" on the Roster tab.
+    navigate(`/classes/${classId}`);
   };
 
   const roleFilteredClasses = useMemo(() => {

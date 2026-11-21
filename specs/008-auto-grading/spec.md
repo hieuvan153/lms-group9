@@ -14,7 +14,7 @@
 
 **Use cases / function codes**: Use Case Diagram 2: Grade attempt automatically (F5.1), included by Submit attempt and Submit overdue attempt. The use cases of Sprint 2 have no UC numbers yet (SRS version 2 is not written).
 
-**Business rules**: BR8 (single choice and true/false are graded against the answer key of the question version delivered in the attempt; fill in the blank against the accepted answers with the question's case and whitespace rules; an unanswered item scores zero; a zero score differs from ungraded or cancelled), BR10 (a new result is not visible to the student until it is published), BR11 (earlier result versions are kept; corrections add versions); relationships ER7, ER9. Database rules R0 and R12 of `database/02_business_rules.sql`. Non-functional: NFR11.
+**Business rules**: BR8 (single choice and true/false are graded against the answer key of the question version delivered in the attempt; fill in the blank against the accepted answers with the question's case and whitespace rules; an unanswered item scores zero; a zero score differs from ungraded or cancelled), BR10 (a new result is not visible to the student until it is published), BR11 (earlier result versions are kept; corrections add versions); relationships ER7, ER9. Database rules R0 and R12 of `database/02_business_rules.sql`. Non-functional: NFR11. The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks.
 
 **Input**: Product backlog (US-5.1), requirements outline (BP5), Business Rules, Use Case Diagram 2, Sequence 5 (`GradingService`), Class Diagram 3 (Result, ResultItemMark), the database scripts, and the answers of 13 and 14 Nov 2026 in `Questions_Human.md` (A3, C3, C20 to C22, E1).
 
@@ -30,15 +30,15 @@ When a student's attempt is finalized, by the student or automatically at the de
 
 **Acceptance Scenarios**:
 
-1. **Given** a submitted attempt on an assessment with a single-choice question worth 2 marks and a true/false question worth 1 mark, where the student selected the correct option of the first and the wrong option of the second, **When** the system grades the attempt, **Then** one result exists for the attempt: version 1, state "graded", produced by the system, with 2 marks for the first question, 0 for the second and a total of 2; it is not published.
-2. **Given** an attempt that was submitted automatically at its deadline, **When** the system grades it, **Then** it is graded in the same way as a manually submitted attempt.
-3. **Given** a finalized attempt with a question that has no answer (never answered, or the answer was removed), **When** it is graded, **Then** that question receives 0 marks; an attempt without any answer receives a result with total 0.
-4. **Given** questions worth 2.50 and 0.25 marks that are both answered correctly, **When** the attempt is graded, **Then** the total is exactly 2.75.
-5. **Given** a published assessment that contains version 1 of a question, and a version 2 with a different correct option that was approved later (or version 1 was retired later), **When** an attempt on that assessment is graded, **Then** the answer is compared with the key of version 1, and the result records version 1 as the marking basis of that question.
-6. **Given** a finalized attempt, **When** grading is triggered twice for it, also at the same moment, **Then** exactly one result version 1 exists and the second run changes nothing.
-7. **Given** an attempt that is still in progress, **When** grading runs, **Then** the attempt is not graded.
-8. **Given** an attempt that has just been finalized, **When** 30 seconds have passed in normal operation, **Then** its result exists.
-9. **Given** an automatic result, **When** anyone tries to change or delete it or one of its question marks, **Then** the request is refused; a correction is a new result version (features 009 and 010).
+1. **AC-008-US1-01** **Given** a submitted attempt on an assessment with a single-choice question worth 2 marks and a true/false question worth 1 mark, where the student selected the correct option of the first and the wrong option of the second, **When** the system grades the attempt, **Then** one result exists for the attempt: version 1, state "graded", produced by the system, with 2 marks for the first question, 0 for the second and a total of 2; it is not published. **Rules:** BR8.
+2. **AC-008-US1-02** **Given** an attempt that was submitted automatically at its deadline, **When** the system grades it, **Then** it is graded in the same way as a manually submitted attempt. **Rules:** BR8.
+3. **AC-008-US1-03** **Given** a finalized attempt with a question that has no answer (never answered, or the answer was removed), **When** it is graded, **Then** that question receives 0 marks; an attempt without any answer receives a result with total 0. **Rules:** BR8.
+4. **AC-008-US1-04** **Given** questions worth 2.50 and 0.25 marks that are both answered correctly, **When** the attempt is graded, **Then** the total is exactly 2.75. **Rules:** none.
+5. **AC-008-US1-05** **Given** a published assessment that contains version 1 of a question, and a version 2 with a different correct option that was approved later (or version 1 was retired later), **When** an attempt on that assessment is graded, **Then** the answer is compared with the key of version 1, and the result records version 1 as the marking basis of that question. **Rules:** BR8.
+6. **AC-008-US1-06** **Given** a finalized attempt, **When** grading is triggered twice for it, also at the same moment, **Then** exactly one result version 1 exists and the second run changes nothing. **Rules:** none.
+7. **AC-008-US1-07** **Given** an attempt that is still in progress, **When** grading runs, **Then** the attempt is not graded. **Rules:** none.
+8. **AC-008-US1-08** **Given** an attempt that has just been finalized, **When** 30 seconds have passed in normal operation, **Then** its result exists. **Rules:** none.
+9. **AC-008-US1-09** **Given** an automatic result, **When** anyone tries to change or delete it or one of its question marks, **Then** the request is refused; a correction is a new result version (features 009 and 010). **Rules:** BR11.
 
 ---
 
@@ -52,14 +52,14 @@ For a fill-in-the-blank question the system compares the text the student typed 
 
 **Acceptance Scenarios**:
 
-1. **Given** a question with the accepted answer "Scrum", "match case" off and "ignore extra spaces" on, **When** the student's answer is "  scrum ", **Then** the full marks are awarded.
-2. **Given** the same question with "match case" on, **When** the answer is "scrum", **Then** 0 marks are awarded; **When** the answer is "Scrum", **Then** the full marks are awarded.
-3. **Given** a question with the accepted answer "daily scrum" and "ignore extra spaces" on, **When** the answer is "daily    scrum" or " daily scrum", **Then** the full marks are awarded; with "ignore extra spaces" off, the same answers receive 0 and only the exact text "daily scrum" receives the full marks.
-4. **Given** a question with the accepted answers "stand-up" and "standup", **When** the answer matches either of them under the rules, **Then** the full marks are awarded.
-5. **Given** an answer that matches no accepted answer, for example "Scrum master" for "Scrum", **When** it is graded, **Then** 0 marks are awarded; there are no partial marks.
-6. **Given** an answer that is empty or consists only of spaces, **When** it is graded, **Then** 0 marks are awarded.
-7. **Given** an accepted answer with accented letters, for example "Hà Nội", **When** the student types the same visible text with a keyboard that composes the accents differently, **Then** the answer matches.
-8. **Given** a published assessment whose question version has "match case" off, and a newer version of the question with "match case" on, **When** an attempt on the assessment is graded, **Then** the rules of the version in the assessment apply.
+1. **AC-008-US2-01** **Given** a question with the accepted answer "Scrum", "match case" off and "ignore extra spaces" on, **When** the student's answer is "  scrum ", **Then** the full marks are awarded. **Rules:** BR8.
+2. **AC-008-US2-02** **Given** the same question with "match case" on, **When** the answer is "scrum", **Then** 0 marks are awarded; **When** the answer is "Scrum", **Then** the full marks are awarded. **Rules:** BR8.
+3. **AC-008-US2-03** **Given** a question with the accepted answer "daily scrum" and "ignore extra spaces" on, **When** the answer is "daily    scrum" or " daily scrum", **Then** the full marks are awarded; with "ignore extra spaces" off, the same answers receive 0 and only the exact text "daily scrum" receives the full marks. **Rules:** BR8.
+4. **AC-008-US2-04** **Given** a question with the accepted answers "stand-up" and "standup", **When** the answer matches either of them under the rules, **Then** the full marks are awarded. **Rules:** BR8.
+5. **AC-008-US2-05** **Given** an answer that matches no accepted answer, for example "Scrum master" for "Scrum", **When** it is graded, **Then** 0 marks are awarded; there are no partial marks. **Rules:** BR8.
+6. **AC-008-US2-06** **Given** an answer that is empty or consists only of spaces, **When** it is graded, **Then** 0 marks are awarded. **Rules:** BR8.
+7. **AC-008-US2-07** **Given** an accepted answer with accented letters, for example "Hà Nội", **When** the student types the same visible text with a keyboard that composes the accents differently, **Then** the answer matches. **Rules:** BR8.
+8. **AC-008-US2-08** **Given** a published assessment whose question version has "match case" off, and a newer version of the question with "match case" on, **When** an attempt on the assessment is graded, **Then** the rules of the version in the assessment apply. **Rules:** BR8.
 
 ---
 
@@ -73,15 +73,15 @@ A result of 0 marks means "graded, nothing correct". An attempt that has not bee
 
 **Acceptance Scenarios**:
 
-1. **Given** a finalized attempt in which every answer is wrong, **When** it is graded, **Then** a result with the state "graded" and total 0 exists, with a mark of 0 for every question.
-2. **Given** a finalized attempt that has not been graded yet, **When** its result is looked up, **Then** there is none; no total is stored or shown for it.
-3. **Given** an attempt that was cancelled before grading ran, **When** grading runs, **Then** the attempt is not graded: no result is written for it, now or at any later run. (Decided 14 Nov 2026)
-4. **Given** several finalized attempts of which one cannot be graded at this moment because of a fault, **When** grading runs, **Then** the others are graded, the fault is logged with the attempt, and that attempt is graded at a later run when the fault is gone.
-5. **Given** attempts that were finalized just before the server stopped, **When** the server starts again, **Then** they are graded within 30 seconds of the start.
-6. **Given** a fault in grading, **When** a student submits an attempt, **Then** the submission succeeds and is confirmed as usual.
-7. **Given** any automatic result, **When** it is inspected, **Then** it has exactly one mark for every question of the assessment, each mark is 0 or the full marks of the question, and the total equals the sum of the marks.
-8. **Given** 30 attempts of an assessment with 20 questions that are finalized at the same time, **When** grading runs, **Then** all 30 are graded within 60 seconds.
-9. **Given** an attempt that was graded and was cancelled afterwards, **When** grading runs again, **Then** nothing is written or changed: the automatic result stays exactly as it was, no result in the state "cancelled" is added, and the stored result no longer counts wherever results are read (features 009 and 010). (Decided 14 Nov 2026)
+1. **AC-008-US3-01** **Given** a finalized attempt in which every answer is wrong, **When** it is graded, **Then** a result with the state "graded" and total 0 exists, with a mark of 0 for every question. **Rules:** BR8.
+2. **AC-008-US3-02** **Given** a finalized attempt that has not been graded yet, **When** its result is looked up, **Then** there is none; no total is stored or shown for it. **Rules:** BR8.
+3. **AC-008-US3-03** **Given** an attempt that was cancelled before grading ran, **When** grading runs, **Then** the attempt is not graded: no result is written for it, now or at any later run. (Decided 14 Nov 2026) **Rules:** BR8.
+4. **AC-008-US3-04** **Given** several finalized attempts of which one cannot be graded at this moment because of a fault, **When** grading runs, **Then** the others are graded, the fault is logged with the attempt, and that attempt is graded at a later run when the fault is gone. **Rules:** none.
+5. **AC-008-US3-05** **Given** attempts that were finalized just before the server stopped, **When** the server starts again, **Then** they are graded within 30 seconds of the start. **Rules:** none.
+6. **AC-008-US3-06** **Given** a fault in grading, **When** a student submits an attempt, **Then** the submission succeeds and is confirmed as usual. **Rules:** none.
+7. **AC-008-US3-07** **Given** any automatic result, **When** it is inspected, **Then** it has exactly one mark for every question of the assessment, each mark is 0 or the full marks of the question, and the total equals the sum of the marks. **Rules:** BR8.
+8. **AC-008-US3-08** **Given** 30 attempts of an assessment with 20 questions that are finalized at the same time, **When** grading runs, **Then** all 30 are graded within 60 seconds. **Rules:** none.
+9. **AC-008-US3-09** **Given** an attempt that was graded and was cancelled afterwards, **When** grading runs again, **Then** nothing is written or changed: the automatic result stays exactly as it was, no result in the state "cancelled" is added, and the stored result no longer counts wherever results are read (features 009 and 010). (Decided 14 Nov 2026) **Rules:** none.
 
 ---
 
@@ -95,13 +95,13 @@ For a question of the type "multiple answers" (added by the decision of 14 Nov 2
 
 **Acceptance Scenarios**:
 
-1. **Given** a multiple-answer question worth 2 marks whose correct options are A and C, **When** the student ticked exactly A and C, in any order, **Then** 2 marks are awarded.
-2. **Given** the same question, **When** the student ticked only A, **Then** 0 marks are awarded; there are no partial marks.
-3. **Given** the same question, **When** the student ticked A, C and the wrong option D, **Then** 0 marks are awarded.
-4. **Given** the same question, **When** the student ticked nothing (never answered, or removed every tick), **Then** 0 marks are awarded.
-5. **Given** a multiple-answer question with exactly one correct option, **When** the student ticked exactly that option, **Then** the full marks are awarded; with that option and another one ticked, 0.
-6. **Given** a published assessment that contains version 1 of a multiple-answer question, and a version 2 with a different set of correct options that was approved later, **When** an attempt on that assessment is graded, **Then** the ticked options are compared with the correct options of version 1.
-7. **Given** an assessment with one question of each of the four types, **When** a finalized attempt on it is graded, **Then** one result exists with one mark per question and a total equal to their sum.
+1. **AC-008-US4-01** **Given** a multiple-answer question worth 2 marks whose correct options are A and C, **When** the student ticked exactly A and C, in any order, **Then** 2 marks are awarded. **Rules:** BR8.
+2. **AC-008-US4-02** **Given** the same question, **When** the student ticked only A, **Then** 0 marks are awarded; there are no partial marks. **Rules:** BR8.
+3. **AC-008-US4-03** **Given** the same question, **When** the student ticked A, C and the wrong option D, **Then** 0 marks are awarded. **Rules:** BR8.
+4. **AC-008-US4-04** **Given** the same question, **When** the student ticked nothing (never answered, or removed every tick), **Then** 0 marks are awarded. **Rules:** BR8.
+5. **AC-008-US4-05** **Given** a multiple-answer question with exactly one correct option, **When** the student ticked exactly that option, **Then** the full marks are awarded; with that option and another one ticked, 0. **Rules:** BR8.
+6. **AC-008-US4-06** **Given** a published assessment that contains version 1 of a multiple-answer question, and a version 2 with a different set of correct options that was approved later, **When** an attempt on that assessment is graded, **Then** the ticked options are compared with the correct options of version 1. **Rules:** BR8.
+7. **AC-008-US4-07** **Given** an assessment with one question of each of the four types, **When** a finalized attempt on it is graded, **Then** one result exists with one mark per question and a total equal to their sum. **Rules:** BR8.
 
 ---
 

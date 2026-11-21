@@ -1,27 +1,35 @@
 import React from 'react';
-import { NavLink, Outlet, useLocation, useParams } from 'react-router-dom';
-import { RoleType, useSession } from '../shared/api/session';
+import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { RoleType, signOut, useSession } from '../shared/api/session';
 import { useRoleView } from './role-view';
 
 export const AppLayout: React.FC = () => {
   const { data: user } = useSession();
+  const navigate = useNavigate();
   const roles = user?.roles ?? ['LECTURER', 'STUDENT', 'ADMIN'];
   const [roleView, setRoleView] = useRoleView(roles);
   const location = useLocation();
   const params = useParams();
 
+  const isMaterialsRoute = location.pathname.includes('/materials');
   const isRosterRoute = location.pathname.includes('/roster') || Boolean(params.classId);
+  const isAccountsRoute =
+    location.pathname.startsWith('/accounts') || location.pathname.startsWith('/admin/users');
 
   // Dynamic breadcrumb matching role and active page
   let breadcrumb = 'Home / My classes';
   if (roleView === 'ADMIN') {
-    if (isRosterRoute) {
+    if (isAccountsRoute) {
+      breadcrumb = 'Administration / Accounts';
+    } else if (isRosterRoute) {
       breadcrumb = 'Classes / SE101-A / Roster';
     } else {
       breadcrumb = 'Administration / Classes';
     }
   } else {
-    if (isRosterRoute) {
+    if (isMaterialsRoute) {
+      breadcrumb = 'My classes / SE101-A / Materials';
+    } else if (isRosterRoute) {
       breadcrumb = 'My classes / SE101-A / Roster';
     } else {
       breadcrumb = 'Home / My classes';
@@ -29,6 +37,22 @@ export const AppLayout: React.FC = () => {
   }
 
   const isAdmin = roleView === 'ADMIN';
+
+  const handleRoleChange = (nextRole: RoleType) => {
+    setRoleView(nextRole);
+    if (nextRole !== 'ADMIN' && isAccountsRoute) {
+      navigate('/classes');
+    } else if (nextRole === 'STUDENT' && location.pathname.includes('/roster') && params.classId) {
+      navigate(`/classes/${params.classId}/materials`);
+    } else if (nextRole === 'ADMIN' && isMaterialsRoute && params.classId) {
+      navigate(`/classes/${params.classId}/roster`);
+    }
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/sign-in');
+  };
 
   return (
     <div className="min-h-screen flex bg-[#F8F7F5]">
@@ -84,16 +108,22 @@ export const AppLayout: React.FC = () => {
                   Administration
                 </div>
                 <div className="space-y-0.5">
-                  <button
-                    type="button"
-                    onClick={() => alert('Accounts management module (UI 6) is available for Admin.')}
-                    className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-white/70 hover:text-white hover:bg-white/10 transition-colors text-left"
+                  <NavLink
+                    to="/accounts"
+                    end
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                        isActive || isAccountsRoute
+                          ? 'bg-[#912240] text-white shadow-xs'
+                          : 'text-white/80 hover:text-white hover:bg-white/10'
+                      }`
+                    }
                   >
-                    <svg className="w-4 h-4 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                     <span>Accounts</span>
-                  </button>
+                  </NavLink>
 
                   <button
                     type="button"
@@ -142,7 +172,7 @@ export const AppLayout: React.FC = () => {
 
         {/* Bottom Campus Building Watermark illustration (matching exact image) */}
         <div className="pointer-events-none w-full select-none mt-auto">
-          <svg viewBox="0 0 320 120" width="100%" height="auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 320 120" width="100%" className="h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
             {/* Ground bar */}
             <rect x="0" y="110" width="320" height="10" fill="rgba(255,255,255,0.07)" />
 
@@ -211,7 +241,7 @@ export const AppLayout: React.FC = () => {
                 <select
                   aria-label="View as"
                   value={roleView}
-                  onChange={(e) => setRoleView(e.target.value as RoleType)}
+                  onChange={(e) => handleRoleChange(e.target.value as RoleType)}
                   className="appearance-none bg-white border border-gray-200 rounded-xl px-3 py-1.5 pr-8 text-xs font-medium text-gray-700 shadow-xs cursor-pointer hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#79152E]/15"
                 >
                   <option value="ADMIN">View as Admin</option>
@@ -234,13 +264,20 @@ export const AppLayout: React.FC = () => {
               </span>
             </div>
 
+            {user?.hasLocalPassword && (
+              <NavLink
+                to="/change-password"
+                className="text-xs font-medium text-gray-600 hover:text-[#79152E] hover:underline hidden md:inline"
+              >
+                Change password
+              </NavLink>
+            )}
+
             {/* Sign out */}
             <button
               type="button"
               className="text-xs font-medium text-[#79152E] hover:underline cursor-pointer pl-1"
-              onClick={() => {
-                alert('Signed out (demo)');
-              }}
+              onClick={handleSignOut}
             >
               Sign out
             </button>

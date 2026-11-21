@@ -258,65 +258,65 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ## Acceptance scenarios and their tests
 
-| Story | Scenario | Test |
+| Acceptance criterion | Scenario | Test |
 |---|---|---|
-| US1 | 1 create draft | `assessment-drafts.api-spec.ts` "create"; `assessment-build.spec.ts` |
-| US1 | 2 add items, totals | `assessment-items.api-spec.ts` "add"; `assessment-build.spec.ts` |
-| US1 | 3 same question | `assessment-items.api-spec.ts` "uq_assessment_items_question" |
-| US1 | 4 draft, retired, other course, archived | `assessment-items.api-spec.ts` "assessment_items_version", "question_archived" |
-| US1 | 5 no bank permission | `assessment-items.api-spec.ts` "403" |
-| US1 | 6 change marks, remove | `assessment-items.api-spec.ts` "change", "remove" |
-| US1 | 7 invalid settings | `assessment-drafts.api-spec.ts` "400"; DTO unit test |
-| US1 | 8 exam and assessed: one attempt | `assessment-drafts.api-spec.ts` "assessed attempts"; DTO unit test; `AssessmentSettingsForm.test.tsx` |
-| US1 | 9 not allowed | `assessment-drafts.api-spec.ts` "403"; `assessment-roles.api-spec.ts`; `assessment-build.spec.ts` steps 9, 10 |
-| US1 | 10 closed class | `assessment-drafts.api-spec.ts` "assessments_class_closed" |
-| US1 | 11 change only in draft | `assessment-drafts.api-spec.ts` "patch", "assessment_not_draft" |
-| US1 | 12 practice: attempts set, highest score | `assessment-drafts.api-spec.ts` "practice attempts", "practice score rule"; `AssessmentSettingsForm.test.tsx` |
-| US1 | 13 reorder | `assessment-items.api-spec.ts` "reorder"; `item-order.test.ts`; `assessment-build.spec.ts` |
-| US1 | 14 reorder refused | `assessment-items.api-spec.ts` "assessment_items_locked", "assessment_items_changed" |
-| US2 | 1 publish | `assessment-publish.api-spec.ts` "publish", "notifications"; `assessment-publish.spec.ts` |
-| US2 | 2 others refused | `assessment-publish.api-spec.ts` "403" |
-| US2 | 3 incomplete | `assessment-publish.api-spec.ts` "ck_assessments_publish_ready", "assessments_have_items" |
-| US2 | 4 frozen | `assessment-publish.api-spec.ts` "frozen", "parallel add"; `assessment-items.api-spec.ts` "assessment_items_locked" (reorder); `AssessmentEditorPage.test.tsx` |
-| US2 | 5 unapproved exam | `assessment-publish.api-spec.ts` "assessments_need_approval" |
-| US2 | 6 closed class | `assessment-publish.api-spec.ts` "assessments_class_closed" |
-| US2 | 7 publish twice | `assessment-publish.api-spec.ts` "assessments_status_transition" |
-| US2 | 8 version retired later | `assessment-publish.api-spec.ts` "retired after publication" |
-| US2 | 9 audit | `assessment-audit.api-spec.ts` "publish" |
-| US3 | 1 submit | `assessment-approvals.api-spec.ts` "submit"; `exam-approval.spec.ts` |
-| US3 | 2 approve | `assessment-approvals.api-spec.ts` "approve" |
-| US3 | 3 reject with reason | `assessment-approvals.api-spec.ts` "reject"; `exam-approval.spec.ts` |
-| US3 | 4 not the lead lecturer | `assessment-approvals.api-spec.ts` "403"; `assessment-policy.service.spec.ts` |
-| US3 | 5 locked under approval | `assessment-approvals.api-spec.ts` "locked" |
-| US3 | 6 return to draft, new approval | `assessment-approvals.api-spec.ts` "return to draft" |
-| US3 | 7 quiz not submitted | `assessment-approvals.api-spec.ts` "assessment_approvals_exam_only" |
-| US3 | 8 incomplete exam | `assessment-approvals.api-spec.ts` "assessments_have_items", "ck_assessments_publish_ready" |
-| US3 | 9 decided twice | `assessment-approvals.api-spec.ts` "assessment_approvals_final", "parallel decisions" |
-| US3 | 10 withdraw | `assessment-approvals.api-spec.ts` "withdraw"; `ApprovalHistoryPanel.test.tsx`; `assessment-audit.api-spec.ts` |
-| US3 | 11 submit again after a withdrawal | `assessment-approvals.api-spec.ts` "submit again" |
-| US3 | 12 withdrawn request not decided | `assessment-approvals.api-spec.ts` "assessment_approvals_state", "withdrawal against decision"; `ExamReviewPage.test.tsx` |
-| US3 | 13 withdraw refused | `assessment-approvals.api-spec.ts` "withdraw wrong state", "403"; `AssessmentEditorPage.test.tsx` |
-| US4 | 1 record window | `exam-windows.api-spec.ts` "record" |
-| US4 | 2 times outside | `exam-windows.api-spec.ts` "lecturer times" |
-| US4 | 3 window does not contain times | `exam-windows.api-spec.ts` "ck_assessments_in_window"; `exam-approval.spec.ts` |
-| US4 | 4 publish without window | `exam-windows.api-spec.ts` "ck_assessments_exam_window"; `exam-approval.spec.ts` |
-| US4 | 5 not an exam | `exam-windows.api-spec.ts` "exam_window_exam_only" |
-| US4 | 6 Admin sees no questions | `exam-windows.api-spec.ts` "list"; `assessment-roles.api-spec.ts` |
-| US4 | 7 lecturer or student | `exam-windows.api-spec.ts` "403" |
-| US4 | 8 published or cancelled | `exam-windows.api-spec.ts` "exam_window_locked" |
-| US5 | 1 replacement draft | `assessment-replacement.api-spec.ts` "replace"; `assessment-replace-cancel.spec.ts` |
-| US5 | 2 publish cancels original | `assessment-replacement.api-spec.ts` "publish replacement", "attempt stays"; attempts in progress: tests of feature 007 |
-| US5 | 3 second replacement | `assessment-replacement.api-spec.ts` "uq_assessments_replaces" |
-| US5 | 4 not published | `assessment-replacement.api-spec.ts` "assessment_not_published" |
-| US5 | 5 supporting lecturer | `assessment-replacement.api-spec.ts` "403" |
-| US5 | 6 retired version left out | `assessment-replacement.api-spec.ts` "skippedItems" |
-| US5 | 7 exam replacement needs approval | `assessment-replacement.api-spec.ts` "midterm" |
-| US6 | 1 cancel published | `assessment-cancel.api-spec.ts` "published"; `assessment-replace-cancel.spec.ts` |
-| US6 | 2 cancel draft, approved | `assessment-cancel.api-spec.ts` "draft", "approved" |
-| US6 | 3 final | `assessment-cancel.api-spec.ts` "after cancel", "no delete" |
-| US6 | 4 pending approval | `assessment-cancel.api-spec.ts` "pending", "after withdrawal" |
-| US6 | 5 reason, roles | `assessment-cancel.api-spec.ts` "400", "403"; `CancelAssessmentDialog.test.tsx` |
-| US6 | 6 attempts in progress | `assessment-cancel.api-spec.ts` "not refused with an attempt in progress"; `CancelAssessmentDialog.test.tsx`; the cancellation of the attempts: tests of feature 007 |
+| AC-006-US1-01 | create draft | `assessment-drafts.api-spec.ts` "create"; `assessment-build.spec.ts` |
+| AC-006-US1-02 | add items, totals | `assessment-items.api-spec.ts` "add"; `assessment-build.spec.ts` |
+| AC-006-US1-03 | same question | `assessment-items.api-spec.ts` "uq_assessment_items_question" |
+| AC-006-US1-04 | draft, retired, other course, archived | `assessment-items.api-spec.ts` "assessment_items_version", "question_archived" |
+| AC-006-US1-05 | no bank permission | `assessment-items.api-spec.ts` "403" |
+| AC-006-US1-06 | change marks, remove | `assessment-items.api-spec.ts` "change", "remove" |
+| AC-006-US1-07 | invalid settings | `assessment-drafts.api-spec.ts` "400"; DTO unit test |
+| AC-006-US1-08 | exam and assessed: one attempt | `assessment-drafts.api-spec.ts` "assessed attempts"; DTO unit test; `AssessmentSettingsForm.test.tsx` |
+| AC-006-US1-09 | not allowed | `assessment-drafts.api-spec.ts` "403"; `assessment-roles.api-spec.ts`; `assessment-build.spec.ts` steps 9, 10 |
+| AC-006-US1-10 | closed class | `assessment-drafts.api-spec.ts` "assessments_class_closed" |
+| AC-006-US1-11 | change only in draft | `assessment-drafts.api-spec.ts` "patch", "assessment_not_draft" |
+| AC-006-US1-12 | practice: attempts set, highest score | `assessment-drafts.api-spec.ts` "practice attempts", "practice score rule"; `AssessmentSettingsForm.test.tsx` |
+| AC-006-US1-13 | reorder | `assessment-items.api-spec.ts` "reorder"; `item-order.test.ts`; `assessment-build.spec.ts` |
+| AC-006-US1-14 | reorder refused | `assessment-items.api-spec.ts` "assessment_items_locked", "assessment_items_changed" |
+| AC-006-US2-01 | publish | `assessment-publish.api-spec.ts` "publish", "notifications"; `assessment-publish.spec.ts` |
+| AC-006-US2-02 | others refused | `assessment-publish.api-spec.ts` "403" |
+| AC-006-US2-03 | incomplete | `assessment-publish.api-spec.ts` "ck_assessments_publish_ready", "assessments_have_items" |
+| AC-006-US2-04 | frozen | `assessment-publish.api-spec.ts` "frozen", "parallel add"; `assessment-items.api-spec.ts` "assessment_items_locked" (reorder); `AssessmentEditorPage.test.tsx` |
+| AC-006-US2-05 | unapproved exam | `assessment-publish.api-spec.ts` "assessments_need_approval" |
+| AC-006-US2-06 | closed class | `assessment-publish.api-spec.ts` "assessments_class_closed" |
+| AC-006-US2-07 | publish twice | `assessment-publish.api-spec.ts` "assessments_status_transition" |
+| AC-006-US2-08 | version retired later | `assessment-publish.api-spec.ts` "retired after publication" |
+| AC-006-US2-09 | audit | `assessment-audit.api-spec.ts` "publish" |
+| AC-006-US3-01 | submit | `assessment-approvals.api-spec.ts` "submit"; `exam-approval.spec.ts` |
+| AC-006-US3-02 | approve | `assessment-approvals.api-spec.ts` "approve" |
+| AC-006-US3-03 | reject with reason | `assessment-approvals.api-spec.ts` "reject"; `exam-approval.spec.ts` |
+| AC-006-US3-04 | not the lead lecturer | `assessment-approvals.api-spec.ts` "403"; `assessment-policy.service.spec.ts` |
+| AC-006-US3-05 | locked under approval | `assessment-approvals.api-spec.ts` "locked" |
+| AC-006-US3-06 | return to draft, new approval | `assessment-approvals.api-spec.ts` "return to draft" |
+| AC-006-US3-07 | quiz not submitted | `assessment-approvals.api-spec.ts` "assessment_approvals_exam_only" |
+| AC-006-US3-08 | incomplete exam | `assessment-approvals.api-spec.ts` "assessments_have_items", "ck_assessments_publish_ready" |
+| AC-006-US3-09 | decided twice | `assessment-approvals.api-spec.ts` "assessment_approvals_final", "parallel decisions" |
+| AC-006-US3-10 | withdraw | `assessment-approvals.api-spec.ts` "withdraw"; `ApprovalHistoryPanel.test.tsx`; `assessment-audit.api-spec.ts` |
+| AC-006-US3-11 | submit again after a withdrawal | `assessment-approvals.api-spec.ts` "submit again" |
+| AC-006-US3-12 | withdrawn request not decided | `assessment-approvals.api-spec.ts` "assessment_approvals_state", "withdrawal against decision"; `ExamReviewPage.test.tsx` |
+| AC-006-US3-13 | withdraw refused | `assessment-approvals.api-spec.ts` "withdraw wrong state", "403"; `AssessmentEditorPage.test.tsx` |
+| AC-006-US4-01 | record window | `exam-windows.api-spec.ts` "record" |
+| AC-006-US4-02 | times outside | `exam-windows.api-spec.ts` "lecturer times" |
+| AC-006-US4-03 | window does not contain times | `exam-windows.api-spec.ts` "ck_assessments_in_window"; `exam-approval.spec.ts` |
+| AC-006-US4-04 | publish without window | `exam-windows.api-spec.ts` "ck_assessments_exam_window"; `exam-approval.spec.ts` |
+| AC-006-US4-05 | not an exam | `exam-windows.api-spec.ts` "exam_window_exam_only" |
+| AC-006-US4-06 | Admin sees no questions | `exam-windows.api-spec.ts` "list"; `assessment-roles.api-spec.ts` |
+| AC-006-US4-07 | lecturer or student | `exam-windows.api-spec.ts` "403" |
+| AC-006-US4-08 | published or cancelled | `exam-windows.api-spec.ts` "exam_window_locked" |
+| AC-006-US5-01 | replacement draft | `assessment-replacement.api-spec.ts` "replace"; `assessment-replace-cancel.spec.ts` |
+| AC-006-US5-02 | publish cancels original | `assessment-replacement.api-spec.ts` "publish replacement", "attempt stays"; attempts in progress: tests of feature 007 |
+| AC-006-US5-03 | second replacement | `assessment-replacement.api-spec.ts` "uq_assessments_replaces" |
+| AC-006-US5-04 | not published | `assessment-replacement.api-spec.ts` "assessment_not_published" |
+| AC-006-US5-05 | supporting lecturer | `assessment-replacement.api-spec.ts` "403" |
+| AC-006-US5-06 | retired version left out | `assessment-replacement.api-spec.ts` "skippedItems" |
+| AC-006-US5-07 | exam replacement needs approval | `assessment-replacement.api-spec.ts` "midterm" |
+| AC-006-US6-01 | cancel published | `assessment-cancel.api-spec.ts` "published"; `assessment-replace-cancel.spec.ts` |
+| AC-006-US6-02 | cancel draft, approved | `assessment-cancel.api-spec.ts` "draft", "approved" |
+| AC-006-US6-03 | final | `assessment-cancel.api-spec.ts` "after cancel", "no delete" |
+| AC-006-US6-04 | pending approval | `assessment-cancel.api-spec.ts` "pending", "after withdrawal" |
+| AC-006-US6-05 | reason, roles | `assessment-cancel.api-spec.ts` "400", "403"; `CancelAssessmentDialog.test.tsx` |
+| AC-006-US6-06 | attempts in progress | `assessment-cancel.api-spec.ts` "not refused with an attempt in progress"; `CancelAssessmentDialog.test.tsx`; the cancellation of the attempts: tests of feature 007 |
 | – | FR-034, FR-035 access | `assessment-roles.api-spec.ts` |
 | – | FR-036 audit | `assessment-audit.api-spec.ts` |
 | – | SC-008 attempt and score rules | `assessment-drafts.api-spec.ts` "assessed attempts", "practice score rule" |

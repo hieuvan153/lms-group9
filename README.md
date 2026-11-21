@@ -9,8 +9,8 @@ Software Engineering course project, Group 9. This is a **web application** (bro
 | Part | State |
 |---|---|
 | `database/` | Schema, business-rule triggers, views and a self-checking smoke test for PostgreSQL 18. Proposed design, pending team review. |
-| `backend/` | Not started. Planned: NestJS + Prisma (project skeleton, plan task 1.7). |
-| `frontend/` | Not started. Planned: React + TypeScript + Vite (project skeleton, plan task 1.7). |
+| `backend/` | NestJS + Prisma with shared sign-in/access control and learning-materials endpoints, tested against PostgreSQL. See [materials setup and integration](docs/api/learning-materials.md). |
+| `frontend/` | React + TypeScript + Vite class/roster, materials, sign-in and account screens with unit tests. |
 | `docs/` | Sprint 0 documents and the Sprint 1 drafts: SRS v1 with use case specifications, architecture, test plan, UI sketches, and version 1 of the UML diagrams and the ERD in [docs/design/](docs/design/README.md). Index in [docs/README.md](docs/README.md). |
 
 ## Repository layout
@@ -27,7 +27,7 @@ Software Engineering course project, Group 9. This is a **web application** (bro
 └── CONTRIBUTING.md      Branching, pull requests, reviews, Definition of Done
 ```
 
-`backend/` and `frontend/` are added by the skeleton task; do not create empty placeholders.
+`backend/` and `frontend/` exist. The remaining feature modules are filled by their owners according to `specs/`.
 
 ## Getting started
 

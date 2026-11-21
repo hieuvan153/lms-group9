@@ -99,6 +99,10 @@ e2e/
 
 **Structure Decision**: everything inside the existing module `materials` and the client folder `features/materials`. The module reads `classes` and `courses` rows through `PrismaService` (allowed: one owner writes, others read), so its backend needs features 001 and 002 only; the client tab needs the class page frame of feature 003.
 
+Implementation organization (review revision, 21 Nov 2026): DTOs are grouped in `dto/materials.dto.ts`; API cases and scenario helpers live in `test/materials/`, on top of main's unchanged shared factories. The branch is rebased on main with merged features 002 and the BP2/BP7 frontend, preserving shared infrastructure. AppModule binds the materials policy token to the existing ClassPolicy through `MaterialsModule.withAccess(...)`; controllers use the shared CurrentUser and global session/CSRF guards. The separate materials authentication guard, unavailable adapter and test-only session/policy implementation are removed. API tests sign in through feature 002's real login helper. Upload resource access is checked before any upload is stored. See `docs/api/learning-materials.md` for the integration contract.
+
+The external-link download setting was reconciled on 19 Nov 2026: spec.md and the API contract both refuse download off for a link with `download_required`.
+
 ## Design decisions
 
 ### D1. Design classes
@@ -120,7 +124,7 @@ Deviations: `addVersion` also takes the acting user (for `created_by`) and accep
 
 | Action | Allowed |
 |---|---|
-| List course materials, open a material, open any version file | Holds LECTURER and `ClassPolicy.isTeachingCourse(user.id, courseId)`. Admin: only materials with `category = 'syllabus'` |
+| List course materials, open a material, open any version file | `ClassPolicy.isTeachingCourse(user, courseId)` (holds LECTURER and teaches a class of the course). Admin: only materials with `category = 'syllabus'` |
 | Create material, add version | The same lecturers. Admin: only create with `category = 'syllabus'` and add versions to a syllabus |
 | Place, move (chapter, week, order) | `ClassPolicy.classRoleOf(user, classId)` is `responsible` or `supporting` |
 | Publish, show, hide, switch version, change release conditions | `ClassPolicy.isResponsibleLecturer(user, classId)` |

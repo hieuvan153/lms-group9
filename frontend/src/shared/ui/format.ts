@@ -35,9 +35,7 @@ export function formatDate(isoString: string | null | undefined): string {
     return isoString;
   }
   const d = new Date(isoString);
-  if (Number.isNaN(d.getTime())) {
-    return isoString.slice(0, 10);
-  }
+  if (Number.isNaN(d.getTime())) return isoString.slice(0, 10);
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
@@ -47,9 +45,7 @@ export function formatDateTime(isoString: string | null | undefined): string {
     return '—';
   }
   const d = new Date(isoString);
-  if (Number.isNaN(d.getTime())) {
-    return isoString.slice(0, 19).replace('T', ' ');
-  }
+  if (Number.isNaN(d.getTime())) return isoString.slice(0, 19).replace('T', ' ');
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(
     d.getHours(),

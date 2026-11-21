@@ -23,6 +23,8 @@ Status of every document here: draft until the Product Owner (spec) and the Tech
 
 All twelve folders are written. 001 to 004 (Sprint 1) are under review; 005 to 012 (Sprints 2 and 3) are first drafts for the Product Owner. Open questions for the Product Owner and the Scrum Master are collected in `Questions_Human.md` at the repository root; how each member uses these folders is in `docs/process/working-with-specs.md`.
 
+Business rules, stories, acceptance criteria and tests are linked by ids; see "Traceability" at the end of this file and the generated [`traceability.md`](traceability.md).
+
 Order of work inside a sprint follows the "Depends on" line at the top of each `tasks.md`.
 
 ## Conventions shared by all features
@@ -69,3 +71,62 @@ Response envelope:
 **Tests.** Unit tests beside the code (backend `*.spec.ts` with Jest; web client `*.test.ts` and `*.test.tsx` next to the code under `frontend/src/` with Vitest and React Testing Library, run with `npm test` in `frontend/`, for client logic only: form validation, data hooks, rendering by role or state); API tests in `backend/test/<module>` against a PostgreSQL loaded from `database/` plus seed data; Playwright journeys in `e2e/`. Every endpoint has an allowed case and a refused case per role.
 
 **Tasks.** Format `- [ ] T001 [P] [US1] Description with file path`. `[P]` means it can run in parallel with its neighbours. Every task ends with how to verify it. Tests come before the code they test.
+
+## Traceability
+
+Every behaviour can be followed in both directions along one chain:
+
+```
+business rule            user story                 acceptance criterion          test                      code
+BR16                 →   003 / US3 (US-1.3)     →   AC-003-US3-03             →   tasks.md test table   →   module named in plan.md
+docs/requirements/       specs/003-…/spec.md        same file, in the story       specs/003-…/tasks.md
+business-rules.md
+```
+
+`specs/traceability.md` holds the whole chain in one place: per business rule the stories and criteria that depend on it, and per criterion its rules and tests. It is **generated**; never edit it by hand.
+
+```bash
+python scripts/spec_trace.py           # regenerate specs/traceability.md
+python scripts/spec_trace.py --check   # what CI runs: format, ids, rule names, file up to date
+```
+
+**Business rules.** BR1 to BR23 are defined only in `docs/requirements/business-rules.md`. Other documents name a rule by its id. The line `**Business rules**` at the top of a spec lists every rule that the criteria of that feature cite.
+
+**Acceptance criteria.** Each acceptance scenario of a story is one line:
+
+```
+3. **AC-003-US3-03** **Given** … **When** … **Then** … (T-1.3-1) **Rules:** BR16.
+```
+
+- The id is `AC-<feature>-US<story of the spec>-<nn>`. It is unique in the repository and **never changes and is never reused**: a new criterion gets the next number at the end of its story; a criterion that no longer applies stays in place with its id and the text "(retired on <date>: <why>)".
+- `**Rules:**` names the business rules that this criterion checks, in ascending order, or `none` when it checks a requirement that is not a business rule (input validation, a technical guarantee). A criterion cites a rule only when its Then-part would be wrong if the rule were different.
+- `(T-x.y-n)` is the case of the test plan in `docs/testing/` that covers the criterion, when there is one.
+
+**Tests.** The table "Acceptance scenarios and their tests" at the end of each `tasks.md` has one row per criterion id with the tests that prove it. A new or changed test names its criterion in its title, so that a failing test points at the criterion directly:
+
+```ts
+it('AC-002-US1-12 locks local sign-in for an e-mail after 5 failures', …)
+```
+
+Tests written before 19 Nov 2026 are found through the table; they get the id in their title when they are next touched.
+
+### When a business rule changes or turns out to be wrong
+
+One rule is shared by several stories (BR16 is checked by 14 stories of 6 features), so a fix in one place is not enough. Go down the chain:
+
+1. Change the rule in `docs/requirements/business-rules.md` (add a dated line under "Decisions").
+2. Open the rule's section in `specs/traceability.md`. It lists every feature, story and criterion that cites the rule, and the functional requirements that cite it.
+3. For each listed criterion decide: still right, to be reworded (same id), or replaced (retire it, add a new id). Do the same for the listed requirements, then for `plan.md` and `contracts/api.md` of those features.
+4. For each changed criterion take its tests from section 2 of `specs/traceability.md` (or the feature's `tasks.md`), change the tests first, then the code they exercise.
+5. Run `python scripts/spec_trace.py`, commit the regenerated file with the change, and name the rule id in the pull request.
+
+### When a test fails or a bug is reported
+
+Go up the chain: the test title or the test table gives the criterion id → the criterion gives its rules → the rule's section in `specs/traceability.md` gives every other story that depends on the same rule. Then decide where the fault is:
+
+- the code does not do what the criterion says → fix the code; the criterion and the rule stay;
+- the criterion is wrong but the rule is right → fix the criterion and its tests;
+- the rule itself is wrong or incomplete → follow "When a business rule changes" above, which reaches all the stories that share it.
+
+A bug without a criterion means a criterion is missing: add it (new id, with its rules) before fixing the code.
+

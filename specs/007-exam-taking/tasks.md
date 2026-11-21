@@ -234,61 +234,61 @@ This feature should have the most experienced backend developer and a second rev
 
 ## Acceptance scenarios and their tests
 
-| Story | Scenario | Test |
+| Acceptance criterion | Scenario | Test |
 |---|---|---|
-| US1 | 1 start | `attempt-start.api-spec.ts` "start"; `attempt-statements.spec.ts` S1; `attempt-start.spec.ts` |
-| US1 | 2 deadline = closing time | `attempt-start.api-spec.ts` "closes earlier"; `attempt-statements.spec.ts` S1 |
-| US1 | 3 not open | `attempt-start.api-spec.ts` "attempts_window" |
-| US1 | 4 no attempts left | `attempt-start.api-spec.ts` "attempts_limit" |
-| US1 | 5 enrollment not active | `attempt-start.api-spec.ts` "attempts_active_enrollment" |
-| US1 | 6 start again resumes | `attempt-start.api-spec.ts` "resumed"; `attempt-start.spec.ts` |
-| US1 | 7 two starts at once | `attempt-start-concurrency.api-spec.ts` "two starts" |
-| US1 | 8 reload, other device | `attempt-start.api-spec.ts` "get"; `attempt-start.spec.ts` step 4; `attempt-durability.api-spec.ts` |
-| US1 | 9 enrollment changes during the attempt | `attempt-start.api-spec.ts` "suspended with attempt"; `response-save.api-spec.ts` "after suspension"; `auto-submit.api-spec.ts` "enrollment inactive" |
-| US1 | 10 cancelled, closed class | `attempt-start.api-spec.ts` "attempts_published_assessment" (also with an attempt in progress), "attempts_class_active" |
-| US1 | 11 not visible | `attempt-start.api-spec.ts` "403 identical"; `attempt-roles.api-spec.ts` |
-| US1 | 12 bank permission | `attempt-start.api-spec.ts` "attempt_conflict_of_interest" |
-| US1 | 13 lecturer, Admin | `attempt-start.api-spec.ts` "403"; `attempt-roles.api-spec.ts` |
-| US1 | 14 device clock | `attempt-statements.spec.ts` S1 (server-set times); `useCountdown.test.ts`; quickstart.md part A step 7 (T051) |
-| US1 | 15 shuffled order per attempt | `attempt-order.spec.ts`; `attempt-views.spec.ts` "order"; `attempt-order.api-spec.ts` "recomputed order", "second student", "true/false"; quickstart.md part I (T051) |
-| US1 | 16 same order after reload | `attempt-order.api-spec.ts` "two reads"; `attempt-start.spec.ts` step 4; `AttemptPage.test.tsx` "order received" |
-| US1 | 17 assessment cancelled during the attempt | `assessment-cancelled.api-spec.ts` "get", "new start", "keeps attempt_no"; `AttemptConfirmation.test.tsx`; quickstart.md part J (T051) |
-| US2 | 1 Saving then Saved | `response-save.api-spec.ts` "applied"; `exam-autosave.spec.ts` "delayed answer" |
-| US2 | 2 reload | `response-save.api-spec.ts` "next GET"; `exam-autosave.spec.ts` |
-| US2 | 3 connection lost | `exam-autosave.spec.ts` "offline", "aborted request" |
-| US2 | 4 after the deadline or submission | `response-save.api-spec.ts` "responses_attempt_open" (both cases) |
-| US2 | 5 older change arrives later | `attempt-statements.spec.ts` S2; `response-save-concurrency.api-spec.ts` "random order"; `exam-autosave.spec.ts` "reordered" |
-| US2 | 6 same save twice | `response-save.api-spec.ts` "equal revision"; `response-save-concurrency.api-spec.ts` "twice" |
-| US2 | 7 remove an answer | `response-save.api-spec.ts` "unanswered" |
-| US2 | 8 wrong option, item, type | `response-save.api-spec.ts` rule ids |
-| US2 | 9 other users | `response-save.api-spec.ts` "403"; `attempt-roles.api-spec.ts` |
-| US2 | 10 two tabs | `response-save.api-spec.ts` "lower revision returns stored"; `exam-autosave.spec.ts` steps 8, 9 |
-| US2 | 11 status visible, leaving | `exam-autosave.spec.ts` step 5; quickstart.md part G (T051) |
-| US2 | 12 server restart | `attempt-durability.api-spec.ts`; quickstart.md part F (T051) |
-| US2 | 13 save after the assessment was cancelled | `assessment-cancelled.api-spec.ts` "save"; `finalize-concurrency.api-spec.ts` "cancelled assessment"; `autosave.test.ts` "attempt_assessment_cancelled" |
-| US2 | 14 multiple answers (blocked by SCR-1) | `response-save-multiple.api-spec.ts`; `attempt-statements.spec.ts` S6; `QuestionView.test.tsx`; `exam-autosave.spec.ts` "multiple answers"; quickstart.md part K (T065 to T069) |
-| US3 | 1 submit | `attempt-submit.api-spec.ts` "submit"; `exam-submit.spec.ts` |
-| US3 | 2 submit twice | `attempt-submit.api-spec.ts` "second submit", "one notification" |
-| US3 | 3 time ends with the page open | `attempt-submit.api-spec.ts` "after the deadline"; `exam-submit.spec.ts` "Time is up" |
-| US3 | 4 browser closed | `auto-submit.api-spec.ts` "overdue", "job"; `exam-submit.spec.ts` "page closed" |
-| US3 | 5 submit and timer at once | `finalize-concurrency.api-spec.ts` |
-| US3 | 6 save during submission | `response-save-concurrency.api-spec.ts` "save and submission" |
-| US3 | 7 not-saved answers in the dialog | `exam-submit.spec.ts` "dialog" |
-| US3 | 8 after finalization | `attempt-submit.api-spec.ts` "confirmation without items"; `attempt-roles.api-spec.ts` |
-| US3 | 9 other users | `attempt-submit.api-spec.ts` "403" |
-| US3 | 10 enrollment inactive at the deadline | `auto-submit.api-spec.ts` "enrollment inactive" |
-| US3 | 11 server stopped over a deadline | `auto-submit.api-spec.ts` "job runs at start"; `response-save.api-spec.ts` "after the deadline, still in_progress" |
-| US3 | 12 the job cancels attempts of a cancelled assessment | `attempt-statements.spec.ts` S5; `assessment-cancelled.api-spec.ts` "returns 2", "no notification, no audit row", "overdue attempt", "tick"; quickstart.md part J step 7 (T051) |
-| US3 | 13 submit after the assessment was cancelled | `assessment-cancelled.api-spec.ts` "submit"; `finalize-concurrency.api-spec.ts` "cancelled assessment" |
-| US3 | 14 submitted attempts stay | `assessment-cancelled.api-spec.ts` "submitted before"; `attempt-statements.spec.ts` S5 |
-| US4 | 1 list with rules | `my-assessments.api-spec.ts` "fields"; `my-assessments.spec.ts` |
-| US4 | 2 states and actions | `my-assessments.api-spec.ts` "state"; `MyAssessmentsPage.test.tsx`; `my-assessments.spec.ts` |
-| US4 | 3 unpublished not listed | `my-assessments.api-spec.ts` "absent"; `assessment-cancelled.api-spec.ts` "absent from the list" |
-| US4 | 4 other classes | `my-assessments.api-spec.ts` "absent", "403" |
-| US4 | 5 attempts used and left | `my-assessments.api-spec.ts` "counts" |
-| US4 | 6 empty state | `my-assessments.spec.ts` step 10 |
-| US4 | 7 inactive enrollment with attempt | `my-assessments.api-spec.ts` "suspended" |
-| US4 | 8 attempts of an exam and of a practice assessment | `my-assessments.api-spec.ts` "exam 1 attempt", "practice 5 attempts", "extra attempt"; `MyAssessmentsPage.test.tsx` |
+| AC-007-US1-01 | start | `attempt-start.api-spec.ts` "start"; `attempt-statements.spec.ts` S1; `attempt-start.spec.ts` |
+| AC-007-US1-02 | deadline = closing time | `attempt-start.api-spec.ts` "closes earlier"; `attempt-statements.spec.ts` S1 |
+| AC-007-US1-03 | not open | `attempt-start.api-spec.ts` "attempts_window" |
+| AC-007-US1-04 | no attempts left | `attempt-start.api-spec.ts` "attempts_limit" |
+| AC-007-US1-05 | enrollment not active | `attempt-start.api-spec.ts` "attempts_active_enrollment" |
+| AC-007-US1-06 | start again resumes | `attempt-start.api-spec.ts` "resumed"; `attempt-start.spec.ts` |
+| AC-007-US1-07 | two starts at once | `attempt-start-concurrency.api-spec.ts` "two starts" |
+| AC-007-US1-08 | reload, other device | `attempt-start.api-spec.ts` "get"; `attempt-start.spec.ts` step 4; `attempt-durability.api-spec.ts` |
+| AC-007-US1-09 | enrollment changes during the attempt | `attempt-start.api-spec.ts` "suspended with attempt"; `response-save.api-spec.ts` "after suspension"; `auto-submit.api-spec.ts` "enrollment inactive" |
+| AC-007-US1-10 | cancelled, closed class | `attempt-start.api-spec.ts` "attempts_published_assessment" (also with an attempt in progress), "attempts_class_active" |
+| AC-007-US1-11 | not visible | `attempt-start.api-spec.ts` "403 identical"; `attempt-roles.api-spec.ts` |
+| AC-007-US1-12 | bank permission | `attempt-start.api-spec.ts` "attempt_conflict_of_interest" |
+| AC-007-US1-13 | lecturer, Admin | `attempt-start.api-spec.ts` "403"; `attempt-roles.api-spec.ts` |
+| AC-007-US1-14 | device clock | `attempt-statements.spec.ts` S1 (server-set times); `useCountdown.test.ts`; quickstart.md part A step 7 (T051) |
+| AC-007-US1-15 | shuffled order per attempt | `attempt-order.spec.ts`; `attempt-views.spec.ts` "order"; `attempt-order.api-spec.ts` "recomputed order", "second student", "true/false"; quickstart.md part I (T051) |
+| AC-007-US1-16 | same order after reload | `attempt-order.api-spec.ts` "two reads"; `attempt-start.spec.ts` step 4; `AttemptPage.test.tsx` "order received" |
+| AC-007-US1-17 | assessment cancelled during the attempt | `assessment-cancelled.api-spec.ts` "get", "new start", "keeps attempt_no"; `AttemptConfirmation.test.tsx`; quickstart.md part J (T051) |
+| AC-007-US2-01 | Saving then Saved | `response-save.api-spec.ts` "applied"; `exam-autosave.spec.ts` "delayed answer" |
+| AC-007-US2-02 | reload | `response-save.api-spec.ts` "next GET"; `exam-autosave.spec.ts` |
+| AC-007-US2-03 | connection lost | `exam-autosave.spec.ts` "offline", "aborted request" |
+| AC-007-US2-04 | after the deadline or submission | `response-save.api-spec.ts` "responses_attempt_open" (both cases) |
+| AC-007-US2-05 | older change arrives later | `attempt-statements.spec.ts` S2; `response-save-concurrency.api-spec.ts` "random order"; `exam-autosave.spec.ts` "reordered" |
+| AC-007-US2-06 | same save twice | `response-save.api-spec.ts` "equal revision"; `response-save-concurrency.api-spec.ts` "twice" |
+| AC-007-US2-07 | remove an answer | `response-save.api-spec.ts` "unanswered" |
+| AC-007-US2-08 | wrong option, item, type | `response-save.api-spec.ts` rule ids |
+| AC-007-US2-09 | other users | `response-save.api-spec.ts` "403"; `attempt-roles.api-spec.ts` |
+| AC-007-US2-10 | two tabs | `response-save.api-spec.ts` "lower revision returns stored"; `exam-autosave.spec.ts` steps 8, 9 |
+| AC-007-US2-11 | status visible, leaving | `exam-autosave.spec.ts` step 5; quickstart.md part G (T051) |
+| AC-007-US2-12 | server restart | `attempt-durability.api-spec.ts`; quickstart.md part F (T051) |
+| AC-007-US2-13 | save after the assessment was cancelled | `assessment-cancelled.api-spec.ts` "save"; `finalize-concurrency.api-spec.ts` "cancelled assessment"; `autosave.test.ts` "attempt_assessment_cancelled" |
+| AC-007-US2-14 | multiple answers (blocked by SCR-1) | `response-save-multiple.api-spec.ts`; `attempt-statements.spec.ts` S6; `QuestionView.test.tsx`; `exam-autosave.spec.ts` "multiple answers"; quickstart.md part K (T065 to T069) |
+| AC-007-US3-01 | submit | `attempt-submit.api-spec.ts` "submit"; `exam-submit.spec.ts` |
+| AC-007-US3-02 | submit twice | `attempt-submit.api-spec.ts` "second submit", "one notification" |
+| AC-007-US3-03 | time ends with the page open | `attempt-submit.api-spec.ts` "after the deadline"; `exam-submit.spec.ts` "Time is up" |
+| AC-007-US3-04 | browser closed | `auto-submit.api-spec.ts` "overdue", "job"; `exam-submit.spec.ts` "page closed" |
+| AC-007-US3-05 | submit and timer at once | `finalize-concurrency.api-spec.ts` |
+| AC-007-US3-06 | save during submission | `response-save-concurrency.api-spec.ts` "save and submission" |
+| AC-007-US3-07 | not-saved answers in the dialog | `exam-submit.spec.ts` "dialog" |
+| AC-007-US3-08 | after finalization | `attempt-submit.api-spec.ts` "confirmation without items"; `attempt-roles.api-spec.ts` |
+| AC-007-US3-09 | other users | `attempt-submit.api-spec.ts` "403" |
+| AC-007-US3-10 | enrollment inactive at the deadline | `auto-submit.api-spec.ts` "enrollment inactive" |
+| AC-007-US3-11 | server stopped over a deadline | `auto-submit.api-spec.ts` "job runs at start"; `response-save.api-spec.ts` "after the deadline, still in_progress" |
+| AC-007-US3-12 | the job cancels attempts of a cancelled assessment | `attempt-statements.spec.ts` S5; `assessment-cancelled.api-spec.ts` "returns 2", "no notification, no audit row", "overdue attempt", "tick"; quickstart.md part J step 7 (T051) |
+| AC-007-US3-13 | submit after the assessment was cancelled | `assessment-cancelled.api-spec.ts` "submit"; `finalize-concurrency.api-spec.ts` "cancelled assessment" |
+| AC-007-US3-14 | submitted attempts stay | `assessment-cancelled.api-spec.ts` "submitted before"; `attempt-statements.spec.ts` S5 |
+| AC-007-US4-01 | list with rules | `my-assessments.api-spec.ts` "fields"; `my-assessments.spec.ts` |
+| AC-007-US4-02 | states and actions | `my-assessments.api-spec.ts` "state"; `MyAssessmentsPage.test.tsx`; `my-assessments.spec.ts` |
+| AC-007-US4-03 | unpublished not listed | `my-assessments.api-spec.ts` "absent"; `assessment-cancelled.api-spec.ts` "absent from the list" |
+| AC-007-US4-04 | other classes | `my-assessments.api-spec.ts` "absent", "403" |
+| AC-007-US4-05 | attempts used and left | `my-assessments.api-spec.ts` "counts" |
+| AC-007-US4-06 | empty state | `my-assessments.spec.ts` step 10 |
+| AC-007-US4-07 | inactive enrollment with attempt | `my-assessments.api-spec.ts` "suspended" |
+| AC-007-US4-08 | attempts of an exam and of a practice assessment | `my-assessments.api-spec.ts` "exam 1 attempt", "practice 5 attempts", "extra attempt"; `MyAssessmentsPage.test.tsx` |
 | – | SC-001 load | `e2e/load/exam-autosave.js` (T050) |
 | – | SC-008 no key, no foreign access | `attempt-roles.api-spec.ts`; `attempt-views.spec.ts` |
 | – | SC-009 same order, no lecturer's order sent | `attempt-order.api-spec.ts`; `attempt-roles.api-spec.ts` (no `position`) |

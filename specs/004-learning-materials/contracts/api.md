@@ -2,6 +2,8 @@
 
 Conventions (prefix `/api`, envelope, status codes) are in `specs/README.md`. Sessions, roles, CSRF and the common answers 401 `unauthenticated`, 403 `csrf_token_invalid`, 403 `password_change_required` and 400 `validation_failed` come from features 001 and 002 and are not repeated per endpoint.
 
+Integration (21 Nov 2026): materials uses feature 002's global session/CSRF guards and `@CurrentUser()`, and AppModule binds `MATERIALS_ACCESS` to the shared ClassPolicy through `MaterialsModule.withAccess(...)`. Resource access is checked before uploads are parsed or stored. See `docs/api/learning-materials.md` for composition details.
+
 Who may call (checks of `ClassPolicy`, feature 002):
 
 - **Course lecturer**: holds LECTURER and has a current teaching assignment in at least one class of the course (`isTeachingCourse`).
@@ -129,7 +131,7 @@ Every refusal is 403 `not_allowed`, also when the id in the address does not exi
 | Who | Class lecturer for `unitType`, `unitNo`, `sortOrder`; responsible lecturer for `releaseAt`, `availableUntil`, `allowDownload` |
 | Body | any of the six fields; `releaseAt` and `availableUntil` accept `null` to clear |
 | Success | 200 Publication |
-| Errors | 403 `not_allowed` (also a supporting lecturer who sends a release condition); 409 `class_closed`; 409 `ck_material_publications_window` |
+| Errors | 403 `not_allowed` (also a supporting lecturer who sends a release condition); 409 `class_closed`; 409 `ck_material_publications_window`; 409 `download_required` (`allowDownload` false while the version is not a PDF or image file, including a link) |
 
 ### PUT /api/publications/:publicationId/version — `switchVersion(publicationId, versionId)`
 
@@ -138,7 +140,7 @@ Every refusal is 403 `not_allowed`, also when the id in the address does not exi
 | Who | Responsible lecturer |
 | Body | `materialVersionId` (UUID), `note` (optional, at most 500) |
 | Success | 200 Publication pointing to the new version; one more history row |
-| Errors | 403 `not_allowed`; 409 `class_closed`; 409 `publication_not_published`; 409 `version_unchanged`; 409 `fk_material_publications_version` (version of another material) |
+| Errors | 403 `not_allowed`; 409 `class_closed`; 409 `publication_not_published`; 409 `version_unchanged`; 409 `fk_material_publications_version` (version of another material); 409 `download_required` (the publication has `allowDownload` false and the new version is not a PDF or image file, including a link) |
 
 ### POST /api/publications/:publicationId/hide — `hide(publicationId)`
 

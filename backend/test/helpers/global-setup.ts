@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { useSeedTestEnvironment } from './test-env.ts';
 
 const testUrl = process.env.TEST_DATABASE_URL;
@@ -10,6 +11,9 @@ if (!databaseName.endsWith('_test')) {
 
 process.env.DATABASE_URL = testUrl;
 process.env.NODE_ENV = 'test';
+// Feature 002: required settings get throwaway values when the environment has none.
+process.env.SESSION_SECRET ||= randomBytes(32).toString('hex');
+process.env.UNIVERSITY_EMAIL_DOMAIN ||= 'lms.test';
 
 // Jest skips globalSetup when there are no matching tests. Preload this file for both suites.
 const setup = spawnSync(

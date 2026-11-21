@@ -1,278 +1,106 @@
-import type { ApiResult } from './http';
+import { ApiError, type ApiResult } from './http';
+import { handleMockMaterialsRequest } from './mock-materials';
 
 /**
  * Interactive in-memory fallback used ONLY when the backend server (:3000) is not running,
  * allowing frontend developers to preview and interact with all Sprint 1 screens standalone.
  */
 
-const departments = [
-  { id: 'dept-se', code: 'SE', name: 'Software Engineering Department' },
-];
+const dept0 = { id: 'dept-se', code: 'SE', name: 'Software Engineering Department' };
+const departments = [dept0];
 
 let courses = [
-  {
-    id: 'course-se101',
-    code: 'SE101',
-    title: 'Introduction to Software Engineering',
-    credits: 3,
-    department: departments[0],
-    archivedAt: null as string | null,
-    createdAt: '2026-09-01T00:00:00.000Z',
-  },
-  {
-    id: 'course-db101',
-    code: 'DB101',
-    title: 'Databases',
-    credits: 3,
-    department: departments[0],
-    archivedAt: null as string | null,
-    createdAt: '2026-09-01T00:00:00.000Z',
-  },
+  { id: 'course-se101', code: 'SE101', title: 'Introduction to Software Engineering', credits: 3, department: dept0, archivedAt: null as string | null, createdAt: '2026-09-01T00:00:00.000Z' },
+  { id: 'course-db101', code: 'DB101', title: 'Databases', credits: 3, department: dept0, archivedAt: null as string | null, createdAt: '2026-09-01T00:00:00.000Z' },
 ];
 
 let terms = [
-  {
-    id: 'term-2026-1',
-    code: '2026-1',
-    name: 'Semester 1, 2026–2027',
-    startDate: '2026-09-07',
-    endDate: '2027-01-17',
-  },
-  {
-    id: 'term-2025-2',
-    code: '2025-2',
-    name: 'Semester 2, 2025–2026',
-    startDate: '2026-02-15',
-    endDate: '2026-06-30',
-  },
+  { id: 'term-2026-1', code: '2026-1', name: 'Semester 1, 2026–2027', startDate: '2026-09-07', endDate: '2027-01-17' },
+  { id: 'term-2025-2', code: '2025-2', name: 'Semester 2, 2025–2026', startDate: '2026-02-15', endDate: '2026-06-30' },
 ];
 
 let accounts = [
-  {
-    id: 'user-a1',
-    email: 'admin@lms.test',
-    fullName: 'Admin One',
-    status: 'active' as 'active' | 'suspended',
-    roles: ['ADMIN', 'LECTURER', 'STUDENT'],
-    studentCode: '20260000',
-    staffCode: 'GV000',
-    department: departments[0],
-    signInMethod: 'local' as const,
-    mustChangePassword: false,
-    createdAt: '2026-09-01T00:00:00.000Z',
-  },
-  {
-    id: 'user-l1',
-    email: 'l1@lms.test',
-    fullName: 'Lecturer One',
-    status: 'active' as 'active' | 'suspended',
-    roles: ['LECTURER'],
-    studentCode: null,
-    staffCode: 'GV001',
-    department: departments[0],
-    signInMethod: 'microsoft' as const,
-    mustChangePassword: false,
-    createdAt: '2026-09-01T00:00:00.000Z',
-  },
-  {
-    id: 'user-l2',
-    email: 'l2@lms.test',
-    fullName: 'Lecturer Two',
-    status: 'active' as 'active' | 'suspended',
-    roles: ['LECTURER'],
-    studentCode: null,
-    staffCode: 'GV002',
-    department: departments[0],
-    signInMethod: 'microsoft' as const,
-    mustChangePassword: false,
-    createdAt: '2026-09-01T00:00:00.000Z',
-  },
-  {
-    id: 'user-l3',
-    email: 'l3@lms.test',
-    fullName: 'Lecturer Three',
-    status: 'active' as 'active' | 'suspended',
-    roles: ['LECTURER'],
-    studentCode: null,
-    staffCode: 'GV003',
-    department: departments[0],
-    signInMethod: 'microsoft' as const,
-    mustChangePassword: false,
-    createdAt: '2026-09-01T00:00:00.000Z',
-  },
-  {
-    id: 'user-s1',
-    email: 's1@lms.test',
-    fullName: 'Student One',
-    status: 'active' as 'active' | 'suspended',
-    roles: ['STUDENT'],
-    studentCode: '20260001',
-    staffCode: null,
-    department: null,
-    signInMethod: 'microsoft' as const,
-    mustChangePassword: false,
-    createdAt: '2026-09-01T00:00:00.000Z',
-  },
-  {
-    id: 'user-s2',
-    email: 's2@lms.test',
-    fullName: 'Student Two',
-    status: 'active' as 'active' | 'suspended',
-    roles: ['STUDENT'],
-    studentCode: '20260002',
-    staffCode: null,
-    department: null,
-    signInMethod: 'microsoft' as const,
-    mustChangePassword: false,
-    createdAt: '2026-09-01T00:00:00.000Z',
-  },
+  { id: 'user-a1', email: 'admin@lms.test', fullName: 'Admin One', status: 'active' as 'active' | 'suspended', roles: ['ADMIN', 'LECTURER', 'STUDENT'], studentCode: '20260000' as string | null, staffCode: 'GV000' as string | null, department: dept0 as typeof dept0 | null, signInMethod: 'local' as 'local' | 'microsoft', mustChangePassword: false, createdAt: '2026-09-01T00:00:00.000Z' },
+  { id: 'user-a2', email: 'admin2@lms.test', fullName: 'Admin Two', status: 'active' as 'active' | 'suspended', roles: ['ADMIN'], studentCode: null as string | null, staffCode: null as string | null, department: null as typeof dept0 | null, signInMethod: 'local' as 'local' | 'microsoft', mustChangePassword: true, createdAt: '2026-09-02T00:00:00.000Z' },
+  { id: 'user-l1', email: 'l1@lms.test', fullName: 'Lecturer One', status: 'active' as 'active' | 'suspended', roles: ['LECTURER'], studentCode: null as string | null, staffCode: 'GV001' as string | null, department: dept0 as typeof dept0 | null, signInMethod: 'microsoft' as 'local' | 'microsoft', mustChangePassword: false, createdAt: '2026-09-01T00:00:00.000Z' },
+  { id: 'user-l2', email: 'l2@lms.test', fullName: 'Lecturer Two', status: 'active' as 'active' | 'suspended', roles: ['LECTURER'], studentCode: null as string | null, staffCode: 'GV002' as string | null, department: dept0 as typeof dept0 | null, signInMethod: 'microsoft' as 'local' | 'microsoft', mustChangePassword: false, createdAt: '2026-09-02T00:00:00.000Z' },
+  { id: 'user-l3', email: 'l3@lms.test', fullName: 'Lecturer Three', status: 'active' as 'active' | 'suspended', roles: ['LECTURER'], studentCode: null as string | null, staffCode: 'GV003' as string | null, department: dept0 as typeof dept0 | null, signInMethod: 'microsoft' as 'local' | 'microsoft', mustChangePassword: false, createdAt: '2026-09-01T00:00:00.000Z' },
+  { id: 'user-s1', email: 's1@lms.test', fullName: 'Student One', status: 'active' as 'active' | 'suspended', roles: ['STUDENT'], studentCode: '20260001' as string | null, staffCode: null as string | null, department: null as typeof dept0 | null, signInMethod: 'microsoft' as 'local' | 'microsoft', mustChangePassword: false, createdAt: '2026-09-01T00:00:00.000Z' },
+  { id: 'user-s2', email: 's2@lms.test', fullName: 'Student Two', status: 'suspended' as 'active' | 'suspended', roles: ['STUDENT'], studentCode: '20260002' as string | null, staffCode: null as string | null, department: null as typeof dept0 | null, signInMethod: 'microsoft' as 'local' | 'microsoft', mustChangePassword: false, createdAt: '2026-09-01T00:00:00.000Z' },
 ];
 
 let classes = [
-  {
-    id: 'class-se101-a',
-    classCode: 'SE101-A',
-    status: 'active' as 'draft' | 'active' | 'closed',
-    courseId: 'course-se101',
-    termId: 'term-2026-1',
-    rosterDelegated: true,
-  },
-  {
-    id: 'class-db101-a',
-    classCode: 'DB101-A',
-    status: 'closed' as 'draft' | 'active' | 'closed',
-    courseId: 'course-db101',
-    termId: 'term-2025-2',
-    rosterDelegated: false,
-  },
+  { id: 'class-se101-a', classCode: 'SE101-A', status: 'active' as 'draft' | 'active' | 'closed', courseId: 'course-se101', termId: 'term-2026-1', rosterDelegated: true },
+  { id: 'class-db101-a', classCode: 'DB101-A', status: 'closed' as 'draft' | 'active' | 'closed', courseId: 'course-db101', termId: 'term-2025-2', rosterDelegated: false },
 ];
 
 let assignments = [
-  {
-    id: 'assign-1',
-    classId: 'class-se101-a',
-    lecturerId: 'user-l1',
-    teachingRole: 'responsible' as 'responsible' | 'supporting',
-    canManageRoster: true,
-    assignedBy: { id: 'user-a1', fullName: 'Admin One' },
-    validFrom: '2026-09-07T08:00:00.000Z',
-    validTo: null as string | null,
-    endReason: null as string | null,
-  },
-  {
-    id: 'assign-2',
-    classId: 'class-db101-a',
-    lecturerId: 'user-a1',
-    teachingRole: 'supporting' as 'responsible' | 'supporting',
-    canManageRoster: false,
-    assignedBy: { id: 'user-a1', fullName: 'Admin One' },
-    validFrom: '2026-02-15T08:00:00.000Z',
-    validTo: null as string | null,
-  },
+  { id: 'assign-1', classId: 'class-se101-a', lecturerId: 'user-l1', teachingRole: 'responsible' as 'responsible' | 'supporting', canManageRoster: true, assignedBy: { id: 'user-a1', fullName: 'Admin One' }, validFrom: '2026-09-07T08:00:00.000Z', validTo: null as string | null, endReason: null as string | null },
+  { id: 'assign-2', classId: 'class-db101-a', lecturerId: 'user-a1', teachingRole: 'supporting' as 'responsible' | 'supporting', canManageRoster: false, assignedBy: { id: 'user-a1', fullName: 'Admin One' }, validFrom: '2026-02-15T08:00:00.000Z', validTo: null as string | null },
 ];
 
-let enrollments = [
-  {
-    id: 'enr-1',
-    classId: 'class-se101-a',
-    student: {
-      id: 'user-s1',
-      studentCode: '20260001',
-      fullName: 'Student One',
-      email: 's1@lms.test',
-    },
-    status: 'active' as 'active' | 'suspended' | 'withdrawn' | 'completed',
-    statusSince: '2026-09-08T08:00:00.000Z',
-    enrolledAt: '2026-09-08T08:00:00.000Z',
-    endedAt: null as string | null,
-    history: [
-      {
-        status: 'active' as const,
-        changedBy: { id: 'user-a1', fullName: 'Admin One' },
-        changedAt: '2026-09-08T08:00:00.000Z',
-        reason: 'Roster import from Excel',
-      },
-    ],
-  },
-  {
-    id: 'enr-2',
-    classId: 'class-se101-a',
-    student: {
-      id: 'user-s2',
-      studentCode: '20260002',
-      fullName: 'Student Two',
-      email: 's2@lms.test',
-    },
-    status: 'active' as 'active' | 'suspended' | 'withdrawn' | 'completed',
-    statusSince: '2026-09-08T08:00:00.000Z',
-    enrolledAt: '2026-09-08T08:00:00.000Z',
-    endedAt: null as string | null,
-    history: [
-      {
-        status: 'active' as const,
-        changedBy: { id: 'user-a1', fullName: 'Admin One' },
-        changedAt: '2026-09-08T08:00:00.000Z',
-        reason: 'Roster import from Excel',
-      },
-    ],
-  },
+const initialHistory = [{ status: 'active' as const, changedBy: { id: 'user-a1', fullName: 'Admin One' }, changedAt: '2026-09-08T08:00:00.000Z', reason: 'Roster import from Excel' }];
+
+type EnrollmentStatus = 'active' | 'suspended' | 'withdrawn' | 'completed';
+
+type EnrollmentHistoryEntry = {
+  status: EnrollmentStatus;
+  changedBy: { id: string; fullName: string };
+  changedAt: string;
+  reason: string;
+};
+
+type Enrollment = {
+  id: string;
+  classId: string;
+  student: { id: string; studentCode: string; fullName: string; email: string };
+  status: EnrollmentStatus;
+  statusSince: string;
+  enrolledAt: string;
+  endedAt: string | null;
+  history: EnrollmentHistoryEntry[];
+};
+
+let enrollments: Enrollment[] = [
+  { id: 'enr-1', classId: 'class-se101-a', student: { id: 'user-s1', studentCode: '20260001', fullName: 'Student One', email: 's1@lms.test' }, status: 'active' as 'active' | 'suspended' | 'withdrawn' | 'completed', statusSince: '2026-09-08T08:00:00.000Z', enrolledAt: '2026-09-08T08:00:00.000Z', endedAt: null as string | null, history: initialHistory },
+  { id: 'enr-2', classId: 'class-se101-a', student: { id: 'user-s2', studentCode: '20260002', fullName: 'Student Two', email: 's2@lms.test' }, status: 'active' as 'active' | 'suspended' | 'withdrawn' | 'completed', statusSince: '2026-09-08T08:00:00.000Z', enrolledAt: '2026-09-08T08:00:00.000Z', endedAt: null as string | null, history: initialHistory },
   {
     id: 'enr-3',
     classId: 'class-se101-a',
-    student: {
-      id: 'user-s3',
-      studentCode: '20260003',
-      fullName: 'Student Three',
-      email: 's3@lms.test',
-    },
+    student: { id: 'user-s3', studentCode: '20260003', fullName: 'Student Three', email: 's3@lms.test' },
     status: 'suspended' as 'active' | 'suspended' | 'withdrawn' | 'completed',
     statusSince: '2026-10-02T10:15:00.000Z',
     enrolledAt: '2026-09-08T08:00:00.000Z',
     endedAt: null as string | null,
     history: [
-      {
-        status: 'suspended' as const,
-        changedBy: { id: 'user-l1', fullName: 'Lecturer One' },
-        changedAt: '2026-10-02T10:15:00.000Z',
-        reason: 'Tuition fee payment pending',
-      },
-      {
-        status: 'active' as const,
-        changedBy: { id: 'user-a1', fullName: 'Admin One' },
-        changedAt: '2026-09-08T08:00:00.000Z',
-        reason: 'Roster import from Excel',
-      },
+      { status: 'suspended' as const, changedBy: { id: 'user-l1', fullName: 'Lecturer One' }, changedAt: '2026-10-02T10:15:00.000Z', reason: 'Tuition fee payment pending' },
+      ...initialHistory,
     ],
   },
   {
     id: 'enr-4',
     classId: 'class-se101-a',
-    student: {
-      id: 'user-s4',
-      studentCode: '20260004',
-      fullName: 'Student Four',
-      email: 's4@lms.test',
-    },
+    student: { id: 'user-s4', studentCode: '20260004', fullName: 'Student Four', email: 's4@lms.test' },
     status: 'withdrawn' as 'active' | 'suspended' | 'withdrawn' | 'completed',
     statusSince: '2026-10-15T14:20:00.000Z',
     enrolledAt: '2026-09-08T08:00:00.000Z',
     endedAt: '2026-10-15T14:20:00.000Z',
     history: [
-      {
-        status: 'withdrawn' as const,
-        changedBy: { id: 'user-l1', fullName: 'Lecturer One' },
-        changedAt: '2026-10-15T14:20:00.000Z',
-        reason: 'Transferred to another class section',
-      },
-      {
-        status: 'active' as const,
-        changedBy: { id: 'user-a1', fullName: 'Admin One' },
-        changedAt: '2026-09-08T08:00:00.000Z',
-        reason: 'Roster import from Excel',
-      },
+      { status: 'withdrawn' as const, changedBy: { id: 'user-l1', fullName: 'Lecturer One' }, changedAt: '2026-10-15T14:20:00.000Z', reason: 'Transferred to another class section' },
+      ...initialHistory,
     ],
   },
 ];
+
+let currentSessionUser: {
+  id: string;
+  email: string;
+  fullName: string;
+  roles: ('ADMIN' | 'LECTURER' | 'STUDENT')[];
+  mustChangePassword: boolean;
+  hasLocalPassword: boolean;
+  csrfToken: string;
+} | null = null;
 
 function buildClassDetail(cls: (typeof classes)[0]) {
   const course = courses.find((c) => c.id === cls.courseId) ?? courses[0];
@@ -299,27 +127,100 @@ function buildClassDetail(cls: (typeof classes)[0]) {
 export function handleMockRequest<T>(
   method: string,
   rawPath: string,
-  body?: any,
+  rawBody?: unknown,
   isFormData = false,
 ): ApiResult<T> {
   const urlObj = new URL(rawPath, 'http://localhost');
   const pathname = urlObj.pathname.replace(/^\/api/, '');
   const searchParams = urlObj.searchParams;
   const upperMethod = method.toUpperCase();
+  const body = (rawBody ?? {}) as Record<string, unknown>;
 
   // Session / Auth
-  if (pathname === '/auth/me' || pathname === '/auth/login') {
-    return {
-      data: {
-        id: 'user-a1',
-        email: 'admin@lms.test',
-        fullName: 'Nguyen Tra My (Demo)',
-        roles: ['ADMIN', 'LECTURER', 'STUDENT'],
-        mustChangePassword: false,
-        hasLocalPassword: true,
-        csrfToken: 'demo-csrf-token',
-      } as unknown as T,
+  if (pathname === '/auth/me' && upperMethod === 'GET') {
+    if (!currentSessionUser) {
+      throw new ApiError(401, 'unauthenticated', 'Not signed in.');
+    }
+    return { data: currentSessionUser as unknown as T };
+  }
+
+  if (pathname === '/auth/login' && upperMethod === 'POST') {
+    const email = String(body?.email ?? '')
+      .trim()
+      .toLowerCase();
+    const password = String(body?.password ?? '');
+    const neutralMessage =
+      'Sign-in failed. Check your details or contact your administrator.';
+
+    const found = accounts.find((a) => a.email.toLowerCase() === email);
+    if (
+      !found ||
+      found.status !== 'active' ||
+      found.signInMethod !== 'local' ||
+      !password ||
+      password === 'wrong'
+    ) {
+      throw new ApiError(401, 'invalid_credentials', neutralMessage);
+    }
+
+    currentSessionUser = {
+      id: found.id,
+      email: found.email,
+      fullName: found.fullName,
+      roles: found.roles as ('ADMIN' | 'LECTURER' | 'STUDENT')[],
+      mustChangePassword: Boolean(found.mustChangePassword),
+      hasLocalPassword: found.signInMethod === 'local',
+      csrfToken: 'demo-csrf-token',
     };
+    return { data: currentSessionUser as unknown as T };
+  }
+
+  if (pathname === '/auth/change-password' && upperMethod === 'POST') {
+    if (!currentSessionUser) {
+      throw new ApiError(401, 'unauthenticated', 'Not signed in.');
+    }
+    const current = String(body?.currentPassword ?? '');
+    const next = String(body?.newPassword ?? '');
+    if (next.length < 10) {
+      throw new ApiError(
+        400,
+        'validation_failed',
+        'New password must be at least 10 characters.',
+      );
+    }
+    if (!current) {
+      throw new ApiError(
+        400,
+        'current_password_incorrect',
+        'Current password is required.',
+      );
+    }
+    if (next === current) {
+      throw new ApiError(
+        400,
+        'new_password_same',
+        'New password must be different from the current password.',
+      );
+    }
+    currentSessionUser = {
+      ...currentSessionUser,
+      mustChangePassword: false,
+    };
+    accounts = accounts.map((a) =>
+      a.id === currentSessionUser?.id ? { ...a, mustChangePassword: false } : a,
+    );
+    return { data: undefined as unknown as T };
+  }
+
+  if (pathname === '/auth/sign-out' && upperMethod === 'POST') {
+    currentSessionUser = null;
+    return { data: undefined as unknown as T };
+  }
+
+  // Microsoft sign-in cannot complete without an identity provider; the standalone
+  // mock reports it as unavailable so the UI shows the neutral message (NFR12).
+  if (pathname === '/auth/microsoft' && upperMethod === 'GET') {
+    throw new ApiError(503, 'unavailable', 'Microsoft sign-in is not available.');
   }
 
   if (pathname === '/departments' && upperMethod === 'GET') {
@@ -348,8 +249,8 @@ export function handleMockRequest<T>(
     const dept = departments.find((d) => d.id === body?.departmentId) ?? departments[0];
     const created = {
       id: `course-${Date.now()}`,
-      code: body.code,
-      title: body.title,
+      code: String(body.code ?? ''),
+      title: String(body.title ?? ''),
       credits: Number(body.credits),
       department: dept,
       archivedAt: null,
@@ -390,10 +291,10 @@ export function handleMockRequest<T>(
   if (pathname === '/terms' && upperMethod === 'POST') {
     const created = {
       id: `term-${Date.now()}`,
-      code: body.code,
-      name: body.name,
-      startDate: body.startDate,
-      endDate: body.endDate,
+      code: String(body.code ?? ''),
+      name: String(body.name ?? ''),
+      startDate: String(body.startDate ?? ''),
+      endDate: String(body.endDate ?? ''),
     };
     terms = [created, ...terms];
     return { data: created as unknown as T };
@@ -438,10 +339,10 @@ export function handleMockRequest<T>(
   if (pathname === '/classes' && upperMethod === 'POST') {
     const created = {
       id: `class-${Date.now()}`,
-      classCode: body.classCode,
+      classCode: String(body.classCode ?? ''),
       status: 'draft' as const,
-      courseId: body.courseId,
-      termId: body.termId,
+      courseId: String(body.courseId ?? ''),
+      termId: String(body.termId ?? ''),
       rosterDelegated: false,
     };
     classes = [...classes, created];
@@ -477,7 +378,7 @@ export function handleMockRequest<T>(
     const list = assignments
       .filter((a) => a.classId === id)
       .map((a) => {
-        const lec = accounts.find((u) => u.id === a.lecturerId) ?? accounts[1];
+        const lec = accounts.find((u) => u.id === a.lecturerId) ?? accounts[2];
         return {
           id: a.id,
           lecturer: {
@@ -502,7 +403,7 @@ export function handleMockRequest<T>(
     const created = {
       id: `assign-${Date.now()}`,
       classId,
-      lecturerId: body.lecturerId,
+      lecturerId: String(body.lecturerId ?? ''),
       teachingRole: body.teachingRole as 'responsible' | 'supporting',
       canManageRoster: false,
       assignedBy: { id: 'user-a1', fullName: 'Admin One' },
@@ -519,7 +420,9 @@ export function handleMockRequest<T>(
     const classId = replaceRespMatch[1].replace(/-stu$/, '');
     const now = new Date().toISOString();
     assignments = assignments.map((a) =>
-      a.classId === classId && a.validTo === null && (a.teachingRole === 'responsible' || a.lecturerId === body.lecturerId)
+      a.classId === classId &&
+      a.validTo === null &&
+      (a.teachingRole === 'responsible' || a.lecturerId === body.lecturerId)
         ? {
             ...a,
             validTo: now,
@@ -533,7 +436,7 @@ export function handleMockRequest<T>(
     const created = {
       id: `assign-${Date.now()}`,
       classId,
-      lecturerId: body.lecturerId,
+      lecturerId: String(body.lecturerId ?? ''),
       teachingRole: 'responsible' as const,
       canManageRoster: false,
       assignedBy: { id: 'user-a1', fullName: 'Admin One' },
@@ -550,7 +453,7 @@ export function handleMockRequest<T>(
     const assignId = endAssignMatch[1];
     const now = new Date().toISOString();
     assignments = assignments.map((a) =>
-      a.id === assignId ? { ...a, validTo: now, endReason: body?.reason ?? null } : a,
+      a.id === assignId ? { ...a, validTo: now, endReason: body?.reason ? String(body.reason) : null } : a,
     );
     return { data: assignments.find((a) => a.id === assignId) as unknown as T };
   }
@@ -646,7 +549,7 @@ export function handleMockRequest<T>(
     const now = new Date().toISOString();
     enrollments = enrollments.map((e) => {
       if (e.id !== id) return e;
-      const nextStatus = body.status;
+      const nextStatus = body.status as 'active' | 'suspended' | 'withdrawn' | 'completed';
       return {
         ...e,
         status: nextStatus,
@@ -657,7 +560,7 @@ export function handleMockRequest<T>(
             status: nextStatus,
             changedBy: { id: 'user-a1', fullName: 'Admin One' },
             changedAt: now,
-            reason: body.reason,
+            reason: String(body.reason ?? ''),
           },
           ...e.history,
         ],
@@ -688,13 +591,21 @@ export function handleMockRequest<T>(
     };
   }
 
-  // Users
+  // Users (Admin account & role management — BP7)
   if (pathname === '/users' && upperMethod === 'GET') {
     const role = searchParams.get('role');
+    const status = searchParams.get('status');
     const q = (searchParams.get('search') ?? '').toLowerCase();
     const list = accounts.filter((a) => {
       if (role && !a.roles.includes(role)) return false;
-      if (q && !a.fullName.toLowerCase().includes(q) && !a.email.toLowerCase().includes(q)) {
+      if (status && a.status !== status) return false;
+      if (
+        q &&
+        !a.fullName.toLowerCase().includes(q) &&
+        !a.email.toLowerCase().includes(q) &&
+        !(a.studentCode ?? '').toLowerCase().includes(q) &&
+        !(a.staffCode ?? '').toLowerCase().includes(q)
+      ) {
         return false;
       }
       return true;
@@ -706,23 +617,145 @@ export function handleMockRequest<T>(
   }
 
   if (pathname === '/users' && upperMethod === 'POST') {
+    const emailNorm = String(body?.email ?? '')
+      .trim()
+      .toLowerCase();
+    if (accounts.some((a) => a.email.toLowerCase() === emailNorm)) {
+      throw new ApiError(
+        409,
+        'uq_users_email',
+        'This e-mail is already used by an account.',
+      );
+    }
+    if (
+      body?.studentCode &&
+      accounts.some(
+        (a) =>
+          (a.studentCode ?? '').toLowerCase() ===
+          String(body.studentCode).trim().toLowerCase(),
+      )
+    ) {
+      throw new ApiError(409, 'uq_student_profiles_code', 'This student code is already used.');
+    }
+    if (
+      body?.staffCode &&
+      accounts.some(
+        (a) =>
+          (a.staffCode ?? '').toLowerCase() ===
+          String(body.staffCode).trim().toLowerCase(),
+      )
+    ) {
+      throw new ApiError(409, 'uq_lecturer_profiles_code', 'This staff code is already used.');
+    }
+
+    const dept = departments.find((d) => d.id === body?.departmentId) ?? departments[0];
+    const roles = Array.isArray(body?.roles) ? (body.roles as string[]) : [];
+    const hasTempPw = Boolean(body?.temporaryPassword) || roles.includes('ADMIN');
     const created = {
       id: `user-${Date.now()}`,
-      email: body.email,
-      fullName: body.fullName,
-      status: 'active' as const,
-      roles: body.roles ?? ['STUDENT'],
-      studentCode: body.studentCode ?? null,
-      staffCode: body.staffCode ?? null,
-      department: departments[0],
-      signInMethod: body.temporaryPassword ? ('local' as const) : ('microsoft' as const),
-      mustChangePassword: Boolean(body.temporaryPassword),
+      email: emailNorm,
+      fullName: String(body.fullName ?? ''),
+      status: 'active' as 'active' | 'suspended',
+      roles: roles.length ? roles : ['STUDENT'],
+      studentCode: body.studentCode ? String(body.studentCode) : null,
+      staffCode: body.staffCode ? String(body.staffCode) : null,
+      department: roles.includes('LECTURER') ? dept : null,
+      signInMethod: hasTempPw ? ('local' as const) : ('microsoft' as const),
+      mustChangePassword: hasTempPw,
       createdAt: new Date().toISOString(),
     };
-    accounts = [...accounts, created];
+    accounts = [created, ...accounts];
     return { data: created as unknown as T };
+  }
+
+  const userSuspendMatch = pathname.match(/^\/users\/([^/]+)\/suspend$/);
+  if (userSuspendMatch && upperMethod === 'POST') {
+    const id = userSuspendMatch[1];
+    if (id === currentSessionUser?.id) {
+      throw new ApiError(
+        409,
+        'cannot_change_own_access',
+        'You cannot suspend your own account.',
+      );
+    }
+    accounts = accounts.map((a) => (a.id === id ? { ...a, status: 'suspended' } : a));
+    return { data: accounts.find((a) => a.id === id) as unknown as T };
+  }
+
+  const userReactivateMatch = pathname.match(/^\/users\/([^/]+)\/reactivate$/);
+  if (userReactivateMatch && upperMethod === 'POST') {
+    const id = userReactivateMatch[1];
+    accounts = accounts.map((a) => (a.id === id ? { ...a, status: 'active' } : a));
+    return { data: accounts.find((a) => a.id === id) as unknown as T };
+  }
+
+  const userResetPwMatch = pathname.match(/^\/users\/([^/]+)\/reset-password$/);
+  if (userResetPwMatch && upperMethod === 'POST') {
+    const id = userResetPwMatch[1];
+    accounts = accounts.map((a) =>
+      a.id === id ? { ...a, signInMethod: 'local', mustChangePassword: true } : a,
+    );
+    return { data: undefined as unknown as T };
+  }
+
+  const userGrantRoleMatch = pathname.match(/^\/users\/([^/]+)\/roles$/);
+  if (userGrantRoleMatch && upperMethod === 'POST') {
+    const id = userGrantRoleMatch[1];
+    const role = String(body?.role ?? '');
+    accounts = accounts.map((a) => {
+      if (a.id !== id) return a;
+      if (a.roles.includes(role)) {
+        throw new ApiError(409, 'uq_user_roles_active', 'The account already holds this role.');
+      }
+      return {
+        ...a,
+        roles: [...a.roles, role],
+        studentCode: a.studentCode ?? (body?.studentCode ? String(body.studentCode) : null),
+        staffCode: a.staffCode ?? (body?.staffCode ? String(body.staffCode) : null),
+        department: role === 'LECTURER' ? a.department ?? departments[0] : a.department,
+      };
+    });
+    return { data: accounts.find((a) => a.id === id) as unknown as T };
+  }
+
+  const userRevokeRoleMatch = pathname.match(/^\/users\/([^/]+)\/roles\/([^/]+)$/);
+  if (userRevokeRoleMatch && upperMethod === 'DELETE') {
+    const id = userRevokeRoleMatch[1];
+    const role = userRevokeRoleMatch[2];
+    if (id === currentSessionUser?.id && role === 'ADMIN') {
+      throw new ApiError(
+        409,
+        'cannot_change_own_access',
+        'You cannot revoke your own Admin role.',
+      );
+    }
+    accounts = accounts.map((a) =>
+      a.id === id ? { ...a, roles: a.roles.filter((r) => r !== role) } : a,
+    );
+    return { data: undefined as unknown as T };
+  }
+
+  const userDetailMatch = pathname.match(/^\/users\/([^/]+)$/);
+  if (userDetailMatch && upperMethod === 'GET') {
+    const id = userDetailMatch[1];
+    const acc = accounts.find((a) => a.id === id) ?? null;
+    return { data: acc as unknown as T };
+  }
+
+  // Delegate BP2 learning materials routes
+  const isStudentCaller =
+    typeof window !== 'undefined' &&
+    window.localStorage?.getItem('lms.roleView') === 'STUDENT';
+  const materialsResult = handleMockMaterialsRequest(
+    upperMethod,
+    pathname,
+    body,
+    classes,
+    isStudentCaller,
+  );
+  if (materialsResult.matched) {
+    return { data: materialsResult.data as T };
   }
 
   return { data: [] as unknown as T };
 }
-

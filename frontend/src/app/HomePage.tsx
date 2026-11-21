@@ -9,7 +9,7 @@ export const HomePage: React.FC = () => {
   const roleView = getStoredRoleView(roles);
 
   if (roleView === 'ADMIN') {
-    return <Navigate to="/admin/users" replace />;
+    return <Navigate to="/accounts" replace />;
   }
 
   if (roleView === 'LECTURER' || roleView === 'STUDENT') {

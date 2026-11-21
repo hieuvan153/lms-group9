@@ -14,7 +14,7 @@
 
 **Use cases / function codes**: Use Case Diagram 2: Create question bank, Grant bank permission (F3.1); Create question, Edit question (F3.2); Review question version (F3.3). The use cases of Sprint 2 have no UC numbers yet (SRS version 2 is not written).
 
-**Business rules**: BR17 (a bank belongs to one course; access is an explicit grant; an edit creates a new version; only a reviewed version can be used; a version is approved by a lecturer other than its author; a user who takes an assessment has no authoring or answer-key access to it), BR1 (lecturers work only in the banks they have been granted), BR12 (the Admin role alone gives no access to answer keys), BR15 (permission changes are recorded); relationship ER5. Database rules R0 and R4 of `database/02_business_rules.sql`. Non-functional: NFR5, NFR6, NFR7.
+**Business rules**: BR17 (a bank belongs to one course; access is an explicit grant; an edit creates a new version; only a reviewed version can be used; a version is approved by a lecturer other than its author; a user who takes an assessment has no authoring or answer-key access to it), BR1 (lecturers work only in the banks they have been granted), BR12 (the Admin role alone gives no access to answer keys), BR15 (permission changes are recorded); relationship ER5. Database rules R0 and R4 of `database/02_business_rules.sql`. Non-functional: NFR5, NFR6, NFR7. Also checked by acceptance criteria of this feature: BR4 (assessment configuration), BR8 (objective grading). The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks.
 
 **Input**: Product backlog (US-3.1 to US-3.3), requirements outline (BP3), Business Rules and decision 5 of 12 Nov 2026 ("Admin creates a bank and grants manage permission; the author of a question version cannot approve it"), Use Case Diagram 2, Class Diagram 2 (QuestionBank, BankGrant, Question, QuestionVersion, QuestionOption, AcceptedAnswer), the database scripts, and the answers of the Product Owner of 13 and 14 Nov 2026 (`Questions_Human.md` A6 and C1 to C6; listed at the end of this file).
 
@@ -30,17 +30,17 @@ An Admin creates a question bank for one course and gives named lecturers a perm
 
 **Acceptance Scenarios**:
 
-1. **Given** an Admin and the course SE101, **When** the Admin creates a bank named "SE101 exam questions" for that course, **Then** the bank exists, is listed for the Admin with its course, and no lecturer sees it yet.
-2. **Given** a bank of SE101 named "SE101 exam questions", **When** the Admin creates another bank with the same name for the same course, **Then** the request is refused with the message that the name is already used in this course; the same name in another course is accepted.
-3. **Given** a bank and a lecturer without a permission on it, **When** the Admin grants the lecturer the permission "author", **Then** the lecturer sees the bank in "Question banks" with the permission "author", and the grant shows who granted it and when.
-4. **Given** a lecturer without a permission on a bank, **When** the lecturer opens the list of banks or opens the bank by its address, **Then** the bank is not listed and the address answers "Not allowed", exactly as for a bank that does not exist.
-5. **Given** a lecturer with a permission on a bank, **When** the Admin revokes it, **Then** the lecturer's next request to that bank is refused, and the grant stays in the bank's grant list with who revoked it and when.
-6. **Given** a lecturer who already holds a permission on a bank, **When** the Admin grants a second permission on the same bank, **Then** the request is refused until the current permission is revoked (one current permission per lecturer and bank).
-7. **Given** a user who does not hold the Lecturer role, **When** the Admin tries to grant that user a permission, **Then** the request is refused.
-8. **Given** a lecturer who is an active student in a class of the bank's course, **When** the Admin tries to grant that lecturer a permission on the bank, **Then** the request is refused, because a person who takes assessments of the course must not reach its answer keys (BR17). (Decided 14 Nov 2026, C6)
-9. **Given** an Admin who does not hold the Lecturer role, **When** the Admin opens the questions of a bank, **Then** the request is refused; the Admin sees only the bank's name, course and grants (BR12).
-10. **Given** a student, or a lecturer who does not hold the manage permission on the bank, **When** they try to grant or revoke a permission on it, **Then** the request is refused; the same holds for anyone who is not an Admin and tries to create a bank.
-11. **Given** a lecturer with the manage permission on a bank, **When** that lecturer grants a permission on that bank to another lecturer or revokes one, **Then** the change is made under the same checks as for the Admin (scenarios 6 to 8) and shows that lecturer as the one who granted or revoked; the lecturer cannot revoke their own grant and has no such right on any other bank. (Decided 13 Nov 2026, A6)
+1. **AC-005-US1-01** **Given** an Admin and the course SE101, **When** the Admin creates a bank named "SE101 exam questions" for that course, **Then** the bank exists, is listed for the Admin with its course, and no lecturer sees it yet. **Rules:** BR17.
+2. **AC-005-US1-02** **Given** a bank of SE101 named "SE101 exam questions", **When** the Admin creates another bank with the same name for the same course, **Then** the request is refused with the message that the name is already used in this course; the same name in another course is accepted. **Rules:** none.
+3. **AC-005-US1-03** **Given** a bank and a lecturer without a permission on it, **When** the Admin grants the lecturer the permission "author", **Then** the lecturer sees the bank in "Question banks" with the permission "author", and the grant shows who granted it and when. **Rules:** BR17.
+4. **AC-005-US1-04** **Given** a lecturer without a permission on a bank, **When** the lecturer opens the list of banks or opens the bank by its address, **Then** the bank is not listed and the address answers "Not allowed", exactly as for a bank that does not exist. **Rules:** BR1, BR17.
+5. **AC-005-US1-05** **Given** a lecturer with a permission on a bank, **When** the Admin revokes it, **Then** the lecturer's next request to that bank is refused, and the grant stays in the bank's grant list with who revoked it and when. **Rules:** BR17.
+6. **AC-005-US1-06** **Given** a lecturer who already holds a permission on a bank, **When** the Admin grants a second permission on the same bank, **Then** the request is refused until the current permission is revoked (one current permission per lecturer and bank). **Rules:** none.
+7. **AC-005-US1-07** **Given** a user who does not hold the Lecturer role, **When** the Admin tries to grant that user a permission, **Then** the request is refused. **Rules:** BR17.
+8. **AC-005-US1-08** **Given** a lecturer who is an active student in a class of the bank's course, **When** the Admin tries to grant that lecturer a permission on the bank, **Then** the request is refused, because a person who takes assessments of the course must not reach its answer keys (BR17). (Decided 14 Nov 2026, C6) **Rules:** BR17.
+9. **AC-005-US1-09** **Given** an Admin who does not hold the Lecturer role, **When** the Admin opens the questions of a bank, **Then** the request is refused; the Admin sees only the bank's name, course and grants (BR12). **Rules:** BR12.
+10. **AC-005-US1-10** **Given** a student, or a lecturer who does not hold the manage permission on the bank, **When** they try to grant or revoke a permission on it, **Then** the request is refused; the same holds for anyone who is not an Admin and tries to create a bank. **Rules:** BR17.
+11. **AC-005-US1-11** **Given** a lecturer with the manage permission on a bank, **When** that lecturer grants a permission on that bank to another lecturer or revokes one, **Then** the change is made under the same checks as for the Admin (scenarios 6 to 8) and shows that lecturer as the one who granted or revoked; the lecturer cannot revoke their own grant and has no such right on any other bank. (Decided 13 Nov 2026, A6) **Rules:** BR17.
 
 ---
 
@@ -56,20 +56,20 @@ The type "multiple answers" was added by the Product Owner on 14 Nov 2026 (C3). 
 
 **Acceptance Scenarios**:
 
-1. **Given** a lecturer with the author permission on a bank, **When** the lecturer saves a single-choice question with a prompt, four options and one option marked correct, **Then** the question exists in the bank with version 1 in the state "draft", written by that lecturer.
-2. **Given** the same lecturer, **When** the lecturer saves a single-choice question with fewer than two options, with no correct option, or with two correct options, **Then** the save is refused with the reason and nothing is stored.
-3. **Given** the same lecturer, **When** the lecturer saves a true/false question and marks "True" as correct, **Then** version 1 is stored with the two options "True" and "False" and "True" as the correct one.
-4. **Given** the same lecturer, **When** the lecturer saves a fill-in-the-blank question with the accepted answers "Scrum" and "SCRUM framework", "match case" off and "ignore extra spaces" on, **Then** version 1 is stored with both accepted answers and both rules.
-5. **Given** the same lecturer, **When** the lecturer saves a fill-in-the-blank question without an accepted answer, or with the same accepted answer twice, **Then** the save is refused with the reason.
-6. **Given** a question with version 1 in the state "draft", **When** a lecturer with the author permission changes the prompt and saves, **Then** version 2 is created as a draft with the new content and version 1 is unchanged.
-7. **Given** a question whose version 1 is approved, **When** a lecturer with the author permission edits the question and saves, **Then** a new draft version is created and the approved version keeps its content, its answer key and its state; there is no way to change an approved version.
-8. **Given** a lecturer with only the use permission, **When** the lecturer tries to create or edit a question, **Then** the request is refused.
-9. **Given** a lecturer with only the use permission, **When** the lecturer opens the bank, **Then** only questions that have an approved version are listed and only the approved versions are shown.
-10. **Given** two lecturers who save a new version of the same question at the same moment, **When** both requests arrive, **Then** one version is stored and the other lecturer is told that another version was just saved and to reload.
-11. **Given** a question of one type, **When** a new version is saved, **Then** it has the same type; the type of a question is chosen when the question is created. (Decided 14 Nov 2026, C3)
-12. **Given** a lecturer with the author permission, **When** the lecturer saves a multiple-answers question with a prompt, four options and two of them marked correct, **Then** version 1 is stored as a draft of the type "multiple answers" with the four options and both correct marks. (Needs SCR-1)
-13. **Given** the same lecturer, **When** the lecturer saves a multiple-answers question with fewer than two options or with no option marked correct, **Then** the save is refused with the reason and nothing is stored; with exactly one correct option, or with every option marked correct, the save is accepted. (Needs SCR-1)
-14. **Given** a question that was created with the wrong type (for example single choice instead of multiple answers), **When** the lecturer opens "Edit", **Then** the type is shown as fixed text and cannot be changed; the lecturer creates a new question of the right type and archives the old one (story 5). (Decided 14 Nov 2026, C3)
+1. **AC-005-US2-01** **Given** a lecturer with the author permission on a bank, **When** the lecturer saves a single-choice question with a prompt, four options and one option marked correct, **Then** the question exists in the bank with version 1 in the state "draft", written by that lecturer. **Rules:** none.
+2. **AC-005-US2-02** **Given** the same lecturer, **When** the lecturer saves a single-choice question with fewer than two options, with no correct option, or with two correct options, **Then** the save is refused with the reason and nothing is stored. **Rules:** none.
+3. **AC-005-US2-03** **Given** the same lecturer, **When** the lecturer saves a true/false question and marks "True" as correct, **Then** version 1 is stored with the two options "True" and "False" and "True" as the correct one. **Rules:** none.
+4. **AC-005-US2-04** **Given** the same lecturer, **When** the lecturer saves a fill-in-the-blank question with the accepted answers "Scrum" and "SCRUM framework", "match case" off and "ignore extra spaces" on, **Then** version 1 is stored with both accepted answers and both rules. **Rules:** BR8.
+5. **AC-005-US2-05** **Given** the same lecturer, **When** the lecturer saves a fill-in-the-blank question without an accepted answer, or with the same accepted answer twice, **Then** the save is refused with the reason. **Rules:** none.
+6. **AC-005-US2-06** **Given** a question with version 1 in the state "draft", **When** a lecturer with the author permission changes the prompt and saves, **Then** version 2 is created as a draft with the new content and version 1 is unchanged. **Rules:** BR17.
+7. **AC-005-US2-07** **Given** a question whose version 1 is approved, **When** a lecturer with the author permission edits the question and saves, **Then** a new draft version is created and the approved version keeps its content, its answer key and its state; there is no way to change an approved version. **Rules:** BR17.
+8. **AC-005-US2-08** **Given** a lecturer with only the use permission, **When** the lecturer tries to create or edit a question, **Then** the request is refused. **Rules:** BR17.
+9. **AC-005-US2-09** **Given** a lecturer with only the use permission, **When** the lecturer opens the bank, **Then** only questions that have an approved version are listed and only the approved versions are shown. **Rules:** BR17.
+10. **AC-005-US2-10** **Given** two lecturers who save a new version of the same question at the same moment, **When** both requests arrive, **Then** one version is stored and the other lecturer is told that another version was just saved and to reload. **Rules:** none.
+11. **AC-005-US2-11** **Given** a question of one type, **When** a new version is saved, **Then** it has the same type; the type of a question is chosen when the question is created. (Decided 14 Nov 2026, C3) **Rules:** BR8.
+12. **AC-005-US2-12** **Given** a lecturer with the author permission, **When** the lecturer saves a multiple-answers question with a prompt, four options and two of them marked correct, **Then** version 1 is stored as a draft of the type "multiple answers" with the four options and both correct marks. (Needs SCR-1) **Rules:** BR8.
+13. **AC-005-US2-13** **Given** the same lecturer, **When** the lecturer saves a multiple-answers question with fewer than two options or with no option marked correct, **Then** the save is refused with the reason and nothing is stored; with exactly one correct option, or with every option marked correct, the save is accepted. (Needs SCR-1) **Rules:** none.
+14. **AC-005-US2-14** **Given** a question that was created with the wrong type (for example single choice instead of multiple answers), **When** the lecturer opens "Edit", **Then** the type is shown as fixed text and cannot be changed; the lecturer creates a new question of the right type and archives the old one (story 5). (Decided 14 Nov 2026, C3) **Rules:** BR8.
 
 ---
 
@@ -83,13 +83,13 @@ A lecturer with the manage permission reads a draft version written by another l
 
 **Acceptance Scenarios**:
 
-1. **Given** a draft version written by lecturer L2 and a lecturer L1 with the manage permission on the bank, **When** L1 approves the version, **Then** its state is "approved", L1 and the time of approval are recorded, and the version is offered when questions are selected for an assessment.
-2. **Given** a draft version written by a lecturer who holds the manage permission, **When** that lecturer tries to approve their own version, **Then** the request is refused with the message that the author cannot approve their own version, and the version stays a draft.
-3. **Given** a lecturer with the author or use permission, **When** the lecturer tries to approve a version, **Then** the request is refused.
-4. **Given** a version that is already approved or retired, **When** a lecturer with the manage permission approves it again, **Then** the request is refused and nothing changes.
-5. **Given** a draft version, **When** a lecturer lists the questions that can be selected for an assessment, **Then** the draft is not offered.
-6. **Given** a question with an approved version 1 and a newer draft version 2, **When** a lecturer with the manage permission approves version 2, **Then** both versions are approved and both can be selected; version 1 is unchanged.
-7. **Given** a draft version of a multiple-answers question, **When** a lecturer with the manage permission opens it for review, **Then** the lecturer sees the type "Multiple answers", every option in its order with each correct option marked, and the note that a student gets the mark only by ticking exactly the marked options; "Approve" works as for the other types. (Needs SCR-1)
+1. **AC-005-US3-01** **Given** a draft version written by lecturer L2 and a lecturer L1 with the manage permission on the bank, **When** L1 approves the version, **Then** its state is "approved", L1 and the time of approval are recorded, and the version is offered when questions are selected for an assessment. **Rules:** BR17.
+2. **AC-005-US3-02** **Given** a draft version written by a lecturer who holds the manage permission, **When** that lecturer tries to approve their own version, **Then** the request is refused with the message that the author cannot approve their own version, and the version stays a draft. **Rules:** BR17.
+3. **AC-005-US3-03** **Given** a lecturer with the author or use permission, **When** the lecturer tries to approve a version, **Then** the request is refused. **Rules:** BR17.
+4. **AC-005-US3-04** **Given** a version that is already approved or retired, **When** a lecturer with the manage permission approves it again, **Then** the request is refused and nothing changes. **Rules:** none.
+5. **AC-005-US3-05** **Given** a draft version, **When** a lecturer lists the questions that can be selected for an assessment, **Then** the draft is not offered. **Rules:** BR17.
+6. **AC-005-US3-06** **Given** a question with an approved version 1 and a newer draft version 2, **When** a lecturer with the manage permission approves version 2, **Then** both versions are approved and both can be selected; version 1 is unchanged. **Rules:** BR17.
+7. **AC-005-US3-07** **Given** a draft version of a multiple-answers question, **When** a lecturer with the manage permission opens it for review, **Then** the lecturer sees the type "Multiple answers", every option in its order with each correct option marked, and the note that a student gets the mark only by ticking exactly the marked options; "Approve" works as for the other types. (Needs SCR-1) **Rules:** none.
 
 ---
 
@@ -103,10 +103,10 @@ A lecturer with the manage permission retires an approved version that should no
 
 **Acceptance Scenarios**:
 
-1. **Given** an approved version, **When** a lecturer with the manage permission retires it, **Then** its state is "retired", it is no longer offered when questions are selected for an assessment, and an assessment that already contains it is unchanged.
-2. **Given** a draft version, **When** a lecturer with the manage permission tries to retire it, **Then** the request is refused.
-3. **Given** a retired version, **When** anyone tries to approve it again or to change it, **Then** the request is refused.
-4. **Given** a lecturer with the author or use permission, **When** the lecturer tries to retire a version, **Then** the request is refused.
+1. **AC-005-US4-01** **Given** an approved version, **When** a lecturer with the manage permission retires it, **Then** its state is "retired", it is no longer offered when questions are selected for an assessment, and an assessment that already contains it is unchanged. **Rules:** BR17.
+2. **AC-005-US4-02** **Given** a draft version, **When** a lecturer with the manage permission tries to retire it, **Then** the request is refused. **Rules:** none.
+3. **AC-005-US4-03** **Given** a retired version, **When** anyone tries to approve it again or to change it, **Then** the request is refused. **Rules:** none.
+4. **AC-005-US4-04** **Given** a lecturer with the author or use permission, **When** the lecturer tries to retire a version, **Then** the request is refused. **Rules:** BR17.
 
 ---
 
@@ -120,13 +120,13 @@ A lecturer with the author or manage permission archives a question that should 
 
 **Acceptance Scenarios**:
 
-1. **Given** a question in a bank, **When** a lecturer with the author or manage permission archives it and confirms, **Then** the question is marked archived with the time, it is no longer shown in the question list of the bank and no longer offered when questions are selected for an assessment; its versions keep their content and state.
-2. **Given** an archived question whose approved version is already an item of an assessment, **When** the assessment is opened, taken or marked, **Then** nothing has changed for that assessment.
-3. **Given** an archived question, **When** a lecturer saves a new version of it or approves one of its drafts, **Then** the request is refused with the message that the question is archived.
-4. **Given** an archived question, **When** a lecturer with a permission on the bank turns on the filter "Archived", **Then** the question is listed with the label "Archived" and can be opened and read under the usual rule (use: approved versions only).
-5. **Given** a lecturer with only the use permission, **When** the lecturer tries to archive a question, **Then** the request is refused.
-6. **Given** an archived question, **When** a lecturer archives it again, **Then** the request is refused and nothing changes.
-7. **Given** any user, **When** they look for a way to delete a question or a version, **Then** there is none: no screen and no request removes a question (BR15, no deletion).
+1. **AC-005-US5-01** **Given** a question in a bank, **When** a lecturer with the author or manage permission archives it and confirms, **Then** the question is marked archived with the time, it is no longer shown in the question list of the bank and no longer offered when questions are selected for an assessment; its versions keep their content and state. **Rules:** BR15.
+2. **AC-005-US5-02** **Given** an archived question whose approved version is already an item of an assessment, **When** the assessment is opened, taken or marked, **Then** nothing has changed for that assessment. **Rules:** BR4.
+3. **AC-005-US5-03** **Given** an archived question, **When** a lecturer saves a new version of it or approves one of its drafts, **Then** the request is refused with the message that the question is archived. **Rules:** none.
+4. **AC-005-US5-04** **Given** an archived question, **When** a lecturer with a permission on the bank turns on the filter "Archived", **Then** the question is listed with the label "Archived" and can be opened and read under the usual rule (use: approved versions only). **Rules:** none.
+5. **AC-005-US5-05** **Given** a lecturer with only the use permission, **When** the lecturer tries to archive a question, **Then** the request is refused. **Rules:** BR17.
+6. **AC-005-US5-06** **Given** an archived question, **When** a lecturer archives it again, **Then** the request is refused and nothing changes. **Rules:** none.
+7. **AC-005-US5-07** **Given** any user, **When** they look for a way to delete a question or a version, **Then** there is none: no screen and no request removes a question (BR15, no deletion). **Rules:** BR15.
 
 ---
 

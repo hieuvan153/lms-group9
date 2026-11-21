@@ -20,6 +20,16 @@ describe('BP1 rule messages', () => {
     expect(RULE_MESSAGES[ruleId]).toEqual(expect.any(String));
   });
 
+  it.each([
+    'uq_users_email',
+    'uq_student_profiles_code',
+    'uq_lecturer_profiles_code',
+    'uq_user_roles_active',
+    'user_roles_revoked_once',
+  ])('has a message for the account rule %s', (ruleId) => {
+    expect(RULE_MESSAGES[ruleId]).toEqual(expect.any(String));
+  });
+
   it('gives the same archive advice regardless of what refers to a course', () => {
     const message = 'The course is in use and cannot be deleted. Archive it instead.';
     expect(RULE_MESSAGES.classes_course_id_fkey).toBe(message);

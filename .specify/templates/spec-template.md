@@ -31,10 +31,16 @@
 
 **Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
 
+<!--
+  LMS Group 9: every scenario has a stable id AC-<feature>-US<story>-<nn> and ends with
+  **Rules:** naming the business rules of docs/requirements/business-rules.md it checks, or none.
+  Ids are never renumbered or reused (specs/README.md, "Traceability").
+-->
+
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **AC-[feature]-US1-01** **Given** [initial state], **When** [action], **Then** [expected outcome] **Rules:** [BRx, BRy | none].
+2. **AC-[feature]-US1-02** **Given** [initial state], **When** [action], **Then** [expected outcome] **Rules:** [BRx, BRy | none].
 
 ---
 
@@ -48,7 +54,7 @@
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **AC-[feature]-US2-01** **Given** [initial state], **When** [action], **Then** [expected outcome] **Rules:** [BRx, BRy | none].
 
 ---
 
@@ -62,7 +68,7 @@
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **AC-[feature]-US3-01** **Given** [initial state], **When** [action], **Then** [expected outcome] **Rules:** [BRx, BRy | none].
 
 ---
 

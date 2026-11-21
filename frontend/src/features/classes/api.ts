@@ -127,7 +127,7 @@ export interface ClassTabRoute {
   path: string;
   label: string;
   element: React.ReactNode;
-  visible?: (classDetail: ClassDetail, user: CurrentUser) => boolean;
+  visible?: (classDetail: ClassDetail, user: CurrentUser | null) => boolean;
 }
 
 export interface PaginatedResult<T> {

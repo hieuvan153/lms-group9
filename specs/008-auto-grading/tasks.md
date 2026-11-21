@@ -168,41 +168,41 @@ The feature is small (27 tasks, of which T022 to T027 wait for SCR-1); its risk 
 
 ## Acceptance scenarios and their tests
 
-| Story | Scenario | Test |
+| Acceptance criterion | Scenario | Test |
 |---|---|---|
-| US1 | 1 result rows | `grading.service.spec.ts` "graded"; `grading-flow.api-spec.ts` |
-| US1 | 2 submitted automatically | `grading.service.spec.ts` "auto_submitted" |
-| US1 | 3 unanswered | `grading.rules.spec.ts` "no response", "both null"; `grading.service.spec.ts` "no response at all" |
-| US1 | 4 decimals | `grading.rules.spec.ts` "2.50, 0.25"; `grading.service.spec.ts` "2.75" |
-| US1 | 5 frozen version | `grading-input.spec.ts` "after version 2"; `grading.service.spec.ts` "retired" |
-| US1 | 6 triggered twice | `grading.service.spec.ts` "already_graded"; `grading-concurrency.api-spec.ts` |
-| US1 | 7 in progress | `grading.service.spec.ts` "skipped"; `grading-sweep.spec.ts` |
-| US1 | 8 within 30 seconds | `grading.job.spec.ts` "interval"; quickstart.md part E step 1 (T020) |
-| US1 | 9 immutable | `grading.service.spec.ts` "refused" |
-| US2 | 1 case off, spaces on | `grading.rules.spec.ts` table; `grading.service.spec.ts` "fill-in" |
-| US2 | 2 case on | `grading.rules.spec.ts` table |
-| US2 | 3 spaces on and off | `grading.rules.spec.ts` table "daily scrum" |
-| US2 | 4 several accepted answers | `grading.rules.spec.ts` "stand-up / standup" |
-| US2 | 5 no match | `grading.rules.spec.ts` "Scrum master"; `grading.service.spec.ts` |
-| US2 | 6 empty or spaces only | `grading.rules.spec.ts` "empty", "spaces only" |
-| US2 | 7 accented letters | `grading.rules.spec.ts` "Hà Nội NFC / NFD" |
-| US2 | 8 frozen rules | `grading.service.spec.ts` "newer version with match case on" |
-| US3 | 1 all wrong is zero | `grading-sweep.spec.ts` "total 0.00" |
-| US3 | 2 not graded has no result | `grading-sweep.spec.ts` "no row" |
-| US3 | 3 cancelled before grading | `grading-sweep.spec.ts` "cancelled"; `grading.service.spec.ts` "cancelled skipped" |
-| US3 | 4 one fault does not stop the others | `grading-sweep.spec.ts` "failed 1", "next run" |
-| US3 | 5 after a restart | `grading.job.spec.ts` "tick at start"; quickstart.md part C (T020) |
-| US3 | 6 submission unaffected | `grading-flow.api-spec.ts` "stub throws" |
-| US3 | 7 mark per question, total = sum | `grading.service.spec.ts`; `grading-performance.api-spec.ts` (rule `results_marks_consistent` not raised); quickstart.md part D step 6 |
-| US3 | 8 30 × 20 within 60 seconds | `grading-performance.api-spec.ts` |
-| US3 | 9 cancelled after grading | `grading.service.spec.ts` "then set to cancelled"; `grading-sweep.spec.ts` "cancelled afterwards", "no result with status cancelled"; quickstart.md part C steps 6 and 7 (T020) |
-| US4 | 1 exactly the correct options | `grading.rules.spec.ts` "{A, C}", "{C, A}" (blocked by SCR-1, as all rows of US4) |
-| US4 | 2 a correct option missing | `grading.rules.spec.ts` "{A}" |
-| US4 | 3 a wrong option ticked as well | `grading.rules.spec.ts` "{A, C, D}" |
-| US4 | 4 nothing ticked | `grading.rules.spec.ts` "nothing ticked", "no response" |
-| US4 | 5 one correct option | `grading.rules.spec.ts` "one correct option" |
-| US4 | 6 frozen version | `grading-input.spec.ts` "another set of correct options" |
-| US4 | 7 four types in one attempt | `grading.service.spec.ts` "one item of each of the four types"; quickstart.md part F (T027) |
+| AC-008-US1-01 | result rows | `grading.service.spec.ts` "graded"; `grading-flow.api-spec.ts` |
+| AC-008-US1-02 | submitted automatically | `grading.service.spec.ts` "auto_submitted" |
+| AC-008-US1-03 | unanswered | `grading.rules.spec.ts` "no response", "both null"; `grading.service.spec.ts` "no response at all" |
+| AC-008-US1-04 | decimals | `grading.rules.spec.ts` "2.50, 0.25"; `grading.service.spec.ts` "2.75" |
+| AC-008-US1-05 | frozen version | `grading-input.spec.ts` "after version 2"; `grading.service.spec.ts` "retired" |
+| AC-008-US1-06 | triggered twice | `grading.service.spec.ts` "already_graded"; `grading-concurrency.api-spec.ts` |
+| AC-008-US1-07 | in progress | `grading.service.spec.ts` "skipped"; `grading-sweep.spec.ts` |
+| AC-008-US1-08 | within 30 seconds | `grading.job.spec.ts` "interval"; quickstart.md part E step 1 (T020) |
+| AC-008-US1-09 | immutable | `grading.service.spec.ts` "refused" |
+| AC-008-US2-01 | case off, spaces on | `grading.rules.spec.ts` table; `grading.service.spec.ts` "fill-in" |
+| AC-008-US2-02 | case on | `grading.rules.spec.ts` table |
+| AC-008-US2-03 | spaces on and off | `grading.rules.spec.ts` table "daily scrum" |
+| AC-008-US2-04 | several accepted answers | `grading.rules.spec.ts` "stand-up / standup" |
+| AC-008-US2-05 | no match | `grading.rules.spec.ts` "Scrum master"; `grading.service.spec.ts` |
+| AC-008-US2-06 | empty or spaces only | `grading.rules.spec.ts` "empty", "spaces only" |
+| AC-008-US2-07 | accented letters | `grading.rules.spec.ts` "Hà Nội NFC / NFD" |
+| AC-008-US2-08 | frozen rules | `grading.service.spec.ts` "newer version with match case on" |
+| AC-008-US3-01 | all wrong is zero | `grading-sweep.spec.ts` "total 0.00" |
+| AC-008-US3-02 | not graded has no result | `grading-sweep.spec.ts` "no row" |
+| AC-008-US3-03 | cancelled before grading | `grading-sweep.spec.ts` "cancelled"; `grading.service.spec.ts` "cancelled skipped" |
+| AC-008-US3-04 | one fault does not stop the others | `grading-sweep.spec.ts` "failed 1", "next run" |
+| AC-008-US3-05 | after a restart | `grading.job.spec.ts` "tick at start"; quickstart.md part C (T020) |
+| AC-008-US3-06 | submission unaffected | `grading-flow.api-spec.ts` "stub throws" |
+| AC-008-US3-07 | mark per question, total = sum | `grading.service.spec.ts`; `grading-performance.api-spec.ts` (rule `results_marks_consistent` not raised); quickstart.md part D step 6 |
+| AC-008-US3-08 | 30 × 20 within 60 seconds | `grading-performance.api-spec.ts` |
+| AC-008-US3-09 | cancelled after grading | `grading.service.spec.ts` "then set to cancelled"; `grading-sweep.spec.ts` "cancelled afterwards", "no result with status cancelled"; quickstart.md part C steps 6 and 7 (T020) |
+| AC-008-US4-01 | exactly the correct options | `grading.rules.spec.ts` "{A, C}", "{C, A}" (blocked by SCR-1, as all rows of US4) |
+| AC-008-US4-02 | a correct option missing | `grading.rules.spec.ts` "{A}" |
+| AC-008-US4-03 | a wrong option ticked as well | `grading.rules.spec.ts` "{A, C, D}" |
+| AC-008-US4-04 | nothing ticked | `grading.rules.spec.ts` "nothing ticked", "no response" |
+| AC-008-US4-05 | one correct option | `grading.rules.spec.ts` "one correct option" |
+| AC-008-US4-06 | frozen version | `grading-input.spec.ts` "another set of correct options" |
+| AC-008-US4-07 | four types in one attempt | `grading.service.spec.ts` "one item of each of the four types"; quickstart.md part F (T027) |
 | – | FR-019 nothing shown or notified | `grading-flow.api-spec.ts` "no mark in student responses", "no notification" |
 | – | FR-020 no answers in logs | `grading.service.spec.ts` "logger" |
 | – | FR-022 no result state "cancelled" is written | `grading-sweep.spec.ts` "no result with status cancelled" |
