@@ -67,8 +67,7 @@ export class MaterialsService {
     user: MaterialActor,
     category?: string,
   ): Promise<'lecturer' | 'admin'> {
-    if (user.roles.includes('LECTURER') && (await this.policy.isTeachingCourse(user.id, courseId)))
-      return 'lecturer';
+    if (await this.policy.isTeachingCourse(user, courseId)) return 'lecturer';
     if (user.roles.includes('ADMIN') && (category === undefined || category === 'syllabus')) {
       if (!(await this.prisma.courses.findUnique({ where: { id: courseId } }))) throw notFound();
       return 'admin';

@@ -10,8 +10,9 @@ import { DbClock } from '../prisma/db-clock.js';
 import { ruleIdOf } from '../prisma/db-error.js';
 import type { Prisma, material_publications } from '../generated/prisma/client.js';
 import { setTimeout as delay } from 'node:timers/promises';
-import { TestMaterialsAccess } from '../../test/materials/test-access.js';
-import type { MaterialActor, MaterialRole as Role } from './materials-access.js';
+import { ClassPolicy } from '../policy/class-policy.service.js';
+import type { RoleType as Role } from '../auth/current-user.js';
+import type { MaterialActor } from './materials-access.js';
 import { LocalVolumeStorage } from './local-volume-storage.js';
 import { MaterialsService } from './materials.service.js';
 import {
@@ -32,7 +33,7 @@ describe('MaterialsService transactions and business decisions', () => {
     const clock = new DbClock(prisma);
     service = new MaterialsService(
       prisma,
-      new TestMaterialsAccess(prisma, clock),
+      new ClassPolicy(prisma, clock),
       clock,
       new LocalVolumeStorage(new ConfigService({ FILES_DIR: root })),
     );
@@ -47,6 +48,7 @@ describe('MaterialsService transactions and business decisions', () => {
   ): MaterialActor => ({
     id: user.id,
     roles: [role],
+    ip: null,
   });
   async function file(name: string): Promise<Express.Multer.File> {
     const path = join(root, randomUUID());
@@ -92,7 +94,7 @@ describe('MaterialsService transactions and business decisions', () => {
       let savedKey: string | undefined;
       const candidate = new MaterialsService(
         prisma,
-        new TestMaterialsAccess(prisma, new DbClock(prisma)),
+        new ClassPolicy(prisma, new DbClock(prisma)),
         new DbClock(prisma),
         {
           save: async (key, path) => {
@@ -141,7 +143,7 @@ describe('MaterialsService transactions and business decisions', () => {
     const clock = new DbClock(racingDb);
     const racing = new MaterialsService(
       racingDb,
-      new TestMaterialsAccess(racingDb, clock),
+      new ClassPolicy(racingDb, clock),
       clock,
       new LocalVolumeStorage(new ConfigService({ FILES_DIR: root })),
     );

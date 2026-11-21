@@ -15,9 +15,8 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { MaterialActor } from './materials-access.js';
-import type { MaterialActor as User } from './materials-access.js';
-import { MaterialsGuard, MaterialUploadGuard } from './materials.guard.js';
+import { CurrentUser } from '../auth/current-user.js';
+import { MaterialUploadGuard } from './materials.guard.js';
 import { MaterialsService } from './materials.service.js';
 import { MaterialUploadInterceptor } from './upload.interceptor.js';
 import {
@@ -31,14 +30,13 @@ import {
 } from './dto/materials.dto.js';
 
 @Controller()
-@UseGuards(MaterialsGuard)
 export class MaterialsController {
   constructor(private readonly materials: MaterialsService) {}
   @Get('courses/:courseId/materials')
   list(
     @Param('courseId', ParseUUIDPipe) id: string,
     @Query() query: ListMaterialsDto,
-    @MaterialActor() user: User,
+    @CurrentUser() user: CurrentUser,
   ) {
     return this.materials.listForCourse(id, user, query);
   }
@@ -49,12 +47,12 @@ export class MaterialsController {
     @Param('courseId', ParseUUIDPipe) id: string,
     @Body() dto: CreateMaterialDto,
     @UploadedFile() file: Express.Multer.File | undefined,
-    @MaterialActor() user: User,
+    @CurrentUser() user: CurrentUser,
   ) {
     return this.materials.createMaterial(id, dto, file, user);
   }
   @Get('materials/:materialId')
-  get(@Param('materialId', ParseUUIDPipe) id: string, @MaterialActor() user: User) {
+  get(@Param('materialId', ParseUUIDPipe) id: string, @CurrentUser() user: CurrentUser) {
     return this.materials.getMaterial(id, user);
   }
   @Post('materials/:materialId/versions')
@@ -64,7 +62,7 @@ export class MaterialsController {
     @Param('materialId', ParseUUIDPipe) id: string,
     @Body() dto: UploadVersionDto,
     @UploadedFile() file: Express.Multer.File | undefined,
-    @MaterialActor() user: User,
+    @CurrentUser() user: CurrentUser,
   ) {
     return this.materials.addVersion(id, dto, file, user);
   }
@@ -74,19 +72,19 @@ export class MaterialsController {
   versionFile(
     @Param('versionId', ParseUUIDPipe) id: string,
     @Query('download') download: string,
-    @MaterialActor() user: User,
+    @CurrentUser() user: CurrentUser,
   ) {
     return this.materials.openVersionFile(id, user, download === '1');
   }
   @Get('classes/:classId/publications')
-  listClass(@Param('classId', ParseUUIDPipe) id: string, @MaterialActor() user: User) {
+  listClass(@Param('classId', ParseUUIDPipe) id: string, @CurrentUser() user: CurrentUser) {
     return this.materials.listForClass(id, user);
   }
   @Post('classes/:classId/placements')
   place(
     @Param('classId', ParseUUIDPipe) id: string,
     @Body() dto: PlaceMaterialDto,
-    @MaterialActor() user: User,
+    @CurrentUser() user: CurrentUser,
   ) {
     return this.materials.place(id, dto, user);
   }
@@ -94,7 +92,7 @@ export class MaterialsController {
   async publish(
     @Param('classId', ParseUUIDPipe) id: string,
     @Body() dto: PublishMaterialDto,
-    @MaterialActor() user: User,
+    @CurrentUser() user: CurrentUser,
     @Res({ passthrough: true }) response: Response,
   ) {
     const result = await this.materials.publish(id, dto, user);
@@ -102,14 +100,14 @@ export class MaterialsController {
     return result.publication;
   }
   @Get('publications/:publicationId')
-  publication(@Param('publicationId', ParseUUIDPipe) id: string, @MaterialActor() user: User) {
+  publication(@Param('publicationId', ParseUUIDPipe) id: string, @CurrentUser() user: CurrentUser) {
     return this.materials.getPublication(id, user);
   }
   @Patch('publications/:publicationId')
   update(
     @Param('publicationId', ParseUUIDPipe) id: string,
     @Body() dto: UpdatePublicationDto,
-    @MaterialActor() user: User,
+    @CurrentUser() user: CurrentUser,
   ) {
     return this.materials.updatePublication(id, dto, user);
   }
@@ -117,14 +115,14 @@ export class MaterialsController {
   switch(
     @Param('publicationId', ParseUUIDPipe) id: string,
     @Body() dto: SwitchVersionDto,
-    @MaterialActor() user: User,
+    @CurrentUser() user: CurrentUser,
   ) {
     return this.materials.switchVersion(id, dto, user);
   }
   @Post('publications/:publicationId/hide')
   async hide(
     @Param('publicationId', ParseUUIDPipe) id: string,
-    @MaterialActor() user: User,
+    @CurrentUser() user: CurrentUser,
     @Res({ passthrough: true }) response: Response,
   ) {
     response.status(200);
@@ -133,14 +131,14 @@ export class MaterialsController {
   @Post('publications/:publicationId/show')
   async show(
     @Param('publicationId', ParseUUIDPipe) id: string,
-    @MaterialActor() user: User,
+    @CurrentUser() user: CurrentUser,
     @Res({ passthrough: true }) response: Response,
   ) {
     response.status(200);
     return this.materials.setHidden(id, user, false);
   }
   @Get('publications/:publicationId/history')
-  history(@Param('publicationId', ParseUUIDPipe) id: string, @MaterialActor() user: User) {
+  history(@Param('publicationId', ParseUUIDPipe) id: string, @CurrentUser() user: CurrentUser) {
     return this.materials.history(id, user);
   }
   @Get('publications/:publicationId/file')
@@ -149,7 +147,7 @@ export class MaterialsController {
   file(
     @Param('publicationId', ParseUUIDPipe) id: string,
     @Query('download') download: string,
-    @MaterialActor() user: User,
+    @CurrentUser() user: CurrentUser,
   ) {
     return this.materials.openFile(id, user, download === '1');
   }

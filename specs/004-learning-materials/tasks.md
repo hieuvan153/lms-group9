@@ -31,7 +31,7 @@ description: "Task list for feature 004 Learning materials"
 
 The tester writes the Playwright journeys and the decision-table test from test plan section 5.3; the backend developer reviews them.
 
-Implementation note (review revision, 19 Nov 2026): backend API cases are consolidated in `backend/test/materials/materials.api-spec.ts`, with transactional service cases beside the service. DTOs are grouped in `dto/materials.dto.ts`. The cases and class names still trace to the task ids. Main's shared infrastructure/factories are retained; material scenario/session helpers and the fixture adapter are under `test/materials/`. Production authorization remains a feature-002 dependency: material routes refuse access until its adapter is wired. Completed implementation entries below do not claim that integration, browser acceptance or T061's team decisions are complete. See `docs/api/learning-materials.md` and the verification record.
+Implementation note (review revision, 21 Nov 2026): backend API cases are consolidated in `backend/test/materials/materials.api-spec.ts`, with transactional service cases beside the service. DTOs are grouped in `dto/materials.dto.ts`. The cases and class names still trace to the task ids. Main's shared infrastructure/factories are retained; material scenario helpers are under `test/materials/`. Feature 002 is now merged and wired through its global session/CSRF guards, CurrentUser and ClassPolicy (T080). Duplicate fixture authentication/policy and cookie-signing code is removed. Completed implementation entries do not claim browser acceptance or T061's team decisions. See `docs/api/learning-materials.md` and the verification record.
 
 ---
 
@@ -271,10 +271,10 @@ The client tasks T022, T039, T040, T054, T055 and T066 name these tests in their
 - [x] T070 Check course/material access in `materials.guard.ts` before the upload interceptor → verify: the API regression spies on the upload interceptor, sees zero calls for refused course/material access and one for an allowed upload. Admin category validation is performed after multipart parsing (T077).
 - [x] T071 Map a publication unique conflict to `already_published` and split publication work into helpers under 50 lines → verify: the concurrent API case, unique-error regression and method-length check.
 - [x] T072 Rebase on merged main and retain its workflow, Docker/Compose protections, database utilities and shared factories → verify: shared files match main; Compose changes are limited to the two material settings.
-- [x] T073 Remove feature-002 runtime code/dependencies and the mandatory session setting; move fixture/session helpers under `test/materials/` → verify: main's environment test works without a session secret, health works and materials fails closed without the adapter.
-- [x] T074 Document `download_required` for switching versions and record the unresolved link-setting discrepancy for the Product Owner → verify: API test checks the error code; the original spec edge case is retained pending the decision.
+- [x] T073 Remove duplicate feature-002 runtime code/dependencies from the materials implementation; keep ownership with feature 002 → verify: after its merge (T080), runtime authentication/settings come from main and fixture authentication/session-signing code is removed.
+- [x] T074 Document `download_required` for switching versions and follow the Product Owner's external-link decision → verify: API tests check the error code; main's 19 Nov spec update now agrees that download off is refused for a link.
 
-Runtime activation remains dependent on feature 002 wiring `MaterialsModule.withAccess(...)`; it is not marked complete by these review fixes. T061's Product Owner/backlog decision record also remains open.
+These 19 Nov fixes preceded feature 002's merge; its runtime integration is tracked by T080 below. T061's Product Owner/backlog decision record remains open.
 
 ## Review revision of 20 Nov 2026
 
@@ -283,4 +283,4 @@ Runtime activation remains dependent on feature 002 wiring `MaterialsModule.with
 - [x] T077 Remove category-dependent validation from the upload file filter → verify: an Admin can send the file part before `category=syllabus`; other categories still return 403 with no row or temporary file.
 - [x] T078 Preserve the original creation/version error if stored-file compensation fails → verify: both operations rethrow the original database error while cleanup failure is logged.
 - [x] T079 Replace the storage existence-check/rename sequence with atomic `link`/`unlink` → verify: two concurrent saves to one key produce one winner and one `EEXIST`, with the winner's bytes unchanged and the losing temporary source preserved.
-- [ ] T080 After PR #12 is merged, rebase onto main and connect materials to its session guard and ClassPolicy, replacing the fixture-only authentication/policy adapter in API tests → verify: the BP2 suite passes with production session middleware and shared policy, including real sign-in and CSRF checks.
+- [x] T080 After PR #12 is merged, rebase onto main and connect materials to its session guard and ClassPolicy, replacing the fixture-only authentication/policy adapter in API tests → verify: the BP2 suite passes with production session middleware and shared policy, including real sign-in and CSRF checks. Completed 21 Nov 2026; the normal AppModule workflow also verifies sign-out invalidates material access.

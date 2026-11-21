@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
 import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { validateEnv } from '../../src/config/env.js';
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,25 +10,26 @@ import { request as httpRequest } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
 import request from 'supertest';
 import { createTestApp } from '../helpers/app.js';
-import { createScenario, loginAs } from './helpers.js';
-import { TestMaterialsAccess } from './test-access.js';
-import { MATERIALS_ACCESS } from '../../src/materials/materials-access.js';
+import { createScenario } from './helpers.js';
+import { loginAs as signIn, seedPassword } from '../helpers/auth.js';
+import { hashPassword } from '../../src/auth/password.js';
 import { MaterialUploadInterceptor } from '../../src/materials/upload.interceptor.js';
-import { MaterialsModule } from '../../src/materials/materials.module.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { DbClock } from '../../src/prisma/db-clock.js';
 
-describe('Learning materials API (real PostgreSQL and test-only feature-002 adapter)', () => {
+describe('Learning materials API (real PostgreSQL, shared sessions and ClassPolicy)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let root: string;
+  let passwordHash: string;
   let clock = new Date('2026-11-19T10:00:00Z');
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'lms-materials-api-'));
+    await Promise.all(['tmp', 'materials'].map((name) => mkdir(join(root, name))));
     process.env.FILES_DIR = root;
+    passwordHash = await hashPassword(seedPassword());
     app = await createTestApp((builder) => {
       builder.overrideProvider(DbClock).useValue({ now: async () => clock });
-      builder.overrideProvider(MATERIALS_ACCESS).useClass(TestMaterialsAccess);
       builder
         .overrideProvider(ConfigService)
         .useValue(new ConfigService(validateEnv({ ...process.env, FILES_DIR: root })));
@@ -54,12 +55,20 @@ describe('Learning materials API (real PostgreSQL and test-only feature-002 adap
   });
   async function fixture() {
     clock = new Date('2026-11-19T10:00:00Z');
-    const data = await createScenario(prisma);
-    const lead = await loginAs(prisma, data.responsible.id);
-    const support = await loginAs(prisma, data.supporting.id);
-    const student = await loginAs(prisma, data.student.id);
-    const admin = await loginAs(prisma, data.admin.id);
+    const data = await createScenario(prisma, { passwordHash });
+    const lead = await loginAs(data.responsible.id);
+    const support = await loginAs(data.supporting.id);
+    const student = await loginAs(data.student.id);
+    const admin = await loginAs(data.admin.id);
     return { ...data, lead, support, learner: student, adminSession: admin };
+  }
+  async function loginAs(userId: string) {
+    const user = await prisma.users.findUniqueOrThrow({ where: { id: userId } });
+    const signedIn = await signIn(app, user.email);
+    // Read the real rolling-session cookie for raw HTTP and tamper/expiry regressions.
+    const response = await signedIn.get('/api/auth/me').expect(200);
+    const cookie = response.headers['set-cookie']![0].split(';')[0];
+    return { cookie, csrf: signedIn.csrfToken };
   }
   function call(
     method: 'get' | 'post' | 'patch' | 'put',
@@ -100,7 +109,7 @@ describe('Learning materials API (real PostgreSQL and test-only feature-002 adap
     const intercept = jest.spyOn(app.get(MaterialUploadInterceptor), 'intercept');
     try {
       for (const user of [f.student, f.stranger, f.outsider]) {
-        const session = await loginAs(prisma, user.id);
+        const session = await loginAs(user.id);
         await call('post', `/courses/${f.course.id}/materials`, session)
           .field('title', 'Refused')
           .attach('file', Buffer.alloc(1024), 'refused.pdf')
@@ -172,35 +181,22 @@ describe('Learning materials API (real PostgreSQL and test-only feature-002 adap
     expect(await prisma.materials.count({ where: { course_id: f.course.id } })).toBe(1);
     expect(await readdir(join(root, 'tmp'))).toEqual([]);
   });
-  it('keeps main bootable, fails closed without 002, and supports adapter composition', async () => {
-    const withoutAccess = await createTestApp();
-    try {
-      await request(withoutAccess.getHttpServer()).get('/api/health').expect(200);
-      const response = await request(withoutAccess.getHttpServer())
-        .get(`/api/classes/${randomUUID()}/publications`)
-        .expect(503);
-      expect(response.body.error.code).toBe('materials_access_unavailable');
-      expect(response.body.error.message).toBe('Learning materials are not available yet.');
-    } finally {
-      await withoutAccess.close();
-    }
+  it('uses shared sign-in, session, ClassPolicy and logout through the normal AppModule', async () => {
+    await request(app.getHttpServer()).get('/api/health').expect(200);
     const f = await fixture();
-    const accessModule = MaterialsModule.withAccess({
-      provide: MATERIALS_ACCESS,
-      useValue: new TestMaterialsAccess(prisma, app.get(DbClock)),
-    });
-    const configured = await createTestApp((builder) => {
-      builder.overrideModule(MaterialsModule).useModule(accessModule);
-    });
-    try {
-      const response = await request(configured.getHttpServer())
-        .get(`/api/classes/${f.cls.id}/publications`)
-        .set('Cookie', f.learner.cookie)
-        .expect(200);
-      expect(response.body.data).toEqual([]);
-    } finally {
-      await configured.close();
-    }
+    await request(app.getHttpServer()).get(`/api/classes/${f.cls.id}/publications`).expect(401);
+    const material = await upload(f);
+    const publication = await publish(f, material);
+    const list = await call('get', `/classes/${f.cls.id}/publications`, f.learner).expect(200);
+    expect(list.body.data).toMatchObject([{ id: publication.id, title: 'Slides' }]);
+    await call('get', `/publications/${publication.id}/file`, f.learner).expect(200);
+    const refused = await request(app.getHttpServer())
+      .post(`/api/publications/${publication.id}/hide`)
+      .set('Cookie', f.lead.cookie)
+      .expect(403);
+    expect(refused.body.error.code).toBe('csrf_token_invalid');
+    await call('post', '/auth/sign-out', f.lead).expect(204);
+    await call('get', `/courses/${f.course.id}/materials`, f.lead).expect(401);
   });
   it('creates files and links, lists versions and paginates course materials', async () => {
     const f = await fixture();
@@ -350,7 +346,7 @@ describe('Learning materials API (real PostgreSQL and test-only feature-002 adap
     const m = await upload(f);
     const p = await publish(f, m);
     for (const user of [f.stranger, f.outsider, f.admin]) {
-      const session = await loginAs(prisma, user.id);
+      const session = await loginAs(user.id);
       for (const path of [
         `/classes/${f.cls.id}/publications`,
         `/publications/${p.id}`,
@@ -382,11 +378,9 @@ describe('Learning materials API (real PostgreSQL and test-only feature-002 adap
     await call('get', `/material-versions/${m.latestVersion.id}/file`, f.learner).expect(403);
     await call('get', `/publications/${p.id}/history`, f.learner).expect(403);
     const missing = await call('get', `/publications/${randomUUID()}`, f.learner).expect(403);
-    const foreign = await call(
-      'get',
-      `/publications/${p.id}`,
-      await loginAs(prisma, f.stranger.id),
-    ).expect(403);
+    const foreign = await call('get', `/publications/${p.id}`, await loginAs(f.stranger.id)).expect(
+      403,
+    );
     expect(missing.body).toEqual(foreign.body);
     await prisma.user_roles.updateMany({
       where: { user_id: f.responsible.id },
@@ -517,7 +511,7 @@ describe('Learning materials API (real PostgreSQL and test-only feature-002 adap
       ['get', `/publications/${p.id}/file`],
     ];
     for (const user of [f.outsider, f.stranger]) {
-      const session = await loginAs(prisma, user.id);
+      const session = await loginAs(user.id);
       for (const [method, path, body] of routes)
         await call(method, path, session).send(body).expect(403);
     }
