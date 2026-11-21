@@ -1,5 +1,7 @@
 import { queryClient } from './query-client';
 import { navigateTo } from './navigation';
+import { ApiError } from './errors';
+export { ApiError } from './errors';
 
 export interface ApiMeta {
   total: number;
@@ -10,17 +12,6 @@ export interface ApiMeta {
 export interface ApiResult<T> {
   data: T;
   meta?: ApiMeta;
-}
-
-export class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string,
-  ) {
-    super(message);
-    this.name = 'ApiError';
-  }
 }
 
 interface ApiEnvelope {

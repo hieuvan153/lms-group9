@@ -49,15 +49,24 @@ export const RosterPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'' | EnrollmentStatus>('');
 
+  const shouldFetchEnrollments =
+    roleView !== null &&
+    !isStudent &&
+    (classDetail ? Boolean(classDetail.canManageRoster) : true);
+
   const {
     data: enrollmentsData,
     isLoading,
     error: listError,
-  } = useEnrollments(classId, {
-    search: search || undefined,
-    status: statusFilter || undefined,
-    limit: 100,
-  });
+  } = useEnrollments(
+    classId,
+    {
+      search: search || undefined,
+      status: statusFilter || undefined,
+      limit: 100,
+    },
+    shouldFetchEnrollments,
+  );
 
   const importMutation = useImportRoster(classId);
   const changeStatusMutation = useChangeEnrollmentStatus(classId);
@@ -138,7 +147,10 @@ export const RosterPage: React.FC = () => {
   const isClosed = Boolean(classDetail?.readOnly || classDetail?.status === 'closed');
   const isDelegated = Boolean(classDetail?.rosterDelegated);
   const canManageRoster =
-    Boolean(classDetail?.canManageRoster) && (isAdmin || (isLecturer && isDelegated));
+    roleView !== null &&
+    Boolean(classDetail?.canManageRoster) &&
+    !isStudent &&
+    (!isLecturer || isDelegated || isAdmin);
 
   // Compute stat card numbers
   const activeCount = enrollments.filter((e) => e.status === 'active').length;
@@ -171,6 +183,9 @@ export const RosterPage: React.FC = () => {
   return (
     <div data-testid="roster-page" className="w-full">
       <ErrorBanner message={delegationError} />
+      <ErrorBanner
+        message={listError ? getErrorMessage(listError, 'Could not load roster.') : null}
+      />
 
       {/* 3 Metric Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
@@ -352,7 +367,7 @@ export const RosterPage: React.FC = () => {
                         >
                           History
                         </button>
-                        {!isClosed && canManageRoster && (
+                        {canManageRoster && (
                           <button
                             type="button"
                             onClick={() => setChangingEnrollment(enr)}

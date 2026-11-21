@@ -66,7 +66,12 @@ export const ChangeStatusDialog: React.FC<ChangeStatusDialogProps> = ({
   };
 
   return (
-    <Dialog open={Boolean(enrollment)} title="Change enrollment status" onClose={onClose}>
+    <Dialog
+      open={Boolean(enrollment)}
+      title="Change enrollment status"
+      onClose={onClose}
+      isPending={submitting}
+    >
       <form onSubmit={handleSubmit}>
         <ErrorBanner message={error} />
 

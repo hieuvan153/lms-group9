@@ -29,6 +29,11 @@ export function formatDate(isoString: string | null | undefined): string {
   if (!isoString) {
     return '—';
   }
+  // Date-only values (YYYY-MM-DD) must be returned as-is to avoid a UTC
+  // midnight parse that shifts the date one day earlier west of UTC.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(isoString)) {
+    return isoString;
+  }
   const d = new Date(isoString);
   if (Number.isNaN(d.getTime())) return isoString.slice(0, 10);
   const pad = (n: number) => String(n).padStart(2, '0');

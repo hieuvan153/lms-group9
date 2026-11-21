@@ -1,8 +1,8 @@
 import React from 'react';
 import { NavLink, Outlet, useParams } from 'react-router-dom';
 import { ClassDetail, ClassTabRoute, useClass } from './api';
-import { useSession } from '../../shared/api/session';
 import { ApiError } from '../../shared/api/http';
+import { useSession } from '../../shared/api/session';
 import { useRoleView } from '../../app/role-view';
 import { NotAllowedPage } from '../../app/NotAllowedPage';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
@@ -20,10 +20,10 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
   const isAdmin = roleView === 'ADMIN';
   const isLecturer = roleView === 'LECTURER';
 
-  // Roster is strictly hidden from Student. Visible to Admin and Lecturer with delegation.
-  const canViewRoster = isAdmin || (isLecturer && Boolean(classDetail?.canManageRoster));
+  // Roster is strictly hidden from Student. Visible to Admin and Lecturer with delegation (only when roleView is resolved).
+  const canViewRoster = roleView !== null && (isAdmin || (isLecturer && Boolean(classDetail?.canManageRoster)));
   // Materials are visible to Lecturer and Student, not Admin (BR12)
-  const canViewMaterials = !isAdmin;
+  const canViewMaterials = roleView !== null && !isAdmin;
 
   if (isLoading) {
     return <div className="p-8 text-center text-xs text-gray-500">Loading class...</div>;

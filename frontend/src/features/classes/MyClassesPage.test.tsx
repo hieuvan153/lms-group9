@@ -106,4 +106,48 @@ describe('MyClassesPage', () => {
     await screen.findByText('SE101-D');
     expect(screen.queryByText('Lecturer One')).not.toBeInTheDocument();
   });
+
+  it('shows the student role for a student when /me/classes has no responsibleLecturer field', async () => {
+    const enrolledClass: ClassSummary = {
+      id: 'c-s',
+      classCode: 'SE101-S',
+      status: 'active',
+      course,
+      term,
+      myRole: 'student',
+      readOnly: false,
+    };
+    vi.mocked(http.get).mockImplementation((path: string) => {
+      if (path === '/auth/me') {
+        return Promise.resolve({ data: user(['STUDENT']) }) as never;
+      }
+      if (path === '/me/classes') {
+        return Promise.resolve({ data: [enrolledClass] }) as never;
+      }
+      return new Promise(() => undefined);
+    });
+
+    renderWithProviders(<MyClassesPage />);
+
+    expect(await screen.findByText('SE101-S')).toBeInTheDocument();
+    expect(screen.getByText('My role')).toBeInTheDocument();
+    expect(screen.getByText('Student')).toBeInTheDocument();
+  });
+
+  it('shows the error message instead of "You have no classes yet." when loading fails', async () => {
+    vi.mocked(http.get).mockImplementation((path: string) => {
+      if (path === '/auth/me') {
+        return Promise.resolve({ data: user(['LECTURER']) }) as never;
+      }
+      if (path === '/me/classes') {
+        return Promise.reject(new Error('Database unavailable')) as never;
+      }
+      return new Promise(() => undefined);
+    });
+
+    renderWithProviders(<MyClassesPage />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Database unavailable');
+    expect(screen.queryByText('You have no classes yet.')).not.toBeInTheDocument();
+  });
 });

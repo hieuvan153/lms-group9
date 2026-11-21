@@ -1,15 +1,25 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface FormFieldProps {
   label: string;
+  htmlFor?: string;
   hint?: string;
   children: React.ReactNode;
 }
 
-export const FormField: React.FC<FormFieldProps> = ({ label, hint, children }) => {
+export const FormField: React.FC<FormFieldProps> = ({ label, htmlFor, hint, children }) => {
+  const generatedId = useId();
+  const childElement = React.isValidElement<{ id?: string }>(children) ? children : null;
+  const controlId = htmlFor ?? childElement?.props.id ?? generatedId;
+  const linkedChildren =
+    childElement && !childElement.props.id
+      ? React.cloneElement(childElement, { id: controlId })
+      : children;
+
   return (
     <div style={{ marginBottom: '14px' }}>
       <label
+        htmlFor={controlId}
         style={{
           display: 'block',
           fontSize: '12px',
@@ -20,7 +30,7 @@ export const FormField: React.FC<FormFieldProps> = ({ label, hint, children }) =
       >
         {label}
       </label>
-      {children}
+      {linkedChildren}
       {hint && (
         <div style={{ fontSize: '11px', color: 'var(--muted)', marginTop: '4px' }}>{hint}</div>
       )}
