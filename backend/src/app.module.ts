@@ -12,8 +12,10 @@ import { RequestLoggerMiddleware } from './common/request-logger.middleware.js';
 import { validateEnv } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
 import { MaterialsModule } from './materials/materials.module.js';
+import { MATERIALS_ACCESS } from './materials/materials-access.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { PolicyModule } from './policy/policy.module.js';
+import { ClassPolicy } from './policy/class-policy.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ResultsModule } from './results/results.module.js';
 
@@ -26,7 +28,7 @@ import { ResultsModule } from './results/results.module.js';
     PolicyModule,
     AdminModule,
     ClassesModule,
-    MaterialsModule,
+    MaterialsModule.withAccess({ provide: MATERIALS_ACCESS, useExisting: ClassPolicy }),
     AssessmentsModule,
     AttemptsModule,
     ResultsModule,

@@ -8,6 +8,7 @@ import {
   IsNotEmpty,
   IsString,
   IsUrl,
+  Matches,
   Max,
   Min,
   MinLength,
@@ -39,6 +40,16 @@ class Environment {
   @IsInt()
   @Min(1)
   ROSTER_MAX_BYTES = 5_242_880;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(2_147_483_647)
+  MATERIAL_MAX_BYTES = 52_428_800;
+
+  @IsString()
+  @Matches(/^[a-z0-9]+(?:,[a-z0-9]+)*$/)
+  MATERIAL_ALLOWED_EXTENSIONS = 'pdf,doc,docx,ppt,pptx,xls,xlsx,png,jpg,jpeg,gif,webp,zip';
 
   @IsString()
   @MinLength(32, { message: 'SESSION_SECRET must be at least 32 characters' })

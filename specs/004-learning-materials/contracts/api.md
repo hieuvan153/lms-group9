@@ -2,6 +2,8 @@
 
 Conventions (prefix `/api`, envelope, status codes) are in `specs/README.md`. Sessions, roles, CSRF and the common answers 401 `unauthenticated`, 403 `csrf_token_invalid`, 403 `password_change_required` and 400 `validation_failed` come from features 001 and 002 and are not repeated per endpoint.
 
+Integration (21 Nov 2026): materials uses feature 002's global session/CSRF guards and `@CurrentUser()`, and AppModule binds `MATERIALS_ACCESS` to the shared ClassPolicy through `MaterialsModule.withAccess(...)`. Resource access is checked before uploads are parsed or stored. See `docs/api/learning-materials.md` for composition details.
+
 Who may call (checks of `ClassPolicy`, feature 002):
 
 - **Course lecturer**: holds LECTURER and has a current teaching assignment in at least one class of the course (`isTeachingCourse`).
