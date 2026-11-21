@@ -50,7 +50,9 @@ export const RosterPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'' | EnrollmentStatus>('');
 
   const shouldFetchEnrollments =
-    !isStudent && (classDetail ? Boolean(classDetail.canManageRoster) : true);
+    roleView !== null &&
+    !isStudent &&
+    (classDetail ? Boolean(classDetail.canManageRoster) : true);
 
   const {
     data: enrollmentsData,
@@ -145,6 +147,7 @@ export const RosterPage: React.FC = () => {
   const isClosed = Boolean(classDetail?.readOnly || classDetail?.status === 'closed');
   const isDelegated = Boolean(classDetail?.rosterDelegated);
   const canManageRoster =
+    roleView !== null &&
     Boolean(classDetail?.canManageRoster) &&
     !isStudent &&
     (!isLecturer || isDelegated || isAdmin);

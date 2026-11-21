@@ -19,8 +19,9 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
 
   const isStudent = roleView === 'STUDENT';
 
-  // Roster is strictly hidden from Student. Visible only when the server authorizes roster management.
-  const canViewRoster = !isStudent && Boolean(classDetail?.canManageRoster);
+  // Roster is strictly hidden from Student. Visible only when the server authorizes roster management
+  // and roleView is resolved (not null, which is the loading state before the session arrives).
+  const canViewRoster = roleView !== null && !isStudent && Boolean(classDetail?.canManageRoster);
 
   if (isLoading) {
     return <div className="p-8 text-center text-xs text-gray-500">Loading class...</div>;

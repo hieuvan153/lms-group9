@@ -6,6 +6,8 @@ interface DialogProps {
   onClose: () => void;
   children: React.ReactNode;
   width?: number;
+  /** When true the Escape key and the × button are disabled (a save is in progress). */
+  isPending?: boolean;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -17,10 +19,13 @@ export const Dialog: React.FC<DialogProps> = ({
   onClose,
   children,
   width = 460,
+  isPending = false,
 }) => {
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const isPendingRef = useRef(isPending);
+  isPendingRef.current = isPending;
 
   useEffect(() => {
     if (!open) {
@@ -37,7 +42,9 @@ export const Dialog: React.FC<DialogProps> = ({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onCloseRef.current();
+        if (!isPendingRef.current) {
+          onCloseRef.current();
+        }
         return;
       }
       if (event.key === 'Tab' && container) {
@@ -81,7 +88,7 @@ export const Dialog: React.FC<DialogProps> = ({
       >
         <div className="dialog-header">
           <span>{title}</span>
-          <button type="button" className="dialog-close" onClick={onClose} aria-label="Close">
+          <button type="button" className="dialog-close" onClick={isPending ? undefined : onClose} disabled={isPending} aria-label="Close">
             ×
           </button>
         </div>

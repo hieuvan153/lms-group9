@@ -307,11 +307,7 @@ export const MyClassesPage: React.FC = () => {
       <div className="bg-white rounded-2xl border border-[#EBE8E3] shadow-xs overflow-hidden">
         {isLoading ? (
           <div className="p-8 text-center text-xs text-gray-500">Loading classes...</div>
-        ) : listError ? (
-          <div className="p-8 text-center text-xs text-red-600">
-            {getErrorMessage(listError, 'Could not load classes.')}
-          </div>
-        ) : roleFilteredClasses.length === 0 ? (
+        ) : listError ? null : roleFilteredClasses.length === 0 ? (
           <div className="p-8 text-center text-xs text-gray-500">You have no classes yet.</div>
         ) : (
           <div className="overflow-x-auto">
