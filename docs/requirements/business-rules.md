@@ -86,6 +86,7 @@ Single-answer multiple choice and true/false are graded against the answer key o
 Decisions:
 
 - 14 Nov 2026: multiple-answer multiple choice is a fourth question format. An item scores its full mark or zero; there are no partial marks. The format of a question is fixed when it is created.
+- 14 Nov 2026: the result of a cancelled attempt does not count. "Cancelled" is read from the attempt: the stored result stays as it was, is shown without marks, and is neither regraded nor corrected through a review request.
 
 ### BR9 Human approval of AI output
 
@@ -138,6 +139,10 @@ Significant permission, publication, enrollment, assessment and result changes a
 **Status**: MVP
 
 An active class has at least one teaching assignment and exactly one responsible lecturer. Publishing materials, assessments and results, approving exceptions, exporting results and deciding review requests belong to the responsible lecturer. Supporting lecturers prepare and review. Changes of responsibility keep history.
+
+Decisions:
+
+- 13 Nov 2026: a closed class is read-only for everything new: no roster is imported, no material is published or switched to another version, no assessment or result is published and no answers are released in it. What was published before stays readable. Review requests within the review period, score corrections and regrading stay possible. The responsible lecturer therefore publishes before the class is closed.
 
 ### BR17 Question banks and versions
 

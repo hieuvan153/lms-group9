@@ -2,7 +2,7 @@
 
 > **Trạng thái ngày 14/11/2026:** Văn và Long đã trả lời hết phần A đến E. Các câu chọn khác phương án giả định: A1, A4 (24 giờ thay cho 12 giờ), A6, B5, B7, B14, C3 (thêm dạng câu hỏi nhiều đáp án), C7, C9, C12, C14, C18, D8, D17, E8. E1 chọn phương án đề xuất A. Spec, plan và tài liệu liên quan đã được sửa theo; riêng dạng câu hỏi nhiều đáp án còn chờ sửa schema database.
 
-> **Trạng thái ngày 22/11/2026:** Sprint 1 đã xong. Khi đối chiếu spec Sprint 2 (005 đến 008) với code Sprint 1 và với database, có thêm 15 câu ở **phần F** cuối file, chưa trả lời. Phần A đến E không đổi.
+> **Trạng thái ngày 22/11/2026:** Sprint 1 đã xong. Khi đối chiếu spec Sprint 2 (005 đến 008) với code Sprint 1 và với database, có thêm 15 câu ở **phần F** cuối file. F14 và F15 đã được Văn trả lời ngày 22/11 (phương án A) và đã ghi vào `docs/requirements/business-rules.md`; F1 đến F13 chưa trả lời. Phần A đến E không đổi.
 
 Các câu hỏi này gom từ spec và plan của 12 feature (`specs/001` đến `specs/012`). Trả lời xong thì spec mới được duyệt và nhóm mới bắt đầu code phần đó.
 
@@ -570,18 +570,18 @@ Ghi chú:
 
 Ghi chú:
 
-**F14. "Lớp đã đóng thì chỉ đọc" chưa có trong business rules (003, 004, 006, 009, 011).** Quyết định A5 ngày 13/11 nói: trong lớp đã đóng không công bố hay phát hành thêm gì. 12 tiêu chí chấp nhận ở 5 feature kiểm điều này (AC-003-US2-05, -06, -10, AC-003-US4-11, AC-004-US2-12, AC-004-US3-12, AC-006-US1-10, AC-009-US1-09, AC-009-US2-09, AC-009-US3-07, AC-011-US3-07, AC-011-US6-06), nhưng `docs/requirements/business-rules.md` không có rule nào nói về lớp đã đóng. Vì vậy 11 trong 12 tiêu chí ghi `Rules: none`, và nếu khách hàng đổi quyết định này thì `specs/traceability.md` không dẫn tới chúng.
+**F14. "Lớp đã đóng thì chỉ đọc" chưa có trong business rules (003, 004, 006, 009, 011).** Quyết định A5 ngày 13/11 nói: trong lớp đã đóng không công bố hay phát hành thêm gì. 11 tiêu chí chấp nhận ở 5 feature kiểm điều này (AC-003-US2-05, -10, AC-003-US4-11, AC-004-US2-12, AC-004-US3-12, AC-006-US1-10, AC-009-US1-09, AC-009-US2-09, AC-009-US3-07, AC-011-US3-07, AC-011-US6-06), nhưng `docs/requirements/business-rules.md` không có rule nào nói về lớp đã đóng. Trước 22/11, 10 trong 11 tiêu chí ghi `Rules: none`, nên nếu khách hàng đổi quyết định này thì `specs/traceability.md` không dẫn tới chúng. (AC-003-US2-06 nói về việc đổi trạng thái lớp, không thuộc quyết định này.)
 
-- [ ] A. Ghi quyết định 13/11 thành một dòng "Decisions" dưới BR16 (giảng viên phụ trách là người công bố), rồi cho 12 tiêu chí trích BR16
-- [ ] B. Thêm một rule mới BR24 "Trạng thái lớp học" (nháp, đang hoạt động, đã đóng và việc được làm ở mỗi trạng thái), rồi cho 12 tiêu chí trích BR24
+- [x] A. Ghi quyết định 13/11 thành một dòng "Decisions" dưới BR16 (giảng viên phụ trách là người công bố), rồi cho 11 tiêu chí trích BR16
+- [ ] B. Thêm một rule mới BR24 "Trạng thái lớp học" (nháp, đang hoạt động, đã đóng và việc được làm ở mỗi trạng thái), rồi cho 11 tiêu chí trích BR24
 - [ ] C. Giữ nguyên: coi đây là chi tiết của từng feature, không phải business rule
 
-Ghi chú:
+Ghi chú: Văn chọn A ngày 22/11/2026; đã ghi vào business-rules.md và các tiêu chí đã trích rule.
 
 **F15. "Kết quả của lượt làm bị hủy không được tính" chưa có trong business rules (008, 009, 010).** Quyết định E1 ngày 14/11 (trạng thái hủy đọc từ lượt làm, kết quả cũ giữ nguyên nhưng không tính, không chấm lại, không phúc khảo). BR6 chỉ nói lượt bị hủy vẫn tính là một lượt đã dùng; BR8 chỉ nói "điểm 0 khác với chưa chấm hoặc đã hủy". Bốn tiêu chí kiểm quyết định này đang ghi `Rules: none` (AC-008-US3-09, AC-009-US3-08, AC-010-US2-10, AC-010-US3-05); AC-010-US4-09 trích BR8.
 
-- [ ] A. Ghi quyết định 14/11 thành một dòng "Decisions" dưới BR8, rồi cho bốn tiêu chí trên trích BR8
+- [x] A. Ghi quyết định 14/11 thành một dòng "Decisions" dưới BR8, rồi cho bốn tiêu chí trên trích BR8
 - [ ] B. Ghi dưới BR10 (công bố kết quả) thay cho BR8
 - [ ] C. Giữ nguyên
 
-Ghi chú:
+Ghi chú: Văn chọn A ngày 22/11/2026; đã ghi vào business-rules.md và các tiêu chí đã trích rule.

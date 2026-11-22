@@ -81,7 +81,7 @@ A result of 0 marks means "graded, nothing correct". An attempt that has not bee
 6. **AC-008-US3-06** **Given** a fault in grading, **When** a student submits an attempt, **Then** the submission succeeds and is confirmed as usual. **Rules:** none.
 7. **AC-008-US3-07** **Given** any automatic result, **When** it is inspected, **Then** it has exactly one mark for every question of the assessment, each mark is 0 or the full marks of the question, and the total equals the sum of the marks. **Rules:** BR8.
 8. **AC-008-US3-08** **Given** 30 attempts of an assessment with 20 questions that are finalized at the same time, **When** grading runs, **Then** all 30 are graded within 60 seconds. **Rules:** none.
-9. **AC-008-US3-09** **Given** an attempt that was graded and was cancelled afterwards, **When** grading runs again, **Then** nothing is written or changed: the automatic result stays exactly as it was, no result in the state "cancelled" is added, and the stored result no longer counts wherever results are read (features 009 and 010). (Decided 14 Nov 2026) **Rules:** none.
+9. **AC-008-US3-09** **Given** an attempt that was graded and was cancelled afterwards, **When** grading runs again, **Then** nothing is written or changed: the automatic result stays exactly as it was, no result in the state "cancelled" is added, and the stored result no longer counts wherever results are read (features 009 and 010). (Decided 14 Nov 2026) **Rules:** BR8.
 
 ---
 
