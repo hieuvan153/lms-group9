@@ -222,7 +222,7 @@ Connections:
 | Web browser | Microsoft Entra ID | HTTPS | Redirect to the sign-in page and back with the authorization code |
 | api | Microsoft Entra ID | HTTPS | Exchange of the authorization code for tokens |
 
-Status: the compose file in the repository currently defines the `db` service and the `db-data` volume, and the database image loads the scripts at its first start. The proxy and api services, the files volume and the one-off job are added with the project skeleton.
+Status: the compose file in the repository defines the four containers (`proxy`, `api`, `db` and the one-off job `db-setup`) and the volumes `db-data` and `material-files`. The proxy image is built from `frontend/Dockerfile`: the client build served by Caddy with `frontend/Caddyfile`.
 
 ## 6. Operations
 

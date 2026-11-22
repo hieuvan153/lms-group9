@@ -1,0 +1,29 @@
+# Reverse proxy and web server of the LMS (plan.md D1 of feature 001).
+# Serves the built client from /srv and forwards /api/* to the API container.
+
+{
+	# The local certificate authority lives in the container; the browser accepts its
+	# certificate once. Do not try to add it to the trust store of the container.
+	skip_install_trust
+}
+
+{$SITE_ADDRESS:localhost} {
+	tls internal
+
+	# The API keeps the /api prefix. Caddy sets X-Forwarded-For, X-Forwarded-Proto and
+	# X-Forwarded-Host and keeps the Host header; the API trusts this one proxy.
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+
+	# Client files; any other path is a client route and gets index.html.
+	handle {
+		root * /srv
+		encode zstd gzip
+		# Build files have hashed names; the page itself is checked again on every load.
+		@page not path /assets/*
+		header @page Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}

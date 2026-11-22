@@ -63,8 +63,9 @@ services:
       db-setup:
         condition: service_completed_successfully
 
+  # Caddy: serves the built client and forwards /api/* to api:3000. The only published entry
+  # point: HTTPS for SITE_ADDRESS with Caddy's local certificate authority (tls internal).
   proxy:
-    profiles: [frontend] # Enable after T025 adds the frontend Dockerfile and Caddyfile.
     build: ./frontend
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
