@@ -62,7 +62,8 @@ jobs:
           check backend "^(backend/|database/)|$shared"
           check database "^database/|$shared"
           check frontend "^frontend/|$shared"
-          check specs "^(specs/|docs/requirements/business-rules\.md$|scripts/spec_trace\.py$)|$shared"
+          # Test files too: a criterion id written in a test title must exist in a spec.
+          check specs "^(specs/|docs/requirements/business-rules\.md$|scripts/spec_trace\.py$|backend/(src|test)/|frontend/src/|e2e/|database/tests/)|$shared"
 
   backend:
     needs: changes
@@ -79,7 +80,8 @@ jobs:
     if: needs.changes.outputs.frontend == 'true'
     uses: ./.github/workflows/frontend.yml
 
-  # Acceptance criteria keep their ids and rule names, and specs/traceability.md is current.
+  # Acceptance criteria keep their ids and rule names, specs/traceability.md is current,
+  # and every criterion id named in a test file is an id of a spec.
   specs:
     name: specs / traceability
     needs: changes

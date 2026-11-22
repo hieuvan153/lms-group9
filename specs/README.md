@@ -87,7 +87,8 @@ business-rules.md
 
 ```bash
 python scripts/spec_trace.py           # regenerate specs/traceability.md
-python scripts/spec_trace.py --check   # what CI runs: format, ids, rule names, file up to date
+python scripts/spec_trace.py --check   # what CI runs: format, ids, rule names, file up to date, ids in test files exist
+python scripts/spec_trace.py --tests   # per feature: test files named in tasks.md that do not exist, criteria whose id no test carries
 ```
 
 **Business rules.** BR1 to BR23 are defined only in `docs/requirements/business-rules.md`. Other documents name a rule by its id. The line `**Business rules**` at the top of a spec lists every rule that the criteria of that feature cite.

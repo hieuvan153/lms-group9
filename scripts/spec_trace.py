@@ -9,11 +9,19 @@ Writes  specs/traceability.md
 Usage:  python scripts/spec_trace.py           regenerate specs/traceability.md
         python scripts/spec_trace.py --check   fail when a rule of specs/README.md
                                                ("Traceability") is broken or the file is stale
+        python scripts/spec_trace.py --tests   report, per feature, the test files named in
+                                               tasks.md that do not exist and the criteria
+                                               whose id no test carries; the report adds no
+                                               error and specs/traceability.md is not touched.
+                                               A file is looked up by its name, without folder
+
+A criterion id written in a test file must be an id of a spec.md: that is checked by every mode.
 
 Standard library only.
 """
 from __future__ import annotations
 
+import os
 import re
 import sys
 from dataclasses import dataclass, field
@@ -33,6 +41,11 @@ BR_ID = re.compile(r'\bBR\d+\b')
 BACKLOG_STORY = re.compile(r'\bUS-\d+\.\d+\b')
 TEST_PLAN_CASE = re.compile(r'\bT-\d+\.\d+-\d+\b')
 TASK_ROW = re.compile(r'^\| (AC-\d{3}-US\d+-\d{2}) \| (.*?) \| (.*) \|\s*$')
+AC_ID = re.compile(r'\bAC-\d{3}-US\d+-\d{2}\b')
+NAMED_FILE = re.compile(r'`(?:[\w.-]+/)*([\w.-]+\.(?:ts|tsx|js|mjs|sql))`')
+TEST_ROOTS = ('backend/src', 'backend/test', 'frontend/src', 'e2e', 'database/tests')
+TEST_FILE = re.compile(r'(\.(spec|test|api-spec)\.(ts|tsx|js|mjs)|\.sql)$')
+SKIPPED_DIRS = {'node_modules', 'dist', 'generated', 'coverage'}
 
 
 @dataclass
@@ -191,6 +204,39 @@ def validate(rules: dict[str, Rule], features: list[Feature], errors: list[str])
                     errors.append(f'{feature.folder} {requirement}: {rule} is not defined in business-rules.md')
 
 
+def read_test_files() -> tuple[set[str], dict[str, list[str]]]:
+    """Names of the files under the test roots, and for each criterion id the test files that carry it."""
+    names: set[str] = set()
+    tagged: dict[str, list[str]] = {}
+    for root in TEST_ROOTS:
+        for folder, folders, files in os.walk(ROOT / root):
+            folders[:] = sorted(name for name in folders if name not in SKIPPED_DIRS)
+            names.update(files)
+            for name in sorted(files):
+                if not TEST_FILE.search(name):
+                    continue
+                path = Path(folder) / name
+                for ac_id in sorted(set(AC_ID.findall(path.read_text(encoding='utf-8', errors='replace')))):
+                    tagged.setdefault(ac_id, []).append(path.relative_to(ROOT).as_posix())
+    return names, tagged
+
+
+def report_tests(features: list[Feature], names: set[str], tagged: dict[str, list[str]]) -> str:
+    out = ['Feature  criteria  rows naming a missing test file  criteria with their id in a test']
+    for feature in features:
+        missing: dict[str, list[str]] = {}
+        for criterion in feature.criteria:
+            for name in NAMED_FILE.findall(criterion.tests):
+                if name not in names:
+                    missing.setdefault(name, []).append(criterion.id)
+        rows = {ac_id for ids in missing.values() for ac_id in ids}
+        with_id = sum(1 for criterion in feature.criteria if criterion.id in tagged)
+        out.append(f'{feature.id}      {len(feature.criteria):>8}  {len(rows):>31}  {with_id:>32}')
+        for name in sorted(missing):
+            out.append(f'           missing {name}: {", ".join(missing[name])}')
+    return '\n'.join(out)
+
+
 def cell(text: str) -> str:
     return text.replace('|', '\\|')
 
@@ -277,14 +323,21 @@ def slug(text: str) -> str:
 
 def main() -> int:
     check = '--check' in sys.argv[1:]
+    tests = '--tests' in sys.argv[1:]
     errors: list[str] = []
     rules = read_rules()
     if not rules:
         errors.append(f'no rule found in {RULES_FILE.relative_to(ROOT)}')
     features = [read_feature(folder, errors) for folder in sorted(SPECS_DIR.glob('[0-9][0-9][0-9]-*')) if (folder / 'spec.md').exists()]
     validate(rules, features, errors)
+    names, tagged = read_test_files()
+    known = {criterion.id for feature in features for criterion in feature.criteria}
+    for ac_id in sorted(set(tagged) - known):
+        errors.append(f'{", ".join(tagged[ac_id])}: {ac_id} is not a criterion of any spec.md')
     text = render(rules, features)
-    if check:
+    if tests:
+        print(report_tests(features, names, tagged))
+    elif check:
         current = OUTPUT.read_text(encoding='utf-8').replace('\r\n', '\n') if OUTPUT.exists() else ''
         if current != text:
             errors.append('specs/traceability.md is out of date: run "python scripts/spec_trace.py" and commit the result')
