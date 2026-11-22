@@ -38,7 +38,7 @@
   4. Accented letters always match across keyboards (needed for Vietnamese answers).
   5. No screen in Sprint 2: the result becomes visible to lecturers with feature 009.
 - The backlog has one story (US-5.1). The three user stories of the spec are slices of it that can be built and tested one after the other: choice questions, fill in the blank, reliability and the meaning of zero.
-- There is no SRS for Sprint 2 yet. The scenarios were derived from the "Done when" of US-5.1, BR8, ER9 and rule R12.
+- When this spec was written there was no SRS for Sprint 2; SRS version 2 (`docs/requirements/srs-v2.md`, 22 Nov 2026) now gives the use cases their numbers. The scenarios were derived from the "Done when" of US-5.1, BR8, ER9 and rule R12.
 - **Sequence 5 and the architecture disagree**: the diagram shows grading called inside the submission by the attempts service; the architecture places grading in the results module, which the attempts module must not call. The spec follows the architecture (assumption 1).
 - SC-002 is the table-driven test of the matching rules; SC-003 a test that triggers grading at the same moment; SC-006 a timed test with 30 prepared attempts.
 - Updated 14 Nov 2026. Two answers changed the spec: E1 (nothing writes the result state "cancelled"; AC-008-US3-09, FR-022) and C3 (a fourth question type, multiple answers: story 4, FR-021).
