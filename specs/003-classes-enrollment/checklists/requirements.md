@@ -31,7 +31,7 @@
 
 ## Notes
 
-- **No [NEEDS CLARIFICATION] marker remains.** The two of the draft were answered on 13 Nov 2026: draft classes are not listed in "My classes" (story 2, scenario 13), and an enrollment status may be changed to any other status with a reason (story 5, scenario 12). The answer of 14 Nov 2026 (unit tests for the web client) changes no requirement and is listed at the end of the spec.
+- **No [NEEDS CLARIFICATION] marker remains.** The two of the draft were answered on 13 Nov 2026: draft classes are not listed in "My classes" (AC-003-US2-13), and an enrollment status may be changed to any other status with a reason (AC-003-US5-12). The answer of 14 Nov 2026 (unit tests for the web client) changes no requirement and is listed at the end of the spec.
 - ".xlsx" and "Excel" appear in the spec because the file format is a requirement of US-1.4 and UC-11, not a design choice.
 - Two assumptions deserve a confirmation at backlog refinement because the sources are silent: an account found by e-mail without a student code receives the Student role; the roster is visible only to the Admin and the delegated responsible lecturer. The third of the draft is decided (13 Nov 2026): an existing student code with another e-mail in the file is rejected.
 - The SRS and the schema disagree on one point that affects this spec: UC-17 creates a course with code, title and credits, the schema also requires a department. The spec follows the schema and says so.

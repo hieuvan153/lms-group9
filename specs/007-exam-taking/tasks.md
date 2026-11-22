@@ -13,14 +13,14 @@ description: "Task list for feature 007 Exam taking"
 
 **Tests**: required (Constitution VI). In every story the tests are written first and must fail before the implementation. The tests named "at the same moment" send their requests with `Promise.all` and repeat the case 20 times.
 
-**Organization**: one phase per user story of spec.md: US1 start or resume (US-4.2, with the first version of the list), US2 answers saved with confirmation (US-4.3), US3 submit and automatic submission (US-4.4), US4 rules and dates (US-4.1). The decisions of 14 Nov 2026 are placed in the story they belong to: the shuffled order in Phase 2 and US1, the cancelled assessment in US3, the client unit tests (Vitest) at the head of the frontend tasks of each story. Multiple-answers questions (US2, scenario 14) are Phase 8, after the polish phase, because they cannot start before the schema change request SCR-1 of `specs/005-question-bank/plan.md` is merged; those tasks are marked `(blocked by SCR-1)` and nothing in Phases 1 to 7 depends on them.
+**Organization**: one phase per user story of spec.md: US1 start or resume (US-4.2, with the first version of the list), US2 answers saved with confirmation (US-4.3), US3 submit and automatic submission (US-4.4), US4 rules and dates (US-4.1). The decisions of 14 Nov 2026 are placed in the story they belong to: the shuffled order in Phase 2 and US1, the cancelled assessment in US3, the client unit tests (Vitest) at the head of the frontend tasks of each story. Multiple-answers questions (AC-007-US2-14) are Phase 8, after the polish phase, because they cannot start before the schema change request SCR-1 of `specs/005-question-bank/plan.md` is merged; those tasks are marked `(blocked by SCR-1)` and nothing in Phases 1 to 7 depends on them.
 
 ## Format: `- [ ] T000 [P] [US0] Description with file path → verify: how`
 
 - **[P]**: can run in parallel with its neighbours
 - Every task is half a day or less for one person
 - API tests sign in with `loginAs`, and change only classes, students, assessments and attempts they create with `backend/test/helpers/factories.ts`. Time-dependent tests use an assessment that closes a few seconds after the start; nothing mocks the database clock. A user made by `createUser` can sign in only when it is created with a `passwordHash`
-- The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-007-US1-07 …', …)`; a test file that is renamed or merged is corrected in the table at the end of this file in the same pull request
+- The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-007-US1-01 …', …)`. The ids of a test file are the rows of the table "Acceptance scenarios and their tests" at the end of this file that name the file; a test that proves several criteria carries each id. A test file that is renamed or merged is corrected in that table in the same pull request
 - With a coding assistant: load the skill `karpathy-guidelines` for code tasks and use `evon:ui-ux` for the screens (`docs/process/working-with-specs.md`, section 3)
 
 ## Suggested split
@@ -194,7 +194,7 @@ This feature should have the most experienced backend developer and a second rev
 
 ---
 
-## Phase 8: Multiple-answers questions (User Story 2, scenario 14) (blocked by SCR-1)
+## Phase 8: Multiple-answers questions (User AC-007-US2-14) (blocked by SCR-1)
 
 **Goal**: FR-043, decision C3 of 14 Nov 2026: a student answers a question of the type "multiple answers" by ticking any number of options (plan D12).
 

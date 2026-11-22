@@ -2,7 +2,7 @@
 
 > **Trạng thái ngày 14/11/2026:** Văn và Long đã trả lời hết phần A đến E. Các câu chọn khác phương án giả định: A1, A4 (24 giờ thay cho 12 giờ), A6, B5, B7, B14, C3 (thêm dạng câu hỏi nhiều đáp án), C7, C9, C12, C14, C18, D8, D17, E8. E1 chọn phương án đề xuất A. Spec, plan và tài liệu liên quan đã được sửa theo; riêng dạng câu hỏi nhiều đáp án còn chờ sửa schema database.
 
-> **Trạng thái ngày 22/11/2026:** Sprint 1 đã xong. Khi đối chiếu spec Sprint 2 (005 đến 008) với code Sprint 1 và với database, có thêm 13 câu ở **phần F** cuối file, chưa trả lời. Phần A đến E không đổi.
+> **Trạng thái ngày 22/11/2026:** Sprint 1 đã xong. Khi đối chiếu spec Sprint 2 (005 đến 008) với code Sprint 1 và với database, có thêm 15 câu ở **phần F** cuối file, chưa trả lời. Phần A đến E không đổi.
 
 Các câu hỏi này gom từ spec và plan của 12 feature (`specs/001` đến `specs/012`). Trả lời xong thì spec mới được duyệt và nhóm mới bắt đầu code phần đó.
 
@@ -472,7 +472,7 @@ Ghi chú:
 
 ## F. Sau Sprint 1: câu hỏi cho Sprint 2 (thêm ngày 22/11/2026)
 
-Các câu này sinh ra khi rà spec, plan và tasks của 005 đến 008 sau khi Sprint 1 đã có code. F1 đến F9 cho Product Owner; F10 đến F13 cho Tech Lead. Phương án ★ là điều spec hoặc plan **đang ghi**. Trước 22/11 phần lớn các điểm này nằm trong mục "Assumptions" của từng spec với chữ "to confirm" nhưng chưa có trong file này.
+Các câu này sinh ra khi rà spec, plan và tasks của 005 đến 008 sau khi Sprint 1 đã có code. F1 đến F9, F14 và F15 cho Product Owner; F10 đến F13 cho Tech Lead. Phương án ★ là điều spec hoặc plan **đang ghi**. Trước 22/11 phần lớn các điểm này nằm trong mục "Assumptions" của từng spec với chữ "to confirm" nhưng chưa có trong file này.
 
 **F1. Dạng câu hỏi nhiều đáp án và thay đổi schema SCR-1 (005, 007, 008).** US-3.2 (Must) và BR8 đã gồm dạng này từ 14/11, nhưng `database/` chưa có giá trị `multiple_choice` và bảng `response_options`. SCR-1 mới là một mục trong `specs/005-question-bank/plan.md`, chưa có người nhận và ngày xong. 18 task (005 T061–T067, 007 T065–T069, 008 T022–T027) và 11 tiêu chí chấp nhận đang chờ. Cần trả lời trước sprint planning.
 
@@ -567,5 +567,21 @@ Ghi chú:
 
 - [ ] A ★ Chấp nhận cho MVP: ghi bốn chỗ này thành ngoại lệ trong Complexity Tracking của từng plan; riêng đáp án toàn khoảng trắng thì 005 từ chối khi lưu (`validateAnswerKey`)
 - [ ] B. Đưa vào database cùng đợt với SCR-1 (Minh Hoàng)
+
+Ghi chú:
+
+**F14. "Lớp đã đóng thì chỉ đọc" chưa có trong business rules (003, 004, 006, 009, 011).** Quyết định A5 ngày 13/11 nói: trong lớp đã đóng không công bố hay phát hành thêm gì. 12 tiêu chí chấp nhận ở 5 feature kiểm điều này (AC-003-US2-05, -06, -10, AC-003-US4-11, AC-004-US2-12, AC-004-US3-12, AC-006-US1-10, AC-009-US1-09, AC-009-US2-09, AC-009-US3-07, AC-011-US3-07, AC-011-US6-06), nhưng `docs/requirements/business-rules.md` không có rule nào nói về lớp đã đóng. Vì vậy 11 trong 12 tiêu chí ghi `Rules: none`, và nếu khách hàng đổi quyết định này thì `specs/traceability.md` không dẫn tới chúng.
+
+- [ ] A. Ghi quyết định 13/11 thành một dòng "Decisions" dưới BR16 (giảng viên phụ trách là người công bố), rồi cho 12 tiêu chí trích BR16
+- [ ] B. Thêm một rule mới BR24 "Trạng thái lớp học" (nháp, đang hoạt động, đã đóng và việc được làm ở mỗi trạng thái), rồi cho 12 tiêu chí trích BR24
+- [ ] C. Giữ nguyên: coi đây là chi tiết của từng feature, không phải business rule
+
+Ghi chú:
+
+**F15. "Kết quả của lượt làm bị hủy không được tính" chưa có trong business rules (008, 009, 010).** Quyết định E1 ngày 14/11 (trạng thái hủy đọc từ lượt làm, kết quả cũ giữ nguyên nhưng không tính, không chấm lại, không phúc khảo). BR6 chỉ nói lượt bị hủy vẫn tính là một lượt đã dùng; BR8 chỉ nói "điểm 0 khác với chưa chấm hoặc đã hủy". Bốn tiêu chí kiểm quyết định này đang ghi `Rules: none` (AC-008-US3-09, AC-009-US3-08, AC-010-US2-10, AC-010-US3-05); AC-010-US4-09 trích BR8.
+
+- [ ] A. Ghi quyết định 14/11 thành một dòng "Decisions" dưới BR8, rồi cho bốn tiêu chí trên trích BR8
+- [ ] B. Ghi dưới BR10 (công bố kết quả) thay cho BR8
+- [ ] C. Giữ nguyên
 
 Ghi chú:

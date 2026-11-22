@@ -37,7 +37,7 @@ A student who thinks a published result is wrong asks for a review of the whole 
 3. **AC-010-US1-03** **Given** an open request for question 3 of an attempt, **When** S2 sends another request for question 3 of the same attempt, **Then** it is refused with the reason "already open"; a request for the whole result or for another question is still accepted. (BR13 "at most one request open per target"; US-5.7 "duplicate requests are refused with the reason") **Rules:** BR13.
 4. **AC-010-US1-04** **Given** 7 days (7 × 24 hours) have passed since the first publication of a result of that attempt, **When** S2 requests a review, **Then** it is refused with the reason that the review period has ended, also when a corrected version of the result was published later. (BR13; US-5.7 "late requests are refused with the reason"; decided 14 Nov 2026) **Rules:** BR13.
 5. **AC-010-US1-05** **Given** a request without a reason, **When** S2 sends it, **Then** it is refused; nothing is saved. **Rules:** none.
-6. **AC-010-US1-06** **Given** an attempt whose result is not published, a cancelled attempt, or another student's attempt, **When** a student requests a review of it, **Then** it is refused; for another student's attempt and for an unpublished result the answer is "Not allowed" and tells nothing about the attempt. The result of a cancelled attempt does not count, so it cannot be reviewed, whatever cancelled the attempt (a cancellation of story 4, or the cancellation of the assessment in feature 007). (BR12; BR10; decided 14 Nov 2026) **Rules:** BR12, BR13.
+6. **AC-010-US1-06** **Given** an attempt whose result is not published, a cancelled attempt, or another student's attempt, **When** a student requests a review of it, **Then** it is refused; for another student's attempt and for an unpublished result the answer is "Not allowed" and tells nothing about the attempt. The result of a cancelled attempt does not count, so it cannot be reviewed, whatever cancelled the attempt (a cancellation of story 4, or the cancellation of the assessment in feature 007). (BR12; BR10; decided 14 Nov 2026) **Rules:** BR10, BR12, BR13.
 7. **AC-010-US1-07** **Given** S2's enrollment was suspended or withdrawn after the publication, **When** S2 requests a review within the 7 days, **Then** it is accepted. (BR2: "eligible review requests remain available") **Rules:** BR2.
 8. **AC-010-US1-08** **Given** a request was decided, **When** S2 opens the result, **Then** S2 sees the decision, the lecturer's note and the time; **When** S2 sends a new request for the same target within the period, **Then** it is accepted, because the earlier one is no longer open. The period is still the 7 days from the first publication; a decision does not extend it. **Rules:** BR13.
 9. **AC-010-US1-09** **Given** the review period, **When** S2 opens a published result, **Then** the page shows until when a review can be requested, or that the period has ended. The date shown is the same before and after a correction. **Rules:** BR13.
@@ -65,7 +65,7 @@ The responsible lecturer reads the open requests of the class and accepts or rej
 5. **AC-010-US2-05** **Given** a new mark above the maximum of its question or below zero, **When** L1 sends it, **Then** it is refused. **Rules:** none.
 6. **AC-010-US2-06** **Given** L2 (supporting lecturer), an Admin or a lecturer of another class, **When** they try to decide a request, **Then** they get "Not allowed". (BR13, BR16) **Rules:** BR13, BR16.
 7. **AC-010-US2-07** **Given** a request that is already decided, **When** anyone tries to decide it again or change the decision, **Then** it is refused; the decision is final. (ER10; Database Design) **Rules:** none.
-8. **AC-010-US2-08** **Given** an accepted request, **When** the Admin opens the audit log, **Then** entries record the decision and the correction with the lecturer, the time, the result and its version numbers and the reason, without marks. (BR15; BR12) **Rules:** BR15.
+8. **AC-010-US2-08** **Given** an accepted request, **When** the Admin opens the audit log, **Then** entries record the decision and the correction with the lecturer, the time, the result and its version numbers and the reason, without marks. (BR15; BR12) **Rules:** BR12, BR15.
 9. **AC-010-US2-09** **Given** a corrected result, **When** a lecturer of the class opens the attempt, **Then** both versions are listed with their totals and the reason; **When** S2 opens the result, **Then** S2 sees the new total and that it was corrected. (BR11) **Rules:** BR11.
 10. **AC-010-US2-10** **Given** the student's attempt was cancelled after the request, **When** L1 tries to accept the request, **Then** it is refused, because the result of a cancelled attempt does not count and is not corrected; rejecting is possible. (Decided 14 Nov 2026) **Rules:** none.
 11. **AC-010-US2-11** **Given** a request that was sent within the review period, **When** L1 decides it after the period has ended, **Then** the decision is saved as usual: the period limits when a student may send a request, not when the lecturer decides it. **Rules:** BR13.
@@ -83,8 +83,8 @@ When the answer key of a question in a published assessment was wrong, the respo
 **Acceptance Scenarios**:
 
 1. **AC-010-US3-01** **Given** a published assessment and an approved, newer version of one of its questions, **When** L1 chooses the question, the corrected version and a reason and confirms, **Then** a regrading decision is recorded that links the question of the assessment, the version used so far and the corrected version, with L1, the time and the reason. (BR19) **Rules:** BR19.
-2. **AC-010-US3-02** **Given** the decision, **Then** every graded attempt of the assessment gets a new result version in which that question is marked with the corrected version's key and all other marks are copied; the total is recomputed; earlier versions are kept. This holds also for an attempt whose total does not change. (US-5.9; BR19 "all affected attempts"; BR11; decided 14 Nov 2026) **Rules:** BR19.
-3. **AC-010-US3-03** **Given** attempts whose earlier result was published, **Then** their new version is published at once and each student whose total changed is notified "result corrected"; **Given** attempts whose result was not published yet, **Then** their new version stays unpublished until the responsible lecturer publishes the results. (BR10; BR20; decided 14 Nov 2026) **Rules:** BR19, BR20.
+2. **AC-010-US3-02** **Given** the decision, **Then** every graded attempt of the assessment gets a new result version in which that question is marked with the corrected version's key and all other marks are copied; the total is recomputed; earlier versions are kept. This holds also for an attempt whose total does not change. (US-5.9; BR19 "all affected attempts"; BR11; decided 14 Nov 2026) **Rules:** BR11, BR19.
+3. **AC-010-US3-03** **Given** attempts whose earlier result was published, **Then** their new version is published at once and each student whose total changed is notified "result corrected"; **Given** attempts whose result was not published yet, **Then** their new version stays unpublished until the responsible lecturer publishes the results. (BR10; BR20; decided 14 Nov 2026) **Rules:** BR10, BR19, BR20.
 4. **AC-010-US3-04** **Given** an attempt that is in progress or is started later, **When** it is submitted, **Then** it is marked with the corrected key from the start. **Rules:** BR19.
 5. **AC-010-US3-05** **Given** a cancelled attempt, **Then** it is not regraded: its result does not count and gets no new version. (Decided 14 Nov 2026) **Rules:** none.
 6. **AC-010-US3-06** **Given** the regrading, **When** a student or lecturer opens an attempt, **Then** the question is shown with the text and options that were delivered, and the correct answer shown is the corrected one. (BR19 "the originally delivered content stays available") **Rules:** BR19.
@@ -123,7 +123,7 @@ Extra attempt
 
 Cancellation
 
-9. **AC-010-US4-09** **Given** an attempt that is in progress or submitted, **When** L1 cancels it with a reason, **Then** the attempt is cancelled, its marks no longer count, it is shown as "Cancelled", and S1 is notified. The result versions of the attempt stay stored as they were; "cancelled" is read from the attempt, and nothing is written to the result. (BR18; BR8; decided 14 Nov 2026) **Rules:** BR18, BR20.
+9. **AC-010-US4-09** **Given** an attempt that is in progress or submitted, **When** L1 cancels it with a reason, **Then** the attempt is cancelled, its marks no longer count, it is shown as "Cancelled", and S1 is notified. The result versions of the attempt stay stored as they were; "cancelled" is read from the attempt, and nothing is written to the result. (BR18; BR8; decided 14 Nov 2026) **Rules:** BR8, BR18, BR20.
 10. **AC-010-US4-10** **Given** S1's only allowed attempt was cancelled, **When** S1 tries to start a new attempt, **Then** it is refused: the cancelled attempt counts as used; a retake needs an extra-attempt exception. (BR6; decision 1; US-4.5) **Rules:** BR6.
 11. **AC-010-US4-11** **Given** an attempt that is already cancelled, **When** L1 cancels it again, **Then** it is refused. **Rules:** none.
 
@@ -147,8 +147,8 @@ All three
 - **Regrading lowers a student's total**: possible when the old key accepted a wrong answer; the student is notified like any other change.
 - **Regrading a fill-in question**: the corrected version's accepted answers and its rules for capital letters and spaces are used.
 - **Regrading a choice question**: the student's chosen option is compared by its place in the list of options; the corrected version must have the same number of options.
-- **Regrading a multiple-answer question**: every option the student ticked is compared by its place in the list of options; the mark is all or nothing (story 3, scenario 12); the corrected version must have the same number of options. A student who ticked nothing gets 0.
-- **Corrected score after the review period has ended** (a regrading, or a late decision): the student sees the corrected total and is notified, but cannot request a review of it; the 7 days are not counted again (story 1, scenario 11).
+- **Regrading a multiple-answer question**: every option the student ticked is compared by its place in the list of options; the mark is all or nothing (AC-010-US3-12); the corrected version must have the same number of options. A student who ticked nothing gets 0.
+- **Corrected score after the review period has ended** (a regrading, or a late decision): the student sees the corrected total and is notified, but cannot request a review of it; the 7 days are not counted again (AC-010-US1-11).
 - **Several attempts of one student**: each attempt has its own review period, counted from the first publication of that attempt's result.
 - **Regrading in an assessment without attempts**: the decision is recorded; later attempts are marked with the corrected key.
 - **Extension during the last minute**: if the attempt was already submitted (by the student or automatically) when the extension is saved, nothing changes for that attempt; the extension is kept for the student's next attempt of the assessment, if one is allowed. An attempt that is past its deadline but not yet submitted automatically gets the minutes and continues.
@@ -190,7 +190,7 @@ Regrading (US-5.9)
 - **FR-016**: The corrected version MUST have the same question type as the delivered one and, for questions with options (single choice, true or false, multiple answers), the same number of options; otherwise the regrading is refused. The delivered text and options stay what students and lecturers are shown. (Story 3; BR19)
 - **FR-017**: Students whose published total changed MUST be notified; the regrading MUST write one audit entry without marks. (Story 3; BR20; BR15)
 - **FR-018**: The responsible lecturer MUST be shown, before confirming, the key used so far and the key of each approved version that can be chosen. (Story 3)
-- **FR-029**: A multiple-answer question MUST be regraded all or nothing: the full mark when the options the student ticked, compared by their place in the list, are exactly the correct options of the corrected version, otherwise 0. This requirement depends on schema change request SCR-1 (`specs/005-question-bank/plan.md`); the three existing question types do not. (Story 3, scenario 12; decided 14 Nov 2026 in features 005 and 008)
+- **FR-029**: A multiple-answer question MUST be regraded all or nothing: the full mark when the options the student ticked, compared by their place in the list, are exactly the correct options of the corrected version, otherwise 0. This requirement depends on schema change request SCR-1 (`specs/005-question-bank/plan.md`); the three existing question types do not. (AC-010-US3-12; decided 14 Nov 2026 in features 005 and 008)
 
 Exceptions (US-4.5)
 
@@ -206,7 +206,7 @@ General
 
 - **FR-026**: The Admin role alone MUST give no access to any function of this feature. (BR12)
 - **FR-027**: Every period and deadline MUST be decided with the server's time. (Constitution, Technical Constraints)
-- **FR-028**: Cancelling an attempt MUST NOT add or change a result version. Wherever a result is read, the result of a cancelled attempt does not count: it is not eligible for a review request (FR-004), for a score correction (story 2, scenario 10) or for a regrading (FR-014). (Stories 1 to 4; decided 14 Nov 2026, question E1)
+- **FR-028**: Cancelling an attempt MUST NOT add or change a result version. Wherever a result is read, the result of a cancelled attempt does not count: it is not eligible for a review request (FR-004), for a score correction (AC-010-US2-10) or for a regrading (FR-014). (Stories 1 to 4; decided 14 Nov 2026, question E1)
 
 ### Key Entities
 
@@ -271,7 +271,7 @@ Answered by the Product Owner and the Scrum Master (`Questions_Human.md`, D7 to 
 
 Decisions of the same day in other features that this spec follows:
 
-- New question type "multiple answers" (C3, C20; features 005 and 008): regraded all or nothing (story 3 scenario 12, FR-029); waits for schema change request SCR-1 in `specs/005-question-bank/plan.md`.
-- Number of attempts (C7; feature 006): a midterm or final exam has exactly one attempt and more only through an extra-attempt exception; a practice assessment has the number its lecturer set; a cancelled attempt counts as used (story 4, scenarios 4 and 10).
+- New question type "multiple answers" (C3, C20; features 005 and 008): regraded all or nothing (AC-010-US3-12, FR-029); waits for schema change request SCR-1 in `specs/005-question-bank/plan.md`.
+- Number of attempts (C7; feature 006): a midterm or final exam has exactly one attempt and more only through an extra-attempt exception; a practice assessment has the number its lecturer set; a cancelled attempt counts as used (AC-010-US4-04 and AC-010-US4-10).
 - Cancelled assessment (C9; feature 007): its attempts in progress are cancelled there; this spec treats every cancelled attempt alike, whatever cancelled it.
 - Unit tests for the web client (E8): see plan.md and tasks.md.

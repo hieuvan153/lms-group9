@@ -256,7 +256,7 @@ No violation of the constitution; nothing to justify.
 
 ## Open questions
 
-1. **Admin and class materials** (spec, story 3 scenario 16). Implemented: refused, in `ClassPolicy.canViewMaterial`. If the answer is "allowed", that function and the class list get an Admin branch.
+1. **Admin and class materials** (spec, AC-004-US3-16). Implemented: refused, in `ClassPolicy.canViewMaterial`. If the answer is "allowed", that function and the class list get an Admin branch.
 2. **Lecturers and hidden or unreleased publications** (test plan 5.3, R6): implemented as allowed; to be confirmed.
 3. **"View only" for a file the browser cannot show**: accepted with a warning; students cannot open it. The Product Owner may prefer to refuse such a publication.
 4. **Notifications on publication** (BR20, Architecture `materials → notifications`): not built here. Feature 011 adds the call in `publish` and `switchVersion`.

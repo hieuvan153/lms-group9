@@ -20,7 +20,7 @@ description: "Task list for feature 008 Automatic grading"
 - **[P]**: can run in parallel with its neighbours
 - Every task is half a day or less for one person
 - Tests build their own class, assessment and attempts with `backend/test/helpers/factories.ts`; the seed is not changed
-- The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-008-US1-02 …', …)`; a test file that is renamed or merged is corrected in the table at the end of this file in the same pull request
+- The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-008-US1-01 …', …)`. The ids of a test file are the rows of the table "Acceptance scenarios and their tests" at the end of this file that name the file; a test that proves several criteria carries each id. A test file that is renamed or merged is corrected in that table in the same pull request
 - With a coding assistant: load the skill `karpathy-guidelines` for code tasks (`docs/process/working-with-specs.md`, section 3)
 
 ## Suggested split

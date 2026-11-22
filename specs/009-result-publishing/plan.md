@@ -319,11 +319,11 @@ No violation of the constitution; nothing to justify.
 
 ## Open questions
 
-1. **Closed class** (spec, story 2 scenario 9). Resolved on 13 Nov 2026 (`Questions_Human.md` A5): publish and both releases are refused with `class_closed`, as implemented.
+1. **Closed class** (spec, AC-009-US2-09). Resolved on 13 Nov 2026 (`Questions_Human.md` A5): publish and both releases are refused with `class_closed`, as implemented.
 2. **Marks per question** (spec, story 5). Resolved on 14 Nov 2026 (D1): with the released answers, as implemented.
 3. **Review columns.** Resolved on 14 Nov 2026 (D4): review is reading. `results.reviewed_by` and `reviewed_at` and the rule `results_reviewed_once` exist in the database and stay unused; the columns stay NULL.
 4. **`result_status` value `cancelled`.** Resolved on 14 Nov 2026 (E1): nothing writes it; module `results` derives "cancelled" from `attempts.status` when reading (D11). The enum value and the "not graded" branch of `ck_results_total` stay in the database unused; whether to remove them is for the database owner and no feature depends on it.
-5. **What feature 008 delivers.** This plan relies only on the tables: for every finalized attempt a `results` row with `version_no = 1`, `basis = 'auto'`, and one `result_item_marks` row per item. Feature 008 grades with a job every 10 seconds; "Not graded" is the state in between, and a publication in that window simply does not include the attempt yet (spec, story 2 scenario 5).
+5. **What feature 008 delivers.** This plan relies only on the tables: for every finalized attempt a `results` row with `version_no = 1`, `basis = 'auto'`, and one `result_item_marks` row per item. Feature 008 grades with a job every 10 seconds; "Not graded" is the state in between, and a publication in that window simply does not include the attempt yet (spec, AC-009-US2-05).
 6. **Seed.** Features 007 and 008 add no seed row; AS3 with its two attempts and results is added here (the plan of 008 refers to these results as RS1 and RS2). The names AS3, AT1 and AT2 are used by the quickstarts of 009, 010 and 011.
 7. **Names for the diagrams**: see D1. Sequence 6 should show `NotificationsService` as a lifeline in part 1, replace `isTeaching` by the class-role check, show that the database sets the publication time, and change "422" to "409" in its endpoint table. `AssessmentReleaseController` and `AssessmentReleaseService` are new and belong to a Sprint 3 design class diagram.
 8. **Multiple-answer questions** wait for SCR-1 (`specs/005-question-bank/plan.md`): until the database owner has merged it, D12 and tasks T061 to T064 cannot be built, and the field names `selectedPositions`, `correctPositions` and the table name `response_options` are a proposal.

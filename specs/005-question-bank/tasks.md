@@ -20,7 +20,7 @@ description: "Task list for feature 005 Question bank"
 - **[P]**: can run in parallel with its neighbours
 - Every task is half a day or less for one person
 - API tests sign in with `loginAs` (feature 002), read seed rows, and change only banks, questions, lecturers and classes they create with `backend/test/helpers/factories.ts`. A user made by `createUser` can sign in only when it is created with a `passwordHash` (as in `backend/test/classes/classes.api-spec.ts`)
-- The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-005-US1-03 …', …)`; a test file that is renamed or merged is corrected in the table at the end of this file in the same pull request
+- The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-005-US1-01 …', …)`. The ids of a test file are the rows of the table "Acceptance scenarios and their tests" at the end of this file that name the file; a test that proves several criteria carries each id. A test file that is renamed or merged is corrected in that table in the same pull request
 - With a coding assistant: load the skill `karpathy-guidelines` for code tasks and use `evon:ui-ux` for the screens (`docs/process/working-with-specs.md`, section 3)
 - Client unit tests (`*.test.tsx`) render with `renderWithProviders` of `frontend/src/test/render.tsx` and replace `shared/api/http` with `vi.mock` (feature 001); they are run with `npx vitest run <file>` in `frontend/`
 - `(blocked by SCR-1)` after the story label: the task cannot start before the schema change SCR-1 (plan.md, "Schema change request") is merged into `database/`
@@ -102,7 +102,7 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 ### Tests for User Story 2
 
 - [ ] T021 [P] [US2] Write `backend/src/assessments/answer-key.spec.ts`: `validateAnswerKey` for each type: valid key; single choice with 1 option, 11 options, no correct, two correct, empty option text, option text of 5,001 characters; true/false without `correctAnswer`; fill in the blank with no answer, 21 answers, an answer of 501 characters, the same answer twice; key fields of another type present. `toKeyRows`: positions 1..n in order, "True"/"False" rows, answers unchanged → verify: fails (module missing)
-- [ ] T022 [P] [US2] Write `backend/test/assessments/questions.api-spec.ts`: author creates one question of each type (201, version 1, `draft`, author); the invalid keys of spec story 2 scenarios 2 and 5 → 400 and no row stored; new version → 201 with `versionNo` 2 and version 1 unchanged; new version of a question whose version 1 is approved → version 2 `draft`, version 1 still `approved` with the same content; the type of a new version equals the type of version 1 and a `questionType` field in the body → 400; lecturer with `use` → 403 on create and on new version; `use` lists only questions with an approved version and `GET /questions/:id` returns only approved versions (403 when none); filters `search`, `type`, `hasApproved`; two parallel new-version requests → one 201 and one 409 `uq_question_versions_no` → verify: fails
+- [ ] T022 [P] [US2] Write `backend/test/assessments/questions.api-spec.ts`: author creates one question of each type (201, version 1, `draft`, author); the invalid keys of AC-005-US2-02 and AC-005-US2-05 → 400 and no row stored; new version → 201 with `versionNo` 2 and version 1 unchanged; new version of a question whose version 1 is approved → version 2 `draft`, version 1 still `approved` with the same content; the type of a new version equals the type of version 1 and a `questionType` field in the body → 400; lecturer with `use` → 403 on create and on new version; `use` lists only questions with an approved version and `GET /questions/:id` returns only approved versions (403 when none); filters `search`, `type`, `hasApproved`; two parallel new-version requests → one 201 and one 409 `uq_question_versions_no` → verify: fails
 - [ ] T023 [P] [US2] Write `e2e/tests/question-authoring.spec.ts` from quickstart.md part B steps 1 to 9 → verify: fails
 
 ### Backend for User Story 2
@@ -284,7 +284,7 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 
 ### Question type multiple answers (blocked by SCR-1)
 
-**Goal**: spec story 2 scenarios 12 and 13, story 3 scenario 7, FR-028 and FR-029
+**Goal**: AC-005-US2-12 and AC-005-US2-13, AC-005-US3-07, FR-028 and FR-029
 
 **Start condition**: SCR-1 (plan.md, "Schema change request") is merged into `database/`; `SELECT enum_range(NULL::question_type)` contains `multiple_choice` and the index `uq_question_options_one_correct` no longer exists. If the merged names differ from the proposal, use the merged names in these tasks.
 

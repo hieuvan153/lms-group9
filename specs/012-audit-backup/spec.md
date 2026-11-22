@@ -128,7 +128,7 @@ A restore is a written procedure that the person who operates the server machine
 - **Many entries**: the list is shown in pages of 20, with at most 100 per page.
 - **Backup while users work**: a backup does not stop the system; answers saved during the backup are either in it or not, never half.
 - **File without a database row**: because the database is copied before the files, a material file uploaded during the backup may be in the backup without its row; it is harmless. The opposite (a row without its file) cannot result. (Architecture 6.1)
-- **Backup folder full or missing**: reported as a failed backup (story 3, scenario 3).
+- **Backup folder full or missing**: reported as a failed backup (AC-012-US3-03).
 - **Restore of an older backup**: backups made after it stay in the backup folder and in the list; the audit entries written after it are gone with the rest of the later data, except the "restore performed" entry.
 - **Sessions after a restore**: users are signed out or keep the sessions of backup time; either is acceptable, a new sign-in always works.
 - **Nothing is deleted automatically**: neither audit entries nor backups are removed by the system. (BR15, decision on retention)

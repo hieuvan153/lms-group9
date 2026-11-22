@@ -19,6 +19,7 @@ description: "Task list for feature 003 Classes and enrollment"
 
 - **[P]**: can run in parallel with its neighbours
 - Every task is half a day or less for one person
+- The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-003-US1-01 …', …)`. The ids of a test file are the rows of the table "Acceptance scenarios and their tests" at the end of this file that name the file; a test that proves several criteria carries each id. A test file that is renamed or merged is corrected in that table in the same pull request
 - API tests sign in with `loginAs` (feature 002), read seed rows, and change only classes, users and enrollments they create with `backend/test/helpers/factories.ts`
 
 ## Suggested split
@@ -314,7 +315,7 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 ## Changes after the decisions of 13 Nov 2026
 
-- T017 and scenario 13: a draft class is **not** listed in "My classes" (already corrected above).
+- T017 and AC-003-US2-13: a draft class is **not** listed in "My classes" (already corrected above).
 - [ ] T073 [US2] In `backend/src/classes/classes.service.ts` filter `listForUser` to status `active` and `closed`, and refuse `GET /api/classes/:id` for a student or lecturer of a draft class → verify: `classes.api-spec.ts` "draft" passes
 - [ ] T074 [P] [US4] Add `roster-email-mismatch.xlsx` to the fixtures and a case to `backend/test/classes/roster-import.api-spec.ts`: a row with an existing student code and another e-mail → rejected with `email_mismatch`, no enrollment, the account keeps its e-mail → verify: fails before T075
 - [ ] T075 [US4] In `backend/src/classes/roster-import.service.ts` (`validateRows`) reject such a row with reason `email_mismatch`; show the reason text in `RosterPage` → verify: T074 passes

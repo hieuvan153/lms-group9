@@ -194,7 +194,7 @@ One transaction:
 5. Notify the student: `review_decision`, `entityType` `'review_request'`, `entityId` = request id, payload `{ title: assessment.title, classId, attemptId, decision }`.
 6. Audit rows: `review_request.decide` (`entity_type` `review_request`, old `{ status: 'open' }`, new `{ status }` plus `result_id` when accepted, `reason` = note) and, when accepted, `result.correct` (D5).
 
-The review period is not checked here: a request filed in time is decided whenever the lecturer gets to it (spec, story 2 scenario 11). An acceptance publishes its version at once when the replaced version was published (D5 step 3; decided 14 Nov 2026, question D13); that publication does not move `reviewDeadline` (D3).
+The review period is not checked here: a request filed in time is decided whenever the lecturer gets to it (spec, AC-010-US2-11). An acceptance publishes its version at once when the replaced version was published (D5 step 3; decided 14 Nov 2026, question D13); that publication does not move `reviewDeadline` (D3).
 
 ### D5. Correct score (`ResultCorrectionService.correct(tx, input)`)
 

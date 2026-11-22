@@ -277,4 +277,4 @@ Answered by the Product Owner and the Scrum Master (`Questions_Human.md`, D15 to
 - **D18**: every lecturer of the class, responsible or supporting, may post an announcement; a posted announcement cannot be edited or removed.
 - **D19**: "Missing" means that the assessment has closed and the student has no submitted attempt; "My progress" shows only the classes in which the enrollment is active.
 
-Decisions of the same day on other features that touch this one: C7 (a practice assessment may allow several attempts and the highest score counts: story 4 scenario 5, FR-018) and C9 (cancelling an assessment cancels its attempts in progress: story 4 scenario 6).
+Decisions of the same day on other features that touch this one: C7 (a practice assessment may allow several attempts and the highest score counts: AC-011-US4-05, FR-018) and C9 (cancelling an assessment cancels its attempts in progress: AC-011-US4-06).

@@ -72,7 +72,7 @@ While the attempt is in progress, every change of an answer is sent to the serve
 10. **AC-007-US2-10** **Given** the same attempt open in two tabs, **When** the student changes the same answer first in one tab and then in the other, **Then** the later change is the stored answer, and the other tab shows the stored answer when the student returns to it or reloads it. **Rules:** none.
 11. **AC-007-US2-11** **Given** the exam screen, **When** the student scrolls or moves between questions, **Then** the time left and the save status stay visible; and when the student tries to leave the page while an answer is "Not saved" or "Saving", the browser asks for confirmation. **Rules:** none.
 12. **AC-007-US2-12** **Given** answers confirmed as "Saved", **When** the server is restarted, **Then** all of them are still there when the student continues. **Rules:** BR7.
-13. **AC-007-US2-13** **Given** an attempt in progress whose assessment has been cancelled, **When** a save arrives, **Then** it is refused and nothing is stored; the status shows "Not saved" and the screen then shows "This assessment was cancelled" (story 1 scenario 17). (Decided 14 Nov 2026, C9) **Rules:** BR4.
+13. **AC-007-US2-13** **Given** an attempt in progress whose assessment has been cancelled, **When** a save arrives, **Then** it is refused and nothing is stored; the status shows "Not saved" and the screen then shows "This assessment was cancelled" (AC-007-US1-17). (Decided 14 Nov 2026, C9) **Rules:** BR4.
 14. **AC-007-US2-14** **Given** a question of the type "multiple answers", **When** the student ticks or unticks an option, **Then** the whole set of ticked options is saved as one answer, with the same "Saving" and "Saved" states as any other answer; after a reload the same options are ticked; unticking every option saves the question as unanswered; the screen does not say how many options are correct. (Decided 14 Nov 2026, C3. This type needs the database change SCR-1 of `specs/005-question-bank/plan.md` and is built after it.) **Rules:** BR7.
 
 ---
@@ -130,13 +130,13 @@ A student sees the published assessments of their classes with what they need to
 - The student starts one second before the closing time: the attempt is created with a deadline at the closing time; saves after it are refused.
 - A fill-in-the-blank answer longer than 1,000 characters: refused before it is sent, with the limit in the message.
 - The session ends during the attempt (signed out elsewhere, account suspended): saves show "Not saved"; after signing in again the saved answers are there and the deadline is unchanged. A suspended account cannot sign in; its attempt is submitted automatically at the deadline.
-- The student opens the attempt on two devices: both show the same attempt; the last change of an answer wins, and a device that was overtaken shows the stored answer after its next contact with the server (story 2 scenario 10).
+- The student opens the attempt on two devices: both show the same attempt; the last change of an answer wins, and a device that was overtaken shows the stored answer after its next contact with the server (AC-007-US2-10).
 - The student presses the browser's back button or closes the tab: nothing is submitted; the attempt stays in progress until it is submitted or its deadline passes.
 - The deadline passes between pressing "Submit" and the arrival of the request: the attempt is finalized as "submitted automatically" (its time was over); the confirmation is the same.
 - The responsible lecturer extends the time of a running attempt (feature 010): the new deadline applies; the time left on the screen follows at the next contact with the server.
 - A make-up sitting (feature 010) gives a student an extra attempt with its own window: the same start rules apply inside that window.
 - The answers of an assessed assessment have been released (feature 009): no new attempt can start.
-- The assessment is cancelled while an attempt is running: the attempt is cancelled too (story 1 scenario 17, story 2 scenario 13, story 3 scenarios 12 to 14). The student on an open exam screen learns it at the next save, when returning to the window, or when the time ends; feature 006 also notifies the students of the class.
+- The assessment is cancelled while an attempt is running: the attempt is cancelled too (AC-007-US1-17, AC-007-US2-13, AC-007-US3-12 to AC-007-US3-14). The student on an open exam screen learns it at the next save, when returning to the window, or when the time ends; feature 006 also notifies the students of the class.
 - The assessment is cancelled a few seconds after the deadline of an attempt that the system has not yet submitted automatically: that attempt is cancelled, not submitted (see Assumptions).
 - An assessment with a single question, or with only true/false and fill-in-the-blank questions: shuffling changes nothing visible in the options; the order of the questions is still shuffled.
 - The lecturer's order of the questions (feature 006) is never the order of an attempt, except by chance; lecturer screens, the review of responses and exports keep the lecturer's order (features 006 and 009).
@@ -200,23 +200,23 @@ Access
 
 Order of questions and options (decided 14 Nov 2026, C18)
 
-- **FR-037**: System MUST show the questions of an attempt in a shuffled order, and the options of each single-choice question (and of each multiple-answers question, FR-043) in a shuffled order. The two options of a true/false question MUST keep their order. (Story 1 scenario 15)
-- **FR-038**: The order MUST be fixed for the whole attempt: the same after a reload, a resume and on another device. Each attempt has its own order; a second attempt of the same student is shuffled again. Shuffling applies to every assessment. (Story 1 scenarios 15, 16)
-- **FR-039**: The order shown MUST NOT change what is stored or how it is marked: a saved answer names the question and the option themselves, never a place on the page. The lecturer's order of the questions and options MUST NOT be sent to the student during the attempt. (Story 1 scenario 15, story 2 scenarios 1, 2; NFR6)
+- **FR-037**: System MUST show the questions of an attempt in a shuffled order, and the options of each single-choice question (and of each multiple-answers question, FR-043) in a shuffled order. The two options of a true/false question MUST keep their order. (AC-007-US1-15)
+- **FR-038**: The order MUST be fixed for the whole attempt: the same after a reload, a resume and on another device. Each attempt has its own order; a second attempt of the same student is shuffled again. Shuffling applies to every assessment. (AC-007-US1-15, AC-007-US1-16)
+- **FR-039**: The order shown MUST NOT change what is stored or how it is marked: a saved answer names the question and the option themselves, never a place on the page. The lecturer's order of the questions and options MUST NOT be sent to the student during the attempt. (AC-007-US1-15, AC-007-US2-01, AC-007-US2-02; NFR6)
 
 Cancelled assessment (decided 14 Nov 2026, C9)
 
-- **FR-040**: When an assessment is cancelled, also as the original of a published replacement (feature 006), System MUST cancel every attempt in progress on it: at the student's next request for that attempt, and within 60 seconds in every other case. (Story 1 scenario 17, story 3 scenario 12)
-- **FR-041**: From the moment an assessment is cancelled, System MUST refuse every save into its attempts, MUST NOT submit them, and the exam screen MUST show "This assessment was cancelled" instead of the questions. (Story 2 scenario 13, story 3 scenario 13)
-- **FR-042**: An attempt cancelled with its assessment MUST keep its saved answers, MUST NOT produce a submission confirmation or a result, and MUST still count as a used attempt. Attempts that were submitted before the cancellation MUST stay unchanged. (Story 3 scenarios 12, 14; decision 1 of 12 Nov 2026)
+- **FR-040**: When an assessment is cancelled, also as the original of a published replacement (feature 006), System MUST cancel every attempt in progress on it: at the student's next request for that attempt, and within 60 seconds in every other case. (AC-007-US1-17, AC-007-US3-12)
+- **FR-041**: From the moment an assessment is cancelled, System MUST refuse every save into its attempts, MUST NOT submit them, and the exam screen MUST show "This assessment was cancelled" instead of the questions. (AC-007-US2-13, AC-007-US3-13)
+- **FR-042**: An attempt cancelled with its assessment MUST keep its saved answers, MUST NOT produce a submission confirmation or a result, and MUST still count as a used attempt. Attempts that were submitted before the cancellation MUST stay unchanged. (AC-007-US3-12, AC-007-US3-14; decision 1 of 12 Nov 2026)
 
 Multiple-answers questions (decided 14 Nov 2026, C3; needs the database change SCR-1 of `specs/005-question-bank/plan.md`)
 
-- **FR-043**: For a question of the type "multiple answers" the system MUST let the student tick any number of options and MUST save the set of ticked options as one answer under the rules of FR-014 to FR-020 (one revision per change of the set, "Saved" only after confirmation). An empty set is "unanswered". (Story 2 scenario 14)
+- **FR-043**: For a question of the type "multiple answers" the system MUST let the student tick any number of options and MUST save the set of ticked options as one answer under the rules of FR-014 to FR-020 (one revision per change of the set, "Saved" only after confirmation). An empty set is "unanswered". (AC-007-US2-14)
 
 Attempts allowed (decided 14 Nov 2026, C7)
 
-- **FR-044**: For each listed assessment the system MUST show "attempts allowed" as the attempt limit of the assessment plus the extra attempts granted to this student, "attempts used" as every attempt the student ever started on it, and "attempts left" as the difference, never below 0. (Story 4 scenarios 5, 8; FR-003)
+- **FR-044**: For each listed assessment the system MUST show "attempts allowed" as the attempt limit of the assessment plus the extra attempts granted to this student, "attempts used" as every attempt the student ever started on it, and "attempts left" as the difference, never below 0. (AC-007-US4-05, AC-007-US4-08; FR-003)
 
 ### Key Entities
 

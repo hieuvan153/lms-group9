@@ -32,10 +32,10 @@
 ## Notes
 
 - **No [NEEDS CLARIFICATION] marker remains (updated 14 Nov 2026).** The three markers of the first draft were answered by the Product Owner and the Scrum Master (`Questions_Human.md`):
-  1. Story 1, scenario 8 (FR-004), C7: one attempt for midterm and final exams; for practice assessments the lecturer sets the attempts and the highest score counts.
-  2. Story 5, scenario 2 (FR-031), C8: the original is cancelled when its replacement is published.
-  3. Story 6, scenario 1, C9: attempts in progress are cancelled with the assessment (scenario 6, FR-039; carried out by feature 007).
-- The answers C12 (withdraw a pending exam) and C14 (reorder the questions) added scenarios (story 3 scenarios 10 to 13, story 1 scenarios 13 and 14) and FR-037 to FR-039. C10, C11 and C13 confirmed the assumptions of the draft. All are listed in spec.md "Decisions of 14 Nov 2026".
+  1. AC-006-US1-08 (FR-004), C7: one attempt for midterm and final exams; for practice assessments the lecturer sets the attempts and the highest score counts.
+  2. AC-006-US5-02 (FR-031), C8: the original is cancelled when its replacement is published.
+  3. AC-006-US6-01, C9: attempts in progress are cancelled with the assessment (AC-006-US6-06, FR-039; carried out by feature 007).
+- The answers C12 (withdraw a pending exam) and C14 (reorder the questions) added scenarios (AC-006-US3-10 to AC-006-US3-13, AC-006-US1-13 and AC-006-US1-14) and FR-037 to FR-039. C10, C11 and C13 confirmed the assumptions of the draft. All are listed in spec.md "Decisions of 14 Nov 2026".
 - There is no SRS for Sprint 2 yet. The scenarios were derived from the "Done when" column of the backlog, BR4, BR16, BR21, ER6, ER7 and database rules R5 and R6.
 - Story 6 (cancel) has no backlog story. It is needed because assessments are never deleted (a mistaken draft must be discarded somehow) and ER7 names cancellation as a recorded decision.
 - **Priority conflict between the backlog and the schema**: resolved on 13 Nov 2026 (A1): US-3.5 (record the exam window) and US-3.7 (approval) are Must. Before, US-3.5 was "Could" although the database refuses to publish a midterm or final exam without a recorded window (`ck_assessments_exam_window`).

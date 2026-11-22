@@ -191,14 +191,14 @@ Access
 
 Multiple answers (decided 14 Nov 2026, C3; every requirement of this group depends on SCR-1)
 
-- **FR-028**: System MUST refuse to save a multiple-answers version unless it has at least two options with text and at least one option marked correct; it has no accepted text answers. Any number of options from one to all may be marked correct. (Story 2, scenarios 12 and 13)
-- **FR-029**: Wherever a lecturer reads a multiple-answers version (question page, review before approval), the system MUST show every option in its order with each correct option marked, and the note that the mark is given only when exactly the marked options are ticked (the marking itself is feature 008). The question list of the bank MUST name the type "Multiple answers" and its type filter MUST offer it. (Story 2, scenario 12; story 3, scenario 7)
+- **FR-028**: System MUST refuse to save a multiple-answers version unless it has at least two options with text and at least one option marked correct; it has no accepted text answers. Any number of options from one to all may be marked correct. (AC-005-US2-12 and AC-005-US2-13)
+- **FR-029**: Wherever a lecturer reads a multiple-answers version (question page, review before approval), the system MUST show every option in its order with each correct option marked, and the note that the mark is given only when exactly the marked options are ticked (the marking itself is feature 008). The question list of the bank MUST name the type "Multiple answers" and its type filter MUST offer it. (AC-005-US2-12; AC-005-US3-07)
 
 Archiving a question (decided 14 Nov 2026, C3)
 
 - **FR-030**: System MUST let a lecturer with the author or manage permission archive a question, and MUST record the time on the question and the actor and time in the audit trail. A question or a version is never deleted. (Story 5; BR15)
-- **FR-031**: An archived question MUST NOT be shown in the question list of its bank unless the filter "Archived" is on, and MUST NOT be offered for selection into an assessment. Archiving MUST NOT change any assessment that already contains a version of the question, and the versions of the question stay readable. (Story 5, scenarios 1, 2 and 4)
-- **FR-032**: System MUST refuse a new version of an archived question, the approval of one of its drafts, and a second archiving of it. (Story 5, scenarios 3 and 6)
+- **FR-031**: An archived question MUST NOT be shown in the question list of its bank unless the filter "Archived" is on, and MUST NOT be offered for selection into an assessment. Archiving MUST NOT change any assessment that already contains a version of the question, and the versions of the question stay readable. (AC-005-US5-01, AC-005-US5-02 and AC-005-US5-04)
+- **FR-032**: System MUST refuse a new version of an archived question, the approval of one of its drafts, and a second archiving of it. (AC-005-US5-03 and AC-005-US5-06)
 
 ### Key Entities
 

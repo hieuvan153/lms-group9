@@ -139,7 +139,7 @@ The list after the decisions of 14 Nov 2026 (the Product Owner confirmed it as s
 - `assessment.cancel` stays one row per cancelled assessment, also when a published assessment with attempts in progress is cancelled and when the original is cancelled by the publication of its replacement. The job of module `attempts` that then sets those attempts to `cancelled` writes no audit row (spec assumption to confirm); the coverage case of `assessment.cancel` therefore still expects exactly one new row.
 - No row and no case for archiving a question (feature 005), for the `deadline_reminder` events of the job of feature 011, for announcements and for changes of a class's status.
 
-Scenario 3 of story 2 ("no change without its row") is tested once per module pattern, not per change: a unit test calls one service operation with a `PrismaService` whose `audit_logs.create` rejects, and checks that the change is not in the database afterwards. One such test for `UsersService.setStatus` is written here; it proves the pattern (`transaction(work)` rolls back).
+AC-012-US2-03 ("no change without its row") is tested once per module pattern, not per change: a unit test calls one service operation with a `PrismaService` whose `audit_logs.create` rejects, and checks that the change is not in the database afterwards. One such test for `UsersService.setStatus` is written here; it proves the pattern (`transaction(work)` rolls back).
 
 ### D4. What an audit row may contain
 
@@ -157,7 +157,7 @@ Checked by the coverage test over every row it produces (SC-003): the serialized
 
 No shell is used (`execFile`, fixed argument lists, no user input in any argument). The request stays open until the backup is done; with the demo data this is seconds.
 
-`BackupService.list()`: read the sub-folders of `BACKUP_DIR` that contain `manifest.json` (so `.partial` folders and the `pre-restore-*` safety copies without manifest are skipped), return the manifests ordered by `name` descending. The list comes from the folder, not from `audit_logs`, because after a restore the database no longer knows the backups made after the restored one (story 3, scenario 6).
+`BackupService.list()`: read the sub-folders of `BACKUP_DIR` that contain `manifest.json` (so `.partial` folders and the `pre-restore-*` safety copies without manifest are skipped), return the manifests ordered by `name` descending. The list comes from the folder, not from `audit_logs`, because after a restore the database no longer knows the backups made after the restored one (AC-012-US3-06).
 
 ### D6. Restore (`scripts/restore.sh <name>`)
 

@@ -19,6 +19,7 @@ description: "Task list for feature 011 Notifications and progress"
 
 - **[P]**: can run in parallel with its neighbours
 - Every task is half a day or less for one person
+- The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-011-US1-01 …', …)`. The ids of a test file are the rows of the table "Acceptance scenarios and their tests" at the end of this file that name the file; a test that proves several criteria carries each id. A test file that is renamed or merged is corrected in that table in the same pull request
 - API tests sign in with `loginAs` (feature 002), read seed rows, and change only classes, users, assessments, attempts and notifications they create with `backend/test/helpers/factories.ts`
 
 ## Suggested split
@@ -343,7 +344,7 @@ If the sprint falls behind, the Product Owner drops from the end: US5 first, the
 
 - D17 (deadline reminders, changed from the draft): Phase 8 with T057 to T065; T022 leaves the reminder sentence to T064; T015 and T023 publish assessments that close more than 24 hours ahead.
 - E8 (client unit tests): T052 (US1), T053 (US2), T054 (US3), T055 (US4), T056 (US5), T060 (US6), each before the client tasks of its story; T012, T013, T022, T030, T031, T038 and T046 name them in their verification; T051 runs `npx vitest run`.
-- D18 (confirmed): T024 checks that no route changes or removes an announcement (story 3, scenario 9).
+- D18 (confirmed): T024 checks that no route changes or removes an announcement (AC-011-US3-09).
 - C7 and C9 (decisions on features 006 and 007): one more case each in T035 (highest of two attempts) and T034 (cancelled assessment with a cancelled attempt). No implementation task changes.
 - D15, D16 and D19 (confirmed): no task changes.
 - "Polish" is now Phase 9; its tasks keep their numbers T048 to T051.

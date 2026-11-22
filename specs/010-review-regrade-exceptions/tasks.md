@@ -19,6 +19,7 @@ description: "Task list for feature 010 Review requests, regrading and exception
 
 - **[P]**: can run in parallel with its neighbours
 - Every task is half a day or less for one person
+- The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-010-US1-01 …', …)`. The ids of a test file are the rows of the table "Acceptance scenarios and their tests" at the end of this file that name the file; a test that proves several criteria carries each id. A test file that is renamed or merged is corrected in that table in the same pull request
 - API tests sign in with `loginAs` (feature 002), read seed rows, and change only classes, users, questions, assessments, attempts, results and requests they create with `backend/test/helpers/factories.ts`
 
 ## Suggested split
@@ -309,7 +310,7 @@ If the sprint falls behind, the Product Owner drops US4 first (the last-but-one 
 
 ## Changes after the decisions of 14 Nov 2026
 
-- Review period from the first publication (D8, changed from the draft): T005, T008 and T010 are corrected above; T016 gained the cases "decided after the period" and "reviewDeadline unchanged"; scenarios 10 and 11 of story 1 and scenario 11 of story 2 are in the table.
+- Review period from the first publication (D8, changed from the draft): T005, T008 and T010 are corrected above; T016 gained the cases "decided after the period" and "reviewDeadline unchanged"; AC-010-US1-10, AC-010-US1-11 and AC-010-US2-11 are in the table.
 - Result state `cancelled` (E1): T015 no longer has a case with a result of status `cancelled`; T040 checks that a cancellation leaves the result rows unchanged.
 - Multiple answers (C3, C20): new tasks T063 and T064 in Phase 5, both blocked by SCR-1.
 - Unit tests of the web client (E8): new tasks T059 (story 1), T060 (story 2), T061 (story 3) and T062 (story 4), each placed directly before the client tasks of its story; T013 now writes the panel as `ReviewPanel.tsx` so that it can be tested without the page of feature 009; T058 runs the client unit tests.

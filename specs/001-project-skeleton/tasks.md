@@ -20,6 +20,7 @@ description: "Task list for feature 001 Project skeleton"
 - **[P]**: can run in parallel with its neighbours (different files, no dependency on an unfinished task)
 - **[US1]…[US5]**: user story of spec.md
 - Every task is half a day or less for one person
+- The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-001-US1-01 …', …)`. The ids of a test file are the rows of the table "Acceptance scenarios and their tests" at the end of this file that name the file; a test that proves several criteria carries each id. A test file that is renamed or merged is corrected in that table in the same pull request
 
 ## Suggested split
 

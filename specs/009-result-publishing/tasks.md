@@ -21,6 +21,7 @@ description: "Task list for feature 009 Result publishing and export"
 - **(blocked by SCR-1)** after the story label: the task needs the schema change request SCR-1 of `specs/005-question-bank/plan.md` and is not started before that change is merged
 - Numbers T056 to T064 were added after the decisions of 14 Nov 2026; T056 to T060 stand in the phase of their story, so the numbers are not in reading order there
 - Every task is half a day or less for one person
+- The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-009-US1-01 …', …)`. The ids of a test file are the rows of the table "Acceptance scenarios and their tests" at the end of this file that name the file; a test that proves several criteria carries each id. A test file that is renamed or merged is corrected in that table in the same pull request
 - API tests sign in with `loginAs` (feature 002), read seed rows, and change only classes, users, assessments, attempts and results they create with `backend/test/helpers/factories.ts`
 
 ## Suggested split

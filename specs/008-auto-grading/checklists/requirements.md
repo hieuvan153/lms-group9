@@ -41,6 +41,6 @@
 - There is no SRS for Sprint 2 yet. The scenarios were derived from the "Done when" of US-5.1, BR8, ER9 and rule R12.
 - **Sequence 5 and the architecture disagree**: the diagram shows grading called inside the submission by the attempts service; the architecture places grading in the results module, which the attempts module must not call. The spec follows the architecture (assumption 1).
 - SC-002 is the table-driven test of the matching rules; SC-003 a test that triggers grading at the same moment; SC-006 a timed test with 30 prepared attempts.
-- Updated 14 Nov 2026. Two answers changed the spec: E1 (nothing writes the result state "cancelled"; story 3 scenario 9, FR-022) and C3 (a fourth question type, multiple answers: story 4, FR-021).
+- Updated 14 Nov 2026. Two answers changed the spec: E1 (nothing writes the result state "cancelled"; AC-008-US3-09, FR-022) and C3 (a fourth question type, multiple answers: story 4, FR-021).
 - Story 4 cannot be built on the present database. The spec names the database change request (SCR-1 in `specs/005-question-bank/plan.md`) because the story is blocked until it is merged; this is a dependency, not a design instruction. Stories 1 to 3 are not affected.
 - Still to confirm, none of them blocking: "match case" off compares the texts in lower case; no audit entry for an automatic result (plan, open question 5); the names of the new type follow SCR-1.

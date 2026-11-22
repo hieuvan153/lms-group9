@@ -32,7 +32,7 @@
 ## Notes
 
 - **No [NEEDS CLARIFICATION] marker remains.** FR-011 (who grants) was answered on 13 Nov 2026 (A6: the Admin and a lecturer with the manage permission on the bank); C1 to C6 were answered on 14 Nov 2026 and are listed at the end of spec.md.
-- **Part of the spec cannot be built on the present database.** The question type "multiple answers" (FR-013, FR-028, FR-029; story 2 scenarios 12 and 13, story 3 scenario 7) waits for the schema change SCR-1, requested in plan.md. The spec names the request because these scenarios are blocked by it; everything else, including archiving (story 5), needs no schema change.
+- **Part of the spec cannot be built on the present database.** The question type "multiple answers" (FR-013, FR-028, FR-029; AC-005-US2-12 and AC-005-US2-13, AC-005-US3-07) waits for the schema change SCR-1, requested in plan.md. The spec names the request because these scenarios are blocked by it; everything else, including archiving (story 5), needs no schema change.
 - There is no SRS for Sprint 2 yet. The acceptance scenarios were derived from the "Done when" column of the backlog, BR17 and database rule R4; the use cases have names but no UC numbers.
 - Story 4 (retire) has no backlog story of its own. It comes from the operation `retire()` of Class Diagram 2 and the state `retired` of rule R4; it is small and can be dropped first if the sprint falls behind.
 - Story 5 (archive a question) and the type "multiple answers" have no backlog story either; they come from the answer to C3 of 14 Nov 2026. The backlog and Class Diagram 2 do not show them yet.
