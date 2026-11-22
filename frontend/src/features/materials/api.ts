@@ -182,6 +182,23 @@ export function useMaterial(materialId: string | undefined) {
   });
 }
 
+/**
+ * GET /api/publications/:id: a class lecturer gets the Publication, a student the
+ * ReleasedMaterial (contracts/api.md of 004).
+ */
+export function usePublication(publicationId: string | undefined) {
+  return useQuery<Publication | ReleasedMaterial>({
+    queryKey: ['publication', publicationId],
+    queryFn: async () => {
+      const { data } = await http.get<Publication | ReleasedMaterial>(
+        `/publications/${publicationId}`,
+      );
+      return data;
+    },
+    enabled: Boolean(publicationId),
+  });
+}
+
 export function useCreateMaterial(courseId: string | undefined, classId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
