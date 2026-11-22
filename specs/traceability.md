@@ -489,29 +489,29 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 
 | Criterion | Story | Rules | Scenario | Tests | Test plan |
 |---|---|---|---|---|---|
-| AC-003-US1-01 | US1 | – | create course | `courses.api-spec.ts` "create"; `class-setup.spec.ts` (T-1.1-3) | T-1.1-3 |
-| AC-003-US1-02 | US1 | – | duplicate course code | `courses.api-spec.ts` "duplicate"; `CoursesPage.test.tsx` "409 in the dialog"; `class-setup.spec.ts` (T-1.1-1) | T-1.1-1 |
-| AC-003-US1-03 | US1 | – | edit course | `courses.api-spec.ts` "patch" | – |
-| AC-003-US1-04 | US1 | BR15 | archive | `courses.api-spec.ts` "archive"; `classes.api-spec.ts` "course_archived" | – |
-| AC-003-US1-05 | US1 | BR15 | delete course | `courses.api-spec.ts` "delete in use", "delete unused" | – |
-| AC-003-US1-06 | US1 | – | create term | `terms.api-spec.ts` "create" | – |
-| AC-003-US1-07 | US1 | – | term dates, duplicate code | `terms.api-spec.ts` "dates", "duplicate"; `TermsPage.test.tsx` "end date"; `class-setup.spec.ts` (T-1.1-2) | T-1.1-2 |
-| AC-003-US1-08 | US1 | – | edit term | `terms.api-spec.ts` "patch" | – |
-| AC-003-US1-09 | US1 | BR15 | delete term | `terms.api-spec.ts` "delete" | – |
-| AC-003-US1-10 | US1 | BR1 | not an Admin | `courses.api-spec.ts`, `terms.api-spec.ts` "403" | – |
+| AC-003-US1-01 | US1 | – | create course | `catalog.api-spec.ts` "create"; `class-setup.spec.ts` (T-1.1-3) | T-1.1-3 |
+| AC-003-US1-02 | US1 | – | duplicate course code | `catalog.api-spec.ts` "duplicate"; `CoursesPage.test.tsx` "409 in the dialog"; `class-setup.spec.ts` (T-1.1-1) | T-1.1-1 |
+| AC-003-US1-03 | US1 | – | edit course | `catalog.api-spec.ts` "patch" | – |
+| AC-003-US1-04 | US1 | BR15 | archive | `catalog.api-spec.ts` "archive"; `classes.api-spec.ts` "course_archived" | – |
+| AC-003-US1-05 | US1 | BR15 | delete course | `catalog.api-spec.ts` "delete in use", "delete unused" | – |
+| AC-003-US1-06 | US1 | – | create term | `catalog.api-spec.ts` "create" | – |
+| AC-003-US1-07 | US1 | – | term dates, duplicate code | `catalog.api-spec.ts` "dates", "duplicate"; `TermsPage.test.tsx` "end date"; `class-setup.spec.ts` (T-1.1-2) | T-1.1-2 |
+| AC-003-US1-08 | US1 | – | edit term | `catalog.api-spec.ts` "patch" | – |
+| AC-003-US1-09 | US1 | BR15 | delete term | `catalog.api-spec.ts` "delete" | – |
+| AC-003-US1-10 | US1 | BR1 | not an Admin | `catalog.api-spec.ts`, `catalog.api-spec.ts` "403" | – |
 | AC-003-US2-01 | US2 | – | create class | `classes.api-spec.ts` "create"; `class-setup.spec.ts` (T-1.2-5) | T-1.2-5 |
 | AC-003-US2-02 | US2 | – | duplicate class code | `classes.api-spec.ts` "duplicate", "other term"; `class-setup.spec.ts` (T-1.2-1) | T-1.2-1 |
 | AC-003-US2-03 | US2 | BR16 | activate | `classes.api-spec.ts` "activate" | – |
 | AC-003-US2-04 | US2 | BR16 | activate without responsible | `classes.api-spec.ts` "no responsible"; `class-setup.spec.ts` (T-1.2-2) | T-1.2-2 |
 | AC-003-US2-05 | US2 | – | close | `classes.api-spec.ts` "close"; `my-classes.spec.ts` "closed class" | – |
 | AC-003-US2-06 | US2 | – | other status changes | `classes.api-spec.ts` "class_status_transition" | – |
-| AC-003-US2-07 | US2 | BR1, BR2 | student's list | `my-classes.api-spec.ts` "S1"; `my-classes.spec.ts` (T-1.2-3) | T-1.2-3 |
-| AC-003-US2-08 | US2 | BR1 | lecturer's list with role | `my-classes.api-spec.ts` "L1", "L2" | – |
-| AC-003-US2-09 | US2 | – | empty list | `my-classes.api-spec.ts` "S3"; `MyClassesPage.test.tsx` "empty"; `my-classes.spec.ts` "empty" | – |
-| AC-003-US2-10 | US2 | – | closed class read-only | `my-classes.api-spec.ts` "readOnly"; `MyClassesPage.test.tsx` "read-only action"; `ClassLayout.test.tsx` "notice"; `my-classes.spec.ts` "closed class" (first half of T-1.2-4; second half in feature 004) | – |
-| AC-003-US2-11 | US2 | BR1, BR2 | class by address | `my-classes.api-spec.ts` "class page cases"; `my-classes.spec.ts` (T-7.3-2, T-7.3-3, T-7.3-5) | T-7.3-2, T-7.3-3, T-7.3-5 |
+| AC-003-US2-07 | US2 | BR1, BR2 | student's list | `classes.api-spec.ts` "S1"; `my-classes.spec.ts` (T-1.2-3) | T-1.2-3 |
+| AC-003-US2-08 | US2 | BR1 | lecturer's list with role | `classes.api-spec.ts` "L1", "L2" | – |
+| AC-003-US2-09 | US2 | – | empty list | `classes.api-spec.ts` "S3"; `MyClassesPage.test.tsx` "empty"; `my-classes.spec.ts` "empty" | – |
+| AC-003-US2-10 | US2 | – | closed class read-only | `classes.api-spec.ts` "readOnly"; `MyClassesPage.test.tsx` "read-only action"; `ClassLayout.test.tsx` "notice"; `my-classes.spec.ts` "closed class" (first half of T-1.2-4; second half in feature 004) | – |
+| AC-003-US2-11 | US2 | BR1, BR2 | class by address | `classes.api-spec.ts` "class page cases"; `my-classes.spec.ts` (T-7.3-2, T-7.3-3, T-7.3-5) | T-7.3-2, T-7.3-3, T-7.3-5 |
 | AC-003-US2-12 | US2 | – | Admin list | `classes.api-spec.ts` "list" | – |
-| AC-003-US2-13 | US2 | – | draft class not listed | `my-classes.api-spec.ts` "draft" | – |
+| AC-003-US2-13 | US2 | – | draft class not listed | `classes.api-spec.ts` "draft" | – |
 | AC-003-US3-01 | US3 | – | supporting | `teaching-assignments.api-spec.ts` "supporting" | – |
 | AC-003-US3-02 | US3 | BR16 | responsible | `teaching-assignments.api-spec.ts` "responsible" | – |
 | AC-003-US3-03 | US3 | BR16 | second responsible | `teaching-assignments.api-spec.ts` "second responsible"; `class-setup.spec.ts` (T-1.3-1) | T-1.3-1 |
@@ -534,19 +534,19 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-003-US4-10 | US4 | – | unreadable file, missing column | `roster-import.service.spec.ts` "parse"; `roster-import.api-spec.ts` "422"; `ImportSummaryPanel.test.tsx` "422 message" | – |
 | AC-003-US4-11 | US4 | – | closed class | `roster-import.api-spec.ts` "class_closed" | – |
 | AC-003-US4-12 | US4 | BR2 | created account and history | `roster-import.api-spec.ts` "new" (account and history assertions) | – |
-| AC-003-US4-13 | US4 | – | roster page | `enrollments-list.api-spec.ts`; `ImportSummaryPanel.test.tsx` "numbers and rows"; `RosterPage.test.tsx`; `roster.spec.ts` | – |
-| AC-003-US5-01 | US5 | BR2, BR15 | suspend | `enrollment-status.api-spec.ts` "suspend"; `enrollment-status.spec.ts` (T-1.5-1) | T-1.5-1 |
-| AC-003-US5-02 | US5 | BR2 | empty reason | `enrollment-status.api-spec.ts` "400"; `ChangeStatusDialog.test.tsx` "Save disabled"; `enrollment-status.spec.ts` (T-1.5-2) | T-1.5-2 |
-| AC-003-US5-03 | US5 | BR2 | reactivate | `enrollment-status.api-spec.ts` "reactivate"; `enrollment-status.spec.ts` (T-1.5-3) | T-1.5-3 |
-| AC-003-US5-04 | US5 | BR2 | withdraw, complete | `enrollment-status.api-spec.ts` "withdrawn", "completed" | – |
-| AC-003-US5-05 | US5 | BR1 | teaches the class | `enrollment-status.api-spec.ts` "membership_exclusive" | – |
-| AC-003-US5-06 | US5 | – | same status | `enrollment-status.api-spec.ts` "unchanged" | – |
-| AC-003-US5-07 | US5 | BR1, BR2 | not allowed | `enrollment-status.api-spec.ts` permission cases | – |
-| AC-003-US5-08 | US5 | BR2, BR15 | grant delegation | `roster-delegation.api-spec.ts` "grant"; `enrollment-status.spec.ts` "delegation" | – |
-| AC-003-US5-09 | US5 | BR2, BR15 | remove delegation | `roster-delegation.api-spec.ts` "remove" | – |
-| AC-003-US5-10 | US5 | – | no responsible lecturer | `roster-delegation.api-spec.ts` "no_responsible_lecturer"; `RosterPage.test.tsx` "check box disabled" | – |
-| AC-003-US5-11 | US5 | BR2 | history | `enrollment-status.api-spec.ts` "history newest first" | – |
-| AC-003-US5-12 | US5 | BR2 | any status to any other | `enrollment-status.api-spec.ts` "completed → suspended", "withdrawn → active" | – |
+| AC-003-US4-13 | US4 | – | roster page | `enrollments.api-spec.ts`; `ImportSummaryPanel.test.tsx` "numbers and rows"; `RosterPage.test.tsx`; `roster.spec.ts` | – |
+| AC-003-US5-01 | US5 | BR2, BR15 | suspend | `enrollments.api-spec.ts` "suspend"; `enrollment-status.spec.ts` (T-1.5-1) | T-1.5-1 |
+| AC-003-US5-02 | US5 | BR2 | empty reason | `enrollments.api-spec.ts` "400"; `ChangeStatusDialog.test.tsx` "Save disabled"; `enrollment-status.spec.ts` (T-1.5-2) | T-1.5-2 |
+| AC-003-US5-03 | US5 | BR2 | reactivate | `enrollments.api-spec.ts` "reactivate"; `enrollment-status.spec.ts` (T-1.5-3) | T-1.5-3 |
+| AC-003-US5-04 | US5 | BR2 | withdraw, complete | `enrollments.api-spec.ts` "withdrawn", "completed" | – |
+| AC-003-US5-05 | US5 | BR1 | teaches the class | `enrollments.api-spec.ts` "membership_exclusive" | – |
+| AC-003-US5-06 | US5 | – | same status | `enrollments.api-spec.ts` "unchanged" | – |
+| AC-003-US5-07 | US5 | BR1, BR2 | not allowed | `enrollments.api-spec.ts` permission cases | – |
+| AC-003-US5-08 | US5 | BR2, BR15 | grant delegation | `teaching-assignments.api-spec.ts` "grant"; `enrollment-status.spec.ts` "delegation" | – |
+| AC-003-US5-09 | US5 | BR2, BR15 | remove delegation | `teaching-assignments.api-spec.ts` "remove" | – |
+| AC-003-US5-10 | US5 | – | no responsible lecturer | `teaching-assignments.api-spec.ts` "no_responsible_lecturer"; `RosterPage.test.tsx` "check box disabled" | – |
+| AC-003-US5-11 | US5 | BR2 | history | `enrollments.api-spec.ts` "history newest first" | – |
+| AC-003-US5-12 | US5 | BR2 | any status to any other | `enrollments.api-spec.ts` "completed → suspended", "withdrawn → active" | – |
 
 ### 004 Learning materials
 
