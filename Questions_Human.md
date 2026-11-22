@@ -2,6 +2,8 @@
 
 > **Trạng thái ngày 14/11/2026:** Văn và Long đã trả lời hết phần A đến E. Các câu chọn khác phương án giả định: A1, A4 (24 giờ thay cho 12 giờ), A6, B5, B7, B14, C3 (thêm dạng câu hỏi nhiều đáp án), C7, C9, C12, C14, C18, D8, D17, E8. E1 chọn phương án đề xuất A. Spec, plan và tài liệu liên quan đã được sửa theo; riêng dạng câu hỏi nhiều đáp án còn chờ sửa schema database.
 
+> **Trạng thái ngày 22/11/2026:** Sprint 1 đã xong. Khi đối chiếu spec Sprint 2 (005 đến 008) với code Sprint 1 và với database, có thêm 13 câu ở **phần F** cuối file, chưa trả lời. Phần A đến E không đổi.
+
 Các câu hỏi này gom từ spec và plan của 12 feature (`specs/001` đến `specs/012`). Trả lời xong thì spec mới được duyệt và nhóm mới bắt đầu code phần đó.
 
 ## Cách trả lời
@@ -12,7 +14,7 @@ Các câu hỏi này gom từ spec và plan của 12 feature (`specs/001` đến
 - Dòng "Nếu chọn khác" cho biết phải sửa gì khi không chọn ★.
 - Số trong ngoặc là feature liên quan, ví dụ (003) là `specs/003-classes-enrollment`.
 - Phần A đến D: Văn (Product Owner) và Long (Scrum Master, BA) cùng trả lời. Phần E: chỉ Văn (Tech Lead), có thể hỏi thêm Minh Hoàng về database.
-- Thứ tự cần trả lời: phần A và B trước khi code Sprint 1; phần C trước 23/11; phần D trước 07/12.
+- Thứ tự cần trả lời: phần A và B trước khi code Sprint 1; phần C trước 23/11; phần D trước 07/12; phần F trước task ghi ở từng câu (F1 và F2 trước buổi sprint planning của Sprint 2).
 
 ## A. Câu quan trọng nhất
 
@@ -467,3 +469,103 @@ Ghi chú:
 
 - [x] A ★ Đồng ý
 - [ ] B. Đặt trong module `results`
+
+## F. Sau Sprint 1: câu hỏi cho Sprint 2 (thêm ngày 22/11/2026)
+
+Các câu này sinh ra khi rà spec, plan và tasks của 005 đến 008 sau khi Sprint 1 đã có code. F1 đến F9 cho Product Owner; F10 đến F13 cho Tech Lead. Phương án ★ là điều spec hoặc plan **đang ghi**. Trước 22/11 phần lớn các điểm này nằm trong mục "Assumptions" của từng spec với chữ "to confirm" nhưng chưa có trong file này.
+
+**F1. Dạng câu hỏi nhiều đáp án và thay đổi schema SCR-1 (005, 007, 008).** US-3.2 (Must) và BR8 đã gồm dạng này từ 14/11, nhưng `database/` chưa có giá trị `multiple_choice` và bảng `response_options`. SCR-1 mới là một mục trong `specs/005-question-bank/plan.md`, chưa có người nhận và ngày xong. 18 task (005 T061–T067, 007 T065–T069, 008 T022–T027) và 11 tiêu chí chấp nhận đang chờ. Cần trả lời trước sprint planning.
+
+- [ ] A ★ Làm trong Sprint 2: Minh Hoàng nhận SCR-1 thành một card và một pull request riêng, xong trước 27/11; trễ hơn thì 18 task này tự chuyển sang Sprint 3 (đúng như tasks.md đang ghi)
+- [ ] B. Chuyển hẳn sang Sprint 3: Sprint 2 nghiệm thu với ba dạng câu hỏi; ghi rõ trong backlog rằng US-3.2 xong một phần
+
+Ghi chú:
+
+**F2. Phạm vi Sprint 2 (005 đến 008).** Bốn feature có 240 task, trong đó 222 task không chờ SCR-1; tasks.md ghi mỗi task tối đa nửa ngày. Sáu người làm 10 ngày là 60 ngày công, nên chỉ vừa khi trung bình một task tốn khoảng 0,27 ngày. Thứ tự cắt đã ghi sẵn trong tasks.md: 005 US4 (retire, 4 task), 006 US5 (thay đề đã công bố, US-3.8 Could, 6 task), các phần chờ SCR-1. Bên trong các story Must chưa có vạch cắt. Cần trả lời trước sprint planning.
+
+- [ ] A ★ Giữ nguyên phạm vi; quyết định cắt ở buổi backlog refinement giữa sprint theo thứ tự đã ghi
+- [ ] B. Cắt ngay từ đầu sprint: 005 US4 (retire), 005 US5 (lưu trữ câu hỏi), 006 US5 (thay đề) chuyển sang Sprint 3; còn khoảng 206 task
+- [ ] C. Khác (ghi vào Ghi chú)
+
+Ghi chú:
+
+**F3. "Xóa câu hỏi cũ" làm bằng lưu trữ (005).** Câu trả lời C3 nói "xóa câu cũ"; spec làm thành lưu trữ (ẩn, không xóa) vì câu đã dùng trong đề phải giữ cho lịch sử chấm (BR15). Cần trả lời trước 005 T055.
+
+- [ ] A ★ Đồng ý cả ba điểm: (1) lưu trữ thay cho xóa; (2) quyền author là đủ để lưu trữ, kể cả câu đã có phiên bản được duyệt; (3) không có nút khôi phục, lưu trữ nhầm thì tạo câu mới
+- [ ] B. Đồng ý (1) và (3), nhưng câu đã có phiên bản được duyệt thì cần quyền manage mới lưu trữ được
+- [ ] C. Khác (ghi vào Ghi chú)
+
+Ghi chú:
+
+**F4. Câu nhiều đáp án: số phương án (005).** Chỉ áp dụng khi F1 chọn A.
+
+- [ ] A ★ 2 đến 10 phương án, ít nhất một phương án đúng, được phép tất cả đều đúng; không chọn gì thì 0 điểm
+- [ ] B. Khác (ghi vào Ghi chú)
+
+Ghi chú:
+
+**F5. Số lượt làm và cách lấy điểm của hoạt động tính điểm không phải đề thi (006).** Câu trả lời C7 chỉ nói về đề giữa kỳ, cuối kỳ và đề luyện tập. Cần trả lời trước 006 T011.
+
+- [ ] A ★ Weekly quiz tính điểm và hoạt động "other" tính điểm cũng chỉ có đúng 1 lượt; cách lấy điểm (cao nhất hoặc mới nhất, mặc định cao nhất) do giảng viên chọn và chỉ có tác dụng khi có lượt bổ sung theo ngoại lệ
+- [ ] B. Weekly quiz tính điểm được nhiều lượt như đề luyện tập
+- [ ] C. Khác (ghi vào Ghi chú)
+
+Ghi chú:
+
+**F6. Trưởng bộ môn đọc đáp án của đề được trình duyệt (006).** FR-023 cho trưởng bộ môn đọc toàn bộ đề gồm đáp án, kể cả khi không dạy lớp đó và không có quyền trên ngân hàng câu hỏi. BR1 và BR17 giới hạn giảng viên trong lớp được phân công và ngân hàng được cấp quyền; chưa có dòng nào ghi ngoại lệ này. Cần trả lời trước 006 T037.
+
+- [ ] A ★ Đồng ý: duyệt đề thì phải đọc được đáp án; ghi ngoại lệ vào BR21 và thêm một tiêu chí chấp nhận
+- [ ] B. Trưởng bộ môn chỉ đọc câu hỏi, không đọc đáp án
+
+Ghi chú:
+
+**F7. Ba điểm nhỏ của đề kiểm tra (006).** Cần trả lời trước 006 T028 (công bố).
+
+- [ ] A ★ Giữ như spec: (1) đề nháp có câu hỏi mà phiên bản đã bị retire sau khi thêm vào đề vẫn trình duyệt và công bố được; (2) đề thay thế vẫn chép cả câu hỏi đã bị lưu trữ; (3) trưởng bộ môn không nhận thông báo khi giảng viên rút đề
+- [ ] B. Đổi điểm (1): khi công bố, hệ thống từ chối đề có phiên bản đã retire
+- [ ] C. Khác (ghi vào Ghi chú)
+
+Ghi chú:
+
+**F8. Trộn thứ tự và hủy lượt làm (007).** Chi tiết của C18 và C9. Cần trả lời trước 007 T055 (thứ tự trộn) và trước các task hủy lượt làm của plan D11.
+
+- [ ] A ★ Giữ như spec: (1) trộn cả câu hỏi lẫn phương án; (2) áp dụng cho mọi đề, giảng viên không tắt được; (3) câu đúng/sai giữ nguyên thứ tự hai phương án; (4) lượt vừa hết giờ nhưng chưa kịp tự nộp (tối đa 30 giây) cũng bị hủy cùng đề; (5) sinh viên không nhận thông báo riêng cho lượt bị hủy, chỉ có thông báo hủy đề
+- [ ] B. Khác (ghi vào Ghi chú)
+
+Ghi chú:
+
+**F9. Chấm tự động: thời hạn có kết quả và ghi chú của câu A3 (008).** SC-001 ghi "có kết quả trong 30 giây khi hoạt động bình thường", SC-006 ghi "30 lượt, mỗi lượt 20 câu, chấm xong trong 60 giây"; 30 sinh viên cùng nộp chính là tải bình thường của hệ thống. Ghi chú tay ở câu A3 ("có điểm khi giáo viên muốn public") chưa được ghi vào feature nào. Cần trả lời trước 008 T007.
+
+- [ ] A ★ Một mức duy nhất: mọi lượt đã nộp có kết quả trong 60 giây với tải tới 30 lượt cùng lúc (sửa SC-001 theo SC-006). Ghi chú A3 hiểu là: chấm ngay khi nộp, sinh viên chỉ thấy điểm khi giảng viên công bố (feature 009), 008 không đổi
+- [ ] B. Giữ 30 giây cho mọi trường hợp (sửa SC-006)
+- [ ] C. Khác (ghi vào Ghi chú)
+
+Ghi chú:
+
+**F10. SRS cho Sprint 2 (005 đến 008).** Cả bốn spec ghi "các use case của Sprint 2 chưa có số UC (chưa viết SRS version 2)". Constitution yêu cầu spec nêu số UC và lấy SRS làm gốc. Tech Lead và Product Owner cùng trả lời.
+
+- [ ] A ★ Viết phần mở rộng SRS (F3.1 đến F5.1) trong tuần đầu Sprint 2 như kế hoạch; khi SRS v2 được duyệt thì thêm số UC vào bốn spec. Code được bắt đầu trước đó vì tiêu chí chấp nhận đã lấy từ backlog và business rules
+- [ ] B. Chưa code feature nào trước khi SRS v2 có số UC
+
+Ghi chú:
+
+**F11. Tìm giảng viên trong hộp thoại cấp quyền ngân hàng (005).** Plan cũ dùng `GET /api/users?role=LECTURER`, nhưng Sprint 1 đã làm endpoint này chỉ cho Admin, nên giảng viên có quyền manage (câu A6) sẽ bị 403. Plan đã sửa ngày 22/11 theo phương án A. Cần trả lời trước 005 T068.
+
+- [ ] A ★ Thêm một endpoint hẹp của 005: `GET /api/question-banks/:bankId/grant-candidates?search=`, cho Admin và người có quyền manage trên ngân hàng đó, chỉ trả tên, mã, email của giảng viên đang hoạt động
+- [ ] B. Mở `GET /api/users?role=LECTURER` của feature 002 cho mọi giảng viên
+
+Ghi chú:
+
+**F12. Trang duyệt đề của trưởng bộ môn (006).** Plan cũ dùng địa chỉ theo mã yêu cầu duyệt nhưng không có endpoint đọc một yêu cầu; tải lại trang sau khi đề bị rút thì không hiện được thông báo (AC-006-US3-12). Plan đã sửa ngày 22/11 theo phương án A. Cần trả lời trước 006 T041.
+
+- [ ] A ★ Địa chỉ theo mã đề (`/exam-approvals/:assessmentId`), dùng endpoint đọc đề đã có; không thêm endpoint
+- [ ] B. Giữ địa chỉ theo mã yêu cầu và thêm `GET /api/assessment-approvals/:approvalId`
+
+Ghi chú:
+
+**F13. Bốn luật dữ liệu chỉ do ứng dụng giữ (005 đến 008).** Constitution II ghi luật về dữ liệu nằm ở database. Bốn chỗ hiện chỉ có ứng dụng chặn: không tạo kết quả cho lượt đã hủy (008), đề đã công bố không sửa tiêu đề và giờ (006), câu hỏi đã lưu trữ không được chọn vào đề (005, 006), không lưu câu trả lời khi đề đã hủy (007). Bảng "Complexity Tracking" của bốn plan đang ghi "không có gì cần giải trình". Thêm một điểm cùng loại: đáp án điền khuyết chỉ gồm khoảng trắng hiện được chấp nhận (005) và sẽ khớp với câu trả lời để trống khi chấm (008).
+
+- [ ] A ★ Chấp nhận cho MVP: ghi bốn chỗ này thành ngoại lệ trong Complexity Tracking của từng plan; riêng đáp án toàn khoảng trắng thì 005 từ chối khi lưu (`validateAnswerKey`)
+- [ ] B. Đưa vào database cùng đợt với SCR-1 (Minh Hoàng)
+
+Ghi chú:

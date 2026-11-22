@@ -134,7 +134,7 @@ Question version (`question_versions.status`):
 (insert) ──► draft ──approve (manage, not the author)──► approved ──retire (manage)──► retired
 ```
 
-No other change exists. `draft` → `retired` and anything out of `retired` are refused by `question_versions_status_transition`. A draft is never changed by this feature after its insert.
+No other change exists. Anything out of `retired`, and any change of an approved version other than its retirement, is refused by the database rule `question_versions_status_transition`. `draft` → `retired` is refused by the service, with the same code: the database checks the state change only for a version that has left `draft`, so the conditional update of plan D5 (`… WHERE status = 'approved'`) is what stops it. A draft is never changed by this feature after its insert.
 
 Bank grant:
 
@@ -179,4 +179,4 @@ Archiving changes no version: each keeps its state. An archived question takes n
 
 Rules the seed must satisfy: versions are inserted as drafts and approved by a later statement (`question_versions_initial_status`); the key rows are inserted before the approval (`question_versions_answer_key`, `question_versions_immutable`); the reviewer L1 is not the author L2 (`ck_question_versions_reviewer_not_author`). Q5 is a draft written by L1, who holds manage: it is the fixture for "the author cannot approve".
 
-The seed holds no multiple-answers question: it must load on the schema as it is before SCR-1. Tests of that type build their own question with `makeQuestionVersion` (tasks.md T061).
+The seed holds no multiple-answers question: it must load on the schema as it is before SCR-1. Tests of that type build their own question with `createQuestionVersion` (tasks.md T061).

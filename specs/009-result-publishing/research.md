@@ -42,7 +42,7 @@ Only decisions that had a real alternative.
 
 ## 7. Test data without the endpoints of features 007 and 008
 
-- **Decision**: `makeSubmittedAttempt` and `makeResult` in `backend/test/helpers/factories.ts` insert attempts, responses, results and item marks directly, in the order the triggers require; the seed gets AS3 with two submitted attempts and their first results the same way.
+- **Decision**: `createSubmittedAttempt` and `createResult` in `backend/test/helpers/factories.ts` insert attempts, responses, results and item marks directly, in the order the triggers require; the seed gets AS3 with two submitted attempts and their first results the same way.
 - **Rationale**: this feature can be built and tested while 007 and 008 are still in work, and its tests do not break when those endpoints change. The database rules (`attempts_guard`, `responses_guard`, `results_guard`, `results_marks_consistent`) still check every inserted row.
 - **Alternatives considered**: driving the tests through start, save and submit of feature 007: slower, and it couples every result test to the exam screens' API.
 

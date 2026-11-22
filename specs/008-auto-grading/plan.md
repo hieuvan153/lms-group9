@@ -40,7 +40,7 @@ Decided 14 Nov 2026 (see the last section): the job never grades a cancelled att
 | II. The database guards data, the application guards access | Pass. "Once", "only finalized", "mark for every item", "total = sum", "valid marking basis" and immutability are left to the rules listed below. The service computes the marks, which is not a data rule but the feature itself. Skipping cancelled attempts is a check of the service, because the database refuses a result only for an attempt in progress (D7). There is no access to guard: no endpoint. |
 | III. Simplicity first | Pass. Pure functions for the rules, one service operation, one sweep, one timer. No new dependency, no queue, no event bus between `attempts` and `results`. |
 | IV. Think before coding | Pass. The one deviation from Sequence 5 (who triggers grading) is reasoned in D4 and in research.md. |
-| V. Surgical changes | Pass. Outside `results` only: `env.ts` and `.env.example` (one setting), `factories.ts`, the Jest set-up (job off). |
+| V. Surgical changes | Pass. Outside `results` only: `env.ts`, `.env.example` and `docker-compose.yml` (one setting), `factories.ts`, the Jest set-up (job off). |
 | VI. Goal-driven, test-first work | Pass. Every scenario maps to a test at the end of tasks.md; the matching rules have a table-driven test of at least 40 cases. |
 
 Re-check after design: no violation.
@@ -60,6 +60,7 @@ specs/008-auto-grading/
 
 ```text
 .env.example                               CHANGED: GRADING_INTERVAL_MS
+docker-compose.yml                         CHANGED: GRADING_INTERVAL_MS in the environment list of the service api
 backend/
 ├── src/
 │   ├── config/env.ts                      CHANGED: GRADING_INTERVAL_MS (default 10000; 0 = job off)
@@ -74,7 +75,7 @@ backend/
 │       ├── grading.job.ts                 GradingJob: start(), stop(), tick()
 │       └── grading.job.spec.ts
 └── test/
-    ├── helpers/factories.ts               CHANGED: finalizeAttemptRow, makeFinalizedAttempt
+    ├── helpers/factories.ts               CHANGED: finalizeAttemptRow, createFinalizedAttempt
     ├── helpers/global-setup.ts            CHANGED: GRADING_INTERVAL_MS=0 for the Jest runs
     └── results/grading-flow.api-spec.ts, grading-concurrency.api-spec.ts, grading-performance.api-spec.ts
 ```
@@ -221,7 +222,7 @@ There is no endpoint, so nothing is mapped to an HTTP answer and no message is a
 | API | a student submits through `POST /api/attempts/:id/submit` (feature 007) and `gradePending()` produces the expected result; the submission succeeds while grading is made to fail; grading triggered at the same moment 20 times gives one result; 30 attempts of 20 questions within 60 seconds | `backend/test/results/*.api-spec.ts` |
 | Manual | result rows after the quickstart of feature 007; grading held back and released; an attempt cancelled after grading; after SCR-1 a multiple-answer question. Parts A to E are what the Sprint 2 review shows (decided 14 Nov 2026, C22) | quickstart.md |
 
-Fixtures are built with the factories of features 005 to 007 plus `makeFinalizedAttempt`; attempts are finalized by direct SQL where the HTTP path is not what is tested.
+Fixtures are built with the factories of features 005 to 007 plus `createFinalizedAttempt`; attempts are finalized by direct SQL where the HTTP path is not what is tested.
 
 ## Complexity Tracking
 
@@ -245,3 +246,15 @@ From `Questions_Human.md`. Two answers change the design:
 2. **C3 (marking part): a fourth question type, multiple answers.** All or nothing on the set of ticked options, read from the table proposed in SCR-1. Design in D8, tasks T022 to T027, all marked `(blocked by SCR-1)`. To keep the three existing types safe meanwhile, `gradeItem` throws on a type it does not know (D2, T005, T008).
 
 Answered as assumed, no change: C20 (full marks or zero), C21 (trim and collapse only when "ignore extra spaces" is on; accents match), C22 (open question 2: the review shows the queries of quickstart.md). A3 (grading as a separate job) was applied on 13 Nov.
+
+## Changes of 22 Nov 2026 (Sprint 1 as built)
+
+Sprint 1 is on `main`. The points below bring this plan in line with that code and correct two tasks that contradicted this plan or the database. The shared list is in `specs/README.md`, "As built after Sprint 1". No requirement or criterion changes.
+
+- **Environment.** `GRADING_INTERVAL_MS` is also added to the `environment` list of the service `api` in `docker-compose.yml`. Compose passes only the variables listed there; without the entry, part C of quickstart.md (stop the job with `GRADING_INTERVAL_MS=0` in `.env`, restart `api`) cannot work. (T001)
+- **Finalized attempts in tests.** T002 described `finalizeAttemptRow` as a direct update of the status, also to `auto_submitted`. The trigger `attempts_guard` refuses `auto_submitted` before the deadline of the attempt (`attempts_status_transition`), the deadline of an attempt cannot be moved (`attempts_deadline_locked`), and responses are refused after the deadline. The factory therefore builds an auto-submitted attempt in the order the database allows: an assessment that closes a few seconds after the start, the responses first, then the wait for the deadline, then the update. `submitted` and `cancelled` need no wait. (T002)
+- **Fill in the blank before its rule exists.** T008 let `gradeItem` return 0 for a fill-in-the-blank answer until T012. D2 says the opposite for every type the rules do not know yet: it throws, the attempt stays "not graded" and is taken again later, because a result, once written, is never changed. The seed quiz has a fill-in-the-blank question, so a zero written between T008 and T012 would be a wrong permanent mark. T008 now throws for `fill_blank` until T012 adds the branch. (T008)
+- **Test factories.** Named and shaped like those of Sprint 1 (`createFinalizedAttempt(db, { … })`). T002 writes by itself the rows that the factories of 005 do not offer: a key given by the test, the two matching flags of a fill-in-the-blank version, an approved version 2 next to a retired version 1.
+- **Decimal.** The import is `Prisma.Decimal` from the generated client (`backend/src/generated/prisma/client.js`), as the other modules import `Prisma`.
+- **Raw statements and rule ids.** D3 relies on `ruleIdOf` returning `uq_results_version` for a unique violation raised through a raw statement; T006 already repeats the race, and 007 T004 proves the branch of `ruleIdOf` against the real database.
+- **With a coding assistant.** This feature has no screen; the skill `karpathy-guidelines` applies to its code tasks (`docs/process/working-with-specs.md`, section 3). The pure rules of D2 are the place where "minimum code" matters most: one function per type, no option that no criterion asks for.

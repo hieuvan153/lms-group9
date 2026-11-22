@@ -82,7 +82,7 @@ backend/
 │       ├── dto/record-exception.dto.ts
 │       └── exceptions.service.spec.ts
 └── test/
-    ├── helpers/factories.ts               CHANGED: makeReviewRequest, makeQuestionVersionOf (a further approved version of an existing question)
+    ├── helpers/factories.ts               CHANGED: createReviewRequest, createQuestionVersionOf (a further approved version of an existing question)
     ├── prisma/seed.api-spec.ts            CHANGED: expects Q3 version 2
     ├── results/
     │   ├── review-requests.api-spec.ts, review-decisions.api-spec.ts
@@ -353,7 +353,7 @@ Errors raised by the application:
 | System | student requests, lecturer accepts, student sees the new total; lecturer regrades and both students' results change as expected; extension, cancellation and make-up attempt | `e2e/tests/review-request.spec.ts`, `regrade.spec.ts`, `exceptions.spec.ts` |
 | Manual | SC-004 with 30 attempts built by the factories; the exam screen of feature 007 after an extension and after a cancellation; three browsers | quickstart.md |
 
-Tests never change the seed class: each test builds its own class, lecturers, students, question versions, assessment, attempts and results with the factories (those of features 005, 006 and 009 plus `makeReviewRequest` and `makeQuestionVersionOf`).
+Tests never change the seed class: each test builds its own class, lecturers, students, question versions, assessment, attempts and results with the factories (those of features 005, 006 and 009 plus `createReviewRequest` and `createQuestionVersionOf`).
 
 ## Complexity Tracking
 

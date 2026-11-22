@@ -28,7 +28,7 @@ The answers of 14 Nov 2026 add three things, each kept as small as the decision 
 
 **Constraints**: the server clock decides (deadline, save time, finalization time are set by triggers); default isolation READ COMMITTED, which the triggers are written for; no queue, cache, WebSocket or in-process lock (Constitution III); `attempts` may depend only on `assessments`, `notifications`, `auth`, `policy`, `prisma` (Architecture 3.3), so it does not call `results`; no answer key ever leaves the API in this feature
 
-**Scale/Scope**: 6 endpoints, 1 timer job, 2 screens, 69 tasks (5 of them blocked by SCR-1)
+**Scale/Scope**: 6 endpoints, 1 timer job, 2 screens, 70 tasks (5 of them blocked by SCR-1)
 
 ## Constitution Check
 
@@ -40,7 +40,7 @@ The answers of 14 Nov 2026 add three things, each kept as small as the decision 
 | II. The database guards data, the application guards access | Pass, and central here. Window, attempt limit, one active attempt, deadline, "no save after the deadline", "stale revision ignored", "finalized once" are decided by the statements and rules of D3 to D6. The service does not pre-check them; it maps the rule id. The service checks only what the database does not know: whose attempt it is, whether the caller may know the assessment exists, the conflict of interest of BR17 and, since 14 Nov 2026, that the assessment of a running attempt was cancelled (no database rule ties a running attempt to the state of its assessment, D11). No table, column or rule is assumed that the scripts do not have; the one answer the schema cannot hold (multiple answers) is behind SCR-1. |
 | III. Simplicity first | Pass. Five SQL statements carry the feature. The job is a `setInterval` in one class. No new dependency. The client queue is one small module without a library. The shuffled order is one pure function and no stored data. |
 | IV. Think before coding | Pass. The races are listed with the mechanism that settles each (D7); assumptions in the spec; deviations from Sequence 5 in D1. |
-| V. Surgical changes | Pass. Outside `attempts` only: `rule-messages.ts`, `env.ts` and `.env.example` (one setting), `factories.ts`, one menu entry in `AppLayout.tsx`. |
+| V. Surgical changes | Pass. Outside `attempts` only: `rule-messages.ts`, `env.ts`, `.env.example` and `docker-compose.yml` (one setting), `factories.ts`, one `NavLink` in `AppLayout.tsx` and the route list of `router.tsx`. |
 | VI. Goal-driven, test-first work | Pass. Every scenario maps to a test at the end of tasks.md; the races have tests that send the requests at the same moment; NFR1 has a load test. |
 
 Re-check after design: one deviation from a design document is recorded (D8: grading is not called by `AttemptsService`); it follows the architecture, so Complexity Tracking stays empty.
@@ -76,7 +76,7 @@ backend/
 │       ├── dto/save-response.dto.ts, list-my-assessments.dto.ts
 │       └── *.spec.ts
 └── test/
-    ├── helpers/factories.ts               CHANGED: makePublishedAssessment, makeAttempt, makeResponse
+    ├── helpers/factories.ts               CHANGED: createPublishedAssessment, createAttempt, createResponse
     └── attempts/
         ├── attempt-start.api-spec.ts, attempt-start-concurrency.api-spec.ts, attempt-order.api-spec.ts
         ├── response-save.api-spec.ts, response-save-concurrency.api-spec.ts
@@ -85,9 +85,10 @@ backend/
         ├── my-assessments.api-spec.ts, attempt-roles.api-spec.ts, attempt-durability.api-spec.ts
         └── response-save-multiple.api-spec.ts          (blocked by SCR-1)
 frontend/src/
-├── app/AppLayout.tsx                      CHANGED: menu entry "Assessments" (Student view → /my-assessments)
+├── app/AppLayout.tsx                      CHANGED: NavLink "Assessments" in the block of lecturers and students, shown in the Student view only (→ /my-assessments); breadcrumb texts
+├── app/router.tsx                         CHANGED: adds the routes exported by features/attempts/routes.tsx
 └── features/attempts/
-    ├── routes.tsx                         CHANGED: /my-assessments, /attempts/:attemptId
+    ├── routes.tsx                         NEW (this feature creates the folder): /my-assessments, /attempts/:attemptId
     ├── api.ts                             types and data hooks
     ├── MyAssessmentsPage.tsx              list with rules, "Start", "Resume"
     ├── AssessmentRulesDialog.tsx          rules and instructions before the start
@@ -131,7 +132,7 @@ Deviations from Sequence 5, each for a stated reason:
 
 - All endpoints: `@Roles('STUDENT')`. Lecturers and Admins have no endpoint here (403 by the role guard).
 - **Own attempt** (`findOwnAttempt(attemptId, student)`): one read `attempts ⨝ enrollments ⨝ assessments` with `enrollments.student_id = student.id`; not found → `notAllowed()`. The status of the enrollment is deliberately not checked: a running attempt stays usable when the enrollment stops being active (BR23). The read also returns `assessments.status`; what follows from the value `cancelled` is in D11.
-- **Assessment visible to the student**: the assessment exists, its state is `published` or `cancelled` (a cancelled one was visible before), and the student has an `enrollments` row in its class (any status); otherwise `notAllowed()`, the same for a draft, a foreign class and a made-up id.
+- **Assessment visible to the student**: the assessment exists, it was published (`published_at IS NOT NULL`: its state is `published`, or `cancelled` after a publication), and the student has an `enrollments` row in its class (any status); otherwise `notAllowed()`, the same for a draft, a foreign class and a made-up id. A draft or an approved exam that was cancelled without ever being published (the database allows `draft` → `cancelled` and `approved` → `cancelled`) was never visible to students (AC-006-US6-02), so it is refused like a draft; the state `cancelled` alone is not enough (corrected 22 Nov 2026).
 
 ### D3. Start or resume (`AttemptsService.startOrResume(assessmentId, student)`)
 
@@ -152,9 +153,10 @@ RETURNING id, attempt_no, status, started_at, deadline_at;
 5. Outcome:
    - a row → AttemptView with `resumed: false` (HTTP 201);
    - `ruleIdOf(error)` is `uq_attempts_one_active` or `uq_attempts_no` → a parallel request of the same student created the attempt: read the attempt in progress and return it with `resumed: true`; if none is in progress any more → 409 `attempt_start_conflict` ("Please try again.");
-   - any other rule (`attempts_window`, `attempts_limit`, `attempts_active_enrollment`, `attempts_class_active`, `attempts_published_assessment`, `attempts_answers_released`) → the error filter of feature 001 answers 409 with the rule id and the message of `rule-messages.ts`.
+   - `ruleIdOf(error)` is `attempts_limit` → read the attempt in progress once more: one exists → return it with `resumed: true`; none → 409 `attempts_limit`. This is the case of two starts where the first one commits between step 2 and S1 of the second: the second then counts the new attempt, computes the next number and, when the limit is 1 (every assessed assessment), is refused by the trigger before any unique index is reached (added 22 Nov 2026; AC-007-US1-07);
+   - any other rule (`attempts_window`, `attempts_active_enrollment`, `attempts_class_active`, `attempts_published_assessment`, `attempts_answers_released`) → the error filter of feature 001 answers 409 with the rule id and the message of `rule-messages.ts`.
 
-The values of `started_at` and `deadline_at` are read from `RETURNING`; the service never computes them.
+The service never computes `started_at` and `deadline_at`. S1 returns the id of the new row; the AttemptView is built from a read of that row after S1, not from `RETURNING`: a time extension granted before the start (feature 010) is applied by the trigger `attempts_apply_extensions` after the insert, so the row in `RETURNING` can still carry the deadline without the extension (corrected 22 Nov 2026).
 
 ### D4. Save an answer (`AttemptsService.saveResponse(attemptId, itemId, dto, student)`)
 
@@ -241,7 +243,7 @@ Isolation level is the default READ COMMITTED everywhere; the triggers lock the 
 
 | Race | Mechanism in the database | Result |
 |---|---|---|
-| Two start requests of one student at once | `uq_attempts_one_active` (one row with `status = 'in_progress'` per enrollment and assessment) and `uq_attempts_no` (attempt number unique) | One insert succeeds; the other fails with a unique violation and the service returns the attempt that exists (D3 step 5). Never two attempts, never an attempt beyond the limit |
+| Two start requests of one student at once | `uq_attempts_one_active` (one row with `status = 'in_progress'` per enrollment and assessment) and `uq_attempts_no` (attempt number unique) | One insert succeeds; the other fails with a unique violation, or with `attempts_limit` when the first one had already committed and the limit is reached, and in both cases the service returns the attempt that exists (D3 step 5). Never two attempts, never an attempt beyond the limit |
 | Start while the enrollment is suspended, the class is closed, or answers are released | `attempts_guard` locks the enrollment, class and assessment rows `FOR SHARE` before it reads their state | The start either commits before the other change or is refused after it; it cannot slip in between |
 | Two saves of one answer arriving in the wrong order | The row lock on the `responses` row, the condition `responses.revision < EXCLUDED.revision` of S2, and the trigger returning no row for a revision that is not higher | The save with the highest revision is the stored one, whatever the order of arrival; the other returns no row |
 | The same save sent twice | Same as above (equal revision) | Stored once; the second answer is `applied: false` with the same revision and answer |
@@ -408,7 +410,7 @@ ON CONFLICT DO NOTHING;
 - **Refusals** come from the database as for every save: the attempt is not open; an option that does not belong to the question version; option rows for a question of another type; `selectedOptionId` sent for a multiple-answers question. SCR-1 names the rule ids; their messages are added to `rule-messages.ts` with the blocked tasks.
 - **Counting.** `answeredCount` counts a multiple-answers question when at least one option is ticked.
 - **Client.** `QuestionView` shows check boxes for this type; every tick or untick calls `SaveQueue.change(itemId, { selectedOptionIds })`, one revision per change of the set. `SaveQueue` compares two answers of this form as sets, not as lists.
-- **Marking** is feature 008 (all or nothing, C20); `makeResponse` of `factories.ts` is extended so that feature 008 can build ticked options.
+- **Marking** is feature 008 (all or nothing, C20); `createResponse` of `factories.ts` is extended so that feature 008 can build ticked options.
 
 ### D13. Attempts allowed and left (C7)
 
@@ -489,3 +491,17 @@ No violation of the constitution; nothing to justify.
 4. **C7, attempt limits (changed in feature 006).** D13: no design change here; more test cases (T042, T064).
 5. **E8, client unit tests.** One test task per story with client work: T057, T058, T063, T064.
 6. **C15, C16, C17, C19, C6: confirmed.** No design change; the clarification of the BR23 record is closed.
+
+## Changes of 22 Nov 2026 (Sprint 1 as built)
+
+Sprint 1 is on `main`. The points below bring this plan in line with that code and correct three things found when the plan was read against `database/02_business_rules.sql`. The shared list is in `specs/README.md`, "As built after Sprint 1". No acceptance criterion changes its text; seven criteria now cite BR4.
+
+- **A cancelled assessment that was never published is not visible (correction, Constitution II).** D2 treated every `cancelled` assessment as visible. The database also allows cancelling a draft or an approved exam, and such an exam was never shown to students; a start on it answered 409 `attempts_published_assessment`, which told an enrolled student who knows the id that it exists. D2 now requires `published_at IS NOT NULL`. (T009, T013)
+- **Two starts when the limit is 1 (correction).** If the first request commits between the resume check and the insert of the second, the second is refused by `attempts_limit`, not by a unique index, and the student who pressed "Start" twice would see "no attempts left" although the attempt exists. D3 step 5 now reads the attempt in progress again on `attempts_limit`. (T010, T013)
+- **Deadline with an extension granted before the start (correction).** The extension is applied by an AFTER INSERT trigger, so `RETURNING` of S1 does not have it. The view is built from a read of the row after S1. It matters only once feature 010 grants extensions, but costs one read now. (T009, T013)
+- **Business rules cited.** The criteria about the shuffled order (AC-007-US1-15, -16) and about attempts cancelled with their assessment (AC-007-US1-17, AC-007-US2-13, AC-007-US3-12 to -14) check the two decisions of 14 Nov 2026 recorded under BR4, but cited no rule; a change of BR4 would not have led to them through `specs/traceability.md`. They now cite BR4 (also AC-006-US1-13 and AC-006-US6-06 of feature 006).
+- **Environment.** `AUTO_SUBMIT_INTERVAL_MS` is also added to the `environment` list of the service `api` in `docker-compose.yml`: Compose passes only the variables listed there, so without it the value of `.env` never reaches the container. (T001)
+- **Client structure.** `frontend/src/features/attempts/` does not exist yet: T008 creates `routes.tsx` and adds its routes to `frontend/src/app/router.tsx`; the menu entry is a `NavLink` in `AppLayout.tsx`, shown in the Student view only.
+- **Raw statements and rule ids.** S1 to S5 are sent with `$queryRaw`. `ruleIdOf` has a branch for errors of raw statements (`P2010`), tested in Sprint 1 only with a constructed error. T004 adds one test against the real database, because D3 and D5 depend on reading `uq_attempts_one_active` and `attempts_limit` from such an error.
+- **Journeys and load test.** The Playwright project is not built yet (001 T004 and T056, 002 T016, 003 T006); the journey tasks start after them. k6 is not installed by any task: T050 names the installation.
+- **Screens.** Before the first frontend task the two screens of D9 are designed with the skill `evon:ui-ux` on the design recorded in `DESIGN.md` (T070). The exam screen is the one screen where the states matter more than the layout: time left, "Saving / Saved / Not saved", "Time is up", "This assessment was cancelled". The design shows each of them; their texts and the rules behind them stay as written in D9.

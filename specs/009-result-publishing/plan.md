@@ -77,7 +77,7 @@ backend/
 │       ├── assessment-release.service.ts      AssessmentReleaseService
 │       └── assessment-release.service.spec.ts
 └── test/
-    ├── helpers/factories.ts               CHANGED: makeSubmittedAttempt (composes the builders of 007 and 008), makeResult, closeAssessmentWindow
+    ├── helpers/factories.ts               CHANGED: createSubmittedAttempt (composes the builders of 007 and 008), createResult, closeAssessmentWindow
     ├── prisma/seed.api-spec.ts            CHANGED: expects the new seed rows
     ├── results/
     │   ├── class-results.api-spec.ts, attempt-result.api-spec.ts, publish-results.api-spec.ts
@@ -309,7 +309,7 @@ Errors raised by the application:
 | System | lecturer reviews and publishes, student sees the mark; releases change what the student sees; export downloads a file | `e2e/tests/results-*.spec.ts`, `my-results.spec.ts` |
 | Manual | the file opened in Excel (SC-005); figures against a hand calculation (SC-006); three browsers | quickstart.md |
 
-Tests never change the seed class: each test builds its own class, lecturers, students, assessment, attempts and results with the factories (`makeSubmittedAttempt`, `makeResult` insert rows directly, in the order the triggers require, so the tests do not depend on the endpoints of features 007 and 008).
+Tests never change the seed class: each test builds its own class, lecturers, students, assessment, attempts and results with the factories (`createSubmittedAttempt`, `createResult` insert rows directly, in the order the triggers require, so the tests do not depend on the endpoints of features 007 and 008).
 
 Client unit tests (decided 14 Nov 2026, `Questions_Human.md` E8) use Vitest and React Testing Library, sit next to the component as `*.test.tsx`, mock the hooks of `api.ts`, and cover client logic only (what is rendered for which role, state and level); they do not repeat the Playwright journeys. Each story phase of tasks.md has one such task before its client tasks.
 

@@ -32,6 +32,22 @@ A feature is done when every task is ticked, the acceptance scenarios pass, and 
 
 The repository contains the Spec Kit skills in `.claude/skills/`. A member who uses Claude Code can run `/speckit-implement` inside a feature branch to work through `tasks.md`, `/speckit-analyze` to check that spec, plan and tasks agree, and `/speckit-converge` to list what is still missing. The assistant follows the same constitution. You stay responsible for the code: read it, run the tests, and be able to explain it in the review. A member who does not use an assistant simply follows `tasks.md` by hand.
 
+Two more skills are enabled for everyone who opens the repository in Claude Code (`.claude/settings.json`; Claude Code asks once to install the two plugins). They are used from Sprint 2 on.
+
+| Skill | Used for | By whom | What it must not do |
+|---|---|---|---|
+| `karpathy-guidelines` (plugin `andrej-karpathy-skills`) | Every task where the assistant writes, changes or reviews code. It is principles III to VI of the constitution as instructions for the assistant: state assumptions, write the minimum, touch only what the task needs, turn the task into a check and run it | Every developer | It does not replace `tasks.md`: the check of a task is its "verify" part and the criterion id it names |
+| `ui-ux` (plugin `evon`, called as `/evon:ui-ux`) | Screens: the design of the screens of a feature before its frontend tasks start (plan tasks 2.4 and 3.4), a review of a screen that is built, and the look of a new shared component | The UI/UX designer for the design; the frontend developer of the feature for building and review | It decides layout, style and how each state looks (empty, loading, error, locked). It does not decide what a screen contains or does: fields, labels, messages, who sees which control and the error codes come from `spec.md`, `plan.md` and `contracts/api.md`. It does not write request logic; the data hooks are tasks of `tasks.md` |
+
+How the screen design fits the steps of section 2:
+
+1. Before the first frontend task of a feature, the UI/UX designer runs `/evon:ui-ux` with the "Client" section of `plan.md` and the user stories of `spec.md` as the brief, for all screens of the feature at once. The skill first reads what the client already has (it reports one line starting with "Audit:"), then proposes two or three wireframes. The designer chooses one; the frontend developer of the feature is in that review.
+2. The choice is recorded in `DESIGN.md` at the repository root (the skill writes it): the look that was chosen, what the Product Owner or the designer asked for, and the list of screens built. Every later run of the skill, by any member, reads this file first, so that the screens of different developers look like one application. The file is changed by pull request like any document.
+3. The frontend developer builds the screen from the chosen wireframe and the shared components (`frontend/src/components/ui`, `frontend/src/shared/ui`). A component that exists is reused, not built a second time. Before the pull request the developer asks the skill to review the built screen ("review this screen") and attaches the screenshots.
+4. If the chosen design needs something the spec does not have (a field, a state, a message), that is a change to the spec: step 6 of section 2.
+
+A member who does not use an assistant follows `DESIGN.md` and the existing screens by hand.
+
 ## 4. Who uses what
 
 ### Nguyễn Lê Hiểu Văn — Tech Lead, Project Manager, Product Owner
@@ -50,7 +66,7 @@ The repository contains the Spec Kit skills in `.claude/skills/`. A member who u
 
 ### Nguyễn Trà My — UI/UX Designer, Frontend Developer
 
-- Designs the screens (1.4, 2.4, 3.4) from the user stories in `spec.md` and the sketches in `docs/design/ui-sketch.md`.
+- Designs the screens (1.4, 2.4, 3.4) from the user stories in `spec.md` and the sketches in `docs/design/ui-sketch.md`; from Sprint 2 on with the skill `/evon:ui-ux` (section 3), and keeps `DESIGN.md` up to date.
 - Builds the frontend of 003 Classes and enrollment (1.11), 007 Exam taking (2.9) and 011 Notifications and progress (3.8).
 - Reads first: `spec.md` (user stories, edge cases), `contracts/api.md` (data on each screen, error codes to show), then the frontend tasks in `tasks.md` (files under `frontend/src/features/`).
 

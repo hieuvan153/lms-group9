@@ -13,7 +13,7 @@ How to use this file when a rule changes or a test fails: [`README.md`](README.m
 | [BR1](#br1-role-permissions) | Role permissions | MVP | 002, 003, 004, 005, 006, 007, 009, 011, 012 | 19 | 40 |
 | [BR2](#br2-enrollment) | Enrollment | MVP | 002, 003, 004, 007, 009, 010, 011 | 13 | 35 |
 | [BR3](#br3-material-release) | Material release | MVP | 002, 004 | 4 | 21 |
-| [BR4](#br4-assessment-configuration) | Assessment configuration | MVP | 005, 006 | 5 | 18 |
+| [BR4](#br4-assessment-configuration) | Assessment configuration | MVP | 005, 006, 007 | 9 | 27 |
 | [BR5](#br5-assessment-timing) | Assessment timing | MVP | 007, 010 | 3 | 6 |
 | [BR6](#br6-attempt-limits) | Attempt limits | MVP | 006, 007, 009, 010 | 7 | 13 |
 | [BR7](#br7-interruption-and-submission) | Interruption and submission | MVP | 007 | 3 | 16 |
@@ -104,10 +104,14 @@ Status: MVP. Definition: [business-rules.md](../docs/requirements/business-rules
 | Feature | Story | Acceptance criteria |
 |---|---|---|
 | [005-question-bank](005-question-bank/spec.md) | US5 Archive a question | AC-005-US5-02 |
-| [006-assessment-setup](006-assessment-setup/spec.md) | US1 Build a draft assessment from approved questions | AC-006-US1-02, AC-006-US1-04, AC-006-US1-11, AC-006-US1-14 |
+| [006-assessment-setup](006-assessment-setup/spec.md) | US1 Build a draft assessment from approved questions | AC-006-US1-02, AC-006-US1-04, AC-006-US1-11, AC-006-US1-13, AC-006-US1-14 |
 | [006-assessment-setup](006-assessment-setup/spec.md) | US2 Publish an assessment | AC-006-US2-01, AC-006-US2-02, AC-006-US2-03, AC-006-US2-04, AC-006-US2-08 |
 | [006-assessment-setup](006-assessment-setup/spec.md) | US4 Admin records the exam window | AC-006-US4-01, AC-006-US4-02, AC-006-US4-03, AC-006-US4-04, AC-006-US4-07, AC-006-US4-08 |
 | [006-assessment-setup](006-assessment-setup/spec.md) | US5 Replace a published assessment | AC-006-US5-01, AC-006-US5-02 |
+| [006-assessment-setup](006-assessment-setup/spec.md) | US6 Cancel an assessment | AC-006-US6-06 |
+| [007-exam-taking](007-exam-taking/spec.md) | US1 Start or resume an attempt | AC-007-US1-15, AC-007-US1-16, AC-007-US1-17 |
+| [007-exam-taking](007-exam-taking/spec.md) | US2 Answer with saving confirmed by the server | AC-007-US2-13 |
+| [007-exam-taking](007-exam-taking/spec.md) | US3 Submit, and be submitted automatically at the deadline | AC-007-US3-12, AC-007-US3-13, AC-007-US3-14 |
 
 Functional requirements that cite BR4: 006 FR-003, FR-010, FR-011, FR-012, FR-013, FR-024, FR-025, FR-026, FR-028.
 
@@ -614,7 +618,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-005-US1-08 | US1 | BR17 | conflict of interest | `bank-grants.api-spec.ts` "grant_conflict_of_interest" | – |
 | AC-005-US1-09 | US1 | BR12 | Admin does not read questions | `question-bank-roles.api-spec.ts` "Admin"; `question-bank-access.spec.ts` step 11 | – |
 | AC-005-US1-10 | US1 | BR17 | student, or lecturer without manage, manages grants | `bank-grants.api-spec.ts` "403" | – |
-| AC-005-US1-11 | US1 | BR17 | lecturer with manage grants and revokes | `question-banks.api-spec.ts` "manage grants", "other bank 403", "own_grant" (T048) | – |
+| AC-005-US1-11 | US1 | BR17 | lecturer with manage grants and revokes | `question-banks.api-spec.ts` "manage grants", "other bank 403", "own_grant" (T048); `bank-grants.api-spec.ts` "grant-candidates" (T068) | – |
 | AC-005-US2-01 | US2 | – | single choice | `questions.api-spec.ts` "single_choice"; `question-authoring.spec.ts` | – |
 | AC-005-US2-02 | US2 | – | invalid single-choice key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` | – |
 | AC-005-US2-03 | US2 | – | true/false | `questions.api-spec.ts` "true_false"; `answer-key.spec.ts` "toKeyRows" | – |
@@ -666,7 +670,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-006-US1-10 | US1 | – | closed class | `assessment-drafts.api-spec.ts` "assessments_class_closed" | – |
 | AC-006-US1-11 | US1 | BR4 | change only in draft | `assessment-drafts.api-spec.ts` "patch", "assessment_not_draft" | – |
 | AC-006-US1-12 | US1 | BR6 | practice: attempts set, highest score | `assessment-drafts.api-spec.ts` "practice attempts", "practice score rule"; `AssessmentSettingsForm.test.tsx` | – |
-| AC-006-US1-13 | US1 | – | reorder | `assessment-items.api-spec.ts` "reorder"; `item-order.test.ts`; `assessment-build.spec.ts` | – |
+| AC-006-US1-13 | US1 | BR4 | reorder | `assessment-items.api-spec.ts` "reorder"; `item-order.test.ts`; `assessment-build.spec.ts` | – |
 | AC-006-US1-14 | US1 | BR4 | reorder refused | `assessment-items.api-spec.ts` "assessment_items_locked", "assessment_items_changed" | – |
 | AC-006-US2-01 | US2 | BR4, BR16, BR20 | publish | `assessment-publish.api-spec.ts` "publish", "notifications"; `assessment-publish.spec.ts` | – |
 | AC-006-US2-02 | US2 | BR4, BR16 | others refused | `assessment-publish.api-spec.ts` "403" | – |
@@ -710,7 +714,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-006-US6-03 | US6 | – | final | `assessment-cancel.api-spec.ts` "after cancel", "no delete" | – |
 | AC-006-US6-04 | US6 | BR21 | pending approval | `assessment-cancel.api-spec.ts` "pending", "after withdrawal" | – |
 | AC-006-US6-05 | US6 | BR16 | reason, roles | `assessment-cancel.api-spec.ts` "400", "403"; `CancelAssessmentDialog.test.tsx` | – |
-| AC-006-US6-06 | US6 | – | attempts in progress | `assessment-cancel.api-spec.ts` "not refused with an attempt in progress"; `CancelAssessmentDialog.test.tsx`; the cancellation of the attempts: tests of feature 007 | – |
+| AC-006-US6-06 | US6 | BR4 | attempts in progress | `assessment-cancel.api-spec.ts` "not refused with an attempt in progress"; `CancelAssessmentDialog.test.tsx`; the cancellation of the attempts: tests of feature 007 | – |
 
 ### 007 Exam taking
 
@@ -732,9 +736,9 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-007-US1-12 | US1 | BR17 | bank permission | `attempt-start.api-spec.ts` "attempt_conflict_of_interest" | – |
 | AC-007-US1-13 | US1 | BR1 | lecturer, Admin | `attempt-start.api-spec.ts` "403"; `attempt-roles.api-spec.ts` | – |
 | AC-007-US1-14 | US1 | BR5 | device clock | `attempt-statements.spec.ts` S1 (server-set times); `useCountdown.test.ts`; quickstart.md part A step 7 (T051) | – |
-| AC-007-US1-15 | US1 | – | shuffled order per attempt | `attempt-order.spec.ts`; `attempt-views.spec.ts` "order"; `attempt-order.api-spec.ts` "recomputed order", "second student", "true/false"; quickstart.md part I (T051) | – |
-| AC-007-US1-16 | US1 | – | same order after reload | `attempt-order.api-spec.ts` "two reads"; `attempt-start.spec.ts` step 4; `AttemptPage.test.tsx` "order received" | – |
-| AC-007-US1-17 | US1 | – | assessment cancelled during the attempt | `assessment-cancelled.api-spec.ts` "get", "new start", "keeps attempt_no"; `AttemptConfirmation.test.tsx`; quickstart.md part J (T051) | – |
+| AC-007-US1-15 | US1 | BR4 | shuffled order per attempt | `attempt-order.spec.ts`; `attempt-views.spec.ts` "order"; `attempt-order.api-spec.ts` "recomputed order", "second student", "true/false"; quickstart.md part I (T051) | – |
+| AC-007-US1-16 | US1 | BR4 | same order after reload | `attempt-order.api-spec.ts` "two reads"; `attempt-start.spec.ts` step 4; `AttemptPage.test.tsx` "order received" | – |
+| AC-007-US1-17 | US1 | BR4 | assessment cancelled during the attempt | `assessment-cancelled.api-spec.ts` "get", "new start", "keeps attempt_no"; `AttemptConfirmation.test.tsx`; quickstart.md part J (T051) | – |
 | AC-007-US2-01 | US2 | BR7 | Saving then Saved | `response-save.api-spec.ts` "applied"; `exam-autosave.spec.ts` "delayed answer" | – |
 | AC-007-US2-02 | US2 | BR7 | reload | `response-save.api-spec.ts` "next GET"; `exam-autosave.spec.ts` | – |
 | AC-007-US2-03 | US2 | BR7 | connection lost | `exam-autosave.spec.ts` "offline", "aborted request" | – |
@@ -747,7 +751,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-007-US2-10 | US2 | – | two tabs | `response-save.api-spec.ts` "lower revision returns stored"; `exam-autosave.spec.ts` steps 8, 9 | – |
 | AC-007-US2-11 | US2 | – | status visible, leaving | `exam-autosave.spec.ts` step 5; quickstart.md part G (T051) | – |
 | AC-007-US2-12 | US2 | BR7 | server restart | `attempt-durability.api-spec.ts`; quickstart.md part F (T051) | – |
-| AC-007-US2-13 | US2 | – | save after the assessment was cancelled | `assessment-cancelled.api-spec.ts` "save"; `finalize-concurrency.api-spec.ts` "cancelled assessment"; `autosave.test.ts` "attempt_assessment_cancelled" | – |
+| AC-007-US2-13 | US2 | BR4 | save after the assessment was cancelled | `assessment-cancelled.api-spec.ts` "save"; `finalize-concurrency.api-spec.ts` "cancelled assessment"; `autosave.test.ts` "attempt_assessment_cancelled" | – |
 | AC-007-US2-14 | US2 | BR7 | multiple answers (blocked by SCR-1) | `response-save-multiple.api-spec.ts`; `attempt-statements.spec.ts` S6; `QuestionView.test.tsx`; `exam-autosave.spec.ts` "multiple answers"; quickstart.md part K (T065 to T069) | – |
 | AC-007-US3-01 | US3 | BR7, BR20 | submit | `attempt-submit.api-spec.ts` "submit"; `exam-submit.spec.ts` | – |
 | AC-007-US3-02 | US3 | BR7, BR20 | submit twice | `attempt-submit.api-spec.ts` "second submit", "one notification" | – |
@@ -760,9 +764,9 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-007-US3-09 | US3 | BR12 | other users | `attempt-submit.api-spec.ts` "403" | – |
 | AC-007-US3-10 | US3 | BR23 | enrollment inactive at the deadline | `auto-submit.api-spec.ts` "enrollment inactive" | – |
 | AC-007-US3-11 | US3 | BR7 | server stopped over a deadline | `auto-submit.api-spec.ts` "job runs at start"; `response-save.api-spec.ts` "after the deadline, still in_progress" | – |
-| AC-007-US3-12 | US3 | – | the job cancels attempts of a cancelled assessment | `attempt-statements.spec.ts` S5; `assessment-cancelled.api-spec.ts` "returns 2", "no notification, no audit row", "overdue attempt", "tick"; quickstart.md part J step 7 (T051) | – |
-| AC-007-US3-13 | US3 | – | submit after the assessment was cancelled | `assessment-cancelled.api-spec.ts` "submit"; `finalize-concurrency.api-spec.ts` "cancelled assessment" | – |
-| AC-007-US3-14 | US3 | – | submitted attempts stay | `assessment-cancelled.api-spec.ts` "submitted before"; `attempt-statements.spec.ts` S5 | – |
+| AC-007-US3-12 | US3 | BR4 | the job cancels attempts of a cancelled assessment | `attempt-statements.spec.ts` S5; `assessment-cancelled.api-spec.ts` "returns 2", "no notification, no audit row", "overdue attempt", "tick"; quickstart.md part J step 7 (T051) | – |
+| AC-007-US3-13 | US3 | BR4 | submit after the assessment was cancelled | `assessment-cancelled.api-spec.ts` "submit"; `finalize-concurrency.api-spec.ts` "cancelled assessment" | – |
+| AC-007-US3-14 | US3 | BR4 | submitted attempts stay | `assessment-cancelled.api-spec.ts` "submitted before"; `attempt-statements.spec.ts` S5 | – |
 | AC-007-US4-01 | US4 | BR2 | list with rules | `my-assessments.api-spec.ts` "fields"; `my-assessments.spec.ts` | – |
 | AC-007-US4-02 | US4 | BR5 | states and actions | `my-assessments.api-spec.ts` "state"; `MyAssessmentsPage.test.tsx`; `my-assessments.spec.ts` | – |
 | AC-007-US4-03 | US4 | – | unpublished not listed | `my-assessments.api-spec.ts` "absent"; `assessment-cancelled.api-spec.ts` "absent from the list" | – |

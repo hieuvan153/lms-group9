@@ -10,7 +10,7 @@
 
 **Plan task**: 2.8
 
-**Stories**: US-3.4 Build an assessment (Must, 2 points), US-3.6 Publish an assessment (Must, 2 points), US-3.7 Approve midterm and final exams (Should, 2 points), US-3.5 Record the exam window (Could, 1 point), US-3.8 Replace a published assessment (Could, 1 point)
+**Stories**: US-3.4 Build an assessment (Must, 2 points), US-3.6 Publish an assessment (Must, 2 points), US-3.7 Approve midterm and final exams (Must, 2 points), US-3.5 Record the exam window (Must, 1 point), US-3.8 Replace a published assessment (Could, 1 point)
 
 **Use cases / function codes**: Use Case Diagram 2: Create assessment (F3.4), Record exam window (F3.5), Publish assessment (F3.6), Replace published assessment (F3.7), Approve midterm or final exam (F3.8). The use cases of Sprint 2 have no UC numbers yet (SRS version 2 is not written).
 
@@ -42,7 +42,7 @@ A lecturer assigned to a class creates an assessment for it: a title, instructio
 10. **AC-006-US1-10** **Given** a closed class, **When** a lecturer tries to create an assessment in it, **Then** the request is refused: a closed class is read-only. **Rules:** none.
 11. **AC-006-US1-11** **Given** a draft, **When** any lecturer of the class changes its title, instructions, kind, purpose, times, duration, attempts or score rule, **Then** the change is saved; the same change on an assessment that is no longer a draft is refused. **Rules:** BR4.
 12. **AC-006-US1-12** **Given** a lecturer creating or changing a practice assessment, **When** the lecturer sets 1 to 100 attempts, **Then** the number is saved and the score rule is "highest"; **When** the request asks for the score rule "latest" on a practice assessment, **Then** it is refused: the highest score of a practice assessment counts. (Decided 14 Nov 2026) **Rules:** BR6.
-13. **AC-006-US1-13** **Given** a draft with three questions in the order Q1, Q2, Q3, **When** a lecturer of the class moves Q3 to the first place, **Then** the questions are listed as Q3, Q1, Q2 with the positions 1, 2, 3, the totals are unchanged, and every lecturer of the class sees the new order. (Decided 14 Nov 2026) **Rules:** none.
+13. **AC-006-US1-13** **Given** a draft with three questions in the order Q1, Q2, Q3, **When** a lecturer of the class moves Q3 to the first place, **Then** the questions are listed as Q3, Q1, Q2 with the positions 1, 2, 3, the totals are unchanged, and every lecturer of the class sees the new order. (Decided 14 Nov 2026) **Rules:** BR4.
 14. **AC-006-US1-14** **Given** an assessment that is no longer a draft, **When** a lecturer tries to reorder its questions, **Then** the request is refused; **Given** a draft, **When** the new order does not name every question of the draft exactly once (for example because another lecturer added or removed a question in the meantime), **Then** the request is refused with the message to reload, and the order is unchanged. **Rules:** BR4.
 
 ---
@@ -73,7 +73,7 @@ The responsible lecturer of the class publishes a draft. The system checks that 
 
 A lecturer of the class submits a midterm or final exam for approval. The lead lecturer of the subject group that owns the course reads the exam and approves it, or rejects it with a reason. While the exam is still waiting, a lecturer of the class can withdraw it to correct it and submit it again later (Decided 14 Nov 2026). Only an approved exam can be published. Weekly quizzes and practice assessments never go through this step.
 
-**Why this priority**: required by BR21 for midterm and final exams only; the Must flow (quiz) works without it (US-3.7, Should).
+**Why this priority**: required by BR21 for midterm and final exams only; the quiz flow works without it (US-3.7, Must since 13 Nov 2026).
 
 **Independent Test**: a lecturer submits a midterm; the lead lecturer rejects it with a reason and the lecturer sees the reason; after a correction and a second submission the lead lecturer approves it and the state is "approved".
 
@@ -99,7 +99,7 @@ A lecturer of the class submits a midterm or final exam for approval. The lead l
 
 For a midterm or final exam, an Admin records the official window (start and end) in which the exam must run. The lecturer's opening and closing times must lie inside it, and the exam cannot be published without a window. The Admin sees the exam's title, purpose, times and state, never its questions.
 
-**Why this priority**: backlog priority Could (US-3.5). Note: the database refuses to publish a midterm or final exam without a recorded window, so publishing an exam end to end needs this story (see Assumptions).
+**Why this priority**: backlog priority Must since 13 Nov 2026 (US-3.5); it comes after story 3 only because it is small and depends on nothing else. Note: the database refuses to publish a midterm or final exam without a recorded window, so publishing an exam end to end needs this story (see Assumptions).
 
 **Independent Test**: the Admin records a window for a draft midterm; the lecturer is refused when setting times outside it and accepted inside it.
 
@@ -151,7 +151,7 @@ The responsible lecturer cancels an assessment that must not be used: a draft th
 3. **AC-006-US6-03** **Given** a cancelled assessment, **When** anyone tries to change, publish or submit it, **Then** the request is refused: cancellation is final. **Rules:** none.
 4. **AC-006-US6-04** **Given** an exam that is pending approval, **When** the responsible lecturer tries to cancel it, **Then** the request is refused: the exam is first withdrawn from approval (story 3 scenario 10) or decided by the lead lecturer. **Rules:** BR21.
 5. **AC-006-US6-05** **Given** a cancellation without a reason, or a supporting lecturer, a student or an Admin, **When** they try to cancel, **Then** the request is refused. **Rules:** BR16.
-6. **AC-006-US6-06** **Given** a published assessment with an attempt in progress, **When** the responsible lecturer cancels it, **Then** the attempt in progress is cancelled too: from that moment the student can no longer save or submit answers and sees "This assessment was cancelled", the answers saved so far are kept, and the attempt gets no result. (Decided 14 Nov 2026. This feature sets the assessment to "cancelled"; stopping and cancelling the attempts is carried out and tested by feature 007.) **Rules:** none.
+6. **AC-006-US6-06** **Given** a published assessment with an attempt in progress, **When** the responsible lecturer cancels it, **Then** the attempt in progress is cancelled too: from that moment the student can no longer save or submit answers and sees "This assessment was cancelled", the answers saved so far are kept, and the attempt gets no result. (Decided 14 Nov 2026. This feature sets the assessment to "cancelled"; stopping and cancelling the attempts is carried out and tested by feature 007.) **Rules:** BR4.
 
 ---
 
@@ -204,7 +204,7 @@ Publication
 Approval of midterm and final exams
 
 - **FR-017**: A midterm or final exam MUST be approved by the lead lecturer of the subject group of the course before it can be published; assessments of any other purpose MUST NOT go through approval and are published directly. (US-3.7, BR21)
-- **FR-018**: System MUST let a lecturer of the class submit a draft midterm or final exam for approval when it has at least one item, an opening time, a closing time and a duration. Each submission creates one approval request with who submitted it and when. (F3.8, rule R5)
+- **FR-018**: System MUST let a lecturer of the class submit a draft midterm or final exam for approval when it has at least one item, an opening time, a closing time and a duration. Each submission creates one approval request with who submitted it and when; the one exception is a submission after a withdrawal, which uses the request of the withdrawn submission again (AC-006-US3-11, FR-038). (F3.8, rule R5)
 - **FR-019**: System MUST let only the lead lecturer of the subject group that owns the course approve or reject a pending request; a rejection MUST have a reason. The decision records who decided and when and can never be changed. (US-3.7 "a rejection needs a reason", BR21)
 - **FR-020**: An approval MUST move the exam to "approved"; a rejection MUST move it back to "draft". (rule R5)
 - **FR-021**: While an exam is pending approval or approved, its items, their order, marks, title, instructions, times and duration MUST NOT change. A lecturer of the class may return an approved exam to draft; publication then needs a new request and a new approval. (rule R5: an earlier approval cannot be reused)
@@ -276,7 +276,7 @@ Added by the decisions of 14 Nov 2026
 - **The lead lecturer may be the author of the exam or a lecturer of the class**; BR21 names no separation. (Decided 14 Nov 2026, C13)
 - **Subject groups and their lead lecturer are seed data**; no screen maintains them in the MVP.
 - **The Admin records the window on an existing exam.** The schema stores the window on the assessment, so a lecturer creates the draft midterm or final first; the Admin then records the window.
-- **Priority conflict to note**: US-3.5 (exam window) is "Could", but the database refuses to publish a midterm or final exam without a window. If US-3.5 is dropped, midterm and final exams cannot be published through the application.
+- **The exam window is needed to publish an exam**: the database refuses to publish a midterm or final exam without a window, which is why US-3.5 was raised from Could to Must on 13 Nov 2026 (`Questions_Human.md` A1). If US-3.5 were dropped, midterm and final exams could not be published through the application.
 - **Publishing a replacement cancels the original** in the same step (FR-031; decided 14 Nov 2026, C8).
 - **Cancelling a published assessment cancels its attempts in progress** (FR-039; decided 14 Nov 2026, C9). Submitted attempts and their results are kept. This feature only changes the assessment; feature 007 stops further saving and submitting at once (a save is refused; a submit only shows that the attempt was cancelled) and sets the attempts in progress to "cancelled" within a minute. The students get the one notification of the cancellation; there is no second notification per attempt.
 - **A cancelled replacement blocks a second replacement of the same original** (one replacement per original in the schema). Accepted for the MVP; the lecturer edits the replacement draft instead of cancelling it.
@@ -285,7 +285,7 @@ Added by the decisions of 14 Nov 2026
 
 ## Decisions of 13 Nov 2026
 
-- US-3.5 (record the exam window) and US-3.7 (approve midterm and final exams) are now **Must** in the product backlog (`Questions_Human.md` A1). Where this spec or its tasks call them Could or Should, read Must: they are no longer candidates for dropping.
+- US-3.5 (record the exam window) and US-3.7 (approve midterm and final exams) are now **Must** in the product backlog (`Questions_Human.md` A1). The header, the two stories and the assumption about the window were corrected on 22 Nov 2026; they are no longer candidates for dropping.
 - A closed class refuses the publication of an assessment (A5 confirmed).
 - The other questions of this feature (C7 to C14) were answered on 14 Nov 2026; see the next section.
 

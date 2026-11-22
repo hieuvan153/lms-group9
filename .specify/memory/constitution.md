@@ -6,7 +6,7 @@ Rules for every specification, plan, task list and line of code in this reposito
 
 ### I. Requirements come first (NON-NEGOTIABLE)
 
-The agreed documents are the source of truth: the SRS (`docs/requirements/`), the business rules BR1–BR23 and function codes (team working document), and the database scripts in `database/`.
+The agreed documents are the source of truth: the SRS (`docs/requirements/`), the business rules BR1–BR23 (`docs/requirements/business-rules.md`) and function codes, and the database scripts in `database/`.
 
 - A spec states which user stories (US-x.y), use cases (UC-n), business rules (BR) and plan tasks it implements.
 - A spec, plan or task MUST NOT contradict those documents. If something is missing or unclear, mark it `[NEEDS CLARIFICATION: question]` and ask the Product Owner; do not guess silently.
@@ -67,10 +67,11 @@ Reason: a seven-person student team must understand and explain all of it.
 - One Trello card per task. Branch → pull request → automatic checks → one approving review → squash merge (`CONTRIBUTING.md`). Changes to sign-in, permissions, grading or `database/` also need the Tech Lead or the database owner.
 - For each feature: `spec.md` is approved by the Product Owner, `plan.md` by the Tech Lead, before any code. `tasks.md` is the list the developers work from.
 - A feature is done when it meets the Definition of Done in `docs/process/definition-of-done.md`.
+- Coding agents: an agent that writes, changes or reviews code loads the skill `karpathy-guidelines`, which restates principles III to VI for the agent. An agent that designs, builds or reviews a screen uses the skill `evon:ui-ux` and follows `DESIGN.md` at the repository root, where the decisions about the look of the client are recorded. A skill never overrides a spec, a contract or this constitution; how the team uses the two skills is in `docs/process/working-with-specs.md`, section 3.
 - Baselines are git tags created after each sprint review.
 
 ## Governance
 
 This constitution overrides habits and personal preference. A plan that breaks a principle records the reason in its Complexity Tracking table and needs the Tech Lead's approval. Amendments are made by pull request, reviewed by the Product Owner and the Tech Lead, with the version and date updated below.
 
-**Version**: 1.1.0 | **Ratified**: pending team review | **Last Amended**: 2026-11-14
+**Version**: 1.2.0 | **Ratified**: pending team review | **Last Amended**: 2026-11-22
