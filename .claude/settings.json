@@ -1,0 +1,20 @@
+{
+  "enabledPlugins": {
+    "evon@evondevkit": true,
+    "andrej-karpathy-skills@karpathy-skills": true
+  },
+  "extraKnownMarketplaces": {
+    "evondevkit": {
+      "source": {
+        "source": "github",
+        "repo": "evondev/evondevKit"
+      }
+    },
+    "karpathy-skills": {
+      "source": {
+        "source": "github",
+        "repo": "forrestchang/andrej-karpathy-skills"
+      }
+    }
+  }
+}
