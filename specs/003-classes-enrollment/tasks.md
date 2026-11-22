@@ -36,7 +36,7 @@ The backend share is the largest: if two people work on the backend, one takes s
 ## Phase 1: Setup (Shared Infrastructure)
 
 - [x] T001 Add `exceljs` to `backend/package.json`; add `ROSTER_MAX_BYTES` (default 5242880) to `backend/src/config/env.ts` and `.env.example` → verify: `npm ci && npm run build` exits 0; `npm test -- env` passes
-- [ ] T002 Wire `backend/src/classes/classes.module.ts`: import `AuthModule` and `PolicyModule`, declare the controllers and services of plan.md as empty classes, export `ClassesService` and `EnrollmentsService` → verify: the application starts; the tests of features 001 and 002 still pass
+- [x] T002 Wire `backend/src/classes/classes.module.ts`: import `AuthModule` and `PolicyModule`, declare the controllers and services of plan.md as empty classes, export `ClassesService` and `EnrollmentsService` → verify: the application starts; the tests of features 001 and 002 still pass
 - [x] T003 [P] Add the messages of plan.md "Database rules and API errors" to `backend/src/prisma/rule-messages.ts` (eleven rule ids, the three course foreign keys sharing one message) → verify: unit test `backend/src/prisma/rule-messages.spec.ts` checks that each listed rule id has a message
 
 ---
@@ -61,14 +61,14 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 ### Tests for User Story 1
 
-- [ ] T007 [P] [US1] Write `backend/test/classes/courses.api-spec.ts`: A1 creates a course (201, department filled); duplicate code → 409 `uq_courses_code`; `credits` 0 or 21, missing `title`, unknown `departmentId` → 400; PATCH title and credits → 200; PATCH to a used code → 409; archive → `archivedAt` set, archive again → unchanged; delete a course with a factory class → 409 `classes_course_id_fkey`; delete a course with a factory material → 409 `materials_course_id_fkey`; delete an unused course → 204; list with `search`, `archived`, pagination; S1 and L1 → 403 on every route; no session → 401; unknown id → 404 → verify: fails with 404 on the routes
-- [ ] T008 [P] [US1] Write `backend/test/classes/terms.api-spec.ts`: create → 201; duplicate code → 409 `uq_academic_terms_code`; end date equal to or before the start date → 409 `ck_academic_terms_dates` on create and on PATCH; bad date format → 400; delete a term with a factory class → 409 `classes_term_id_fkey`; delete an unused term → 204; S1, L1 → 403; no session → 401 → verify: fails with 404
+- [x] T007 [P] [US1] Write `backend/test/classes/catalog.api-spec.ts`: A1 creates a course (201, department filled); duplicate code → 409 `uq_courses_code`; `credits` 0 or 21, missing `title`, unknown `departmentId` → 400; PATCH title and credits → 200; PATCH to a used code → 409; archive → `archivedAt` set, archive again → unchanged; delete a course with a factory class → 409 `classes_course_id_fkey`; delete a course with a factory material → 409 `materials_course_id_fkey`; delete an unused course → 204; list with `search`, `archived`, pagination; S1 and L1 → 403 on every route; no session → 401; unknown id → 404 → verify: fails with 404 on the routes
+- [x] T008 [P] [US1] Write `backend/test/classes/catalog.api-spec.ts`: create → 201; duplicate code → 409 `uq_academic_terms_code`; end date equal to or before the start date → 409 `ck_academic_terms_dates` on create and on PATCH; bad date format → 400; delete a term with a factory class → 409 `classes_term_id_fkey`; delete an unused term → 204; S1, L1 → 403; no session → 401 → verify: fails with 404
 
 ### Backend for User Story 1
 
 - [ ] T009 [US1] Write `backend/src/classes/dto/create-course.dto.ts` and `update-course.dto.ts` (`code` 1–20 letters, digits, `-`, `_`, trimmed; `title` 1–200; `credits` integer 1–20; `departmentId` UUID) and `backend/src/classes/courses.service.ts` (`list`, `create`, `update`, `archive` with `DbClock`, `remove`; unknown department → 400; uniqueness and "in use" left to the database) → verify: unit test `backend/src/classes/courses.service.spec.ts` for archive (sets the time once) and the unknown department
-- [ ] T010 [US1] Write `backend/src/classes/courses.controller.ts` (`@Roles('ADMIN')`; the five routes of contracts/api.md) → verify: T007 passes
-- [ ] T011 [US1] Write `backend/src/classes/dto/create-term.dto.ts`, `update-term.dto.ts` (`code` 1–10 letters, digits, `-`; `name` 1–100; `startDate`, `endDate` ISO dates), `backend/src/classes/terms.service.ts` and `backend/src/classes/terms.controller.ts` (`@Roles('ADMIN')`; four routes) → verify: T008 passes
+- [x] T010 [US1] Write `backend/src/classes/courses.controller.ts` (`@Roles('ADMIN')`; the five routes of contracts/api.md) → verify: T007 passes
+- [x] T011 [US1] Write `backend/src/classes/dto/create-term.dto.ts`, `update-term.dto.ts` (`code` 1–10 letters, digits, `-`; `name` 1–100; `startDate`, `endDate` ISO dates), `backend/src/classes/terms.service.ts` and `backend/src/classes/terms.controller.ts` (`@Roles('ADMIN')`; four routes) → verify: T008 passes
 
 ### Frontend for User Story 1
 
@@ -90,16 +90,16 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 ### Tests for User Story 2
 
-- [ ] T016 [P] [US2] Write `backend/test/classes/classes.api-spec.ts`: create → 201 with `status` `draft`; same code in the same term → 409 `uq_classes_term_code`; same code in another term → 201; unknown `courseId` or `termId` → 400; archived course → 409 `course_archived`; activate a factory draft class with one responsible lecturer → 200 `active`; activate a draft class without one → 409 `classes_active_has_responsible` and the class is still `draft`; activate an active or closed class → 409 `class_status_transition`; close an active class → 200 `closed`, `readOnly` true; close a draft → 409 `class_status_transition`; Admin list with `termId`, `status`, `search` and `responsibleLecturer`; S1, L1 → 403 on create, activate, close and list; no session → 401 → verify: fails with 404
-- [ ] T017 [P] [US2] Write `backend/test/classes/my-classes.api-spec.ts`: S1 → exactly seed class A with `myRole` `student`; L1 → class A `responsible`; L2 → class A `supporting`; S3 and L3 → empty array; A1 → empty array; a factory student with enrollments `suspended`, `withdrawn`, `completed` → none of those classes; a factory lecturer with an ended assignment → not listed; a factory user holding both roles → both classes with the right `myRole`; a draft factory class with an active enrollment or a current assignment → not listed for the student and the lecturer (decided 13 Nov 2026); a closed factory class → listed with `readOnly` true → verify: fails with 404
-- [ ] T018 [P] [US2] Add to `backend/test/classes/my-classes.api-spec.ts` the class page cases: `GET /api/classes/:id` as S1 for class A → 200 with `myRole` `student`, `canManageRoster` false; as S3 for class A → 403 `not_allowed`; as S3 for a random UUID → 403 with the same body; as L2 for class B → 403; as L1 for class A → 200 `responsible`; as A1 → 200 for class A and 404 for a random UUID; a factory lecturer whose LECTURER role is revoked → 403 → verify: fails with 404
+- [x] T016 [P] [US2] Write `backend/test/classes/classes.api-spec.ts`: create → 201 with `status` `draft`; same code in the same term → 409 `uq_classes_term_code`; same code in another term → 201; unknown `courseId` or `termId` → 400; archived course → 409 `course_archived`; activate a factory draft class with one responsible lecturer → 200 `active`; activate a draft class without one → 409 `classes_active_has_responsible` and the class is still `draft`; activate an active or closed class → 409 `class_status_transition`; close an active class → 200 `closed`, `readOnly` true; close a draft → 409 `class_status_transition`; Admin list with `termId`, `status`, `search` and `responsibleLecturer`; S1, L1 → 403 on create, activate, close and list; no session → 401 → verify: fails with 404
+- [x] T017 [P] [US2] Write `backend/test/classes/classes.api-spec.ts`: S1 → exactly seed class A with `myRole` `student`; L1 → class A `responsible`; L2 → class A `supporting`; S3 and L3 → empty array; A1 → empty array; a factory student with enrollments `suspended`, `withdrawn`, `completed` → none of those classes; a factory lecturer with an ended assignment → not listed; a factory user holding both roles → both classes with the right `myRole`; a draft factory class with an active enrollment or a current assignment → not listed for the student and the lecturer (decided 13 Nov 2026); a closed factory class → listed with `readOnly` true → verify: fails with 404
+- [x] T018 [P] [US2] Add to `backend/test/classes/classes.api-spec.ts` the class page cases: `GET /api/classes/:id` as S1 for class A → 200 with `myRole` `student`, `canManageRoster` false; as S3 for class A → 403 `not_allowed`; as S3 for a random UUID → 403 with the same body; as L2 for class B → 403; as L1 for class A → 200 `responsible`; as A1 → 200 for class A and 404 for a random UUID; a factory lecturer whose LECTURER role is revoked → 403 → verify: fails with 404
 
 ### Backend for User Story 2
 
 - [ ] T019 [US2] Write `backend/src/classes/dto/create-class.dto.ts` (`courseId`, `termId` UUIDs; `classCode` 1–20 letters, digits, `-`, `_`, trimmed) and `list-classes.dto.ts`, and in `backend/src/classes/classes.service.ts` the operations `create(dto, actor)` and `list(filter)` (plan.md D4) → verify: the create and list cases of T016 pass once T022 exists
 - [ ] T020 [US2] Add `activate(classId)` and `close(classId)` to `backend/src/classes/classes.service.ts` (from `draft` only, from `active` only; update inside `prisma.transaction`; `updated_at` from `DbClock`) with unit cases in `backend/src/classes/classes.service.spec.ts` → verify: the unit cases pass
 - [ ] T021 [US2] Add `listForUser(user)` and `get(classId, user)` to `backend/src/classes/classes.service.ts` (plan.md D4; `get` answers `notAllowed()` for a non-Admin without class role, also for an unknown id) with unit cases → verify: the unit cases pass
-- [ ] T022 [US2] Write in `backend/src/classes/classes.controller.ts` the routes `GET /api/me/classes` (`listMyClasses`), `GET /api/classes` and `POST /api/classes` (`createClass`), `GET /api/classes/:id`, `POST /api/classes/:id/activate` (`activate`), `POST /api/classes/:id/close` (`close`) with `@Roles('ADMIN')` on the four administration routes → verify: T016, T017 and T018 pass
+- [x] T022 [US2] Write in `backend/src/classes/classes.controller.ts` the routes `GET /api/me/classes` (`listMyClasses`), `GET /api/classes` and `POST /api/classes` (`createClass`), `GET /api/classes/:id`, `POST /api/classes/:id/activate` (`activate`), `POST /api/classes/:id/close` (`close`) with `@Roles('ADMIN')` on the four administration routes → verify: T016, T017 and T018 pass
 
 ### Frontend for User Story 2
 
@@ -126,15 +126,15 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 ### Tests for User Story 3
 
-- [ ] T032 [P] [US3] Write `backend/test/classes/teaching-assignments.api-spec.ts`, part "assign": on a factory draft class assign a factory lecturer as supporting → 201 with `validFrom`; assign a responsible lecturer → 201; a second responsible → 409 `uq_teaching_assignments_responsible`; the same lecturer again → 409 `uq_teaching_assignments_current`; a user without LECTURER role → 409 `lecturer_role_required`; an actively enrolled student who also holds LECTURER → 409 `membership_exclusive`; a student whose enrollment is withdrawn and who holds LECTURER → 201; unknown user → 400; list shows current first, then past; S1, L1 → 403; no session → 401 → verify: fails with 404
+- [x] T032 [P] [US3] Write `backend/test/classes/teaching-assignments.api-spec.ts`, part "assign": on a factory draft class assign a factory lecturer as supporting → 201 with `validFrom`; assign a responsible lecturer → 201; a second responsible → 409 `uq_teaching_assignments_responsible`; the same lecturer again → 409 `uq_teaching_assignments_current`; a user without LECTURER role → 409 `lecturer_role_required`; an actively enrolled student who also holds LECTURER → 409 `membership_exclusive`; a student whose enrollment is withdrawn and who holds LECTURER → 201; unknown user → 400; list shows current first, then past; S1, L1 → 403; no session → 401 → verify: fails with 404
 - [ ] T033 [P] [US3] Write the second part of `e2e/tests/class-setup.spec.ts`: T-1.3-1, T-1.3-2, T-1.3-3 as in quickstart.md part C steps 2 to 5 (each case restores the seed assignments) → verify: fails (no page)
-- [ ] T034 [P] [US3] Add to `backend/test/classes/teaching-assignments.api-spec.ts`, part "replace and end": replace the responsible lecturer of an active factory class by its supporting lecturer → 200; afterwards exactly one current responsible row; three rows in the history (old responsible ended, old supporting ended, new responsible current); the class is still `active`; replace by the current responsible → 409 `already_responsible`; replace on a class without responsible → 200; end a supporting assignment → 200 with `validTo`, and that lecturer's `GET /api/classes/:id` now answers 403; end it again → 409 `teaching_assignments_period`; end the responsible of an active class → 409 `classes_active_has_responsible` and the row is still current; end the responsible of a draft class → 200 → verify: fails with 404
+- [x] T034 [P] [US3] Add to `backend/test/classes/teaching-assignments.api-spec.ts`, part "replace and end": replace the responsible lecturer of an active factory class by its supporting lecturer → 200; afterwards exactly one current responsible row; three rows in the history (old responsible ended, old supporting ended, new responsible current); the class is still `active`; replace by the current responsible → 409 `already_responsible`; replace on a class without responsible → 200; end a supporting assignment → 200 with `validTo`, and that lecturer's `GET /api/classes/:id` now answers 403; end it again → 409 `teaching_assignments_period`; end the responsible of an active class → 409 `classes_active_has_responsible` and the row is still current; end the responsible of a draft class → 200 → verify: fails with 404
 
 ### Backend for User Story 3
 
 - [ ] T035 [US3] Write `backend/src/classes/dto/assign-lecturer.dto.ts`, `replace-responsible.dto.ts`, `end-assignment.dto.ts` and in `backend/src/classes/classes.service.ts` the operations `assignLecturer(classId, lecturerId, role, actor)` and `listAssignments(classId)` (plan.md D5; the Lecturer role is checked through `UsersService.getActiveRoles`; the audit row `teaching_assignment.assign` in the same transaction) → verify: the "assign" cases of T032 pass once T037 exists
 - [ ] T036 [US3] Add `replaceResponsible(classId, lecturerId, actor)` and `endAssignment(assignmentId, reason, actor)` to `backend/src/classes/classes.service.ts` (one transaction each, times from `DbClock`, end reasons of plan.md D5, audit rows) with unit cases in `backend/src/classes/classes.service.spec.ts` (history rows and dates after a replacement) → verify: the unit cases pass
-- [ ] T037 [US3] Add the routes `GET` and `POST /api/classes/:id/teaching-assignments` (`assignLecturer`), `PUT /api/classes/:id/responsible-lecturer`, `POST /api/teaching-assignments/:id/end` to `backend/src/classes/classes.controller.ts` with `@Roles('ADMIN')` → verify: T032 and T034 pass
+- [x] T037 [US3] Add the routes `GET` and `POST /api/classes/:id/teaching-assignments` (`assignLecturer`), `PUT /api/classes/:id/responsible-lecturer`, `POST /api/teaching-assignments/:id/end` to `backend/src/classes/classes.controller.ts` with `@Roles('ADMIN')` → verify: T032 and T034 pass
 
 ### Frontend for User Story 3
 
@@ -157,17 +157,17 @@ The backend share is the largest: if two people work on the backend, one takes s
 - [ ] T040 [US4] Write `backend/test/classes/roster-fixtures.ts`: `buildRoster(rows, headers?)` returns an .xlsx buffer made with `exceljs`; named builders for the seven files of test plan section 4 that take the codes and e-mails as parameters; add the script `fixtures:rosters` to `backend/package.json` that writes the seven files with the test plan's exact content to `e2e/fixtures/rosters/` → verify: `npm run fixtures:rosters` writes seven files that open in Excel with the header row "student code, full name, email"
 - [ ] T041 [P] [US4] Write `backend/src/classes/roster-import.service.spec.ts`, part "parse and validate": a valid workbook → rows with `row` starting at 2; headers in capitals with spaces, and "e-mail" → accepted; third header "phone", only two columns, a text file named `.xlsx`, a file named `.xls` → `roster_file_invalid`; empty rows dropped; a header-only file → no rows; per reason code one row: empty code, code with a space or 21 characters, empty e-mail, `n7-at-lms.test`, e-mail of a factory student with another code, unknown code and e-mail with empty name; a row whose code exists with a different e-mail → no rejection in this first version (rejected with `email_mismatch` after T074 and T075, decided 13 Nov 2026) → verify: fails because the service is empty
 - [ ] T042 [P] [US4] Write `backend/src/classes/enrollments.service.spec.ts`, part "enroll": a factory student in a factory class → `enrolled`, one `enrollments` row with `approved_by` = actor and one history row `active` with reason "Roster import"; the same again → `skipped` `already_enrolled`; a student with a withdrawn enrollment → `skipped` `enrollment_not_active` with the status and no change; a user who teaches the class → `rejected` `teaches_class`; called inside a transaction that is rolled back → nothing stored → verify: fails
-- [ ] T043 [P] [US4] Write `backend/test/classes/roster-import.api-spec.ts` on a factory class with factory users shaped like the seed (existing student not enrolled, enrolled student, responsible lecturer, a second student with a known e-mail): the seven fixtures give the summaries of T-1.4-1 to T-1.4-4, T-1.4-7, T-1.4-8 (`enrolled`, `created`, `skipped`, `rejected`, and `details` with `row`, `reason`); after the "new" file the created account has the STUDENT role, no password and the given e-mail; after the "lecturer" file the lecturer has no STUDENT role and no student profile; after the "missing e-mail" and "bad e-mail" files no account exists for the rejected codes; a student listed twice in one file → the second row `already_enrolled`; a withdrawn student → `enrollment_not_active`, status unchanged; an e-mail of a factory lecturer who does not teach the class with a new code → enrolled, the account gains the STUDENT role → verify: fails with 404
-- [ ] T044 [P] [US4] Add to `backend/test/classes/roster-import.api-spec.ts` the permission and file cases: responsible lecturer without delegation → 403 and no enrollment added (T-1.4-5); factory responsible lecturer with `can_manage_roster` true → 200 (T-1.4-6); supporting lecturer, student → 403; a random class id as lecturer → 403; no session → 401; no file part → 400; closed factory class → 409 `class_closed`; file over the limit (limit lowered for the test) → 413 `file_too_large`; a text file → 422 `roster_file_invalid` and nothing imported; draft class → 200 → verify: fails with 404
+- [x] T043 [P] [US4] Write `backend/test/classes/roster-import.api-spec.ts` on a factory class with factory users shaped like the seed (existing student not enrolled, enrolled student, responsible lecturer, a second student with a known e-mail): the seven fixtures give the summaries of T-1.4-1 to T-1.4-4, T-1.4-7, T-1.4-8 (`enrolled`, `created`, `skipped`, `rejected`, and `details` with `row`, `reason`); after the "new" file the created account has the STUDENT role, no password and the given e-mail; after the "lecturer" file the lecturer has no STUDENT role and no student profile; after the "missing e-mail" and "bad e-mail" files no account exists for the rejected codes; a student listed twice in one file → the second row `already_enrolled`; a withdrawn student → `enrollment_not_active`, status unchanged; an e-mail of a factory lecturer who does not teach the class with a new code → enrolled, the account gains the STUDENT role → verify: fails with 404
+- [x] T044 [P] [US4] Add to `backend/test/classes/roster-import.api-spec.ts` the permission and file cases: responsible lecturer without delegation → 403 and no enrollment added (T-1.4-5); factory responsible lecturer with `can_manage_roster` true → 200 (T-1.4-6); supporting lecturer, student → 403; a random class id as lecturer → 403; no session → 401; no file part → 400; closed factory class → 409 `class_closed`; file over the limit (limit lowered for the test) → 413 `file_too_large`; a text file → 422 `roster_file_invalid` and nothing imported; draft class → 200 → verify: fails with 404
 - [ ] T045 [P] [US4] Write `e2e/tests/roster.spec.ts`: T-1.4-1 to T-1.4-8 with the files of `e2e/fixtures/rosters/` as in quickstart.md part D (delegation for T-1.4-6 is set through the API in the test set-up until story 5 delivers the check box; the journey runs on a freshly loaded seed) → verify: fails (no page)
-- [ ] T046 [P] [US4] Write `backend/test/classes/enrollments-list.api-spec.ts`: `GET /api/classes/:id/enrollments` as A1 → the students with `studentCode`, `fullName`, `email`, `status`, `statusSince` (= `changed_at` of the newest history row); filter `status`, `search`, pagination; responsible lecturer without delegation, supporting lecturer, student → 403; with delegation → 200 → verify: fails with 404
+- [x] T046 [P] [US4] Write `backend/test/classes/enrollments.api-spec.ts`: `GET /api/classes/:id/enrollments` as A1 → the students with `studentCode`, `fullName`, `email`, `status`, `statusSince` (= `changed_at` of the newest history row); filter `status`, `search`, pagination; responsible lecturer without delegation, supporting lecturer, student → 403; with delegation → 200 → verify: fails with 404
 
 ### Backend for User Story 4
 
 - [ ] T047 [US4] Write private `parseWorkbook(file)` and `validateRows(rows)` in `backend/src/classes/roster-import.service.ts` (plan.md D6 steps 2 and 3; `UsersService.findByEmail` and `findByStudentCode` for the ownership and name checks) → verify: T041 passes
 - [ ] T048 [US4] Write `enroll(classId, studentId, actor, tx?)` and `findActive(classId, userId)` in `backend/src/classes/enrollments.service.ts` (plan.md D6 step 5; enrollment, history row and audit row `enrollment.create` in the caller's transaction) → verify: T042 passes
 - [ ] T049 [US4] Write `importRoster(classId, file, actor)` in `backend/src/classes/roster-import.service.ts` (plan.md D6 steps 1, 4, 6, 7: permission, closed class, one `prisma.transaction` per row with `UsersService.findOrCreateStudent` and `enroll`, rollback when the row is not enrolled, `ruleIdOf` for `membership_exclusive` and `uq_enrollments_class_student`, `could_not_import` with a log line for anything else, counting) → verify: unit case in `backend/src/classes/roster-import.service.spec.ts` for the counts of a mixed file passes
-- [ ] T050 [US4] Add `POST /api/classes/:id/roster` (`importRoster`) to `backend/src/classes/classes.controller.ts` with the file interceptor (memory storage, part name `file`, size limit `ROSTER_MAX_BYTES`) → verify: T043 and T044 pass
+- [x] T050 [US4] Add `POST /api/classes/:id/roster` (`importRoster`) to `backend/src/classes/classes.controller.ts` with the file interceptor (memory storage, part name `file`, size limit `ROSTER_MAX_BYTES`) → verify: T043 and T044 pass
 - [ ] T051 [US4] Write `listForClass(classId, filter)` in `backend/src/classes/enrollments.service.ts`, `backend/src/classes/dto/list-enrollments.dto.ts`, and the route `GET /api/classes/:id/enrollments` (`listEnrollments`) guarded by `ClassPolicy.canManageRoster` → verify: T046 passes
 
 ### Frontend for User Story 4
@@ -189,16 +189,16 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 ### Tests for User Story 5
 
-- [ ] T055 [P] [US5] Write `backend/test/classes/enrollment-status.api-spec.ts` on factory enrollments: active → suspended with a reason → 200, `status` `suspended`, `endedAt` null, history has two rows, the newest with A1, a time and the reason; the student's `GET /api/me/classes` no longer lists the class and `GET /api/classes/:id` answers 403; suspended → active → listed again; active → withdrawn and active → completed → `endedAt` set and the class not listed; withdrawn → active → `endedAt` null; completed → suspended → 200; empty reason, reason of spaces, unknown status → 400 and nothing changes; same status → 409 `enrollment_status_unchanged`; to active for a person who now teaches the class → 409 `membership_exclusive`; `GET /api/enrollments/:id` shows the history newest first → verify: fails with 404
-- [ ] T056 [P] [US5] Add to `backend/test/classes/enrollment-status.api-spec.ts` the permission cases for `POST /api/enrollments/:id/status` and `GET /api/enrollments/:id`: responsible lecturer without delegation → 403; with delegation → 200; supporting lecturer and student → 403; A1 with a random id → 404; L1 with a random id → 403; no session → 401; a status change in a closed factory class as A1 → 200 → verify: fails with 404
-- [ ] T057 [P] [US5] Write `backend/test/classes/roster-delegation.api-spec.ts`: on a factory class with a responsible lecturer, `PUT /api/classes/:id/roster-delegation { allowed: true }` → 200 `rosterDelegated` true; the lecturer's next roster request is allowed; the assignment history has an ended row (`can_manage_roster` false, reason "Roster delegation granted") and a current row (true) with the same lecturer; the class stays `active`; `allowed: false` → the lecturer's next roster request is 403; setting the same value twice → 200 with no new row; class without responsible lecturer → 409 `no_responsible_lecturer`; replacing the responsible lecturer while delegation is on → the new one has `canManageRoster` false; S1, L1 → 403 → verify: fails with 404
+- [x] T055 [P] [US5] Write `backend/test/classes/enrollments.api-spec.ts` on factory enrollments: active → suspended with a reason → 200, `status` `suspended`, `endedAt` null, history has two rows, the newest with A1, a time and the reason; the student's `GET /api/me/classes` no longer lists the class and `GET /api/classes/:id` answers 403; suspended → active → listed again; active → withdrawn and active → completed → `endedAt` set and the class not listed; withdrawn → active → `endedAt` null; completed → suspended → 200; empty reason, reason of spaces, unknown status → 400 and nothing changes; same status → 409 `enrollment_status_unchanged`; to active for a person who now teaches the class → 409 `membership_exclusive`; `GET /api/enrollments/:id` shows the history newest first → verify: fails with 404
+- [x] T056 [P] [US5] Add to `backend/test/classes/enrollments.api-spec.ts` the permission cases for `POST /api/enrollments/:id/status` and `GET /api/enrollments/:id`: responsible lecturer without delegation → 403; with delegation → 200; supporting lecturer and student → 403; A1 with a random id → 404; L1 with a random id → 403; no session → 401; a status change in a closed factory class as A1 → 200 → verify: fails with 404
+- [x] T057 [P] [US5] Write `backend/test/classes/teaching-assignments.api-spec.ts`: on a factory class with a responsible lecturer, `PUT /api/classes/:id/roster-delegation { allowed: true }` → 200 `rosterDelegated` true; the lecturer's next roster request is allowed; the assignment history has an ended row (`can_manage_roster` false, reason "Roster delegation granted") and a current row (true) with the same lecturer; the class stays `active`; `allowed: false` → the lecturer's next roster request is 403; setting the same value twice → 200 with no new row; class without responsible lecturer → 409 `no_responsible_lecturer`; replacing the responsible lecturer while delegation is on → the new one has `canManageRoster` false; S1, L1 → 403 → verify: fails with 404
 - [ ] T058 [P] [US5] Write `backend/test/classes/audit.api-spec.ts`: after an import, a status change, an assignment, a replacement, an end and a delegation change, `audit_logs` has the rows of plan.md D9 with `actor_id`, `entity_id`, old and new data and, for the status change, the `reason` → verify: fails until the stories are complete
 - [ ] T059 [P] [US5] Write `e2e/tests/enrollment-status.spec.ts`: T-1.5-1 (suspend S2 with "Long absence"; the history row; S2's "My classes" is empty and the class address shows "Not allowed"), T-1.5-2 (empty reason: "Save" disabled), T-1.5-3 (reactivate with "Returned"; S2 sees class A again); and the delegation journey of quickstart.md part D steps 8 to 11 → verify: fails (no dialog)
 
 ### Backend for User Story 5
 
 - [ ] T060 [US5] Write `changeStatus(enrollmentId, status, reason, actor)` and `get(enrollmentId, actor)` in `backend/src/classes/enrollments.service.ts` (plan.md D7: permission by the enrollment's class, 404 only for an Admin, same status refused, `ended_at` rule, history row and audit row in one transaction) with `backend/src/classes/dto/change-enrollment-status.dto.ts` (`status` one of four; `reason` 1–500 characters after trimming) and unit cases in `backend/src/classes/enrollments.service.spec.ts` → verify: the unit cases pass
-- [ ] T061 [US5] Add the routes `GET /api/enrollments/:id` (`getEnrollment`) and `POST /api/enrollments/:id/status` (`changeEnrollmentStatus`) to `backend/src/classes/classes.controller.ts` → verify: T055 and T056 pass
+- [x] T061 [US5] Add the routes `GET /api/enrollments/:id` (`getEnrollment`) and `POST /api/enrollments/:id/status` (`changeEnrollmentStatus`) to `backend/src/classes/classes.controller.ts` → verify: T055 and T056 pass
 - [ ] T062 [US5] Write `setRosterDelegation(classId, allowed, actor)` in `backend/src/classes/classes.service.ts` (plan.md D5: end the responsible row and insert a new one in one transaction; audit row) with `backend/src/classes/dto/roster-delegation.dto.ts` and the route `PUT /api/classes/:id/roster-delegation` (`@Roles('ADMIN')`) → verify: T057 and T058 pass
 
 ### Frontend for User Story 5
@@ -215,7 +215,7 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T067 [P] Go through every endpoint of contracts/api.md and add missing refused cases per role to the files of `backend/test/classes/` (Admin, responsible lecturer with and without delegation, supporting lecturer, student, no session, missing CSRF token on one state-changing route per controller) → verify: a table in the pull request lists each of the 24 endpoints with its refused cases and test names
+- [x] T067 [P] Go through every endpoint of contracts/api.md and add missing refused cases per role to the files of `backend/test/classes/` (Admin, responsible lecturer with and without delegation, supporting lecturer, student, no session, missing CSRF token on one state-changing route per controller) → verify: a table in the pull request lists each of the 24 endpoints with its refused cases and test names
 - [x] T068 [P] Check coverage of `backend/src/classes/*.service.ts` → verify: `npm test` reports 80% or more statements for these files; add unit cases where it does not
 - [ ] T069 [P] Check the screens of this feature in Chrome, Edge and Firefox at laptop width against UI sketches 2 and 4 (NFR8) → verify: record differences in the Trello card; no control is cut off
 - [ ] T070 [P] Measure SC-002: generate a roster of 200 new students with `buildRoster` and import it on the test machine → verify: the summary appears within 30 seconds; record the time
@@ -252,29 +252,29 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 | Acceptance criterion | Scenario | Test (test plan case) |
 |---|---|---|
-| AC-003-US1-01 | create course | `courses.api-spec.ts` "create"; `class-setup.spec.ts` (T-1.1-3) |
-| AC-003-US1-02 | duplicate course code | `courses.api-spec.ts` "duplicate"; `CoursesPage.test.tsx` "409 in the dialog"; `class-setup.spec.ts` (T-1.1-1) |
-| AC-003-US1-03 | edit course | `courses.api-spec.ts` "patch" |
-| AC-003-US1-04 | archive | `courses.api-spec.ts` "archive"; `classes.api-spec.ts` "course_archived" |
-| AC-003-US1-05 | delete course | `courses.api-spec.ts` "delete in use", "delete unused" |
-| AC-003-US1-06 | create term | `terms.api-spec.ts` "create" |
-| AC-003-US1-07 | term dates, duplicate code | `terms.api-spec.ts` "dates", "duplicate"; `TermsPage.test.tsx` "end date"; `class-setup.spec.ts` (T-1.1-2) |
-| AC-003-US1-08 | edit term | `terms.api-spec.ts` "patch" |
-| AC-003-US1-09 | delete term | `terms.api-spec.ts` "delete" |
-| AC-003-US1-10 | not an Admin | `courses.api-spec.ts`, `terms.api-spec.ts` "403" |
+| AC-003-US1-01 | create course | `catalog.api-spec.ts` "create"; `class-setup.spec.ts` (T-1.1-3) |
+| AC-003-US1-02 | duplicate course code | `catalog.api-spec.ts` "duplicate"; `CoursesPage.test.tsx` "409 in the dialog"; `class-setup.spec.ts` (T-1.1-1) |
+| AC-003-US1-03 | edit course | `catalog.api-spec.ts` "patch" |
+| AC-003-US1-04 | archive | `catalog.api-spec.ts` "archive"; `classes.api-spec.ts` "course_archived" |
+| AC-003-US1-05 | delete course | `catalog.api-spec.ts` "delete in use", "delete unused" |
+| AC-003-US1-06 | create term | `catalog.api-spec.ts` "create" |
+| AC-003-US1-07 | term dates, duplicate code | `catalog.api-spec.ts` "dates", "duplicate"; `TermsPage.test.tsx` "end date"; `class-setup.spec.ts` (T-1.1-2) |
+| AC-003-US1-08 | edit term | `catalog.api-spec.ts` "patch" |
+| AC-003-US1-09 | delete term | `catalog.api-spec.ts` "delete" |
+| AC-003-US1-10 | not an Admin | `catalog.api-spec.ts`, `catalog.api-spec.ts` "403" |
 | AC-003-US2-01 | create class | `classes.api-spec.ts` "create"; `class-setup.spec.ts` (T-1.2-5) |
 | AC-003-US2-02 | duplicate class code | `classes.api-spec.ts` "duplicate", "other term"; `class-setup.spec.ts` (T-1.2-1) |
 | AC-003-US2-03 | activate | `classes.api-spec.ts` "activate" |
 | AC-003-US2-04 | activate without responsible | `classes.api-spec.ts` "no responsible"; `class-setup.spec.ts` (T-1.2-2) |
 | AC-003-US2-05 | close | `classes.api-spec.ts` "close"; `my-classes.spec.ts` "closed class" |
 | AC-003-US2-06 | other status changes | `classes.api-spec.ts` "class_status_transition" |
-| AC-003-US2-07 | student's list | `my-classes.api-spec.ts` "S1"; `my-classes.spec.ts` (T-1.2-3) |
-| AC-003-US2-08 | lecturer's list with role | `my-classes.api-spec.ts` "L1", "L2" |
-| AC-003-US2-09 | empty list | `my-classes.api-spec.ts` "S3"; `MyClassesPage.test.tsx` "empty"; `my-classes.spec.ts` "empty" |
-| AC-003-US2-10 | closed class read-only | `my-classes.api-spec.ts` "readOnly"; `MyClassesPage.test.tsx` "read-only action"; `ClassLayout.test.tsx` "notice"; `my-classes.spec.ts` "closed class" (first half of T-1.2-4; second half in feature 004) |
-| AC-003-US2-11 | class by address | `my-classes.api-spec.ts` "class page cases"; `my-classes.spec.ts` (T-7.3-2, T-7.3-3, T-7.3-5) |
+| AC-003-US2-07 | student's list | `classes.api-spec.ts` "S1"; `my-classes.spec.ts` (T-1.2-3) |
+| AC-003-US2-08 | lecturer's list with role | `classes.api-spec.ts` "L1", "L2" |
+| AC-003-US2-09 | empty list | `classes.api-spec.ts` "S3"; `MyClassesPage.test.tsx` "empty"; `my-classes.spec.ts` "empty" |
+| AC-003-US2-10 | closed class read-only | `classes.api-spec.ts` "readOnly"; `MyClassesPage.test.tsx` "read-only action"; `ClassLayout.test.tsx` "notice"; `my-classes.spec.ts` "closed class" (first half of T-1.2-4; second half in feature 004) |
+| AC-003-US2-11 | class by address | `classes.api-spec.ts` "class page cases"; `my-classes.spec.ts` (T-7.3-2, T-7.3-3, T-7.3-5) |
 | AC-003-US2-12 | Admin list | `classes.api-spec.ts` "list" |
-| AC-003-US2-13 | draft class not listed | `my-classes.api-spec.ts` "draft" |
+| AC-003-US2-13 | draft class not listed | `classes.api-spec.ts` "draft" |
 | AC-003-US3-01 | supporting | `teaching-assignments.api-spec.ts` "supporting" |
 | AC-003-US3-02 | responsible | `teaching-assignments.api-spec.ts` "responsible" |
 | AC-003-US3-03 | second responsible | `teaching-assignments.api-spec.ts` "second responsible"; `class-setup.spec.ts` (T-1.3-1) |
@@ -297,25 +297,25 @@ The backend share is the largest: if two people work on the backend, one takes s
 | AC-003-US4-10 | unreadable file, missing column | `roster-import.service.spec.ts` "parse"; `roster-import.api-spec.ts` "422"; `ImportSummaryPanel.test.tsx` "422 message" |
 | AC-003-US4-11 | closed class | `roster-import.api-spec.ts` "class_closed" |
 | AC-003-US4-12 | created account and history | `roster-import.api-spec.ts` "new" (account and history assertions) |
-| AC-003-US4-13 | roster page | `enrollments-list.api-spec.ts`; `ImportSummaryPanel.test.tsx` "numbers and rows"; `RosterPage.test.tsx`; `roster.spec.ts` |
-| AC-003-US5-01 | suspend | `enrollment-status.api-spec.ts` "suspend"; `enrollment-status.spec.ts` (T-1.5-1) |
-| AC-003-US5-02 | empty reason | `enrollment-status.api-spec.ts` "400"; `ChangeStatusDialog.test.tsx` "Save disabled"; `enrollment-status.spec.ts` (T-1.5-2) |
-| AC-003-US5-03 | reactivate | `enrollment-status.api-spec.ts` "reactivate"; `enrollment-status.spec.ts` (T-1.5-3) |
-| AC-003-US5-04 | withdraw, complete | `enrollment-status.api-spec.ts` "withdrawn", "completed" |
-| AC-003-US5-05 | teaches the class | `enrollment-status.api-spec.ts` "membership_exclusive" |
-| AC-003-US5-06 | same status | `enrollment-status.api-spec.ts` "unchanged" |
-| AC-003-US5-07 | not allowed | `enrollment-status.api-spec.ts` permission cases |
-| AC-003-US5-08 | grant delegation | `roster-delegation.api-spec.ts` "grant"; `enrollment-status.spec.ts` "delegation" |
-| AC-003-US5-09 | remove delegation | `roster-delegation.api-spec.ts` "remove" |
-| AC-003-US5-10 | no responsible lecturer | `roster-delegation.api-spec.ts` "no_responsible_lecturer"; `RosterPage.test.tsx` "check box disabled" |
-| AC-003-US5-11 | history | `enrollment-status.api-spec.ts` "history newest first" |
-| AC-003-US5-12 | any status to any other | `enrollment-status.api-spec.ts` "completed → suspended", "withdrawn → active" |
+| AC-003-US4-13 | roster page | `enrollments.api-spec.ts`; `ImportSummaryPanel.test.tsx` "numbers and rows"; `RosterPage.test.tsx`; `roster.spec.ts` |
+| AC-003-US5-01 | suspend | `enrollments.api-spec.ts` "suspend"; `enrollment-status.spec.ts` (T-1.5-1) |
+| AC-003-US5-02 | empty reason | `enrollments.api-spec.ts` "400"; `ChangeStatusDialog.test.tsx` "Save disabled"; `enrollment-status.spec.ts` (T-1.5-2) |
+| AC-003-US5-03 | reactivate | `enrollments.api-spec.ts` "reactivate"; `enrollment-status.spec.ts` (T-1.5-3) |
+| AC-003-US5-04 | withdraw, complete | `enrollments.api-spec.ts` "withdrawn", "completed" |
+| AC-003-US5-05 | teaches the class | `enrollments.api-spec.ts` "membership_exclusive" |
+| AC-003-US5-06 | same status | `enrollments.api-spec.ts` "unchanged" |
+| AC-003-US5-07 | not allowed | `enrollments.api-spec.ts` permission cases |
+| AC-003-US5-08 | grant delegation | `teaching-assignments.api-spec.ts` "grant"; `enrollment-status.spec.ts` "delegation" |
+| AC-003-US5-09 | remove delegation | `teaching-assignments.api-spec.ts` "remove" |
+| AC-003-US5-10 | no responsible lecturer | `teaching-assignments.api-spec.ts` "no_responsible_lecturer"; `RosterPage.test.tsx` "check box disabled" |
+| AC-003-US5-11 | history | `enrollments.api-spec.ts` "history newest first" |
+| AC-003-US5-12 | any status to any other | `enrollments.api-spec.ts` "completed → suspended", "withdrawn → active" |
 | – | FR-030 audit | `audit.api-spec.ts` |
 
 ## Changes after the decisions of 13 Nov 2026
 
 - T017 and scenario 13: a draft class is **not** listed in "My classes" (already corrected above).
-- [ ] T073 [US2] In `backend/src/classes/classes.service.ts` filter `listForUser` to status `active` and `closed`, and refuse `GET /api/classes/:id` for a student or lecturer of a draft class → verify: `my-classes.api-spec.ts` "draft" passes
+- [ ] T073 [US2] In `backend/src/classes/classes.service.ts` filter `listForUser` to status `active` and `closed`, and refuse `GET /api/classes/:id` for a student or lecturer of a draft class → verify: `classes.api-spec.ts` "draft" passes
 - [ ] T074 [P] [US4] Add `roster-email-mismatch.xlsx` to the fixtures and a case to `backend/test/classes/roster-import.api-spec.ts`: a row with an existing student code and another e-mail → rejected with `email_mismatch`, no enrollment, the account keeps its e-mail → verify: fails before T075
 - [ ] T075 [US4] In `backend/src/classes/roster-import.service.ts` (`validateRows`) reject such a row with reason `email_mismatch`; show the reason text in `RosterPage` → verify: T074 passes
 - T071 is done for the two open decisions; its answers are in `Questions_Human.md`.

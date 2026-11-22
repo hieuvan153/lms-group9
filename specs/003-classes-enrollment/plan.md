@@ -81,9 +81,9 @@ backend/
 └── test/
     ├── classes/
     │   ├── roster-fixtures.ts             builds the seven roster workbooks of the test plan in memory
-    │   ├── courses.api-spec.ts, terms.api-spec.ts, classes.api-spec.ts, my-classes.api-spec.ts
+    │   ├── catalog.api-spec.ts, catalog.api-spec.ts, classes.api-spec.ts, classes.api-spec.ts
     │   ├── teaching-assignments.api-spec.ts, roster-import.api-spec.ts
-    │   ├── enrollment-status.api-spec.ts, roster-delegation.api-spec.ts, audit.api-spec.ts
+    │   ├── enrollments.api-spec.ts, teaching-assignments.api-spec.ts, audit.api-spec.ts
     └── helpers/factories.ts               unchanged (builders exist from 001)
 frontend/src/
 ├── app/AppLayout.tsx                      CHANGED: menu entries Courses, Terms, Classes (Admin); My classes
