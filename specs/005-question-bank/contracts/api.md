@@ -44,9 +44,9 @@ Who may call:
 | Type | Fields | Rules |
 |---|---|---|
 | `single_choice` | `options: [{ content, isCorrect }]` | 2 to 10 items; `content` 1 to 5,000 characters after trimming; exactly one `isCorrect: true` |
-| `multiple_choice` (only after SCR-1; before it the value is refused with 400 as an unknown type) | `options: [{ content, isCorrect }]` | 2 to 10 items; `content` 1 to 5,000 characters after trimming; at least one `isCorrect: true` (all may be true) |
+| `multiple_choice` (only after SCR-1; before it the value is refused with 400 as an unknown type) | `options: [{ content, isCorrect }]` | 2 to 5 items; `content` 1 to 5,000 characters after trimming; at least one `isCorrect: true` (all may be true) |
 | `true_false` | `correctAnswer: boolean` | required |
-| `fill_blank` | `acceptedAnswers: string[]`, `caseSensitive?: boolean` (default false), `normalizeWhitespace?: boolean` (default true) | 1 to 20 answers, each 1 to 500 characters, no two equal |
+| `fill_blank` | `acceptedAnswers: string[]`, `caseSensitive?: boolean` (default false), `normalizeWhitespace?: boolean` (default true) | 1 to 20 answers, each 1 to 500 characters with at least one character that is not white space, no two equal |
 
 ## Banks and grants (`QuestionBanksController`)
 

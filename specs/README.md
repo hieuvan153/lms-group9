@@ -25,6 +25,8 @@ All twelve folders are written. 001 to 004 (Sprint 1) are built on `main`; the t
 
 Business rules, stories, acceptance criteria and tests are linked by ids; see "Traceability" at the end of this file and the generated [`traceability.md`](traceability.md).
 
+Scope of Sprint 2, decided at the sprint planning of 22 Nov 2026 (`Questions_Human.md` F1, F2, F10): three stories move to Sprint 3, namely 005 story 4 (retire a version), 005 story 5 (archive a question) and 006 story 5 (US-3.8, replace a published assessment); their tasks carry the mark `(Sprint 3)`. The question type "multiple answers" stays in Sprint 2 if the schema change SCR-1 is merged by 27 Nov 2026. No code task of 005 to 008 starts before SRS version 2 gives their use cases a number.
+
 Order of work inside a sprint follows the "Depends on" line at the top of each `tasks.md`.
 
 ## Conventions shared by all features

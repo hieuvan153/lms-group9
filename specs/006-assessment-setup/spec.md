@@ -92,6 +92,7 @@ A lecturer of the class submits a midterm or final exam for approval. The lead l
 11. **AC-006-US3-11** **Given** an exam that was withdrawn, **When** a lecturer of the class submits it again, **Then** its state is "pending approval", the lead lecturer sees it under "Exam approvals" with its current content, and it can be approved or rejected as in scenarios 2 and 3. The approval history shows one request for the submission, the withdrawal and the new submission, with the time and the lecturer of the first submission (see Assumptions). **Rules:** BR21.
 12. **AC-006-US3-12** **Given** an exam that was withdrawn and not yet submitted again, **When** the lead lecturer tries to approve or reject its request, for example from a page that was still open, **Then** the decision is refused with the message that the exam is not waiting for approval. **Rules:** BR21.
 13. **AC-006-US3-13** **Given** an exam that is a draft, approved, published or cancelled, **When** a lecturer tries to withdraw it from approval, **Then** the request is refused; **Given** an exam that is pending approval, **When** a lecturer of another class, the lead lecturer (unless they also teach the class), a student or an Admin tries to withdraw it, **Then** the request is refused. **Rules:** BR21.
+14. **AC-006-US3-14** **Given** a midterm that was submitted for approval and a lead lecturer of the subject group who has no teaching assignment in the class and no permission on the question bank of its questions, **When** the lead lecturer opens the exam, **Then** its settings, questions and answer keys are shown; for an exam of the same subject group that was never submitted, the answer is "Not allowed". (Decided 22 Nov 2026, F6) **Rules:** BR21.
 
 ---
 
@@ -209,7 +210,7 @@ Approval of midterm and final exams
 - **FR-020**: An approval MUST move the exam to "approved"; a rejection MUST move it back to "draft". (rule R5)
 - **FR-021**: While an exam is pending approval or approved, its items, their order, marks, title, instructions, times and duration MUST NOT change. A lecturer of the class may return an approved exam to draft; publication then needs a new request and a new approval. (rule R5: an earlier approval cannot be reused)
 - **FR-022**: System MUST keep every approval request of an exam, with its decision and reason, and show them to the lecturers of the class and to the lead lecturer. (ER7, BR15)
-- **FR-023**: The lead lecturer MUST be able to read the full content of an exam submitted to them, including questions and answer keys, also without a teaching assignment in the class. (BR21; see Assumptions)
+- **FR-023**: The lead lecturer MUST be able to read the full content of an exam submitted to them, including questions and answer keys, also without a teaching assignment in the class and without a permission on the question bank. (BR21, decision of 22 Nov 2026; AC-006-US3-14)
 
 Exam window
 
@@ -264,15 +265,15 @@ Added by the decisions of 14 Nov 2026
 ## Assumptions
 
 - **Attempts** (FR-004; decided 14 Nov 2026, C7): a midterm or final exam has exactly one attempt; a practice assessment has 1 to 100 attempts as the lecturer sets, and its highest score counts.
-- **Assumption to confirm: an assessed weekly quiz and an assessed activity of purpose "other" also have exactly one attempt.** The answer to C7 names only midterm and final exams and practice assessments; for the remaining assessed activities the rule of the first draft is kept.
-- **Assumption to confirm: the score rule of an assessed activity stays a choice of the lecturer** (highest or latest, default highest). With one attempt it has an effect only when an extra attempt is granted by exception (feature 010). The answer to C7 fixes the rule only for practice assessments.
+- **Confirmed 22 Nov 2026 (F5): an assessed weekly quiz and an assessed activity of purpose "other" also have exactly one attempt.** A practice run of such a quiz is a separate practice assessment with its own number of attempts. The answer to C7 names only midterm and final exams and practice assessments; for the remaining assessed activities the rule of the first draft is kept.
+- **Confirmed 22 Nov 2026 (F5): the score rule of an assessed activity stays a choice of the lecturer** (highest or latest, default highest). With one attempt it has an effect only when an extra attempt is granted by exception (feature 010). The answer to C7 fixes the rule only for practice assessments.
 - **Draft editing is open to every lecturer of the class**, responsible or supporting (BR16 "supporting lecturers prepare"; Sequence 4 checks only the teaching assignment). Any lecturer of the class may also reorder the items, submit an exam for approval, withdraw it while it is pending and return an approved exam to draft; publishing, replacing and cancelling belong to the responsible lecturer. (Decided 14 Nov 2026, C10; reordering and withdrawing are added to the preparing work of C10 as the simplest reading.)
 - **Lecturers of the class see the full content of the items**, including answer keys, whether or not they hold a bank permission; the bank permission is needed to select a question, not to read an assessment of one's own class.
 - **The lecturer sets the order of the items** (FR-037; decided 14 Nov 2026, C14). A new item goes to the end; in a draft the items can be reordered. Students see a shuffled order that is fixed per attempt (C18, feature 007); the lecturer's order is used in lecturer views, reviews and exports.
 - **After publication nothing is edited**, not even the title or the times (decided 14 Nov 2026, C11). The database would still allow a change of title and times on a published assessment; the application refuses it. Corrections go through a replacement; timing problems of single students through exceptions (feature 010).
 - **A pending request can be withdrawn by a lecturer of the class** (FR-038; decided 14 Nov 2026, C12). Limitation of the current database: a request can only be pending, approved or rejected, and only the lead lecturer may decide it. A withdrawn request therefore stays stored as undecided, is shown as "withdrawn", and is used again when the exam is submitted again. The approval history then shows one request for "submit, withdraw, submit again", with the time and the lecturer of the first submission; the audit trail shows every step with its actor and time.
-- **Assumption to confirm: a replacement still copies a question that was archived since** (feature 005, C3). Archiving stops a new selection of the question; the replacement is a copy of an assessment that already used it.
-- **Assumption to confirm: the lead lecturer is not notified of a withdrawal.** The request disappears from "Exam approvals"; a submission is not notified either.
+- **Confirmed 22 Nov 2026 (F7): a replacement still copies a question that was archived since** (feature 005, C3). Archiving stops a new selection of the question; the replacement is a copy of an assessment that already used it.
+- **Confirmed 22 Nov 2026 (F7): the lead lecturer is not notified of a withdrawal.** The request disappears from "Exam approvals"; a submission is not notified either.
 - **The lead lecturer may be the author of the exam or a lecturer of the class**; BR21 names no separation. (Decided 14 Nov 2026, C13)
 - **Subject groups and their lead lecturer are seed data**; no screen maintains them in the MVP.
 - **The Admin records the window on an existing exam.** The schema stores the window on the assessment, so a lecturer creates the draft midterm or final first; the Admin then records the window.
@@ -293,7 +294,7 @@ Added by the decisions of 14 Nov 2026
 
 Answered by the Product Owner and the Scrum Master (`Questions_Human.md`, C7 to C14):
 
-- C7: a midterm or final exam has exactly one attempt; for a practice assessment the lecturer sets the number of attempts and the highest score counts (changed from the draft, which fixed one attempt for every assessed activity and left the score rule of a practice assessment open). Assessed weekly quizzes and assessed activities of purpose "other" keep one attempt as an assumption to confirm.
+- C7: a midterm or final exam has exactly one attempt; for a practice assessment the lecturer sets the number of attempts and the highest score counts (changed from the draft, which fixed one attempt for every assessed activity and left the score rule of a practice assessment open). Assessed weekly quizzes and assessed activities of purpose "other" keep one attempt (confirmed 22 Nov 2026, F5).
 - C8: publishing a replacement cancels the original in the same step.
 - C9: cancelling a published assessment also cancels its attempts in progress (changed from the draft, which let them run to their deadline). Feature 007 carries out the effect on the attempts.
 - C10: supporting lecturers prepare drafts, submit exams for approval and return approved exams to draft; only the responsible lecturer publishes, replaces and cancels.
@@ -303,3 +304,14 @@ Answered by the Product Owner and the Scrum Master (`Questions_Human.md`, C7 to 
 - C14: the items of a draft can be reordered (changed from the draft, which kept the order of adding).
 
 Also applied here from answers that belong to other features: a question archived in the question bank can no longer be added to an assessment (C3, feature 005; FR-006), and students see the questions in a shuffled order while the lecturer's order is used for lecturer views, reviews and exports (C18, feature 007; FR-037).
+
+## Decisions of 22 Nov 2026
+
+Answers of the sprint planning (`Questions_Human.md`, section F).
+
+- **F2**: story 5 (US-3.8, replace a published assessment) moves to Sprint 3. Sprint 2 delivers stories 1 to 4 and 6. Until then a mistake in a published assessment is handled by cancelling it (story 6) and publishing a new one.
+- **F5**: every assessed activity has exactly one attempt; a practice run is a separate practice assessment.
+- **F6**: the lead lecturer reads the answer keys of an exam submitted to them, also without a teaching assignment and without a bank permission (BR21; AC-006-US3-14 added).
+- **F7**: three assumptions are confirmed: a draft that holds a version retired after it was added can still be submitted and published; a replacement copies a question that was archived since; the lead lecturer is not notified of a withdrawal.
+- **F12**: the review page is addressed by the exam (plan.md, "Changes of 22 Nov 2026").
+- **F13**: that nothing of a published assessment is edited is kept by the application (plan.md, "Complexity Tracking").

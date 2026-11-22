@@ -29,7 +29,7 @@ Pure functions (`grading.rules.ts`):
 
 ## Rows written (the contract for features 009 and 010)
 
-For every attempt finalized as `submitted` or `auto_submitted`, within about 10 seconds (at most 30 seconds in normal operation):
+For every attempt finalized as `submitted` or `auto_submitted`, within about 10 seconds (at most 60 seconds, also when 30 attempts are finalized together):
 
 `results`
 

@@ -86,6 +86,7 @@ Single-answer multiple choice and true/false are graded against the answer key o
 Decisions:
 
 - 14 Nov 2026: multiple-answer multiple choice is a fourth question format. An item scores its full mark or zero; there are no partial marks. The format of a question is fixed when it is created.
+- 22 Nov 2026: a multiple-answer question has 2 to 5 options, at least one of them correct; all of them may be correct, and an empty selection scores zero.
 - 14 Nov 2026: the result of a cancelled attempt does not count. "Cancelled" is read from the attempt: the stored result stays as it was, is shown without marks, and is neither regraded nor corrected through a review request.
 
 ### BR9 Human approval of AI output
@@ -185,6 +186,7 @@ Midterm and final exams prepared by lecturers are approved by the lead lecturer 
 Decisions:
 
 - 14 Nov 2026: a lecturer of the class can withdraw an exam that waits for approval.
+- 22 Nov 2026: the lead lecturer reads the full content of an exam submitted to them, including the answer keys, also without a teaching assignment in the class and without a permission on the question bank. This is an exception to BR1 and BR17 for the approval only.
 
 ### BR22 Sign-in
 

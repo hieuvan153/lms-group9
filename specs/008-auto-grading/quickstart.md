@@ -81,7 +81,7 @@ An attempt cancelled before grading (no result) arises when an attempt in progre
 
 | # | Step | Expected result |
 |---|---|---|
-| 1 | After any submission: `SELECT r.created_at - t.finalized_at AS delay FROM results r JOIN attempts t ON t.id = r.attempt_id ORDER BY r.created_at DESC LIMIT 5;` | Every delay is under 30 seconds (usually under 11) |
+| 1 | After any submission: `SELECT r.created_at - t.finalized_at AS delay FROM results r JOIN attempts t ON t.id = r.attempt_id ORDER BY r.created_at DESC LIMIT 5;` | Every delay is under 60 seconds (usually under 11) |
 | 2 | After the load test of feature 007 (quickstart part H), one minute after the run: `SELECT count(*) FILTER (WHERE r.id IS NULL) AS not_graded, count(*) AS attempts FROM attempts t JOIN assessments a ON a.id = t.assessment_id AND a.title = 'Load quiz' LEFT JOIN results r ON r.attempt_id = t.id;` | `not_graded` 0 of 30 |
 
 ## F. Multiple answers (story 4, after SCR-1)

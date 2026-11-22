@@ -4,7 +4,7 @@
 
 How to use this file when a rule changes or a test fails: [`README.md`](README.md), section "Traceability".
 
-23 business rules, 12 features, 55 stories, 532 acceptance criteria.
+23 business rules, 12 features, 55 stories, 533 acceptance criteria.
 
 ## 1. Business rule → features, stories, acceptance criteria
 
@@ -30,7 +30,7 @@ How to use this file when a rule changes or a test fails: [`README.md`](README.m
 | [BR18](#br18-assessment-exceptions) | Assessment exceptions | MVP | 010 | 1 | 11 |
 | [BR19](#br19-regrading) | Regrading | MVP | 010 | 1 | 8 |
 | [BR20](#br20-notifications) | Notifications | MVP | 006, 007, 009, 010, 011 | 13 | 26 |
-| [BR21](#br21-exam-approval-by-the-lead-lecturer) | Exam approval by the lead lecturer | MVP | 006 | 4 | 15 |
+| [BR21](#br21-exam-approval-by-the-lead-lecturer) | Exam approval by the lead lecturer | MVP | 006 | 4 | 16 |
 | [BR22](#br22-sign-in) | Sign-in | MVP | 002 | 3 | 20 |
 | [BR23](#br23-enrollment-change-during-an-attempt) | Enrollment change during an attempt | MVP | 007 | 3 | 4 |
 
@@ -376,7 +376,7 @@ Status: MVP. Definition: [business-rules.md](../docs/requirements/business-rules
 | Feature | Story | Acceptance criteria |
 |---|---|---|
 | [006-assessment-setup](006-assessment-setup/spec.md) | US2 Publish an assessment | AC-006-US2-05 |
-| [006-assessment-setup](006-assessment-setup/spec.md) | US3 Lead lecturer approves midterm and final exams | AC-006-US3-01, AC-006-US3-02, AC-006-US3-03, AC-006-US3-04, AC-006-US3-05, AC-006-US3-06, AC-006-US3-07, AC-006-US3-08, AC-006-US3-10, AC-006-US3-11, AC-006-US3-12, AC-006-US3-13 |
+| [006-assessment-setup](006-assessment-setup/spec.md) | US3 Lead lecturer approves midterm and final exams | AC-006-US3-01, AC-006-US3-02, AC-006-US3-03, AC-006-US3-04, AC-006-US3-05, AC-006-US3-06, AC-006-US3-07, AC-006-US3-08, AC-006-US3-10, AC-006-US3-11, AC-006-US3-12, AC-006-US3-13, AC-006-US3-14 |
 | [006-assessment-setup](006-assessment-setup/spec.md) | US5 Replace a published assessment | AC-006-US5-07 |
 | [006-assessment-setup](006-assessment-setup/spec.md) | US6 Cancel an assessment | AC-006-US6-04 |
 
@@ -708,6 +708,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-006-US3-11 | US3 | BR21 | submit again after a withdrawal | `assessment-approvals.api-spec.ts` "submit again" | – |
 | AC-006-US3-12 | US3 | BR21 | withdrawn request not decided | `assessment-approvals.api-spec.ts` "assessment_approvals_state", "withdrawal against decision"; `ExamReviewPage.test.tsx` | – |
 | AC-006-US3-13 | US3 | BR21 | withdraw refused | `assessment-approvals.api-spec.ts` "withdraw wrong state", "403"; `AssessmentEditorPage.test.tsx` | – |
+| AC-006-US3-14 | US3 | BR21 | lead lecturer reads the keys without assignment or bank permission | `assessment-approvals.api-spec.ts` "reads the exam with its answer keys", "never submitted 403" (T031) | – |
 | AC-006-US4-01 | US4 | BR4 | record window | `exam-windows.api-spec.ts` "record" | – |
 | AC-006-US4-02 | US4 | BR4 | times outside | `exam-windows.api-spec.ts` "lecturer times" | – |
 | AC-006-US4-03 | US4 | BR4 | window does not contain times | `exam-windows.api-spec.ts` "ck_assessments_in_window"; `exam-approval.spec.ts` | – |
@@ -803,7 +804,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-008-US1-05 | US1 | BR8 | frozen version | `grading-input.spec.ts` "after version 2"; `grading.service.spec.ts` "retired" | – |
 | AC-008-US1-06 | US1 | – | triggered twice | `grading.service.spec.ts` "already_graded"; `grading-concurrency.api-spec.ts` | – |
 | AC-008-US1-07 | US1 | – | in progress | `grading.service.spec.ts` "skipped"; `grading-sweep.spec.ts` | – |
-| AC-008-US1-08 | US1 | – | within 30 seconds | `grading.job.spec.ts` "interval"; quickstart.md part E step 1 (T020) | – |
+| AC-008-US1-08 | US1 | – | within 60 seconds | `grading.job.spec.ts` "interval"; quickstart.md part E step 1 (T020) | – |
 | AC-008-US1-09 | US1 | BR11 | immutable | `grading.service.spec.ts` "refused" | – |
 | AC-008-US2-01 | US2 | BR8 | case off, spaces on | `grading.rules.spec.ts` table; `grading.service.spec.ts` "fill-in" | – |
 | AC-008-US2-02 | US2 | BR8 | case on | `grading.rules.spec.ts` table | – |

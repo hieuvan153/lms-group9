@@ -26,7 +26,7 @@ Fill the second half of the module `assessments` with the messages of Sequence 4
 
 **Constraints**: `assessments` may depend only on `classes`, `notifications`, `auth`, `policy`, `prisma` (Architecture 3.3); no schema change; publication time and decision times come from the database clock; the Admin never reads items or answer keys
 
-**Scale/Scope**: 18 endpoints, 5 screens, 73 tasks
+**Scale/Scope**: 18 endpoints, 5 screens, 73 tasks (6 of them, story 5, moved to Sprint 3)
 
 ## Constitution Check
 
@@ -34,7 +34,7 @@ Fill the second half of the module `assessments` with the messages of Sequence 4
 
 | Principle | Result |
 |---|---|
-| I. Requirements come first | Pass. Implements US-3.4 to US-3.8, F3.4 to F3.8, BR4, BR16, BR21, ER6, ER7. No `[NEEDS CLARIFICATION]` item is left: the three of the first draft were answered on 14 Nov 2026 (C7, C8, C9). The assumptions still to confirm are listed in the spec. |
+| I. Requirements come first | Pass. Implements US-3.4 to US-3.8, F3.4 to F3.8, BR4, BR16, BR21, ER6, ER7. No `[NEEDS CLARIFICATION]` item is left: the three of the first draft were answered on 14 Nov 2026 (C7, C8, C9). The assumptions the spec listed were confirmed on 22 Nov 2026 (F5, F6, F7). |
 | II. The database guards data, the application guards access | Pass. State changes, "at least one item", "approved before publication", "closed class", the frozen item set, "approved version of the same course", "question once", the window checks and "publisher recorded once" are left to the rules listed below. The service adds who may act, the bank permission for selecting, the attempt and score rules of BR6 and C7, and "nothing is edited after publication" for the columns the database leaves open. Cancelling attempts in progress is left to `attempts` (feature 007): `assessments` does not depend on it. |
 | III. Simplicity first | Pass. No new dependency. No pre-validation engine: publication is one conditional update and the database names the rule that fails; the client shows a readiness list computed from the data it already has. Reordering (C14) is three statements in one transaction and two buttons per row, without a drag-and-drop library; withdrawal (C12) is one state change that uses the existing request row again, without a new table, state or column. |
 | IV. Think before coding | Pass. Assumptions in the spec; deviations from Sequence 4 in D1; open questions at the end. |
@@ -155,7 +155,7 @@ Refusals follow feature 002: 403 `not_allowed` whether or not the assessment exi
 - `createDraft(classId, dto, actor)`: lecturer of the class; class `closed` → 409 `assessments_class_closed` (the id of the database rule that refuses publication in a closed class; same fact, earlier moment); insert `assessments` with `created_by`. Defaults `max_attempts = 1`, `score_policy = 'highest'` (database defaults).
 - DTO rules (400 `validation_failed`): `title` 1–200 trimmed; `instructions` 0–10,000; `kind`, `purpose`, `scorePolicy` enum values; `openAt`, `closeAt` ISO 8601 with offset, `closeAt > openAt` when both are given; `durationMinutes` integer 1–600; `maxAttempts` integer 1–100; `purpose` midterm or final requires `kind = 'assessed'`. The same rules exist as constraints (`ck_assessments_open_close`, `ck_assessments_duration`, `ck_assessments_max_attempts`, `ck_assessments_exam_is_assessed`); the DTO only gives the earlier, per-field message.
 - Attempt and score rules (FR-004; decided 14 Nov 2026, C7). The database checks only `max_attempts BETWEEN 1 AND 100`; these two rules are application checks, written once as the function `attemptRuleErrors(kind, maxAttempts, scorePolicy)` in `dto/create-assessment.dto.ts` and used by the create DTO and by the merged-row check of `updateDraft` (400 `validation_failed`):
-  - `kind = 'assessed'` requires `maxAttempts = 1`, message "A midterm or final exam and every other assessed activity allow one attempt. A further attempt needs an approved exception." Because a midterm or final exam is always of kind assessed (`ck_assessments_exam_is_assessed`), this one rule gives "exactly 1 attempt, not editable" for exams. It also keeps one attempt for assessed weekly quizzes and assessed activities of purpose `other` (spec assumption to confirm; if the Product Owner frees them, the condition becomes `purpose IN ('midterm', 'final')` in this one place).
+  - `kind = 'assessed'` requires `maxAttempts = 1`, message "A midterm or final exam and every other assessed activity allow one attempt. A further attempt needs an approved exception." Because a midterm or final exam is always of kind assessed (`ck_assessments_exam_is_assessed`), this one rule gives "exactly 1 attempt, not editable" for exams. It also keeps one attempt for assessed weekly quizzes and assessed activities of purpose `other` (confirmed 22 Nov 2026, F5; a practice run of an assessed quiz is a separate practice assessment).
   - `kind = 'practice'` requires `scorePolicy = 'highest'`, message "The highest score of a practice assessment counts." `maxAttempts` of a practice assessment is free within 1 to 100.
   - Changing the kind of a draft from practice to assessed with more than one attempt stored is refused by the first rule unless the same request sets `maxAttempts` to 1; the form does that by itself (D10).
 - `updateDraft(assessmentId, dto, actor)`: the cross-field rules above are checked on the merged row; then `updateMany({ where: { id, status: 'draft' }, data: { …, updated_at: now } })` with `now` from `DbClock`. Count 0 → 409 `assessment_not_draft`. The condition in the WHERE clause matters: the database locks only some columns after the draft state (`assessments_config_locked`, `assessments_under_approval_locked`) and leaves title, instructions and times of a published assessment open; the conditional update closes that gap without a race against a publication that runs at the same time.
@@ -211,7 +211,7 @@ One `prisma.transaction`:
 Responsible lecturer; state must be `published` (else 409 `assessment_not_published`). One transaction:
 
 1. Insert a new `assessments` row: `class_id`, `title`, `instructions`, `kind`, `purpose`, `open_at`, `close_at`, `duration_minutes`, `max_attempts`, `score_policy`, `window_starts_at`, `window_ends_at`, `window_recorded_by` copied; `replaces_assessment_id` = the original; `created_by` = actor; state `draft` by default. `uq_assessments_replaces` refuses a second replacement; `assessments_replaces_same_class` and `assessments_replaces_cycle` are guarded by the database and cannot occur here.
-2. Copy the items whose version has `status = 'approved'` with one `INSERT … SELECT` (same `question_id`, `question_version_id`, `position`, `max_mark`). An item whose question was archived since (feature 005) is still copied: archiving stops a new selection through `addItem`, not the copy of an assessment that already uses the question (spec assumption to confirm).
+2. Copy the items whose version has `status = 'approved'` with one `INSERT … SELECT` (same `question_id`, `question_version_id`, `position`, `max_mark`). An item whose question was archived since (feature 005) is still copied: archiving stops a new selection through `addItem`, not the copy of an assessment that already uses the question (confirmed 22 Nov 2026, F7).
 3. Audit `assessment.replace`.
 
 Returns the new AssessmentDetail and `skippedItems` (position, topic and version number of the items whose version is no longer approved). The original is untouched until the replacement is published (D5 step 3).
@@ -312,11 +312,16 @@ The effect of a cancellation on attempts in progress is tested in feature 007 (i
 
 ## Complexity Tracking
 
-No violation of the constitution; nothing to justify.
+Accepted for the MVP on 22 Nov 2026 (`Questions_Human.md` F13): the data rules below are kept by the application only, although principle II puts data rules in the database. Everything else: no violation.
+
+| Violation | Why Needed | Simpler Alternative Rejected Because |
+|---|---|---|
+| Nothing of a published assessment is edited (C11): the service refuses a change of title and times, the database would allow it | The decision came after the schema was fixed; `trg_assessments_guard` freezes the items and the marking basis only | Extending the trigger: a schema change for a rule that one service writes through |
+| A question that is archived is refused when an item is added (`question_archived`), by `AssessmentsService.addItem` only | `trg_assessment_items_guard` does not read `questions.archived_at` (see feature 005) | The same trigger change as in feature 005 |
 
 ## Open questions
 
-1. Resolved 14 Nov 2026 (C7): one attempt for midterm and final exams; attempts set by the lecturer and score rule `highest` for practice assessments (D3). Still to confirm by the Product Owner: one attempt also for assessed weekly quizzes and assessed activities of purpose `other`; the score rule of assessed activities stays a choice.
+1. Resolved 14 Nov 2026 (C7): one attempt for midterm and final exams; attempts set by the lecturer and score rule `highest` for practice assessments (D3). Confirmed 22 Nov 2026 (F5): one attempt also for assessed weekly quizzes and assessed activities of purpose `other`; the score rule of assessed activities stays a choice.
 2. Resolved 14 Nov 2026 (C8): publishing a replacement cancels the original (D5 step 3).
 3. Resolved 14 Nov 2026 (C9): cancelling an assessment also cancels its attempts in progress; carried out by feature 007 (D9).
 4. Resolved 13 Nov 2026 (A1): US-3.5 and US-3.7 are Must, so the exam window that the schema requires for publishing a midterm or final exam (`ck_assessments_exam_window`) is always built.
@@ -326,7 +331,7 @@ No violation of the constitution; nothing to justify.
 8. Resolved 14 Nov 2026 (C11): nothing of a published assessment is edited; the service refuses title and times although the database would allow them.
 9. **Names for the diagrams**: see D1. Sequence 4 should replace `checkItem()` and `validateForPublication()` by the database rules, show `BankPolicy` and `NotificationsService` as lifelines, and change 422 to 409. The state diagram of the assessment should show `pending_approval` → `draft` also for a withdrawal by a lecturer of the class, and the class diagram the operations `reorderItems` and `withdraw`.
 10. **For the database owner (optional improvement, not needed to build this feature): a value `withdrawn` in `approval_status`.** With it, a withdrawal could close the request (who withdrew and when, without naming the lead lecturer), and every submission would be its own row with its own time and requester. It needs the enum value, a change of `ck_assessment_approvals_decision` and of `trg_assessment_approvals_guard` (a withdrawal by a lecturer of the class instead of the leader, allowed while the exam is pending), and the smoke tests. Until then the design of D6 stands: one row for "submit, withdraw, submit again".
-11. **For the database owner (observation): a draft can keep an item whose version was retired after it was added**, and `trg_assessments_guard` does not look at the versions when the draft is published, so such a draft can still be published with the retired version. Changing the marks of that item or reordering the draft is refused (`assessment_items_version` runs on every update of an item row), removing it is not. This plan does not add an application check; say if publication should refuse it.
+11. **For the database owner (observation): a draft can keep an item whose version was retired after it was added**, and `trg_assessments_guard` does not look at the versions when the draft is published, so such a draft can still be published with the retired version. Changing the marks of that item or reordering the draft is refused (`assessment_items_version` runs on every update of an item row), removing it is not. This plan does not add an application check. Decided 22 Nov 2026 (F7): publication does not refuse such a draft.
 
 ## Decisions of 14 Nov 2026
 
@@ -356,3 +361,14 @@ Sprint 1 is on `main`. The points below bring this plan in line with that code a
 - **Journeys.** The Playwright project is not built yet (001 T004 and T056, 002 T016, 003 T006); the journey tasks of this feature start after them.
 - **Screens.** Before the first frontend task the screens of D10 are designed with the skill `evon:ui-ux`, on the design recorded in `DESIGN.md` by feature 005 (T073; `docs/process/working-with-specs.md`, section 3).
 - **Business rules cited.** AC-006-US1-13 (reorder the questions of a draft) and AC-006-US6-06 (cancelling a published assessment cancels its attempts in progress) check the decisions of 14 Nov 2026 recorded under BR4 but cited no rule; they now cite BR4, so a change of BR4 leads to them through `specs/traceability.md`.
+
+## Decisions of 22 Nov 2026 (sprint planning)
+
+`Questions_Human.md`, section F.
+
+- **F2**: US5 (replace, T047 to T051, T071) moves to Sprint 3; its tasks carry the mark `(Sprint 3)`. `AssessmentsService.replace`, its route and the action "Replace" are not built in Sprint 2. The cancellation of story 6 stays, and with it the cancelling of attempts in progress that feature 007 relies on. The archive action of feature 005 also moves, so the case `question_archived` of T012 sets `questions.archived_at` directly.
+- **F5, F7**: the assumptions of the spec are confirmed; no design change. Open questions 1 and 11 are closed.
+- **F6**: the lead lecturer reads the answer keys without a teaching assignment and without a bank permission (D2 already allows the read; AC-006-US3-14 and T031 name the case).
+- **F10**: no code task before SRS version 2 has the UC numbers (tasks.md, "Format").
+- **F12**: the review page keyed by the exam is confirmed.
+- **F13**: two application-only rules are recorded in "Complexity Tracking".

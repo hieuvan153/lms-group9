@@ -24,7 +24,7 @@ Decided 14 Nov 2026 (see the last section): the job never grades a cancelled att
 
 **Project Type**: Web application (API only in this feature)
 
-**Performance Goals**: a result within 30 seconds of finalization (FR-016); 30 attempts of 20 questions graded within 60 seconds (SC-006). One attempt needs four reads and two inserts (five reads once D8 is built).
+**Performance Goals**: a result within 60 seconds of finalization, also for 30 attempts of 20 questions finalized together (FR-016, SC-001, SC-006; one bound since 22 Nov 2026). One attempt needs four reads and two inserts (five reads once D8 is built).
 
 **Constraints**: `results` may depend on `attempts`, `notifications`, `auth`, `policy`, `prisma` (Architecture 3.3); this feature needs only `prisma` and reads the tables of other modules through it (one owner writes, others read). `attempts` does not call `results`. No schema change for the three existing question types; the multiple-answer type (D8) needs the schema change request SCR-1 of `specs/005-question-bank/plan.md`, which the database owner makes in the SQL scripts, not this feature. Answers and keys are never logged.
 
@@ -148,7 +148,7 @@ Nothing else is written: no notification (the result is not visible until public
   1. Architecture 3.3: `results` may depend on `attempts`, never the reverse; `AttemptsService` cannot call `GradingService`.
   2. Fault isolation (FR-017): if grading ran inside the submission transaction, a grading fault would undo the submission.
   3. Completeness (FR-018): "finalized and without result" is the work list. An attempt whose grading failed, or that was finalized just before a crash, is found again at the next tick without any bookkeeping.
-- Timing: a result exists at most one interval (10 seconds) plus the grading time after the finalization; FR-016 allows 30 seconds. After a start of the API the first tick runs at once.
+- Timing: a result exists at most one interval (10 seconds) plus the grading time after the finalization; FR-016 allows 60 seconds. After a start of the API the first tick runs at once.
 - Several API processes, or a tick overlapping a direct call: both may pick the same attempt; `uq_results_version` lets one insert win and the other returns `'already_graded'`.
 - The select scans `attempts` (no index starts with `status`). At the size of this project (some thousands of attempts) this is a few milliseconds every 10 seconds; the existing index `uq_results_version` serves the "no result" test.
 
@@ -226,13 +226,17 @@ Fixtures are built with the factories of features 005 to 007 plus `createFinaliz
 
 ## Complexity Tracking
 
-No violation of the constitution; nothing to justify.
+Accepted for the MVP on 22 Nov 2026 (`Questions_Human.md` F13): the data rules below are kept by the application only, although principle II puts data rules in the database. Everything else: no violation.
+
+| Violation | Why Needed | Simpler Alternative Rejected Because |
+|---|---|---|
+| No result is written for an attempt that is cancelled: `GradingService` reads the state of the attempt and skips it (D7); the database would accept the row, and a cancellation that commits between the read and the insert is accepted | The result of a cancelled attempt does not count (BR8, decision of 14 Nov 2026) and "cancelled" is read from the attempt, so a stray result changes nothing that a user sees | A trigger on `results` that reads `attempts.status`: a schema change, and it would also have to allow the regrade rows of feature 010 |
 
 ## Open questions
 
 1. **Sequence 5** shows `AttemptsService → GradingService.grade(attemptId)` and a returned "Result v1". The plan keeps `GradingService.grade(attemptId)` but lets `GradingJob` call it (D4). The diagram should draw a `GradingJob` (or the `Scheduler`) lifeline calling `GradingService`, after the finalization, outside the submission.
 2. **Showing grading in the Sprint 2 review**: resolved 14 Nov 2026 (C22). The review shows the result rows with the queries of quickstart.md; `GET /api/assessments/:id/results` of feature 009 is not pulled forward.
-3. **Interval of 10 seconds** is a setting (`GRADING_INTERVAL_MS`); 30 seconds would still meet FR-016 only without margin.
+3. **Interval of 10 seconds** is a setting (`GRADING_INTERVAL_MS`); 30 seconds would still meet the 60 seconds of FR-016, with less margin for a busy tick.
 4. **Cancelled attempts and the result state `cancelled`**: resolved 14 Nov 2026 (E1), see D7. Nothing writes that state; an attempt cancelled after it was graded keeps its automatic result, which does not count.
 5. **Audit**: no `audit_logs` row per automatic result (spec assumption). If NFR7 ("changes to results are logged") is read to include the automatic first version, one insert in step 5 of D3 adds it.
 6. **For the database owner: SCR-1.** Story 4 (D8) cannot be built until SCR-1 of `specs/005-question-bank/plan.md` is merged into the SQL scripts. Grading needs from it the enum value, several correct options per version of the new type, and the table of ticked options keyed by attempt and item.
@@ -258,3 +262,7 @@ Sprint 1 is on `main`. The points below bring this plan in line with that code a
 - **Decimal.** The import is `Prisma.Decimal` from the generated client (`backend/src/generated/prisma/client.js`), as the other modules import `Prisma`.
 - **Raw statements and rule ids.** D3 relies on `ruleIdOf` returning `uq_results_version` for a unique violation raised through a raw statement; T006 already repeats the race, and 007 T004 proves the branch of `ruleIdOf` against the real database.
 - **With a coding assistant.** This feature has no screen; the skill `karpathy-guidelines` applies to its code tasks (`docs/process/working-with-specs.md`, section 3). The pure rules of D2 are the place where "minimum code" matters most: one function per type, no option that no criterion asks for.
+
+## Decisions of 22 Nov 2026 (sprint planning)
+
+`Questions_Human.md`, section F: F9 sets one bound of 60 seconds for the time to a result (spec SC-001); the job interval of 10 seconds (D4) already meets it. F13 records the application-only rule of D7 in "Complexity Tracking". F4: at most 5 options per multiple-answers question; D8 is unchanged. F10: no code task before SRS version 2 has the UC numbers (tasks.md, "Format").

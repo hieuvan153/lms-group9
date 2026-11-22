@@ -19,6 +19,8 @@ description: "Task list for feature 006 Assessment setup and publishing"
 
 - **[P]**: can run in parallel with its neighbours
 - Every task is half a day or less for one person
+- Start condition (decided 22 Nov 2026, `Questions_Human.md` F10): no code task of this feature starts before SRS version 2 is accepted and gives the use cases of this feature their numbers (plan task 2.3). The schema change SCR-1 (plan task 2.5), the screen design (plan task 2.4) and the test cases (plan task 2.6) are not code of the feature and do not wait
+- `(Sprint 3)` after the story label: the task belongs to a story that moved to Sprint 3 on 22 Nov 2026 (`Questions_Human.md` F2) and is not started in Sprint 2
 - API tests sign in with `loginAs`, read seed rows, and change only departments, classes, banks, versions and assessments they create with `backend/test/helpers/factories.ts`. A user made by `createUser` can sign in only when it is created with a `passwordHash`
 - The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-006-US1-01 …', …)`. The ids of a test file are the rows of the table "Acceptance scenarios and their tests" at the end of this file that name the file; a test that proves several criteria carries each id. A test file that is renamed or merged is corrected in that table in the same pull request
 - With a coding assistant: load the skill `karpathy-guidelines` for code tasks and use `evon:ui-ux` for the screens (`docs/process/working-with-specs.md`, section 3)
@@ -132,7 +134,7 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ### Tests for User Story 3
 
-- [ ] T031 [P] [US3] Write `backend/test/assessments/assessment-approvals.api-spec.ts`: class lecturer submits a midterm with items and times → 201, assessment `pending_approval`; submit without items → 409 `assessments_have_items`; without times → 409 `ck_assessments_publish_ready`; weekly quiz → 409 `assessment_approvals_exam_only`; second submission while pending → 409; submission of an approved, a published and a cancelled exam (built with the factories) → 409 `assessments_status_transition` each, never `assessment_approvals_state`; two submissions at the same moment (`Promise.all`, repeated 20 times) → one 201 and one 409, never a 500; lead lecturer lists the request, reads the exam with answer keys, approves → `approved` with `decidedBy` and `decidedAt`; reject without note → 400; reject with note → request `rejected`, assessment `draft`, note visible in the detail for the class lecturers; decide again → 409 `assessment_approvals_final`; lecturer who leads another department, class lecturer, student, Admin → 403 on decision and an empty or refused list; while pending or approved every change of settings or items is refused; return to draft → `draft`, then publish → 409 `assessments_need_approval`, then resubmit and approve → publishable (window set by factory); the history lists all requests newest first; two parallel decisions → one 200 and one 409 → verify: fails
+- [ ] T031 [P] [US3] Write `backend/test/assessments/assessment-approvals.api-spec.ts`: class lecturer submits a midterm with items and times → 201, assessment `pending_approval`; submit without items → 409 `assessments_have_items`; without times → 409 `ck_assessments_publish_ready`; weekly quiz → 409 `assessment_approvals_exam_only`; second submission while pending → 409; submission of an approved, a published and a cancelled exam (built with the factories) → 409 `assessments_status_transition` each, never `assessment_approvals_state`; two submissions at the same moment (`Promise.all`, repeated 20 times) → one 201 and one 409, never a 500; a lead lecturer who has no teaching assignment in the class and no permission on the bank lists the request and reads the exam with its answer keys (AC-006-US3-14), and gets 403 for an exam of the subject group that was never submitted; the lead lecturer approves → `approved` with `decidedBy` and `decidedAt`; reject without note → 400; reject with note → request `rejected`, assessment `draft`, note visible in the detail for the class lecturers; decide again → 409 `assessment_approvals_final`; lecturer who leads another department, class lecturer, student, Admin → 403 on decision and an empty or refused list; while pending or approved every change of settings or items is refused; return to draft → `draft`, then publish → 409 `assessments_need_approval`, then resubmit and approve → publishable (window set by factory); the history lists all requests newest first; two parallel decisions → one 200 and one 409 → verify: fails
 - [ ] T032 [P] [US3] Write `e2e/tests/exam-approval.spec.ts` from quickstart.md part C steps 1 to 10 (three contexts: L2, L3, L1) → verify: fails
 
 ### Backend for User Story 3
@@ -191,18 +193,18 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ### Tests for User Story 5
 
-- [ ] T047 [P] [US5] Write `backend/test/assessments/assessment-replacement.api-spec.ts`: responsible lecturer replaces a published quiz → 201, new draft with `replacesAssessmentId`, same settings and items, original still `published`; an attempt row on the original (inserted with SQL) still references the original after the replacement is published; publishing the replacement → original `cancelled` in the same transaction, one audit row `assessment.cancel` with the reason "Replaced by a corrected assessment"; second replacement of the same original → 409 `uq_assessments_replaces`; replace a draft, an approved exam, a cancelled assessment → 409 `assessment_not_published`; supporting lecturer → 403; an item whose version was retired is not copied and is listed in `skippedItems`; a replacement of a midterm cannot be published before its own approval (409 `assessments_need_approval`) → verify: fails
+- [ ] T047 [P] [US5] (Sprint 3) Write `backend/test/assessments/assessment-replacement.api-spec.ts`: responsible lecturer replaces a published quiz → 201, new draft with `replacesAssessmentId`, same settings and items, original still `published`; an attempt row on the original (inserted with SQL) still references the original after the replacement is published; publishing the replacement → original `cancelled` in the same transaction, one audit row `assessment.cancel` with the reason "Replaced by a corrected assessment"; second replacement of the same original → 409 `uq_assessments_replaces`; replace a draft, an approved exam, a cancelled assessment → 409 `assessment_not_published`; supporting lecturer → 403; an item whose version was retired is not copied and is listed in `skippedItems`; a replacement of a midterm cannot be published before its own approval (409 `assessments_need_approval`) → verify: fails
 
 ### Backend for User Story 5
 
-- [ ] T048 [US5] Implement `AssessmentsService.replace` (plan D8: insert the copy, `INSERT … SELECT` of the items with an approved version, audit, `skippedItems`) → verify: unit tests "replace", "retired version skipped", "second replacement" pass
-- [ ] T049 [US5] Add step 3 of plan D5 to `AssessmentsService.publish` (cancel the published original of a replacement, with its audit row) and `POST /api/assessments/:assessmentId/replacement` to `assessments.controller.ts` → verify: T047 passes
+- [ ] T048 [US5] (Sprint 3) Implement `AssessmentsService.replace` (plan D8: insert the copy, `INSERT … SELECT` of the items with an approved version, audit, `skippedItems`) → verify: unit tests "replace", "retired version skipped", "second replacement" pass
+- [ ] T049 [US5] (Sprint 3) Add step 3 of plan D5 to `AssessmentsService.publish` (cancel the published original of a replacement, with its audit row) and `POST /api/assessments/:assessmentId/replacement` to `assessments.controller.ts` → verify: T047 passes
 
 ### Frontend for User Story 5
 
-- [ ] T071 [P] [US5] Add client unit test cases "replace" to `frontend/src/features/assessments/AssessmentEditorPage.test.tsx`: "Replace" is rendered only on a published assessment for the responsible lecturer; the lines "Replaces: …" and "Replaced by: …" appear only when the ids are set; the notice lists the questions of `skippedItems` and is absent when the list is empty → verify: `npx vitest run src/features/assessments` fails for these cases
-- [ ] T050 [P] [US5] Add the hook `useReplaceAssessment()` to `frontend/src/features/assessments/api.ts` → verify: `npm run typecheck`
-- [ ] T051 [US5] Add to `AssessmentEditorPage.tsx` and `ClassAssessmentsPage.tsx`: "Replace" on a published assessment for the responsible lecturer (confirmation: "A new draft is created with the same settings and questions. The current assessment stays open until the replacement is published; it is then cancelled, together with the attempts that are in progress on it."), the lines "Replaces: …" and "Replaced by: …" with links, the notice listing skipped questions → verify: quickstart.md part D steps 1 to 3; T071 passes
+- [ ] T071 [P] [US5] (Sprint 3) Add client unit test cases "replace" to `frontend/src/features/assessments/AssessmentEditorPage.test.tsx`: "Replace" is rendered only on a published assessment for the responsible lecturer; the lines "Replaces: …" and "Replaced by: …" appear only when the ids are set; the notice lists the questions of `skippedItems` and is absent when the list is empty → verify: `npx vitest run src/features/assessments` fails for these cases
+- [ ] T050 [P] [US5] (Sprint 3) Add the hook `useReplaceAssessment()` to `frontend/src/features/assessments/api.ts` → verify: `npm run typecheck`
+- [ ] T051 [US5] (Sprint 3) Add to `AssessmentEditorPage.tsx` and `ClassAssessmentsPage.tsx`: "Replace" on a published assessment for the responsible lecturer (confirmation: "A new draft is created with the same settings and questions. The current assessment stays open until the replacement is published; it is then cancelled, together with the attempts that are in progress on it."), the lines "Replaces: …" and "Replaced by: …" with links, the notice listing skipped questions → verify: quickstart.md part D steps 1 to 3; T071 passes
 
 ---
 
@@ -256,7 +258,7 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 1. Setup, Foundational, US1, US2: a lecturer builds, orders and publishes a quiz (the Must stories; demo: quickstart parts A and B). Feature 007 can start as soon as T010 or T028 exists.
 2. US3 and US4 together: a midterm from draft to published. Both are Must since 13 Nov 2026. Withdrawal (T066, T067, T069) is the last part of US3.
 3. US6 (small) before US5 if time is short: without cancellation a mistaken draft stays in the list for ever.
-4. US5 last; it is the first story to drop.
+4. US5 is not part of Sprint 2 (decided 22 Nov 2026, F2); it is built in Sprint 3.
 
 ## Acceptance scenarios and their tests
 
@@ -298,6 +300,7 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 | AC-006-US3-11 | submit again after a withdrawal | `assessment-approvals.api-spec.ts` "submit again" |
 | AC-006-US3-12 | withdrawn request not decided | `assessment-approvals.api-spec.ts` "assessment_approvals_state", "withdrawal against decision"; `ExamReviewPage.test.tsx` |
 | AC-006-US3-13 | withdraw refused | `assessment-approvals.api-spec.ts` "withdraw wrong state", "403"; `AssessmentEditorPage.test.tsx` |
+| AC-006-US3-14 | lead lecturer reads the keys without assignment or bank permission | `assessment-approvals.api-spec.ts` "reads the exam with its answer keys", "never submitted 403" (T031) |
 | AC-006-US4-01 | record window | `exam-windows.api-spec.ts` "record" |
 | AC-006-US4-02 | times outside | `exam-windows.api-spec.ts` "lecturer times" |
 | AC-006-US4-03 | window does not contain times | `exam-windows.api-spec.ts` "ck_assessments_in_window"; `exam-approval.spec.ts` |
@@ -345,3 +348,10 @@ Reason and design: plan.md, "Changes of 22 Nov 2026". Corrected in place: T003 (
 - [ ] T073 [P] Design the screens of plan D10 before T021 (plan task 2.4): the UI/UX designer runs `/evon:ui-ux` with D10 and the user stories of spec.md as the brief, on the design recorded in `DESIGN.md` by 005 T070, for the five screens and their dialogs together, and chooses one of the wireframes with the frontend developer of this feature → verify: `DESIGN.md` lists the screens; no field, label, message or action of D10 was added or dropped (a difference is a change to the spec first)
 
 In "Suggested split": T073 UI/UX designer. No criterion is added or changed.
+
+## Changes after the sprint planning of 22 Nov 2026
+
+`Questions_Human.md`, section F. Scope of this feature in Sprint 2: 73 tasks, of which 6 moved to Sprint 3 (US5: T047 to T051, T071); 67 tasks are started in Sprint 2 once SRS version 2 has the UC numbers.
+
+- F2: the tasks of US5 carry the mark `(Sprint 3)`. The journey T013 and the role matrix leave out the route `replace` until the story is built.
+- F6: T031 names the lead lecturer without teaching assignment and bank permission; the criterion AC-006-US3-14 has its row in the table.

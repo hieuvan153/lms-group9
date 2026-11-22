@@ -36,7 +36,7 @@ The answers of 14 Nov 2026 add three things, each kept as small as the decision 
 
 | Principle | Result |
 |---|---|
-| I. Requirements come first | Pass. Implements US-4.1 to US-4.4, F4.1 to F4.4, BR5 to BR7, BR23, NFR1 to NFR4, NFR8, and the answers of 14 Nov 2026 (C3, C6, C7, C9, C15 to C19). No `[NEEDS CLARIFICATION]` remains; the details the answers leave open are listed as assumptions to confirm in the spec. |
+| I. Requirements come first | Pass. Implements US-4.1 to US-4.4, F4.1 to F4.4, BR5 to BR7, BR23, NFR1 to NFR4, NFR8, and the answers of 14 Nov 2026 (C3, C6, C7, C9, C15 to C19). No `[NEEDS CLARIFICATION]` remains; the details the answers left open were confirmed on 22 Nov 2026 (F8). |
 | II. The database guards data, the application guards access | Pass, and central here. Window, attempt limit, one active attempt, deadline, "no save after the deadline", "stale revision ignored", "finalized once" are decided by the statements and rules of D3 to D6. The service does not pre-check them; it maps the rule id. The service checks only what the database does not know: whose attempt it is, whether the caller may know the assessment exists, the conflict of interest of BR17 and, since 14 Nov 2026, that the assessment of a running attempt was cancelled (no database rule ties a running attempt to the state of its assessment, D11). No table, column or rule is assumed that the scripts do not have; the one answer the schema cannot hold (multiple answers) is behind SCR-1. |
 | III. Simplicity first | Pass. Five SQL statements carry the feature. The job is a `setInterval` in one class. No new dependency. The client queue is one small module without a library. The shuffled order is one pure function and no stored data. |
 | IV. Think before coding | Pass. The races are listed with the mechanism that settles each (D7); assumptions in the spec; deviations from Sequence 5 in D1. |
@@ -325,7 +325,7 @@ orderOptions(attemptId, itemId, questionType, options)
 
 **Where the lecturer's order stays.** `assessment_items.position` and `question_options.position` remain the order of every lecturer view, of the review of responses and answers, and of exports (features 006 and 009). This feature reads `question_options.position` only to keep the two options of a true/false question in place.
 
-**No switch.** Shuffling applies to every assessment; `assessments` has no column for a per-assessment choice (assumption to confirm in the spec).
+**No switch.** Shuffling applies to every assessment; `assessments` has no column for a per-assessment choice (confirmed 22 Nov 2026, F8).
 
 **Known limit.** Ids are UUIDv7 (`DEFAULT uuidv7()`), which grow with the time of creation. A student who inspects the traffic and sorts the option ids of a question recovers the order in which the options were created, which is normally the lecturer's order. The ids must be sent, because a save names them. Hiding this would need opaque ids per attempt (a stored mapping or encryption), which the decision does not ask for; what is asked for, that two students do not see the same order on their screens, is met. Listed under Open questions.
 
@@ -391,7 +391,7 @@ The question type `multiple_choice` ("Multiple answers") cannot be stored by the
 Once SCR-1 is merged and `backend/prisma/schema.prisma` is introspected again:
 
 - **View.** `buildAttemptView` returns `questionType: 'multiple_choice'` with its options shuffled like those of a single-choice question (D10). Nothing in the view says how many options are correct (FR-013). Each entry of `responses` gets `selectedOptionIds`: the ids of the ticked options (`[]` for the other types and when nothing is ticked).
-- **Answer form.** The save DTO gets `selectedOptionIds`: an array of at most 10 distinct UUIDs (the largest number of options feature 005 allows), or null. At most one of `selectedOptionId`, `textAnswer`, `selectedOptionIds` is set (400 otherwise). An empty array means "unanswered".
+- **Answer form.** The save DTO gets `selectedOptionIds`: an array of at most 5 distinct UUIDs (the largest number of options feature 005 allows for this type, decided 22 Nov 2026), or null. At most one of `selectedOptionId`, `textAnswer`, `selectedOptionIds` is set (400 otherwise). An empty array means "unanswered".
 - **Save**, when the request carries `selectedOptionIds`: one `prisma.transaction` with two statements.
   1. S2 with both answer columns NULL and the revision of the request. It creates or updates the `responses` row, which must exist before its option rows, and decides by the revision whether this request counts.
   2. Only when S2 returned a row, statement **S6** replaces the set:
@@ -468,7 +468,11 @@ Tests build their own class, students, published assessment and attempts with th
 
 ## Complexity Tracking
 
-No violation of the constitution; nothing to justify.
+Accepted for the MVP on 22 Nov 2026 (`Questions_Human.md` F13): the data rules below are kept by the application only, although principle II puts data rules in the database. Everything else: no violation.
+
+| Violation | Why Needed | Simpler Alternative Rejected Because |
+|---|---|---|
+| A save on an assessment that was cancelled is refused by the application (D11: one check before S2); the database refuses a save only for an attempt that is no longer in progress or past its deadline | The cancellation of attempts with their assessment (C9) came after the schema was fixed; the attempt itself is cancelled within a minute by S5, and from then on the database refuses | A condition on `assessments.status` in `trg_responses_guard`: a schema change, and the trigger would read one more table on every autosave |
 
 ## Open questions
 
@@ -505,3 +509,7 @@ Sprint 1 is on `main`. The points below bring this plan in line with that code a
 - **Raw statements and rule ids.** S1 to S5 are sent with `$queryRaw`. `ruleIdOf` has a branch for errors of raw statements (`P2010`), tested in Sprint 1 only with a constructed error. T004 adds one test against the real database, because D3 and D5 depend on reading `uq_attempts_one_active` and `attempts_limit` from such an error.
 - **Journeys and load test.** The Playwright project is not built yet (001 T004 and T056, 002 T016, 003 T006); the journey tasks start after them. k6 is not installed by any task: T050 names the installation.
 - **Screens.** Before the first frontend task the two screens of D9 are designed with the skill `evon:ui-ux` on the design recorded in `DESIGN.md` (T070). The exam screen is the one screen where the states matter more than the layout: time left, "Saving / Saved / Not saved", "Time is up", "This assessment was cancelled". The design shows each of them; their texts and the rules behind them stay as written in D9.
+
+## Decisions of 22 Nov 2026 (sprint planning)
+
+`Questions_Human.md`, section F: F8 confirms D10 and D11 as designed; F4 lowers the number of options of a multiple-answers question to 5 (D12, contract); F13 records the application check of D11 in "Complexity Tracking"; F10: no code task before SRS version 2 has the UC numbers (tasks.md, "Format"). F2 moves the replacement of feature 006 to Sprint 3: D11 is unchanged, because it reacts to the state `cancelled` of the assessment whatever set it.

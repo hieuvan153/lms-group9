@@ -19,6 +19,7 @@ description: "Task list for feature 008 Automatic grading"
 
 - **[P]**: can run in parallel with its neighbours
 - Every task is half a day or less for one person
+- Start condition (decided 22 Nov 2026, `Questions_Human.md` F10): no code task of this feature starts before SRS version 2 is accepted and gives the use cases of this feature their numbers (plan task 2.3). The schema change SCR-1 (plan task 2.5), the screen design (plan task 2.4) and the test cases (plan task 2.6) are not code of the feature and do not wait
 - Tests build their own class, assessment and attempts with `backend/test/helpers/factories.ts`; the seed is not changed
 - The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-008-US1-01 …', …)`. The ids of a test file are the rows of the table "Acceptance scenarios and their tests" at the end of this file that name the file; a test that proves several criteria carries each id. A test file that is renamed or merged is corrected in that table in the same pull request
 - With a coding assistant: load the skill `karpathy-guidelines` for code tasks (`docs/process/working-with-specs.md`, section 3)
@@ -179,7 +180,7 @@ The feature is small (27 tasks, of which T022 to T027 wait for SCR-1); its risk 
 | AC-008-US1-05 | frozen version | `grading-input.spec.ts` "after version 2"; `grading.service.spec.ts` "retired" |
 | AC-008-US1-06 | triggered twice | `grading.service.spec.ts` "already_graded"; `grading-concurrency.api-spec.ts` |
 | AC-008-US1-07 | in progress | `grading.service.spec.ts` "skipped"; `grading-sweep.spec.ts` |
-| AC-008-US1-08 | within 30 seconds | `grading.job.spec.ts` "interval"; quickstart.md part E step 1 (T020) |
+| AC-008-US1-08 | within 60 seconds | `grading.job.spec.ts` "interval"; quickstart.md part E step 1 (T020) |
 | AC-008-US1-09 | immutable | `grading.service.spec.ts` "refused" |
 | AC-008-US2-01 | case off, spaces on | `grading.rules.spec.ts` table; `grading.service.spec.ts` "fill-in" |
 | AC-008-US2-02 | case on | `grading.rules.spec.ts` table |
@@ -213,3 +214,7 @@ The feature is small (27 tasks, of which T022 to T027 wait for SCR-1); its risk 
 ## Changes of 22 Nov 2026 (Sprint 1 as built)
 
 Reason: plan.md, "Changes of 22 Nov 2026". Corrected in place: T001 (`docker-compose.yml`), T002 (how an auto-submitted attempt is built; form of the factories), T008 (fill in the blank throws until T012). The checkpoint "MVP" after Phase 3 therefore grades attempts whose questions are all single choice or true/false; an attempt with a fill-in-the-blank question stays "not graded" until Phase 4, which is the behaviour plan D2 asks for. No task is added and no criterion changes.
+
+## Changes after the sprint planning of 22 Nov 2026
+
+`Questions_Human.md`, section F. No task of this feature moves: 27 tasks, of which 6 wait for SCR-1 (T022 to T027); all start once SRS version 2 has the UC numbers. F9: the timing check of T007 and of quickstart.md uses the bound of 60 seconds of SC-001.
