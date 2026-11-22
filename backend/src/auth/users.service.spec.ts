@@ -303,7 +303,7 @@ describe('UsersService', () => {
       });
     });
 
-    it('resets the password of an Admin only', async () => {
+    it('AC-002-US3-06 AC-002-US3-13 resets the password of an Admin only', async () => {
       const admin = await createUser(prisma, { roles: ['ADMIN'] });
       const other = await createUser(prisma, { roles: ['ADMIN'] });
       await prisma.session.create({
@@ -379,7 +379,7 @@ describe('UsersService', () => {
     });
   });
 
-  describe('the last active Admin', () => {
+  describe('AC-002-US3-12 the last active Admin', () => {
     /** Counts only the given accounts, as if they were the only Admins of the system. */
     const onlyAdmins = (ids: string[]) =>
       new (class extends UsersService {

@@ -32,7 +32,7 @@ describe('accounts (UC-21)', () => {
   };
 
   describe('create and list', () => {
-    it('creates a lecturer who signs in with Microsoft', async () => {
+    it('AC-002-US3-01 creates a lecturer who signs in with Microsoft', async () => {
       const email = `${unique('lect')}@example.test`;
       const staffCode = unique('GV');
       const response = await admin
@@ -58,7 +58,7 @@ describe('accounts (UC-21)', () => {
       noSecrets(response.text);
     });
 
-    it('leaves duplicates to the database rules', async () => {
+    it('AC-002-US3-02 leaves duplicates to the database rules', async () => {
       const student = await createUser(prisma, { roles: ['STUDENT'] });
       const profile = await prisma.student_profiles.findUniqueOrThrow({
         where: { user_id: student.id },
@@ -96,7 +96,7 @@ describe('accounts (UC-21)', () => {
       }
     });
 
-    it('answers 400 for a missing code, an unknown department, a missing Admin password or no role', async () => {
+    it('AC-002-US3-03 answers 400 for a missing code, an unknown department, a missing Admin password or no role', async () => {
       const email = () => `${unique('v')}@example.test`;
       const code = () => unique('S');
       const bodies = [
@@ -124,7 +124,7 @@ describe('accounts (UC-21)', () => {
       }
     });
 
-    it('creates an Admin with a temporary password that must be changed at first sign-in', async () => {
+    it('AC-002-US3-04 creates an Admin with a temporary password that must be changed at first sign-in', async () => {
       const email = `${unique('adm')}@example.test`;
       const response = await admin
         .post('/api/users', {
@@ -154,7 +154,7 @@ describe('accounts (UC-21)', () => {
         .expect(({ body }) => expect(body.error.code).toBe('local_password_not_allowed'));
     });
 
-    it('lists with search, role, status and pagination, ordered by name', async () => {
+    it('AC-002-US3-09 lists with search, role, status and pagination, ordered by name', async () => {
       const token = unique('Zq');
       const accounts: [string, string[]][] = [
         [`${token} Beta`, ['STUDENT']],
@@ -194,7 +194,7 @@ describe('accounts (UC-21)', () => {
   });
 
   describe('state and password', () => {
-    it('suspension ends the sessions and refuses sign-in; reactivation allows it again', async () => {
+    it('AC-002-US3-05 suspension ends the sessions and refuses sign-in; reactivation allows it again', async () => {
       const user = await createUser(prisma, {
         roles: ['ADMIN'],
         passwordHash: await hashPassword(TEMPORARY),
@@ -220,14 +220,14 @@ describe('accounts (UC-21)', () => {
       await signedIn.get('/api/auth/me').expect(401);
     });
 
-    it('refuses to suspend the own account', async () => {
+    it('AC-002-US3-10 refuses to suspend the own account', async () => {
       await admin
         .post(`/api/users/${admin.user.id}/suspend`)
         .expect(409)
         .expect(({ body }) => expect(body.error.code).toBe('cannot_change_own_access'));
     });
 
-    it('resets the password of an Admin and refuses it for a lecturer while test accounts are off', async () => {
+    it('AC-002-US3-06 AC-002-US3-13 resets the password of an Admin and refuses it for a lecturer while test accounts are off', async () => {
       const other = await createUser(prisma, {
         roles: ['ADMIN'],
         passwordHash: await hashPassword('old-password-1'),

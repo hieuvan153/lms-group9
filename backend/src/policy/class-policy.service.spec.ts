@@ -47,7 +47,7 @@ describe('ClassPolicy', () => {
   });
   afterAll(() => prisma.$disconnect());
 
-  it('isTeaching: a current assignment only', async () => {
+  it('AC-002-US2-07 isTeaching: a current assignment only', async () => {
     await expect(policy.isTeaching(seed.l1.id, classA)).resolves.toBe(true);
     await expect(policy.isTeaching(seed.l3.id, classA)).resolves.toBe(false);
     const admin = await createUser(prisma, { roles: ['ADMIN'] });
@@ -64,7 +64,7 @@ describe('ClassPolicy', () => {
     await expect(policy.isTeaching(lecturer.id, classroom.id)).resolves.toBe(false);
   });
 
-  it('hasActiveEnrollment: only an active enrollment', async () => {
+  it('AC-002-US2-06 hasActiveEnrollment: only an active enrollment', async () => {
     await expect(policy.hasActiveEnrollment(seed.s1.id, classA)).resolves.toBe(true);
     await expect(policy.hasActiveEnrollment(seed.s3.id, classA)).resolves.toBe(false);
     const admin = await createUser(prisma, { roles: ['ADMIN'] });
@@ -89,7 +89,7 @@ describe('ClassPolicy', () => {
     }
   });
 
-  it('classRoleOf: teaching role, student, or nothing', async () => {
+  it('AC-002-US2-03 AC-002-US2-04 AC-002-US2-05 AC-002-US2-09 classRoleOf: teaching role, student, or nothing', async () => {
     await expect(policy.classRoleOf(seed.l1, classA)).resolves.toBe('responsible');
     await expect(policy.classRoleOf(seed.l2, classA)).resolves.toBe('supporting');
     await expect(policy.classRoleOf(seed.s1, classA)).resolves.toBe('student');
@@ -100,7 +100,7 @@ describe('ClassPolicy', () => {
     await expect(policy.classRoleOf({ id: seed.l1.id, roles: [] }, classA)).resolves.toBeNull();
   });
 
-  it('isResponsibleLecturer and canManageRoster', async () => {
+  it('AC-002-US2-08 isResponsibleLecturer and canManageRoster', async () => {
     await expect(policy.isResponsibleLecturer(seed.l1, classA)).resolves.toBe(true);
     await expect(policy.isResponsibleLecturer(seed.l2, classA)).resolves.toBe(false);
     await expect(policy.isResponsibleLecturer(seed.admin, classA)).resolves.toBe(false);
@@ -160,7 +160,7 @@ describe('ClassPolicy', () => {
       ...change,
     });
 
-    it('published without a window: enrolled students and class lecturers', async () => {
+    it('AC-002-US2-09 AC-002-US2-10 published without a window: enrolled students and class lecturers', async () => {
       await expect(policy.canViewMaterial(seed.s1, window())).resolves.toBe(true);
       await expect(policy.canViewMaterial(seed.s3, window())).resolves.toBe(false);
       await expect(policy.canViewMaterial(seed.admin, window())).resolves.toBe(false);
@@ -168,7 +168,7 @@ describe('ClassPolicy', () => {
       await expect(policy.canViewMaterial(seed.l3, window())).resolves.toBe(false);
     });
 
-    it('hidden and draft entries: lecturers only', async () => {
+    it('AC-002-US2-10 hidden and draft entries: lecturers only', async () => {
       await expect(policy.canViewMaterial(seed.s1, window({ status: 'hidden' }))).resolves.toBe(
         false,
       );
@@ -180,7 +180,7 @@ describe('ClassPolicy', () => {
       );
     });
 
-    it('release time inclusive, end time exclusive', async () => {
+    it('AC-002-US2-10 release time inclusive, end time exclusive', async () => {
       const s1 = seed.s1;
       await expect(policy.canViewMaterial(s1, window({ release_at: at(0) }))).resolves.toBe(true);
       await expect(policy.canViewMaterial(s1, window({ release_at: at(1000) }))).resolves.toBe(

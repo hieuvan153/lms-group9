@@ -6,7 +6,7 @@ const MINUTE = 60_000;
 const throttle = () => new LoginThrottle(new ConfigService({}));
 
 describe('LoginThrottle', () => {
-  it('locks an e-mail for 15 minutes after 5 failures', () => {
+  it('AC-002-US1-12 locks an e-mail for 15 minutes after 5 failures', () => {
     const limit = throttle();
     const start = 1_000_000;
     for (let i = 0; i < 4; i++) limit.recordFailure('a@x.test', start + i);
@@ -52,7 +52,7 @@ describe('LoginThrottle', () => {
     expect(() => limit.beginAttempt('a@x.test', 1)).not.toThrow();
   });
 
-  it('forgets failures older than the lock time and after a success', () => {
+  it('AC-002-US1-12 forgets failures older than the lock time and after a success', () => {
     const limit = throttle();
     for (let i = 0; i < 4; i++) limit.recordFailure('a@x.test', i);
     limit.recordFailure('a@x.test', 15 * MINUTE + 1);

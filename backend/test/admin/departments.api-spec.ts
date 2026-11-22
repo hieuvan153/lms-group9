@@ -22,7 +22,7 @@ describe('GET /api/departments', () => {
     expect(codes).toEqual([...codes].sort());
   });
 
-  it('is refused to a lecturer and without a session', async () => {
+  it('AC-002-US3-11 is refused to a lecturer and without a session', async () => {
     const lecturer = await loginAs(app, 'l1@lms.test');
     await lecturer.get('/api/departments').expect(403);
     await request(app.getHttpServer()).get('/api/departments').expect(401);
