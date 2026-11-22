@@ -22,7 +22,7 @@ Software Engineering course project, Group 9. This is a **web application** (bro
 ├── specs/               Feature specifications, plans and task lists (Spec Kit), one folder per feature
 ├── .specify/            Spec Kit templates and the project constitution
 ├── .github/             Pull request and issue templates, CI workflows
-├── docker-compose.yml   Local PostgreSQL 18, database setup and API
+├── docker-compose.yml   Local PostgreSQL 18, database setup, API and HTTPS proxy with the client
 ├── .env.example         Environment variables; copy to .env
 └── CONTRIBUTING.md      Branching, pull requests, reviews, Definition of Done
 ```
@@ -52,7 +52,7 @@ docker compose wait db-setup
 
 The `db-setup` service applies the schema, business rules and views if they are missing and configures the application role. Run `docker compose logs db-setup` to see the result.
 
-For the API as well, run `docker compose up -d --build`. The frontend proxy uses the optional `frontend` profile. See the [skeleton quickstart](specs/001-project-skeleton/quickstart.md#a-clean-clone-to-running-system-story-1) for the full-stack steps once T025 supplies the frontend Dockerfile and Caddyfile.
+For the whole system, run `docker compose up -d --build`. It also starts the API and the `proxy` service (Caddy with the built client, `frontend/Dockerfile` and `frontend/Caddyfile`). Open `https://localhost` and accept the local certificate once; `curl -k https://localhost/api/health` checks the API through the proxy. For the API without the proxy, run `docker compose up -d --build db db-setup api`. See the [skeleton quickstart](specs/001-project-skeleton/quickstart.md#a-clean-clone-to-running-system-story-1) for the full-stack checks.
 
 Without Docker, on a local PostgreSQL 18:
 
