@@ -18,6 +18,8 @@ interface UploadDialogProps {
   classId?: string;
   targetMaterial: Material | null;
   onClose: () => void;
+  /** A category the user may not change, e.g. `syllabus` for the Admin; hides the select. */
+  fixedCategory?: MaterialCategory;
 }
 
 /**
@@ -30,6 +32,7 @@ export const UploadDialog: React.FC<UploadDialogProps> = ({
   classId,
   targetMaterial,
   onClose,
+  fixedCategory,
 }) => {
   const createMaterialMutation = useCreateMaterial(courseId, classId);
   const uploadVersionMutation = useUploadVersion(courseId, classId);
@@ -48,7 +51,7 @@ export const UploadDialog: React.FC<UploadDialogProps> = ({
   useEffect(() => {
     if (open) {
       setTitle('');
-      setCategory('lecture');
+      setCategory(fixedCategory ?? 'lecture');
       setDescription('');
       setSourceKind(targetMaterial ? targetMaterial.latestVersion.kind : 'file');
       setSelectedFile(null);
@@ -56,7 +59,7 @@ export const UploadDialog: React.FC<UploadDialogProps> = ({
       setChangeNote('');
       setError(null);
     }
-  }, [open, targetMaterial]);
+  }, [open, targetMaterial, fixedCategory]);
 
   const validateFile = (file: File | null): string | null => {
     if (!file) return 'Please select a file to upload.';
@@ -165,20 +168,22 @@ export const UploadDialog: React.FC<UploadDialogProps> = ({
               />
             </FormField>
 
-            <FormField label="Category">
-              <select
-                aria-label="Category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value as MaterialCategory)}
-                style={{ width: '100%' }}
-              >
-                <option value="lecture">Lecture</option>
-                <option value="syllabus">Syllabus</option>
-                <option value="reading">Reading</option>
-                <option value="exercise">Exercise</option>
-                <option value="other">Other</option>
-              </select>
-            </FormField>
+            {!fixedCategory && (
+              <FormField label="Category">
+                <select
+                  aria-label="Category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value as MaterialCategory)}
+                  style={{ width: '100%' }}
+                >
+                  <option value="lecture">Lecture</option>
+                  <option value="syllabus">Syllabus</option>
+                  <option value="reading">Reading</option>
+                  <option value="exercise">Exercise</option>
+                  <option value="other">Other</option>
+                </select>
+              </FormField>
+            )}
           </>
         )}
 

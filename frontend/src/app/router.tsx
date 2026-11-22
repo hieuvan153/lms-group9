@@ -12,6 +12,11 @@ import { classRoutes as classRoutesMaterials } from '../features/materials/route
 import { SignInPage } from '../features/auth/SignInPage';
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage';
 import { AccountsPage } from '../features/admin/AccountsPage';
+import { ClassesAdminPage } from '../features/classes/ClassesAdminPage';
+import { CoursesPage } from '../features/classes/CoursesPage';
+import { TeachingAssignmentsPage } from '../features/classes/TeachingAssignmentsPage';
+import { TermsPage } from '../features/classes/TermsPage';
+import { SyllabusPage } from '../features/materials/SyllabusPage';
 
 const classRoutes = [...classRoutesClasses, ...classRoutesMaterials];
 
@@ -64,6 +69,18 @@ export const router = createBrowserRouter([
                   </RequireRole>
                 ),
               },
+              // Administration of feature 003 (T013, T014, T027, T039) and the syllabus of
+              // feature 004 (T024); the API refuses every other role as well.
+              ...[
+                { path: 'admin/courses', element: <CoursesPage /> },
+                { path: 'admin/courses/:courseId/syllabus', element: <SyllabusPage /> },
+                { path: 'admin/terms', element: <TermsPage /> },
+                { path: 'admin/classes', element: <ClassesAdminPage /> },
+                { path: 'admin/classes/:classId/lecturers', element: <TeachingAssignmentsPage /> },
+              ].map(({ path, element }) => ({
+                path,
+                element: <RequireRole role="ADMIN">{element}</RequireRole>,
+              })),
               {
                 path: 'admin/users',
                 element: (
