@@ -191,7 +191,7 @@ Access
 
 Multiple answers (decided 14 Nov 2026, C3; every requirement of this group depends on SCR-1)
 
-- **FR-028**: System MUST refuse to save a multiple-answers version unless it has at least two options with text and at least one option marked correct; it has no accepted text answers. Any number of options from one to all may be marked correct. (AC-005-US2-12 and AC-005-US2-13)
+- **FR-028**: System MUST refuse to save a multiple-answers version unless it has at least two and at most five options with text and at least one option marked correct; it has no accepted text answers. Any number of options from one to all may be marked correct. (AC-005-US2-12 and AC-005-US2-13)
 - **FR-029**: Wherever a lecturer reads a multiple-answers version (question page, review before approval), the system MUST show every option in its order with each correct option marked, and the note that the mark is given only when exactly the marked options are ticked (the marking itself is feature 008). The question list of the bank MUST name the type "Multiple answers" and its type filter MUST offer it. (AC-005-US2-12; AC-005-US3-07)
 
 Archiving a question (decided 14 Nov 2026, C3)

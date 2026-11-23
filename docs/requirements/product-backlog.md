@@ -17,8 +17,8 @@ The Should and Could stories are the scope contingency. When a sprint falls behi
 | Sprint | Must | Should | Could | Total |
 |---|---|---|---|---|
 | 1 | 23 | 1 | 0 | 24 |
-| 2 | 33 | 0 | 1 | 34 |
-| 3 | 6 | 13 | 7 | 26 |
+| 2 | 33 | 0 | 0 | 33 |
+| 3 | 6 | 13 | 8 | 27 |
 | Total | 62 (74%) | 14 (17%) | 8 (10%) | 84 |
 
 ## Sprint 1

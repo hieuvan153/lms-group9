@@ -70,6 +70,7 @@ Decisions:
 
 - 12 Nov 2026: a cancelled attempt still counts as a used attempt; a retake needs an extra-attempt exception.
 - 14 Nov 2026: a midterm or final exam has exactly one attempt; for a practice assessment the lecturer sets the number of attempts and the highest score counts.
+- 22 Nov 2026: every other assessed activity (an assessed weekly quiz, an assessed activity of purpose "other") also has exactly one attempt. A practice run of it is a separate practice assessment.
 
 ### BR7 Interruption and submission
 

@@ -261,7 +261,7 @@ Attempts allowed (decided 14 Nov 2026, C7)
 ## Decisions of 13 Nov 2026
 
 - US-4.1 (see the rules and dates of my assessments) is now **Must** in the product backlog (`Questions_Human.md` A2).
-- Submitting only finalizes the attempt; grading runs separately and the result exists within about 30 seconds (A3 confirmed).
+- Submitting only finalizes the attempt; grading runs separately and the result exists within 60 seconds (A3 confirmed; bound decided 22 Nov 2026, F9).
 - The other questions of this feature (C15 to C19) were answered on 14 Nov 2026; see the next section.
 
 ## Decisions of 14 Nov 2026
