@@ -96,7 +96,7 @@ Preparation: as `l2@lms.test` create "One minute quiz" in `SE101-A` (practice, w
 
 ## G. Screen checks (SC-006, SC-007)
 
-In Chrome, Edge and Firefox on a laptop screen: during an attempt scroll to the last question: the time left and the save status stay visible. With a stopwatch: from pressing reload to seeing the questions with the saved answers takes under 5 seconds.
+In Chrome, Edge and Firefox with a window of 1366 × 768 pixels (the smallest laptop screen that is checked, SC-007): during an attempt scroll to the last question: the time left and the save status stay visible. With a stopwatch: from pressing reload to seeing the questions with the saved answers takes under 5 seconds.
 
 ## H. Load test (NFR1, SC-001)
 

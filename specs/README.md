@@ -73,6 +73,8 @@ Response envelope:
 
 **Tests.** Unit tests beside the code (backend `*.spec.ts` with Jest; web client `*.test.ts` and `*.test.tsx` next to the code under `frontend/src/` with Vitest and React Testing Library, run with `npm test` in `frontend/`, for client logic only: form validation, data hooks, rendering by role or state); API tests in `backend/test/<module>` against a PostgreSQL loaded from `database/` plus seed data; Playwright journeys in `e2e/`. Every endpoint has an allowed case and a refused case per role.
 
+**Data of the journeys** (stated 23 Nov 2026). Unit and API tests build their own rows with the factories and never change a seed row. The journeys are different: they follow the quickstart parts, sign in with the seed accounts and change seed rows. So each journey file reloads the seed before its first step (`reloadSeed()` in `e2e/helpers/seed.ts`, which runs the reset of the quickstart of feature 001, part B step 7, against the database of the running stack), brings itself to the state its quickstart part starts from when that part continues an earlier one, and the journeys run with one worker, because they share one database. A journey never relies on what another journey file left behind.
+
 **As built after Sprint 1** (22 Nov 2026). The Sprint 1 code settled some names that the specs written before it had guessed. A plan or task list of a later feature uses these:
 
 - *Test factories* (`backend/test/helpers/factories.ts`): named `createX`, first argument the database client (`db: Prisma.TransactionClient`), then one options object; they return the Prisma row. New factories follow this form; where a task shows positional arguments, they are the fields of the options object. A factory user can sign in with `loginAs(app, email, password)` only when it was created with a `passwordHash`.
@@ -123,7 +125,7 @@ python scripts/spec_trace.py --check   # what CI runs: format, ids, rule names, 
 it('AC-002-US1-12 locks local sign-in for an e-mail after 5 failures', …)
 ```
 
-Tests written before 19 Nov 2026 are found through the table; they get the id in their title when they are next touched. On 22 Nov 2026 no test of Sprint 1 carried an id yet, and the tables of 002 to 004 still named test files that were merged into other files. From Sprint 2 on: a test is written with the id in its title from the start, and the pull request that adds, renames or merges a test file corrects the row of the table in the same commit.
+Tests written before 19 Nov 2026 are found through the table; they get the id in their title when they are next touched. On 22 Nov 2026 no test of Sprint 1 on `main` carried an id yet, and the tables of 002 to 004 still named test files that were merged into other files; feature 002 is the first to be corrected (its tests get their ids and its table the real titles in the pull request that adds `spec_trace.py --tests`). From Sprint 2 on: a test is written with the id in its title from the start, and the pull request that adds, renames or merges a test file corrects the row of the table in the same commit.
 
 ### When a business rule changes or turns out to be wrong
 

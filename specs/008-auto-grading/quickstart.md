@@ -86,14 +86,14 @@ An attempt cancelled before grading (no result) arises when an attempt in progre
 
 ## F. Multiple answers (story 4, after SCR-1)
 
-Only when SCR-1 (`specs/005-question-bank/plan.md`) is in the database and features 005 to 007 handle the type. Preparation through their screens: a question MQ of the type "Multiple answers", worth 2 marks, with four options of which the first and the third are correct, approved; a published practice assessment "Multi quiz" in class `SE101-A` with MQ and 3 attempts. Use query Q with the title 'Multi quiz'.
+Only when SCR-1 (`specs/005-question-bank/plan.md`) is in the database and features 005 to 007 handle the type. Preparation through their screens: a question MQ of the type "Multiple answers" ("Which of these numbers are even?"), worth 2 marks, with the four options "2", "3", "4" and "5", of which "2" and "4" are correct, approved; a published practice assessment "Multi grading quiz" in class `SE101-A` with MQ and 3 attempts. Use query Q with the title 'Multi grading quiz'. The options are named by their text, because an attempt shows them in a shuffled order (feature 007); the title differs from the "Multi quiz" of the quickstart of feature 007, so that both can be run on one database.
 
 | # | Step | Expected result |
 |---|---|---|
-| 1 | As `s1@lms.test` start "Multi quiz"; tick the first and the third option; submit; wait 15 seconds; run Q | S1 attempt 1: total `2.00`, marks `1:2.00` |
-| 2 | As S1 start attempt 2; tick only the first option; submit; wait; run Q | S1 attempt 2: total `0.00`, marks `1:0.00` (no partial marks) |
-| 3 | As `s2@lms.test` start attempt 1; tick the first, the third and the fourth option; submit; wait; run Q | S2 attempt 1: total `0.00` |
-| 4 | As S2 start attempt 2; tick the first option, then remove the tick; submit; wait; run Q | S2 attempt 2: result `graded`, total `0.00`: nothing ticked is zero, not "not graded" |
+| 1 | As `s1@lms.test` start "Multi grading quiz"; tick "2" and "4"; submit; wait 15 seconds; run Q | S1 attempt 1: total `2.00`, marks `1:2.00` |
+| 2 | As S1 start attempt 2; tick only "2"; submit; wait; run Q | S1 attempt 2: total `0.00`, marks `1:0.00` (no partial marks) |
+| 3 | As `s2@lms.test` start attempt 1; tick "2", "4" and "5"; submit; wait; run Q | S2 attempt 1: total `0.00` |
+| 4 | As S2 start attempt 2; tick "2", then remove the tick; submit; wait; run Q | S2 attempt 2: result `graded`, total `0.00`: nothing ticked is zero, not "not graded" |
 
 ## Automated checks
 

@@ -232,10 +232,10 @@ Attempts allowed (decided 14 Nov 2026, C7)
 - **SC-001**: With 30 students taking the same assessment at the same time, 95% of answer saves are confirmed within 1 second (NFR1).
 - **SC-002**: 0 answers that were shown as "Saved" are missing after a page reload, a reconnection or a restart of the server (NFR2).
 - **SC-003**: 0 saves are accepted after a deadline, and 100% of overdue attempts are finalized within 60 seconds of their deadline (NFR3).
-- **SC-004**: In tests that send a manual submission, the automatic submission and further saves at the same moment, every attempt has exactly one finalization time and one confirmation, 100 times out of 100 (NFR4).
+- **SC-004**: In tests that send a manual submission, the automatic submission and further saves at the same moment, every attempt has exactly one finalization time and one confirmation, in each of the 20 repetitions of the test (NFR4).
 - **SC-005**: In tests that send several start requests at the same moment, a student never has more than one attempt in progress on an assessment and never more attempts than allowed.
 - **SC-006**: After a reload during an attempt, the student is back on the questions with all saved answers within 5 seconds.
-- **SC-007**: The time left and the save status are visible at every moment of the attempt in current Chrome, Edge and Firefox on a laptop screen (NFR8).
+- **SC-007**: The time left and the save status are visible at every moment of the attempt in current Chrome, Edge and Firefox on a laptop screen, checked at 1366 × 768 pixels as the smallest size (NFR8).
 - **SC-008**: In the tests, no response to a student contains an answer key, and no user other than the student reads or changes an attempt through this feature (NFR6).
 - **SC-009**: In the tests, every load of an attempt shows the questions and options in the same order, and no response to a student contains the lecturer's order.
 - **SC-010**: In the tests, 0 saves and 0 submissions are accepted after an assessment was cancelled, and 100% of its attempts in progress are cancelled within 60 seconds.

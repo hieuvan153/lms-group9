@@ -158,7 +158,7 @@ The current schema cannot store a response with more than one selected option. T
 |---|---|
 | enum value `multiple_choice` of `question_type` | shown with check boxes; options shuffled like `single_choice` |
 | table `response_options (attempt_id, assessment_item_id, option_id)` | written by statement S6 (plan D12): the set of ticked options of one answer. The `responses` row of the answer holds the revision and `saved_at`, with both answer columns NULL |
-| guard of `response_options` | refuses rows when the attempt is not open, for an option of another question version, and for a question that is not `multiple_choice`; rule ids named by SCR-1 |
-| `trg_responses_guard`, changed | refuses `selected_option_id` for a `multiple_choice` question |
+| guard of `response_options` | refuses rows when the attempt is not open, for an option of another question version, and for a question that is not `multiple_choice`; a row is never updated. Rule ids as proposed in SCR-1 on 23 Nov 2026: `response_options_attempt_open`, `response_options_option_in_version`, `response_options_multiple_choice_only`, `response_options_no_update` |
+| `trg_responses_guard`, changed | refuses `selected_option_id` for a `multiple_choice` question (rule `responses_option_in_version`, condition widened) |
 
 Until then nothing in sections 1 to 6 changes, and the three existing question types are built without it.

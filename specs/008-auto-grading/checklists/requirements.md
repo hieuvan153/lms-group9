@@ -32,7 +32,7 @@
 ## Notes
 
 - No [NEEDS CLARIFICATION] marker (0 before and after the answers of 14 Nov 2026): BR8, ER9 and database rule R12 decide the behaviour. Five assumptions filled details the sources leave open; the Product Owner confirmed all five (1 on 13 Nov 2026 with A3; 2 with C20, 3 and 4 with C21, 5 with C22 on 14 Nov 2026):
-  1. "Graded on submission" is met by grading within 30 seconds, separately from the submission (the first assumption of the spec explains why; it mentions the module order of the architecture because that is the reason, not as a design instruction).
+  1. "Graded on submission" is met by grading within 60 seconds (30 seconds until 22 Nov 2026, `Questions_Human.md` F9), separately from the submission (the first assumption of the spec explains why; it mentions the module order of the architecture because that is the reason, not as a design instruction).
   2. Full marks or zero; no partial and no negative marks.
   3. The exact meaning of "ignore extra spaces" (trim and collapse) and that leading and trailing spaces matter when the rule is off.
   4. Accented letters always match across keyboards (needed for Vietnamese answers).

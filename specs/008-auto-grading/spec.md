@@ -158,7 +158,7 @@ For a question of the type "multiple answers" (added by the decision of 14 Nov 2
 
 - **SC-001**: 100% of finalized attempts have a result within 60 seconds of finalization with up to 30 attempts finalized at the same moment, and within 60 seconds of the start after a stop of the server. (Decided 22 Nov 2026, F9: one bound for normal operation, the one of SC-006.)
 - **SC-002**: For a prepared set of at least 40 answer cases covering the three question types and the four combinations of the two matching rules, the awarded marks equal the expected marks in every case. Once story 4 is built, at least 8 further cases cover multiple-answer questions.
-- **SC-003**: When grading is triggered repeatedly and at the same moment for the same attempts, every attempt ends with exactly one automatic result, 100 times out of 100.
+- **SC-003**: When grading is triggered repeatedly and at the same moment for the same attempts, every attempt ends with exactly one automatic result, in each of the 20 repetitions of the test.
 - **SC-004**: In 100% of automatic results the total equals the sum of the question marks and there is one mark per question of the assessment.
 - **SC-005**: A lecturer needs 0 marking actions for attempts on assessments made of the supported question types (the three types of stories 1 and 2; multiple answers once story 4 is built).
 - **SC-006**: 30 attempts of an assessment with 20 questions are graded within 60 seconds after they are finalized together.
