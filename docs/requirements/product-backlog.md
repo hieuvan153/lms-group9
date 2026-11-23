@@ -54,7 +54,6 @@ The Should and Could stories are the scope contingency. When a sprint falls behi
 | 10 | US-4.1 | BP4 | As a student, I want to see the rules and dates of my assessments so that I know when and how I can take them | Opening and closing times, duration and attempts left are shown | Must | 2 | 2.9 |
 | 11 | US-3.7 | BP3 | As a lead lecturer, I want to approve midterm and final exams before publication so that exams of my subject group are checked before students see them | A midterm or final cannot be published without approval; a rejection needs a reason; the lecturer can withdraw an exam that waits for approval | Must | 2 | 2.8 |
 | 12 | US-3.5 | BP3 | As an Admin, I want to record the midterm or final exam window of a class so that these exams run only inside the official window | The assessment must open and close inside the window | Must | 1 | 2.8 |
-| 13 | US-3.8 | BP3 | As a responsible lecturer, I want to replace a published assessment with a corrected one so that a mistake is fixed without touching attempts already made | The replacement is linked to the original; existing attempts stay with the original | Could | 1 | 2.8, moved to Sprint 3 on 22 Nov 2026 |
 
 ## Sprint 3
 
@@ -75,6 +74,7 @@ The Should and Could stories are the scope contingency. When a sprint falls behi
 | 13 | US-5.4 | BP5 | As a responsible lecturer, I want to release responses and answers separately from marks so that the answer key stays hidden while the exam can still be taken | Answers of an assessed exam cannot be released while an attempt is running | Could | 1 | 3.6 |
 | 14 | US-4.5 | BP4 | As a responsible lecturer, I want to record a time extension, extra attempt or cancellation so that an exceptional case is handled and can be traced | Each exception has a student, reason and effect; a cancelled attempt still counts as used | Could | 2 | 3.7 |
 | 15 | US-6.2 | BP6 | As a lecturer, I want basic participation statistics of my class so that I see who has not submitted | Counts of submitted and missing attempts per assessment | Could | 1 | 3.8 |
+| 16 | US-3.8 | BP3 | As a responsible lecturer, I want to replace a published assessment with a corrected one so that a mistake is fixed without touching attempts already made | The replacement is linked to the original; existing attempts stay with the original | Could | 1 | 2.8, moved from Sprint 2 on 22 Nov 2026 |
 
 ## Release plan
 

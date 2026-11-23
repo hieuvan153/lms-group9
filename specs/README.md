@@ -125,7 +125,7 @@ python scripts/spec_trace.py --check   # what CI runs: format, ids, rule names, 
 it('AC-002-US1-12 locks local sign-in for an e-mail after 5 failures', …)
 ```
 
-Tests written before 19 Nov 2026 are found through the table; they get the id in their title when they are next touched. On 22 Nov 2026 no test of Sprint 1 carried an id yet, and the tables of 002 to 004 still named test files that were merged into other files. From Sprint 2 on: a test is written with the id in its title from the start, and the pull request that adds, renames or merges a test file corrects the row of the table in the same commit.
+Tests written before 19 Nov 2026 are found through the table; they get the id in their title when they are next touched. On 22 Nov 2026 no test of Sprint 1 on `main` carried an id yet, and the tables of 002 to 004 still named test files that were merged into other files; feature 002 is the first to be corrected (its tests get their ids and its table the real titles in the pull request that adds `spec_trace.py --tests`). From Sprint 2 on: a test is written with the id in its title from the start, and the pull request that adds, renames or merges a test file corrects the row of the table in the same commit.
 
 ### When a business rule changes or turns out to be wrong
 
