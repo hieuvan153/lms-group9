@@ -12,7 +12,7 @@
 
 **Stories**: US-5.1 Objective answers graded automatically (Must, 5 points)
 
-**Use cases / function codes**: Use Case Diagram 2: Grade attempt automatically (F5.1), included by Submit attempt and Submit overdue attempt. The use cases of Sprint 2 have no UC numbers yet (SRS version 2 is not written).
+**Use cases / function codes**: Use Case Diagram 2: UC-42 Grade attempt automatically (F5.1), included by UC-40 Submit attempt and UC-41 Submit overdue attempt. The numbers are those of SRS version 2 ([`srs-v2.md`](../../docs/requirements/srs-v2.md), section 3).
 
 **Business rules**: BR8 (single choice and true/false are graded against the answer key of the question version delivered in the attempt; fill in the blank against the accepted answers with the question's case and whitespace rules; an unanswered item scores zero; a zero score differs from ungraded or cancelled), BR10 (a new result is not visible to the student until it is published), BR11 (earlier result versions are kept; corrections add versions); relationships ER7, ER9. Database rules R0 and R12 of `database/02_business_rules.sql`. Non-functional: NFR11. The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks.
 

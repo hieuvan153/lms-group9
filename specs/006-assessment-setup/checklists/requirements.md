@@ -36,7 +36,7 @@
   2. AC-006-US5-02 (FR-031), C8: the original is cancelled when its replacement is published.
   3. AC-006-US6-01, C9: attempts in progress are cancelled with the assessment (AC-006-US6-06, FR-039; carried out by feature 007).
 - The answers C12 (withdraw a pending exam) and C14 (reorder the questions) added scenarios (AC-006-US3-10 to AC-006-US3-13, AC-006-US1-13 and AC-006-US1-14) and FR-037 to FR-039. C10, C11 and C13 confirmed the assumptions of the draft. All are listed in spec.md "Decisions of 14 Nov 2026".
-- There is no SRS for Sprint 2 yet. The scenarios were derived from the "Done when" column of the backlog, BR4, BR16, BR21, ER6, ER7 and database rules R5 and R6.
+- When this spec was written there was no SRS for Sprint 2; SRS version 2 (`docs/requirements/srs-v2.md`, 22 Nov 2026) now gives the use cases their numbers. The scenarios were derived from the "Done when" column of the backlog, BR4, BR16, BR21, ER6, ER7 and database rules R5 and R6.
 - Story 6 (cancel) has no backlog story. It is needed because assessments are never deleted (a mistaken draft must be discarded somehow) and ER7 names cancellation as a recorded decision.
 - **Priority conflict between the backlog and the schema**: resolved on 13 Nov 2026 (A1): US-3.5 (record the exam window) and US-3.7 (approval) are Must. Before, US-3.5 was "Could" although the database refuses to publish a midterm or final exam without a recorded window (`ck_assessments_exam_window`).
 - **Status code difference**: the endpoint table under Sequence 4 shows 422 for a refused publication; `specs/README.md` fixes 409 for a business rule. The plan follows `specs/README.md` (the table of Sequence 4 says it is only an illustration).

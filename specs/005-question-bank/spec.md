@@ -12,7 +12,7 @@
 
 **Stories**: US-3.1 Question bank and access (Must, 2 points), US-3.2 Questions and versions (Must, 4 points), US-3.3 Review and approve question versions (Must, 2 points)
 
-**Use cases / function codes**: Use Case Diagram 2: Create question bank, Grant bank permission (F3.1); Create question, Edit question (F3.2); Review question version (F3.3). The use cases of Sprint 2 have no UC numbers yet (SRS version 2 is not written).
+**Use cases / function codes**: Use Case Diagram 2: UC-26 Create question bank, UC-27 Grant bank permission (F3.1); UC-28 Create question, UC-29 Edit question (F3.2); UC-30 Review question version (F3.3); built in Sprint 3: UC-44 Retire question version, UC-45 Archive question. The numbers are those of SRS version 2 ([`srs-v2.md`](../../docs/requirements/srs-v2.md), section 3).
 
 **Business rules**: BR17 (a bank belongs to one course; access is an explicit grant; an edit creates a new version; only a reviewed version can be used; a version is approved by a lecturer other than its author; a user who takes an assessment has no authoring or answer-key access to it), BR1 (lecturers work only in the banks they have been granted), BR12 (the Admin role alone gives no access to answer keys), BR15 (permission changes are recorded); relationship ER5. Database rules R0 and R4 of `database/02_business_rules.sql`. Non-functional: NFR5, NFR6, NFR7. Also checked by acceptance criteria of this feature: BR4 (assessment configuration), BR8 (objective grading). The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks.
 
