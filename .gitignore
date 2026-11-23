@@ -52,3 +52,6 @@ desktop.ini
 # Diagram generators: local tooling, not part of the repository
 database/diagrams/
 docs/diagrams/
+
+# Presentation decks: kept locally, not pushed
+presentations/

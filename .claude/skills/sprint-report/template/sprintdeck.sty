@@ -1,0 +1,159 @@
+%% sprintdeck.sty -- helpers for the sprint report decks of Group 9 (LMS).
+%% Loaded after \usetheme{HUST}. Keeps every deck on the same few building
+%% blocks: one contents slide, numbered figures and tables, keyword highlight,
+%% burndown chart from a CSV file, speaker notes for the PPTX.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sprintdeck}[2026/11/23 Sprint report deck helpers]
+
+\RequirePackage{pgfplots}
+\RequirePackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{array}
+
+%% The theme lives in presentations/_theme (see scripts/get_theme.py).
+\graphicspath{{../_theme/assets/}{figures/}}
+
+%% ---------------------------------------------------------------- colours
+\definecolor{deckgrey}{HTML}{7A7A7A}
+
+%% ---------------------------------------------------------------- text
+%% \hl{keyword}: the one or two words of a line the audience must remember.
+%% \leavevmode: a colour change at the very start of a wrapped table cell would
+%% otherwise push the text one line down.
+\newcommand{\hl}[1]{\leavevmode{\bfseries\color{hustalert}#1}}
+
+%% Lists: a little air between items, as in the reference deck.
+\setlist[itemize,1]{label=\textcolor{hustblack}{\textbullet}, leftmargin=1.2em, itemsep=0.55em, topsep=0.3em}
+\setlist[itemize,2]{label=\textcolor{hustalert}{\textbullet}, leftmargin=1.2em, itemsep=0.25em, topsep=0.25em}
+\setlist[enumerate,1]{label=\textcolor{hustalert}{\bfseries\arabic*.}, leftmargin=1.5em, itemsep=0.55em, topsep=0.3em}
+
+%% ---------------------------------------------------------------- sections and titles
+%% \decksection{Short name}{Full name}: the full name goes to the contents slide,
+%% the short name to the frame titles.
+%% \T{Topic}  ->  "2. Short name: Topic"
+\newcommand{\deck@shortsection}{}
+\newcommand{\decksection}[2]{\gdef\deck@shortsection{#1}\section{#2}}
+\newcommand{\T}[1]{\thesection.\ \deck@shortsection: #1}
+
+%% ---------------------------------------------------------------- contents
+%% One contents slide after the cover: \deckcontents. The section a slide belongs
+%% to is in its title, so the contents slide is not repeated.
+%% A long deck (30 slides or more) may call \deckcontentseverysection in the
+%% preamble: each section then opens with the contents slide, the current
+%% section red and bold, the others grey.
+\newcommand{\deck@tocline}{%
+  \leavevmode\large\makebox[1.7em][l]{\inserttocsectionnumber.}\inserttocsection\par}
+\newif\ifdeck@toccurrent
+\setbeamertemplate{section in toc}{%
+  \ifdeck@toccurrent\bfseries\color{hustalert}\else\mdseries\color{hustblack}\fi\deck@tocline}
+\setbeamertemplate{section in toc shaded}{\mdseries\color{hustblack!32}\deck@tocline}
+
+\newcommand{\deckcontentsname}{Contents}
+\newcommand{\deckcontents}{%
+  \begin{frame}{\deckcontentsname}
+    \deck@toccurrentfalse
+    \tableofcontents[hideallsubsections]
+  \end{frame}}
+\AtBeginSection[]{}
+\newcommand{\deckcontentseverysection}{%
+  \AtBeginSection[]{%
+    \begin{frame}{\deckcontentsname}
+      \deck@toccurrenttrue
+      \tableofcontents[currentsection,hideallsubsections]
+    \end{frame}}}
+
+%% Last slide: \deckthanks[what the presenter says]{Thank you!}{Questions}
+\newcommand{\deckthanks}[3][]{%
+  \begin{hustdarkframe}
+    \if\relax\detokenize{#1}\relax\else\speak{#1}\fi
+    \centering
+    \vspace*{0.22\paperheight}
+    {\Huge\bfseries\color{white}#2\par}
+    \vspace{1.2em}
+    {\Large\color{white}#3\par}
+  \end{hustdarkframe}}
+
+%% ---------------------------------------------------------------- figures
+\newcommand{\deckfigurename}{Figure}
+\newcommand{\decktablename}{Table}
+\newcounter{deckfig}
+\newcounter{decktab}
+\newcommand{\figcaption}[1]{%
+  \refstepcounter{deckfig}%
+  {\par\vskip 3pt\centering\footnotesize\itshape \deckfigurename\ \thedeckfig. #1\par}}
+\newcommand{\tabcaption}[1]{%
+  \refstepcounter{decktab}%
+  {\centering\footnotesize\itshape \decktablename\ \thedecktab. #1\par\vskip 3pt}}
+%% \fig[<includegraphics options>]{file}{caption}: one centred figure with its caption.
+\newcommand{\fig}[3][width=0.9\linewidth]{%
+  {\centering\includegraphics[#1]{#2}\par}\figcaption{#3}}
+%% Thin grey frame around a screenshot so that a white page does not melt into the slide.
+\newcommand{\shot}[2][width=\linewidth]{%
+  {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+   \fcolorbox{hustblack!25}{white}{\includegraphics[#1]{#2}}}}
+
+%% ---------------------------------------------------------------- tables
+%% L{width} and Y (the X column of tabularx) wrap text; both centre it vertically
+%% in the row, like the X column of the theme, so mixed rows stay aligned.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}m{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\thead}[1]{\textbf{#1}}
+\renewcommand{\arraystretch}{1.18}
+
+%% ---------------------------------------------------------------- burndown
+%% \burndownchart[<extra axis options>]{data/burndown.csv}[<extra drawing inside the axis>]
+%% CSV columns: label,ideal,planned,actual   (one row per working day; first
+%% row = start of the sprint; write `nan` where a line has no value, e.g.
+%% `actual` for days that have not come, `ideal` for days after the sprint).
+%% x coordinates are the row numbers starting at 0, so a marker for the last day
+%% of a 10-day sprint is at x = 10:
+%%   \burndownchart{data/burndown.csv}[{\burndownend{10}{sprint ends}}]
+\newcommand{\burndownideal}{Ideal}
+\newcommand{\burndownplanned}{Planned}
+\newcommand{\burndownactual}{Actual}
+\newcommand{\burndownylabel}{Story points left}
+\newcommand{\burndownend}[2]{%
+  \draw[deckgrey, densely dashed] ({axis cs:#1,0} |- {rel axis cs:0,0}) -- ({axis cs:#1,0} |- {rel axis cs:0,1})
+    node[anchor=north west, font=\scriptsize, text=deckgrey, inner sep=2pt] {#2};}
+\NewDocumentCommand{\burndownchart}{O{} m O{}}{%
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.95\linewidth, height=0.54\linewidth,
+        ymin=0, enlarge x limits=0.03, clip=false,
+        xtick=data, xticklabels from table={#2}{label},
+        x tick label style={rotate=45, anchor=north east, font=\scriptsize, inner sep=1pt},
+        y tick label style={font=\sffamily\scriptsize, /pgf/number format/assume math mode=true},
+        table/col sep=comma,
+        ylabel={\burndownylabel}, label style={font=\footnotesize},
+        ymajorgrids, grid style={hustblack!10},
+        axis lines=left, axis line style={hustblack!50}, tick style={hustblack!50},
+        legend columns=3,
+        legend style={font=\scriptsize, draw=none, fill=none, column sep=4pt,
+                      at={(0.5,1.04)}, anchor=south, legend cell align=left},
+        unbounded coords=jump,
+        #1]
+      %% Invisible series over every row: `xtick=data` takes its ticks from the first plot,
+      %% and the other series have gaps (nan).
+      \addplot[draw=none, mark=none, forget plot] table[x expr=\coordindex, y expr=0]{#2};
+      \addplot[deckgrey, dashed, thick] table[x expr=\coordindex, y=ideal]{#2};
+      \addlegendentry{\burndownideal}
+      \addplot[hustmain, thick, mark=*, mark size=1.3pt] table[x expr=\coordindex, y=planned]{#2};
+      \addlegendentry{\burndownplanned}
+      \addplot[hustalert, very thick, mark=square*, mark size=1.8pt] table[x expr=\coordindex, y=actual]{#2};
+      \addlegendentry{\burndownactual}
+      #3
+    \end{axis}
+  \end{tikzpicture}}
+
+%% ---------------------------------------------------------------- speaker notes
+%% \speak{...} inside a frame: what the presenter says on this slide. Written to
+%% \jobname.notes as "<page>|<text>"; build.py puts it in the notes of the PPTX.
+\newwrite\deck@notes
+\immediate\openout\deck@notes=\jobname.notes
+\newcommand{\speak}[1]{\immediate\write\deck@notes{\thepage|\unexpanded{#1}}}
+\AtEndDocument{\immediate\closeout\deck@notes}
+
+\endinput

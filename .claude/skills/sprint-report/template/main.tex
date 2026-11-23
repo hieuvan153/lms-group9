@@ -1,0 +1,436 @@
+%% =============================================================================
+%% Sprint 1 report - Group 9 - LMS
+%% Made with the sprint-report skill (.claude/skills/sprint-report).
+%% Build: python .claude/skills/sprint-report/scripts/build.py presentations/sprint-1-report
+%% Sources (cut-off 23 Nov 2026):
+%%   - Sheet "Group 9 - LMS_Plan_Agile": tabs Agile Project Plan, Team Roles, Burndown, Blockers
+%%   - GitHub: pull requests #1 - #22
+%%   - docs/testing/test-report-sprint-1.md (final run, pull request #22)
+%%   - docs/requirements/product-backlog.md, database/01_schema.sql
+%% Derived by the author of the deck, not stated in a source: the lessons on the
+%% "Difficulties and lessons" slide.
+%%
+%% Sprint brief
+%%   Promised deliverables: SRS v1 (delivered 11 Nov); UI prototype (13 Nov);
+%%     architecture, UML diagrams and ERD v1 (12 - 13 Nov); repository and skeleton
+%%     (13 Nov); working sign-in (late, 20 Nov), class setup (late, 22 Nov) and
+%%     materials (late, 21 Nov); Sprint 1 test report (late, 22 Nov).
+%%   Features built: sign-in & access control, classes & enrollment, learning
+%%     materials (12 user stories).
+%%   Promises of the last report: none (first sprint report).
+%%   Changes to the plan: none inside Sprint 1. The decisions of 22 Nov move
+%%     Sprint 2 stories to Sprint 3; they belong to the Sprint 2 report.
+%%   Risks that were flagged: sign-in (security; a second developer reviews every
+%%     pull request) -> the review found real problems, fixed before the merge.
+%%   Topics of this sprint: none beyond the fixed slides; the late finish is
+%%     covered by the two burndown slides.
+%% =============================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme[
+  color=blue,
+  font=lato,
+  titlefont=same,
+  footerlogo=full,
+  bar=thin,
+  titlepage=cover,
+  sectionpage=none,
+  numbering=plain,
+  progressbar=off,
+  framebg=off,
+  footermeta=off
+]{HUST}
+
+\input{hust-setup}
+\usepackage{sprintdeck}
+
+\title[Sprint 1 report - Group 9]{Online Learning \& Assessment\\System (LMS)}
+\subtitle{Group 9 -- Sprint 1 report (9 -- 20 November 2026)}
+\author[Group 9]{Hoàng Bảo Long \quad Nguyễn Lê Hiểu Văn \quad Nguyễn Trà My\\
+  Nguyễn Lê Minh Hoàng \quad Phạm Trung Kiên\\
+  Nguyễn Hồng Quân \quad Dovydas Gelmanas}
+\institute{Software Engineering course project}
+\date{24 November 2026}
+
+\begin{document}
+
+%% The cover is counted (it shows no number), so the number printed on a slide is
+%% its page in the PDF and the slide number that build.py reports.
+\begin{frame}[plain]
+  \titlepage
+  \speak{Good morning. We are Group 9. This is our report on Sprint 1 of the Online Learning and Assessment System, LMS for short.}
+\end{frame}
+
+\deckcontents
+
+%% ============================================================= 1. Overview
+\decksection{Overview}{Project overview}
+
+\begin{frame}{\T{The problem}}
+  \speak{Today one university class uses four separate tools: Drive for materials, forms or paper for tests, a chat group for announcements and Excel for marks. Students have to look in many places, and lecturers spend time marking and copying marks. Our product puts all of this on one website.}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item One class uses \hl{four separate tools}: Drive, Google Forms, a chat group and Excel.
+        \item Students \hl{search in many places}; lecturers \hl{mark by hand} and copy marks between files.
+        \item Our product is \hl{one website} per class: materials, auto-graded tests, results and notifications.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \centering
+      \shot{app-dang-nhap.jpg}
+      \figcaption{Sign-in page of the running product.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{\T{What the product does}}
+  \speak{The product has seven feature groups. Sprint 1 built the three in red, the foundation: sign-in and access control, classes, and learning materials. Online tests and grading come in Sprint 2, results and notifications in Sprint 3. There are three kinds of users: Admin, lecturer and student.}
+  \tabcaption{The seven feature groups and the sprint that builds each one.}
+  \centering\small
+  \begin{tabular}{@{}llc@{}}
+    \toprule
+    \thead{Feature group} & \thead{What users can do} & \thead{Sprint} \\
+    \midrule
+    \hl{Sign-in \& access control} & Sign in; each role sees only its own part & \hl{1} \\
+    \hl{Classes \& enrollment}     & Create classes, assign lecturers, import students from Excel & \hl{1} \\
+    \hl{Learning materials}        & Upload, publish by week, students download & \hl{1} \\
+    Question bank \& tests         & Write questions, peer review, build and publish a test & 2 \\
+    Taking a test                  & Timer, autosave, automatic submission at the deadline & 2 \\
+    Grading \& results             & Automatic grading, published results, review requests & 2 -- 3 \\
+    Notifications \& audit         & In-app notifications, audit log, backup & 3 \\
+    \bottomrule
+  \end{tabular}
+  \par\vskip 5pt
+  {\footnotesize Three roles of users: \textbf{Admin}, \textbf{Lecturer}, \textbf{Student}.\par}
+\end{frame}
+
+\begin{frame}{\T{Architecture}}
+  \speak{Technically it is a three-tier web application. The browser runs the user interface, written in React. The interface calls an API written in NestJS. The data is in PostgreSQL. One Docker Compose command starts everything, and every push to GitHub is checked automatically.}
+  \fig[width=0.86\linewidth]{kien-truc.png}{Component diagram: browser (React) -- API (NestJS) -- database (PostgreSQL), started with Docker Compose.}
+\end{frame}
+
+\begin{frame}{\T{Roadmap}}
+  \speak{We work in Scrum: three sprints of two weeks each, after a preparation sprint. We measure work in story points, a measure of effort: the harder and longer a task, the more points. The whole project is 184 points. Today we have just finished Sprint 1 and Sprint 2 has started.}
+  \centering
+  \begin{tikzpicture}[
+      ph/.style={minimum height=1.05cm, minimum width=2.75cm, align=center, font=\footnotesize, text=white, inner sep=2pt},
+      de/.style={align=center, font=\scriptsize, text=hustblack, text width=2.6cm, inner sep=1pt}]
+    \node[ph, fill=deckgrey]                   (s0) at (0,0) {\textbf{Sprint 0}\\22 Oct -- 6 Nov};
+    \node[ph, fill=hustalert, right=4pt of s0] (s1) {\textbf{Sprint 1}\\9 -- 20 Nov};
+    \node[ph, fill=hustmain, right=4pt of s1]  (s2) {\textbf{Sprint 2}\\23 Nov -- 4 Dec};
+    \node[ph, fill=hustmain, right=4pt of s2]  (s3) {\textbf{Sprint 3}\\7 -- 18 Dec};
+    \node[ph, fill=deckgrey, right=4pt of s3]  (s4) {\textbf{Acceptance}\\21 -- 25 Dec};
+    \node[de, below=5pt of s0] {Feasibility study, backlog};
+    \node[de, below=5pt of s1] {Sign-in, classes, materials};
+    \node[de, below=5pt of s2] {Questions, online tests, auto-grading};
+    \node[de, below=5pt of s3] {Results, reviews, notifications};
+    \node[de, below=5pt of s4] {Acceptance test, final report};
+    \foreach \sprintnode/\points in {s0/15, s1/55, s2/57, s3/49, s4/8}{
+      \node[below=40pt of \sprintnode, font=\footnotesize\bfseries, text=hustmain] {\points\ points};
+    }
+    \node[above=3pt of s1, font=\scriptsize\bfseries, text=hustalert] {just finished};
+  \end{tikzpicture}
+  \figcaption{Project roadmap: three two-week sprints, 184 story points in total.}
+  \vskip 6pt
+  \begin{itemize}
+    \item A \hl{story point} measures effort: harder, longer work gets more points.
+  \end{itemize}
+\end{frame}
+
+%% From Sprint 2 on, section 1 has three slides: the feature table with a Status
+%% column, the roadmap with the current sprint marked, and "Since the last
+%% report" in place of "The problem" and "Architecture". Its form (the rows are
+%% examples, not facts):
+%%
+%% \begin{frame}{\T{Since the last report}}
+%%   \speak{In the last report we promised four changes. ...}
+%%   \tabcaption{What we said in the Sprint 1 report, and what happened.}
+%%   \centering\footnotesize
+%%   \begin{tabularx}{\linewidth}{@{}L{0.30\linewidth} L{0.14\linewidth} Y@{}}
+%%     \toprule
+%%     \thead{We said} & \thead{Result} & \thead{Evidence} \\
+%%     \midrule
+%%     Smaller pull requests, opened early & \hl{Kept} & 14 pull requests, the first on day 2 \\
+%%     Smaller tasks (2 -- 3 points)       & \hl{Not kept} & Development tasks of 5 to 13 points \\
+%%     \midrule
+%%     Change to the plan (22 Nov)         & Moved & Replacing a published test goes to Sprint 3 \\
+%%     \bottomrule
+%%   \end{tabularx}
+%% \end{frame}
+
+%% ============================================================= 2. Plan
+\decksection{Plan}{Sprint 1 plan and roles}
+
+\begin{frame}{\T{Sprint 1 goal}}
+  \speak{The goal of Sprint 1 had two parts. First, the documents: requirements, design and a prototype of the screens. Second, a working product: users sign in by role, the Admin creates a class and imports the student list, the lecturer publishes materials and the students open them. In total 15 tasks and 55 points, including 12 user stories.}
+  \begin{itemize}
+    \item \hl{Documents and design:} requirements (SRS v1), architecture, database, UI prototype.
+    \item \hl{Working product:}
+      \begin{itemize}
+        \item Users \textbf{sign in} and see only what their role allows.
+        \item The Admin \textbf{creates classes}, assigns lecturers and \textbf{imports students} from Excel.
+        \item Lecturers \textbf{publish materials}; students of the class open and download them.
+      \end{itemize}
+    \item Size: \hl{15 tasks, 55 points}, including \hl{12 user stories} (24 points).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{\T{Sprint backlog}}
+  \speak{These are the tasks of Sprint 1 with their owners. The first six are analysis and design, planned for the first week. The three development tasks, eight points each, are each done by one backend and one frontend developer. System testing comes last.}
+  \tabcaption{Sprint backlog: task, owner, story points and planned due date.}
+  \centering\footnotesize\renewcommand{\arraystretch}{1.0}
+  \begin{tabular}{@{}llcc@{}}
+    \toprule
+    \thead{Task} & \thead{Owner} & \thead{Points} & \thead{Due} \\
+    \midrule
+    Requirements analysis, SRS v1            & Long, Văn        & 5 & 11 Nov \\
+    UI prototype                             & My               & 5 & 13 Nov \\
+    Architecture and UML diagrams            & Văn, Kiên        & 3 & 12 Nov \\
+    Database design                          & Văn, Minh Hoàng  & 5 & 13 Nov \\
+    Project skeleton, GitHub, environment    & Kiên, Quân       & 2 & 13 Nov \\
+    Test plan and test cases                 & Dovydas          & 3 & 16 Nov \\
+    \hl{Sign-in \& access control}           & Văn, Quân        & 8 & 16 Nov \\
+    \hl{Classes \& enrollment}               & Kiên, My         & 8 & 16 Nov \\
+    \hl{Learning materials}                  & Minh Hoàng, Quân & 8 & 16 Nov \\
+    System testing and bug fixing            & Dovydas          & 3 & 18 Nov \\
+    Scrum meetings, two progress talks       & Long, whole team & 5 & 20 Nov \\
+    \midrule
+    \textbf{Total}                           &                  & \textbf{55} & \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{\T{Roles in each sprint}}
+  \speak{We are seven people, each with a clear role. The role stays the same through the project; only the feature changes. For example Minh Hoàng builds the backend of learning materials in Sprint 1, then the question bank and automatic grading in Sprint 2. Our rule: each feature is built by one backend and one frontend developer, checked by the tester, and every change is reviewed by someone else before it is merged.}
+  \tabcaption{Role of each member and main work per sprint (BE = backend, FE = frontend).}
+  \centering\scriptsize\renewcommand{\arraystretch}{1.0}
+  \begin{tabularx}{\linewidth}{@{}l L{0.2\linewidth} Y Y Y@{}}
+    \toprule
+    & \thead{Role} & \thead{Sprint 1} & \thead{Sprint 2} & \thead{Sprint 3} \\
+    \midrule
+    \textbf{Long} & Scrum Master, Product Owner & SRS v1, Scrum, progress talks & SRS v2, Scrum & Final SRS, user guides \\
+    \textbf{Văn} & Tech Lead, Project Manager & Design, database, sign-in (BE) & Taking a test (BE) & Review requests (BE) \\
+    \textbf{My} & UI/UX, frontend & Prototype, classes (FE) & Taking a test (FE) & Results, notifications (FE) \\
+    \textbf{Minh Hoàng} & Backend, database & Database, materials (BE) & Question bank, grading (BE) & Notifications (BE) \\
+    \textbf{Kiên} & Backend, DevOps & Skeleton, classes (BE) & Test setup (BE) & Results, audit log, backup (BE) \\
+    \textbf{Quân} & Frontend & Sign-in, materials (FE) & Questions and tests (FE) & Results, review requests (FE) \\
+    \textbf{Dovydas} & Tester (QA) & Test plan, system testing & Test rules, 30 users at once & Regression, acceptance testing \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+%% ============================================================= 3. Results
+\decksection{Results}{Sprint 1 results}
+
+\begin{frame}{\T{Summary}}
+  \speak{In short: we finished 54 of 55 points. The one point left is the daily progress tracking task, which is still marked in progress in our plan. All 12 user stories work. The documents and the design were all delivered on time in the first week. Our tester ran 64 test cases and all 64 pass. 19 pull requests were merged. The weak point: 19 points were finished one or two days after the sprint ended. The burndown part explains why.}
+  \large
+  \begin{itemize}
+    \item Done: \hl{54 / 55 points} (98\%); \hl{12 / 12 user stories} work.
+    \item SRS v1, architecture, database (38 tables), prototype, test plan: \hl{all on time}.
+    \item Testing: \hl{64 / 64 test cases pass}; \hl{19 pull requests} merged.
+    \item Weak point: \hl{19 points finished 1 -- 2 days late}, after the sprint ended on 20 Nov.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{\T{Documents and design}}
+  \speak{All the analysis and design work was delivered on time, between 9 and 16 November: the requirements document SRS version 1 with its use cases, the architecture with class and sequence diagrams, the database with 38 tables, the prototype of the screens, and a test plan of 64 test cases. On the right is the prototype of the class roster screen; you will see the real screen in a moment.}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item \hl{SRS v1:} use cases and requirements.
+        \item \hl{Design:} architecture, class and sequence diagrams.
+        \item \hl{Database:} 38 tables.
+        \item \hl{Test plan:} 64 test cases.
+        \item All delivered \hl{on time} (9 -- 16 Nov).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \centering
+      \shot{mau-danh-sach-lop.png}
+      \figcaption{UI prototype of the class roster screen.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{\T{Built: accounts and classes}}
+  \speak{From here on you see the running product. On the left, the Admin manages accounts: creates them, gives roles and suspends them. Users sign in with the university Microsoft account, the Admin with a password, and each role sees only its own part. On the right, the Admin creates classes; a class can be activated only when it has a responsible lecturer.}
+  \begin{columns}[t]
+    \begin{column}{0.485\textwidth}
+      \centering
+      \shot{app-tai-khoan.jpg}
+      \figcaption{The Admin manages accounts and roles.}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \centering
+      \shot{app-lop-hoc.jpg}
+      \figcaption{The Admin creates classes and assigns lecturers.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{\T{Built: roster and materials}}
+  \speak{On the left, the student list of a class: the Admin imports it from an Excel file and can suspend or withdraw a student. On the right, the lecturer uploads a material, each correction is a new version, and publishes it to the class week by week. Students see only the published materials of their own class.}
+  \begin{columns}[t]
+    \begin{column}{0.485\textwidth}
+      \centering
+      \shot{app-danh-sach-lop.jpg}
+      \figcaption{Class roster: students imported from Excel.}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \centering
+      \shot{app-cong-bo-hoc-lieu.jpg}
+      \figcaption{A lecturer uploads materials and publishes them by week.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% Demo slide. For a live demo, switch to the browser here. For a recorded demo,
+%% put the video on this slide in PowerPoint (Insert > Video) over the screenshot.
+\begin{frame}{\T{Demo}}
+  \speak{Now the demo. We follow one flow from start to end. The Admin signs in and creates a class. The Admin assigns the lecturer and imports the student list from Excel. The lecturer uploads a material and publishes it for week one. Then a student of the class opens it, and a student of another class is refused, even with the direct link.}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}
+      \begin{enumerate}
+        \item The Admin signs in and \hl{creates a class}.
+        \item The Admin assigns the lecturer and \hl{imports students} from Excel.
+        \item The lecturer uploads a material and \hl{publishes} it for week 1.
+        \item A student of the class \hl{opens it}; a student of another class is \hl{refused}.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \shot{app-sinh-vien-hoc-lieu.jpg}
+      \figcaption{End of the flow: the student sees the published material.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{\T{Testing}}
+  \speak{On testing: Dovydas ran all 64 test cases on the latest main branch on 22 November. All 64 pass. Three small bugs remain in the user interface, for example a line of text that does not match the role; they expose no data and break no function. Besides the manual tests, 529 automated tests run on every push, and they cover 92 percent of the core code. One note: we do not have admin rights on the university's Microsoft accounts, so Microsoft sign-in is tested against a stand-in sign-in server.}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}
+      \tabcaption{Result of the 64 system test cases (22 Nov).}
+      \centering\small
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        \thead{Feature group} & \thead{Pass} & \thead{Fail} \\
+        \midrule
+        Sign-in \& access control & 21 & 0 \\
+        Classes \& enrollment     & 24 & 0 \\
+        Learning materials        & 19 & 0 \\
+        \midrule
+        \textbf{Total}            & \textbf{64} & \textbf{0} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item \hl{64 / 64 pass}; 3 small interface bugs remain.
+        \item \hl{529 automated tests} run on every push to GitHub.
+        \item They cover \hl{92\%} of the core code (target 80\%).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{\T{Contribution of each member}}
+  \speak{This table lists what each member did in Sprint 1, with the pull request numbers on GitHub so that it can be checked.}
+  \tabcaption{Work done in Sprint 1 and the matching pull requests (PR) on GitHub.}
+  \centering\footnotesize
+  \begin{tabularx}{\linewidth}{@{}l Y l@{}}
+    \toprule
+    \thead{Member} & \thead{Work done} & \thead{PR} \\
+    \midrule
+    Hoàng Bảo Long       & SRS v1, Scrum meetings, plan updates, two progress talks & -- \\
+    Nguyễn Lê Hiểu Văn   & SRS, architecture, database; sign-in backend; API and Admin pages of classes; CI; reviews & \#1, \#12, \#13, \#18 -- \#20 \\
+    Nguyễn Trà My        & Prototype; frontend of classes and the roster & \#2, \#16 \\
+    Nguyễn Lê Minh Hoàng & Database design; backend of learning materials & \#14 \\
+    Phạm Trung Kiên      & Backend skeleton, sample data, CI; class and enrollment logic & \#7, \#8, \#9 \\
+    Nguyễn Hồng Quân     & Frontend of sign-in, accounts and materials & \#11 \\
+    Dovydas Gelmanas     & Test plan; ran the 64 cases; test report; reviews & \#17, \#22 \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+%% ============================================================= 4. Burndown
+\decksection{Burndown}{Burndown chart}
+
+\begin{frame}{\T{Sprint 1 chart}}
+  \speak{This is the burndown chart: the points still open on each day. The grey dashed line is the ideal, an even decrease. The blue line is the plan, from the due date of each task. The red line is what happened. In the first week the red line follows the plan. From 16 November it stays flat at about 30 points. At the end of the last day, 20 November, 20 points were still open. We finished them in the next two days; one point is left.}
+  \begin{columns}[c]
+    \begin{column}{0.68\textwidth}
+      \centering
+      \burndownchart[width=0.9\linewidth]{data/burndown.csv}[{\burndownend{10}{sprint ends (20 Nov)}}]
+    \end{column}
+    \begin{column}{0.29\textwidth}
+      \small
+      \begin{itemize}
+        \item Week 1: \hl{on plan}.
+        \item 16 -- 19 Nov: \hl{flat} at about 30 points.
+        \item End of 20 Nov: \hl{20 points} left.
+        \item 22 Nov: \hl{1 point} left.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \figcaption{Story points left per day (source: Burndown tab of the team's plan).}
+\end{frame}
+
+\begin{frame}{\T{Why the actual line stays flat}}
+  \speak{Why is the red line flat? Three reasons. First, the three development tasks were too big, eight points each, and points only count when a task is completely done; most of the code was written, but the chart did not move. Second, for us done means reviewed, tested and merged; this time the review found a real security problem in sign-in, so we fixed it before merging. Third, the parts depended on each other: materials waited for sign-in, and testing waited for all three. The lesson: split work into tasks of two or three points.}
+  \begin{itemize}
+    \item \hl{Tasks too big:} 3 development tasks of 8 points; points count only when a task is \textbf{fully done}.
+    \item \hl{``Done'' means} reviewed, tested and merged. Review found a real security problem, fixed first.
+    \item \hl{Parts waited for each other:} materials for sign-in; testing for all three.
+  \end{itemize}
+  \vskip 2pt
+  \tabcaption{The four tasks that finished after their due date.}
+  \centering\footnotesize
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    & \thead{Sign-in} & \thead{Materials} & \thead{Classes} & \thead{Testing} \\
+    \midrule
+    Due $\rightarrow$ done & 16 $\rightarrow$ 20 Nov & 16 $\rightarrow$ 21 Nov & 16 $\rightarrow$ 22 Nov & 18 $\rightarrow$ 22 Nov \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+%% ============================================================= 5. Next
+\decksection{Next}{Lessons and next sprint}
+
+\begin{frame}{\T{Difficulties and lessons}}
+  \speak{These are the blockers we recorded during the sprint, what we did, and what we change in Sprint 2. The last row matters most: when the tester started, 25 of the 64 cases could not run, because the classes feature had its logic but no API for the interface to call. We added it in one day and the rerun passed all 64. So in Sprint 2 we connect backend and frontend from the middle of the sprint and test each part as soon as it is merged.}
+  \tabcaption{Blockers recorded by the team, how they were closed, and the change for Sprint 2.}
+  \centering\footnotesize\renewcommand{\arraystretch}{1.0}
+  \begin{tabularx}{\linewidth}{@{}L{0.29\linewidth} Y L{0.25\linewidth}@{}}
+    \toprule
+    \thead{Difficulty} & \thead{What we did} & \thead{Change for Sprint 2} \\
+    \midrule
+    Unclear where the database is kept (16 Nov) & SQL files in the repository, run with Docker Compose. Closed in 1 day. & Settle setup at sprint planning \\ \addlinespace
+    Review asked for changes in 3 large pull requests & Fixed the findings, added tests, then merged. & \hl{Smaller pull requests}, opened early \\ \addlinespace
+    Materials had to wait for sign-in & Merged sign-in first, connected materials the next day. & \hl{Smaller tasks} (2 -- 3 points) \\ \addlinespace
+    Classes had no API: \hl{25 / 64} test cases could not run & Added the API and Admin pages in one day. Rerun: \hl{64 / 64 pass}. & \hl{Connect and test early} \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{\T{Sprint 2 plan}}
+  \speak{Sprint 2 runs from 23 November to 4 December, with 57 points. The goal is online tests with automatic grading: lecturers write questions and publish a timed test, students take it online with autosave and automatic submission at the deadline, and the system grades it at once. The biggest risk is the timer and autosave, so we build a prototype of that part first.}
+  \begin{itemize}
+    \item When: \hl{23 Nov -- 4 Dec}, size \hl{57 points}.
+    \item Goal: \hl{online tests with automatic grading}.
+      \begin{itemize}
+        \item Lecturers write questions, build and publish a timed test.
+        \item Students take the test: timer, \textbf{autosave}, \textbf{automatic submission} at the deadline.
+        \item The system \textbf{grades automatically} on submission.
+      \end{itemize}
+    \item Biggest risk: \hl{timer and autosave} $\rightarrow$ a prototype before the real code.
+  \end{itemize}
+\end{frame}
+
+%% ============================================================= End
+\deckthanks[Thank you for listening. We are happy to take your questions.]
+  {Thank you!}{Questions}
+
+\end{document}
