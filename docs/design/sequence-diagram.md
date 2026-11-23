@@ -33,6 +33,10 @@ Sơ đồ 1, 4 và 5 được vẽ lại ngày 2026-11-12 theo Quyết định. 
 - **4, 5, 6:** cùng cách chia tầng, tên controller và service là tên tạm; lớp thiết kế của các luồng này được làm chi tiết ở Sprint 2 và Sprint 3, dòng phụ đề trên hình ghi rõ điều đó. Sơ đồ 5 có thêm `:GradingService` chấm bài sau khi nộp
 - **Chú giải:** thêm mục đối tượng có gạch chân và một dòng giải thích các khung `alt`, `opt`, `loop`, `par`
 
+## Thay đổi ngày 2026-11-23
+
+- **5 Làm bài và nộp bài (F5.1):** nộp bài không còn gọi `:GradingService`. Chấm là một job riêng của `:Scheduler`, chạy 10 giây một lần (`gradePending()`), tạo Result v1 cho mỗi lượt đã chốt mà chưa có kết quả. Nhờ vậy chấm chậm hoặc lỗi không làm chậm hay hủy việc nộp bài, và lượt chưa chấm được lấy lại ở lần chạy sau (SRS v2, UC-42). `:Scheduler` giờ ghi "timer jobs" vì nó chạy cả job tự nộp (30 giây) lẫn job chấm
+
 ## Sáu luồng
 
 | Sơ đồ | Chức năng | Luật chính |

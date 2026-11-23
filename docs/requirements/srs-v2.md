@@ -53,11 +53,11 @@ Actors. Responsible Lecturer and Lead Lecturer specialize Lecturer; they are des
 | UC-40 | Submit attempt | Student | F4.4 | US-4.4 |
 | UC-41 | Submit overdue attempt | Scheduler (time) | F4.4 | US-4.4 |
 | UC-42 | Grade attempt automatically | none (included by UC-40 and UC-41) | F5.1 | US-5.1 |
-| UC-43 | Cancel assessment | Responsible Lecturer | none of its own (decision of 14 Nov 2026) | none (feature 006, story 6) |
+| UC-43 | Cancel assessment | Responsible Lecturer | none of its own | none (feature 006, story 6) |
 | UC-44 | Retire question version | Lecturer with the manage permission | F3.3 | none; Sprint 3 |
 | UC-45 | Archive question | Lecturer with the author permission | F3.2 | none; Sprint 3 |
 
-UC-26 to UC-42 are on Use Case Diagram 2. UC-43 to UC-45 come from decisions made after the diagram was drawn; the diagram is updated with plan task 2.5. The diagram also shows "Record assessment exception" (F4.5); it belongs to Sprint 3 and has no code in this version.
+UC-26 to UC-45 are on Use Case Diagram 2. UC-43 to UC-45 were added to the diagram on 23 Nov 2026: cancel and retire come from the feature specifications, archive from the decision of 14 Nov 2026. The diagram also shows "Record assessment exception" (F4.5); it belongs to Sprint 3 and has no code in this version.
 
 UC-34, UC-44 and UC-45 are built in Sprint 3 (decided on 22 Nov 2026). Their specifications are an outline that the next version of this document completes.
 
@@ -93,10 +93,10 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 | Actors | Admin |
 | Trigger | A course needs a bank of questions. |
 | Preconditions | The actor is signed in as an Admin. The course exists. |
-| Postconditions | The bank exists for the course with a name that is unique in the course. No lecturer sees it until a permission is granted (UC-27). The course of a bank never changes. |
+| Postconditions | The bank exists for the course with a name that is unique in the course. No lecturer sees it until a permission is granted (UC-27). The course of a bank never changes. The Admin sees only the name, the course and the grants of a bank: a request of an Admin for its questions is answered "Not allowed". |
 | Basic flow | 1. Admin: opens the question banks and chooses to create a bank.<br>2. System: shows the form with the courses.<br>3. Admin: chooses the course and enters a name and, optionally, a description.<br>4. System: checks that the name is not used in the course.<br>5. System: saves the bank and lists it with its course. |
 | Alternative flows | None. |
-| Exceptions | 1a. The actor is not an Admin: the system answers "Not allowed" and changes nothing.<br>4a. The name is already used in the course: the system refuses with that message. The same name in another course is accepted.<br>5a. The Admin opens the questions of a bank: the system answers "Not allowed"; the Admin sees only the name, the course and the grants of a bank. |
+| Exceptions | 1a. The actor is not an Admin: the system answers "Not allowed" and changes nothing.<br>4a. The name is already used in the course: the system refuses with that message. The same name in another course is accepted. |
 
 | UC-27 | Grant bank permission (F3.1) |
 |---|---|
@@ -118,7 +118,7 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 | Postconditions | The question exists in the bank with version 1 in the state draft, written by the lecturer. It cannot be used in an assessment until a version is approved (UC-30). |
 | Basic flow | 1. Lecturer: opens the bank and chooses "New question".<br>2. System: shows the form.<br>3. Lecturer: chooses the type (single choice, multiple answers, true/false or fill in the blank) and enters the prompt, the answer key of the type and, optionally, a topic and feedback.<br>4. System: checks the answer key of the type.<br>5. System: saves the question with version 1 as a draft and the lecturer as its author.<br>6. System: shows the question in the bank. |
 | Alternative flows | 3a. True/false: the lecturer only marks "True" or "False" as correct; the system stores the two fixed options.<br>3b. Fill in the blank: the lecturer enters the accepted answers and sets whether upper and lower case matter and whether extra spaces are ignored. |
-| Exceptions | 1a. The lecturer holds only the use permission, or none: the system answers "Not allowed" and changes nothing.<br>4a. Single choice with fewer than two options, no correct option or more than one correct option: the system refuses and stores nothing.<br>4b. Multiple answers with fewer than two options, more than five options or no correct option: the system refuses and stores nothing.<br>4c. Fill in the blank without an accepted answer, with the same accepted answer twice, or with an accepted answer of white space only: the system refuses and stores nothing. |
+| Exceptions | 1a. The lecturer holds no permission on the bank: the system answers "Not allowed" and changes nothing.<br>1b. The lecturer holds only the use permission: the system refuses.<br>4a. Single choice with fewer than two options, more than ten options, no correct option or more than one correct option: the system refuses and stores nothing.<br>4b. Multiple answers with fewer than two options, more than five options or no correct option: the system refuses and stores nothing.<br>4c. Fill in the blank without an accepted answer, with the same accepted answer twice, or with an accepted answer of white space only: the system refuses and stores nothing. |
 
 | UC-29 | Edit question (F3.2) |
 |---|---|
@@ -129,7 +129,7 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 | Postconditions | A new version with the next version number exists as a draft, with the saving lecturer as its author. Earlier versions are unchanged; an approved version keeps its content, its answer key and its state. An assessment keeps the version it contains. |
 | Basic flow | 1. Lecturer: opens a question and chooses "Edit".<br>2. System: shows the form; the type is shown as fixed text.<br>3. Lecturer: changes the prompt, the answer key or the feedback and saves.<br>4. System: checks the answer key (same rules as UC-28, step 4).<br>5. System: stores the content as a new draft version with the next version number.<br>6. System: shows the versions of the question with number, state, author, reviewer and dates. |
 | Alternative flows | None. |
-| Exceptions | 1a. The lecturer holds only the use permission: the system answers "Not allowed" and changes nothing.<br>3a. The lecturer needs another type: the type cannot be changed; the lecturer creates a new question of the right type (UC-28).<br>5a. Another lecturer saved a version of the same question at the same moment: one version is stored; the other lecturer is told that a version was just saved and to reload.<br>5b. The permission was revoked while the form was open: the system answers "Not allowed" and stores nothing. |
+| Exceptions | 1a. The lecturer holds only the use permission: the system refuses and changes nothing.<br>3a. The lecturer needs another type: the type cannot be changed; the lecturer creates a new question of the right type (UC-28).<br>5a. Another lecturer saved a version of the same question at the same moment: one version is stored; the other lecturer is told that a version was just saved and to reload.<br>5b. The permission was revoked while the form was open: the system answers "Not allowed" and stores nothing. |
 
 | UC-30 | Review question version (F3.3) |
 |---|---|
@@ -137,10 +137,10 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 | Actors | Lecturer with the manage permission, not the author |
 | Trigger | A draft version waits for review. |
 | Preconditions | The actor is signed in as a lecturer with a current manage permission on the bank. The version is a draft and was written by another lecturer. |
-| Postconditions | The version is approved; the reviewer and the time are recorded. It is offered when questions are selected for an assessment. It can never be changed. |
+| Postconditions | The version is approved; the reviewer and the time are recorded. It is offered when questions are selected for an assessment. Its content can never be changed. |
 | Basic flow | 1. Lecturer: opens a question of the bank.<br>2. System: shows its versions with content, answer key, author and state.<br>3. Lecturer: reads a draft version and chooses "Approve".<br>4. System: checks that the lecturer holds the manage permission, is not the author of the version, and that the version is a draft.<br>5. System: sets the version to approved and records the reviewer and the time.<br>6. System: shows the version as approved. |
-| Alternative flows | 2a. The version is of the type multiple answers: the system shows every option in its order with each correct option marked, and the note that a student gets the mark only by ticking exactly the marked options.<br>3a. The reviewer does not accept the version: there is no reject and no review note; the version stays a draft and the author saves a corrected version (UC-29).<br>5a. The question already has an approved version: both versions are approved and both can be selected. |
-| Exceptions | 4a. The reviewer is the author of the version: the system refuses with the message that the author cannot approve their own version; the version stays a draft.<br>4b. The lecturer holds only the author or use permission, or lost the manage permission before approving: the system refuses.<br>4c. The version is already approved or retired: the system refuses and changes nothing. |
+| Alternative flows | 2a. The version is of the type multiple answers: the system shows every option in its order with each correct option marked, and the note that a student gets the mark only by ticking exactly the marked options.<br>5a. The question already has an approved version: both versions are approved and both can be selected. |
+| Exceptions | 3a. The reviewer does not accept the version: there is no reject and no review note; the version stays a draft and the author saves a corrected version (UC-29).<br>4a. The reviewer is the author of the version: the system refuses with the message that the author cannot approve their own version; the version stays a draft.<br>4b. The lecturer holds only the author or use permission, or lost the manage permission before approving: the system refuses.<br>4c. The version is already approved or retired: the system refuses and changes nothing. |
 
 | UC-31 | Create assessment (F3.4) |
 |---|---|
@@ -151,7 +151,7 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 | Postconditions | The assessment exists as a draft with its settings and its questions in the order set by the lecturer. Only the lecturers of the class see it. |
 | Basic flow | 1. Lecturer: opens the assessments of the class and creates an assessment.<br>2. Lecturer: enters title, instructions, kind, purpose, opening and closing time, duration, number of attempts and score rule.<br>3. System: checks the settings and saves the assessment as a draft.<br>4. Lecturer: adds approved question versions from a bank, each with its marks.<br>5. System: checks each question, places it after the existing ones and shows the number of questions and the total marks.<br>6. Lecturer: changes the marks of a question, removes a question or moves a question to another place.<br>7. System: saves the change and shows the new order and totals to every lecturer of the class. |
 | Alternative flows | 2a. The times and the duration are left empty: the draft is saved; they are needed before publication.<br>6a. Another lecturer of the class changes the settings or the questions of the draft: the system saves the change. |
-| Exceptions | 1a. The actor is a lecturer without a teaching assignment in the class, a student or an Admin: the system answers "Not allowed" and changes nothing.<br>1b. The class is closed: the system refuses.<br>3a. The closing time is not after the opening time, the duration is outside 1 to 600 minutes, the number of attempts is outside 1 to 100, a midterm or final is of kind practice, an assessed activity has more than one attempt, or a practice assessment has the score rule "latest": the system refuses with the reason.<br>5a. The question is already in the assessment in any version, the version is a draft or retired, the bank belongs to another course, the question is archived, or the marks are not greater than 0: the system refuses.<br>5b. The lecturer holds no permission on the bank of the version: the system answers "Not allowed".<br>6b. The assessment is no longer a draft: the system refuses every change.<br>6c. The new order does not name every question of the draft exactly once: the system refuses with the message to reload. |
+| Exceptions | 1a. The actor is a lecturer without a teaching assignment in the class, a student or an Admin: the system answers "Not allowed" and changes nothing.<br>1b. The class is closed: the system refuses.<br>3a. The closing time is not after the opening time, the duration is outside 1 to 600 minutes, the number of attempts is outside 1 to 100, a midterm or final is of kind practice, an assessed activity has more than one attempt, or a practice assessment has the score rule "latest": the system refuses with the reason.<br>3b. The exam has a recorded window and the opening or closing time lies outside it: the system refuses.<br>5a. The question is already in the assessment in any version, the version is a draft or retired, the bank belongs to another course, the question is archived, or the marks are not greater than 0: the system refuses.<br>5b. The lecturer holds no permission on the bank of the version: the system answers "Not allowed".<br>6b. The assessment is no longer a draft: the system refuses every change.<br>6c. The new order does not name every question of the draft exactly once: the system refuses with the message to reload. |
 
 | UC-32 | Record exam window (F3.5) |
 |---|---|
@@ -162,7 +162,7 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 | Postconditions | The exam has a window with a start and a later end, recorded with the Admin. The opening and closing times of the exam lie inside it. The change is in the audit trail. |
 | Basic flow | 1. Admin: opens the exams of a class.<br>2. System: lists the exams with title, purpose, state, opening and closing time and window, never with their questions.<br>3. Admin: chooses an exam and enters the start and the end of the window.<br>4. System: checks that the end is after the start and that the scheduled times of the exam, if set, lie inside the window.<br>5. System: stores the window with the Admin who recorded it.<br>6. System: shows the window on the exam to the Admin and to the lecturers of the class. |
 | Alternative flows | 3a. The exam already has a window: the Admin changes it; the system runs the same checks.<br>3b. The exam is pending approval or approved: the window is recorded as long as the scheduled times lie inside it. |
-| Exceptions | 1a. The actor is a lecturer or a student: the system answers "Not allowed" and changes nothing.<br>2a. The Admin asks for the questions or answer keys of an exam: the system answers "Not allowed".<br>3c. The assessment is a weekly quiz or a practice assessment: the system refuses.<br>3d. The exam is published or cancelled: the system refuses.<br>4a. The scheduled times lie outside the window: the system refuses with that message. |
+| Exceptions | 1a. The actor is a lecturer or a student: the system answers "Not allowed" and changes nothing.<br>2a. The Admin asks for the questions or answer keys of an exam: the system answers "Not allowed".<br>3c. The assessment is a weekly quiz or a practice assessment: the system refuses.<br>3d. The exam is published or cancelled: the system refuses.<br>4a. The scheduled times lie outside the window: the system refuses with that message.<br>4b. The end of the window is not after its start: the system refuses. |
 
 | UC-33 | Publish assessment (F3.6) |
 |---|---|
@@ -195,7 +195,7 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 | Postconditions | Approved: the exam is in the state approved and the responsible lecturer can publish it (UC-33). Rejected: the exam is a draft again and the lecturers of the class see the reason. Every request is kept with its decision; a decision is never changed. Each step is in the audit trail. |
 | Basic flow | 1. Lecturer of the class: submits the draft exam for approval.<br>2. System: checks the exam, sets it to pending approval and records who submitted it and when.<br>3. Lead Lecturer: opens "Exam approvals" and chooses the exam.<br>4. System: shows its settings, questions and answer keys, also when the lead lecturer has no teaching assignment in the class and no permission on the question bank.<br>5. Lead Lecturer: approves the exam.<br>6. System: sets the exam to approved and records who decided and when. |
 | Alternative flows | 3a. A lecturer of the class withdraws the pending exam: the exam is a draft again, its request is shown as withdrawn and the lead lecturer no longer sees it; the lecturer changes the exam and submits it again.<br>5a. The lead lecturer rejects the exam with a reason: the request is rejected, the exam is a draft again and the lecturers of the class see the reason; a new submission creates a new request.<br>6a. An approved exam needs a change before publication: a lecturer of the class returns it to draft; the earlier approval no longer counts and a new request must be approved. |
-| Exceptions | 1a. The assessment is a weekly quiz or a practice assessment: the system refuses with the message that only midterm and final exams are approved.<br>2a. The exam has no question, or its times or duration are missing: the system refuses and names the missing part.<br>2b. A lecturer changes an exam that is pending approval or approved: the system refuses.<br>3b. The actor is not the lead lecturer of that subject group: no request is shown and the decision is refused.<br>3c. The lead lecturer opens an exam of the subject group that was never submitted: the system answers "Not allowed".<br>5b. The lead lecturer rejects without a reason: the system refuses.<br>5c. The request is already decided, or the exam was withdrawn: the system refuses; the first decision is unchanged. |
+| Exceptions | 1a. The assessment is a weekly quiz or a practice assessment: the system refuses with the message that only midterm and final exams are approved.<br>2a. The exam has no question, or its times or duration are missing: the system refuses and names the missing part.<br>2b. A lecturer changes an exam that is pending approval or approved: the system refuses.<br>3b. The actor is not the lead lecturer of that subject group: no request is shown and the decision is refused.<br>3c. The lead lecturer opens an exam of the subject group that was never submitted: the system answers "Not allowed".<br>3d. A lecturer tries to withdraw an exam that is a draft, approved, published or cancelled, or the actor is a lecturer of another class or a lead lecturer who does not teach the class: the system refuses.<br>5b. The lead lecturer rejects without a reason: the system refuses.<br>5c. The request is already decided, or the exam was withdrawn: the system refuses; the first decision is unchanged. |
 
 | UC-36 | View upcoming assessments (F4.1) |
 |---|---|
@@ -206,7 +206,7 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 | Postconditions | The list is shown. Nothing changes. |
 | Basic flow | 1. Student: opens "Assessments".<br>2. System: finds the published assessments of the classes in which the student has an active enrollment.<br>3. System: lists each one with title, class, kind, opening and closing time, duration, attempts allowed, used and left, score rule and instructions.<br>4. System: marks each one "Upcoming", "Open" or "Closed" by the server's time.<br>5. System: offers "Start" for an open assessment with attempts left, and "Resume" when the student has an attempt in progress. |
 | Alternative flows | 2a. No assessment is published for the student: the system shows an empty list with the message that no assessment is available yet.<br>2b. The enrollment is no longer active and the student has an attempt in progress: that assessment is still listed with "Resume"; the other assessments of the class are not listed. |
-| Exceptions | 3a. The student opens by its address an assessment that is not published, or one of a class without an enrollment of the student: the system answers "Not allowed". |
+| Exceptions | 1a. The student opens by its address an assessment that is not published, or one of a class without an enrollment of the student: the system answers "Not allowed". |
 
 | UC-37 | Start attempt (F4.2) |
 |---|---|
@@ -239,7 +239,7 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 | Postconditions | The stored answer of the question is the student's latest change. "Saved" is shown only for an answer that the server confirmed. Saved answers survive a reload, another device and a restart of the server. |
 | Basic flow | 1. Student: selects an option or types an answer.<br>2. System: shows "Saving" and sends the change to the server.<br>3. System: checks that the attempt is in progress, that its deadline has not passed and that the answer fits the question.<br>4. System: stores the answer and confirms it with the time of the save.<br>5. System: shows "Saved" with the time of the last confirmed save. |
 | Alternative flows | 1a. A multiple-answers question: the student ticks or unticks options; the whole set of ticked options is saved as one answer.<br>1b. The student removes an answer: the question is saved as unanswered.<br>2a. The connection is lost: the answer stays on the screen with "Not saved"; the system retries until the answer is stored or the attempt closes, then shows "Saved" without any action by the student.<br>4a. Two changes of the same answer arrive in the wrong order, or the same save arrives twice: the newer change is the stored answer; the older request is ignored without an error.<br>5a. The student leaves the page while an answer is "Saving" or "Not saved": the browser asks for confirmation; an answer that was not saved is lost on a reload. |
-| Exceptions | 3a. The deadline has passed or the attempt is already submitted: the system refuses, stores nothing, shows "Not saved" and tells the student that the attempt is closed.<br>3b. The save names an option of another question, a question outside the assessment, or a text for a choice question: the system refuses and stores nothing.<br>3c. The assessment was cancelled: the system refuses and the screen shows "This assessment was cancelled".<br>3d. The actor is another student, a lecturer or an Admin: the system answers "Not allowed". |
+| Exceptions | 3a. The deadline has passed or the attempt is already submitted: the system refuses, stores nothing, shows "Not saved" and tells the student that the attempt is closed.<br>3b. The save names an option of another question, a question outside the assessment, or a text for a choice question: the system refuses and stores nothing.<br>3c. The assessment was cancelled: the system refuses and the screen shows "This assessment was cancelled".<br>3d. The actor is another student, a lecturer or an Admin: the system answers "Not allowed".<br>3e. A text answer is longer than 1,000 characters: the system refuses with the limit in the message. |
 
 | UC-40 | Submit attempt (F4.4) |
 |---|---|
@@ -247,10 +247,10 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 | Actors | Student |
 | Trigger | The student chooses "Submit". |
 | Preconditions | The actor is signed in as the student of the attempt. The attempt is in progress. |
-| Postconditions | The attempt is submitted with the server's time and is finalized exactly once. No answer can change. The student has a confirmation and one notification. The attempt is graded (UC-42). |
-| Basic flow | 1. Student: chooses "Submit".<br>2. System: shows a dialog with the number of unanswered questions.<br>3. Student: confirms.<br>4. System: finalizes the attempt as submitted with the server's time.<br>5. System: shows the confirmation with the state, the time and the number of answered questions, and creates a notification for the student.<br>6. System: grades the attempt (UC-42). |
-| Alternative flows | 2a. Some answers are "Not saved": the dialog says which ones, and that they do not count unless saving succeeds first.<br>4a. The submission is sent again (double click, retry): the system returns the same confirmation; the time does not change and no second notification is created.<br>4b. The deadline passed before the submission arrived: the attempt is recorded as submitted automatically; the confirmation is the same.<br>5a. The student opens the finalized attempt later: the system shows the confirmation only. |
-| Exceptions | 1a. The actor is another student, a lecturer or an Admin: the system answers "Not allowed".<br>4c. The assessment was cancelled: nothing is submitted; the attempt is cancelled and the screen shows "This assessment was cancelled".<br>4d. A save arrives while the submission is processed: the answer is part of the submitted attempt, or it is refused and shown as "Not saved"; it is never stored after the finalization. |
+| Postconditions | The attempt is submitted with the server's time and is finalized exactly once. No answer can change. The student has a confirmation and one notification. The attempt is available for grading; UC-42 gives the result within 60 seconds. |
+| Basic flow | 1. Student: chooses "Submit".<br>2. System: shows a dialog with the number of unanswered questions.<br>3. Student: confirms.<br>4. System: finalizes the attempt as submitted with the server's time.<br>5. System: shows the confirmation with the state, the time and the number of answered questions, and creates a notification for the student.<br>6. System: leaves the finalized attempt to grading (UC-42), which runs separately from the submission. |
+| Alternative flows | 2a. Some answers are "Not saved": the dialog says which ones, and that they do not count unless saving succeeds first.<br>4a. The submission is sent again (double click, retry): the system returns the same confirmation; the time does not change and no second notification is created.<br>4b. The deadline passed before the submission arrived: the attempt is recorded as submitted automatically; the confirmation is the same.<br>4d. A save arrives while the submission is processed: the answer is part of the submitted attempt, or it is refused and shown as "Not saved"; it is never stored after the finalization.<br>4e. The student's enrollment stopped being active while the attempt ran: the attempt is finalized like any other; an audit entry and a notification tell the responsible lecturer that the enrollment was no longer active.<br>5a. The student opens the finalized attempt later: the system shows the confirmation only. |
+| Exceptions | 1a. The actor is another student, a lecturer or an Admin: the system answers "Not allowed".<br>4c. The assessment was cancelled: nothing is submitted; the attempt is cancelled and the screen shows "This assessment was cancelled". |
 
 | UC-41 | Submit overdue attempt (F4.4) |
 |---|---|
@@ -258,10 +258,10 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 | Actors | Scheduler (time) |
 | Trigger | The deadline of an attempt in progress passes. |
 | Preconditions | The attempt is in progress. The server time is after its deadline. |
-| Postconditions | The attempt is submitted automatically, with the answers saved until the deadline, within 60 seconds of the deadline. It is finalized exactly once. The student has a confirmation and one notification. The attempt is graded (UC-42). |
-| Basic flow | 1. Scheduler: starts the check for overdue attempts.<br>2. System: finds the attempts in progress whose deadline has passed.<br>3. System: finalizes each one as submitted automatically, with the answers saved until its deadline.<br>4. System: creates the confirmation and a notification for the student.<br>5. System: grades the attempt (UC-42). |
-| Alternative flows | 1a. The exam screen is open when the time left reaches zero: the attempt is finalized at once as submitted automatically and the student sees the confirmation.<br>2a. The server was stopped while deadlines passed: every overdue attempt is finalized within 60 seconds of the restart; no save was accepted after a deadline in the meantime.<br>3a. The student's enrollment stopped being active while the attempt ran: the attempt is finalized like any other; an audit entry and a notification tell the responsible lecturer that the enrollment was no longer active. |
-| Exceptions | 3b. The student submits at the same moment: the attempt is finalized once, with one time and one confirmation.<br>3c. The assessment was cancelled: the attempt is set to cancelled within 60 seconds and is not submitted; no confirmation and no result are created. |
+| Postconditions | The attempt is submitted automatically, with the answers saved until the deadline, within 60 seconds of the deadline. It is finalized exactly once. The student has a confirmation and one notification. The attempt is available for grading; UC-42 gives the result within 60 seconds. |
+| Basic flow | 1. Scheduler: starts the check for overdue attempts.<br>2. System: finds the attempts in progress whose deadline has passed.<br>3. System: finalizes each one as submitted automatically, with the answers saved until its deadline.<br>4. System: creates the confirmation and a notification for the student.<br>5. System: leaves the finalized attempt to grading (UC-42), which runs separately. |
+| Alternative flows | 1a. The exam screen is open when the time left reaches zero: the attempt is finalized at once as submitted automatically and the student sees the confirmation.<br>2a. The server was stopped while deadlines passed: every overdue attempt is finalized within 60 seconds of the restart; no save was accepted after a deadline in the meantime.<br>3a. The student's enrollment stopped being active while the attempt ran: the attempt is finalized like any other; an audit entry and a notification tell the responsible lecturer that the enrollment was no longer active.<br>3b. The student submits at the same moment: the attempt is finalized once, with one time and one confirmation. |
+| Exceptions | 3c. The assessment was cancelled: the attempt is set to cancelled within 60 seconds and is not submitted; no confirmation and no result are created. |
 
 | UC-42 | Grade attempt automatically (F5.1) |
 |---|---|
@@ -302,16 +302,18 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 | Actors | Lecturer with the author permission |
 | Trigger | A question should no longer be used. |
 | Preconditions | The actor is signed in as a lecturer with a current author or manage permission on the bank. The question is not archived. |
-| Postconditions | The question is marked archived with the time; the actor and the time are in the audit trail. It is no longer listed in the bank and no longer offered for new assessments. Its versions keep their content and state. An assessment that already contains it is unchanged. An archived question is not restored. |
+| Postconditions | The question is marked archived with the time; the actor and the time are in the audit trail. It is no longer listed in the bank and no longer offered for new assessments. Its versions keep their content and state. An assessment that already contains it is unchanged. An archived question is not restored. From then on a new version of it, or the approval of one of its drafts, is refused with the message that the question is archived. |
 | Basic flow | 1. Lecturer: opens a question and chooses to archive it.<br>2. System: asks for a confirmation.<br>3. Lecturer: confirms.<br>4. System: marks the question archived and records the time.<br>5. System: removes the question from the question list and from the questions that can be selected. |
 | Alternative flows | 5a. The filter "Archived" is on: the question is listed with the label "Archived" and can be read. |
-| Exceptions | 1a. The lecturer holds only the use permission: the system refuses.<br>4a. The question is already archived: the system refuses and changes nothing.<br>5b. A lecturer saves a new version of an archived question or approves one of its drafts: the system refuses with the message that the question is archived. |
+| Exceptions | 1a. The lecturer holds only the use permission: the system refuses.<br>4a. The question is already archived: the system refuses and changes nothing. |
 
 ## 4. Functional requirements
 
+The business rules named after a title are those that the acceptance criteria of the story cite in its feature specification.
+
 ### 4.1 Assessment preparation (BP3)
 
-**US-3.1 Question bank and access.** BR1, BR12, BR15, BR17.
+**US-3.1 Question bank and access.** BR1, BR12, BR17.
 - An Admin creates a question bank for exactly one course, with a name and an optional description. The name is unique in the course. The course of a bank never changes.
 - An Admin, or a lecturer with the manage permission on the bank, grants a lecturer one permission on it: use, author or manage.
 - Each level includes the lower ones. Use: read approved versions and select them into assessments. Author: also read all versions and write questions. Manage: also approve versions and grant permissions.
@@ -347,7 +349,7 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 - For a multiple-answers version the reviewer sees every option in its order with each correct option marked, and the note that the mark is given only when exactly the marked options are ticked.
 - Until UC-44 and UC-45 are built, no version is retired and no question is archived through the application.
 
-**US-3.4 Build an assessment.** BR4, BR6, BR16, BR17.
+**US-3.4 Build an assessment.** BR1, BR4, BR6, BR16, BR17.
 - A lecturer of the class creates an assessment with title, optional instructions, kind (practice or assessed), purpose (weekly quiz, midterm, final, other), opening time, closing time, duration, attempt limit and score rule (highest or latest).
 - A new assessment is a draft. Only the lecturers of the class see it. Times and duration may be empty in a draft.
 - An assessment belongs to one class for ever. No assessment is created in a closed class.
@@ -369,7 +371,7 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 - A midterm or final exam without a recorded window is not published. A window is refused for a weekly quiz or a practice assessment.
 - The Admin sees of an exam only title, purpose, state, opening and closing time and window, never its questions or answer keys.
 
-**US-3.6 Publish an assessment.** BR4, BR15, BR16, BR20.
+**US-3.6 Publish an assessment.** BR4, BR15, BR16, BR17, BR20, BR21.
 - Only the current responsible lecturer of the class publishes. Supporting lecturers, lecturers of other classes, students and Admins are refused.
 - Publication is refused unless the assessment has an opening time, a closing time, a duration, an attempt limit, a score rule and at least one question. The missing part is named.
 - A midterm or final exam is published only when the lead lecturer approved it and its window is recorded. Other assessments are published directly.
@@ -388,11 +390,13 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 - A decision records who decided and when, and is never changed.
 - While an exam is pending approval or approved, its questions, their order, marks, title, instructions, times and duration do not change.
 - A lecturer of the class withdraws an exam that is pending approval. The exam is a draft again, its request is shown as withdrawn and can no longer be decided. The lead lecturer is not notified.
+- A withdrawal is refused for an exam that is a draft, approved, published or cancelled, and for a lecturer of another class or a lead lecturer who does not teach the class.
+- Every step of the approval (submission, withdrawal, decision, return to draft) is recorded in the audit trail with the actor and the time.
 - A lecturer of the class returns an approved exam to draft. The earlier approval no longer counts; publication needs a new request and a new approval.
 - Every request is kept with its decision and reason and is shown to the lecturers of the class and to the lead lecturer.
 - The lead lecturer may decide an exam they wrote or an exam of a class they teach. Anyone else sees no request of the subject group and cannot decide it.
 
-**Cancel an assessment (UC-43, no story).** BR4, BR15, BR16, BR20.
+**Cancel an assessment (UC-43, no story).** BR4, BR16, BR20, BR21.
 - The responsible lecturer cancels a draft, an approved exam or a published assessment, with a reason. An exam that is pending approval is first withdrawn or decided.
 - Cancellation is final and deletes nothing. A cancelled assessment is not changed, published or submitted.
 - For a published assessment: no new attempt starts, the students of the class are notified, and submitted attempts keep their responses and results.
@@ -400,21 +404,21 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 - The audit trail shows who cancelled the assessment, when and why.
 - Until UC-34 is built, a mistake in a published assessment is handled by cancelling it and publishing a new one.
 
-**US-3.8 Replace a published assessment.** BR4. Moved to Sprint 3 on 22 Nov 2026.
+**US-3.8 Replace a published assessment.** BR4, BR16, BR17, BR20, BR21. Moved to Sprint 3 on 22 Nov 2026.
 - The outline is UC-34; the next version of this document gives the requirements.
 
 ### 4.2 Assessment participation (BP4)
 
-**US-4.1 Rules and dates of my assessments.** BR2, BR5, BR6, BR23.
+**US-4.1 Rules and dates of my assessments.** BR1, BR2, BR5, BR6, BR23.
 - A student sees the published assessments of the classes in which they have an active enrollment, with title, class, kind, opening and closing time, duration, attempts allowed, used and left, score rule and instructions.
-- Attempts allowed is the attempt limit of the assessment. Attempts used is every attempt the student ever started on it, also a cancelled one. Attempts left is the difference, never below 0.
+- Attempts allowed is the attempt limit of the assessment in this version; Sprint 3 adds extra attempts granted to the student. Attempts used is every attempt the student ever started on it, also a cancelled one. Attempts left is the difference, never below 0.
 - Each assessment is marked "Upcoming", "Open" or "Closed" by the server's time.
 - "Start" is offered only for an open assessment with attempts left. "Resume" is offered whenever the student has an attempt in progress.
 - Assessments that are drafts, pending approval, approved or cancelled are not listed. Assessments of other classes are not listed and their address answers "Not allowed".
 - A student whose enrollment is no longer active still sees an assessment on which they have an attempt in progress, with "Resume".
 - A student without any published assessment sees the message that no assessment is available yet.
 
-**US-4.2 Start or resume an attempt.** BR2, BR4, BR5, BR6, BR17, BR23.
+**US-4.2 Start or resume an attempt.** BR1, BR2, BR4, BR5, BR6, BR7, BR12, BR17, BR20, BR23.
 - A student starts an attempt on a published assessment of a class in which they have an active enrollment, while the class is active and the assessment is open.
 - A start is refused, with the reason, before the opening time, at or after the closing time, when no attempts are left, when the enrollment is not active, when the assessment is cancelled and when the class is closed.
 - A start is refused for a person who holds a permission on a question bank of the class's course. Lecturers and Admins cannot start an attempt.
@@ -424,11 +428,11 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 - The questions of an attempt, and the options of each single-choice and multiple-answers question, are shown in a shuffled order. The two options of a true/false question keep their order. The order is fixed for the whole attempt and each attempt has its own order.
 - After a reload, a closed browser, a lost connection or a change of device, the student gets the same attempt: the same questions in the same order, every saved answer and the time left by the server's clock.
 - The time left depends only on the deadline and the server's time, not on the clock of the device.
-- The student never receives which option is correct, how many options are correct, the accepted answers, the matching rules, the feedback or the lecturer's order.
+- The student never receives which option is correct, how many options are correct, the accepted answers, the matching rules or the feedback; during the attempt the student does not receive the lecturer's order either.
 - When the enrollment stops being active during an attempt, the attempt continues until its deadline. No new attempt starts.
 - A student opens only their own attempts. Any other attempt answers "Not allowed".
 
-**US-4.3 Answers saved with confirmation.** BR7.
+**US-4.3 Answers saved with confirmation.** BR4, BR7, BR12.
 - Every change of an answer is sent to the server. The screen shows "Saving", "Saved" or "Not saved" at all times.
 - "Saved" is shown only after the server confirmed that it stored the answer. The time of the last confirmed save is shown.
 - A save is stored only while the attempt is in progress and the server time is not after its deadline. There is no grace period.
@@ -443,7 +447,7 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 - Answers shown as "Saved" survive a reload, a change of device and a restart of the server.
 - Only the student of an attempt saves into it or reads it.
 
-**US-4.4 Submit and automatic submission.** BR4, BR7, BR20, BR23.
+**US-4.4 Submit and automatic submission.** BR4, BR7, BR10, BR12, BR20, BR23.
 - The student submits the attempt after a dialog that shows the number of unanswered questions and the answers that are not saved.
 - The attempt becomes submitted with the server's time. The student sees a confirmation with the state, the time and the number of answered questions, and gets one notification.
 - An attempt is finalized exactly once. A repeated submission returns the same confirmation and creates no second notification.
@@ -458,7 +462,7 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 
 ### 4.3 Automatic grading (BP5)
 
-**US-5.1 Objective answers graded automatically.** BR8, BR10, BR11.
+**US-5.1 Objective answers graded automatically.** BR8, BR11.
 - Every attempt that is submitted or submitted automatically is graded without any action by a user. An attempt in progress or a cancelled attempt is not graded.
 - The result exists within 60 seconds of the finalization, also when 30 attempts are finalized at the same moment, and within 60 seconds of the start after a stop of the server.
 - For each question the system uses the answer key and the matching rules of the version that the assessment contains, whatever happened to the question in the bank afterwards.
@@ -481,7 +485,7 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 
 ## 5. Behaviour models
 
-Four objects have a state that decides what users may do. No activity or state machine diagram exists for them yet: the diagram is added with plan task 2.5. Until then the tables below state the allowed changes and who makes them. No other change of state exists. The state names are those of the feature specifications.
+Five objects have a state that decides what users may do. No activity or state machine diagram exists for them yet: the diagram is added with plan task 2.5. Until then the tables below state the allowed changes and who makes them. No other change of state exists. The state names are those of the feature specifications.
 
 **Question version (UC-28 to UC-30, UC-44).** An approved or retired version never changes its content. A question, not a version, is archived (UC-45, Sprint 3).
 
@@ -521,7 +525,7 @@ Four objects have a state that decides what users may do. No activity or state m
 
 ![Sequence 4: prepare and publish an assessment](../design/images/sequence-4-soan-va-cong-bo-de.svg)
 
-**Sequence 5, take and submit an attempt (UC-37 to UC-42).** The server keeps the deadline, confirms every save, finalizes the attempt once and submits overdue attempts on a timer; a change of enrollment does not end an attempt in progress. The diagram draws grading as a direct step of the submission. The requirement is that grading runs separately from the submission (US-5.1); the diagram is updated with plan task 2.5.
+**Sequence 5, take and submit an attempt (UC-37 to UC-42).** The server keeps the deadline, confirms every save, finalizes the attempt once and submits overdue attempts on a timer; a change of enrollment does not end an attempt in progress. Since 23 Nov 2026 the diagram draws grading as a job of its own, started by the scheduler every 10 seconds and separate from the submission (US-5.1).
 
 ![Sequence 5: take and submit an attempt](../design/images/sequence-5-lam-bai-va-nop-bai.svg)
 
@@ -534,15 +538,15 @@ Interface requirements are given as designs, not as text. The sketches of versio
 | Question banks and their grants | Admin | UC-26, UC-27 |
 | Question banks (my banks) and the questions of a bank | Lecturer | UC-27, UC-28 |
 | Question editor | Lecturer | UC-28, UC-29 |
-| Question with its versions | Lecturer | UC-30 |
+| Question with its versions | Lecturer | UC-29, UC-30 |
 | Assessments of a class | Lecturer | UC-31 |
 | Assessment editor (settings, questions, totals, approval history) | Lecturer | UC-31, UC-33, UC-35, UC-43 |
 | Exam approvals and review of an exam | Lead Lecturer | UC-35 |
 | Exams of a class and their windows | Admin | UC-32 |
 | Assessments (my assessments) | Student | UC-36, UC-37, UC-38 |
-| Exam screen and confirmation | Student | UC-38, UC-39, UC-40 |
+| Exam screen and confirmation | Student | UC-37, UC-38, UC-39, UC-40 |
 
-UC-41 and UC-42 have no screen. The interface language is English. The exam screen always shows the time left and the save status (NFR8).
+UC-41 and UC-42 have no screen of their own; the confirmation of UC-41 is shown on the exam screen. The interface language is English. The exam screen always shows the time left and the save status (NFR8).
 
 ## 7. Non-functional requirements
 
@@ -556,7 +560,7 @@ NFR1–NFR12 of the System-wide Requirements Outline apply. For this version the
 | NFR4 Correctness | An attempt is finalized exactly once, also when the student submits while the time ends. |
 | NFR5 Security | Every request is checked on the server for role, teaching assignment or lead-lecturer designation, bank permission and the state of the object. Hiding a button is not enough. |
 | NFR6 Privacy | No student receives an answer key or the attempt of another student. No Admin receives a question or an answer key. |
-| NFR7 Auditability | Grants and revocations, publication, the steps of the approval, the exam window and cancellation are recorded with actor and time. |
+| NFR7 Auditability | Grants and revocations, publication, the steps of the approval, the exam window and cancellation are recorded with actor and time and, where a value changes, the old and new values. |
 | NFR8 Usability | The time left and the save status are visible at every moment of an attempt in current Chrome, Edge and Firefox on a laptop screen. After a reload the student is back on the questions within 5 seconds. |
 | NFR11 Maintainability | Every business rule of this version has an automated test. |
 
@@ -564,7 +568,7 @@ Automatic grading adds one bound: a finalized attempt has its result within 60 s
 
 ## 8. Data
 
-The entities of this version are the question bank, the bank grant, the question, the question version, the question option, the accepted answer, the assessment with its exam window, the assessment item, the assessment approval, the attempt, the response, the result and the result item mark. Notifications and audit entries are written by this version. See ERD 2 to ERD 5 and Database Design schemas 2 to 5. The question type multiple answers needs a requested change of the database, SCR-1, which lets a version of that type and a response with several ticked options be stored.
+The entities of this version are the question bank, the bank grant, the question, the question version, the question option, the accepted answer, the assessment with its exam window, the assessment item, the assessment approval, the attempt, the response, the result and the result item mark. Notifications and audit entries are written by this version. See ERD 2 to ERD 6 and the matching schemas of the Database Design. The question type multiple answers needs a requested change of the database, SCR-1, which lets a version of that type and a response with several ticked options be stored.
 
 ## 9. Decisions and remaining assumptions
 
@@ -608,16 +612,16 @@ Decisions of the Product Owner, the Scrum Master and the Tech Lead that shaped t
 36. 22 Nov 2026: an accepted answer of white space only is refused.
 37. 22 Nov 2026: no feature of Sprint 2 is coded before this document gives the use cases their codes.
 
-Changes to version 1. Later decisions changed these statements of version 1:
+Changes to version 1. Later decisions changed or extended these statements of version 1:
 
 1. Section 2 of version 1 says that no rule locks an account after failed sign-ins. Since 19 Nov 2026 the local sign-in of an e-mail is locked for 15 minutes after 5 failed attempts within 15 minutes, also for an e-mail without an account (BR22).
-2. Section 9, decision 9 of version 1 says that an Admin cannot suspend the own account or revoke the own Admin role. Since 19 Nov 2026 at least one active Admin always remains: the last active Admin cannot be suspended and cannot lose the Admin role (BR1).
+2. Section 9, decision 9 of version 1 (an Admin cannot suspend the own account or revoke the own Admin role) still holds. Added on 19 Nov 2026: at least one active Admin always remains, so the last active Admin cannot be suspended and cannot lose the Admin role, also when two Admins act on each other at the same moment (BR1).
 3. UC-20 and UC-21 of version 1 do not say what a new password does to the sessions of an account. Since 19 Nov 2026 a password reset ends the sessions of the account, and a password change ends its other sessions (BR22).
 
 Still open:
 
 1. The database change for the type multiple answers (section 8) is not merged yet.
-2. Use Case Diagram 2 does not show UC-43 to UC-45, Sequence 5 draws grading inside the submission, and no state diagram exists for this version; all three belong to plan task 2.5.
+2. No activity or state diagram exists for this version; it belongs to plan task 2.5. Use Case Diagram 2 and Sequence 5 were brought in line with this version on 23 Nov 2026.
 3. The designs of the screens of section 6 belong to plan task 2.4.
 
 Still an assumption:
@@ -625,3 +629,5 @@ Still an assumption:
 1. The text limits, the 2 to 10 options of a single-choice question and the 1 to 20 accepted answers are chosen by the feature specification.
 2. A fill-in-the-blank question has one blank.
 3. Lecturers of the class read the answer keys of the class's assessments without a bank permission.
+4. Any draft version can be approved, not only the newest, and several versions of one question can be approved at the same time.
+5. A lecturer creates the draft midterm or final exam before the Admin records its window.
