@@ -306,7 +306,7 @@ Errors raised by the application:
 | System | build, reorder and publish a quiz; midterm: window, submit, reject with reason, resubmit, approve, publish; replace and cancel | `e2e/tests/*.spec.ts` |
 | Manual | SC-001 with a stopwatch | quickstart.md |
 
-Tests never change the seed assessments: each test builds its own department with a lead lecturer, course, class, lecturers, students, bank and approved versions with the factories. The Playwright journeys run on a freshly loaded seed.
+Tests never change the seed assessments: each test builds its own department with a lead lecturer, course, class, lecturers, students, bank and approved versions with the factories. The Playwright journeys change seed rows; each journey file reloads the seed first (`specs/README.md`, "Data of the journeys").
 
 The effect of a cancellation on attempts in progress is tested in feature 007 (its API refusals and its job). The tests of this feature assert only what this feature writes: the state of the assessment, the notification rows, one audit row, and that submitted attempts are untouched. They make no assertion about an `in_progress` attempt after a cancellation, because the job of feature 007 changes it once that feature is merged.
 

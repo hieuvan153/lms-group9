@@ -925,7 +925,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-010-US4-02 | US4 | BR18 | extension waits for the next attempt | `exceptions-extension.api-spec.ts` "no attempt", "next attempt" | – |
 | AC-010-US4-03 | US4 | BR18 | extension opens no sitting | `exceptions-extension.api-spec.ts` "closed window" | – |
 | AC-010-US4-04 | US4 | BR6, BR18 | extra attempt raises the limit | `exceptions-extra-attempt.api-spec.ts` "limit" | – |
-| AC-010-US4-05 | US4 | BR18 | make-up window | `exceptions-extra-attempt.api-spec.ts` "window"; `exceptions.spec.ts` | – |
+| AC-010-US4-05 | US4 | BR18 | make-up window | `exceptions-extra-attempt.api-spec.ts` "window"; `my-assessments.api-spec.ts` "make-up window" (T065); `exceptions.spec.ts` | – |
 | AC-010-US4-06 | US4 | BR18 | closed assessment needs a window | `exceptions-extra-attempt.api-spec.ts` "makeup_window_required"; `exceptions.service.spec.ts` | – |
 | AC-010-US4-07 | US4 | BR6, BR18 | replaced attempt and score rule | `exceptions-extra-attempt.api-spec.ts` "replaces" | – |
 | AC-010-US4-08 | US4 | BR10 | answers released | `exceptions-extra-attempt.api-spec.ts` "answers released" | – |

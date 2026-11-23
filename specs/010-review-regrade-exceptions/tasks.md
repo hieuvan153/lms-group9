@@ -286,7 +286,7 @@ If the sprint falls behind, the Product Owner drops US4 first (the last-but-one 
 | AC-010-US4-02 | extension waits for the next attempt | `exceptions-extension.api-spec.ts` "no attempt", "next attempt" |
 | AC-010-US4-03 | extension opens no sitting | `exceptions-extension.api-spec.ts` "closed window" |
 | AC-010-US4-04 | extra attempt raises the limit | `exceptions-extra-attempt.api-spec.ts` "limit" |
-| AC-010-US4-05 | make-up window | `exceptions-extra-attempt.api-spec.ts` "window"; `exceptions.spec.ts` |
+| AC-010-US4-05 | make-up window | `exceptions-extra-attempt.api-spec.ts` "window"; `my-assessments.api-spec.ts` "make-up window" (T065); `exceptions.spec.ts` |
 | AC-010-US4-06 | closed assessment needs a window | `exceptions-extra-attempt.api-spec.ts` "makeup_window_required"; `exceptions.service.spec.ts` |
 | AC-010-US4-07 | replaced attempt and score rule | `exceptions-extra-attempt.api-spec.ts` "replaces" |
 | AC-010-US4-08 | answers released | `exceptions-extra-attempt.api-spec.ts` "answers released" |
@@ -316,3 +316,11 @@ If the sprint falls behind, the Product Owner drops US4 first (the last-but-one 
 - Unit tests of the web client (E8): new tasks T059 (story 1), T060 (story 2), T061 (story 3) and T062 (story 4), each placed directly before the client tasks of its story; T013 now writes the panel as `ReviewPanel.tsx` so that it can be tested without the page of feature 009; T058 runs the client unit tests.
 - Confirmed without a change of tasks: D7, D9, D10, D11, D12, D13, D14.
 - Task numbers T059 to T064 continue the numbering; no earlier number was changed or reused.
+
+## Changes of 23 Nov 2026
+
+Reason: plan.md, open question 10. Without this task the journey of T051 ("S2 can start it") cannot pass, because the list of feature 007 offers no "Start" after the closing time.
+
+- [ ] T065 [US4] Give the make-up attempt its entry point. First add the failing cases "make-up window" to `backend/test/attempts/my-assessments.api-spec.ts` (an assessment that has closed, with an `extra_attempt` exception for student a whose window is open: for a it is listed with `state` `open`, `makeupUntil` = the end of the window and `attemptsLeft` 1; before the window, after it, and for student b it is `closed` with `makeupUntil` null). Then, in `AttemptsService.listMyAssessments` and `getMyAssessment` of feature 007, read the caller's `extra_attempt` exceptions with a window and return those two fields; `MyAssessmentsPage.tsx` offers "Start" by its existing rule and shows "Make-up attempt until …" in the row; add `makeupUntil` to StudentAssessment in `specs/007-exam-taking/contracts/api.md` → verify: the new cases pass; `npm run test:api -- attempts` still passes; T051 passes
+
+Order: after T045 (the exception exists) and before T051. In "Suggested split": the backend developer of story 4, together with the owner of feature 007.

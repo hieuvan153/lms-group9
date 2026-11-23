@@ -370,6 +370,7 @@ No violation of the constitution; nothing to justify.
 7. **Review columns of `results`** (`reviewed_by`, `reviewed_at`) stay unused, as in feature 009.
 8. **Names for the diagrams**: see D1. Sequence 6 should move `requestReview` and `decide` to `ReviewRequestsController` / `ReviewRequestsService`, add `ResultCorrectionService` and `NotificationsService` as lifelines in part 3, drop "NotificationEvent for the lecturer" (question D9), replace "findMany(ReviewRequest, open, same target)" by the insert that the database may refuse, and change "422" to "409". `RegradesController`, `RegradeService`, `ExceptionsController` and `ExceptionsService` are new.
 9. **Regrading a `multiple_choice` item** (D6, last paragraph) waits for schema change request SCR-1 (`specs/005-question-bank/plan.md`) and for the `multiple_choice` branch of `gradeItem` in feature 008. Until both exist, an assessment cannot contain such an item, so nothing in this feature has to refuse it.
+10. **Entry point of a make-up attempt** (found 22 Nov 2026, proposal of 23 Nov 2026). The student's list of feature 007 offers "Start" only while the assessment itself is open; a make-up window after the closing time would give the student no way to start, although the database allows the start. This feature creates such windows, so it extends the list (task T065): an assessment whose own window is closed and whose make-up window for the caller is open is listed as open, with the end of that window. To be checked when this feature is revised for Sprint 3.
 
 ## Decisions of 14 Nov 2026
 
