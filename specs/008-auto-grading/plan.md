@@ -4,6 +4,8 @@
 
 **Input**: Feature specification from `/specs/008-auto-grading/spec.md`
 
+**Status**: Approved by the Product Owner and the Tech Lead on 24 Nov 2026, together with the specification. A later change of this plan is made by pull request and named in a dated section at its end.
+
 ## Summary
 
 Add to the module `results` the `GradingService` of Sequence 5 and a small timer, `GradingJob`. Every 10 seconds the job asks for the finalized attempts that have no result and grades each one in its own transaction: read the items of the assessment with the frozen question versions and their keys, read the responses, compute a mark per item with pure functions, and insert one `results` row (version 1, basis `auto`, no author, unpublished) with its `result_item_marks`. The database guarantees the rest: one version 1 per attempt (`uq_results_version`), no result for an attempt in progress (`results_attempt_finalized`), a mark for every item and a matching total at COMMIT (`results_marks_consistent`), a valid marking basis, and immutability. There is no endpoint and no screen; lecturers see results in feature 009.

@@ -34,6 +34,13 @@ Sơ đồ 1 và 2 được vẽ lại ngày 2026-11-12 theo Quyết định. Cù
 - **«enumeration»:** thêm UserStatus, ClassStatus (sơ đồ 1); PublicationStatus, AssessmentStatus, ApprovalStatus, QuestionVersionStatus (sơ đồ 2); AttemptStatus, ReviewStatus, ResultStatus (sơ đồ 3). Giá trị lấy từ các kiểu ENUM trong `database/01_schema.sql`
 - **Sơ đồ 4a, 4b:** mới, lớp thiết kế của Sprint 1. Một trang không chứa nổi 21 lớp có tham số mà vẫn đọc được ở cỡ chữ của sơ đồ 1 đến 3, nên tách hai: 4a cho đăng nhập và phân quyền, 4b cho lớp học và học liệu
 
+## Thay đổi ngày 2026-11-24
+
+- **Sơ đồ 2, Question:** thêm thuộc tính `archivedAt` và thao tác `archive()` (lưu trữ câu hỏi thay cho xóa, quyết định 14/11 và 22/11)
+- **Sơ đồ 2, Assessment:** thêm ba thao tác `reorderItems(order)`, `withdraw()` (rút đề đang chờ duyệt) và `cancel(reason)`, theo `specs/006-assessment-setup/plan.md`
+- Lớp giải pháp của Sprint 2 (`QuestionBanksController`, `QuestionBanksService`, `QuestionsController`, `QuestionsService`, `BankPolicy`, `AssessmentsController`, `AssessmentsService`, `NotificationsService`) chưa có sơ đồ riêng như 4a và 4b; tên và thao tác của chúng nằm trong plan của feature 005 và 006, và Sequence 4 đã dùng các tên này
+- Dạng câu hỏi nhiều đáp án (`multiple_choice`) và các phương án đã chọn của một câu trả lời chờ thay đổi schema SCR-1; khi SCR-1 được merge thì sửa sơ đồ 2 và 3
+
 ## Chia sơ đồ
 
 | Sơ đồ | Lớp vẽ chi tiết |

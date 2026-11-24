@@ -1,165 +1,169 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1509" height="1789" viewBox="0 0 1509 1789" font-family="Arial, Helvetica, sans-serif" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="1964" height="1792" viewBox="0 0 1964 1792" font-family="Arial, Helvetica, sans-serif" role="img">
 <title>Sequence 4: Prepare and publish assessment</title>
-<rect width="1509" height="1789" fill="#ffffff"/>
-<line x1="82" y1="143" x2="82" y2="1713" stroke="#a8a29e" stroke-dasharray="5 4"/>
-<line x1="335" y1="159" x2="335" y2="1713" stroke="#a8a29e" stroke-dasharray="5 4"/>
-<line x1="535" y1="162" x2="535" y2="1713" stroke="#a8a29e" stroke-dasharray="5 4"/>
-<line x1="751.5" y1="162" x2="751.5" y2="1713" stroke="#a8a29e" stroke-dasharray="5 4"/>
-<line x1="960.5" y1="162" x2="960.5" y2="1713" stroke="#a8a29e" stroke-dasharray="5 4"/>
-<line x1="1270.5" y1="162" x2="1270.5" y2="1713" stroke="#a8a29e" stroke-dasharray="5 4"/>
-<line x1="1420.5" y1="162" x2="1420.5" y2="1713" stroke="#a8a29e" stroke-dasharray="5 4"/>
-<rect x="24" y="495" width="1436.5" height="403" fill="none" stroke="#78716c"/>
+<rect width="1964" height="1792" fill="#ffffff"/>
+<line x1="82" y1="143" x2="82" y2="1716" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="335" y1="159" x2="335" y2="1716" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="523" y1="162" x2="523" y2="1716" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="739.5" y1="162" x2="739.5" y2="1716" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="1037.5" y1="162" x2="1037.5" y2="1716" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="1380.5" y1="162" x2="1380.5" y2="1716" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="1530.5" y1="162" x2="1530.5" y2="1716" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="1700" y1="162" x2="1700" y2="1716" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<line x1="1875" y1="162" x2="1875" y2="1716" stroke="#a8a29e" stroke-dasharray="5 4"/>
+<rect x="24" y="495" width="1891" height="462" fill="none" stroke="#78716c"/>
 <polygon points="24,495 68,495 68,507 60,515 24,515" fill="#f5f5f4" stroke="#78716c"/>
-<rect x="902.5" y="1228" width="558" height="126" fill="none" stroke="#78716c"/>
-<polygon points="902.5,1228 940.5,1228 940.5,1240 932.5,1248 902.5,1248" fill="#f5f5f4" stroke="#78716c"/>
-<rect x="277" y="1370" width="1183.5" height="323" fill="none" stroke="#78716c"/>
-<polygon points="277,1370 311,1370 311,1382 303,1390 277,1390" fill="#f5f5f4" stroke="#78716c"/>
-<line x1="277" y1="1569" x2="1460.5" y2="1569" stroke="#78716c" stroke-dasharray="6 4"/>
-<rect x="1265.5" y="293" width="10" height="48" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="1415.5" y="373" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="955.5" y="261" width="10" height="155" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="746.5" y="229" width="10" height="219" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="530" y="197" width="10" height="283" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="1415.5" y="654" width="10" height="32" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="1415.5" y="776" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="955.5" y="622" width="10" height="197" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="746.5" y="574" width="10" height="277" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="530" y="542" width="10" height="341" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="1265.5" y="1043" width="10" height="48" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="1415.5" y="1123" width="10" height="32" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="1415.5" y="1291" width="10" height="48" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="1415.5" y="1449" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="955.5" y="995" width="10" height="497" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="746.5" y="963" width="10" height="561" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="530" y="931" width="10" height="625" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="955.5" y="1587" width="10" height="27" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="746.5" y="1587" width="10" height="59" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="530" y="1587" width="10" height="91" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="960.5" y="728" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="960.5" y="1197" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="277" y="1261" width="1638" height="435" fill="none" stroke="#78716c"/>
+<polygon points="277,1261 311,1261 311,1273 303,1281 277,1281" fill="#f5f5f4" stroke="#78716c"/>
+<line x1="277" y1="1540" x2="1915" y2="1540" stroke="#78716c" stroke-dasharray="6 4"/>
+<rect x="1375.5" y="293" width="10" height="48" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1870" y="373" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1032.5" y="261" width="10" height="155" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="734.5" y="229" width="10" height="219" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="518" y="197" width="10" height="283" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1870" y="654" width="10" height="32" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1525.5" y="718" width="10" height="48" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1870" y="798" width="10" height="48" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1032.5" y="622" width="10" height="256" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="734.5" y="574" width="10" height="336" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="518" y="542" width="10" height="400" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1375.5" y="1102" width="10" height="48" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1870" y="1198" width="10" height="48" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1870" y="1372" width="10" height="14" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1695" y="1324" width="10" height="91" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1032.5" y="1054" width="10" height="393" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="734.5" y="1022" width="10" height="457" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="518" y="990" width="10" height="537" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="1032.5" y="1558" width="10" height="59" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="734.5" y="1558" width="10" height="91" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="518" y="1558" width="10" height="123" fill="#e7e5e4" stroke="#78716c"/>
 <circle cx="82" cy="84" r="7" fill="#f5f5f4" stroke="#78716c" stroke-width="1.4"/>
 <path d="M82 91V107M70 97H94M82 107L72 120M82 107L92 120" fill="none" stroke="#78716c" stroke-width="1.4" stroke-linecap="round"/>
 <circle cx="335" cy="84" r="7" fill="#f5f5f4" stroke="#78716c" stroke-width="1.4"/>
 <path d="M335 91V107M323 97H347M335 107L325 120M335 107L345 120" fill="none" stroke="#78716c" stroke-width="1.4" stroke-linecap="round"/>
-<rect x="439" y="114" width="192" height="48" fill="#f5f5f4" stroke="#78716c"/>
-<rect x="655" y="114" width="193" height="48" fill="#f5f5f4" stroke="#78716c"/>
-<rect x="873" y="114" width="175" height="48" fill="#f5f5f4" stroke="#78716c"/>
-<rect x="1210.5" y="114" width="120" height="48" fill="#f5f5f4" stroke="#78716c"/>
-<rect x="1356" y="114" width="129" height="48" fill="#f5f5f4" stroke="#78716c"/>
-<line x1="82" y1="197" x2="522" y2="197" stroke="#57534e" stroke-width="1.4"/><path d="M530 197l-9 -4.5v9z" fill="#57534e"/>
-<line x1="540" y1="229" x2="738.5" y2="229" stroke="#57534e" stroke-width="1.4"/><path d="M746.5 229l-9 -4.5v9z" fill="#57534e"/>
-<line x1="756.5" y1="261" x2="947.5" y2="261" stroke="#57534e" stroke-width="1.4"/><path d="M955.5 261l-9 -4.5v9z" fill="#57534e"/>
-<line x1="965.5" y1="293" x2="1257.5" y2="293" stroke="#57534e" stroke-width="1.4"/><path d="M1265.5 293l-9 -4.5v9z" fill="#57534e"/>
-<line x1="1265.5" y1="341" x2="965.5" y2="341" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M974.5 336.5L965.5 341L974.5 345.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="965.5" y1="373" x2="1407.5" y2="373" stroke="#57534e" stroke-width="1.4"/><path d="M1415.5 373l-9 -4.5v9z" fill="#57534e"/>
-<line x1="955.5" y1="416" x2="756.5" y2="416" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M765.5 411.5L756.5 416L765.5 420.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="746.5" y1="448" x2="540" y2="448" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M549 443.5L540 448L549 452.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="530" y1="480" x2="82" y2="480" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M91 475.5L82 480L91 484.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="82" y1="542" x2="522" y2="542" stroke="#57534e" stroke-width="1.4"/><path d="M530 542l-9 -4.5v9z" fill="#57534e"/>
-<line x1="540" y1="574" x2="738.5" y2="574" stroke="#57534e" stroke-width="1.4"/><path d="M746.5 574l-9 -4.5v9z" fill="#57534e"/>
-<line x1="756.5" y1="622" x2="947.5" y2="622" stroke="#57534e" stroke-width="1.4"/><path d="M955.5 622l-9 -4.5v9z" fill="#57534e"/>
-<line x1="965.5" y1="654" x2="1407.5" y2="654" stroke="#57534e" stroke-width="1.4"/><path d="M1415.5 654l-9 -4.5v9z" fill="#57534e"/>
-<line x1="1415.5" y1="686" x2="965.5" y2="686" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M974.5 681.5L965.5 686L974.5 690.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="965.5" y1="776" x2="1407.5" y2="776" stroke="#57534e" stroke-width="1.4"/><path d="M1415.5 776l-9 -4.5v9z" fill="#57534e"/>
-<line x1="955.5" y1="819" x2="756.5" y2="819" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M765.5 814.5L756.5 819L765.5 823.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="746.5" y1="851" x2="540" y2="851" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M549 846.5L540 851L549 855.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="530" y1="883" x2="82" y2="883" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M91 878.5L82 883L91 887.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="335" y1="931" x2="522" y2="931" stroke="#57534e" stroke-width="1.4"/><path d="M530 931l-9 -4.5v9z" fill="#57534e"/>
-<line x1="540" y1="963" x2="738.5" y2="963" stroke="#57534e" stroke-width="1.4"/><path d="M746.5 963l-9 -4.5v9z" fill="#57534e"/>
-<line x1="756.5" y1="995" x2="947.5" y2="995" stroke="#57534e" stroke-width="1.4"/><path d="M955.5 995l-9 -4.5v9z" fill="#57534e"/>
-<line x1="965.5" y1="1043" x2="1257.5" y2="1043" stroke="#57534e" stroke-width="1.4"/><path d="M1265.5 1043l-9 -4.5v9z" fill="#57534e"/>
-<line x1="1265.5" y1="1091" x2="965.5" y2="1091" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M974.5 1086.5L965.5 1091L974.5 1095.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="965.5" y1="1123" x2="1407.5" y2="1123" stroke="#57534e" stroke-width="1.4"/><path d="M1415.5 1123l-9 -4.5v9z" fill="#57534e"/>
-<line x1="1415.5" y1="1155" x2="965.5" y2="1155" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M974.5 1150.5L965.5 1155L974.5 1159.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="965.5" y1="1291" x2="1407.5" y2="1291" stroke="#57534e" stroke-width="1.4"/><path d="M1415.5 1291l-9 -4.5v9z" fill="#57534e"/>
-<line x1="1415.5" y1="1339" x2="965.5" y2="1339" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M974.5 1334.5L965.5 1339L974.5 1343.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="965.5" y1="1449" x2="1407.5" y2="1449" stroke="#57534e" stroke-width="1.4"/><path d="M1415.5 1449l-9 -4.5v9z" fill="#57534e"/>
-<line x1="955.5" y1="1492" x2="756.5" y2="1492" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M765.5 1487.5L756.5 1492L765.5 1496.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="746.5" y1="1524" x2="540" y2="1524" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M549 1519.5L540 1524L549 1528.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="530" y1="1556" x2="335" y2="1556" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M344 1551.5L335 1556L344 1560.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="955.5" y1="1614" x2="756.5" y2="1614" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M765.5 1609.5L756.5 1614L765.5 1618.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="746.5" y1="1646" x2="540" y2="1646" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M549 1641.5L540 1646L549 1650.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="530" y1="1678" x2="335" y2="1678" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M344 1673.5L335 1678L344 1682.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M965.5 714H998.5V732H978.5" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M970.5 732l9 -4.5v9z" fill="#57534e"/>
-<path d="M965.5 1183H998.5V1201H978.5" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M970.5 1201l9 -4.5v9z" fill="#57534e"/>
-<line x1="24" y1="1739" x2="60" y2="1739" stroke="#57534e" stroke-width="1.4"/><path d="M68 1739l-9 -4.5v9z" fill="#57534e"/>
-<line x1="263" y1="1739" x2="307" y2="1739" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M298 1734.5L307 1739L298 1743.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M484 1733H510V1745H492" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M484 1745l9 -4.5v9z" fill="#57534e"/>
-<rect x="592" y="1730" width="10" height="18" fill="#e7e5e4" stroke="#78716c"/>
-<rect x="692" y="1729" width="54" height="20" fill="#f5f5f4" stroke="#78716c"/>
-<text x="719" y="1739" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" text-decoration="underline" fill="#1c1917">:Class</text>
-<rect x="24" y="1757" width="34" height="17" fill="none" stroke="#78716c"/>
-<polygon points="24,1757 46,1757 46,1765 40,1771 24,1771" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="427" y="114" width="192" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="643" y="114" width="193" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="950" y="114" width="175" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="1320.5" y="114" width="120" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="1470.5" y="114" width="120" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="1614.5" y="114" width="171" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<rect x="1810.5" y="114" width="129" height="48" fill="#f5f5f4" stroke="#78716c"/>
+<line x1="82" y1="197" x2="510" y2="197" stroke="#57534e" stroke-width="1.4"/><path d="M518 197l-9 -4.5v9z" fill="#57534e"/>
+<line x1="528" y1="229" x2="726.5" y2="229" stroke="#57534e" stroke-width="1.4"/><path d="M734.5 229l-9 -4.5v9z" fill="#57534e"/>
+<line x1="744.5" y1="261" x2="1024.5" y2="261" stroke="#57534e" stroke-width="1.4"/><path d="M1032.5 261l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1042.5" y1="293" x2="1367.5" y2="293" stroke="#57534e" stroke-width="1.4"/><path d="M1375.5 293l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1375.5" y1="341" x2="1042.5" y2="341" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M1051.5 336.5L1042.5 341L1051.5 345.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1042.5" y1="373" x2="1862" y2="373" stroke="#57534e" stroke-width="1.4"/><path d="M1870 373l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1032.5" y1="416" x2="744.5" y2="416" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M753.5 411.5L744.5 416L753.5 420.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="734.5" y1="448" x2="528" y2="448" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M537 443.5L528 448L537 452.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="518" y1="480" x2="82" y2="480" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M91 475.5L82 480L91 484.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="82" y1="542" x2="510" y2="542" stroke="#57534e" stroke-width="1.4"/><path d="M518 542l-9 -4.5v9z" fill="#57534e"/>
+<line x1="528" y1="574" x2="726.5" y2="574" stroke="#57534e" stroke-width="1.4"/><path d="M734.5 574l-9 -4.5v9z" fill="#57534e"/>
+<line x1="744.5" y1="622" x2="1024.5" y2="622" stroke="#57534e" stroke-width="1.4"/><path d="M1032.5 622l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1042.5" y1="654" x2="1862" y2="654" stroke="#57534e" stroke-width="1.4"/><path d="M1870 654l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1870" y1="686" x2="1042.5" y2="686" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M1051.5 681.5L1042.5 686L1051.5 690.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1042.5" y1="718" x2="1517.5" y2="718" stroke="#57534e" stroke-width="1.4"/><path d="M1525.5 718l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1525.5" y1="766" x2="1042.5" y2="766" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M1051.5 761.5L1042.5 766L1051.5 770.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1042.5" y1="798" x2="1862" y2="798" stroke="#57534e" stroke-width="1.4"/><path d="M1870 798l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1870" y1="846" x2="1042.5" y2="846" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M1051.5 841.5L1042.5 846L1051.5 850.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1032.5" y1="878" x2="744.5" y2="878" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M753.5 873.5L744.5 878L753.5 882.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="734.5" y1="910" x2="528" y2="910" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M537 905.5L528 910L537 914.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="518" y1="942" x2="82" y2="942" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M91 937.5L82 942L91 946.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="335" y1="990" x2="510" y2="990" stroke="#57534e" stroke-width="1.4"/><path d="M518 990l-9 -4.5v9z" fill="#57534e"/>
+<line x1="528" y1="1022" x2="726.5" y2="1022" stroke="#57534e" stroke-width="1.4"/><path d="M734.5 1022l-9 -4.5v9z" fill="#57534e"/>
+<line x1="744.5" y1="1054" x2="1024.5" y2="1054" stroke="#57534e" stroke-width="1.4"/><path d="M1032.5 1054l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1042.5" y1="1102" x2="1367.5" y2="1102" stroke="#57534e" stroke-width="1.4"/><path d="M1375.5 1102l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1375.5" y1="1150" x2="1042.5" y2="1150" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M1051.5 1145.5L1042.5 1150L1051.5 1154.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1042.5" y1="1198" x2="1862" y2="1198" stroke="#57534e" stroke-width="1.4"/><path d="M1870 1198l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1870" y1="1246" x2="1042.5" y2="1246" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M1051.5 1241.5L1042.5 1246L1051.5 1250.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1042.5" y1="1324" x2="1687" y2="1324" stroke="#57534e" stroke-width="1.4"/><path d="M1695 1324l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1705" y1="1372" x2="1862" y2="1372" stroke="#57534e" stroke-width="1.4"/><path d="M1870 1372l-9 -4.5v9z" fill="#57534e"/>
+<line x1="1695" y1="1415" x2="1042.5" y2="1415" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M1051.5 1410.5L1042.5 1415L1051.5 1419.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1032.5" y1="1447" x2="744.5" y2="1447" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M753.5 1442.5L744.5 1447L753.5 1451.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="734.5" y1="1479" x2="528" y2="1479" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M537 1474.5L528 1479L537 1483.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="518" y1="1527" x2="335" y2="1527" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M344 1522.5L335 1527L344 1531.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1032.5" y1="1617" x2="744.5" y2="1617" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M753.5 1612.5L744.5 1617L753.5 1621.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="734.5" y1="1649" x2="528" y2="1649" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M537 1644.5L528 1649L537 1653.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="518" y1="1681" x2="335" y2="1681" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M344 1676.5L335 1681L344 1685.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="24" y1="1742" x2="60" y2="1742" stroke="#57534e" stroke-width="1.4"/><path d="M68 1742l-9 -4.5v9z" fill="#57534e"/>
+<line x1="263" y1="1742" x2="307" y2="1742" stroke="#57534e" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M298 1737.5L307 1742L298 1746.5" fill="none" stroke="#57534e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M484 1736H510V1748H492" fill="none" stroke="#57534e" stroke-width="1.4"/><path d="M484 1748l9 -4.5v9z" fill="#57534e"/>
+<rect x="592" y="1733" width="10" height="18" fill="#e7e5e4" stroke="#78716c"/>
+<rect x="692" y="1732" width="54" height="20" fill="#f5f5f4" stroke="#78716c"/>
+<text x="719" y="1742" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" text-decoration="underline" fill="#1c1917">:Class</text>
+<rect x="24" y="1760" width="34" height="17" fill="none" stroke="#78716c"/>
+<polygon points="24,1760 46,1760 46,1768 40,1774 24,1774" fill="#f5f5f4" stroke="#78716c"/>
 <text x="208.5" y="184" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">createDraft(settings)</text>
-<text x="643.2" y="216" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">create(classId, dto)</text>
-<text x="856" y="248" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">createDraft(classId, dto, actor)</text>
-<text x="1115.5" y="280" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">isTeaching(actor, classId)</text>
-<text x="1115.5" y="312" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">true if assigned</text>
-<text x="1115.5" y="328" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">to this class</text>
-<text x="1115.5" y="360" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">create(Assessment, draft)</text>
-<text x="856" y="403" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">Assessment (draft)</text>
-<text x="643.2" y="435" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">Assessment (draft)</text>
+<text x="631.2" y="216" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">create(classId, dto)</text>
+<text x="888.5" y="248" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">createDraft(classId, dto, actor)</text>
+<text x="1209" y="280" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">isTeaching(actor, classId)</text>
+<text x="1209" y="312" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">true if assigned</text>
+<text x="1209" y="328" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">to this class</text>
+<text x="1209" y="360" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">create(Assessment, draft)</text>
+<text x="888.5" y="403" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">Assessment (draft)</text>
+<text x="631.2" y="435" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">Assessment (draft)</text>
 <text x="208.5" y="467" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">draft editor</text>
 <text x="98" y="506" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[each item]</text>
 <text x="43" y="505" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">loop</text>
 <text x="208.5" y="529" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">addItem(questionVersionId, maxMark)</text>
-<text x="643.2" y="561" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">addItem(assessmentId, dto)</text>
-<text x="856" y="593" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">addItem(assessmentId,</text>
-<text x="856" y="609" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">questionVersionId, maxMark)</text>
-<text x="1115.5" y="641" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">findUnique(QuestionVersion, id)</text>
-<text x="1115.5" y="673" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">version, bank grant, course</text>
-<text x="1006.5" y="707" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">checkItem(): version reviewed,</text>
-<text x="1006.5" y="723" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">bank grant, same course,</text>
-<text x="1006.5" y="739" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">question not repeated</text>
-<text x="1115.5" y="763" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">create(AssessmentItem, data)</text>
-<text x="856" y="806" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">AssessmentItem</text>
-<text x="643.2" y="838" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">AssessmentItem</text>
-<text x="208.5" y="870" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">item listed</text>
-<text x="435" y="918" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">publish()</text>
-<text x="643.2" y="950" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">publish(assessmentId)</text>
-<text x="856" y="982" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">publish(assessmentId, actor)</text>
-<text x="1115.5" y="1014" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">isResponsibleLecturer(</text>
-<text x="1115.5" y="1030" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">actor, classId)</text>
-<text x="1115.5" y="1062" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">true for the current</text>
-<text x="1115.5" y="1078" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">responsible lecturer</text>
-<text x="1115.5" y="1110" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">findUnique(Assessment, assessmentId)</text>
-<text x="1115.5" y="1142" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">settings, items, exam window</text>
-<text x="1006.5" y="1176" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">validateForPublication(): BR4 window,</text>
-<text x="1006.5" y="1192" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">duration, attempt limit, score rule, ≥ 1 item;</text>
-<text x="1006.5" y="1208" text-anchor="start" dominant-baseline="central" font-size="13" fill="#1c1917">midterm/final inside exam window</text>
-<text x="976.5" y="1239" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[midterm or final exam]</text>
-<text x="918.5" y="1238" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">opt</text>
-<text x="1115.5" y="1262" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">findUnique(AssessmentApproval,</text>
-<text x="1115.5" y="1278" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">assessmentId)</text>
-<text x="1115.5" y="1310" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">approval by the lead lecturer of</text>
-<text x="1115.5" y="1326" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">the subject group (F3.8), or none</text>
-<text x="351" y="1381" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[valid, and approved if required]</text>
-<text x="291" y="1380" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">alt</text>
-<text x="1115.5" y="1404" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">transaction(update Assessment: published,</text>
-<text x="1115.5" y="1420" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">item set frozen, publishedAt = server time;</text>
-<text x="1115.5" y="1436" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">NotificationEvent for enrolled students)</text>
-<text x="856" y="1479" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">Assessment (published)</text>
-<text x="643.2" y="1511" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">Assessment (published)</text>
-<text x="435" y="1543" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">assessment published</text>
-<text x="351" y="1581" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[a rule fails]</text>
-<text x="856" y="1601" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">refused, with the failed rule</text>
-<text x="643.2" y="1633" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">refused, with the failed rule</text>
-<text x="435" y="1665" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">failed rule shown</text>
+<text x="631.2" y="561" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">addItem(assessmentId, dto)</text>
+<text x="888.5" y="593" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">addItem(assessmentId,</text>
+<text x="888.5" y="609" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">questionVersionId, maxMark, actor)</text>
+<text x="1209" y="641" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">findUnique(QuestionVersion, id)</text>
+<text x="1209" y="673" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">version, question, bank</text>
+<text x="1209" y="705" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">require(actor, bankId, use)</text>
+<text x="1209" y="737" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">allowed, or</text>
+<text x="1209" y="753" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">not allowed</text>
+<text x="1209" y="785" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">create(AssessmentItem, data)</text>
+<text x="1209" y="817" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">item, or 409 with the database rule: version not</text>
+<text x="1209" y="833" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">approved, other course, question repeated, not a draft</text>
+<text x="888.5" y="865" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">AssessmentItem</text>
+<text x="631.2" y="897" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">AssessmentItem</text>
+<text x="208.5" y="929" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">item listed</text>
+<text x="429" y="977" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">publish()</text>
+<text x="631.2" y="1009" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">publish(assessmentId)</text>
+<text x="888.5" y="1041" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">publish(assessmentId, actor)</text>
+<text x="1209" y="1073" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">isResponsibleLecturer(</text>
+<text x="1209" y="1089" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">actor, classId)</text>
+<text x="1209" y="1121" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">true for the current</text>
+<text x="1209" y="1137" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">responsible lecturer</text>
+<text x="1209" y="1169" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">updateMany(Assessment: draft or approved</text>
+<text x="1209" y="1185" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">→ published, publishedBy)</text>
+<text x="1209" y="1217" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">1 row (publishedAt = database time),</text>
+<text x="1209" y="1233" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">or the rule that fails</text>
+<text x="351" y="1272" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[published]</text>
+<text x="291" y="1271" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">alt</text>
+<text x="1209" y="1295" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">notify(tx, assessment published,</text>
+<text x="1209" y="1311" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">active students of the class)</text>
+<text x="1787.5" y="1343" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">create(NotificationEvent,</text>
+<text x="1787.5" y="1359" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">Notifications)</text>
+<text x="1209" y="1402" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">notifications written</text>
+<text x="888.5" y="1434" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">Assessment (published)</text>
+<text x="631.2" y="1466" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">Assessment (published)</text>
+<text x="429" y="1498" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">assessment published,</text>
+<text x="429" y="1514" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">questions frozen</text>
+<text x="351" y="1552" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">[a database rule refuses]</text>
+<text x="888.5" y="1572" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">409 with the rule id: no item; times or duration</text>
+<text x="888.5" y="1588" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">missing; exam not approved (BR21); no exam</text>
+<text x="888.5" y="1604" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">window (BR20); class closed</text>
+<text x="631.2" y="1636" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">409, rule id</text>
+<text x="429" y="1668" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1c1917">message of the rule shown</text>
 <text x="24" y="30" text-anchor="start" dominant-baseline="central" font-size="18" font-weight="bold" fill="#1c1917">Sequence 4: Prepare and publish assessment</text>
-<text x="24" y="53" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">F3.4 Create an assessment, F3.6 Publish an assessment (BR4, BR16, BR17, BR21). Sprint 2 flow: provisional controller and service names, design classes are detailed in that sprint</text>
+<text x="24" y="53" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">F3.4 Create an assessment, F3.6 Publish an assessment (BR4, BR16, BR17, BR20, BR21). Classes and operations as in specs/006-assessment-setup/plan.md: the database decides the rules, the service checks who may act</text>
 <text x="82" y="132" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">Lecturer</text>
 <text x="335" y="132" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">Responsible</text>
 <text x="335" y="148" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">Lecturer</text>
-<text x="535" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:AssessmentEditorPage</text>
-<text x="751.5" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:AssessmentsController</text>
-<text x="960.5" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:AssessmentsService</text>
-<text x="1270.5" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:ClassPolicy</text>
-<text x="1420.5" y="130" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:PrismaService</text>
-<text x="1420.5" y="148" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">(PostgreSQL)</text>
-<text x="76" y="1739" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">call: operation of the receiver</text>
-<text x="315" y="1739" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">return: the returned value</text>
-<text x="520" y="1739" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">self-call</text>
-<text x="610" y="1739" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">activation</text>
-<text x="754" y="1739" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">object of a class (underlined)</text>
-<text x="68" y="1765" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">frame;  alt: alternatives, one per [condition];  opt: runs only if the [condition] holds;  loop: repeated for each [...]</text>
+<text x="523" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:AssessmentEditorPage</text>
+<text x="739.5" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:AssessmentsController</text>
+<text x="1037.5" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:AssessmentsService</text>
+<text x="1380.5" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:ClassPolicy</text>
+<text x="1530.5" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:BankPolicy</text>
+<text x="1700" y="138" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:NotificationsService</text>
+<text x="1875" y="130" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" text-decoration="underline" fill="#1c1917">:PrismaService</text>
+<text x="1875" y="148" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">(PostgreSQL)</text>
+<text x="76" y="1742" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">call: operation of the receiver</text>
+<text x="315" y="1742" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">return: the returned value</text>
+<text x="520" y="1742" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">self-call</text>
+<text x="610" y="1742" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">activation</text>
+<text x="754" y="1742" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">object of a class (underlined)</text>
+<text x="68" y="1768" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">frame;  alt: alternatives, one per [condition];  loop: repeated for each [...]</text>
 </svg>

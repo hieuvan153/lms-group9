@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-12
 
-**Status**: Draft
+**Status**: Approved by the Product Owner and the Tech Lead on 24 Nov 2026 (specification and plan)
 
 **Sprint**: 2
 

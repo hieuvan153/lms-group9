@@ -2,6 +2,8 @@
 
 Online Learning & Assessment System (LMS), Group 9. Version 2 adds the Sprint 2 scope: assessment preparation (BP3: question banks, questions, assessments, exam windows, approval, publication), assessment participation (BP4: view assessments, start or resume an attempt, answer with saving, submit, automatic submission) and automatic grading (BP5, F5.1). It does not repeat version 1: [version 1](srs-v1.md) stays valid for the Sprint 1 scope, with the changes listed in section 9. Sprint 3 extends this document.
 
+**Status.** Accepted by the Product Owner on 24 Nov 2026 as the requirements of Sprint 2. From that day a change to this document follows the change control of `CONTRIBUTING.md`. The baseline tag `srs-v2` is set on `main` by the Tech Lead once this version is merged there.
+
 ## 1. Introduction
 
 **Purpose.** The same as in version 1: state what the system must do so the team can design, build and test it, and so the result can be accepted against it.
@@ -485,7 +487,7 @@ The business rules named after a title are those that the acceptance criteria of
 
 ## 5. Behaviour models
 
-Five objects have a state that decides what users may do. No activity or state machine diagram exists for them yet: the diagram is added with plan task 2.5. Until then the tables below state the allowed changes and who makes them. No other change of state exists. The state names are those of the feature specifications.
+Five objects have a state that decides what users may do. The tables below state the allowed changes and who makes them; no other change of state exists. The state names are those of the feature specifications. Since 24 Nov 2026 four of the objects have a state machine diagram (State 4 to State 7, plan task 2.5), shown after each table; the diagrams and their notes are in [activity-state-diagram.md](../design/activity-state-diagram.md). A result has one state and no diagram.
 
 **Question version (UC-28 to UC-30, UC-44).** An approved or retired version never changes its content. A question, not a version, is archived (UC-45, Sprint 3).
 
@@ -494,6 +496,8 @@ Five objects have a state that decides what users may do. No activity or state m
 | (new) | draft | Lecturer with the author permission | Every save of a question (UC-28, UC-29) |
 | draft | approved | Lecturer with the manage permission | Not the author of the version (UC-30) |
 | approved | retired | Lecturer with the manage permission | UC-44, Sprint 3 |
+
+![State 4: question version](../design/images/state-4-phien-ban-cau-hoi.svg)
 
 **Assessment (UC-31, UC-33, UC-35, UC-43).** Settings and questions change only in the state draft. Cancelled is final.
 
@@ -508,7 +512,11 @@ Five objects have a state that decides what users may do. No activity or state m
 | approved | published | Responsible Lecturer | Exam with a recorded window; the configuration is complete (UC-33) |
 | draft, approved, published | cancelled | Responsible Lecturer | With a reason (UC-43); in Sprint 3 also when the replacement of a published assessment is published (UC-34) |
 
+![State 5: assessment](../design/images/state-5-de-kiem-tra.svg)
+
 **Approval request (UC-35).** Each submission creates one request in the state pending. The lead lecturer changes it to approved or rejected; a rejection has a reason; a decided request never changes. A pending request whose exam was withdrawn is shown as withdrawn and cannot be decided; it is used again when the exam is submitted again.
+
+![State 6: approval request](../design/images/state-6-yeu-cau-duyet-de.svg)
 
 **Attempt (UC-37 to UC-41, UC-43).** A finalized attempt does not change in this version; the cancellation of a single attempt by an exception is Sprint 3.
 
@@ -519,9 +527,11 @@ Five objects have a state that decides what users may do. No activity or state m
 | in progress | submitted automatically | Scheduler | The deadline has passed (UC-41); also a submission of the student that arrives after the deadline |
 | in progress | cancelled | System | The assessment was cancelled (UC-43) |
 
+![State 7: attempt](../design/images/state-7-luot-lam-bai.svg)
+
 **Result (UC-42).** A finalized attempt has no result until it is graded and then exactly one automatic result in the state graded. "Not graded" means that no result exists; it is never shown as 0.
 
-**Sequence 4, prepare and publish an assessment (UC-31, UC-33).** A lecturer of the class creates a draft and adds questions; the responsible lecturer publishes it. The system checks the teaching assignment, the configuration and, for a midterm or final exam, the approval of the lead lecturer; publication fixes the questions.
+**Sequence 4, prepare and publish an assessment (UC-31, UC-33).** A lecturer of the class creates a draft and adds questions; the responsible lecturer publishes it. The system checks the teaching assignment, the configuration and, for a midterm or final exam, the approval of the lead lecturer; publication fixes the questions. Since 24 Nov 2026 the diagram follows the design of feature 006: the service checks who may act (class and bank permission), the database decides the rules and names the one that fails, and the students are notified through the notification service.
 
 ![Sequence 4: prepare and publish an assessment](../design/images/sequence-4-soan-va-cong-bo-de.svg)
 

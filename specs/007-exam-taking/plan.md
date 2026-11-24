@@ -4,6 +4,8 @@
 
 **Input**: Feature specification from `/specs/007-exam-taking/spec.md`
 
+**Status**: Approved by the Product Owner and the Tech Lead on 24 Nov 2026, together with the specification. A later change of this plan is made by pull request and named in a dated section at its end.
+
 ## Summary
 
 Fill the module `attempts` with the messages of Sequence 5: start or resume an attempt, save each answer with a confirmation, submit, and finalize overdue attempts every 30 seconds. The feature is the riskiest of the project because saves, the manual submission and the automatic submission run at the same time. The design therefore has one idea: **every state change is one SQL statement whose outcome the database decides**, guarded by the constraints and triggers that already exist (R7, R8 of `02_business_rules.sql`, `uq_attempts_one_active`, `uq_attempts_no`). The service adds no lock, no cache and no in-memory state; it chooses the statement, maps the rule that refuses, and never trusts a time or a revision that it computed itself. The client shows "Saved" only for an answer the server reports as stored, keeps a per-question queue with revision numbers, and takes the time left from the server's clock. Grading is not called from here: feature 008 picks up finalized attempts (D8).

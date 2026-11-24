@@ -4,6 +4,8 @@
 
 **Input**: Feature specification from `/specs/005-question-bank/spec.md`
 
+**Status**: Approved by the Product Owner and the Tech Lead on 24 Nov 2026, together with the specification. A later change of this plan is made by pull request and named in a dated section at its end.
+
 ## Summary
 
 Fill the first half of the module `assessments`: question banks (Admin) and their grants (Admin, or a lecturer with manage on the bank), questions with versions of three types now and a fourth type, multiple answers, once schema change SCR-1 is merged (lecturers with the author permission), archiving of a question (author), approval by a lecturer other than the author and retirement (lecturers with the manage permission). The bank permission check is a new service `BankPolicy` in the module `policy`. All data rules are those of the database (R0 and R4 of `02_business_rules.sql`, the constraints of section 4 of `01_schema.sql`); the services decide who may act, validate the answer key when a version is saved, and map refusals. The client gets the Admin page for banks and grants, "Question banks" for lecturers, the question list, the question editor and the version page.

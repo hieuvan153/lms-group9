@@ -21,7 +21,7 @@ Status of every document here: draft until the Product Owner (spec) and the Tech
 | 011 | Notifications and progress | 3 | 3.8 | US-6.1–6.4 | notifications |
 | 012 | Audit log and backup | 3 | 3.9 | US-7.5–7.6 | admin |
 
-All twelve folders are written. 001 to 004 (Sprint 1) are built on `main`; the tasks still open there are mostly the Playwright journeys (see "As built after Sprint 1" below). 005 to 008 (Sprint 2) were revised on 22 Nov 2026 against the Sprint 1 code and wait for the approval of the Product Owner and the Tech Lead; 009 to 012 (Sprint 3) are first drafts. Open questions for the Product Owner and the Scrum Master are collected in `Questions_Human.md` at the repository root; how each member uses these folders is in `docs/process/working-with-specs.md`.
+All twelve folders are written. 001 to 004 (Sprint 1) are built on `main`; the tasks still open there are mostly the Playwright journeys (see "As built after Sprint 1" below). 005 to 008 (Sprint 2) were revised on 22 Nov 2026 against the Sprint 1 code and approved by the Product Owner and the Tech Lead on 24 Nov 2026, the day SRS version 2 was accepted, so their code tasks can start; 009 to 012 (Sprint 3) are first drafts. Open questions for the Product Owner and the Scrum Master are collected in `Questions_Human.md` at the repository root; how each member uses these folders is in `docs/process/working-with-specs.md`.
 
 Business rules, stories, acceptance criteria and tests are linked by ids; see "Traceability" at the end of this file and the generated [`traceability.md`](traceability.md).
 
