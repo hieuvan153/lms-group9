@@ -1,6 +1,6 @@
 # Software Requirements Specification, version 1
 
-Online Learning & Assessment System (LMS), Group 9. Course Milestone 2. Version 1 details the Sprint 1 scope: accounts and access (BP7), class setup and enrollment (BP1), learning content (BP2). Later sprints extend this document.
+Online Learning & Assessment System (LMS), Group 9. Course Milestone 2. Version 1 details the Sprint 1 scope: accounts and access (BP7), class setup and enrollment (BP1), learning content (BP2). Later sprints extend this document: version 2 ([srs-v2.md](srs-v2.md)) adds the Sprint 2 scope and lists what changed in this version.
 
 ## 1. Introduction
 

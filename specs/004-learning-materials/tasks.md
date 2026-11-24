@@ -19,6 +19,7 @@ description: "Task list for feature 004 Learning materials"
 
 - **[P]**: can run in parallel with its neighbours
 - Every task is half a day or less for one person
+- The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-004-US1-01 …', …)`. The ids of a test file are the rows of the table "Acceptance scenarios and their tests" at the end of this file that name the file; a test that proves several criteria carries each id. A test file that is renamed or merged is corrected in that table in the same pull request
 - API tests build their own course, class, lecturers (responsible, supporting, one of another class), students (enrolled, not enrolled), materials and publications with `backend/test/helpers/factories.ts`; `FILES_DIR` is a temporary folder of the test run
 
 ## Suggested split

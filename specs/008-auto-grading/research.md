@@ -30,7 +30,7 @@ Only decisions that had a real alternative. No new library is needed.
 ## R5. Interval of 10 seconds
 
 - **Decision**: `GRADING_INTERVAL_MS` defaults to 10,000.
-- **Rationale**: FR-016 asks for a result within 30 seconds; 10 seconds leaves room for a busy tick. The query is cheap, so a shorter interval than the 30 seconds of the automatic submission costs nothing.
+- **Rationale**: FR-016 asks for a result within 60 seconds (30 seconds until 22 Nov 2026); 10 seconds leaves room for a busy tick. The query is cheap, so a shorter interval than the 30 seconds of the automatic submission costs nothing.
 - **Alternatives considered**: one shared timer for automatic submission and grading: would make `attempts` and `results` share a class; two 15-line jobs are simpler than one shared scheduler.
 
 ## R6. No endpoint in this feature

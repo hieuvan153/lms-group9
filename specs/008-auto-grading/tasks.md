@@ -9,7 +9,7 @@ description: "Task list for feature 008 Automatic grading"
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/api.md, quickstart.md
 
-**Depends on**: 001 (skeleton, `PrismaService.transaction`, `ruleIdOf`, `env.ts`, factories), 005 (question versions with options and accepted answers; factory `makeQuestionVersion`), 006 (assessment items; factories `makeAssessment`, `addAssessmentItem`, `publishAssessment`), 007 (finalized attempts and responses; factories `makePublishedAssessment`, `makeAttempt`, `makeResponse`; the submission endpoint for T015). The code of this feature imports nothing from `attempts` or `assessments`: it reads their tables through `PrismaService`, so it can be built in parallel with feature 007 once the factories exist. Features 009 and 010 depend on the rows written here. Phase 7 (T022 to T027, multiple-answer questions) depends in addition on the database change SCR-1 (`specs/005-question-bank/plan.md`) and on the tasks of features 005 and 007 that create and answer such questions; every task of that phase is marked `(blocked by SCR-1)`. Phases 1 to 6 do not wait for it.
+**Depends on**: 001 (skeleton, `PrismaService.transaction`, `ruleIdOf`, `env.ts`, factories), 005 (question versions with options and accepted answers; factory `createQuestionVersion`), 006 (assessment items; factories `createAssessment`, `addAssessmentItem`, `publishAssessment`), 007 (finalized attempts and responses; factories `createPublishedAssessment`, `createAttempt`, `createResponse`; the submission endpoint for T015). The code of this feature imports nothing from `attempts` or `assessments`: it reads their tables through `PrismaService`, so it can be built in parallel with feature 007 once the factories exist. Features 009 and 010 depend on the rows written here. Phase 7 (T022 to T027, multiple-answer questions) depends in addition on the database change SCR-1 (`specs/005-question-bank/plan.md`) and on the tasks of features 005 and 007 that create and answer such questions; every task of that phase is marked `(blocked by SCR-1)`. Phases 1 to 6 do not wait for it.
 
 **Tests**: required (Constitution VI). In every story the tests are written first and must fail before the implementation.
 
@@ -19,7 +19,10 @@ description: "Task list for feature 008 Automatic grading"
 
 - **[P]**: can run in parallel with its neighbours
 - Every task is half a day or less for one person
+- Start condition (decided 22 Nov 2026, `Questions_Human.md` F10): no code task of this feature starts before SRS version 2 is accepted and gives the use cases of this feature their numbers (plan task 2.3). **Met on 24 Nov 2026**: SRS version 2 is accepted, the use case numbers are in the header of spec.md, and the specification and the plan are approved; the code tasks start. The schema change SCR-1 (plan task 2.5), the screen design (plan task 2.4) and the test cases (plan task 2.6) are not code of the feature and do not wait
 - Tests build their own class, assessment and attempts with `backend/test/helpers/factories.ts`; the seed is not changed
+- The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-008-US1-01 …', …)`. The ids of a test file are the rows of the table "Acceptance scenarios and their tests" at the end of this file that name the file; a test that proves several criteria carries each id. A test file that is renamed or merged is corrected in that table in the same pull request
+- With a coding assistant: load the skill `karpathy-guidelines` for code tasks (`docs/process/working-with-specs.md`, section 3)
 
 ## Suggested split
 
@@ -35,8 +38,8 @@ The tester writes the table of cases of T005 and T010 from spec.md stories 1 and
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Wire `backend/src/results/results.module.ts`: declare `GradingService` and `GradingJob` as empty classes in the files named in plan.md and export `GradingService`; add `GRADING_INTERVAL_MS` (integer ≥ 0, default 10000) to `backend/src/config/env.ts` and `.env.example`, and set it to `0` in `backend/test/helpers/global-setup.ts` → verify: the application starts; `npm test -- env` passes; the tests of features 001 to 007 still pass
-- [ ] T002 [P] Add to `backend/test/helpers/factories.ts`: `finalizeAttemptRow(attemptId, status)` (direct `UPDATE attempts SET status = …` for `submitted`, `auto_submitted` or `cancelled`) and `makeFinalizedAttempt(classId, { items: [{ type, maxMark, answer, key }], status? })` (assessment with the given items, one student, an attempt, the responses, finalized) → verify: a throwaway test builds a finalized attempt with one item of each type and reads its responses; `npm run typecheck`
+- [ ] T001 Wire `backend/src/results/results.module.ts`: declare `GradingService` and `GradingJob` as empty classes in the files named in plan.md and export `GradingService`; add `GRADING_INTERVAL_MS` (integer ≥ 0, default 10000) to `backend/src/config/env.ts`, `.env.example` and the `environment` list of the service `api` in `docker-compose.yml`, and set it to `0` in `backend/test/helpers/global-setup.ts` → verify: the application starts; with `GRADING_INTERVAL_MS=0` in `.env`, `docker compose up -d api` starts the API without the grading job (quickstart.md part C step 2); `npm test -- env` passes; the tests of features 001 to 007 still pass
+- [ ] T002 [P] Add to `backend/test/helpers/factories.ts`, in the form of the existing factories (`db` first, then one options object): `finalizeAttemptRow(attemptId, status)` (direct `UPDATE attempts SET status = …`; `submitted` and `cancelled` at once; `auto_submitted` only after the deadline of the attempt has passed, because the trigger `attempts_guard` refuses it earlier and the deadline cannot be moved) and `createFinalizedAttempt(classId, { items: [{ type, maxMark, answer, key }], status? })` (assessment with the given items, one student, an attempt, the responses, finalized; for `auto_submitted` the assessment closes a few seconds after the start, the responses are written first, and the factory waits for the deadline before the update; the factory writes the version rows itself when the test gives the key, the matching flags, or an approved version 2 beside a retired version 1) → verify: a throwaway test builds a submitted and an auto-submitted attempt with one item of each type and reads their responses; `npm run typecheck`
 
 ---
 
@@ -65,7 +68,7 @@ The tester writes the table of cases of T005 and T010 from spec.md stories 1 and
 
 ### Backend for User Story 1
 
-- [ ] T008 [US1] Implement in `backend/src/results/grading.rules.ts` the types `FrozenKey` and `Answer` of plan D2 and `gradeItem` for `single_choice` and `true_false` (fill in the blank returns 0 until T012; any other type throws `Unsupported question type` before the answer is looked at, so that a question of an unknown type never receives a wrong, unchangeable result) → verify: T005 passes
+- [ ] T008 [US1] Implement in `backend/src/results/grading.rules.ts` the types `FrozenKey` and `Answer` of plan D2 and `gradeItem` for `single_choice` and `true_false` (every other type, fill in the blank included until T012 adds its branch, throws `Unsupported question type` before the answer is looked at, so that a question whose rule is not built yet never receives a wrong, unchangeable result; plan D2) → verify: T005 passes
 - [ ] T009 [US1] Implement `GradingService.grade(attemptId)` in `backend/src/results/grading.service.ts` exactly as plan D3 steps 1 to 7: one `prisma.transaction`; status check → `'skipped'`; existing result → `'already_graded'`; `loadGradingInput`; `gradeItem` per item; total as a `Decimal` sum; insert `results` (`version_no` 1, `status` `graded`, `basis` `auto`, `created_by` null) and `result_item_marks` (`createMany`); `ruleIdOf(error) === 'uq_results_version'` → `'already_graded'`; other errors thrown; nothing logged about answers → verify: T006 and T007 pass
 
 **Checkpoint**: choice questions are graded when `grade` is called
@@ -116,7 +119,7 @@ The tester writes the table of cases of T005 and T010 from spec.md stories 1 and
 
 - [ ] T018 [P] Write `backend/test/results/grading-performance.api-spec.ts` (SC-006): 30 finalized attempts on an assessment with 20 items (built with the factories), one `gradePending()` → all 30 have a result and the call returns in under 60 seconds; `results_marks_consistent` is not raised → verify: passes on the CI runner and on the demo laptop
 - [ ] T019 [P] Check coverage of `backend/src/results/grading.service.ts`, `grading.rules.ts`, `grading-input.ts`, `grading.job.ts` → verify: `npm test -- --coverage` shows at least 80% of statements for each file (`grading.rules.ts`: 100% of branches)
-- [ ] T020 Run quickstart.md parts A to E on a fresh seed, with features 005 to 007 deployed; the same run is what is shown in the Sprint 2 review (decided 14 Nov 2026, C22) → verify: every expected result is met; the delays of part E step 1 are under 30 seconds; findings filed as cards
+- [ ] T020 Run quickstart.md parts A to E on a fresh seed, with features 005 to 007 deployed; the same run is what is shown in the Sprint 2 review (decided 14 Nov 2026, C22) → verify: every expected result is met; the delays of part E step 1 are under 60 seconds; findings filed as cards
 - [ ] T021 [P] Update the documents: the note under Sequence 5 of `docs/design/sequence-diagram.md` (`GradingJob` calls `GradingService.grade`; grading is outside the submission; a cancelled attempt is not graded and no result state `cancelled` is written) → verify: reviewed by one other member
 
 ---
@@ -131,7 +134,7 @@ The tester writes the table of cases of T005 and T010 from spec.md stories 1 and
 
 ### Tests for User Story 4
 
-- [ ] T022 [P] [US4] (blocked by SCR-1) Extend `makeFinalizedAttempt` in `backend/test/helpers/factories.ts` for items of type `multiple_choice`: `key` = the positions of the correct options, `answer` = the positions of the ticked options (written as `response_options` rows; an empty list writes none) → verify: a throwaway test builds a finalized attempt with one multiple-answer item and reads back its correct options and its ticked options; `npm run typecheck`
+- [ ] T022 [P] [US4] (blocked by SCR-1) Extend `createFinalizedAttempt` in `backend/test/helpers/factories.ts` for items of type `multiple_choice`: `key` = the positions of the correct options, `answer` = the positions of the ticked options (written as `response_options` rows; an empty list writes none) → verify: a throwaway test builds a finalized attempt with one multiple-answer item and reads back its correct options and its ticked options; `npm run typecheck`
 - [ ] T023 [P] [US4] (blocked by SCR-1) Add to the table of `backend/src/results/grading.rules.spec.ts` at least 8 cases of `gradeItem` for `multiple_choice` with the correct options A and C: ticked {A, C} → `maxMark`; {C, A} (other order) → `maxMark`; {A} → 0; {A, C, D} → 0; {B, D} → 0; nothing ticked → 0; no response (`undefined`) → 0; one correct option {A}: ticked {A} → `maxMark`, ticked {A, B} → 0; `maxMark` 2.50 returned unchanged → verify: the new cases fail with `Unsupported question type`
 - [ ] T024 [US4] (blocked by SCR-1) Add to `backend/src/results/grading-input.spec.ts`: for a multiple-answer item the key carries `correctOptionIds` with every correct option of the frozen version and the answer carries `selectedOptionIds` from `response_options` (empty when nothing is ticked); after a version 2 with another set of correct options is approved, the key is still that of version 1. Add to `backend/src/results/grading.service.spec.ts`: an attempt on an assessment with one item of each of the four types → one `results` row, four `result_item_marks` rows with the expected marks and `marking_version_id` = the item's version, `total_marks` = their sum, `results_marks_consistent` not raised → verify: fails
 
@@ -177,7 +180,7 @@ The feature is small (27 tasks, of which T022 to T027 wait for SCR-1); its risk 
 | AC-008-US1-05 | frozen version | `grading-input.spec.ts` "after version 2"; `grading.service.spec.ts` "retired" |
 | AC-008-US1-06 | triggered twice | `grading.service.spec.ts` "already_graded"; `grading-concurrency.api-spec.ts` |
 | AC-008-US1-07 | in progress | `grading.service.spec.ts` "skipped"; `grading-sweep.spec.ts` |
-| AC-008-US1-08 | within 30 seconds | `grading.job.spec.ts` "interval"; quickstart.md part E step 1 (T020) |
+| AC-008-US1-08 | within 60 seconds | `grading.job.spec.ts` "interval"; quickstart.md part E step 1 (T020) |
 | AC-008-US1-09 | immutable | `grading.service.spec.ts` "refused" |
 | AC-008-US2-01 | case off, spaces on | `grading.rules.spec.ts` table; `grading.service.spec.ts` "fill-in" |
 | AC-008-US2-02 | case on | `grading.rules.spec.ts` table |
@@ -207,3 +210,11 @@ The feature is small (27 tasks, of which T022 to T027 wait for SCR-1); its risk 
 | – | FR-020 no answers in logs | `grading.service.spec.ts` "logger" |
 | – | FR-022 no result state "cancelled" is written | `grading-sweep.spec.ts` "no result with status cancelled" |
 | – | Plan D2 unknown question type is not graded | `grading.rules.spec.ts` "Unsupported question type" |
+
+## Changes of 22 Nov 2026 (Sprint 1 as built)
+
+Reason: plan.md, "Changes of 22 Nov 2026". Corrected in place: T001 (`docker-compose.yml`), T002 (how an auto-submitted attempt is built; form of the factories), T008 (fill in the blank throws until T012). The checkpoint "MVP" after Phase 3 therefore grades attempts whose questions are all single choice or true/false; an attempt with a fill-in-the-blank question stays "not graded" until Phase 4, which is the behaviour plan D2 asks for. No task is added and no criterion changes.
+
+## Changes after the sprint planning of 22 Nov 2026
+
+`Questions_Human.md`, section F. No task of this feature moves: 27 tasks, of which 6 wait for SCR-1 (T022 to T027); all start once SRS version 2 has the UC numbers. F9: the timing check of T007 and of quickstart.md uses the bound of 60 seconds of SC-001.

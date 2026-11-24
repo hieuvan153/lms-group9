@@ -79,7 +79,7 @@ backend/
 │       ├── materials.module.ts            CHANGED: imports NotificationsModule
 │       └── materials.service.ts           CHANGED: notify in publish and switchVersion
 └── test/
-    ├── helpers/factories.ts               CHANGED: makeNotification, makeAnnouncement; an attempt builder only if features 007 and 009 have not added one
+    ├── helpers/factories.ts               CHANGED: createNotification, createAnnouncement; an attempt builder only if features 007 and 009 have not added one
     ├── helpers/global-setup.ts            CHANGED: DEADLINE_REMINDER_INTERVAL_MS = 0 for the Jest runs
     ├── prisma/seed.api-spec.ts            CHANGED: expects the new seed rows
     └── notifications/

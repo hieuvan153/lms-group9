@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-12
 
-**Status**: Draft
+**Status**: Approved by the Product Owner and the Tech Lead on 24 Nov 2026 (specification and plan)
 
 **Sprint**: 2
 
@@ -12,7 +12,7 @@
 
 **Stories**: US-3.1 Question bank and access (Must, 2 points), US-3.2 Questions and versions (Must, 4 points), US-3.3 Review and approve question versions (Must, 2 points)
 
-**Use cases / function codes**: Use Case Diagram 2: Create question bank, Grant bank permission (F3.1); Create question, Edit question (F3.2); Review question version (F3.3). The use cases of Sprint 2 have no UC numbers yet (SRS version 2 is not written).
+**Use cases / function codes**: Use Case Diagram 2: UC-26 Create question bank, UC-27 Grant bank permission (F3.1); UC-28 Create question, UC-29 Edit question (F3.2); UC-30 Review question version (F3.3); built in Sprint 3: UC-44 Retire question version, UC-45 Archive question. The numbers are those of SRS version 2 ([`srs-v2.md`](../../docs/requirements/srs-v2.md), section 3).
 
 **Business rules**: BR17 (a bank belongs to one course; access is an explicit grant; an edit creates a new version; only a reviewed version can be used; a version is approved by a lecturer other than its author; a user who takes an assessment has no authoring or answer-key access to it), BR1 (lecturers work only in the banks they have been granted), BR12 (the Admin role alone gives no access to answer keys), BR15 (permission changes are recorded); relationship ER5. Database rules R0 and R4 of `database/02_business_rules.sql`. Non-functional: NFR5, NFR6, NFR7. Also checked by acceptance criteria of this feature: BR4 (assessment configuration), BR8 (objective grading). The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks.
 
@@ -60,7 +60,7 @@ The type "multiple answers" was added by the Product Owner on 14 Nov 2026 (C3). 
 2. **AC-005-US2-02** **Given** the same lecturer, **When** the lecturer saves a single-choice question with fewer than two options, with no correct option, or with two correct options, **Then** the save is refused with the reason and nothing is stored. **Rules:** none.
 3. **AC-005-US2-03** **Given** the same lecturer, **When** the lecturer saves a true/false question and marks "True" as correct, **Then** version 1 is stored with the two options "True" and "False" and "True" as the correct one. **Rules:** none.
 4. **AC-005-US2-04** **Given** the same lecturer, **When** the lecturer saves a fill-in-the-blank question with the accepted answers "Scrum" and "SCRUM framework", "match case" off and "ignore extra spaces" on, **Then** version 1 is stored with both accepted answers and both rules. **Rules:** BR8.
-5. **AC-005-US2-05** **Given** the same lecturer, **When** the lecturer saves a fill-in-the-blank question without an accepted answer, or with the same accepted answer twice, **Then** the save is refused with the reason. **Rules:** none.
+5. **AC-005-US2-05** **Given** the same lecturer, **When** the lecturer saves a fill-in-the-blank question without an accepted answer, with the same accepted answer twice, or with an accepted answer that consists only of white space, **Then** the save is refused with the reason. **Rules:** none.
 6. **AC-005-US2-06** **Given** a question with version 1 in the state "draft", **When** a lecturer with the author permission changes the prompt and saves, **Then** version 2 is created as a draft with the new content and version 1 is unchanged. **Rules:** BR17.
 7. **AC-005-US2-07** **Given** a question whose version 1 is approved, **When** a lecturer with the author permission edits the question and saves, **Then** a new draft version is created and the approved version keeps its content, its answer key and its state; there is no way to change an approved version. **Rules:** BR17.
 8. **AC-005-US2-08** **Given** a lecturer with only the use permission, **When** the lecturer tries to create or edit a question, **Then** the request is refused. **Rules:** BR17.
@@ -68,7 +68,7 @@ The type "multiple answers" was added by the Product Owner on 14 Nov 2026 (C3). 
 10. **AC-005-US2-10** **Given** two lecturers who save a new version of the same question at the same moment, **When** both requests arrive, **Then** one version is stored and the other lecturer is told that another version was just saved and to reload. **Rules:** none.
 11. **AC-005-US2-11** **Given** a question of one type, **When** a new version is saved, **Then** it has the same type; the type of a question is chosen when the question is created. (Decided 14 Nov 2026, C3) **Rules:** BR8.
 12. **AC-005-US2-12** **Given** a lecturer with the author permission, **When** the lecturer saves a multiple-answers question with a prompt, four options and two of them marked correct, **Then** version 1 is stored as a draft of the type "multiple answers" with the four options and both correct marks. (Needs SCR-1) **Rules:** BR8.
-13. **AC-005-US2-13** **Given** the same lecturer, **When** the lecturer saves a multiple-answers question with fewer than two options or with no option marked correct, **Then** the save is refused with the reason and nothing is stored; with exactly one correct option, or with every option marked correct, the save is accepted. (Needs SCR-1) **Rules:** none.
+13. **AC-005-US2-13** **Given** the same lecturer, **When** the lecturer saves a multiple-answers question with fewer than two options, with more than five options or with no option marked correct, **Then** the save is refused with the reason and nothing is stored; with exactly one correct option, or with every option marked correct, the save is accepted. (Needs SCR-1) **Rules:** none.
 14. **AC-005-US2-14** **Given** a question that was created with the wrong type (for example single choice instead of multiple answers), **When** the lecturer opens "Edit", **Then** the type is shown as fixed text and cannot be changed; the lecturer creates a new question of the right type and archives the old one (story 5). (Decided 14 Nov 2026, C3) **Rules:** BR8.
 
 ---
@@ -191,14 +191,14 @@ Access
 
 Multiple answers (decided 14 Nov 2026, C3; every requirement of this group depends on SCR-1)
 
-- **FR-028**: System MUST refuse to save a multiple-answers version unless it has at least two options with text and at least one option marked correct; it has no accepted text answers. Any number of options from one to all may be marked correct. (Story 2, scenarios 12 and 13)
-- **FR-029**: Wherever a lecturer reads a multiple-answers version (question page, review before approval), the system MUST show every option in its order with each correct option marked, and the note that the mark is given only when exactly the marked options are ticked (the marking itself is feature 008). The question list of the bank MUST name the type "Multiple answers" and its type filter MUST offer it. (Story 2, scenario 12; story 3, scenario 7)
+- **FR-028**: System MUST refuse to save a multiple-answers version unless it has at least two and at most five options with text and at least one option marked correct; it has no accepted text answers. Any number of options from one to all may be marked correct. (AC-005-US2-12 and AC-005-US2-13)
+- **FR-029**: Wherever a lecturer reads a multiple-answers version (question page, review before approval), the system MUST show every option in its order with each correct option marked, and the note that the mark is given only when exactly the marked options are ticked (the marking itself is feature 008). The question list of the bank MUST name the type "Multiple answers" and its type filter MUST offer it. (AC-005-US2-12; AC-005-US3-07)
 
 Archiving a question (decided 14 Nov 2026, C3)
 
 - **FR-030**: System MUST let a lecturer with the author or manage permission archive a question, and MUST record the time on the question and the actor and time in the audit trail. A question or a version is never deleted. (Story 5; BR15)
-- **FR-031**: An archived question MUST NOT be shown in the question list of its bank unless the filter "Archived" is on, and MUST NOT be offered for selection into an assessment. Archiving MUST NOT change any assessment that already contains a version of the question, and the versions of the question stay readable. (Story 5, scenarios 1, 2 and 4)
-- **FR-032**: System MUST refuse a new version of an archived question, the approval of one of its drafts, and a second archiving of it. (Story 5, scenarios 3 and 6)
+- **FR-031**: An archived question MUST NOT be shown in the question list of its bank unless the filter "Archived" is on, and MUST NOT be offered for selection into an assessment. Archiving MUST NOT change any assessment that already contains a version of the question, and the versions of the question stay readable. (AC-005-US5-01, AC-005-US5-02 and AC-005-US5-04)
+- **FR-032**: System MUST refuse a new version of an archived question, the approval of one of its drafts, and a second archiving of it. (AC-005-US5-03 and AC-005-US5-06)
 
 ### Key Entities
 
@@ -233,16 +233,16 @@ Archiving a question (decided 14 Nov 2026, C3)
 - **Any draft version can be approved**, not only the newest one, and several versions of one question can be approved at the same time.
 - **A lecturer with the manage permission may retire any approved version, also one they wrote.** Retirement removes a version from use; the separation of author and reviewer concerns approval only.
 - **The conflict of interest of BR17 is checked at two moments**: when a permission is granted (FR-007, this feature) and when an attempt starts (feature 007). An existing grant is not withdrawn automatically when its holder is enrolled later. (Decided 14 Nov 2026, C6)
-- **Limits**: bank name 150 characters, topic 150, accepted answer 500 (schema); prompt, feedback and option text 5,000 characters, 2 to 10 options (single choice and multiple answers), 1 to 20 accepted answers (chosen for this spec).
+- **Limits**: bank name 150 characters, topic 150, accepted answer 500 (schema); prompt, feedback and option text 5,000 characters, 2 to 10 options for single choice and 2 to 5 for multiple answers, 1 to 20 accepted answers (chosen for this spec).
 - Sessions, roles and the "Not allowed" answer come from feature 002; courses and enrollments from feature 003. Selecting versions into an assessment is feature 006.
 
-Assumptions made when the answers of 14 Nov 2026 were applied; the Product Owner should confirm them:
+Assumptions made when the answers of 14 Nov 2026 were applied; they were confirmed by the Product Owner on 22 Nov 2026 (`Questions_Human.md` F3, F4) with one change, the number of options of a multiple-answers question:
 
 - **"Delete the old question" (C3) is done as archiving.** A question that was used in an assessment must stay for marking history and nothing in this system is deleted (BR15), so the old question is kept and hidden instead of removed. The same action is used for a question that was never used, so that there is one rule.
 - **Archiving needs the author permission** (the level that creates questions), also for a question that has approved versions. The lecturer who creates the replacement question can therefore archive the old one without waiting for a holder of manage. Stricter reading, if the Product Owner prefers it: a question with an approved version can be archived only with manage, as for retiring a version.
 - **An archived question is not restored in the MVP.** The answer speaks of deleting, so no "Restore" action is built; a question archived by mistake is created again as a new question.
 - **An archived question is read-only**: no new version and no approval (FR-032). Retiring one of its approved versions is still possible and changes nothing in practice.
-- **Multiple answers: 2 to 10 options, at least one correct, all options may be correct.** The mark is all or nothing (answer C20, feature 008); an empty selection scores 0.
+- **Multiple answers: 2 to 5 options, at least one correct, all options may be correct** (decided 22 Nov 2026, F4; the first draft allowed 10). The mark is all or nothing (answer C20, feature 008); an empty selection scores 0.
 - **Name of the new type.** The interface says "Multiple answers"; the proposed database value is `multiple_choice`. The value is final only when SCR-1 is merged.
 
 ## Decisions of 13 Nov 2026
@@ -260,3 +260,14 @@ Answered by the Product Owner (`Questions_Human.md`, C1 to C6):
 - **C4**: a reviewer cannot reject a version with a note; the reviewer approves it or leaves it a draft.
 - **C5**: a lecturer with only the use permission sees the answer key of approved versions.
 - **C6**: a grant is refused when the lecturer is an active student of the bank's course, and an attempt is refused (feature 007) when the student holds a grant in the course; an existing grant is not revoked automatically at enrollment.
+
+## Decisions of 22 Nov 2026
+
+Answers of the sprint planning (`Questions_Human.md`, section F).
+
+- **F1**: the question type multiple answers is built in Sprint 2 if the schema change SCR-1 is merged by 27 Nov 2026; if not, it moves to Sprint 3 with its tasks.
+- **F2**: stories 4 (retire an approved version) and 5 (archive a question) move to Sprint 3. Sprint 2 delivers stories 1 to 3. Until then no question is archived and no version is retired through the application.
+- **F3**: the assumptions about archiving are confirmed: archiving instead of deleting, the author permission is enough, no restore.
+- **F4**: a multiple-answers question has 2 to 5 options (AC-005-US2-13 reworded; recorded under BR8).
+- **F11**: the lecturers offered in the grant dialog come from an endpoint of this feature (plan.md, "Changes of 22 Nov 2026").
+- **F13**: an accepted answer of a fill-in-the-blank question that consists only of white space is refused when the version is saved (AC-005-US2-05 reworded), because it would match an empty answer when marked.

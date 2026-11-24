@@ -19,6 +19,7 @@ description: "Task list for feature 012 Audit log and backup"
 
 - **[P]**: can run in parallel with its neighbours
 - Every task is half a day or less for one person
+- The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-012-US1-01 …', …)`. The ids of a test file are the rows of the table "Acceptance scenarios and their tests" at the end of this file that name the file; a test that proves several criteria carries each id. A test file that is renamed or merged is corrected in that table in the same pull request
 - API tests sign in with `loginAs` (feature 002), read seed rows, and change only rows they create with `backend/test/helpers/factories.ts`
 
 ## Suggested split

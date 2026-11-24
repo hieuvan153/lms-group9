@@ -32,11 +32,11 @@
 ## Notes
 
 - **No [NEEDS CLARIFICATION] marker remains** (checked 14 Nov 2026). The three markers of the draft were answered in `Questions_Human.md`:
-  1. Story 1, start of the 7 days (D8): from the first publication of a result of the attempt; a corrected score does not restart the period. This differs from the draft, which counted from the latest published version; scenarios 4, 10 and 11 of story 1 and FR-002 were rewritten.
+  1. Story 1, start of the 7 days (D8): from the first publication of a result of the attempt; a corrected score does not restart the period. This differs from the draft, which counted from the latest published version; AC-010-US1-04, AC-010-US1-10 and AC-010-US1-11 and FR-002 were rewritten.
   2. FR-006, notification of the lecturer for a new review request (D9): no notification, as the draft assumed.
   3. Edge cases, closed class (A5, 13 Nov 2026): review requests, decisions and regrading stay possible, as the draft assumed.
 - The other answers of 14 Nov 2026 (D7, D10 to D14) confirm the draft. E1 settles the result state "cancelled": nothing writes it, "cancelled" is read from the attempt (FR-028).
-- Story 3 scenario 12 and FR-029 (regrading a multiple-answer question) cannot be built on the current database; they wait for schema change request SCR-1 of feature 005. The rest of the spec does not depend on it.
+- AC-010-US3-12 and FR-029 (regrading a multiple-answer question) cannot be built on the current database; they wait for schema change request SCR-1 of feature 005. The rest of the spec does not depend on it.
 - Assumptions added on 14 Nov 2026 that the Product Owner should confirm: a corrected score that appears after the review period has ended cannot be questioned in the system; a request sent in time may be decided after the period; each attempt has its own review period; a multiple-answer question is regraded by the place of its options; exceptions are not refused in a closed class.
 - Story 4 has 17 scenarios because it covers three different decisions (time extension, extra attempt, cancellation) that share one form and one list; they are grouped under sub-headings.
 - Assumptions of the draft that were confirmed on 14 Nov 2026: "7 calendar days" means 7 × 24 hours; a student cannot withdraw a request; there is no correction without a review request or a regrading; regrading gives every graded attempt a new version and notifies only students whose total changed. Still to confirm at backlog refinement: an accepted review may change any question; attempts submitted after a regrading are marked with the corrected key; exceptions only for published assessments.

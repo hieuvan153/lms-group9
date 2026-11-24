@@ -21,9 +21,11 @@ Status of every document here: draft until the Product Owner (spec) and the Tech
 | 011 | Notifications and progress | 3 | 3.8 | US-6.1–6.4 | notifications |
 | 012 | Audit log and backup | 3 | 3.9 | US-7.5–7.6 | admin |
 
-All twelve folders are written. 001 to 004 (Sprint 1) are under review; 005 to 012 (Sprints 2 and 3) are first drafts for the Product Owner. Open questions for the Product Owner and the Scrum Master are collected in `Questions_Human.md` at the repository root; how each member uses these folders is in `docs/process/working-with-specs.md`.
+All twelve folders are written. 001 to 004 (Sprint 1) are built on `main`; the tasks still open there are mostly the Playwright journeys (see "As built after Sprint 1" below). 005 to 008 (Sprint 2) were revised on 22 Nov 2026 against the Sprint 1 code and approved by the Product Owner and the Tech Lead on 24 Nov 2026, the day SRS version 2 was accepted, so their code tasks can start; 009 to 012 (Sprint 3) are first drafts. Open questions for the Product Owner and the Scrum Master are collected in `Questions_Human.md` at the repository root; how each member uses these folders is in `docs/process/working-with-specs.md`.
 
 Business rules, stories, acceptance criteria and tests are linked by ids; see "Traceability" at the end of this file and the generated [`traceability.md`](traceability.md).
+
+Scope of Sprint 2, decided at the sprint planning of 22 Nov 2026 (`Questions_Human.md` F1, F2, F10): three stories move to Sprint 3, namely 005 story 4 (retire a version), 005 story 5 (archive a question) and 006 story 5 (US-3.8, replace a published assessment); their tasks carry the mark `(Sprint 3)`. The question type "multiple answers" stays in Sprint 2 if the schema change SCR-1 is merged by 27 Nov 2026. No code task of 005 to 008 starts before SRS version 2 gives their use cases a number.
 
 Order of work inside a sprint follows the "Depends on" line at the top of each `tasks.md`.
 
@@ -41,7 +43,8 @@ frontend/                    React application (Vite)
   src/app/                   routing, layouts, sign-in redirect
   src/features/<module>/     screens, forms, data hooks
   src/shared/api/            HTTP client, TanStack Query setup
-  src/shared/ui/             shadcn/ui components
+  src/components/ui/         basic components: badge, button, card, input, table
+  src/shared/ui/             Dialog, FormField (with ErrorBanner, DialogActions), PageHeader, StatusBadge, format
 e2e/                         Playwright journeys
 database/                    SQL scripts (source of the schema), smoke test, seed data
 ```
@@ -69,6 +72,20 @@ Response envelope:
 **Time.** Use the database clock for deadlines and publication times; never a client value.
 
 **Tests.** Unit tests beside the code (backend `*.spec.ts` with Jest; web client `*.test.ts` and `*.test.tsx` next to the code under `frontend/src/` with Vitest and React Testing Library, run with `npm test` in `frontend/`, for client logic only: form validation, data hooks, rendering by role or state); API tests in `backend/test/<module>` against a PostgreSQL loaded from `database/` plus seed data; Playwright journeys in `e2e/`. Every endpoint has an allowed case and a refused case per role.
+
+**Data of the journeys** (stated 23 Nov 2026). Unit and API tests build their own rows with the factories and never change a seed row. The journeys are different: they follow the quickstart parts, sign in with the seed accounts and change seed rows. So each journey file reloads the seed before its first step (`reloadSeed()` in `e2e/helpers/seed.ts`, which runs the reset of the quickstart of feature 001, part B step 7, against the database of the running stack), brings itself to the state its quickstart part starts from when that part continues an earlier one, and the journeys run with one worker, because they share one database. A journey never relies on what another journey file left behind.
+
+**As built after Sprint 1** (22 Nov 2026). The Sprint 1 code settled some names that the specs written before it had guessed. A plan or task list of a later feature uses these:
+
+- *Test factories* (`backend/test/helpers/factories.ts`): named `createX`, first argument the database client (`db: Prisma.TransactionClient`), then one options object; they return the Prisma row. New factories follow this form; where a task shows positional arguments, they are the fields of the options object. A factory user can sign in with `loginAs(app, email, password)` only when it was created with a `passwordHash`.
+- *Guards and policy*: `SessionGuard` and `RolesGuard` are global; a controller only adds `@Roles(...)` (any of the roles), or leaves it off when the service decides. Services ask `ClassPolicy.classRoleOf(user, classId)` (`'responsible' | 'supporting' | 'student' | null`) and refuse with `notAllowed()`.
+- *Errors*: `ApiError`, `notAllowed`, `notFound`, `ruleRefused`, `unprocessable` in `backend/src/common/api-error.ts`; `ruleIdOf` in `backend/src/prisma/db-error.ts`; messages in `backend/src/prisma/rule-messages.ts`.
+- *Client routes*: `frontend/src/app/router.tsx` is written by hand. A feature exports its routes from `features/<module>/routes.tsx` (class tabs as a `classRoutes` array), and the same task adds them to `router.tsx`; nothing is picked up automatically. `RequireRole` takes one `role`.
+- *Navigation*: `frontend/src/app/AppLayout.tsx` has two blocks of `NavLink`s (Admin; lecturer and student together) and the breadcrumb texts. A new menu entry is a `NavLink` in the right block, shown by role.
+- *Client components*: the client does not use shadcn/ui or Radix. Screens are built from `components/ui`, `shared/ui` and plain HTML form controls (`select`, radio, check box). The look of new screens is decided as described in `docs/process/working-with-specs.md`, section 3, and recorded in `DESIGN.md`.
+- *Data hooks*: `features/<module>/api.ts` with TanStack Query over `shared/api/http`; `http` throws `ApiError(status, code, message)`; messages are shown with `getErrorMessage` (`shared/ui/format.ts`).
+- *Playwright*: the project (`e2e/package.json`, `playwright.config.ts`, `e2e/helpers/`) does not exist yet: 001 T004 and T056, 002 T016 and 003 T006 are open. A journey task of any feature can start only after them; CI runs no journey until then.
+- *Environment variables*: a new variable is added in `backend/src/config/env.ts`, `.env.example`, `backend/test/helpers/global-setup.ts` and the `environment` list of the service `api` in `docker-compose.yml` (Compose passes only the variables listed there).
 
 **Tasks.** Format `- [ ] T001 [P] [US1] Description with file path`. `[P]` means it can run in parallel with its neighbours. Every task ends with how to verify it. Tests come before the code they test.
 
@@ -109,7 +126,7 @@ python scripts/spec_trace.py --tests   # per feature: test files named in tasks.
 it('AC-002-US1-12 locks local sign-in for an e-mail after 5 failures', …)
 ```
 
-Tests written before 19 Nov 2026 are found through the table; they get the id in their title when they are next touched.
+Tests written before 19 Nov 2026 are found through the table; they get the id in their title when they are next touched. On 22 Nov 2026 no test of Sprint 1 on `main` carried an id yet, and the tables of 002 to 004 still named test files that were merged into other files; feature 002 is the first to be corrected (its tests get their ids and its table the real titles in the pull request that adds `spec_trace.py --tests`). From Sprint 2 on: a test is written with the id in its title from the start, and the pull request that adds, renames or merges a test file corrects the row of the table in the same commit.
 
 ### When a business rule changes or turns out to be wrong
 

@@ -59,15 +59,15 @@ An Admin creates a class for one course and one term, activates it when it has i
 2. **AC-003-US2-02** **Given** class `SE101-A` exists in term `2026-1`, **When** A1 creates another class with code `SE101-A` in that term, **Then** it is refused and the form stays open; the same code in another term is accepted. (T-1.2-1) **Rules:** none.
 3. **AC-003-US2-03** **Given** a draft class with exactly one responsible lecturer, **When** A1 chooses "Activate", **Then** the class is active. **Rules:** BR16.
 4. **AC-003-US2-04** **Given** class B is a draft without a responsible lecturer, **When** A1 chooses "Activate", **Then** it is refused with the reason that a responsible lecturer is missing. (T-1.2-2) **Rules:** BR16.
-5. **AC-003-US2-05** **Given** an active class, **When** A1 chooses "Close", **Then** the class is closed and shown as closed; it is read-only from then on: nothing new is published in it and no new attempt starts (enforced by the features that publish and by the database). **Rules:** none.
+5. **AC-003-US2-05** **Given** an active class, **When** A1 chooses "Close", **Then** the class is closed and shown as closed; it is read-only from then on: nothing new is published in it and no new attempt starts (enforced by the features that publish and by the database). **Rules:** BR16.
 6. **AC-003-US2-06** **Given** a class, **When** A1 asks for any other change of status (activate a closed class, close a draft), **Then** it is refused. **Rules:** none.
 7. **AC-003-US2-07** **Given** S1 is actively enrolled in class A only, **When** S1 opens "My classes", **Then** exactly class A is listed with its course, term and status. (T-1.2-3) **Rules:** BR1, BR2.
 8. **AC-003-US2-08** **Given** L1 has a current teaching assignment in class A, **When** L1 opens "My classes", **Then** class A is listed with L1's role in it (responsible or supporting). **Rules:** BR1.
 9. **AC-003-US2-09** **Given** a user with no class, **When** the user opens "My classes", **Then** an empty list with a short message is shown. **Rules:** none.
-10. **AC-003-US2-10** **Given** a closed class in a user's list, **Then** it is listed as closed and its action reads "Open (read-only)"; the class page shows a read-only notice. **Rules:** none.
+10. **AC-003-US2-10** **Given** a closed class in a user's list, **Then** it is listed as closed and its action reads "Open (read-only)"; the class page shows a read-only notice. **Rules:** BR16.
 11. **AC-003-US2-11** **Given** S3 is not enrolled in class A and L2 has no assignment in class B, **When** S3 opens the address of class A or L2 the address of class B, **Then** the answer is "not allowed", the same answer as for a class that does not exist; **When** S1 opens class A, **Then** the class page opens. (T-7.3-2, T-7.3-3, T-7.3-5) **Rules:** BR1, BR2.
 12. **AC-003-US2-12** **Given** many classes, **When** A1 opens the class administration, **Then** all classes are listed with course, term, status and responsible lecturer, and can be filtered by term and status and searched by class or course code. **Rules:** none.
-13. **AC-003-US2-13** **Given** a draft class with enrolled students and assigned lecturers, **When** they open "My classes", **Then** the draft class is not listed; only an Admin sees draft classes, in the class administration. (Decided 13 Nov 2026) **Rules:** none.
+13. **AC-003-US2-13** **Given** a draft class with enrolled students and assigned lecturers, **When** they open "My classes", **Then** the draft class is not listed; only an Admin sees draft classes, in the class administration. (Decided 13 Nov 2026) **Rules:** BR1.
 
 ---
 
@@ -114,7 +114,7 @@ An Admin, or the responsible lecturer when roster management is delegated, uploa
 8. **AC-003-US4-08** **Given** `s2@lms.test` belongs to student code 20260002, **When** A1 imports `roster-other-code.xlsx` (code 20260010 with that e-mail), **Then** row 2 is rejected with the reason "e-mail belongs to another student code". (T-1.4-8) **Rules:** none.
 9. **AC-003-US4-09** **Given** a student whose enrollment in the class is withdrawn, suspended or completed, **When** the student appears in an imported file, **Then** the row is skipped and reported with the current status; the enrollment is not reactivated. (SRS assumption 1) **Rules:** BR2.
 10. **AC-003-US4-10** **Given** a file that cannot be read as .xlsx, or whose header row lacks one of the columns student code, full name, e-mail, **When** it is uploaded, **Then** the problem is reported and nothing is imported. **Rules:** none.
-11. **AC-003-US4-11** **Given** a closed class, **When** anyone uploads a roster, **Then** it is refused. (SRS assumption 4) **Rules:** none.
+11. **AC-003-US4-11** **Given** a closed class, **When** anyone uploads a roster, **Then** it is refused. (SRS assumption 4) **Rules:** BR16.
 12. **AC-003-US4-12** **Given** an account created by the import, **Then** it has the Student role, the e-mail and name of the row, signs in with Microsoft (no local password), and its enrollment has a first history row with the importing user and the time. **Rules:** BR2.
 13. **AC-003-US4-13** **Given** the roster page of a class, **Then** it lists each enrolled student with student code, full name, e-mail, status and the date since which the status holds, and after an import it shows the four numbers and the table of skipped and rejected rows. **Rules:** none.
 
@@ -244,7 +244,7 @@ An Admin, or the delegated responsible lecturer, suspends, withdraws, reactivate
 - **Department of a course.** The database requires a department for every course; the SRS (UC-17) lists only code, title and credits. The course form therefore has a required department field filled from the existing departments (the seed has one). Managing departments is not part of Sprint 1.
 - **Credits** are required and between 1 and 20, the range the database accepts.
 - **Draft classes in "My classes"** are not listed; "My classes" shows active and closed classes only, and draft classes are visible to the Admin alone (Decided 13 Nov 2026).
-- **Status changes** between any two different statuses are allowed (story 5, scenario 12; decided 13 Nov 2026). The SRS does not say when an enrollment becomes completed; the actor sets it by hand (SRS assumption 5).
+- **Status changes** between any two different statuses are allowed (AC-003-US5-12; decided 13 Nov 2026). The SRS does not say when an enrollment becomes completed; the actor sets it by hand (SRS assumption 5).
 - **Header row.** The first row of the first worksheet holds, in the first three columns and in this order, the headers "student code", "full name", "email" (capital letters and surrounding spaces do not matter; "e-mail" is also accepted).
 - **Well-formed student code**: 1 to 20 letters and digits without spaces. The SRS gives no format; the test data uses eight digits.
 - **Existing student code with another e-mail.** The student code identifies the student. When the code has an account and the e-mail of the file differs from the e-mail of that account, the row is rejected (decided 13 Nov 2026; FR-017), because a typing error in a code would otherwise enroll another student. The name of the file is not compared, and nothing of the file is written to an existing account.

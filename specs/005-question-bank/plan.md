@@ -4,6 +4,8 @@
 
 **Input**: Feature specification from `/specs/005-question-bank/spec.md`
 
+**Status**: Approved by the Product Owner and the Tech Lead on 24 Nov 2026, together with the specification. A later change of this plan is made by pull request and named in a dated section at its end.
+
 ## Summary
 
 Fill the first half of the module `assessments`: question banks (Admin) and their grants (Admin, or a lecturer with manage on the bank), questions with versions of three types now and a fourth type, multiple answers, once schema change SCR-1 is merged (lecturers with the author permission), archiving of a question (author), approval by a lecturer other than the author and retirement (lecturers with the manage permission). The bank permission check is a new service `BankPolicy` in the module `policy`. All data rules are those of the database (R0 and R4 of `02_business_rules.sql`, the constraints of section 4 of `01_schema.sql`); the services decide who may act, validate the answer key when a version is saved, and map refusals. The client gets the Admin page for banks and grants, "Question banks" for lecturers, the question list, the question editor and the version page.
@@ -12,7 +14,7 @@ Fill the first half of the module `assessments`: question banks (Admin) and thei
 
 **Language/Version**: TypeScript on Node.js 24 LTS (as feature 001)
 
-**Primary Dependencies**: from 001 and 002 (NestJS, Prisma, class-validator; React, TanStack Query, shadcn/ui). Nothing new.
+**Primary Dependencies**: from 001 and 002 (NestJS, Prisma, class-validator; React, TanStack Query, the client components of `components/ui` and `shared/ui`). Nothing new.
 
 **Storage**: PostgreSQL 18; tables written: `question_banks`, `question_bank_grants`, `questions`, `question_versions`, `question_options`, `question_accepted_answers`, `audit_logs`; read: `courses`, `users`, `user_roles`, `lecturer_profiles`, `enrollments`, `classes`
 
@@ -26,7 +28,7 @@ Fill the first half of the module `assessments`: question banks (Admin) and thei
 
 **Constraints**: module `assessments` may depend only on `classes`, `notifications`, `auth`, `policy`, `prisma` (Architecture 3.3); no schema change made by this feature (the question type multiple answers waits for SCR-1, see "Schema change request"); database rules are relied on, not re-implemented; the Admin role alone never reads question content (Constitution II, BR12)
 
-**Scale/Scope**: 13 endpoints, 5 screens, 2 dialogs, 67 tasks (7 of them blocked by SCR-1)
+**Scale/Scope**: 14 endpoints, 5 screens, 2 dialogs, 70 tasks (7 of them blocked by SCR-1)
 
 ## Constitution Check
 
@@ -38,7 +40,7 @@ Fill the first half of the module `assessments`: question banks (Admin) and thei
 | II. The database guards data, the application guards access | Pass. Immutability of approved versions, the state changes, "reviewer is not the author", unique names, one current grant and "revoke once" are left to the constraints and triggers listed below. The service adds what the database does not know: who holds which permission, the Lecturer role of a grantee, the conflict of interest of BR17, and the answer key check at save time (the database checks the key only at approval). The question type multiple answers cannot be stored by the current schema: the change is requested as SCR-1 and made in the SQL scripts by the database owner; nothing here assumes it silently. |
 | III. Simplicity first | Pass. No new dependency. One write path for content (insert a new version); no update or delete of versions; changing a permission level is "revoke, then grant". |
 | IV. Think before coding | Pass. Assumptions in the spec; decisions and rejected alternatives in research.md; open questions at the end. |
-| V. Surgical changes | Pass. Outside `assessments` only: `policy` (one new file, one export), `rule-messages.ts`, the seed, `factories.ts`, the menu list of `AppLayout.tsx`. |
+| V. Surgical changes | Pass. Outside `assessments` only: `policy` (one new file, one export), `rule-messages.ts`, the seed, `factories.ts`, `jest.config.ts` (one entry), two `NavLink`s in `AppLayout.tsx` and the route list of `router.tsx`. |
 | VI. Goal-driven, test-first work | Pass. Every scenario maps to a test at the end of tasks.md; each endpoint has an allowed and a refused case per role and permission level. |
 
 Re-check after design: no violation.
@@ -59,7 +61,8 @@ specs/005-question-bank/
 ```text
 database/seed/seed-data.json               CHANGED: bank, grants, five questions (data-model.md section 6)
 backend/
-├── scripts/seed.ts                        CHANGED: insert the rows above
+├── scripts/seed.ts                        CHANGED: insert the rows above; the interface SeedData gets the new sections
+├── jest.config.ts                         CHANGED: collectCoverageFrom also lists src/assessments/answer-key.ts
 ├── src/
 │   ├── prisma/rule-messages.ts            CHANGED: messages for the rule ids of this feature
 │   ├── policy/
@@ -78,16 +81,17 @@ backend/
 │       │   create-question.dto.ts, save-question-version.dto.ts, list-questions.dto.ts
 │       └── *.spec.ts
 └── test/
-    ├── helpers/factories.ts               CHANGED: makeQuestionBank, makeBankGrant, makeQuestionVersion
+    ├── helpers/factories.ts               CHANGED: createQuestionBank, createBankGrant, createQuestionVersion
     ├── prisma/seed.api-spec.ts            CHANGED: expects the new seed rows
     └── assessments/
         ├── question-banks.api-spec.ts, bank-grants.api-spec.ts
         ├── questions.api-spec.ts, question-review.api-spec.ts, question-archive.api-spec.ts
         └── question-bank-roles.api-spec.ts
 frontend/src/
-├── app/AppLayout.tsx                      CHANGED: menu entry "Question banks" (Admin view → /admin/question-banks; Lecturer view → /question-banks)
+├── app/AppLayout.tsx                      CHANGED: a NavLink "Question banks" in the Admin block (→ /admin/question-banks) and one in the other block, shown in the Lecturer view only (→ /question-banks); breadcrumb texts
+├── app/router.tsx                         CHANGED: adds the routes exported by features/assessments/routes.tsx (the router is written by hand)
 └── features/assessments/
-    ├── routes.tsx                         CHANGED: the routes below
+    ├── routes.tsx                         NEW (this feature creates the folder): the routes below
     ├── api.ts                             types of contracts/api.md and data hooks
     ├── QuestionBanksAdminPage.tsx         Admin: list, "New bank"
     ├── CreateBankDialog.tsx, BankGrantsDialog.tsx
@@ -99,7 +103,7 @@ frontend/src/
     └── BankGrantsDialog.test.tsx, MyQuestionBanksPage.test.tsx, AnswerKeyFields.test.tsx,
         QuestionBankPage.test.tsx, QuestionPage.test.tsx      client unit tests
 e2e/
-├── helpers/seed.ts                        CHANGED: names of the Sprint 2 seed rows
+├── helpers/seed.ts                        CHANGED: names of the Sprint 2 seed rows (the file is created by 003 T006, open on 22 Nov 2026)
 └── tests/question-bank-access.spec.ts, question-authoring.spec.ts, question-review.spec.ts, question-archive.spec.ts
 ```
 
@@ -120,7 +124,7 @@ Class Diagram 2 gives the domain operations `QuestionBank.grantAccess(lecturer, 
 | `BankPolicy` | `backend/src/policy/bank-policy.service.ts` | `permissionOf(user, bankId)`, `require(user, bankId, minimum)`, `hasGrantInCourse(userId, courseId)` |
 | `MyQuestionBanksPage`, `QuestionBankPage`, `QuestionEditorPage`, `QuestionPage`, `QuestionBanksAdminPage` | `frontend/src/features/assessments/` | screens |
 
-`archive` implements story 5 (decided 14 Nov 2026); Class Diagram 2 has no `Question.archive()` yet, it is added with the Sprint 2 revision of the diagrams.
+`archive` implements story 5 (decided 14 Nov 2026); Class Diagram 2 shows `Question.archive()` and `archivedAt` since the Sprint 2 revision of the diagrams (24 Nov 2026).
 
 ### D2. Bank permission check (`BankPolicy`)
 
@@ -141,19 +145,20 @@ Class Diagram 2 gives the domain operations `QuestionBank.grantAccess(lecturer, 
 
 - `create(dto, actor)`: the course must exist (else 400 `validation_failed`) and not be archived (409 `course_archived`, the code of feature 003); insert with `created_by`. `uq_question_banks_course_name` decides the name.
 - `grantAccess(bankId, lecturerId, permission, actor)`, one transaction:
-  1. the target user has an active account, an active LECTURER role and a row in `lecturer_profiles`, else 409 `lecturer_role_required` (the code of feature 003 for the same situation);
+  1. the target user has an active account, an active LECTURER role and a row in `lecturer_profiles`, else 409 `lecturer_role_required` (the code of feature 003 for the same situation; the check of feature 003 is private to `ClassesService`, so this service makes its own with `UsersService.getActiveRoles` of `auth` and one read of `lecturer_profiles`);
   2. the target has no `enrollments` row with `status = 'active'` in a class of the bank's course, else 409 `grant_conflict_of_interest` (FR-007);
   3. insert `question_bank_grants` (`granted_by = actor.id`; `granted_at` by the database default);
   4. insert the audit row `question_bank.grant`.
   A second current grant for the same lecturer and bank is refused by `uq_question_bank_grants_active`.
 - `revokeGrant(bankId, grantId, actor)`: `UPDATE question_bank_grants SET revoked_at = statement_timestamp(), revoked_by = $actor WHERE id = $grantId AND bank_id = $bankId AND revoked_at IS NULL RETURNING …` in one transaction with the audit row `question_bank.revoke`. No row updated: the grant does not exist (404) or is already revoked (409 `question_bank_grants_revoked_once`, the id of the database rule that guards the same fact).
 - `listGrants(bankId)`: current grants first, then revoked ones, newest first.
+- `searchGrantCandidates(bankId, search)` (added 22 Nov 2026, see "Changes of 22 Nov 2026"): the lecturers who can be offered in the grant dialog: active account, active LECTURER role, a row in `lecturer_profiles`; `search` (2 to 100 characters) matches the full name, the e-mail or the staff code, case-insensitive; at most 20 rows ordered by full name, with `id`, `fullName`, `staffCode`, `email` only. A lecturer who already holds a current grant on the bank is still listed (the dialog shows the grant; a second grant is refused by `uq_question_bank_grants_active`). Same authorization as the other grant endpoints (D3).
 - `list(user, query)`: `mine=true` → banks with a current grant of the caller, with `myPermission`; otherwise (Admin) all banks, filter `courseId`, ordered by course code then name.
 
 ### D5. Questions and versions (`QuestionsService`)
 
 - `answer-key.ts`:
-  - `validateAnswerKey(type, dto)` returns a list of messages (empty = valid). `single_choice`: 2 to 10 `options`, each `content` 1 to 5,000 characters after trimming, exactly one `isCorrect`. `multiple_choice` (only after SCR-1): 2 to 10 `options` with the same `content` rule, at least one `isCorrect`; all of them may be correct. `true_false`: `correctAnswer` is a boolean. `fill_blank`: 1 to 20 `acceptedAnswers`, each 1 to 500 characters, no two equal; `caseSensitive` and `normalizeWhitespace` are booleans (defaults false and true). Fields of another type must be absent. A non-empty list → 400 `validation_failed`.
+  - `validateAnswerKey(type, dto)` returns a list of messages (empty = valid). `single_choice`: 2 to 10 `options`, each `content` 1 to 5,000 characters after trimming, exactly one `isCorrect`. `multiple_choice` (only after SCR-1): 2 to 5 `options` with the same `content` rule, at least one `isCorrect`; all of them may be correct. `true_false`: `correctAnswer` is a boolean. `fill_blank`: 1 to 20 `acceptedAnswers`, each 1 to 500 characters and not only white space, no two equal; `caseSensitive` and `normalizeWhitespace` are booleans (defaults false and true). Fields of another type must be absent. A non-empty list → 400 `validation_failed`.
   - `toKeyRows(type, dto)` returns the rows to insert: options with `position` 1..n in the order given; for `true_false` the two options `{1, 'True'}` and `{2, 'False'}` with `is_correct` from `correctAnswer`; accepted answers as given (not trimmed, not lower-cased: the matching rules are applied by grading, feature 008).
 - `create(bankId, dto, actor)`, one transaction: insert `questions` (`topic`, `created_by`); insert `question_versions` (`version_no = 1`, `question_type`, `prompt`, `feedback`, `case_sensitive`, `normalize_whitespace`, `created_by`; `status` stays the default `draft`); insert the key rows.
 - `addVersion(questionId, dto, actor)`, one transaction: the question has `archived_at` set → 409 `question_archived`; read the type of version 1; `validateAnswerKey` with that type; insert the version with `version_no = (SELECT max(version_no) + 1 …)`; insert the key rows. Two saves at once: the second fails on `uq_question_versions_no` → 409 with the message "Another version of this question was just saved. Reload and try again." No existing row is updated or deleted by this feature, except the two state changes and the archiving below.
@@ -178,7 +183,7 @@ Approval and retirement are not written to `audit_logs`: reviewer and time are c
 ### D7. Client
 
 - Routes (`features/assessments/routes.tsx`): `/admin/question-banks` (inside `RequireRole` ADMIN), `/question-banks`, `/question-banks/:bankId`, `/question-banks/:bankId/questions/new`, `/questions/:questionId`, `/questions/:questionId/edit`.
-- `QuestionBanksAdminPage`: table (name, course, created), filter by course, "New bank" (`CreateBankDialog`: course from `GET /api/courses`, name, description), row action "Access" (`BankGrantsDialog`: current and past grants; "Grant access" with the lecturer search `GET /api/users?role=LECTURER&search=` of feature 002 and a permission select with one line of explanation per level; "Revoke" behind a confirmation that states the consequence).
+- `QuestionBanksAdminPage`: table (name, course, created), filter by course, "New bank" (`CreateBankDialog`: course from `GET /api/courses`, name, description), row action "Access" (`BankGrantsDialog`: current and past grants; "Grant access" with the lecturer search `GET /api/question-banks/:bankId/grant-candidates?search=` of this feature and a permission select with one line of explanation per level; "Revoke" behind a confirmation that states the consequence).
 - `MyQuestionBanksPage`: banks with my permission; empty state "You have no question bank yet. Ask an administrator for access."
 - `QuestionBankPage`: table (topic, type, newest version and its state label Draft / Approved / Retired, number of versions), filters (search, type, "Available for assessments", "Archived"), "New question" only with author or manage. With the filter "Archived" the rows carry the label "Archived". Type labels everywhere: `single_choice` "Single choice", `true_false` "True/false", `fill_blank` "Fill in the blank", and after SCR-1 `multiple_choice` "Multiple answers".
 - `QuestionEditorPage`: topic, type (select, only for a new question; fixed text for a new version), prompt, feedback, `AnswerKeyFields` for the type; a new version starts from the content of the newest version. Client-side checks mirror `validateAnswerKey`; the server decides. For multiple answers (after SCR-1) `AnswerKeyFields` shows the option rows of single choice with a check box "Correct" on each row instead of the radio button, and the hint "Tick every correct option. A student gets the mark only by ticking exactly these."
@@ -219,19 +224,23 @@ Errors raised by the application:
 
 | Level | What | Where |
 |---|---|---|
-| Unit | `validateAnswerKey` and `toKeyRows` per type (valid, each invalid class, boundaries 2/10 options, 1/20 answers, 500/501 characters); `BankPolicy` per permission level, revoked grant, missing role (real database) ; `QuestionsService` and `QuestionBanksService` | `backend/src/assessments/*.spec.ts`, `backend/src/policy/bank-policy.service.spec.ts` |
+| Unit | `validateAnswerKey` and `toKeyRows` per type (valid, each invalid class, boundaries 2/10 options for single choice and 2/5 for multiple answers, an accepted answer of spaces only, 1/20 answers, 500/501 characters); `BankPolicy` per permission level, revoked grant, missing role (real database) ; `QuestionsService` and `QuestionBanksService` | `backend/src/assessments/*.spec.ts`, `backend/src/policy/bank-policy.service.spec.ts` |
 | API | every endpoint: allowed case and refused case per role and permission level (Admin, lecturer with manage / author / use / no grant, student, no session); same answer for a foreign and an unknown bank; audit rows; two saves at once; direct database attempts to change an approved version are refused; archiving and what an archived question refuses | `backend/test/assessments/*.api-spec.ts` |
 | Client unit | the checks of `AnswerKeyFields` per type; what `BankGrantsDialog`, `MyQuestionBanksPage`, `QuestionBankPage` and `QuestionPage` show per permission and state (rendered with `renderWithProviders`, `shared/api/http` replaced with `vi.mock`, as set up by feature 001) | `frontend/src/features/assessments/*.test.tsx` |
 | System | Admin creates a bank and grants access; lecturer writes the three types; second lecturer approves; author cannot approve; retire; archive | `e2e/tests/question-*.spec.ts` |
 | Manual | SC-001 and SC-002 with a stopwatch | quickstart.md |
 
-Tests never change the seed bank: each test builds its own course, bank, lecturers and versions with the factories. The Playwright journeys run on a freshly loaded seed.
+Tests never change the seed bank: each test builds its own course, bank, lecturers and versions with the factories. The Playwright journeys change seed rows; each journey file reloads the seed first (`specs/README.md`, "Data of the journeys").
 
 Client logic (form validation, data hooks, rendering by role or state) is unit-tested with Vitest and React Testing Library in `*.test.tsx` files next to the screens; what a Playwright journey already checks is not repeated there (decided 14 Nov 2026, `Questions_Human.md` E8). The tests of the fourth question type are written with the tasks that are blocked by SCR-1, not before.
 
 ## Complexity Tracking
 
-No violation of the constitution; nothing to justify.
+Accepted for the MVP on 22 Nov 2026 (`Questions_Human.md` F13): the data rules below are kept by the application only, although principle II puts data rules in the database. Everything else: no violation.
+
+| Violation | Why Needed | Simpler Alternative Rejected Because |
+|---|---|---|
+| An archived question is kept out of new assessments by the application only: the lists of this feature leave it out and feature 006 refuses to add it; `trg_assessment_items_guard` does not read `questions.archived_at` | The decision to archive (C3) came after the schema was fixed | A check in the trigger: one more schema change next to SCR-1, for a rule that only two services write through |
 
 ## Schema change request
 
@@ -251,13 +260,15 @@ Requested change:
 
 1. **Enum.** Add the value `multiple_choice` to `question_type` (label in the interface: "Multiple answers").
 2. **Answer key.** Drop the index `uq_question_options_one_correct`. In rule `question_versions_answer_key` add the branch for `multiple_choice`: at least 2 options, at least 1 correct option, no accepted answer. The branches for `single_choice` and `true_false` already demand exactly one correct option and stay as they are, so no check has to be moved. Consequence to accept: the database no longer stops a draft of those two types from holding two correct options; it stops the approval, and `validateAnswerKey` stops the save.
-3. **Selected options of a response.** New table `response_options (attempt_id, assessment_item_id, option_id)`: primary key on the three columns; foreign key (`attempt_id`, `assessment_item_id`) to `responses`; foreign key `option_id` to `question_options (id)`. A guard like `trg_responses_guard`: the attempt is `in_progress` and before its deadline (as `responses_attempt_open`, with the attempt row locked `FOR SHARE`), the option belongs to the question version of the item, and that version is `multiple_choice`. Rows of this table must be deletable while the attempt is open, because a student can untick an option; so `trg_no_delete` is not put on it (unlike `responses`, rule `responses_no_delete`), and insert and delete are both refused once the attempt is finalized.
-4. **`trg_responses_guard`.** Refuse `responses.selected_option_id` for an item whose version is `multiple_choice` (today the condition of `responses_option_in_version` names only `fill_blank`). `selected_option_id` stays in use for `single_choice` and `true_false`. `text_answer` and `ck_responses_single_form` need no change: a multiple-answers response is a `responses` row with both columns NULL, and it must exist before its option rows.
+3. **Selected options of a response.** New table `response_options (attempt_id, assessment_item_id, option_id)`: primary key on the three columns; foreign key (`attempt_id`, `assessment_item_id`) to `responses`; foreign key `option_id` to `question_options (id)`. A guard like `trg_responses_guard`: the attempt is `in_progress` and before its deadline (as `responses_attempt_open`, with the attempt row locked `FOR SHARE`), the option belongs to the question version of the item, and that version is `multiple_choice`. Rows of this table must be deletable while the attempt is open, because a student can untick an option; so `trg_no_delete` is not put on it (unlike `responses`, rule `responses_no_delete`), and insert and delete are both refused once the attempt is finalized. Rule ids of the guard (proposed 23 Nov 2026, named like those of `trg_responses_guard`): `response_options_attempt_open` (a row is inserted or deleted when the attempt is not `in_progress` or its deadline has passed), `response_options_multiple_choice_only` (the question version of the item is not `multiple_choice`), `response_options_option_in_version` (the option is not an option of that version), `response_options_no_update` (a row is inserted or deleted, never changed). The guard checks them in this order. It has no rule "the item belongs to the assessment of the attempt": the foreign key to `responses` gives that, because `responses_item_in_assessment` was checked when the `responses` row was written.
+4. **`trg_responses_guard`.** Refuse `responses.selected_option_id` for an item whose version is `multiple_choice` (today the condition of `responses_option_in_version` names only `fill_blank`). The rule id stays `responses_option_in_version`: its condition is widened and no id is added (proposed 23 Nov 2026). `selected_option_id` stays in use for `single_choice` and `true_false`. `text_answer` and `ck_responses_single_form` need no change: a multiple-answers response is a `responses` row with both columns NULL, and it must exist before its option rows.
 5. **With the scripts.** `database/tests/smoke_test.sql`: the case that expects `uq_question_options_one_correct` becomes "the approval of a single-choice version with two correct options is refused by `question_versions_answer_key`"; new cases for the key of `multiple_choice` and for `response_options`. `database/LMS_database_design.md`, `database/erd.mmd`, `docs/design/relational-schema.md` with its diagrams, and Class Diagram 2 (the question type, the selected options of a response). After the merge `npm run db:pull` brings the new value and table into `backend/prisma/schema.prisma` (feature 001); `database/setup/app_role.sql` grants on all tables and needs no change.
 
 The check added three things to the first proposal: in point 2, that the "exactly one correct option" check of the two existing types is already in the rule and only its protection of drafts is lost; point 4; and in point 3, that the new table needs deletes.
 
-One point for the database owner and feature 007 to settle together: `trg_responses_guard` silently skips an update of `responses` whose `revision` does not increase (a late or repeated autosave). `response_options` has no revision, so the option rows of a response may be replaced only when the `responses` row of the same request was really written, in the same transaction.
+One point was left for the database owner and feature 007 to settle together: `trg_responses_guard` silently skips an update of `responses` whose `revision` does not increase (a late or repeated autosave). `response_options` has no revision, so the option rows of a response may be replaced only when the `responses` row of the same request was really written, in the same transaction.
+
+Proposal of 23 Nov 2026, to be confirmed by the database owner in the review of the SCR-1 pull request: this rule is kept by feature 007 and the database is not asked to check it. Feature 007 runs the statement that replaces the option rows only when its statement on `responses` returned a row, both in one transaction (its plan, D12), and records the rule in its "Complexity Tracking". Two ways to put the rule into the database were looked at and are not requested: a `revision` column on `response_options` (a second copy of the revision, which the guard would compare with `responses.revision` for every row), and a check that the `responses` row was written by the current transaction (it would read `xmin`, an internal of PostgreSQL, and gives a wrong answer inside a savepoint). What the database guarantees without it: the `responses` row exists before its option rows (the foreign key); the attempt is open for every inserted and deleted row; the `FOR SHARE` lock on the attempt keeps a finalization out until the transaction of the save ends.
 
 Checked and not affected: `03_views.sql` (no view reads question types, options or responses); `trg_answer_key_lock` (freezes options and accepted answers of every non-draft version, whatever the type); rule `question_versions_immutable` (`question_type` is already one of the frozen columns); `trg_assessment_items_guard` (rule `assessment_items_version`: an approved version of a bank of the same course, no type); `trg_regrade_decisions_guard` and `trg_result_item_marks_guard` (versions of the item's question; a mark from 0 to `max_mark`, which all-or-nothing marking satisfies).
 
@@ -276,8 +287,8 @@ Not part of SCR-1: the database does not know archived questions (`trg_assessmen
 3. **Drafts are never deleted.** Answered on 14 Nov 2026 (C2): confirmed; no "Delete draft" action is built.
 4. **Existing grant and later enrollment** (BR17). Answered on 14 Nov 2026 (C6): the grant stays and feature 007 refuses the attempt.
 5. **Names for the diagrams.** `QuestionBanksController`, `QuestionBanksService`, `QuestionsController`, `QuestionsService` and `BankPolicy` are new; Sequence 4 uses `checkItem()` for the bank check, which becomes `BankPolicy.require` (feature 006). `Question.archive()` is new in Class Diagram 2.
-6. **SCR-1 is open with the database owner.** Until it is merged the fourth question type cannot be built (T061 to T067), and the names `multiple_choice` and `response_options` can still change.
-7. **Archiving, to confirm with the Product Owner** (spec, Assumptions): "delete" is implemented as archiving; the author permission is enough, also for a question with approved versions; there is no restore.
+6. **SCR-1 is made in Sprint 2** (decided 22 Nov 2026, F1): one card and one pull request of its own inside plan task 2.5 (Tech Lead and database owner), merged by 27 Nov 2026. Until it is merged the fourth question type cannot be built (T061 to T067), and the names `multiple_choice` and `response_options` can still change. If it is not merged by that date, T061 to T067 and the SCR-1 tasks of features 007 and 008 move to Sprint 3. The limit of 5 options (F4) is checked by the application, like the limit of 10 for single choice; SCR-1 keeps "at least 2 options, at least 1 correct" in the database. The two points SCR-1 had left open (the rule ids of the guard of `response_options`, and when its rows may be replaced) have a proposal since 23 Nov 2026, written in "Schema change request"; the database owner confirms or changes it in the pull request.
+7. **Archiving, confirmed by the Product Owner on 22 Nov 2026 (F3)** (spec, Assumptions): "delete" is implemented as archiving; the author permission is enough, also for a question with approved versions; there is no restore.
 
 ## Decisions of 13 Nov 2026
 
@@ -291,3 +302,28 @@ Open question 1 is answered (`Questions_Human.md` A6): **a lecturer with manage 
 - **Archiving a question**, as the way to "delete" the old question when a new one of another type replaces it: `QuestionsService.archive`, `POST /api/questions/:questionId/archive` for holders of author, the filter `archived` of the question list, the error `question_archived`, the audit row `question.archive` (D3, D5, D6, D7). It uses the existing column `questions.archived_at`.
 
 Also decided on 14 Nov 2026 (E8): the client gets unit tests with Vitest and React Testing Library ("Test approach").
+
+## Changes of 22 Nov 2026 (Sprint 1 as built)
+
+Sprint 1 is on `main` (features 001 to 004). This plan was written before that code existed; the points below bring it in line with the code. The shared list is in `specs/README.md`, "As built after Sprint 1". Nothing here changes a requirement of spec.md.
+
+- **Lecturer search for the grant dialog (correction).** The plan used `GET /api/users?role=LECTURER&search=` of feature 002. As built, that endpoint belongs to `AccountsController`, which is `@Roles('ADMIN')` for the whole account administration, so a lecturer with manage would get 403 and could not grant (decision A6 of 13 Nov 2026). Opening the account list to every lecturer would show more than the dialog needs. This feature therefore gets its own narrow read, `GET /api/question-banks/:bankId/grant-candidates` (contracts/api.md; D4 `searchGrantCandidates`; tasks T068, T069), with the same authorization as the grant endpoints. The Admin dialog uses the same endpoint, so there is one code path. Confirmed by the Tech Lead on 22 Nov 2026 (`Questions_Human.md` F11).
+- **Client structure.** `frontend/src/features/assessments/` does not exist yet and the router does not collect feature routes by itself: T018 creates `routes.tsx` and adds its routes to `frontend/src/app/router.tsx`. `AppLayout.tsx` has no menu list: T006 adds two `NavLink`s. The client has no shadcn/ui: the screens use `components/ui`, `shared/ui` and plain HTML form controls.
+- **Hooks that exist.** `useCourses` (Admin, `GET /api/courses`) is already in `features/classes/api.ts`. A feature does not import from another feature (`app` → `features/<module>` → `shared`), so T017 writes the small hook of this feature in `features/assessments/api.ts`; it does not copy the lecturer search of `features/classes`, which calls the Admin endpoint.
+- **Test factories.** Named `createX(db, options)` like the factories of Sprint 1 (`createQuestionBank`, `createBankGrant`, `createQuestionVersion`). The tests of US4 and US5 that need an `assessment_items` row insert a draft assessment and the item directly, because the factories for assessments come later with 006 T003.
+- **Coverage.** `backend/jest.config.ts` collects coverage from `src/**/*.service.ts`, `src/policy/**` and `src/prisma/db-error.ts` with a global threshold of 80 %. `answer-key.ts` is not a service file, so T046 adds it to `collectCoverageFrom`.
+- **Journeys.** The Playwright project is not built yet (001 T004 and T056, 002 T016, 003 T006 are open). The journey tasks T010, T023, T036, T056 and T064 start after them; the API and client unit tests do not wait.
+- **Screens.** Before T018 the screens of D7 are designed with the skill `evon:ui-ux` and the choice is recorded in `DESIGN.md` (T070; `docs/process/working-with-specs.md`, section 3). The design decides layout and states; fields, labels, messages and who sees which control stay as written in D7.
+- **Data model.** One sentence of data-model.md was wrong about who refuses `draft` → `retired`; corrected there. The behaviour of the API is unchanged (409 `question_versions_status_transition`, D5).
+
+## Decisions of 22 Nov 2026 (sprint planning)
+
+`Questions_Human.md`, section F.
+
+- **F1**: SCR-1 in Sprint 2, by 27 Nov 2026 (open question 6).
+- **F2**: US4 (retire, T040 to T042, T054) and US5 (archive, T055 to T060) move to Sprint 3; their tasks carry the mark `(Sprint 3)`. `QuestionsService.retire` and `archive`, their two routes and the buttons "Retire" and "Archive" are not built in Sprint 2. Nothing else of this feature depends on them. Tests of other features that need a retired version or an archived question set the row directly (`status = 'retired'`, `archived_at`), which the database allows.
+- **F3**: archiving as assumed (open question 7).
+- **F4**: multiple answers have 2 to 5 options (D5, contracts/api.md).
+- **F10**: no code task before SRS version 2 has the UC numbers (tasks.md, "Format").
+- **F11**: the endpoint `grant-candidates` is confirmed.
+- **F13**: `validateAnswerKey` refuses an accepted answer that is only white space (D5); the application-only rule about archived questions is recorded in "Complexity Tracking".

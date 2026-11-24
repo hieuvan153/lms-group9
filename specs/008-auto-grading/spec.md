@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-12
 
-**Status**: Draft
+**Status**: Approved by the Product Owner and the Tech Lead on 24 Nov 2026 (specification and plan)
 
 **Sprint**: 2
 
@@ -12,7 +12,7 @@
 
 **Stories**: US-5.1 Objective answers graded automatically (Must, 5 points)
 
-**Use cases / function codes**: Use Case Diagram 2: Grade attempt automatically (F5.1), included by Submit attempt and Submit overdue attempt. The use cases of Sprint 2 have no UC numbers yet (SRS version 2 is not written).
+**Use cases / function codes**: Use Case Diagram 2: UC-42 Grade attempt automatically (F5.1), included by UC-40 Submit attempt and UC-41 Submit overdue attempt. The numbers are those of SRS version 2 ([`srs-v2.md`](../../docs/requirements/srs-v2.md), section 3).
 
 **Business rules**: BR8 (single choice and true/false are graded against the answer key of the question version delivered in the attempt; fill in the blank against the accepted answers with the question's case and whitespace rules; an unanswered item scores zero; a zero score differs from ungraded or cancelled), BR10 (a new result is not visible to the student until it is published), BR11 (earlier result versions are kept; corrections add versions); relationships ER7, ER9. Database rules R0 and R12 of `database/02_business_rules.sql`. Non-functional: NFR11. The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks.
 
@@ -37,7 +37,7 @@ When a student's attempt is finalized, by the student or automatically at the de
 5. **AC-008-US1-05** **Given** a published assessment that contains version 1 of a question, and a version 2 with a different correct option that was approved later (or version 1 was retired later), **When** an attempt on that assessment is graded, **Then** the answer is compared with the key of version 1, and the result records version 1 as the marking basis of that question. **Rules:** BR8.
 6. **AC-008-US1-06** **Given** a finalized attempt, **When** grading is triggered twice for it, also at the same moment, **Then** exactly one result version 1 exists and the second run changes nothing. **Rules:** none.
 7. **AC-008-US1-07** **Given** an attempt that is still in progress, **When** grading runs, **Then** the attempt is not graded. **Rules:** none.
-8. **AC-008-US1-08** **Given** an attempt that has just been finalized, **When** 30 seconds have passed in normal operation, **Then** its result exists. **Rules:** none.
+8. **AC-008-US1-08** **Given** an attempt that has just been finalized, **When** 60 seconds have passed, also when up to 30 attempts were finalized at the same moment, **Then** its result exists. **Rules:** none.
 9. **AC-008-US1-09** **Given** an automatic result, **When** anyone tries to change or delete it or one of its question marks, **Then** the request is refused; a correction is a new result version (features 009 and 010). **Rules:** BR11.
 
 ---
@@ -77,11 +77,11 @@ A result of 0 marks means "graded, nothing correct". An attempt that has not bee
 2. **AC-008-US3-02** **Given** a finalized attempt that has not been graded yet, **When** its result is looked up, **Then** there is none; no total is stored or shown for it. **Rules:** BR8.
 3. **AC-008-US3-03** **Given** an attempt that was cancelled before grading ran, **When** grading runs, **Then** the attempt is not graded: no result is written for it, now or at any later run. (Decided 14 Nov 2026) **Rules:** BR8.
 4. **AC-008-US3-04** **Given** several finalized attempts of which one cannot be graded at this moment because of a fault, **When** grading runs, **Then** the others are graded, the fault is logged with the attempt, and that attempt is graded at a later run when the fault is gone. **Rules:** none.
-5. **AC-008-US3-05** **Given** attempts that were finalized just before the server stopped, **When** the server starts again, **Then** they are graded within 30 seconds of the start. **Rules:** none.
+5. **AC-008-US3-05** **Given** attempts that were finalized just before the server stopped, **When** the server starts again, **Then** they are graded within 60 seconds of the start. **Rules:** none.
 6. **AC-008-US3-06** **Given** a fault in grading, **When** a student submits an attempt, **Then** the submission succeeds and is confirmed as usual. **Rules:** none.
 7. **AC-008-US3-07** **Given** any automatic result, **When** it is inspected, **Then** it has exactly one mark for every question of the assessment, each mark is 0 or the full marks of the question, and the total equals the sum of the marks. **Rules:** BR8.
 8. **AC-008-US3-08** **Given** 30 attempts of an assessment with 20 questions that are finalized at the same time, **When** grading runs, **Then** all 30 are graded within 60 seconds. **Rules:** none.
-9. **AC-008-US3-09** **Given** an attempt that was graded and was cancelled afterwards, **When** grading runs again, **Then** nothing is written or changed: the automatic result stays exactly as it was, no result in the state "cancelled" is added, and the stored result no longer counts wherever results are read (features 009 and 010). (Decided 14 Nov 2026) **Rules:** none.
+9. **AC-008-US3-09** **Given** an attempt that was graded and was cancelled afterwards, **When** grading runs again, **Then** nothing is written or changed: the automatic result stays exactly as it was, no result in the state "cancelled" is added, and the stored result no longer counts wherever results are read (features 009 and 010). (Decided 14 Nov 2026) **Rules:** BR8.
 
 ---
 
@@ -137,7 +137,7 @@ For a question of the type "multiple answers" (added by the decision of 14 Nov 2
 - **FR-013**: System MUST create the automatic result exactly once per attempt, also when grading is triggered several times or at the same moment. (ER9 "a graded attempt has one current result version")
 - **FR-014**: A result with total 0 MUST be distinguishable from "not graded" (no result exists) and from "cancelled" (the attempt is cancelled; a result written before the cancellation does not count). The system MUST never store or report 0 for an attempt that was not graded. (US-5.1 "zero differs from ungraded", BR8, ER9)
 - **FR-015**: An automatic result and its question marks MUST never be changed or deleted. (BR11, ER9; rules R0, R12)
-- **FR-016**: In normal operation an attempt MUST be graded within 30 seconds of its finalization. (US-5.1 "graded automatically on submission")
+- **FR-016**: An attempt MUST be graded within 60 seconds of its finalization, also when up to 30 attempts are finalized at the same moment (decided 22 Nov 2026, F9). (US-5.1 "graded automatically on submission")
 - **FR-017**: Grading MUST be independent of submission: a fault in grading MUST NOT make a submission fail or be undone. (BR7 "manual and automatic submission finalize an attempt exactly once")
 - **FR-018**: An attempt whose grading failed, or that was finalized before a stop of the server, MUST be graded at a later run without manual action; a fault with one attempt MUST NOT prevent the grading of others. (FR-001)
 - **FR-019**: The automatic result MUST NOT be visible to the student, and no notification about it is sent, until the responsible lecturer publishes it (feature 009). (BR10)
@@ -156,16 +156,16 @@ For a question of the type "multiple answers" (added by the decision of 14 Nov 2
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of finalized attempts have a result within 30 seconds of finalization in normal operation, and within 30 seconds of the start after a stop of the server.
+- **SC-001**: 100% of finalized attempts have a result within 60 seconds of finalization with up to 30 attempts finalized at the same moment, and within 60 seconds of the start after a stop of the server. (Decided 22 Nov 2026, F9: one bound for normal operation, the one of SC-006.)
 - **SC-002**: For a prepared set of at least 40 answer cases covering the three question types and the four combinations of the two matching rules, the awarded marks equal the expected marks in every case. Once story 4 is built, at least 8 further cases cover multiple-answer questions.
-- **SC-003**: When grading is triggered repeatedly and at the same moment for the same attempts, every attempt ends with exactly one automatic result, 100 times out of 100.
+- **SC-003**: When grading is triggered repeatedly and at the same moment for the same attempts, every attempt ends with exactly one automatic result, in each of the 20 repetitions of the test.
 - **SC-004**: In 100% of automatic results the total equals the sum of the question marks and there is one mark per question of the assessment.
 - **SC-005**: A lecturer needs 0 marking actions for attempts on assessments made of the supported question types (the three types of stories 1 and 2; multiple answers once story 4 is built).
 - **SC-006**: 30 attempts of an assessment with 20 questions are graded within 60 seconds after they are finalized together.
 
 ## Assumptions
 
-- **"Graded on submission" means within seconds, not inside the submission itself.** Grading runs separately every 10 seconds and picks up finalized attempts without a result. Reason: the architecture places grading after attempts in the module order, a grading fault must never block a submission, and the same mechanism grades attempts left over from a failure. Sequence 5 draws grading as a direct step of the submission; it should be updated.
+- **"Graded on submission" means within seconds, not inside the submission itself.** Grading runs separately every 10 seconds and picks up finalized attempts without a result. Reason: the architecture places grading after attempts in the module order, a grading fault must never block a submission, and the same mechanism grades attempts left over from a failure. Sequence 5 draws grading as a job of its own since 23 Nov 2026 (before that, as a direct step of the submission).
 - **Full marks or zero** (Decided 14 Nov 2026, C20). No partial or negative marking, for any question type.
 - **"Ignore extra spaces"** = trim, and collapse runs of spaces, tabs and line breaks to one space (FR-006). With the rule off, leading and trailing spaces matter: they are not trimmed (Decided 14 Nov 2026, C21).
 - **"Match case" off** compares the texts after converting both to lower case in a way that does not depend on the language settings of the server.
@@ -178,7 +178,7 @@ For a question of the type "multiple answers" (added by the decision of 14 Nov 2
 
 ## Decisions of 13 Nov 2026
 
-- Grading is separate from submission: a job grades finalized attempts, and a result exists within about 30 seconds (`Questions_Human.md` A3 confirmed).
+- Grading is separate from submission: a job grades finalized attempts, and a result exists within 60 seconds (`Questions_Human.md` A3 confirmed; bound decided 22 Nov 2026, F9). The hand-written note on A3 means: grading happens at once, and the student sees the mark only when the lecturer publishes it (feature 009).
 - The other questions of this feature (C20 to C22, E1 and the marking part of C3) were answered on 14 Nov 2026; see the next section.
 
 ## Decisions of 14 Nov 2026
@@ -190,3 +190,11 @@ Answered by the Product Owner and the Scrum Master (`Questions_Human.md`):
 - **C22**: in the Sprint 2 review, grading is shown with the database queries of quickstart.md; the result list of feature 009 stays in Sprint 3 (as assumed).
 - **E1**: no code writes the result state "cancelled"; the results module derives "cancelled" from the attempt when it reads results, so the result of a cancelled attempt does not count. Grading skips cancelled attempts and does nothing when an attempt is cancelled after grading (changed from the draft, which expected feature 010 to write that state).
 - **C3** (marking part): a fourth question type "multiple answers" is added; it is marked all or nothing on the set of ticked options (story 4, FR-021). It waits for the database change SCR-1 (changed from the draft, which had three types).
+
+## Decisions of 22 Nov 2026
+
+Answers of the sprint planning (`Questions_Human.md`, section F).
+
+- **F9**: one bound for the time to a result: 60 seconds, with up to 30 attempts finalized at the same moment (SC-001 reworded; SC-006 is the measured case). Grading is immediate; showing the mark to the student is the publication of feature 009.
+- **F4**: a multiple-answers question has 2 to 5 options; the all-or-nothing rule of story 4 is unchanged.
+- **F13**: that no result is written for a cancelled attempt is kept by the application (plan.md, "Complexity Tracking").

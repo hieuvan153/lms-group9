@@ -82,7 +82,7 @@ backend/
 │       ├── dto/record-exception.dto.ts
 │       └── exceptions.service.spec.ts
 └── test/
-    ├── helpers/factories.ts               CHANGED: makeReviewRequest, makeQuestionVersionOf (a further approved version of an existing question)
+    ├── helpers/factories.ts               CHANGED: createReviewRequest, createQuestionVersionOf (a further approved version of an existing question)
     ├── prisma/seed.api-spec.ts            CHANGED: expects Q3 version 2
     ├── results/
     │   ├── review-requests.api-spec.ts, review-decisions.api-spec.ts
@@ -194,7 +194,7 @@ One transaction:
 5. Notify the student: `review_decision`, `entityType` `'review_request'`, `entityId` = request id, payload `{ title: assessment.title, classId, attemptId, decision }`.
 6. Audit rows: `review_request.decide` (`entity_type` `review_request`, old `{ status: 'open' }`, new `{ status }` plus `result_id` when accepted, `reason` = note) and, when accepted, `result.correct` (D5).
 
-The review period is not checked here: a request filed in time is decided whenever the lecturer gets to it (spec, story 2 scenario 11). An acceptance publishes its version at once when the replaced version was published (D5 step 3; decided 14 Nov 2026, question D13); that publication does not move `reviewDeadline` (D3).
+The review period is not checked here: a request filed in time is decided whenever the lecturer gets to it (spec, AC-010-US2-11). An acceptance publishes its version at once when the replaced version was published (D5 step 3; decided 14 Nov 2026, question D13); that publication does not move `reviewDeadline` (D3).
 
 ### D5. Correct score (`ResultCorrectionService.correct(tx, input)`)
 
@@ -353,7 +353,7 @@ Errors raised by the application:
 | System | student requests, lecturer accepts, student sees the new total; lecturer regrades and both students' results change as expected; extension, cancellation and make-up attempt | `e2e/tests/review-request.spec.ts`, `regrade.spec.ts`, `exceptions.spec.ts` |
 | Manual | SC-004 with 30 attempts built by the factories; the exam screen of feature 007 after an extension and after a cancellation; three browsers | quickstart.md |
 
-Tests never change the seed class: each test builds its own class, lecturers, students, question versions, assessment, attempts and results with the factories (those of features 005, 006 and 009 plus `makeReviewRequest` and `makeQuestionVersionOf`).
+Tests never change the seed class: each test builds its own class, lecturers, students, question versions, assessment, attempts and results with the factories (those of features 005, 006 and 009 plus `createReviewRequest` and `createQuestionVersionOf`).
 
 ## Complexity Tracking
 
@@ -370,6 +370,7 @@ No violation of the constitution; nothing to justify.
 7. **Review columns of `results`** (`reviewed_by`, `reviewed_at`) stay unused, as in feature 009.
 8. **Names for the diagrams**: see D1. Sequence 6 should move `requestReview` and `decide` to `ReviewRequestsController` / `ReviewRequestsService`, add `ResultCorrectionService` and `NotificationsService` as lifelines in part 3, drop "NotificationEvent for the lecturer" (question D9), replace "findMany(ReviewRequest, open, same target)" by the insert that the database may refuse, and change "422" to "409". `RegradesController`, `RegradeService`, `ExceptionsController` and `ExceptionsService` are new.
 9. **Regrading a `multiple_choice` item** (D6, last paragraph) waits for schema change request SCR-1 (`specs/005-question-bank/plan.md`) and for the `multiple_choice` branch of `gradeItem` in feature 008. Until both exist, an assessment cannot contain such an item, so nothing in this feature has to refuse it.
+10. **Entry point of a make-up attempt** (found 22 Nov 2026, proposal of 23 Nov 2026). The student's list of feature 007 offers "Start" only while the assessment itself is open; a make-up window after the closing time would give the student no way to start, although the database allows the start. This feature creates such windows, so it extends the list (task T065): an assessment whose own window is closed and whose make-up window for the caller is open is listed as open, with the end of that window. To be checked when this feature is revised for Sprint 3.
 
 ## Decisions of 14 Nov 2026
 

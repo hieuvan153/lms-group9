@@ -70,6 +70,7 @@ Decisions:
 
 - 12 Nov 2026: a cancelled attempt still counts as a used attempt; a retake needs an extra-attempt exception.
 - 14 Nov 2026: a midterm or final exam has exactly one attempt; for a practice assessment the lecturer sets the number of attempts and the highest score counts.
+- 22 Nov 2026: every other assessed activity (an assessed weekly quiz, an assessed activity of purpose "other") also has exactly one attempt. A practice run of it is a separate practice assessment.
 
 ### BR7 Interruption and submission
 
@@ -86,6 +87,8 @@ Single-answer multiple choice and true/false are graded against the answer key o
 Decisions:
 
 - 14 Nov 2026: multiple-answer multiple choice is a fourth question format. An item scores its full mark or zero; there are no partial marks. The format of a question is fixed when it is created.
+- 22 Nov 2026: a multiple-answer question has 2 to 5 options, at least one of them correct; all of them may be correct, and an empty selection scores zero.
+- 14 Nov 2026: the result of a cancelled attempt does not count. "Cancelled" is read from the attempt: the stored result stays as it was, is shown without marks, and is neither regraded nor corrected through a review request.
 
 ### BR9 Human approval of AI output
 
@@ -139,6 +142,10 @@ Significant permission, publication, enrollment, assessment and result changes a
 
 An active class has at least one teaching assignment and exactly one responsible lecturer. Publishing materials, assessments and results, approving exceptions, exporting results and deciding review requests belong to the responsible lecturer. Supporting lecturers prepare and review. Changes of responsibility keep history.
 
+Decisions:
+
+- 13 Nov 2026: a closed class is read-only for everything new: no roster is imported, no material is published or switched to another version, no assessment or result is published and no answers are released in it. What was published before stays readable. Review requests within the review period, score corrections and regrading stay possible. The responsible lecturer therefore publishes before the class is closed.
+
 ### BR17 Question banks and versions
 
 **Status**: MVP
@@ -180,6 +187,7 @@ Midterm and final exams prepared by lecturers are approved by the lead lecturer 
 Decisions:
 
 - 14 Nov 2026: a lecturer of the class can withdraw an exam that waits for approval.
+- 22 Nov 2026: the lead lecturer reads the full content of an exam submitted to them, including the answer keys, also without a teaching assignment in the class and without a permission on the question bank. This is an exception to BR1 and BR17 for the approval only.
 
 ### BR22 Sign-in
 

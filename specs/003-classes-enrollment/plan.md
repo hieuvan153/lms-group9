@@ -143,7 +143,7 @@ Deviations: `listForUser` takes the `CurrentUser` instead of the id, because rol
 - `create(dto, actor)`: the course must exist and not be archived (else 400 `validation_failed` / 409 `course_archived`), the term must exist (else 400); insert with `status = 'draft'`, `created_by`. `uq_classes_term_code` decides the uniqueness.
 - `activate(classId)`: current status must be `draft` (else 409 `class_status_transition`); update to `active` inside `prisma.transaction`. The deferred rule `classes_active_has_responsible` refuses at COMMIT when no responsible lecturer exists.
 - `close(classId)`: current status must be `active` (else 409 `class_status_transition`); update to `closed`.
-- `listForUser(user)`: union of (a) classes where the user has a current assignment, when the user holds LECTURER, with `myRole` = the `teaching_role`; (b) classes where the user has an `active` enrollment, when the user holds STUDENT, with `myRole` = `student`. Only classes with status `active` or `closed` are included; a draft class is not listed (decided 13 Nov 2026; spec, story 2 scenario 13). Ordered by term start date descending, then class code. The client shows the rows of the role view in use.
+- `listForUser(user)`: union of (a) classes where the user has a current assignment, when the user holds LECTURER, with `myRole` = the `teaching_role`; (b) classes where the user has an `active` enrollment, when the user holds STUDENT, with `myRole` = `student`. Only classes with status `active` or `closed` are included; a draft class is not listed (decided 13 Nov 2026; spec, AC-003-US2-13). Ordered by term start date descending, then class code. The client shows the rows of the role view in use.
 - `get(classId, user)`: the class with course, term, `myRole`, `canManageRoster`, `readOnly` (`status = 'closed'`) and the current responsible lecturer.
 
 ### D5. Teaching assignments
@@ -169,7 +169,7 @@ All in `ClassesService`, each inside `prisma.transaction`, times from `DbClock`.
 ### D7. Enrollment status (`EnrollmentsService.changeStatus(enrollmentId, status, reason, actor)`)
 
 - `canManageRoster(actor, enrollment.class_id)` else `notAllowed()`.
-- Same status → 409 `enrollment_status_unchanged`. Any other of the four statuses is accepted (spec, story 5 scenario 12).
+- Same status → 409 `enrollment_status_unchanged`. Any other of the four statuses is accepted (spec, AC-003-US5-12).
 - One transaction: update `status` and `ended_at` (NULL for `active` and `suspended`, now for `withdrawn` and `completed`, as `ck_enrollments_ended` requires); insert the history row (`changed_at` is set by the database); insert the audit row.
 - The database refuses `active` for a person who currently teaches the class (`membership_exclusive`).
 - The reason is required by the DTO: 1 to 500 characters after trimming.
@@ -254,8 +254,8 @@ No violation of the constitution; nothing to justify.
 
 ## Open questions
 
-1. **Draft classes in "My classes"** (spec, story 2 scenario 13). Implemented: listed. If the answer is "no", `listForUser` adds a status filter.
-2. **Allowed status changes** (spec, story 5 scenario 12). Implemented: any change to a different status. If the answer is "only State diagram 2", `changeStatus` gets a small table of allowed pairs.
+1. **Draft classes in "My classes"** (spec, AC-003-US2-13). Implemented: listed. If the answer is "no", `listForUser` adds a status filter.
+2. **Allowed status changes** (spec, AC-003-US5-12). Implemented: any change to a different status. If the answer is "only State diagram 2", `changeStatus` gets a small table of allowed pairs.
 3. **Department of a course**: required by the schema, absent from UC-17. The SRS should say so in its next version.
 4. **Existing student code with a different e-mail in the file**: enrolled by code (assumption). The Product Owner may prefer a rejection or a warning in the summary.
 5. **Manual single enrollment**: State diagram 2 mentions "ghi danh tay" (enrolling by hand) and the class diagram has `Class.enroll(student)`, but the SRS has no use case for it. Not built.

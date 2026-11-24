@@ -15,6 +15,8 @@ Who may call:
 
 **BankGrant**: `{ id, lecturer: { id, fullName, staffCode, email }, permission: 'use' | 'author' | 'manage', grantedBy: { id, fullName }, grantedAt, revokedBy: { id, fullName } | null, revokedAt: string | null }`
 
+**GrantCandidate**: `{ id, fullName, staffCode, email }`
+
 **QuestionVersion**:
 
 | Field | Type | Notes |
@@ -42,9 +44,9 @@ Who may call:
 | Type | Fields | Rules |
 |---|---|---|
 | `single_choice` | `options: [{ content, isCorrect }]` | 2 to 10 items; `content` 1 to 5,000 characters after trimming; exactly one `isCorrect: true` |
-| `multiple_choice` (only after SCR-1; before it the value is refused with 400 as an unknown type) | `options: [{ content, isCorrect }]` | 2 to 10 items; `content` 1 to 5,000 characters after trimming; at least one `isCorrect: true` (all may be true) |
+| `multiple_choice` (only after SCR-1; before it the value is refused with 400 as an unknown type) | `options: [{ content, isCorrect }]` | 2 to 5 items; `content` 1 to 5,000 characters after trimming; at least one `isCorrect: true` (all may be true) |
 | `true_false` | `correctAnswer: boolean` | required |
-| `fill_blank` | `acceptedAnswers: string[]`, `caseSensitive?: boolean` (default false), `normalizeWhitespace?: boolean` (default true) | 1 to 20 answers, each 1 to 500 characters, no two equal |
+| `fill_blank` | `acceptedAnswers: string[]`, `caseSensitive?: boolean` (default false), `normalizeWhitespace?: boolean` (default true) | 1 to 20 answers, each 1 to 500 characters with at least one character that is not white space, no two equal |
 
 ## Banks and grants (`QuestionBanksController`)
 
@@ -54,6 +56,7 @@ Who may call:
 | POST `/api/question-banks` | Admin | Body: `courseId` (UUID), `name` (1–150 after trimming), `description` (0–2,000, optional) | 201 QuestionBank | 400 unknown course; 409 `course_archived`; 409 `uq_question_banks_course_name` |
 | GET `/api/question-banks/:bankId` | Admin; Use | – | 200 QuestionBank (`myPermission` null for an Admin without a grant) | 404 for the Admin; 403 for others |
 | GET `/api/question-banks/:bankId/grants` | Admin; Manage | – | 200 BankGrant[] (not paginated): current grants first, then revoked, newest first | 404 |
+| GET `/api/question-banks/:bankId/grant-candidates` | Admin; Manage | Query: `search` (2 to 100 characters, required) | 200 GrantCandidate[] (not paginated, at most 20, ordered by full name): lecturers with an active account, an active Lecturer role and a lecturer profile whose full name, e-mail or staff code contains `search` | 404; 400 `validation_failed` |
 | POST `/api/question-banks/:bankId/grants` | Admin; Manage | Body: `lecturerId` (UUID), `permission` (`use` \| `author` \| `manage`) | 201 BankGrant | 404; 409 `lecturer_role_required`; 409 `grant_conflict_of_interest`; 409 `uq_question_bank_grants_active` |
 | POST `/api/question-banks/:bankId/grants/:grantId/revoke` | Admin; Manage | none | 200 BankGrant with `revokedAt` and `revokedBy` | 404 unknown bank or grant; 409 `question_bank_grants_revoked_once`; 409 `own_grant` (a lecturer with manage revokes their own grant) |
 

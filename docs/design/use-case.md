@@ -64,7 +64,7 @@ Sơ đồ 1 và 2 được vẽ lại ngày 2026-11-12 theo Quyết định. Cù
 | 3 | Release responses and answers (F5.4) | Release correct answers |
 | 3 | Correct score (new result version) | Correct score |
 
-Các use case không có trong bảng giữ nguyên tên. Sơ đồ 1 có 25 use case, sơ đồ 2 có 18, sơ đồ 3 có 15.
+Các use case không có trong bảng giữ nguyên tên. Sơ đồ 1 có 25 use case, sơ đồ 2 có 21 (18 trước ngày 2026-11-23), sơ đồ 3 có 15.
 
 ## Chia 3 sơ đồ
 
@@ -83,6 +83,8 @@ Các use case không có trong bảng giữ nguyên tên. Sơ đồ 1 có 25 use
 ## 2 Soạn đề và làm bài
 
 ![Use Case 2 Soạn đề và làm bài](images/use-case-2-soan-de-va-lam-bai.svg)
+
+Từ 2026-11-23 sơ đồ 2 có 21 use case. Ba use case được thêm theo các quyết định ngày 14/11 và 22/11: Cancel assessment, Retire question version, Archive question. Các use case của sơ đồ này có mã UC-26 tới UC-45 và bảng đặc tả trong SRS v2, `docs/requirements/srs-v2.md`; Replace published assessment, Retire question version và Archive question làm ở Sprint 3 nên SRS v2 mới có đặc tả tóm tắt. Record assessment exception (F4.5) thuộc Sprint 3 và chưa có mã.
 
 ## 3 Kết quả và thông báo
 

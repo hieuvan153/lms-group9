@@ -194,5 +194,5 @@ Answered by the Tech Lead (`Questions_Human.md`, section E):
 - E5: the rights of the API's database account stay in a separate file, `database/setup/app_role.sql`.
 - E6: the data-access model of table `classes` keeps the introspected name `classes`; the definitions are never edited by hand (FR-006 confirmed).
 - E7: validation errors are joined in one `message`; the response envelope gets no per-field errors, and forms also validate in the browser (FR-011 confirmed).
-- E8: the web client gets unit tests, run with Vitest and React Testing Library and included in the pull-request checks of the client (changed from the draft; FR-018, FR-021, story 5 scenario 2).
+- E8: the web client gets unit tests, run with Vitest and React Testing Library and included in the pull-request checks of the client (changed from the draft; FR-018, FR-021, AC-001-US5-02).
 - E9: the JavaScript runtime is Node.js 24 LTS.

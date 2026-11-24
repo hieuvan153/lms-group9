@@ -4,6 +4,8 @@
 
 **Input**: Feature specification from `/specs/007-exam-taking/spec.md`
 
+**Status**: Approved by the Product Owner and the Tech Lead on 24 Nov 2026, together with the specification. A later change of this plan is made by pull request and named in a dated section at its end.
+
 ## Summary
 
 Fill the module `attempts` with the messages of Sequence 5: start or resume an attempt, save each answer with a confirmation, submit, and finalize overdue attempts every 30 seconds. The feature is the riskiest of the project because saves, the manual submission and the automatic submission run at the same time. The design therefore has one idea: **every state change is one SQL statement whose outcome the database decides**, guarded by the constraints and triggers that already exist (R7, R8 of `02_business_rules.sql`, `uq_attempts_one_active`, `uq_attempts_no`). The service adds no lock, no cache and no in-memory state; it chooses the statement, maps the rule that refuses, and never trusts a time or a revision that it computed itself. The client shows "Saved" only for an answer the server reports as stored, keeps a per-question queue with revision numbers, and takes the time left from the server's clock. Grading is not called from here: feature 008 picks up finalized attempts (D8).
@@ -28,7 +30,7 @@ The answers of 14 Nov 2026 add three things, each kept as small as the decision 
 
 **Constraints**: the server clock decides (deadline, save time, finalization time are set by triggers); default isolation READ COMMITTED, which the triggers are written for; no queue, cache, WebSocket or in-process lock (Constitution III); `attempts` may depend only on `assessments`, `notifications`, `auth`, `policy`, `prisma` (Architecture 3.3), so it does not call `results`; no answer key ever leaves the API in this feature
 
-**Scale/Scope**: 6 endpoints, 1 timer job, 2 screens, 69 tasks (5 of them blocked by SCR-1)
+**Scale/Scope**: 6 endpoints, 1 timer job, 2 screens, 70 tasks (5 of them blocked by SCR-1)
 
 ## Constitution Check
 
@@ -36,14 +38,14 @@ The answers of 14 Nov 2026 add three things, each kept as small as the decision 
 
 | Principle | Result |
 |---|---|
-| I. Requirements come first | Pass. Implements US-4.1 to US-4.4, F4.1 to F4.4, BR5 to BR7, BR23, NFR1 to NFR4, NFR8, and the answers of 14 Nov 2026 (C3, C6, C7, C9, C15 to C19). No `[NEEDS CLARIFICATION]` remains; the details the answers leave open are listed as assumptions to confirm in the spec. |
+| I. Requirements come first | Pass. Implements US-4.1 to US-4.4, F4.1 to F4.4, BR5 to BR7, BR23, NFR1 to NFR4, NFR8, and the answers of 14 Nov 2026 (C3, C6, C7, C9, C15 to C19). No `[NEEDS CLARIFICATION]` remains; the details the answers left open were confirmed on 22 Nov 2026 (F8). |
 | II. The database guards data, the application guards access | Pass, and central here. Window, attempt limit, one active attempt, deadline, "no save after the deadline", "stale revision ignored", "finalized once" are decided by the statements and rules of D3 to D6. The service does not pre-check them; it maps the rule id. The service checks only what the database does not know: whose attempt it is, whether the caller may know the assessment exists, the conflict of interest of BR17 and, since 14 Nov 2026, that the assessment of a running attempt was cancelled (no database rule ties a running attempt to the state of its assessment, D11). No table, column or rule is assumed that the scripts do not have; the one answer the schema cannot hold (multiple answers) is behind SCR-1. |
 | III. Simplicity first | Pass. Five SQL statements carry the feature. The job is a `setInterval` in one class. No new dependency. The client queue is one small module without a library. The shuffled order is one pure function and no stored data. |
 | IV. Think before coding | Pass. The races are listed with the mechanism that settles each (D7); assumptions in the spec; deviations from Sequence 5 in D1. |
-| V. Surgical changes | Pass. Outside `attempts` only: `rule-messages.ts`, `env.ts` and `.env.example` (one setting), `factories.ts`, one menu entry in `AppLayout.tsx`. |
+| V. Surgical changes | Pass. Outside `attempts` only: `rule-messages.ts`, `env.ts`, `.env.example` and `docker-compose.yml` (one setting), `factories.ts`, one `NavLink` in `AppLayout.tsx` and the route list of `router.tsx`. |
 | VI. Goal-driven, test-first work | Pass. Every scenario maps to a test at the end of tasks.md; the races have tests that send the requests at the same moment; NFR1 has a load test. |
 
-Re-check after design: one deviation from a design document is recorded (D8: grading is not called by `AttemptsService`); it follows the architecture, so Complexity Tracking stays empty.
+Re-check after design: one deviation from a design document is recorded (D8: grading is not called by `AttemptsService`); it follows the architecture and is no violation. "Complexity Tracking" holds the data rules that the application keeps alone (since 22 Nov 2026).
 
 ## Project Structure
 
@@ -76,7 +78,7 @@ backend/
 │       ├── dto/save-response.dto.ts, list-my-assessments.dto.ts
 │       └── *.spec.ts
 └── test/
-    ├── helpers/factories.ts               CHANGED: makePublishedAssessment, makeAttempt, makeResponse
+    ├── helpers/factories.ts               CHANGED: createPublishedAssessment, createAttempt, createResponse
     └── attempts/
         ├── attempt-start.api-spec.ts, attempt-start-concurrency.api-spec.ts, attempt-order.api-spec.ts
         ├── response-save.api-spec.ts, response-save-concurrency.api-spec.ts
@@ -85,9 +87,10 @@ backend/
         ├── my-assessments.api-spec.ts, attempt-roles.api-spec.ts, attempt-durability.api-spec.ts
         └── response-save-multiple.api-spec.ts          (blocked by SCR-1)
 frontend/src/
-├── app/AppLayout.tsx                      CHANGED: menu entry "Assessments" (Student view → /my-assessments)
+├── app/AppLayout.tsx                      CHANGED: NavLink "Assessments" in the block of lecturers and students, shown in the Student view only (→ /my-assessments); breadcrumb texts
+├── app/router.tsx                         CHANGED: adds the routes exported by features/attempts/routes.tsx
 └── features/attempts/
-    ├── routes.tsx                         CHANGED: /my-assessments, /attempts/:attemptId
+    ├── routes.tsx                         NEW (this feature creates the folder): /my-assessments, /attempts/:attemptId
     ├── api.ts                             types and data hooks
     ├── MyAssessmentsPage.tsx              list with rules, "Start", "Resume"
     ├── AssessmentRulesDialog.tsx          rules and instructions before the start
@@ -131,7 +134,7 @@ Deviations from Sequence 5, each for a stated reason:
 
 - All endpoints: `@Roles('STUDENT')`. Lecturers and Admins have no endpoint here (403 by the role guard).
 - **Own attempt** (`findOwnAttempt(attemptId, student)`): one read `attempts ⨝ enrollments ⨝ assessments` with `enrollments.student_id = student.id`; not found → `notAllowed()`. The status of the enrollment is deliberately not checked: a running attempt stays usable when the enrollment stops being active (BR23). The read also returns `assessments.status`; what follows from the value `cancelled` is in D11.
-- **Assessment visible to the student**: the assessment exists, its state is `published` or `cancelled` (a cancelled one was visible before), and the student has an `enrollments` row in its class (any status); otherwise `notAllowed()`, the same for a draft, a foreign class and a made-up id.
+- **Assessment visible to the student**: the assessment exists, it was published (`published_at IS NOT NULL`: its state is `published`, or `cancelled` after a publication), and the student has an `enrollments` row in its class (any status); otherwise `notAllowed()`, the same for a draft, a foreign class and a made-up id. A draft or an approved exam that was cancelled without ever being published (the database allows `draft` → `cancelled` and `approved` → `cancelled`) was never visible to students (AC-006-US6-02), so it is refused like a draft; the state `cancelled` alone is not enough (corrected 22 Nov 2026).
 
 ### D3. Start or resume (`AttemptsService.startOrResume(assessmentId, student)`)
 
@@ -152,9 +155,10 @@ RETURNING id, attempt_no, status, started_at, deadline_at;
 5. Outcome:
    - a row → AttemptView with `resumed: false` (HTTP 201);
    - `ruleIdOf(error)` is `uq_attempts_one_active` or `uq_attempts_no` → a parallel request of the same student created the attempt: read the attempt in progress and return it with `resumed: true`; if none is in progress any more → 409 `attempt_start_conflict` ("Please try again.");
-   - any other rule (`attempts_window`, `attempts_limit`, `attempts_active_enrollment`, `attempts_class_active`, `attempts_published_assessment`, `attempts_answers_released`) → the error filter of feature 001 answers 409 with the rule id and the message of `rule-messages.ts`.
+   - `ruleIdOf(error)` is `attempts_limit` → read the attempt in progress once more: one exists → return it with `resumed: true`; none → 409 `attempts_limit`. This is the case of two starts where the first one commits between step 2 and S1 of the second: the second then counts the new attempt, computes the next number and, when the limit is 1 (every assessed assessment), is refused by the trigger before any unique index is reached (added 22 Nov 2026; AC-007-US1-07);
+   - any other rule (`attempts_window`, `attempts_active_enrollment`, `attempts_class_active`, `attempts_published_assessment`, `attempts_answers_released`) → the error filter of feature 001 answers 409 with the rule id and the message of `rule-messages.ts`.
 
-The values of `started_at` and `deadline_at` are read from `RETURNING`; the service never computes them.
+The service never computes `started_at` and `deadline_at`. S1 returns the id of the new row; the AttemptView is built from a read of that row after S1, not from `RETURNING`: a time extension granted before the start (feature 010) is applied by the trigger `attempts_apply_extensions` after the insert, so the row in `RETURNING` can still carry the deadline without the extension (corrected 22 Nov 2026).
 
 ### D4. Save an answer (`AttemptsService.saveResponse(attemptId, itemId, dto, student)`)
 
@@ -241,7 +245,7 @@ Isolation level is the default READ COMMITTED everywhere; the triggers lock the 
 
 | Race | Mechanism in the database | Result |
 |---|---|---|
-| Two start requests of one student at once | `uq_attempts_one_active` (one row with `status = 'in_progress'` per enrollment and assessment) and `uq_attempts_no` (attempt number unique) | One insert succeeds; the other fails with a unique violation and the service returns the attempt that exists (D3 step 5). Never two attempts, never an attempt beyond the limit |
+| Two start requests of one student at once | `uq_attempts_one_active` (one row with `status = 'in_progress'` per enrollment and assessment) and `uq_attempts_no` (attempt number unique) | One insert succeeds; the other fails with a unique violation, or with `attempts_limit` when the first one had already committed and the limit is reached, and in both cases the service returns the attempt that exists (D3 step 5). Never two attempts, never an attempt beyond the limit |
 | Start while the enrollment is suspended, the class is closed, or answers are released | `attempts_guard` locks the enrollment, class and assessment rows `FOR SHARE` before it reads their state | The start either commits before the other change or is refused after it; it cannot slip in between |
 | Two saves of one answer arriving in the wrong order | The row lock on the `responses` row, the condition `responses.revision < EXCLUDED.revision` of S2, and the trigger returning no row for a revision that is not higher | The save with the highest revision is the stored one, whatever the order of arrival; the other returns no row |
 | The same save sent twice | Same as above (equal revision) | Stored once; the second answer is `applied: false` with the same revision and answer |
@@ -259,7 +263,7 @@ What is deliberately **not** done: no advisory locks, no `SELECT … FOR UPDATE`
 
 ### D8. Grading is triggered by feature 008, not called from here
 
-Sequence 5 draws `AttemptsService → GradingService.grade(attemptId)`. Architecture 3.3 puts grading in `results` and allows `results` → `attempts`, not the reverse (rule 5: a module never imports the module above it). This plan follows the architecture: `attempts` finalizes and stops. Feature 008 grades every finalized attempt that has no result, from its own timer (its plan, D4). Two further reasons: a failure of grading must never make a submission fail, and an attempt finalized just before a crash must still be graded after the restart; a sweep over "finalized without result" gives both. The diagram should be updated (Open questions).
+Until 23 Nov 2026 Sequence 5 drew `AttemptsService → GradingService.grade(attemptId)`. Architecture 3.3 puts grading in `results` and allows `results` → `attempts`, not the reverse (rule 5: a module never imports the module above it). This plan follows the architecture: `attempts` finalizes and stops. Feature 008 grades every finalized attempt that has no result, from its own timer (its plan, D4). Two further reasons: a failure of grading must never make a submission fail, and an attempt finalized just before a crash must still be graded after the restart; a sweep over "finalized without result" gives both. The diagram should be updated (Open questions).
 
 ### D9. Client: exam screen
 
@@ -323,7 +327,7 @@ orderOptions(attemptId, itemId, questionType, options)
 
 **Where the lecturer's order stays.** `assessment_items.position` and `question_options.position` remain the order of every lecturer view, of the review of responses and answers, and of exports (features 006 and 009). This feature reads `question_options.position` only to keep the two options of a true/false question in place.
 
-**No switch.** Shuffling applies to every assessment; `assessments` has no column for a per-assessment choice (assumption to confirm in the spec).
+**No switch.** Shuffling applies to every assessment; `assessments` has no column for a per-assessment choice (confirmed 22 Nov 2026, F8).
 
 **Known limit.** Ids are UUIDv7 (`DEFAULT uuidv7()`), which grow with the time of creation. A student who inspects the traffic and sorts the option ids of a question recovers the order in which the options were created, which is normally the lecturer's order. The ids must be sent, because a save names them. Hiding this would need opaque ids per attempt (a stored mapping or encryption), which the decision does not ask for; what is asked for, that two students do not see the same order on their screens, is met. Listed under Open questions.
 
@@ -389,7 +393,7 @@ The question type `multiple_choice` ("Multiple answers") cannot be stored by the
 Once SCR-1 is merged and `backend/prisma/schema.prisma` is introspected again:
 
 - **View.** `buildAttemptView` returns `questionType: 'multiple_choice'` with its options shuffled like those of a single-choice question (D10). Nothing in the view says how many options are correct (FR-013). Each entry of `responses` gets `selectedOptionIds`: the ids of the ticked options (`[]` for the other types and when nothing is ticked).
-- **Answer form.** The save DTO gets `selectedOptionIds`: an array of at most 10 distinct UUIDs (the largest number of options feature 005 allows), or null. At most one of `selectedOptionId`, `textAnswer`, `selectedOptionIds` is set (400 otherwise). An empty array means "unanswered".
+- **Answer form.** The save DTO gets `selectedOptionIds`: an array of at most 5 distinct UUIDs (the largest number of options feature 005 allows for this type, decided 22 Nov 2026), or null. At most one of `selectedOptionId`, `textAnswer`, `selectedOptionIds` is set (400 otherwise). An empty array means "unanswered".
 - **Save**, when the request carries `selectedOptionIds`: one `prisma.transaction` with two statements.
   1. S2 with both answer columns NULL and the revision of the request. It creates or updates the `responses` row, which must exist before its option rows, and decides by the revision whether this request counts.
   2. Only when S2 returned a row, statement **S6** replaces the set:
@@ -404,11 +408,11 @@ SELECT $1, $2, o FROM unnest($3::uuid[]) AS o
 ON CONFLICT DO NOTHING;
 ```
 
-  When S2 returned no row (an old or repeated request), S6 is not run and the answer is `applied: false` with the stored set. This is the point SCR-1 leaves to this feature: `response_options` has no revision, so its rows change only in the transaction in which the `responses` row was really written. The row lock S2 takes on the `responses` row is held until the transaction ends, so two saves of one answer cannot interleave their option rows; the `FOR SHARE` lock on the attempt keeps a finalization out until the set is complete (D7 stays valid).
-- **Refusals** come from the database as for every save: the attempt is not open; an option that does not belong to the question version; option rows for a question of another type; `selectedOptionId` sent for a multiple-answers question. SCR-1 names the rule ids; their messages are added to `rule-messages.ts` with the blocked tasks.
+  When S2 returned no row (an old or repeated request), S6 is not run and the answer is `applied: false` with the stored set. This is the point SCR-1 leaves to this feature: `response_options` has no revision, so its rows change only in the transaction in which the `responses` row was really written. It is a data rule kept by the application only ("Complexity Tracking"). The row lock S2 takes on the `responses` row is held until the transaction ends, so two saves of one answer cannot interleave their option rows; the `FOR SHARE` lock on the attempt keeps a finalization out until the set is complete (D7 stays valid).
+- **Refusals** come from the database as for every save: the attempt is not open (`responses_attempt_open` from S2, which runs first; `response_options_attempt_open` only when the deadline passes between the two statements); option rows for a question of another type (`response_options_multiple_choice_only`); an option that does not belong to the question version (`response_options_option_in_version`); `selectedOptionId` sent for a multiple-answers question (`responses_option_in_version`, whose condition SCR-1 widens). The ids are those proposed in SCR-1 on 23 Nov 2026; their messages are added to `rule-messages.ts` with the blocked tasks. A refusal by S6 undoes S2 of the same request, because both are in one transaction.
 - **Counting.** `answeredCount` counts a multiple-answers question when at least one option is ticked.
 - **Client.** `QuestionView` shows check boxes for this type; every tick or untick calls `SaveQueue.change(itemId, { selectedOptionIds })`, one revision per change of the set. `SaveQueue` compares two answers of this form as sets, not as lists.
-- **Marking** is feature 008 (all or nothing, C20); `makeResponse` of `factories.ts` is extended so that feature 008 can build ticked options.
+- **Marking** is feature 008 (all or nothing, C20); `createResponse` of `factories.ts` is extended so that feature 008 can build ticked options.
 
 ### D13. Attempts allowed and left (C7)
 
@@ -449,7 +453,15 @@ Errors raised by the application:
 | 409 | `attempt_start_conflict` | a parallel start was finalized in the same instant; the client asks the student to try again |
 | 409 | `attempt_assessment_cancelled` | a save into an attempt whose assessment is cancelled (D11); message "This assessment was cancelled." No database rule covers this case while the attempt row is still `in_progress` |
 
-After SCR-1 (D12) the rule ids of the guard of `response_options` are added to the first table with the blocked tasks; they are named by SCR-1, not here.
+After SCR-1 (D12) the rule ids of the guard of `response_options` are added to the first table with the blocked tasks. Names as proposed in SCR-1 on 23 Nov 2026; if the merged names differ, the merged names are used:
+
+| Rule id | Raised by | Message |
+|---|---|---|
+| `response_options_attempt_open` | save of a set of options | "Not saved: the attempt is closed or its time is over." (the message of `responses_attempt_open`) |
+| `response_options_multiple_choice_only` | save of a set of options for a question of another type | "Only a multiple-answers question takes several options." |
+| `response_options_option_in_version` | save of a set of options | "This option does not belong to the question." (the message of `responses_option_in_version`) |
+
+`response_options_no_update` joins the rules that must never surface: S6 inserts and deletes rows and never updates one.
 
 ## Test approach
 
@@ -466,17 +478,22 @@ Tests build their own class, students, published assessment and attempts with th
 
 ## Complexity Tracking
 
-No violation of the constitution; nothing to justify.
+Accepted for the MVP on 22 Nov 2026 (`Questions_Human.md` F13): the data rules below are kept by the application only, although principle II puts data rules in the database. Everything else: no violation.
+
+| Violation | Why Needed | Simpler Alternative Rejected Because |
+|---|---|---|
+| A save on an assessment that was cancelled is refused by the application (D11: one check before S2); the database refuses a save only for an attempt that is no longer in progress or past its deadline | The cancellation of attempts with their assessment (C9) came after the schema was fixed; the attempt itself is cancelled within a minute by S5, and from then on the database refuses | A condition on `assessments.status` in `trg_responses_guard`: a schema change, and the trigger would read one more table on every autosave |
+| After SCR-1: the ticked options of an answer (`response_options`) are replaced only in the transaction in which the `responses` row of the same request was really written (D12: S6 runs only when S2 returned a row); the database does not check it (proposed to the database owner on 23 Nov 2026) | `response_options` has no revision of its own; the revision of the answer is on its `responses` row, and the database skips an old or repeated save of that row without an error | A `revision` column on `response_options`: a second copy of the revision, compared by the guard for every row. A check in the guard that the `responses` row was written by the current transaction: it reads `xmin`, an internal of PostgreSQL, and is wrong inside a savepoint |
 
 ## Open questions
 
 1. **Form of the BR23 record**: resolved on 14 Nov 2026 (C15). An audit row plus a notification to the responsible lecturer, written in `afterFinalize` when the attempt is finalized.
-2. **Sequence 5 and the architecture disagree** on who calls grading (D8). The plan follows the architecture. Sequence 5 should show the `Scheduler` (or a `GradingJob`) calling `GradingService`, not `AttemptsService`.
+2. **Sequence 5 and the architecture disagree** on who calls grading (D8). The plan follows the architecture. Sequence 5 should show the `Scheduler` (or a `GradingJob`) calling `GradingService`, not `AttemptsService`. Resolved on 23 Nov 2026: the diagram was redrawn that way.
 3. **Client unit tests**: resolved on 14 Nov 2026 (E8). Vitest and React Testing Library; `autosave.test.ts` is the first test written (task T058).
 4. **Session loss during an attempt**: feature 002 navigates to the sign-in page on a 401; answers that were "Not saved" at that moment are lost (saved ones are not). Accepted for the MVP.
 5. **Lecturer view of running attempts**: none in Sprint 2 (no story). The BR23 notification is readable only when feature 011 exists.
 6. **Names for the diagrams**: `AutoSubmitJob` implements the `Scheduler` lifeline; `AttemptsController.get`, `listMyAssessments`, `getMyAssessment` are new; `checkEligibility()` is replaced by the database rule ids; a refused start is 409 with the rule id; a save answers 200 with `applied` true or false and 409 only when the attempt is closed. Since 14 Nov 2026 also: `AttemptsService.cancelAttemptsOfCancelledAssessments()`, called by the `Scheduler` before `finalizeOverdueAttempts()`, and the state change "in progress → cancelled (assessment cancelled)" of an attempt.
-7. **SCR-1 is open with the database owner** (`specs/005-question-bank/plan.md`). Until it is merged, D12 and tasks T065 to T069 cannot be built, and the names `multiple_choice` and `response_options` are a proposal. SCR-1 as written gives this feature what it needs: option rows may be deleted while the attempt is open, the guard locks the attempt row `FOR SHARE`, and `responses.selected_option_id` is refused for a multiple-answers question. Still to come from it: the rule ids of the new guard.
+7. **SCR-1 is open with the database owner** (`specs/005-question-bank/plan.md`). Until it is merged, D12 and tasks T065 to T069 cannot be built, and the names `multiple_choice` and `response_options` are a proposal. SCR-1 as written gives this feature what it needs: option rows may be deleted while the attempt is open, the guard locks the attempt row `FOR SHARE`, and `responses.selected_option_id` is refused for a multiple-answers question. The two points that were still open have a proposal since 23 Nov 2026, written into SCR-1 and to be confirmed by the database owner in its pull request: the rule ids of the new guard ("Database rules and API errors"), and that replacing the option rows only together with a written `responses` row stays a rule of this feature (D12, "Complexity Tracking").
 8. **For the database owner, optional**: `trg_responses_guard` could also refuse a save when the assessment of the attempt is cancelled. The application check of D11 would then be a second line of defence instead of the only one during the seconds before S5 runs. Not required: S5 closes the gap at the student's next request and within one job interval.
 9. **The original order can be inferred from the ids** (D10, known limit). Accepted for the MVP; revisit only if the Product Owner asks that a student who inspects the traffic cannot recover it.
 10. **Time of cancellation of an attempt**: `finalized_at` of an attempt cancelled with its assessment is the moment S5 ran, up to one job interval after the cancellation of the assessment; `assessments` stores no time of cancellation (the audit row `assessment.cancel` of feature 006 has it).
@@ -489,3 +506,28 @@ No violation of the constitution; nothing to justify.
 4. **C7, attempt limits (changed in feature 006).** D13: no design change here; more test cases (T042, T064).
 5. **E8, client unit tests.** One test task per story with client work: T057, T058, T063, T064.
 6. **C15, C16, C17, C19, C6: confirmed.** No design change; the clarification of the BR23 record is closed.
+
+## Changes of 22 Nov 2026 (Sprint 1 as built)
+
+Sprint 1 is on `main`. The points below bring this plan in line with that code and correct three things found when the plan was read against `database/02_business_rules.sql`. The shared list is in `specs/README.md`, "As built after Sprint 1". No acceptance criterion changes its text; seven criteria now cite BR4.
+
+- **A cancelled assessment that was never published is not visible (correction, Constitution II).** D2 treated every `cancelled` assessment as visible. The database also allows cancelling a draft or an approved exam, and such an exam was never shown to students; a start on it answered 409 `attempts_published_assessment`, which told an enrolled student who knows the id that it exists. D2 now requires `published_at IS NOT NULL`. (T009, T013)
+- **Two starts when the limit is 1 (correction).** If the first request commits between the resume check and the insert of the second, the second is refused by `attempts_limit`, not by a unique index, and the student who pressed "Start" twice would see "no attempts left" although the attempt exists. D3 step 5 now reads the attempt in progress again on `attempts_limit`. (T010, T013)
+- **Deadline with an extension granted before the start (correction).** The extension is applied by an AFTER INSERT trigger, so `RETURNING` of S1 does not have it. The view is built from a read of the row after S1. It matters only once feature 010 grants extensions, but costs one read now. (T009, T013)
+- **Business rules cited.** The criteria about the shuffled order (AC-007-US1-15, -16) and about attempts cancelled with their assessment (AC-007-US1-17, AC-007-US2-13, AC-007-US3-12 to -14) check the two decisions of 14 Nov 2026 recorded under BR4, but cited no rule; a change of BR4 would not have led to them through `specs/traceability.md`. They now cite BR4 (also AC-006-US1-13 and AC-006-US6-06 of feature 006).
+- **Environment.** `AUTO_SUBMIT_INTERVAL_MS` is also added to the `environment` list of the service `api` in `docker-compose.yml`: Compose passes only the variables listed there, so without it the value of `.env` never reaches the container. (T001)
+- **Client structure.** `frontend/src/features/attempts/` does not exist yet: T008 creates `routes.tsx` and adds its routes to `frontend/src/app/router.tsx`; the menu entry is a `NavLink` in `AppLayout.tsx`, shown in the Student view only.
+- **Raw statements and rule ids.** S1 to S5 are sent with `$queryRaw`. `ruleIdOf` has a branch for errors of raw statements (`P2010`), tested in Sprint 1 only with a constructed error. T004 adds one test against the real database, because D3 and D5 depend on reading `uq_attempts_one_active` and `attempts_limit` from such an error.
+- **Journeys and load test.** The Playwright project is not built yet (001 T004 and T056, 002 T016, 003 T006); the journey tasks start after them. k6 is not installed by any task: T050 names the installation.
+- **Screens.** Before the first frontend task the two screens of D9 are designed with the skill `evon:ui-ux` on the design recorded in `DESIGN.md` (T070). The exam screen is the one screen where the states matter more than the layout: time left, "Saving / Saved / Not saved", "Time is up", "This assessment was cancelled". The design shows each of them; their texts and the rules behind them stay as written in D9.
+
+## Corrections of 23 Nov 2026
+
+- **SCR-1.** The two points that SCR-1 had left open have a proposal (D12, "Database rules and API errors", "Complexity Tracking", open question 7): the rule ids of the guard of `response_options`, and that its rows are replaced only together with a written `responses` row, as a rule of this feature. The database owner confirms or changes both in the SCR-1 pull request.
+- **Entry point of a make-up attempt.** FR-002 allows a start inside a make-up window of the student, and the database rule `attempts_window` decides it (D3). The list of this feature offers "Start" only while the assessment itself is open, because `state` comes from its own opening and closing time; a student with a make-up window after the closing time would have no way to start. Make-up windows are created by feature 010 (Sprint 3), so that feature extends the list when it builds them (its task T065); nothing is built for it in Sprint 2, and nothing of this feature has to change before.
+- **Order of tasks.** The third case of T022 (a save and a submission at the same moment) needs the submission of T036; T012 and T034 check of the list only what its first version shows, and T046 checks the counts; T045 keeps the journeys working when "Start" gets its dialog.
+- **Measures.** "Close to the database time" in the tests is 5 seconds. The repeated tests run 20 times, and SC-004 now says so. SC-007 names the smallest screen that is checked (1366 × 768 pixels).
+
+## Decisions of 22 Nov 2026 (sprint planning)
+
+`Questions_Human.md`, section F: F8 confirms D10 and D11 as designed; F4 lowers the number of options of a multiple-answers question to 5 (D12, contract); F13 records the application check of D11 in "Complexity Tracking"; F10: no code task before SRS version 2 has the UC numbers (tasks.md, "Format"). F2 moves the replacement of feature 006 to Sprint 3: D11 is unchanged, because it reacts to the state `cancelled` of the assessment whatever set it.
