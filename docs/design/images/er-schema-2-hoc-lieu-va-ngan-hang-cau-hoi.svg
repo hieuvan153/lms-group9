@@ -274,7 +274,7 @@
 <text x="654" y="1147" font-size="13">Constraints the ERD cannot show:</text>
 <text x="654" y="1169" font-size="13">1. A published version must belong to a material of the class&#x27;s course</text>
 <text x="654" y="1191" font-size="13">2. A question version is approved by another lecturer, then immutable</text>
-<text x="654" y="1213" font-size="13">3. Single answer: exactly 1 correct option; true/false: exactly 2 options</text>
+<text x="654" y="1213" font-size="13">3. Correct options: single answer 1, multiple answers 1 or more; true/false: 2 options</text>
 <text x="654" y="1235" font-size="13">4. Bank access is granted explicitly, not derived from class assignments</text>
 <text x="654" y="1257" font-size="13">5. A publication has at least one PublicationVersion row; the latest</text>
 <text x="654" y="1279" font-size="13">   row is the version currently published (append-only history)</text>

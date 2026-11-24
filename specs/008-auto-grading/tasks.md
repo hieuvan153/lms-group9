@@ -130,7 +130,7 @@ The tester writes the table of cases of T005 and T010 from spec.md stories 1 and
 
 **Independent Test**: quickstart.md part F
 
-**Start condition**: SCR-1 of `specs/005-question-bank/plan.md` is merged into `database/`, `backend/prisma/schema.prisma` is introspected again (the enum value `multiple_choice` and the table `response_options` are in the Prisma client), and the factories of features 005 and 007 can build a multiple-answer version and its ticked options. The names below are those proposed in SCR-1; use the merged names if they differ.
+**Start condition**: SCR-1 of `specs/005-question-bank/plan.md` is merged into `database/`, `backend/prisma/schema.prisma` is introspected again (the enum value `multiple_choice` and the table `response_options` are in the Prisma client), and the factories of features 005 and 007 can build a multiple-answer version and its ticked options. The names below are those proposed in SCR-1; use the merged names if they differ. Since 24 Nov 2026 the change exists as a pull request with exactly the proposed names.
 
 ### Tests for User Story 4
 

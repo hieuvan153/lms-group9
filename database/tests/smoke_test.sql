@@ -313,9 +313,13 @@ INSERT INTO question_options (id, question_version_id, position, content, is_cor
 INSERT INTO question_accepted_answers (question_version_id, answer_text) VALUES
     ('a8200000-0000-7000-8000-000000000021', 'SELECT');
 
-CALL pg_temp.expect_fail($$INSERT INTO question_options (question_version_id, position, content, is_correct) VALUES
-    ('a8200000-0000-7000-8000-000000000011', 3, 'Cả hai', true)$$,
-    'câu một đáp án chỉ có 1 phương án đúng', 'uq_question_options_one_correct');
+-- SCR-1: bản nháp được có hai phương án đúng (dạng nhiều đáp án cần vậy); câu một đáp án bị chặn ở bước duyệt
+INSERT INTO question_options (id, question_version_id, position, content, is_correct) VALUES
+    ('a8300000-0000-7000-8000-000000000113', 'a8200000-0000-7000-8000-000000000011', 3, 'Cả hai', true);
+CALL pg_temp.expect_fail($$UPDATE question_versions SET status = 'approved', reviewed_by = 'a1000000-0000-7000-8000-000000000001', reviewed_at = now()
+    WHERE id = 'a8200000-0000-7000-8000-000000000011'$$,
+    'câu một đáp án có hai phương án đúng thì không duyệt được', 'question_versions_answer_key');
+DELETE FROM question_options WHERE id = 'a8300000-0000-7000-8000-000000000113';
 
 -- BR17: người duyệt phải là giảng viên khác người soạn
 CALL pg_temp.expect_fail($$UPDATE question_versions SET status = 'approved', reviewed_by = created_by, reviewed_at = now()
@@ -356,6 +360,51 @@ UPDATE question_versions SET status = 'approved', reviewed_by = 'a1000000-0000-7
 DELETE FROM question_versions WHERE id = 'a8200000-0000-7000-8000-000000000051';
 CALL pg_temp.expect($q$SELECT count(*) = 0 FROM question_options WHERE question_version_id = 'a8200000-0000-7000-8000-000000000051'$q$,
     'xóa phiên bản nháp thì phương án bị xóa dây chuyền');
+
+-- SCR-1: dạng nhiều đáp án (multiple_choice): ít nhất 2 phương án, ít nhất 1 phương án đúng, không có đáp án dạng chữ
+INSERT INTO questions (id, bank_id, topic, created_by) VALUES
+    ('a8100000-0000-7000-8000-000000000006', 'a8000000-0000-7000-8000-000000000001', 'Chuẩn hóa', 'a1000000-0000-7000-8000-000000000002');
+INSERT INTO question_versions (id, question_id, version_no, question_type, prompt, created_by) VALUES
+    ('a8200000-0000-7000-8000-000000000061', 'a8100000-0000-7000-8000-000000000006', 1, 'multiple_choice',
+     'Những phát biểu nào đúng về dạng chuẩn 3NF?', 'a1000000-0000-7000-8000-000000000002');
+INSERT INTO question_options (id, question_version_id, position, content, is_correct) VALUES
+    ('a8300000-0000-7000-8000-000000000611', 'a8200000-0000-7000-8000-000000000061', 1, 'Đã ở dạng chuẩn 2NF', true);
+CALL pg_temp.expect_fail($$UPDATE question_versions SET status = 'approved', reviewed_by = 'a1000000-0000-7000-8000-000000000001', reviewed_at = now()
+    WHERE id = 'a8200000-0000-7000-8000-000000000061'$$,
+    'câu nhiều đáp án cần ít nhất 2 phương án', 'question_versions_answer_key');
+INSERT INTO question_options (id, question_version_id, position, content, is_correct) VALUES
+    ('a8300000-0000-7000-8000-000000000612', 'a8200000-0000-7000-8000-000000000061', 2, 'Cho phép phụ thuộc bắc cầu', false),
+    ('a8300000-0000-7000-8000-000000000613', 'a8200000-0000-7000-8000-000000000061', 3, 'Không có phụ thuộc bắc cầu vào khóa', true),
+    ('a8300000-0000-7000-8000-000000000614', 'a8200000-0000-7000-8000-000000000061', 4, 'Mọi bảng chỉ có một cột', false);
+UPDATE question_options SET is_correct = false WHERE question_version_id = 'a8200000-0000-7000-8000-000000000061';
+CALL pg_temp.expect_fail($$UPDATE question_versions SET status = 'approved', reviewed_by = 'a1000000-0000-7000-8000-000000000001', reviewed_at = now()
+    WHERE id = 'a8200000-0000-7000-8000-000000000061'$$,
+    'câu nhiều đáp án cần ít nhất 1 phương án đúng', 'question_versions_answer_key');
+UPDATE question_options SET is_correct = true
+ WHERE id IN ('a8300000-0000-7000-8000-000000000611', 'a8300000-0000-7000-8000-000000000613');
+INSERT INTO question_accepted_answers (question_version_id, answer_text) VALUES
+    ('a8200000-0000-7000-8000-000000000061', '3NF');
+CALL pg_temp.expect_fail($$UPDATE question_versions SET status = 'approved', reviewed_by = 'a1000000-0000-7000-8000-000000000001', reviewed_at = now()
+    WHERE id = 'a8200000-0000-7000-8000-000000000061'$$,
+    'câu nhiều đáp án không có đáp án dạng chữ', 'question_versions_answer_key');
+DELETE FROM question_accepted_answers WHERE question_version_id = 'a8200000-0000-7000-8000-000000000061';
+UPDATE question_versions SET status = 'approved', reviewed_by = 'a1000000-0000-7000-8000-000000000001', reviewed_at = now()
+ WHERE id = 'a8200000-0000-7000-8000-000000000061';
+CALL pg_temp.expect($q$SELECT qv.status = 'approved' AND count(*) FILTER (WHERE o.is_correct) = 2
+    FROM question_versions qv JOIN question_options o ON o.question_version_id = qv.id
+    WHERE qv.id = 'a8200000-0000-7000-8000-000000000061' GROUP BY qv.status$q$,
+    'câu nhiều đáp án có hai phương án đúng được duyệt');
+-- Được phép mọi phương án đều đúng (quyết định F4, 22/11/2026)
+INSERT INTO question_versions (id, question_id, version_no, question_type, prompt, created_by) VALUES
+    ('a8200000-0000-7000-8000-000000000062', 'a8100000-0000-7000-8000-000000000006', 2, 'multiple_choice',
+     'Những phát biểu nào đúng về khóa chính?', 'a1000000-0000-7000-8000-000000000002');
+INSERT INTO question_options (question_version_id, position, content, is_correct) VALUES
+    ('a8200000-0000-7000-8000-000000000062', 1, 'Duy nhất', true),
+    ('a8200000-0000-7000-8000-000000000062', 2, 'Không NULL', true);
+UPDATE question_versions SET status = 'approved', reviewed_by = 'a1000000-0000-7000-8000-000000000001', reviewed_at = now()
+ WHERE id = 'a8200000-0000-7000-8000-000000000062';
+CALL pg_temp.expect($q$SELECT status = 'approved' FROM question_versions WHERE id = 'a8200000-0000-7000-8000-000000000062'$q$,
+    'câu nhiều đáp án có mọi phương án đều đúng được duyệt');
 
 -- ---------------------------------------------------------------- 8. Đề kiểm tra, duyệt đề
 INSERT INTO assessments (id, class_id, title, kind, purpose, open_at, close_at, duration_minutes, max_attempts, created_by) VALUES
@@ -650,6 +699,86 @@ CALL pg_temp.expect_fail($$INSERT INTO responses (attempt_id, assessment_item_id
     'câu đúng/sai không nhận câu trả lời dạng chữ', 'responses_text_for_fill_blank');
 CALL pg_temp.expect_fail($$DELETE FROM responses WHERE attempt_id = 'b1000000-0000-7000-8000-000000000001'$$,
     'không xóa câu trả lời (tránh request cũ hồi sinh)', 'responses_no_delete');
+
+-- SCR-1: câu trả lời dạng nhiều đáp án = một dòng responses (hai cột trả lời NULL) + các dòng response_options
+INSERT INTO assessments (id, class_id, title, kind, purpose, open_at, close_at, duration_minutes, max_attempts, created_by) VALUES
+    ('a9000000-0000-7000-8000-0000000000e1', 'a5000000-0000-7000-8000-000000000001', 'Quiz nhiều đáp án', 'practice', 'weekly_quiz',
+     now() - interval '1 hour', now() + interval '1 day', 15, 2, 'a1000000-0000-7000-8000-000000000002');
+INSERT INTO assessment_items (id, assessment_id, question_id, question_version_id, position, max_mark) VALUES
+    ('a9200000-0000-7000-8000-0000000000e1', 'a9000000-0000-7000-8000-0000000000e1', 'a8100000-0000-7000-8000-000000000006',
+     'a8200000-0000-7000-8000-000000000061', 1, 2.00),
+    ('a9200000-0000-7000-8000-0000000000e2', 'a9000000-0000-7000-8000-0000000000e1', 'a8100000-0000-7000-8000-000000000004',
+     'a8200000-0000-7000-8000-000000000041', 2, 1.00);
+UPDATE assessments SET status = 'published', published_by = 'a1000000-0000-7000-8000-000000000002', published_at = now()
+ WHERE id = 'a9000000-0000-7000-8000-0000000000e1';
+INSERT INTO attempts (id, enrollment_id, assessment_id, attempt_no) VALUES
+    ('b1000000-0000-7000-8000-0000000000e1', 'a6000000-0000-7000-8000-000000000011', 'a9000000-0000-7000-8000-0000000000e1', 1);
+
+CALL pg_temp.expect_fail($$INSERT INTO response_options (attempt_id, assessment_item_id, option_id) VALUES
+    ('b1000000-0000-7000-8000-0000000000e1', 'a9200000-0000-7000-8000-0000000000e1', 'a8300000-0000-7000-8000-000000000611')$$,
+    'phương án đã chọn phải thuộc một câu trả lời đã có', 'fk_response_options_response');
+INSERT INTO responses (attempt_id, assessment_item_id, revision) VALUES
+    ('b1000000-0000-7000-8000-0000000000e1', 'a9200000-0000-7000-8000-0000000000e1', 1),
+    ('b1000000-0000-7000-8000-0000000000e1', 'a9200000-0000-7000-8000-0000000000e2', 1);
+INSERT INTO response_options (attempt_id, assessment_item_id, option_id) VALUES
+    ('b1000000-0000-7000-8000-0000000000e1', 'a9200000-0000-7000-8000-0000000000e1', 'a8300000-0000-7000-8000-000000000611'),
+    ('b1000000-0000-7000-8000-0000000000e1', 'a9200000-0000-7000-8000-0000000000e1', 'a8300000-0000-7000-8000-000000000613');
+CALL pg_temp.expect($q$SELECT count(*) = 2 FROM response_options
+    WHERE attempt_id = 'b1000000-0000-7000-8000-0000000000e1' AND assessment_item_id = 'a9200000-0000-7000-8000-0000000000e1'$q$,
+    'câu nhiều đáp án lưu được hai phương án đã chọn');
+CALL pg_temp.expect_fail($$UPDATE responses SET selected_option_id = 'a8300000-0000-7000-8000-000000000611', revision = 2
+    WHERE attempt_id = 'b1000000-0000-7000-8000-0000000000e1' AND assessment_item_id = 'a9200000-0000-7000-8000-0000000000e1'$$,
+    'câu nhiều đáp án không nhận một phương án đơn ở responses', 'responses_option_in_version');
+CALL pg_temp.expect_fail($$INSERT INTO response_options (attempt_id, assessment_item_id, option_id) VALUES
+    ('b1000000-0000-7000-8000-0000000000e1', 'a9200000-0000-7000-8000-0000000000e2', 'a8300000-0000-7000-8000-000000000412')$$,
+    'chỉ câu nhiều đáp án mới có nhiều phương án đã chọn', 'response_options_multiple_choice_only');
+CALL pg_temp.expect_fail($$INSERT INTO response_options (attempt_id, assessment_item_id, option_id) VALUES
+    ('b1000000-0000-7000-8000-0000000000e1', 'a9200000-0000-7000-8000-0000000000e1', 'a8300000-0000-7000-8000-000000000412')$$,
+    'phương án đã chọn phải thuộc phiên bản câu hỏi của item', 'response_options_option_in_version');
+CALL pg_temp.expect_fail($$UPDATE response_options SET option_id = 'a8300000-0000-7000-8000-000000000612'
+    WHERE attempt_id = 'b1000000-0000-7000-8000-0000000000e1' AND option_id = 'a8300000-0000-7000-8000-000000000611'$$,
+    'dòng phương án đã chọn chỉ thêm hoặc xóa, không sửa', 'response_options_no_update');
+-- Bỏ chọn = xóa dòng (khác responses, bảng này cho xóa khi lượt còn mở)
+DELETE FROM response_options
+ WHERE attempt_id = 'b1000000-0000-7000-8000-0000000000e1' AND option_id = 'a8300000-0000-7000-8000-000000000611';
+CALL pg_temp.expect($q$SELECT array_agg(option_id) = ARRAY['a8300000-0000-7000-8000-000000000613'::uuid] FROM response_options
+    WHERE attempt_id = 'b1000000-0000-7000-8000-0000000000e1'$q$,
+    'bỏ chọn một phương án khi lượt còn mở');
+-- Thay cả tập bằng một câu lệnh (câu lệnh S6 của feature 007): tập mới là {612, 613}
+WITH removed AS (
+    DELETE FROM response_options
+     WHERE attempt_id = 'b1000000-0000-7000-8000-0000000000e1' AND assessment_item_id = 'a9200000-0000-7000-8000-0000000000e1'
+       AND option_id <> ALL (ARRAY['a8300000-0000-7000-8000-000000000612', 'a8300000-0000-7000-8000-000000000613']::uuid[]))
+INSERT INTO response_options (attempt_id, assessment_item_id, option_id)
+SELECT 'b1000000-0000-7000-8000-0000000000e1', 'a9200000-0000-7000-8000-0000000000e1', o
+  FROM unnest(ARRAY['a8300000-0000-7000-8000-000000000612', 'a8300000-0000-7000-8000-000000000613']::uuid[]) AS o
+ON CONFLICT DO NOTHING;
+CALL pg_temp.expect($q$SELECT array_agg(option_id ORDER BY option_id) =
+        ARRAY['a8300000-0000-7000-8000-000000000612', 'a8300000-0000-7000-8000-000000000613']::uuid[]
+    FROM response_options WHERE attempt_id = 'b1000000-0000-7000-8000-0000000000e1'$q$,
+    'thay cả tập phương án đã chọn bằng một câu lệnh');
+-- Thay lần nữa bằng tập {611, 613}: câu lệnh vừa xóa (612) vừa thêm (611) và giữ (613)
+WITH removed AS (
+    DELETE FROM response_options
+     WHERE attempt_id = 'b1000000-0000-7000-8000-0000000000e1' AND assessment_item_id = 'a9200000-0000-7000-8000-0000000000e1'
+       AND option_id <> ALL (ARRAY['a8300000-0000-7000-8000-000000000611', 'a8300000-0000-7000-8000-000000000613']::uuid[]))
+INSERT INTO response_options (attempt_id, assessment_item_id, option_id)
+SELECT 'b1000000-0000-7000-8000-0000000000e1', 'a9200000-0000-7000-8000-0000000000e1', o
+  FROM unnest(ARRAY['a8300000-0000-7000-8000-000000000611', 'a8300000-0000-7000-8000-000000000613']::uuid[]) AS o
+ON CONFLICT DO NOTHING;
+CALL pg_temp.expect($q$SELECT array_agg(option_id ORDER BY option_id) =
+        ARRAY['a8300000-0000-7000-8000-000000000611', 'a8300000-0000-7000-8000-000000000613']::uuid[]
+    FROM response_options WHERE attempt_id = 'b1000000-0000-7000-8000-0000000000e1'$q$,
+    'thay tập phương án: xóa phương án bị bỏ, thêm phương án mới, giữ phương án chung');
+-- Lượt đã nộp: không thêm, không xóa phương án đã chọn
+UPDATE attempts SET status = 'submitted' WHERE id = 'b1000000-0000-7000-8000-0000000000e1' AND status = 'in_progress';
+CALL pg_temp.expect_fail($$INSERT INTO response_options (attempt_id, assessment_item_id, option_id) VALUES
+    ('b1000000-0000-7000-8000-0000000000e1', 'a9200000-0000-7000-8000-0000000000e1', 'a8300000-0000-7000-8000-000000000614')$$,
+    'không chọn thêm phương án sau khi nộp', 'response_options_attempt_open');
+CALL pg_temp.expect_fail($$DELETE FROM response_options WHERE attempt_id = 'b1000000-0000-7000-8000-0000000000e1'$$,
+    'không bỏ chọn phương án sau khi nộp', 'response_options_attempt_open');
+CALL pg_temp.expect($q$SELECT count(*) = 2 FROM response_options WHERE attempt_id = 'b1000000-0000-7000-8000-0000000000e1'$q$,
+    'các phương án đã chọn của lượt đã nộp giữ nguyên');
 
 -- ---------------------------------------------------------------- 11. Nộp bài, tự nộp
 UPDATE attempts SET status = 'submitted'
@@ -991,8 +1120,8 @@ CALL pg_temp.expect($q$SELECT max_total = 10 AND item_count = 2 FROM v_assessmen
 CALL pg_temp.expect($q$SELECT count(*) = 0 FROM v_assessment_scores
     WHERE enrollment_id = 'a6000000-0000-7000-8000-000000000011' AND assessment_id = 'a9000000-0000-7000-8000-000000000001'$q$,
     'lượt bị thay thế không được tính điểm (lượt 2 chưa nộp)');
-CALL pg_temp.expect($q$SELECT published_assessments = 4 AND submitted_assessments = 1 FROM v_enrollment_progress
-    WHERE enrollment_id = 'a6000000-0000-7000-8000-000000000011'$q$, 'tiến độ: 4 đề công bố, đã nộp 1');
+CALL pg_temp.expect($q$SELECT published_assessments = 5 AND submitted_assessments = 2 FROM v_enrollment_progress
+    WHERE enrollment_id = 'a6000000-0000-7000-8000-000000000011'$q$, 'tiến độ: 5 đề công bố (tính cả quiz nhiều đáp án của SCR-1), đã nộp 2');
 
 -- Điểm được chọn phía sinh viên chỉ tính kết quả đã công bố (v_published_assessment_scores)
 INSERT INTO results (id, attempt_id, version_no, total_marks) VALUES

@@ -54,7 +54,7 @@ Từ 2026-11-11 hình vẽ đúng ký hiệu trong slide *Entity Relationship Mo
 - **PublicationVersion** (thêm ngày 2026-11-11): thực thể yếu của MaterialPublication, khóa riêng phần `changed_at`. Mỗi lần đổi phiên bản công bố thêm một dòng qua `has history`, dòng đó `records` một MaterialVersion; dòng mới nhất luôn là phiên bản đang công bố (ER4)
 - Một học liệu hay câu hỏi có thể chưa có phiên bản nào, điều này ghi trong hộp ghi chú vì ký hiệu 1–n không thể hiện được
 - **QuestionBankGrant**: quyền vào ngân hàng cấp riêng cho từng giảng viên, không suy ra từ phân công lớp (ER5)
-- **QuestionOption, AcceptedAnswer**: phương án và đáp án điền khuyết là thuộc tính đa trị nên tách thành thực thể yếu
+- **QuestionOption, AcceptedAnswer**: phương án và đáp án điền khuyết là thuộc tính đa trị nên tách thành thực thể yếu. Từ 2026-11-24 (SCR-1) có dạng câu nhiều đáp án: câu một đáp án có đúng 1 phương án đúng, câu nhiều đáp án có từ 1 phương án đúng trở lên (ghi ở hộp ghi chú, mục 3)
 - Thuộc tính phức hợp: `file`, `position`, `access` (học liệu); `content`, `matching` (câu hỏi)
 
 ## ERD 3: đề kiểm tra
@@ -72,6 +72,7 @@ Từ 2026-11-11 hình vẽ đúng ký hiệu trong slide *Entity Relationship Mo
 ![ER Schema 4 Làm bài](images/er-schema-4-lam-bai.svg)
 
 - **Attempt** nối Enrollment với Assessment (`takes`, `has attempt`). **Response** nối Attempt với AssessmentItem (`records`, `answers`) và chọn tối đa một QuestionOption (`selects`)
+- Từ 2026-11-24 (SCR-1): quan hệ nhiều-nhiều `ticks` giữa Response và QuestionOption cho câu nhiều đáp án, thành bảng `response_options`. Câu một đáp án và đúng/sai vẫn dùng `selects`; một câu trả lời chỉ dùng một trong hai quan hệ, tùy dạng câu
 - **AssessmentException** gắn với đề (`has exception`) và ghi danh (`granted to`), áp vào tối đa một lượt (`applies to`). Quan hệ `applies to` thành bảng riêng để không có cột FK rỗng gây phụ thuộc bắc cầu
 - `effective` (`effective_from`, `effective_until`) là khung hiệu lực của ngoại lệ. Từ 2026-11-12 (BR18) chỉ ngoại lệ thêm lượt (`extra_attempt`) dùng khung này làm khung thi bù; gia hạn (`time_extension`) chỉ cộng phút cho lượt bắt đầu trong giờ mở đề
 - Lượt bị hủy vẫn tính là một lượt đã dùng; lượt đang làm vẫn lưu và nộp được khi ghi danh thôi active (chốt ngày 2026-11-12, mô hình không đổi)
@@ -103,3 +104,5 @@ Từ 2026-11-11 hình vẽ đúng ký hiệu trong slide *Entity Relationship Mo
 - Ngày 2026-11-11 vẽ lại cả 6 ERD theo ký hiệu của slide và thêm ERD tổng quan; script báo 0 lỗi cho từng hình. Đã xem lại ERD 1 và lược đồ tổng quan; các hình khác đã được xem
 - Ngày 2026-11-11 sinh lại hình sau khi sửa schema theo Review CSDL và repo 2026-11-11: chỉ ERD 2 đổi (thêm PublicationVersion, Class dời xuống dưới MaterialPublication); script báo 0 lỗi cho cả 12 sơ đồ. File `.drawio` mới chưa mở lại trong draw.io
 - Ngày 2026-11-12 sinh lại hình sau khi sửa schema theo sáu quyết định nghiệp vụ của nhóm (đăng nhập Microsoft, duyệt câu hỏi, phạm vi duyệt đề, thi bù, lớp đã đóng chỉ đọc; chi tiết ở [Lược đồ quan hệ](relational-schema.md)). ERD 1 thêm thuộc tính `must_change_password` cho User và ràng buộc 6 trong hộp ghi chú; ERD 2, 3, 4 chỉ đổi chữ trong hộp ghi chú (ERD 3 cao thêm 22 px, hộp ghi chú ERD 4 dời lên 22 px). ERD 0, 5, 6 không đổi. Script báo 0 lỗi cho cả 14 hình; đã mở PNG của ERD 1, 2, 3, 4 để xem: chữ đọc được, không có hình đè nhau. File `.drawio` mới chưa mở lại trong draw.io
+
+- Ngày 2026-11-24 sinh lại hình sau thay đổi schema SCR-1 (dạng câu nhiều đáp án): ERD 4 thêm quan hệ `ticks` và mục ghi chú 7; ERD 2 sửa mục ghi chú 3; ERD tổng quan thêm `ticks` (mô hình giờ có ba cặp đường phải cắt nhau). ERD 1, 3, 5, 6 giống hệt bản cũ; script báo 0 lỗi cho cả 14 hình

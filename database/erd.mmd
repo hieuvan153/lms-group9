@@ -181,7 +181,7 @@ erDiagram
         uuid id PK
         uuid question_id FK "UNIQUE(question_id, version_no)"
         int version_no
-        question_type question_type "single_choice | true_false | fill_blank"
+        question_type question_type "single_choice | multiple_choice | true_false | fill_blank"
         text prompt
         text feedback
         boolean case_sensitive
@@ -270,6 +270,11 @@ erDiagram
         varchar text_answer
         int revision "blocks stale overwrites"
         timestamptz saved_at
+    }
+    response_options {
+        uuid attempt_id PK, FK
+        uuid assessment_item_id PK, FK
+        uuid option_id PK, FK "ticked option of a multiple_choice question"
     }
     assessment_exceptions {
         uuid id PK
@@ -420,6 +425,8 @@ erDiagram
     attempts ||--o{ responses : "records"
     assessment_items ||--o{ responses : "answered by"
     question_options |o..o{ responses : "selected by"
+    responses ||--o{ response_options : "ticks"
+    question_options ||--o{ response_options : "ticked in"
     assessments ||..o{ assessment_exceptions : "has exception"
     enrollments ||..o{ assessment_exceptions : "is granted"
     assessment_exceptions ||--o| exception_attempts : "applies to"

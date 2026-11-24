@@ -39,7 +39,7 @@ Sơ đồ 1 và 2 được vẽ lại ngày 2026-11-12 theo Quyết định. Cù
 - **Sơ đồ 2, Question:** thêm thuộc tính `archivedAt` và thao tác `archive()` (lưu trữ câu hỏi thay cho xóa, quyết định 14/11 và 22/11)
 - **Sơ đồ 2, Assessment:** thêm ba thao tác `reorderItems(order)`, `withdraw()` (rút đề đang chờ duyệt) và `cancel(reason)`, theo `specs/006-assessment-setup/plan.md`
 - Lớp giải pháp của Sprint 2 (`QuestionBanksController`, `QuestionBanksService`, `QuestionsController`, `QuestionsService`, `BankPolicy`, `AssessmentsController`, `AssessmentsService`, `NotificationsService`) chưa có sơ đồ riêng như 4a và 4b; tên và thao tác của chúng nằm trong plan của feature 005 và 006, và Sequence 4 đã dùng các tên này
-- Dạng câu hỏi nhiều đáp án (`multiple_choice`) và các phương án đã chọn của một câu trả lời chờ thay đổi schema SCR-1; khi SCR-1 được merge thì sửa sơ đồ 2 và 3
+- **Sơ đồ 3, Response (cùng thay đổi schema SCR-1, 2026-11-24):** quan hệ `selected` giữa Response và QuestionOption đổi bản số từ 0..1 thành 0..*, kèm ghi chú: tối đa một phương án, chỉ câu nhiều đáp án mới chọn nhiều. Ở CSDL đó là cột `responses.selected_option_id` cho các dạng câu chọn một và bảng `response_options` cho câu nhiều đáp án. Sơ đồ 2 không đổi vì kiểu `QuestionType` chỉ xuất hiện như kiểu của thuộc tính `questionType`
 
 ## Chia sơ đồ
 

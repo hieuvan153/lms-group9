@@ -2,9 +2,9 @@
 
 Map từ [ERD](erd.md) ngày 2026-11-03; nhóm chưa duyệt. Dùng được cho phần thiết kế CSDL trong SRS (1.3), kiến trúc (1.5) và các task ERD (1.6, 2.5, 3.5). Bản để sửa bằng draw.io, mỗi lược đồ một trang: [luoc-do-quan-he.drawio](drawio/luoc-do-quan-he.drawio). Mỗi lược đồ có bản PNG cùng tên để chèn vào báo cáo. Chữ trên hình viết bằng tiếng Anh, giải thích trong note viết bằng tiếng Việt.
 
-SQL và tài liệu đầy đủ nằm ở thư mục code `database/`: `01_schema.sql` (bảng, khóa, CHECK, index), `02_business_rules.sql` (68 trigger), `03_views.sql` (6 view), `tests/smoke_test.sql` và `LMS_database_design.md` (phân tích đầy đủ, lý do từng quyết định).
+SQL và tài liệu đầy đủ nằm ở thư mục code `database/`: `01_schema.sql` (bảng, khóa, CHECK, index), `02_business_rules.sql` (69 trigger), `03_views.sql` (6 view), `tests/smoke_test.sql` và `LMS_database_design.md` (phân tích đầy đủ, lý do từng quyết định).
 
-Tổng cộng 37 bảng, 288 cột (86 cột được NULL), 21 kiểu ENUM và 89 khóa ngoại. 59 khóa ngoại nghiệp vụ có mũi tên trên hình; 30 cột `*_by` (người thực hiện) cũng là FK tới `users.id` nhưng không vẽ mũi tên cho gọn.
+Tổng cộng 38 bảng, 291 cột (86 cột được NULL), 21 kiểu ENUM và 91 khóa ngoại. 61 khóa ngoại nghiệp vụ có mũi tên trên hình; 30 cột `*_by` (người thực hiện) cũng là FK tới `users.id` nhưng không vẽ mũi tên cho gọn.
 
 ## Cách map
 
@@ -24,7 +24,7 @@ Tổng cộng 37 bảng, 288 cột (86 cột được NULL), 21 kiểu ENUM và 
 
 ## Tổng quan
 
-Cả 37 bảng trên một trang, chỉ có khóa chính và cột FK nghiệp vụ, chia 6 khung theo 6 lược đồ chi tiết bên dưới. Mũi tên đi từ cột FK tới cột được tham chiếu; các mũi tên tới cùng một cột nhập chung một đường ở chấm tròn. Có 13 chỗ đường cắt nhau, không tránh hết được với 59 khóa ngoại.
+Cả 38 bảng trên một trang, chỉ có khóa chính và cột FK nghiệp vụ, chia 6 khung theo 6 lược đồ chi tiết bên dưới. Mũi tên đi từ cột FK tới cột được tham chiếu; các mũi tên tới cùng một cột nhập chung một đường ở chấm tròn. Có 13 chỗ đường cắt nhau, không tránh hết được với 59 khóa ngoại.
 
 ![Lược đồ quan hệ 0 Tổng quan](images/luoc-do-quan-he-0-tong-quan.svg)
 
@@ -71,7 +71,7 @@ Từ 2026-11-12 (BR22) `users.password_hash` được NULL: sinh viên và giả
 | `question_bank_grants` | QuestionBankGrant | `id` | `bank_id` → `question_banks.id`; `lecturer_id` → `lecturer_profiles.user_id`; 2 cột `*_by` | (`bank_id`, `lecturer_id`) khi `revoked_at IS NULL` |
 | `questions` | Question | `id` | `bank_id` → `question_banks.id`; 1 cột `*_by` |  |
 | `question_versions` | QuestionVersion | `id` | `question_id` → `questions.id`; 2 cột `*_by` | (`id`, `question_id`); (`question_id`, `version_no`) |
-| `question_options` | QuestionOption | `id` | `question_version_id` → `question_versions.id` | `question_version_id` khi `is_correct`; (`question_version_id`, `position`) |
+| `question_options` | QuestionOption | `id` | `question_version_id` → `question_versions.id` | (`question_version_id`, `position`) |
 | `question_accepted_answers` | AcceptedAnswer | `id` | `question_version_id` → `question_versions.id` | (`question_version_id`, `answer_text`) |
 
 ### Lược đồ 3: đề kiểm tra
@@ -88,7 +88,7 @@ Từ 2026-11-12 (BR22) `users.password_hash` được NULL: sinh viên và giả
 
 ### Lược đồ 4: làm bài
 
-4 bảng, 9 khóa ngoại nghiệp vụ.
+5 bảng, 11 khóa ngoại nghiệp vụ.
 
 ![Lược đồ quan hệ 4 Làm bài](images/luoc-do-quan-he-4-lam-bai.svg)
 
@@ -96,6 +96,7 @@ Từ 2026-11-12 (BR22) `users.password_hash` được NULL: sinh viên và giả
 |---|---|---|---|---|
 | `attempts` | Attempt | `id` | `assessment_id` → `assessments.id`; `enrollment_id` → `enrollments.id` | (`enrollment_id`, `assessment_id`, `attempt_no`); (`enrollment_id`, `assessment_id`) khi `status = 'in_progress'` |
 | `responses` | Response | (`attempt_id`, `assessment_item_id`) | `assessment_item_id` → `assessment_items.id`; `attempt_id` → `attempts.id`; `selected_option_id` → `question_options.id` |  |
+| `response_options` | Quan hệ `ticks` | (`attempt_id`, `assessment_item_id`, `option_id`) | (`attempt_id`, `assessment_item_id`) → `responses` (`attempt_id`, `assessment_item_id`); `option_id` → `question_options.id` |  |
 | `assessment_exceptions` | AssessmentException | `id` | `assessment_id` → `assessments.id`; `enrollment_id` → `enrollments.id`; 1 cột `*_by` |  |
 | `exception_attempts` | Quan hệ `applies to` | `exception_id` | `attempt_id` → `attempts.id`; `exception_id` → `assessment_exceptions.id` |  |
 
@@ -127,11 +128,12 @@ Từ 2026-11-12 (BR22) `users.password_hash` được NULL: sinh viên và giả
 
 ## Trường hợp đặc biệt: FK ghép
 
-Ba FK ghép giữ cho hai đường tham chiếu luôn khớp nhau. Bảng đích phải có UNIQUE trên cặp cột được tham chiếu, dù cột đầu của cặp đã là khóa chính.
+Bốn FK ghép. Ba FK đầu giữ cho hai đường tham chiếu luôn khớp nhau. Bảng đích phải có UNIQUE trên cặp cột được tham chiếu, dù cột đầu của cặp đã là khóa chính.
 
 - **`material_publications`:** (`material_version_id`, `material_id`) → `material_versions` (`id`, `material_id`), nên phiên bản đang công bố luôn thuộc đúng học liệu của dòng đó. UNIQUE (`class_id`, `material_id`) giữ danh tính "học liệu này ở lớp này"
 - **`assessment_items`:** (`question_version_id`, `question_id`) → `question_versions` (`id`, `question_id`). Nhờ có `question_id`, UNIQUE (`assessment_id`, `question_id`) chặn một câu hỏi xuất hiện hai lần trong đề, kể cả khi khác phiên bản (ER6)
 - **`departments`:** (`leader_id`, `id`) → `lecturer_profiles` (`user_id`, `department_id`), nên trưởng bộ môn phải là giảng viên của chính bộ môn đó
+- **`response_options`** (thêm ngày 2026-11-24, SCR-1): (`attempt_id`, `assessment_item_id`) → khóa chính ghép của `responses`. Đây là FK tới khóa chính nên không cần UNIQUE thêm; nó bảo đảm các phương án đã chọn luôn thuộc một câu trả lời đã có
 
 Hai bảng đầu có phụ thuộc `material_version_id → material_id` và `question_version_id → question_id`. Vế phải nằm trong khóa ứng viên (`class_id`, `material_id`) và (`assessment_id`, `question_id`) nên vẫn đạt 3NF nhưng không đạt BCNF. Đây là lựa chọn có chủ đích, đổi lại luật nghiệp vụ được kiểm bằng khai báo thay vì trigger.
 
@@ -194,5 +196,12 @@ Ngày 2026-11-12, sửa schema theo sáu quyết định nghiệp vụ nhóm ch�
 - Xuất lại `catalog.json` từ database vừa kiểm thử: chỉ bảng `users` đổi (thêm một cột, một cột thành NULL được); khóa chính, khóa ngoại, UNIQUE của mọi bảng giữ nguyên nên mục "Các bảng" ở trên không phải sinh lại. Không tìm thấy script sinh mục này trong `database/diagrams` hay trong vault; `gen_diagrams.py` chỉ sinh hình
 - Sinh lại hình: script báo 0 lỗi cho cả 14 hình. Lược đồ 1 đổi (bảng `users` thêm dòng `must_change_password`, `password_hash` thành `text?`; `roles` và `user_roles` dời xuống 24 px, hình rộng thêm 42 px); lược đồ 0, 2–6 không đổi. Đã mở PNG lược đồ 1: chữ đọc được, không có bảng hay mũi tên đè nhau
 - Các mục "chờ nhóm chốt" của ngày 11/11 đã có quyết định: phạm vi duyệt đề, thi bù qua `time_extension`, lượt đang làm khi enrollment đổi trạng thái. Còn để ngỏ: hủy lượt không cần ngoại lệ, các cột không có yêu cầu nghiệp vụ, `department_id NOT NULL`
+
+Ngày 2026-11-24, thay đổi schema SCR-1 (dạng câu nhiều đáp án, `specs/005-question-bank/plan.md`):
+
+- `question_type` thêm giá trị `multiple_choice`; bỏ index một phần `uq_question_options_one_correct` (số phương án đúng do luật `question_versions_answer_key` kiểm khi duyệt); bảng mới `response_options` cho các phương án đã chọn của một câu trả lời nhiều đáp án; trigger mới `response_options_guard`
+- 38 bảng, 6 view, 110 index (bớt một index UNIQUE, thêm index của khóa chính mới), 69 trigger; 200/200 ca đạt trên PostgreSQL 18.7 (183 ca cũ, một ca đổi kỳ vọng, 17 ca mới)
+- Xuất lại `catalog.json` và sinh lại hình: script báo 0 lỗi cho cả 14 hình. Lược đồ 4 đổi (thêm `response_options`, hai stub dời xuống, hình rộng thêm 210 px); lược đồ 2 đổi (bảng `question_options` bớt dòng UQ); lược đồ 0 thêm bảng mới vào khung 4. Lược đồ 1, 3, 5, 6 giống hệt bản cũ
+- `backend/prisma/schema.prisma` được đọc lại từ database (`npm run db:pull`); `npm run db:check` đạt
 
 Chưa làm: nhóm chưa duyệt; chưa viết `schema.prisma` từ SQL; các thay đổi ngày 11/11 đã commit ở local trên nhánh `db/review-fixes` (commit `3baf52a`), chưa đẩy lên đâu; các thay đổi ngày 12/11 mới nằm ở working tree, chưa commit. File `.drawio` sinh lại ngày 12/11 chưa mở lại trong draw.io.

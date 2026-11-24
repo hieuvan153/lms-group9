@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1320" viewBox="0 0 2000 1320" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#111111">
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1350" viewBox="0 0 2000 1350" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#111111">
 <title>ERD 4: attempts</title>
-<rect width="2000" height="1320" fill="#ffffff"/>
+<rect width="2000" height="1350" fill="#ffffff"/>
 <polyline points="560,200 560,370" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="560,540 560,370" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="560,880 560,710" fill="none" stroke="#444444" stroke-width="1"/>
@@ -17,6 +17,8 @@
 <polyline points="1660,540 1660,360" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="1660,900 1660,720" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="1660,540 1660,720" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1660,540 1440,720" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1660,900 1440,720" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="560,540 365.6,751.8" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="560,540 309.8,681.6" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="560,540 279.8,604.4" fill="none" stroke="#444444" stroke-width="1"/>
@@ -69,6 +71,8 @@
 <text x="1660" y="911" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#475569">see ERD 2</text>
 <polygon points="1660,689 1722,720 1660,751 1598,720" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
 <text x="1660" y="720" text-anchor="middle" dominant-baseline="central">selects</text>
+<polygon points="1440,689 1502,720 1440,751 1378,720" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1440" y="720" text-anchor="middle" dominant-baseline="central">ticks</text>
 <ellipse cx="365.6" cy="751.8" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
 <text x="365.6" y="751.8" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
 <ellipse cx="309.8" cy="681.6" rx="63" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
@@ -121,7 +125,9 @@
 <text x="1670.5" y="501" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
 <text x="1670.5" y="861" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">1</text>
 <text x="1670.5" y="579" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
-<rect x="30" y="923" width="1000" height="380" fill="#fafafa" stroke="#bbbbbb"/>
+<text x="1629.6" y="585.5" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">m</text>
+<text x="1628.8" y="855.5" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#333333">n</text>
+<rect x="30" y="923" width="1000" height="402" fill="#fafafa" stroke="#bbbbbb"/>
 <text x="44" y="945" font-weight="bold">ERD 4: attempts (BP4, ER8, ER11)</text>
 <text x="44" y="967" font-size="13">Rectangle: entity set. Diamond: relationship. Oval: attribute</text>
 <text x="44" y="989" font-size="13">Underline: key (version and history entities: key within the owner)</text>
@@ -138,4 +144,5 @@
 <text x="44" y="1243" font-size="13">4. Exception on an attempt: extension adds minutes, cancellation sets cancelled, extra attempt replaces the old one</text>
 <text x="44" y="1265" font-size="13">5. Optional ends: an exception may apply to no attempt yet; a response may select no option (text answer)</text>
 <text x="44" y="1287" font-size="13">6. A make-up sitting needs an extra-attempt exception with its own time window; an extension only adds minutes</text>
+<text x="44" y="1309" font-size="13">7. Multiple-answers question: the response ticks several options (m:n, table response_options); other types select one</text>
 </svg>
