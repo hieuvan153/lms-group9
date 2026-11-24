@@ -263,7 +263,7 @@ What is deliberately **not** done: no advisory locks, no `SELECT … FOR UPDATE`
 
 ### D8. Grading is triggered by feature 008, not called from here
 
-Sequence 5 draws `AttemptsService → GradingService.grade(attemptId)`. Architecture 3.3 puts grading in `results` and allows `results` → `attempts`, not the reverse (rule 5: a module never imports the module above it). This plan follows the architecture: `attempts` finalizes and stops. Feature 008 grades every finalized attempt that has no result, from its own timer (its plan, D4). Two further reasons: a failure of grading must never make a submission fail, and an attempt finalized just before a crash must still be graded after the restart; a sweep over "finalized without result" gives both. The diagram should be updated (Open questions).
+Until 23 Nov 2026 Sequence 5 drew `AttemptsService → GradingService.grade(attemptId)`. Architecture 3.3 puts grading in `results` and allows `results` → `attempts`, not the reverse (rule 5: a module never imports the module above it). This plan follows the architecture: `attempts` finalizes and stops. Feature 008 grades every finalized attempt that has no result, from its own timer (its plan, D4). Two further reasons: a failure of grading must never make a submission fail, and an attempt finalized just before a crash must still be graded after the restart; a sweep over "finalized without result" gives both. The diagram should be updated (Open questions).
 
 ### D9. Client: exam screen
 
@@ -488,7 +488,7 @@ Accepted for the MVP on 22 Nov 2026 (`Questions_Human.md` F13): the data rules b
 ## Open questions
 
 1. **Form of the BR23 record**: resolved on 14 Nov 2026 (C15). An audit row plus a notification to the responsible lecturer, written in `afterFinalize` when the attempt is finalized.
-2. **Sequence 5 and the architecture disagree** on who calls grading (D8). The plan follows the architecture. Sequence 5 should show the `Scheduler` (or a `GradingJob`) calling `GradingService`, not `AttemptsService`.
+2. **Sequence 5 and the architecture disagree** on who calls grading (D8). The plan follows the architecture. Sequence 5 should show the `Scheduler` (or a `GradingJob`) calling `GradingService`, not `AttemptsService`. Resolved on 23 Nov 2026: the diagram was redrawn that way.
 3. **Client unit tests**: resolved on 14 Nov 2026 (E8). Vitest and React Testing Library; `autosave.test.ts` is the first test written (task T058).
 4. **Session loss during an attempt**: feature 002 navigates to the sign-in page on a 401; answers that were "Not saved" at that moment are lost (saved ones are not). Accepted for the MVP.
 5. **Lecturer view of running attempts**: none in Sprint 2 (no story). The BR23 notification is readable only when feature 011 exists.

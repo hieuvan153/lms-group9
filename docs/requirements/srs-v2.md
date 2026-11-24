@@ -571,7 +571,7 @@ NFR1–NFR12 of the System-wide Requirements Outline apply. For this version the
 | NFR5 Security | Every request is checked on the server for role, teaching assignment or lead-lecturer designation, bank permission and the state of the object. Hiding a button is not enough. |
 | NFR6 Privacy | No student receives an answer key or the attempt of another student. No Admin receives a question or an answer key. |
 | NFR7 Auditability | Grants and revocations, publication, the steps of the approval, the exam window and cancellation are recorded with actor and time and, where a value changes, the old and new values. |
-| NFR8 Usability | The time left and the save status are visible at every moment of an attempt in current Chrome, Edge and Firefox on a laptop screen. After a reload the student is back on the questions within 5 seconds. |
+| NFR8 Usability | The time left and the save status are visible at every moment of an attempt in current Chrome, Edge and Firefox on a laptop screen; the smallest size that is checked is 1366 × 768 pixels. After a reload the student is back on the questions within 5 seconds. |
 | NFR11 Maintainability | Every business rule of this version has an automated test. |
 
 Automatic grading adds one bound: a finalized attempt has its result within 60 seconds, also when 30 attempts are finalized together (US-5.1).
@@ -631,7 +631,7 @@ Changes to version 1. Later decisions changed or extended these statements of ve
 Still open:
 
 1. The database change for the type multiple answers (section 8) is not merged yet.
-2. No activity or state diagram exists for this version; it belongs to plan task 2.5. Use Case Diagram 2 and Sequence 5 were brought in line with this version on 23 Nov 2026.
+2. The diagrams of this version (plan task 2.5) are drawn: Use Case Diagram 2 and Sequence 5 were brought in line on 23 Nov 2026; the state diagrams State 4 to State 7, Sequence 4 and Class Diagram 2 on 24 Nov 2026 (section 5). Still open in the diagrams: the question type multiple answers and the selected options of a response in Class Diagrams 2 and 3 and in the ERD, which wait for the database change of item 1; a class diagram of the solution classes of Sprint 2.
 3. The designs of the screens of section 6 belong to plan task 2.4.
 
 Still an assumption:

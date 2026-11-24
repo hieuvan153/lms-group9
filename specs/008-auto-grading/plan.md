@@ -93,7 +93,7 @@ No file under `frontend/` or `e2e/` changes.
 | Class | Operations of Sequence 5 | Added |
 |---|---|---|
 | `GradingService` | `grade(attemptId)`: "create(Result v1, unpublished): graded against the delivered versions" | `gradePending(limit)` |
-| `GradingJob` | not drawn (the diagram lets `AttemptsService` call `grade`) | `start()`, `stop()`, `tick()` |
+| `GradingJob` | the `Scheduler` lifeline with `gradePending()`, since 23 Nov 2026 (before, the diagram let `AttemptsService` call `grade`) | `start()`, `stop()`, `tick()` |
 
 `grade(attemptId)` returns `'graded' | 'already_graded' | 'skipped'` instead of the Result object of the diagram: the caller is a job that only counts.
 
@@ -236,7 +236,7 @@ Accepted for the MVP on 22 Nov 2026 (`Questions_Human.md` F13): the data rules b
 
 ## Open questions
 
-1. **Sequence 5** shows `AttemptsService → GradingService.grade(attemptId)` and a returned "Result v1". The plan keeps `GradingService.grade(attemptId)` but lets `GradingJob` call it (D4). The diagram should draw a `GradingJob` (or the `Scheduler`) lifeline calling `GradingService`, after the finalization, outside the submission.
+1. **Sequence 5** shows `AttemptsService → GradingService.grade(attemptId)` and a returned "Result v1". The plan keeps `GradingService.grade(attemptId)` but lets `GradingJob` call it (D4). The diagram should draw a `GradingJob` (or the `Scheduler`) lifeline calling `GradingService`, after the finalization, outside the submission. Done on 23 Nov 2026: Sequence 5 shows the `Scheduler` calling `gradePending()` every 10 seconds.
 2. **Showing grading in the Sprint 2 review**: resolved 14 Nov 2026 (C22). The review shows the result rows with the queries of quickstart.md; `GET /api/assessments/:id/results` of feature 009 is not pulled forward.
 3. **Interval of 10 seconds** is a setting (`GRADING_INTERVAL_MS`); 30 seconds would still meet the 60 seconds of FR-016, with less margin for a busy tick.
 4. **Cancelled attempts and the result state `cancelled`**: resolved 14 Nov 2026 (E1), see D7. Nothing writes that state; an attempt cancelled after it was graded keeps its automatic result, which does not count.

@@ -124,7 +124,7 @@ Class Diagram 2 gives the domain operations `QuestionBank.grantAccess(lecturer, 
 | `BankPolicy` | `backend/src/policy/bank-policy.service.ts` | `permissionOf(user, bankId)`, `require(user, bankId, minimum)`, `hasGrantInCourse(userId, courseId)` |
 | `MyQuestionBanksPage`, `QuestionBankPage`, `QuestionEditorPage`, `QuestionPage`, `QuestionBanksAdminPage` | `frontend/src/features/assessments/` | screens |
 
-`archive` implements story 5 (decided 14 Nov 2026); Class Diagram 2 has no `Question.archive()` yet, it is added with the Sprint 2 revision of the diagrams.
+`archive` implements story 5 (decided 14 Nov 2026); Class Diagram 2 shows `Question.archive()` and `archivedAt` since the Sprint 2 revision of the diagrams (24 Nov 2026).
 
 ### D2. Bank permission check (`BankPolicy`)
 

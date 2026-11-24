@@ -165,7 +165,7 @@ For a question of the type "multiple answers" (added by the decision of 14 Nov 2
 
 ## Assumptions
 
-- **"Graded on submission" means within seconds, not inside the submission itself.** Grading runs separately every 10 seconds and picks up finalized attempts without a result. Reason: the architecture places grading after attempts in the module order, a grading fault must never block a submission, and the same mechanism grades attempts left over from a failure. Sequence 5 draws grading as a direct step of the submission; it should be updated.
+- **"Graded on submission" means within seconds, not inside the submission itself.** Grading runs separately every 10 seconds and picks up finalized attempts without a result. Reason: the architecture places grading after attempts in the module order, a grading fault must never block a submission, and the same mechanism grades attempts left over from a failure. Sequence 5 draws grading as a job of its own since 23 Nov 2026 (before that, as a direct step of the submission).
 - **Full marks or zero** (Decided 14 Nov 2026, C20). No partial or negative marking, for any question type.
 - **"Ignore extra spaces"** = trim, and collapse runs of spaces, tabs and line breaks to one space (FR-006). With the rule off, leading and trailing spaces matter: they are not trimmed (Decided 14 Nov 2026, C21).
 - **"Match case" off** compares the texts after converting both to lower case in a way that does not depend on the language settings of the server.
