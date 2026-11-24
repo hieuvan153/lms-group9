@@ -28,7 +28,7 @@ describe('POST /api/auth/change-password', () => {
       mustChangePassword: true,
     });
 
-  it('keeps every other page closed until the temporary password is changed', async () => {
+  it('AC-002-US1-05 AC-002-US1-06 AC-002-US1-07 AC-002-US1-08 AC-002-US1-13 keeps every other page closed until the temporary password is changed', async () => {
     const user = await temporaryUser();
     const signedIn = await loginAs(app, user.email, TEMPORARY);
     expect(signedIn.user.mustChangePassword).toBe(true);

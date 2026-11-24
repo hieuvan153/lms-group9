@@ -23,7 +23,7 @@ describe('sessions (feature 002)', () => {
 
   const factoryUser = () => createUser(prisma, { roles: ['ADMIN'], passwordHash });
 
-  it('answers 401 without a session, except on public routes', async () => {
+  it('AC-002-US2-01 answers 401 without a session, except on public routes', async () => {
     await request(app.getHttpServer())
       .get('/api/auth/me')
       .expect(401)
@@ -32,7 +32,7 @@ describe('sessions (feature 002)', () => {
     await request(app.getHttpServer()).get('/api/health').expect(200);
   });
 
-  it('ends the session on sign-out; sign-out without a session also answers 204', async () => {
+  it('AC-002-US1-10 AC-002-US1-11 AC-002-US4-08 ends the session on sign-out; sign-out without a session also answers 204', async () => {
     const user = await factoryUser();
     const signedIn = await loginAs(app, user.email, PASSWORD);
     await signedIn.get('/api/auth/me').expect(200);
@@ -42,7 +42,7 @@ describe('sessions (feature 002)', () => {
     await request(app.getHttpServer()).post('/api/auth/sign-out').expect(204);
   });
 
-  it('keeps the session when a sign-out carries its cookie without the right CSRF token', async () => {
+  it('AC-002-US2-11 keeps the session when a sign-out carries its cookie without the right CSRF token', async () => {
     const user = await factoryUser();
     const signedIn = await loginAs(app, user.email, PASSWORD);
     for (const token of [undefined, 'not-the-token']) {
@@ -90,7 +90,7 @@ describe('sessions (feature 002)', () => {
   });
 
   describe('CSRF', () => {
-    it('refuses a state-changing request without the token or with a wrong one', async () => {
+    it('AC-002-US2-11 refuses a state-changing request without the token or with a wrong one', async () => {
       const user = await factoryUser();
       const signedIn = await loginAs(app, user.email, PASSWORD);
       const body = { currentPassword: PASSWORD, newPassword: 'another-password-1' };

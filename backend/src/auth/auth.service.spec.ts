@@ -122,7 +122,7 @@ describe('AuthService', () => {
   });
 
   describe('changeLocalPassword', () => {
-    it('refuses an account without a local password, a wrong current and the same password', async () => {
+    it('AC-002-US1-09 refuses an account without a local password, a wrong current and the same password', async () => {
       const noPassword = await createUser(prisma, { roles: ['STUDENT'] });
       await expect(
         auth.changeLocalPassword(asCurrent(noPassword), PASSWORD, 'new-password-1'),
@@ -152,7 +152,7 @@ describe('AuthService', () => {
       });
     });
 
-    it('stores the new hash and clears the temporary-password mark', async () => {
+    it('AC-002-US1-09 stores the new hash and clears the temporary-password mark', async () => {
       const user = await createUser(prisma, {
         roles: ['ADMIN'],
         passwordHash,
@@ -220,7 +220,7 @@ describe('AuthService', () => {
       ).resolves.toBe(refused);
     });
 
-    it('reports Microsoft sign-in as unavailable when it is not configured', async () => {
+    it('AC-002-US4-09 reports Microsoft sign-in as unavailable when it is not configured', async () => {
       const plain = new AuthService(
         users,
         new (class extends StubOidcClient {
@@ -235,7 +235,7 @@ describe('AuthService', () => {
       expect(request.session.oidc).toBeUndefined();
     });
 
-    it('reports Microsoft sign-in as unavailable when the provider cannot be reached', async () => {
+    it('AC-002-US4-09 reports Microsoft sign-in as unavailable when the provider cannot be reached', async () => {
       const offline = new AuthService(
         users,
         new (class extends StubOidcClient {

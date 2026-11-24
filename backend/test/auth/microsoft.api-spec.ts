@@ -37,7 +37,7 @@ describe('Microsoft sign-in against the stub identity provider', () => {
   const callback = (agent: TestAgent, query: Record<string, string>) =>
     agent.get('/api/auth/callback').query(query).expect(302);
 
-  it('signs in an active account and the session belongs to it', async () => {
+  it('AC-002-US4-01 signs in an active account and the session belongs to it', async () => {
     const { agent, state } = await start();
     await callback(agent, { code: student.email, state }).expect('Location', '/');
     await agent
@@ -53,7 +53,7 @@ describe('Microsoft sign-in against the stub identity provider', () => {
       );
   });
 
-  it('matches the e-mail whatever its case', async () => {
+  it('AC-002-US4-06 matches the e-mail whatever its case', async () => {
     const { agent, state } = await start();
     await callback(agent, { code: student.email.toUpperCase(), state }).expect('Location', '/');
     await agent
@@ -62,7 +62,7 @@ describe('Microsoft sign-in against the stub identity provider', () => {
       .expect(({ body }) => expect(body.data.id).toBe(student.id));
   });
 
-  it('refuses no account, a suspended account, another domain and provider errors', async () => {
+  it('AC-002-US4-02 AC-002-US4-03 AC-002-US4-04 refuses no account, a suspended account, another domain and provider errors', async () => {
     const suspended = await createUser(prisma, { roles: ['STUDENT'], status: 'suspended' });
     const cases: Record<string, string>[] = [
       { code: `${randomUUID()}@${STUB_DOMAIN}` },
@@ -79,7 +79,7 @@ describe('Microsoft sign-in against the stub identity provider', () => {
     }
   });
 
-  it('refuses a foreign answer: wrong state, no prior start, a state used twice', async () => {
+  it('AC-002-US4-10 refuses a foreign answer: wrong state, no prior start, a state used twice', async () => {
     let run = await start();
     await callback(run.agent, { code: student.email, state: 'forged' }).expect('Location', REFUSED);
     await callback(run.agent, { code: student.email, state: run.state }).expect(
@@ -100,7 +100,7 @@ describe('Microsoft sign-in against the stub identity provider', () => {
     );
   });
 
-  it('goes back to the sign-in page without a message when the user cancels', async () => {
+  it('AC-002-US4-05 goes back to the sign-in page without a message when the user cancels', async () => {
     const { agent, state } = await start();
     await callback(agent, { error: 'access_denied', state }).expect('Location', '/sign-in');
     await agent.get('/api/auth/me').expect(401);

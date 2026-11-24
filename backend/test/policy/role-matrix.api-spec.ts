@@ -50,7 +50,7 @@ describe('role matrix', () => {
   afterAll(() => app.close());
 
   describe('RolesGuard on a test route', () => {
-    it('lets only Admins through @Roles("ADMIN") and every signed-in user through the other', async () => {
+    it('AC-002-US2-02 lets only Admins through @Roles("ADMIN") and every signed-in user through the other', async () => {
       for (const user of [student, lecturer]) {
         await user
           .get('/api/test/roles/admin-only')
@@ -86,7 +86,7 @@ describe('role matrix', () => {
 
   describe('every endpoint of the feature', () => {
     it.each(ENDPOINTS.map((endpoint) => [label(endpoint), endpoint] as const))(
-      '%s: 401 without a session',
+      'AC-002-US2-01 %s: 401 without a session',
       async (_name, endpoint) => {
         const anonymous = request(app.getHttpServer());
         await anonymous[endpoint.method](endpoint.path)
@@ -99,21 +99,24 @@ describe('role matrix', () => {
       ENDPOINTS.filter((endpoint) => endpoint.admin).map(
         (endpoint) => [label(endpoint), endpoint] as const,
       ),
-    )('%s: 403 for a student and a lecturer', async (_name, endpoint) => {
-      for (const user of [student, lecturer]) {
-        const call =
-          endpoint.method === 'get'
-            ? user.get(endpoint.path)
-            : user[endpoint.method](endpoint.path);
-        await call.expect(403).expect(({ body }) => expect(body.error.code).toBe('not_allowed'));
-      }
-    });
+    )(
+      'AC-002-US2-02 AC-002-US3-11 %s: 403 for a student and a lecturer',
+      async (_name, endpoint) => {
+        for (const user of [student, lecturer]) {
+          const call =
+            endpoint.method === 'get'
+              ? user.get(endpoint.path)
+              : user[endpoint.method](endpoint.path);
+          await call.expect(403).expect(({ body }) => expect(body.error.code).toBe('not_allowed'));
+        }
+      },
+    );
 
     it.each(
       ENDPOINTS.filter((endpoint) => endpoint.method !== 'get').map(
         (endpoint) => [label(endpoint), endpoint] as const,
       ),
-    )('%s: 403 csrf_token_invalid without the token', async (_name, endpoint) => {
+    )('AC-002-US2-11 %s: 403 csrf_token_invalid without the token', async (_name, endpoint) => {
       await admin.agent[endpoint.method](endpoint.path)
         .send({})
         .expect(403)

@@ -230,56 +230,58 @@ The tester writes the Playwright journeys and the API test files from the contra
 
 ## Acceptance scenarios and their tests
 
+Since 22 Nov 2026 the backend tests of this feature carry the id of their criterion at the start of the title, for example `it('AC-002-US1-12 locks local sign-in for an e-mail after 5 failures, …')`; a test that proves several criteria carries each id. The quoted text below is the title after the ids; the words in round brackets say which part of the test proves the criterion. The client and Playwright tests named here get their ids when they are written or next changed.
+
 | Acceptance criterion | Scenario | Test (test plan case) |
 |---|---|---|
-| AC-002-US1-01 | correct password | `local-login.api-spec.ts` "A1 signs in"; `auth-local.spec.ts` (T-7.2-7) |
-| AC-002-US1-02 | wrong password | `local-login.api-spec.ts` "wrong password"; `SignInPage.test.tsx` "401 message"; `auth-local.spec.ts` (T-7.2-3) |
-| AC-002-US1-03 | suspended, same message | `local-login.api-spec.ts` "identical bodies"; `e2e/tests/accounts.spec.ts` (T-7.2-4) |
-| AC-002-US1-04 | no local password | `local-login.api-spec.ts` "no local password" |
-| AC-002-US1-05 | forced change, other pages closed | `change-password.api-spec.ts` "gate"; `auth-local.spec.ts` (T-7.2-1) |
-| AC-002-US1-06 | nine characters | `change-password.api-spec.ts` "too short"; `ChangePasswordPage.test.tsx` "9 characters"; `auth-local.spec.ts` (T-7.2-2) |
-| AC-002-US1-07 | same as temporary | `change-password.api-spec.ts` "same"; `ChangePasswordPage.test.tsx` "same as current"; `auth-local.spec.ts` (T-7.2-5) |
-| AC-002-US1-08 | valid change | `change-password.api-spec.ts` "valid"; `auth-local.spec.ts` (T-7.2-6) |
-| AC-002-US1-09 | voluntary change, wrong current | `change-password.api-spec.ts` "wrong current"; `auth.service.spec.ts` |
-| AC-002-US1-10 | sign-out | `session.api-spec.ts` "sign-out"; `auth-local.spec.ts` (T-7.1-4) |
-| AC-002-US1-11 | sign-out without session | `session.api-spec.ts` "sign-out without cookie" |
-| AC-002-US1-12 | 5 failed sign-ins lock the e-mail | `local-login.api-spec.ts` "locks local sign-in", "starts the count again"; `login-throttle.spec.ts` |
-| AC-002-US1-13 | password change ends the other sessions | `change-password.api-spec.ts` "keeps every other page closed" (other device) |
-| AC-002-US2-01 | no session | `session.api-spec.ts` "401"; `access-control.spec.ts` (T-7.3-4) |
-| AC-002-US2-02 | student on Admin page | `role-matrix.api-spec.ts`; `RequireRole.test.tsx`; `access-control.spec.ts` (T-7.3-1) |
-| AC-002-US2-03 | enrolled student | `class-policy.service.spec.ts` "S1 student" (T-7.3-5; through the class page in feature 003) |
-| AC-002-US2-04 | not enrolled, same as missing class | `class-policy.service.spec.ts` "S3 null"; endpoint level in feature 003 (T-7.3-2) |
-| AC-002-US2-05 | lecturer without assignment | `class-policy.service.spec.ts` "L2 class B null"; endpoint level in feature 003 (T-7.3-3) |
-| AC-002-US2-06 | suspended or withdrawn enrollment | `class-policy.service.spec.ts` "suspended, withdrawn false" |
-| AC-002-US2-07 | ended assignment | `class-policy.service.spec.ts` "ended assignment false" |
-| AC-002-US2-08 | responsible, delegation | `class-policy.service.spec.ts` "isResponsibleLecturer", "canManageRoster" |
-| AC-002-US2-09 | Admin and class content | `class-policy.service.spec.ts` "A1 null", `canViewMaterial` "A1 false" |
-| AC-002-US2-10 | material visibility | `class-policy.service.spec.ts` `canViewMaterial` cases (T026) |
-| AC-002-US2-11 | forged request | `session.api-spec.ts` "csrf" (T021); `http.test.ts` "CSRF header" (the client sends the proof) |
-| AC-002-US3-01 | create lecturer | `accounts.api-spec.ts` "create"; `accounts.spec.ts` (T-7.4-4) |
-| AC-002-US3-02 | duplicate e-mail or code | `accounts.api-spec.ts` "duplicates"; `accounts.spec.ts` (T-7.4-1) |
-| AC-002-US3-03 | role without code | `accounts.api-spec.ts` "400 cases"; `CreateAccountDialog.test.tsx` "fields per role" |
-| AC-002-US3-04 | Admin with temporary password | `accounts.api-spec.ts` "admin account" |
-| AC-002-US3-05 | suspend, reactivate | `accounts.api-spec.ts` "state"; `accounts.spec.ts` (T-7.4-2) |
-| AC-002-US3-06 | reset password | `accounts.api-spec.ts` "reset" |
-| AC-002-US3-07 | revoke and re-grant | `roles.api-spec.ts`; `accounts.spec.ts` (T-7.4-3) |
-| AC-002-US3-08 | grant with code | `roles.api-spec.ts` "grant student" |
-| AC-002-US3-09 | search and filter | `accounts.api-spec.ts` "list" |
-| AC-002-US3-10 | own account | `accounts.api-spec.ts` "own access"; `roles.api-spec.ts` "own admin role" |
-| AC-002-US3-11 | not an Admin | `accounts.api-spec.ts`, `roles.api-spec.ts`, `departments.api-spec.ts` "403" |
+| AC-002-US1-01 | correct password | `local-login.api-spec.ts` "signs in A1 with the seed password"; `auth-local.spec.ts` (T-7.2-7) |
+| AC-002-US1-02 | wrong password | `local-login.api-spec.ts` "refuses the four causes with byte-identical bodies" (wrong password); `SignInPage.test.tsx` "401 message"; `auth-local.spec.ts` (T-7.2-3) |
+| AC-002-US1-03 | suspended, same message | `local-login.api-spec.ts` "refuses the four causes with byte-identical bodies" (suspended account); `e2e/tests/accounts.spec.ts` (T-7.2-4) |
+| AC-002-US1-04 | no local password | `local-login.api-spec.ts` "refuses the four causes with byte-identical bodies" (no local password) |
+| AC-002-US1-05 | forced change, other pages closed | `change-password.api-spec.ts` "keeps every other page closed until the temporary password is changed" (`password_change_required`); `auth-local.spec.ts` (T-7.2-1) |
+| AC-002-US1-06 | nine characters | `change-password.api-spec.ts` "keeps every other page closed until the temporary password is changed" (9 characters); `ChangePasswordPage.test.tsx` "9 characters"; `auth-local.spec.ts` (T-7.2-2) |
+| AC-002-US1-07 | same as temporary | `change-password.api-spec.ts` "keeps every other page closed until the temporary password is changed" (`new_password_same`); `ChangePasswordPage.test.tsx` "same as current"; `auth-local.spec.ts` (T-7.2-5) |
+| AC-002-US1-08 | valid change | `change-password.api-spec.ts` "keeps every other page closed until the temporary password is changed" (valid change, old password refused); `auth-local.spec.ts` (T-7.2-6) |
+| AC-002-US1-09 | voluntary change, wrong current | `auth.service.spec.ts` "changeLocalPassword" (wrong current refused; new hash stored); `change-password.api-spec.ts` "keeps every other page closed until the temporary password is changed" (`current_password_incorrect`) |
+| AC-002-US1-10 | sign-out | `session.api-spec.ts` "ends the session on sign-out; sign-out without a session also answers 204"; `auth-local.spec.ts` (T-7.1-4) |
+| AC-002-US1-11 | sign-out without session | `session.api-spec.ts` "ends the session on sign-out; sign-out without a session also answers 204" |
+| AC-002-US1-12 | 5 failed sign-ins lock the e-mail | `local-login.api-spec.ts` "locks local sign-in for an e-mail after 5 failures", "starts the count again after a successful sign-in"; `login-throttle.spec.ts` "locks an e-mail for 15 minutes after 5 failures", "forgets failures older than the lock time and after a success" |
+| AC-002-US1-13 | password change ends the other sessions | `change-password.api-spec.ts` "keeps every other page closed until the temporary password is changed" (the session of the other device ends) |
+| AC-002-US2-01 | no session | `session.api-spec.ts` "answers 401 without a session, except on public routes"; `role-matrix.api-spec.ts` "401 without a session"; `access-control.spec.ts` (T-7.3-4) |
+| AC-002-US2-02 | student on Admin page | `role-matrix.api-spec.ts` "lets only Admins through @Roles("ADMIN")", "403 for a student and a lecturer"; `RequireRole.test.tsx`; `access-control.spec.ts` (T-7.3-1) |
+| AC-002-US2-03 | enrolled student | `class-policy.service.spec.ts` "classRoleOf" (S1 is `student`) (T-7.3-5; through the class page in feature 003) |
+| AC-002-US2-04 | not enrolled, same as missing class | `class-policy.service.spec.ts` "classRoleOf" (S3 is null); endpoint level in feature 003 (T-7.3-2) |
+| AC-002-US2-05 | lecturer without assignment | `class-policy.service.spec.ts` "classRoleOf" (L2 in class B is null); endpoint level in feature 003 (T-7.3-3) |
+| AC-002-US2-06 | suspended or withdrawn enrollment | `class-policy.service.spec.ts` "hasActiveEnrollment: only an active enrollment" (suspended, withdrawn) |
+| AC-002-US2-07 | ended assignment | `class-policy.service.spec.ts` "isTeaching: a current assignment only" (ended assignment) |
+| AC-002-US2-08 | responsible, delegation | `class-policy.service.spec.ts` "isResponsibleLecturer and canManageRoster" |
+| AC-002-US2-09 | Admin and class content | `class-policy.service.spec.ts` "classRoleOf" (A1 is null); `canViewMaterial` "published without a window" (A1 false) |
+| AC-002-US2-10 | material visibility | `class-policy.service.spec.ts` `canViewMaterial` "published without a window", "hidden and draft entries: lecturers only", "release time inclusive, end time exclusive" (T026) |
+| AC-002-US2-11 | forged request | `session.api-spec.ts` "refuses a state-changing request without the token or with a wrong one", "keeps the session when a sign-out carries its cookie without the right CSRF token" (T021); `role-matrix.api-spec.ts` "403 csrf_token_invalid without the token"; `http.test.ts` "CSRF header" (the client sends the proof) |
+| AC-002-US3-01 | create lecturer | `accounts.api-spec.ts` "creates a lecturer who signs in with Microsoft"; `accounts.spec.ts` (T-7.4-4) |
+| AC-002-US3-02 | duplicate e-mail or code | `accounts.api-spec.ts` "leaves duplicates to the database rules"; `accounts.spec.ts` (T-7.4-1) |
+| AC-002-US3-03 | role without code | `accounts.api-spec.ts` "answers 400 for a missing code, an unknown department, a missing Admin password or no role"; `CreateAccountDialog.test.tsx` "fields per role" |
+| AC-002-US3-04 | Admin with temporary password | `accounts.api-spec.ts` "creates an Admin with a temporary password that must be changed at first sign-in" |
+| AC-002-US3-05 | suspend, reactivate | `accounts.api-spec.ts` "suspension ends the sessions and refuses sign-in; reactivation allows it again"; `accounts.spec.ts` (T-7.4-2) |
+| AC-002-US3-06 | reset password | `accounts.api-spec.ts` "resets the password of an Admin"; `users.service.spec.ts` "resets the password of an Admin only" |
+| AC-002-US3-07 | revoke and re-grant | `roles.api-spec.ts` "grants, refuses a second active grant, revokes and grants again with a new row"; `accounts.spec.ts` (T-7.4-3) |
+| AC-002-US3-08 | grant with code | `roles.api-spec.ts` "grants, refuses a second active grant, revokes and grants again with a new row" (Student role with a code, effective on the next request) |
+| AC-002-US3-09 | search and filter | `accounts.api-spec.ts` "lists with search, role, status and pagination, ordered by name" |
+| AC-002-US3-10 | own account | `accounts.api-spec.ts` "refuses to suspend the own account"; `roles.api-spec.ts` "answers 404 for a role not held and 409 for the own Admin role" |
+| AC-002-US3-11 | not an Admin | `role-matrix.api-spec.ts` "403 for a student and a lecturer"; `departments.api-spec.ts` "is refused to a lecturer and without a session" |
 | AC-002-US3-12 | last active Admin | `users.service.spec.ts` "the last active Admin" (three cases, two of them simultaneous) |
 | AC-002-US3-13 | reset ends the sessions | `accounts.api-spec.ts` "resets the password of an Admin"; `users.service.spec.ts` "resets the password of an Admin only" |
 | US3 | FR-029 audit entries | `audit.api-spec.ts` |
-| AC-002-US4-01 | active account | `microsoft.api-spec.ts` "S1"; `auth-microsoft.spec.ts` (T-7.1-1) |
-| AC-002-US4-02 | no account | `microsoft.api-spec.ts` "nobody"; `auth-microsoft.spec.ts` (T-7.1-2) |
-| AC-002-US4-03 | suspended | `microsoft.api-spec.ts` "suspended"; `auth-microsoft.spec.ts` (T-7.1-3) |
-| AC-002-US4-04 | other domain | `microsoft.api-spec.ts` "other domain"; `microsoft-oidc.client.spec.ts`; `auth-microsoft.spec.ts` (T-7.1-5) |
-| AC-002-US4-05 | cancelled | `microsoft.api-spec.ts` "access_denied" |
-| AC-002-US4-06 | case-insensitive | `microsoft.api-spec.ts` "capitals" |
+| AC-002-US4-01 | active account | `microsoft.api-spec.ts` "signs in an active account and the session belongs to it"; `auth-microsoft.spec.ts` (T-7.1-1) |
+| AC-002-US4-02 | no account | `microsoft.api-spec.ts` "refuses no account, a suspended account, another domain and provider errors" (no account); `auth-microsoft.spec.ts` (T-7.1-2) |
+| AC-002-US4-03 | suspended | `microsoft.api-spec.ts` "refuses no account, a suspended account, another domain and provider errors" (suspended); `auth-microsoft.spec.ts` (T-7.1-3) |
+| AC-002-US4-04 | other domain | `microsoft.api-spec.ts` "refuses no account, a suspended account, another domain and provider errors" (other domain); `microsoft-oidc.client.spec.ts` "refuses an address outside the domain or a token without an address"; `auth-microsoft.spec.ts` (T-7.1-5) |
+| AC-002-US4-05 | cancelled | `microsoft.api-spec.ts` "goes back to the sign-in page without a message when the user cancels" |
+| AC-002-US4-06 | case-insensitive | `microsoft.api-spec.ts` "matches the e-mail whatever its case" |
 | AC-002-US4-07 | several roles | `role-view.test.ts`; `AppLayout.test.tsx` "View as"; `auth-microsoft.spec.ts` "View as" (T058) |
-| AC-002-US4-08 | sign-out | `session.api-spec.ts` "sign-out"; `auth-local.spec.ts` (T-7.1-4) |
-| AC-002-US4-09 | Microsoft unavailable | `local-login.api-spec.ts` "no Microsoft settings" (T062); `SignInPage.test.tsx` "error=unavailable" |
-| AC-002-US4-10 | foreign answer | `microsoft.api-spec.ts` "wrong state", "no prior start" |
+| AC-002-US4-08 | sign-out | `session.api-spec.ts` "ends the session on sign-out; sign-out without a session also answers 204"; `auth-local.spec.ts` (T-7.1-4) |
+| AC-002-US4-09 | Microsoft unavailable | `local-login.api-spec.ts` "starts without Microsoft settings: Microsoft is unavailable and local login works" (T062); `auth.service.spec.ts` "reports Microsoft sign-in as unavailable"; `SignInPage.test.tsx` "error=unavailable" |
+| AC-002-US4-10 | foreign answer | `microsoft.api-spec.ts` "refuses a foreign answer: wrong state, no prior start, a state used twice" |
 | – | Edge case: session unused for 24 hours | `session.api-spec.ts` "expired session", "expiry renewed" (T015); `env.spec.ts` "default 24" (T002) |
 
 ## Changes after the decisions of 14 Nov 2026

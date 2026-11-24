@@ -24,7 +24,7 @@ describe('POST /api/auth/login', () => {
   const login = (email: unknown, password?: unknown) =>
     request(app.getHttpServer()).post('/api/auth/login').send({ email, password });
 
-  it('signs in A1 with the seed password and sets the session cookie for 24 hours', async () => {
+  it('AC-002-US1-01 signs in A1 with the seed password and sets the session cookie for 24 hours', async () => {
     const started = Date.now();
     const response = await login('admin@lms.test', seedPassword()).expect(200);
     expect(response.body.data).toMatchObject({
@@ -68,7 +68,7 @@ describe('POST /api/auth/login', () => {
     await login('  Admin@LMS.Test ', seedPassword()).expect(200);
   });
 
-  it('refuses the four causes with byte-identical bodies and no session cookie', async () => {
+  it('AC-002-US1-02 AC-002-US1-03 AC-002-US1-04 refuses the four causes with byte-identical bodies and no session cookie', async () => {
     const passwordHash = await hashPassword(PASSWORD);
     const suspended = await createUser(prisma, {
       roles: ['ADMIN'],
@@ -96,7 +96,7 @@ describe('POST /api/auth/login', () => {
     });
   });
 
-  it('locks local sign-in for an e-mail after 5 failures, even with the right password', async () => {
+  it('AC-002-US1-12 locks local sign-in for an e-mail after 5 failures, even with the right password', async () => {
     const user = await createUser(prisma, {
       roles: ['ADMIN'],
       passwordHash: await hashPassword(PASSWORD),
@@ -115,7 +115,7 @@ describe('POST /api/auth/login', () => {
     await login(unknown, PASSWORD).expect(429);
   });
 
-  it('starts the count again after a successful sign-in', async () => {
+  it('AC-002-US1-12 starts the count again after a successful sign-in', async () => {
     const user = await createUser(prisma, {
       roles: ['ADMIN'],
       passwordHash: await hashPassword(PASSWORD),
@@ -136,7 +136,7 @@ describe('POST /api/auth/login', () => {
     await login('admin@lms.test', 'x'.repeat(129)).expect(400);
   });
 
-  it('starts without Microsoft settings: Microsoft is unavailable and local login works', async () => {
+  it('AC-002-US4-09 starts without Microsoft settings: Microsoft is unavailable and local login works', async () => {
     await request(app.getHttpServer())
       .get('/api/auth/microsoft')
       .expect(302)

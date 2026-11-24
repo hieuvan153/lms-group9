@@ -22,7 +22,7 @@ describe('roles (UC-22)', () => {
   });
   afterAll(() => app.close());
 
-  it('grants, refuses a second active grant, revokes and grants again with a new row', async () => {
+  it('AC-002-US3-07 AC-002-US3-08 grants, refuses a second active grant, revokes and grants again with a new row', async () => {
     const lecturer = await createUser(prisma, {
       roles: ['LECTURER'],
       passwordHash: await hashPassword(PASSWORD),
@@ -95,7 +95,7 @@ describe('roles (UC-22)', () => {
     await admin.post(`/api/users/${student.id}/roles`, { role: 'GUEST' }).expect(400);
   });
 
-  it('answers 404 for a role not held and 409 for the own Admin role', async () => {
+  it('AC-002-US3-10 answers 404 for a role not held and 409 for the own Admin role', async () => {
     const student = await createUser(prisma, { roles: ['STUDENT'] });
     await admin.delete(`/api/users/${student.id}/roles/ADMIN`).expect(404);
     await admin.delete(`/api/users/${student.id}/roles/GUEST`).expect(404);

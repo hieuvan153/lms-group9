@@ -86,7 +86,7 @@ describe('emailFromClaims', () => {
     );
   });
 
-  it('refuses an address outside the domain or a token without an address', () => {
+  it('AC-002-US4-04 refuses an address outside the domain or a token without an address', () => {
     expect(() => emailFromClaims({ email: 'guest@other.test' }, 'uni.edu.vn')).toThrow('domain');
     expect(() => emailFromClaims({ email: 'x@evil-uni.edu.vn' }, 'uni.edu.vn')).toThrow('domain');
     expect(() => emailFromClaims({ sub: 'abc' }, 'uni.edu.vn')).toThrow('no e-mail');
