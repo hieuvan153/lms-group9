@@ -28,20 +28,22 @@ Mở thẳng một biên nhận để xem: thêm `?demo=submitted`, `?demo=auto`
 
 | Màn | Trạng thái | Cách xem | Yêu cầu |
 |---|---|---|---|
-| Làm bài | Saving… rồi Saved (cả trên thanh trên và trên từng câu) | Chọn hoặc đổi một đáp án | FR-019, AC-007-US2-01 |
+| Làm bài | Saving… rồi Saved (cả trên thanh trên và trên từng câu). Ô điền từ hiện Saving… ngay từ phím đầu, lưu 800 ms sau phím cuối hoặc khi rời ô | Chọn hoặc đổi một đáp án; gõ vào câu 5 hay 9 | FR-019, AC-007-US2-01 |
 | Làm bài | Not saved · retrying, câu trả lời vẫn ở trên màn, tự lưu lại khi có mạng | Prototype → Connection lost, đổi một đáp án, rồi tắt Connection lost | AC-007-US2-03 |
 | Làm bài | Còn dưới 5 phút: đồng hồ và thanh thông báo màu hổ phách | Prototype → Set 5:10 left | NFR8 |
-| Làm bài | Hết giờ: khoá ô trả lời, "Time is up. Your saved answers are being submitted.", rồi tự sang biên nhận "Submitted automatically" | Prototype → Set 10 s left | AC-007-US3-03 |
-| Làm bài | "This assessment was cancelled" ở lần lưu kế tiếp hoặc khi quay lại cửa sổ | Prototype → Lecturer cancels this assessment, rồi đổi một đáp án | AC-007-US1-17, AC-007-US2-13 |
+| Làm bài | Hết giờ: khoá ô trả lời, "Time is up. Your saved answers are being submitted.", chờ các lần lưu gửi trước hạn xong, rồi tự sang biên nhận "Submitted automatically" | Prototype → Set 10 s left | AC-007-US3-03 |
+| Làm bài | "This assessment was cancelled" ở lần lưu kế tiếp, khi quay lại cửa sổ hoặc khi hết giờ; đã hiện thì không đổi thành "Submitted automatically" | Prototype → Lecturer cancels this assessment, rồi đổi một đáp án | AC-007-US1-17, AC-007-US2-13 |
 | Làm bài | Not allowed | Prototype → Open someone else's attempt | AC-007-US1-11 |
 | Làm bài | Rời trang khi còn câu Saving hoặc Not saved: trình duyệt hỏi lại | Mất mạng, đổi đáp án, rồi đóng tab | AC-007-US2-11 |
-| Hộp nộp bài | Số câu đã trả lời, các câu chưa trả lời, thời gian còn lại, cảnh báo câu chưa lưu | Bấm Submit (thêm Connection lost để thấy cảnh báo) | AC-007-US3-01, AC-007-US3-07 |
+| Hộp nộp bài | Số câu đã trả lời, các câu chưa trả lời, thời gian còn lại, cảnh báo câu chưa lưu, câu đang lưu; hộp tự cập nhật khi một câu lưu xong | Bấm Submit (thêm Connection lost để thấy cảnh báo; bật Prototype → Slow saves, đổi một đáp án rồi bấm Submit để thấy câu đang lưu) | AC-007-US3-01, AC-007-US3-07 |
+| Hộp nộp bài | Submitting…: chờ tối đa 5 giây cho các lần lưu đang đi rồi mới nộp; trong lúc đó hộp không đóng được và nút Submit trên thanh trên khoá. Một câu lưu hỏng trong lúc chờ mà hộp chưa báo thì chưa nộp: hộp hiện lại với cảnh báo câu đó | Bật Slow saves, đổi một đáp án, bấm Submit rồi Submit attempt, rồi bật Connection lost trong 4 giây | plan D9 |
 | Hộp luật | Thời lượng, giờ phải xong, số lượt đã dùng và còn lại, cách tính điểm, hướng dẫn, câu "The time starts when you press Start and does not stop." | Bấm Start ở một bài đang mở | AC-007-US4-01, plan D9 |
 | Hộp luật | Bị từ chối, lý do hiện trong hộp | Prototype → Next Start is refused, rồi bấm Start attempt | AC-007-US1-03 |
 | Danh sách | Đang tải (khung chờ), rỗng ("No assessment is available yet."), lỗi tải | Mỗi lần mở trang; Prototype → List: empty / List: load error | AC-007-US4-06 |
 | Danh sách | Sau khi nộp: bài trở lại Open now với số lượt còn lại giảm đi; bài bị huỷ không còn trong danh sách | Nộp hoặc huỷ một bài rồi về danh sách | AC-007-US4-03, AC-007-US4-05 |
+| Danh sách | Lượt đang nộp (hết giờ khi đang ở danh sách, hoặc bấm Back lúc đang nộp): ở In progress với "Submitting…" và nút View, không có Start; nộp xong thì danh sách tự vẽ lại | Set 10 s left, khi hiện "Time is up" thì bấm Back của trình duyệt | AC-007-US4-05 |
 
-Nút **Prototype** ở góc dưới bên phải chỉ dành cho người điều phối buổi thử, không phải giao diện của sản phẩm.
+Nút **Prototype** ở góc dưới bên phải chỉ dành cho người điều phối buổi thử, không phải giao diện của sản phẩm. **Slow saves (4 s)** làm mỗi lần lưu mất 4 giây để thấy được các trạng thái "đang lưu" bằng tay.
 
 ## Sơ đồ luồng màn
 
@@ -56,12 +58,13 @@ Nút **Prototype** ở góc dưới bên phải chỉ dành cho người điều
 | 5 | Hộp luật | Server từ chối (bài đã đóng, hết lượt, ghi danh không còn hiệu lực) | Ở lại hộp, lý do hiện trong hộp | Lỗi |
 | 6 | Danh sách | Bấm "Resume" | Làm bài, đúng lượt đang dở | Lần sau |
 | 7 | Làm bài | Bấm "Submit" | Hộp nộp bài | Chính |
-| 8 | Hộp nộp bài | Bấm "Submit attempt" | Đã nộp ("Attempt submitted") | Chính |
-| 9 | Hộp nộp bài | Bấm "Back to questions", Esc hoặc bấm ra ngoài | Làm bài | Quay lại |
+| 8 | Hộp nộp bài | Bấm "Submit attempt" | Chờ các lần lưu đang đi, rồi Đã nộp ("Attempt submitted") | Chính |
+| 9 | Hộp nộp bài | Bấm "Back to questions", Esc hoặc bấm ra ngoài, khi chưa bấm "Submit attempt" | Làm bài | Quay lại |
 | 10 | Làm bài | Đồng hồ về 0 | "Time is up…", rồi Đã nộp ("Submitted automatically") | Chính |
 | 11 | Làm bài | Lưu bị từ chối vì bài đã huỷ | "This assessment was cancelled" | Lỗi |
 | 12 | Làm bài | Mất mạng khi lưu | Ở lại, "Not saved · retrying", tự lưu lại khi có mạng | Lỗi |
 | 13 | Đã nộp | Bấm "Back to assessments" | Danh sách | Chính |
+| 14 | Hộp nộp bài | Một câu lưu hỏng trong lúc chờ nộp | Ở lại hộp, cảnh báo câu chưa lưu; bấm lại "Submit attempt" hoặc "Back to questions" | Lỗi |
 
 ## Cần nối khi dựng thật (task 2.9)
 
@@ -69,9 +72,10 @@ Bản mẫu chỉ giả lập; những bước dưới là logic của client th
 
 - Dòng 3: gọi `POST /api/assessments/:id/attempts`, xong thì chuyển sang `/attempts/:attemptId`; lỗi thì hiện câu của mã lỗi trong hộp luật (dòng 5).
 - Mỗi lần đổi đáp án: `SaveQueue` gửi `PUT /api/attempts/:attemptId/responses/:itemId`. Chỉ câu trả lời của server mới được đặt "Saved" (FR-019); bản mẫu đặt nó sau 0,5–0,9 giây.
-- Ô điền từ lưu 800 ms sau phím cuối và khi rời ô, tối đa 1.000 ký tự (đã làm giống trong bản mẫu).
+- Ô điền từ: giá trị và trạng thái Saving đổi ngay ở mỗi phím, chỉ request lưu chờ 800 ms sau phím cuối hoặc đi ngay khi rời ô; tối đa 1.000 ký tự (đã làm giống trong bản mẫu).
 - Đồng hồ tính theo `deadlineAt` và `serverNow` của server, không theo đồng hồ máy (FR-021); bản mẫu dùng đồng hồ máy.
-- Dòng 8 và 10: gọi submit; hết giờ thì thử lại mỗi 5 giây nếu lỗi.
+- Dòng 8 và 10: gửi ngay ô điền từ đang chờ, chờ tối đa 5 giây cho các request lưu đang đi, rồi gọi submit; hết giờ thì thử lại mỗi 5 giây nếu lỗi. Bản mẫu thêm một bước so với D9 (dòng 14): sau khi chờ, câu vừa thành Not saved mà hộp chưa báo thì hỏi lại, chưa gọi submit.
+- Một lượt chỉ kết thúc một lần: trạng thái submit trả về (`submitted`, `auto_submitted`, `cancelled`) là trạng thái cuối; hẹn giờ hay request cũ trả về sau đó không được đổi màn hay ghi đè nó.
 - Quay lại cửa sổ: tải lại lượt làm (thời hạn mới, bài bị huỷ, câu đã đổi ở tab khác).
 
 ## Kịch bản thử với 2 sinh viên

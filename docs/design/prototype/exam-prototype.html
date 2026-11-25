@@ -163,6 +163,7 @@ const TYPE_HINT = { single: "Choose one answer", multi: "Choose all that apply",
 const S = {
   online: true,
   refuseNextStart: false,
+  slowSaves: false,            // mỗi lần lưu mất 4 giây (Prototype → Slow saves)
   listMode: "normal",          // normal | empty | error
   attempts: {},                // id -> attempt
 };
@@ -275,18 +276,22 @@ function listBody() {
   if (S.listMode === "empty") return `<div class="rounded-xl border border-border bg-surface px-5 py-10 text-center"><p class="text-sm text-muted">No assessment is available yet.</p></div>`;
   if (S.listMode === "error") return `<div role="alert" class="flex flex-wrap items-center gap-3 rounded-xl border border-error/20 bg-error-bg p-4 text-sm text-error">${ic("circle-alert", "size-4")}<p class="flex-1">Could not load your assessments. Check your connection.</p><button type="button" data-action="retry-list" class="font-medium underline underline-offset-2">Try again</button></div>`;
   // Bài bị huỷ không hiện, kể cả khi đang làm dở (AC-007-US4-03)
-  const inProgress = ASSESSMENTS.filter((a) => a.state !== "cancelled" && S.attempts[a.id]?.status === "in_progress");
-  const open = ASSESSMENTS.filter((a) => a.state === "open" && S.attempts[a.id]?.status !== "in_progress");
+  // Lượt đang nộp vẫn là lượt chưa kết thúc: hiện ở In progress, không có nút Start (một bài chỉ một lượt đang mở)
+  const live = (a) => { const s = S.attempts[a.id]?.status; return Boolean(s) && !ENDED.includes(s); };
+  const inProgress = ASSESSMENTS.filter((a) => a.state !== "cancelled" && live(a));
+  const open = ASSESSMENTS.filter((a) => a.state === "open" && !live(a));
   const upcoming = ASSESSMENTS.filter((a) => a.state === "upcoming");
   const closed = ASSESSMENTS.filter((a) => a.state === "closed");
   let html = "";
   if (inProgress.length) {
     html += `<section class="mb-6">${sectionTitle("In progress", inProgress.length)}<div class="grid gap-3">${inProgress.map((a) => {
       const at = S.attempts[a.id];
+      const submitting = at.status === "submitting";
+      const when = submitting ? `<span class="font-medium text-foreground">Submitting…</span>` : `<span class="tnum font-medium text-foreground" data-left="${a.id}">${fmtLeft(at.deadline - Date.now())} left</span>`;
       return `<div class="flex flex-col gap-4 rounded-xl border border-primary/25 bg-surface p-4 sm:flex-row sm:items-center sm:p-5">
         <div class="min-w-0 flex-1"><p class="text-base font-semibold leading-snug text-pretty">${a.title}</p>
-          ${metaLine([`${a.cls} · ${a.kind}`, `<span class="tnum font-medium text-foreground" data-left="${a.id}">${fmtLeft(at.deadline - Date.now())} left</span>`, `finish by ${fmtTime(new Date(at.deadline))}`])}</div>
-        <a href="#/attempt/${a.id}" class="${btn.primary} sm:shrink-0">Resume</a></div>`;
+          ${metaLine([`${a.cls} · ${a.kind}`, when, `finish by ${fmtTime(new Date(at.deadline))}`])}</div>
+        <a href="#/attempt/${a.id}" class="${submitting ? btn.outline : btn.primary} sm:shrink-0">${submitting ? "View" : "Resume"}</a></div>`;
     }).join("")}</div></section>`;
   }
   const leftText = (a) => { const l = a.allowed - used(a); return l > 0 ? `${l} of ${a.allowed} left` : "No attempts left"; };
@@ -321,7 +326,8 @@ function renderList() {
       const at = S.attempts[el.dataset.left];
       if (at) el.textContent = `${fmtLeft(at.deadline - Date.now())} left`;
     }
-    for (const at of Object.values(S.attempts)) if (at.status === "in_progress" && Date.now() >= at.deadline) { if (at.cancelled) at.status = "cancelled"; else finalize(at, "auto_submitted"); document.getElementById("list-body").innerHTML = listBody(); }
+    // Hết giờ khi người học đang ở danh sách: nộp như trên màn làm bài, chờ các lần lưu gửi trước hạn
+    for (const at of Object.values(S.attempts)) if (at.status === "in_progress" && Date.now() >= at.deadline) { autoSubmit(at, 0); document.getElementById("list-body").innerHTML = listBody(); }
   }, 1000);
 }
 
@@ -420,7 +426,7 @@ function examHeader(a, at, qs) {
 }
 function bannerHtml(at) {
   const box = (iconName, title, text, role = "alert") => `<div role="${role}" class="flex gap-3 rounded-xl border border-warning/25 bg-warning-bg p-4 text-sm text-warning">${ic(iconName, "mt-0.5 size-4")}<div><p class="font-semibold">${title}</p><p class="mt-0.5 text-foreground/80">${text}</p></div></div>`;
-  if (at.status !== "in_progress") return box("alarm-clock-off", "Time is up", "Your saved answers are being submitted.");
+  if (at.status !== "in_progress") return at.timeUp ? box("alarm-clock-off", "Time is up", "Your saved answers are being submitted.") : "";
   const notSaved = cur.a.questions.filter((q) => at.saves[q.n] === "not").map((q) => q.n);
   if (notSaved.length) return box("wifi-off", "Not saved", `Your connection dropped. Your answer to question${notSaved.length > 1 ? "s" : ""} ${notSaved.join(", ")} stays on this screen and is saved as soon as the connection returns. Do not close this page.`);
   if (at.deadline - Date.now() <= 5 * 60000) return box("timer", "Less than 5 minutes left", "When the time ends, your saved answers are submitted automatically.", "status");
@@ -499,13 +505,13 @@ function renderAttempt(id) {
     app.innerHTML = `<div class="min-h-dvh bg-background">${simpleTopbar()}<div class="mx-auto max-w-[1180px] p-4 sm:p-6">${messageCard("lock", "neutral", "Not allowed", "You cannot open this page. It may not exist, or it belongs to another student or class.", backToList)}</div></div>`;
     return;
   }
-  if (a.state === "cancelled" && at.status === "in_progress") at.status = "cancelled"; // mở lại lượt của bài đã huỷ (AC-007-US1-17)
+  if (a.state === "cancelled") endAttempt(at, "cancelled"); // mở lại lượt của bài đã huỷ (AC-007-US1-17); lượt đã nộp thì giữ nguyên
   if (at.status === "cancelled") {
     app.innerHTML = `<div class="min-h-dvh bg-background">${simpleTopbar()}<div class="mx-auto max-w-[1180px] p-4 sm:p-6">${messageCard("ban", "error", "This assessment was cancelled", `Your lecturer cancelled <span class="font-medium text-foreground">${a.title}</span>. This attempt is closed and counts as used. Your saved answers are kept.`, backToList)}</div></div>`;
     return;
   }
-  if (at.status !== "in_progress") { redirect(`#/done/${id}`); return; }
-  cur = { a, at };
+  if (ENDED.includes(at.status)) { redirect(`#/done/${id}`); return; }
+  cur = { a, at }; // lượt đang nộp ("submitting") vẫn hiện màn làm bài, ô trả lời khoá, cho tới khi nộp xong
   const qs = a.questions;
   app.innerHTML = `<div class="min-h-dvh bg-background">${examHeader(a, at, qs)}
     <div class="mx-auto max-w-[1180px] p-4 sm:p-6">
@@ -533,6 +539,8 @@ function refreshExam() {
   const banner = document.querySelector('[data-hook="banner"]');
   const html = bannerHtml(at);
   if (banner && banner.dataset.html !== html) { banner.innerHTML = html; banner.dataset.html = html; }
+  const desc = document.getElementById("submit-desc"); // hộp nộp bài đang mở: số câu, câu đang lưu, câu chưa lưu
+  if (desc && at.status === "in_progress") desc.innerHTML = submitDescHtml(at, qs);
 }
 let lastLow = null;
 function tick() {
@@ -547,13 +555,19 @@ function tick() {
 }
 function timeUp() {
   const { at } = cur;
-  if (at.cancelled) { at.status = "cancelled"; route(); return; } // bài đã huỷ thì không nộp (FR-041)
-  at.status = "submitting";
-  for (const el of document.querySelectorAll("#app input")) el.disabled = true;
+  if (at.cancelled) { if (endAttempt(at, "cancelled")) route(); return; } // bài đã huỷ thì không nộp (FR-041)
+  autoSubmit(at, 1800); // "Time is up" ở trên màn một lúc rồi mới sang biên nhận
+  setInputsDisabled(true);
   closeDialogs();
   refreshExam();
   document.querySelector('[data-action="open-submit"]')?.setAttribute("disabled", "");
-  setTimeout(() => { finalize(at, "auto_submitted"); redirect(`#/done/${at.id}`); }, 1800);
+}
+// Tự nộp khi hết giờ, trên màn làm bài hay ở danh sách: các lần lưu gửi trước hạn được chờ xong rồi mới nộp (plan 007, D9)
+function autoSubmit(at, showMs) {
+  at.status = "submitting";
+  at.timeUp = true;
+  flushTyping(at); // gửi lúc này là sau hạn: server từ chối, câu đó thành "Not saved"
+  setTimeout(() => waitForSaves(at, 5000, () => { if (endAttempt(at, "auto_submitted")) showEnded(at); }), showMs);
 }
 function finalize(at, status) {
   // Chỉ câu đã lưu mới tính (BR7): câu "Not saved" lúc nộp thì mất.
@@ -561,30 +575,65 @@ function finalize(at, status) {
   at.status = status;
   at.finalizedAt = status === "auto_submitted" ? new Date(at.deadline) : new Date();
 }
+// Một lượt chỉ kết thúc một lần. Hẹn giờ cũ (tự nộp, nộp tay, lưu) gặp lượt đã kết thúc thì bỏ qua,
+// nên một bài đã hiện "cancelled" không bị đổi thành "auto_submitted". Bài đã bị huỷ thì kết quả là
+// "cancelled", kể cả khi trang đang nộp (plan 007, D11: submit trả về xác nhận cancelled).
+const ENDED = ["submitted", "auto_submitted", "cancelled"];
+function endAttempt(at, status) {
+  if (ENDED.includes(at.status)) return false;
+  finalize(at, at.cancelled ? "cancelled" : status);
+  return true;
+}
+// Chỉ chuyển màn khi người học còn ở trang của lượt này; đang ở danh sách thì vẽ lại danh sách.
+function showEnded(at) {
+  if (cur?.at !== at) { refreshList(); return; }
+  if (at.status === "cancelled") route(); else redirect(`#/done/${at.id}`);
+}
+function refreshList() { const body = document.getElementById("list-body"); if (body && !body.querySelector(".skel")) body.innerHTML = listBody(); }
+// Chờ các lần lưu đang đi xong, tối đa maxMs (plan 007, D9: nộp chờ tối đa 5 giây).
+function waitForSaves(at, maxMs, done) {
+  const until = Date.now() + maxMs;
+  (function check() {
+    if (!Object.values(at.saves).includes("saving") || Date.now() >= until) done();
+    else setTimeout(check, 100);
+  })();
+}
+function setInputsDisabled(on) { for (const el of document.querySelectorAll("#app input")) el.disabled = on; }
 
 /* ---------- Lưu từng câu (giả lập server) ---------- */
 const typingTimers = {};
-function changeAnswer(n, value) {
+// Đổi đáp án: giữ giá trị mới và hiện "Saving…" ngay; chỉ việc gửi mới có thể chờ (plan 007, D9: change → saving).
+function setAnswer(n, value) {
   const { at } = cur;
   at.confirmed = at.confirmed || {};
   if (at.saves[n] === "saved" || !at.saves[n]) at.confirmed[n] = at.answers[n];
   at.answers[n] = value;
   at.saves[n] = "saving";
   refreshExam();
-  sendSave(at, n);
+}
+function changeAnswer(n, value) { setAnswer(n, value); sendSave(cur.at, n); }
+const typingKey = (at, n) => `${at.id}:${n}`; // hẹn giờ gõ phím theo từng lượt, không lẫn giữa hai bài
+// Gửi ngay các ô điền từ của lượt này còn đang chờ 800 ms (khi nộp hay khi hết giờ).
+function flushTyping(at) {
+  for (const [key, timer] of Object.entries(typingTimers)) {
+    const [id, n] = key.split(":");
+    if (timer && id === at.id) { clearTimeout(timer); typingTimers[key] = null; sendSave(at, Number(n)); }
+  }
 }
 function sendSave(at, n) {
   const sentValue = JSON.stringify(at.answers[n]);
+  const sentAt = Date.now();
   setTimeout(() => {
-    if (at.status !== "in_progress") return;
-    if (at.cancelled) { at.saves[n] = "not"; refreshExam(); setTimeout(() => { at.status = "cancelled"; route(); }, 900); return; }
-    if (!S.online) { at.saves[n] = "not"; refreshExam(); return; }
-    if (JSON.stringify(at.answers[n]) !== sentValue) return; // một thay đổi mới hơn đang đi
+    if (ENDED.includes(at.status)) return; // lượt đã kết thúc; trang đã tải lại lượt làm
+    if (at.cancelled) { at.saves[n] = "not"; refreshExam(); setTimeout(() => { if (endAttempt(at, "cancelled")) showEnded(at); }, 900); return; }
+    // Mất mạng, hoặc gửi sau hạn: server từ chối (responses_attempt_open). Lần lưu gửi trước hạn vẫn được nhận khi trang đang nộp.
+    if (!S.online || sentAt >= at.deadline) { at.saves[n] = "not"; refreshExam(); return; }
+    if (JSON.stringify(at.answers[n]) !== sentValue) return; // một thay đổi mới hơn đang chờ gửi hay đang đi
     at.saves[n] = "saved";
     at.confirmed[n] = at.answers[n];
     at.lastSavedAt = new Date();
     refreshExam();
-  }, 500 + Math.random() * 400);
+  }, S.slowSaves ? 4000 : 500 + Math.random() * 400); // "Slow saves" cho người điều phối thấy được lúc đang lưu
 }
 function retryAll() {
   if (!cur) return;
@@ -594,25 +643,28 @@ function retryAll() {
 }
 
 /* ---------- Hộp nộp bài ---------- */
-function submitDialog() {
-  const { a, at } = cur;
-  const qs = a.questions;
+const savesIn = (at, qs, ...states) => qs.filter((q) => states.includes(at.saves[q.n])).map((q) => q.n);
+// Nội dung hộp nộp bài; refreshExam vẽ lại khi trạng thái lưu đổi trong lúc hộp đang mở.
+function submitDescHtml(at, qs) {
   const unanswered = qs.filter((q) => !hasValue(at.answers[q.n])).map((q) => q.n);
-  const notSaved = qs.filter((q) => at.saves[q.n] === "not").map((q) => q.n);
+  const notSaved = savesIn(at, qs, "not");
+  const saving = savesIn(at, qs, "saving");
   const list = (ns) => (ns.length > 1 ? `${ns.slice(0, -1).join(", ")} and ${ns.at(-1)}` : `${ns[0]}`);
   const unansweredText = unanswered.length
     ? ` Question${unanswered.length > 1 ? "s" : ""} <span class="font-medium text-foreground">${list(unanswered)}</span> ${unanswered.length > 1 ? "have" : "has"} no answer.`
     : "";
+  return `<p class="text-sm/6 text-muted">You answered <span class="font-medium text-foreground">${qs.filter((q) => hasValue(at.answers[q.n]) && at.saves[q.n] !== "not").length} of ${qs.length}</span> questions.${unansweredText} You have <span class="tnum font-medium text-foreground">${fmtLeft(at.deadline - Date.now())}</span> left; after you submit, you cannot change any answer.</p>
+    ${saving.length ? `<p class="mt-2 text-sm/6 text-muted">Question${saving.length > 1 ? "s" : ""} ${list(saving)} ${saving.length > 1 ? "are" : "is"} still saving. Submit waits for ${saving.length > 1 ? "them" : "it"}.</p>` : ""}
+    ${notSaved.length ? `<div class="mt-3 flex gap-2 rounded-lg bg-warning-bg p-3 text-sm/5 text-warning">${ic("cloud-off", "mt-0.5 size-4")}<p>Question${notSaved.length > 1 ? "s" : ""} ${list(notSaved)} ${notSaved.length > 1 ? "are" : "is"} not saved. ${notSaved.length > 1 ? "They" : "It"} will not count unless saving succeeds before you submit.</p></div>` : ""}`;
+}
+function submitDialog(a, at) {
   return `<div class="dlg-layer" data-dialog="submit">
     <div class="dlg-scrim" data-close-dialog></div>
     <div role="alertdialog" aria-modal="true" aria-labelledby="submit-title" aria-describedby="submit-desc" class="dlg-box w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-modal">
       <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4">
         <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-background">${ic("send", "size-5 text-foreground")}</div>
         <h2 id="submit-title" class="text-lg font-semibold">Submit your attempt?</h2>
-        <div id="submit-desc" class="col-span-2 mt-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:mt-0.5">
-          <p class="text-sm/6 text-muted">You answered <span class="font-medium text-foreground">${qs.filter((q) => hasValue(at.answers[q.n]) && at.saves[q.n] !== "not").length} of ${qs.length}</span> questions.${unansweredText} You have <span class="tnum font-medium text-foreground">${fmtLeft(at.deadline - Date.now())}</span> left; after you submit, you cannot change any answer.</p>
-          ${notSaved.length ? `<div class="mt-3 flex gap-2 rounded-lg bg-warning-bg p-3 text-sm/5 text-warning">${ic("cloud-off", "mt-0.5 size-4")}<p>Question${notSaved.length > 1 ? "s" : ""} ${list(notSaved)} ${notSaved.length > 1 ? "are" : "is"} not saved. ${notSaved.length > 1 ? "They" : "It"} will not count unless saving succeeds before you submit.</p></div>` : ""}
-        </div>
+        <div id="submit-desc" class="col-span-2 mt-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:mt-0.5">${submitDescHtml(at, a.questions)}</div>
       </div>
       <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <button type="button" class="${btn.secondary}" data-close-dialog data-autofocus>Back to questions</button>
@@ -620,17 +672,35 @@ function submitDialog() {
       </div>
     </div></div>`;
 }
+// Nộp tay (plan 007, D9): gửi ngay ô điền từ đang chờ, chờ tối đa 5 giây cho các lần lưu đang đi, rồi mới nộp.
 function submitAttempt(button) {
-  const { at } = cur;
-  if (button.getAttribute("aria-busy")) return;
+  const { a, at } = cur;
+  if (at.status !== "in_progress" || button.getAttribute("aria-busy")) return;
+  const warned = savesIn(at, a.questions, "not"); // hộp đang báo các câu này chưa lưu
+  at.status = "submitting"; // đồng hồ về 0 lúc này không mở thêm một lần tự nộp
   button.setAttribute("aria-busy", "true");
-  for (const el of document.querySelectorAll("#app input")) el.disabled = true; // không đổi được đáp án khi đang nộp
-  setTimeout(() => {
-    if (at.cancelled) { at.status = "cancelled"; closeDialogs(); route(); return; }
-    finalize(at, Date.now() >= at.deadline ? "auto_submitted" : "submitted");
-    closeDialogs();
-    redirect(`#/done/${at.id}`);
-  }, 700);
+  button.textContent = "Submitting…";
+  // Đang nộp thì hộp không đóng được (Back to questions, Esc, bấm ra ngoài) và nút Submit trên thanh trên khoá (plan 007, D9)
+  for (const el of document.querySelectorAll('[data-dialog="submit"] button[data-close-dialog]')) el.disabled = true;
+  document.querySelector('[data-action="open-submit"]')?.setAttribute("disabled", "");
+  flushTyping(at);
+  setInputsDisabled(true); // không đổi được đáp án khi đang nộp
+  refreshExam();
+  waitForSaves(at, 5000, () => {
+    if (at.status !== "submitting") return; // lượt đã kết thúc theo đường khác
+    const unsaved = savesIn(at, a.questions, "not", "saving");
+    if (!at.cancelled && unsaved.some((n) => !warned.includes(n))) {
+      // Một câu vừa lưu hỏng mà hộp chưa báo: chưa nộp, không bỏ câu đó trong im lặng; lượt vẫn mở
+      at.status = "in_progress";
+      if (cur?.at !== at) { refreshList(); return; } // người học đã rời trang (nút Back): lượt ở In progress, Resume rồi nộp lại
+      setInputsDisabled(false);
+      document.querySelector('[data-action="open-submit"]')?.removeAttribute("disabled");
+      refreshExam();
+      showDialog(submitDialog(a, at)); // hỏi lại, hộp có cảnh báo câu chưa lưu
+      return;
+    }
+    if (endAttempt(at, Date.now() >= at.deadline ? "auto_submitted" : "submitted")) showEnded(at);
+  });
 }
 
 /* ======================= Màn Đã nộp (phương án A) ======================= */
@@ -639,7 +709,7 @@ function renderDone(id) {
   const a = byId(id);
   const at = S.attempts[id];
   const app = document.getElementById("app");
-  if (!a || !at || at.status === "in_progress") { redirect(at ? `#/attempt/${id}` : "#/assessments"); return; }
+  if (!a || !at || !ENDED.includes(at.status)) { redirect(at ? `#/attempt/${id}` : "#/assessments"); return; }
   const auto = at.status === "auto_submitted";
   const cancelled = at.status === "cancelled";
   const head = cancelled
@@ -688,12 +758,12 @@ document.addEventListener("click", (e) => {
     const kind = action.dataset.action;
     if (kind === "open-rules") showDialog(rulesDialog(byId(action.dataset.id), false));
     if (kind === "start") startAttempt(action.dataset.id, action);
-    if (kind === "open-submit" && cur) showDialog(submitDialog());
+    if (kind === "open-submit" && cur) showDialog(submitDialog(cur.a, cur.at));
     if (kind === "submit") submitAttempt(action);
     if (kind === "retry-list") { S.listMode = "normal"; route(); }
     return;
   }
-  if (t.closest("[data-close-dialog]")) closeDialogs();
+  if (t.closest("[data-close-dialog]") && !submitting()) closeDialogs();
   if (t.closest("[data-menu]")) document.body.toggleAttribute("data-menu-open");
   if (t.closest("[data-menu-close]")) document.body.removeAttribute("data-menu-open");
   const goto = t.closest("[data-goto]");
@@ -708,31 +778,38 @@ document.addEventListener("change", (e) => {
   const value = q.t === "multi" ? [...card.querySelectorAll("input:checked")].map((i) => Number(i.value)) : [Number(e.target.value)];
   changeAnswer(n, value);
 });
-// Ô điền từ: lưu 800 ms sau phím cuối và khi rời ô (plan 007, D9)
+// Ô điền từ (plan 007, D9): giá trị và "Saving…" đổi ngay ở mỗi phím; chỉ việc gửi chờ 800 ms sau phím cuối, hoặc đi ngay khi rời ô
 document.addEventListener("input", (e) => {
   if (!cur || e.target.type !== "text") return;
   const n = Number(e.target.closest("[data-q]").dataset.q);
-  clearTimeout(typingTimers[n]);
-  typingTimers[n] = setTimeout(() => changeAnswer(n, e.target.value), 800);
+  const { at } = cur;
+  const key = typingKey(at, n);
+  setAnswer(n, e.target.value);
+  clearTimeout(typingTimers[key]);
+  typingTimers[key] = setTimeout(() => { typingTimers[key] = null; sendSave(at, n); }, 800);
 });
 document.addEventListener("focusout", (e) => {
   if (!cur || e.target.type !== "text") return;
   const n = Number(e.target.closest("[data-q]").dataset.q);
-  if (typingTimers[n]) { clearTimeout(typingTimers[n]); typingTimers[n] = null; if (JSON.stringify(cur.at.answers[n] || "") !== JSON.stringify(e.target.value)) changeAnswer(n, e.target.value); }
+  const key = typingKey(cur.at, n);
+  if (typingTimers[key]) { clearTimeout(typingTimers[key]); typingTimers[key] = null; sendSave(cur.at, n); }
 });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  closeDialogs();
+  if (!submitting()) closeDialogs();
   document.body.removeAttribute("data-menu-open");
   setProto(false);
 });
-// Rời trang khi còn câu "Saving" hay "Not saved" thì trình duyệt hỏi lại (AC-007-US2-11)
+// Lượt trên màn đang nộp: hộp nộp bài không đóng được cho tới khi nộp xong hoặc hộp hiện lại
+function submitting() { return cur?.at.status === "submitting"; }
+// Rời trang khi còn câu "Saving" hay "Not saved" thì trình duyệt hỏi lại (AC-007-US2-11),
+// xét mọi lượt chưa kết thúc, kể cả khi người học đã quay về danh sách
 addEventListener("beforeunload", (e) => {
-  if (!cur || cur.at.status !== "in_progress") return;
-  if (["saving", "not"].includes(overallSave(cur.at, cur.a.questions))) { e.preventDefault(); e.returnValue = ""; }
+  const pending = Object.values(S.attempts).some((at) => !ENDED.includes(at.status) && Object.values(at.saves).some((s) => s === "saving" || s === "not"));
+  if (pending) { e.preventDefault(); e.returnValue = ""; }
 });
-// Quay lại cửa sổ: lấy lại trạng thái lượt làm (bài bị huỷ thì hiện ngay)
-addEventListener("focus", () => { if (cur?.at.cancelled) { cur.at.status = "cancelled"; route(); } });
+// Quay lại cửa sổ: lấy lại trạng thái lượt làm (bài bị huỷ thì hiện ngay, kể cả khi đang chờ tự nộp)
+addEventListener("focus", () => { if (cur?.at.cancelled && endAttempt(cur.at, "cancelled")) route(); });
 
 /* ======================= Bảng điều khiển bản mẫu ======================= */
 const proto = document.getElementById("proto");
@@ -744,6 +821,7 @@ function renderProto() {
   const inAttempt = Boolean(cur);
   document.getElementById("proto-actions").innerHTML = [
     item("offline", S.online ? "wifi" : "wifi-off", "Connection lost", !S.online),
+    item("slow", "hourglass", "Slow saves (4 s)", S.slowSaves),
     inAttempt ? item("five", "timer", "Set 5:10 left") : "",
     inAttempt ? item("ten", "alarm-clock", "Set 10 s left") : "",
     inAttempt ? item("cancel", "ban", "Lecturer cancels this assessment") : "",
@@ -763,6 +841,7 @@ document.getElementById("proto-actions").addEventListener("click", (e) => {
   if (k === "five" && cur) { cur.at.deadline = Date.now() + 310000; lastLow = null; }
   if (k === "ten" && cur) { cur.at.deadline = Date.now() + 10000; lastLow = null; }
   if (k === "cancel" && cur) { cur.at.cancelled = true; cur.a.state = "cancelled"; }
+  if (k === "slow") S.slowSaves = !S.slowSaves;
   if (k === "refuse") S.refuseNextStart = !S.refuseNextStart;
   if (k === "list-empty") { S.listMode = S.listMode === "empty" ? "normal" : "empty"; go("#/assessments"); }
   if (k === "list-error") { S.listMode = S.listMode === "error" ? "normal" : "error"; go("#/assessments"); }
