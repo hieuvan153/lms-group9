@@ -1,0 +1,113 @@
+# Prototype màn làm bài thi (Sprint 2, task 2.4)
+
+Bản mẫu bấm được của các màn làm bài thi, phía sinh viên, cho feature 007 (`specs/007-exam-taking/`: US-4.1 đến US-4.4). Làm ngày 2026-11-25 theo quy trình của skill evon:ui-ux: brief, wireframe 2–3 phương án mỗi màn, chọn, rồi dựng. Đây là bản để thử với người dùng, sẽ bỏ đi. Code thật của màn thi là task 2.9.
+
+File: [`exam-prototype.html`](exam-prototype.html). Mọi số liệu trong bản mẫu là giả.
+
+## Cách mở
+
+- Mở thẳng file `exam-prototype.html` bằng Chrome, Edge hoặc Firefox. Máy cần có mạng, vì Tailwind, icon và font Inter được tải từ CDN.
+- Hoặc chạy từ gốc repo `python -m http.server 8766` rồi mở `http://127.0.0.1:8766/docs/design/prototype/exam-prototype.html`. Chạy theo cách này thì link "My classes" trên sidebar mở được prototype Sprint 1 (`preview.html`).
+- Tải lại trang thì bản mẫu quay về trạng thái đầu: Week 3 quiz đang làm dở, 10/12 câu đã lưu, còn 18:24.
+
+## Ba màn, phương án đã chọn
+
+| Màn | Đường dẫn trong bản mẫu | Route trong app thật (plan 007, D9) | Phương án |
+|---|---|---|---|
+| Danh sách bài kiểm tra | `#/assessments` | `/my-assessments` | B · Nhóm theo việc cần làm: bài đang làm dở đứng đầu với nút Resume, rồi Open now, Upcoming, Closed |
+| Làm bài | `#/attempt/<id>` | `/attempts/:attemptId` | A · Một trang, bảng câu bên phải: mọi câu trên một trang cuộn, bảng số câu dính bên phải, thanh trên luôn có trạng thái lưu, đồng hồ và Submit; không có menu app |
+| Đã nộp | `#/done/<id>` | `/attempts/:attemptId` (lượt đã kết thúc thì trang hiện xác nhận) | A · Biên nhận giữa màn: trạng thái, giờ nộp theo server, số câu đã trả lời, lượt thứ mấy |
+
+Hai hộp thoại: hộp luật trước khi bắt đầu (bấm Start ở danh sách) và hộp xác nhận nộp bài (bấm Submit).
+
+Ảnh chụp ở khổ 1280 và 375: [danh sách](screenshots/1-assessments.png), [làm bài](screenshots/2-exam.png), [đã nộp](screenshots/3-submitted.png), [làm bài trên điện thoại](screenshots/4-exam-mobile.png).
+
+Mở thẳng một biên nhận để xem: thêm `?demo=submitted`, `?demo=auto` hoặc `?demo=cancelled` trước `#/done/w3`.
+
+## Các trạng thái có trong bản mẫu
+
+| Màn | Trạng thái | Cách xem | Yêu cầu |
+|---|---|---|---|
+| Làm bài | Saving… rồi Saved (cả trên thanh trên và trên từng câu) | Chọn hoặc đổi một đáp án | FR-019, AC-007-US2-01 |
+| Làm bài | Not saved · retrying, câu trả lời vẫn ở trên màn, tự lưu lại khi có mạng | Prototype → Connection lost, đổi một đáp án, rồi tắt Connection lost | AC-007-US2-03 |
+| Làm bài | Còn dưới 5 phút: đồng hồ và thanh thông báo màu hổ phách | Prototype → Set 5:10 left | NFR8 |
+| Làm bài | Hết giờ: khoá ô trả lời, "Time is up. Your saved answers are being submitted.", rồi tự sang biên nhận "Submitted automatically" | Prototype → Set 10 s left | AC-007-US3-03 |
+| Làm bài | "This assessment was cancelled" ở lần lưu kế tiếp hoặc khi quay lại cửa sổ | Prototype → Lecturer cancels this assessment, rồi đổi một đáp án | AC-007-US1-17, AC-007-US2-13 |
+| Làm bài | Not allowed | Prototype → Open someone else's attempt | AC-007-US1-11 |
+| Làm bài | Rời trang khi còn câu Saving hoặc Not saved: trình duyệt hỏi lại | Mất mạng, đổi đáp án, rồi đóng tab | AC-007-US2-11 |
+| Hộp nộp bài | Số câu đã trả lời, các câu chưa trả lời, thời gian còn lại, cảnh báo câu chưa lưu | Bấm Submit (thêm Connection lost để thấy cảnh báo) | AC-007-US3-01, AC-007-US3-07 |
+| Hộp luật | Thời lượng, giờ phải xong, số lượt đã dùng và còn lại, cách tính điểm, hướng dẫn, câu "The time starts when you press Start and does not stop." | Bấm Start ở một bài đang mở | AC-007-US4-01, plan D9 |
+| Hộp luật | Bị từ chối, lý do hiện trong hộp | Prototype → Next Start is refused, rồi bấm Start attempt | AC-007-US1-03 |
+| Danh sách | Đang tải (khung chờ), rỗng ("No assessment is available yet."), lỗi tải | Mỗi lần mở trang; Prototype → List: empty / List: load error | AC-007-US4-06 |
+| Danh sách | Sau khi nộp: bài trở lại Open now với số lượt còn lại giảm đi; bài bị huỷ không còn trong danh sách | Nộp hoặc huỷ một bài rồi về danh sách | AC-007-US4-03, AC-007-US4-05 |
+
+Nút **Prototype** ở góc dưới bên phải chỉ dành cho người điều phối buổi thử, không phải giao diện của sản phẩm.
+
+## Sơ đồ luồng màn
+
+Đường chính: Danh sách → Start → Hộp luật → Start attempt → Làm bài → Submit → Hộp nộp bài → Submit attempt → Đã nộp. 3 màn, 2 hộp thoại, không có ô nào phải điền trước khi làm bài.
+
+| # | Từ màn | Người dùng làm gì | Tới | Loại |
+|---|---|---|---|---|
+| 1 | Sidebar | Bấm "Assessments" | Danh sách | Chính |
+| 2 | Danh sách | Bấm "Start" ở một bài đang mở | Hộp luật | Chính |
+| 3 | Hộp luật | Bấm "Start attempt" | Làm bài, lượt mới | Chính |
+| 4 | Hộp luật | Bấm "Cancel", Esc hoặc bấm ra ngoài | Danh sách | Quay lại |
+| 5 | Hộp luật | Server từ chối (bài đã đóng, hết lượt, ghi danh không còn hiệu lực) | Ở lại hộp, lý do hiện trong hộp | Lỗi |
+| 6 | Danh sách | Bấm "Resume" | Làm bài, đúng lượt đang dở | Lần sau |
+| 7 | Làm bài | Bấm "Submit" | Hộp nộp bài | Chính |
+| 8 | Hộp nộp bài | Bấm "Submit attempt" | Đã nộp ("Attempt submitted") | Chính |
+| 9 | Hộp nộp bài | Bấm "Back to questions", Esc hoặc bấm ra ngoài | Làm bài | Quay lại |
+| 10 | Làm bài | Đồng hồ về 0 | "Time is up…", rồi Đã nộp ("Submitted automatically") | Chính |
+| 11 | Làm bài | Lưu bị từ chối vì bài đã huỷ | "This assessment was cancelled" | Lỗi |
+| 12 | Làm bài | Mất mạng khi lưu | Ở lại, "Not saved · retrying", tự lưu lại khi có mạng | Lỗi |
+| 13 | Đã nộp | Bấm "Back to assessments" | Danh sách | Chính |
+
+## Cần nối khi dựng thật (task 2.9)
+
+Bản mẫu chỉ giả lập; những bước dưới là logic của client thật, theo plan 007 mục D9:
+
+- Dòng 3: gọi `POST /api/assessments/:id/attempts`, xong thì chuyển sang `/attempts/:attemptId`; lỗi thì hiện câu của mã lỗi trong hộp luật (dòng 5).
+- Mỗi lần đổi đáp án: `SaveQueue` gửi `PUT /api/attempts/:attemptId/responses/:itemId`. Chỉ câu trả lời của server mới được đặt "Saved" (FR-019); bản mẫu đặt nó sau 0,5–0,9 giây.
+- Ô điền từ lưu 800 ms sau phím cuối và khi rời ô, tối đa 1.000 ký tự (đã làm giống trong bản mẫu).
+- Đồng hồ tính theo `deadlineAt` và `serverNow` của server, không theo đồng hồ máy (FR-021); bản mẫu dùng đồng hồ máy.
+- Dòng 8 và 10: gọi submit; hết giờ thì thử lại mỗi 5 giây nếu lỗi.
+- Quay lại cửa sổ: tải lại lượt làm (thời hạn mới, bài bị huỷ, câu đã đổi ở tab khác).
+
+## Kịch bản thử với 2 sinh viên
+
+Tiêu chí của task 2.4 trong kế hoạch: "Exam-taking prototype tested with 2 students". Mỗi buổi khoảng 15 phút, mỗi lần một sinh viên chưa thấy bản mẫu. Người điều phối đọc từng việc, không chỉ chỗ bấm, ghi lại chỗ sinh viên dừng lại, hỏi hoặc bấm sai. Tải lại trang trước mỗi sinh viên.
+
+| # | Việc đọc cho sinh viên | Người điều phối làm | Đạt khi |
+|---|---|---|---|
+| 1 | "Bạn đang làm dở bài Week 3 quiz. Hãy làm tiếp và trả lời các câu bạn chưa làm." | | Tự bấm Resume, tìm ra câu 5 và 11 (bằng bảng số câu hoặc cuộn) và trả lời |
+| 2 | "Bạn còn bao nhiêu thời gian? Câu trả lời bạn vừa chọn đã được lưu chưa? Sao bạn biết?" | | Đọc đúng đồng hồ và chỉ ra chữ Saved |
+| 3 | "Đổi câu 7 sang False. Câu trả lời đó bây giờ thế nào?" | Bật Connection lost trước khi sinh viên đổi; sau khi sinh viên trả lời thì tắt | Nhận ra câu 7 chưa lưu, không đóng trang, thấy nó tự thành Saved khi có mạng |
+| 4 | "Nộp bài. Bài được nộp lúc mấy giờ, bạn trả lời được bao nhiêu câu?" | | Đọc hộp xác nhận, nộp, đọc đúng giờ và số câu trên biên nhận |
+| 5 | "Bắt đầu bài Week 4 quiz. Trước khi bấm, cho biết bài làm trong bao lâu và bạn còn mấy lượt." Sau khi vào bài: "Cứ làm tiếp." | Khi sinh viên đang trả lời: bật Set 10 s left | Đọc đúng thời lượng và số lượt trong hộp luật; khi hết giờ hiểu là bài đã tự nộp |
+
+Sau buổi thử hỏi ba câu: chỗ nào làm bạn lo bài bị mất? Có lúc nào bạn không biết phải bấm gì tiếp? Bạn có muốn đánh dấu câu để xem lại không?
+
+### Kết quả
+
+| Việc | Sinh viên 1 | Sinh viên 2 | Ghi chú |
+|---|---|---|---|
+| 1 | | | |
+| 2 | | | |
+| 3 | | | |
+| 4 | | | |
+| 5 | | | |
+
+Ngày thử: … · Người điều phối: … · Sửa gì sau buổi thử: …
+
+## Quyết định thiết kế
+
+- **Màn thi không có sidebar:** sinh viên không bấm nhầm ra ngoài khi đồng hồ vẫn chạy (rời trang không dừng giờ). Danh sách bài và các màn khác vẫn dùng khung app có sidebar như Sprint 1.
+- **Submit là nút đỏ đô của nút chính**, không tô đỏ cảnh báo: nộp bài là đích của cả luồng, hộp xác nhận đã nêu số câu chưa làm và thời gian còn lại.
+- **Không có đánh dấu câu để xem lại**: spec 007 không có, và cần lưu lên server mới giữ được qua lần tải lại. Câu hỏi thứ ba sau buổi thử là để biết sinh viên có cần nó không.
+- **"Saved" màu xám, không xanh lá**: lưu là việc diễn ra liên tục; chỉ "Not saved" mới có màu (hổ phách) để kéo mắt.
+- **Khác app hiện tại:**
+  - Chữ của badge Open đậm hơn (`#007A44` thay cho `#009D57`), badge Closed đổi sang `#4B5563`, để đủ tương phản 4.5:1.
+  - Nhãn "Workspace" và "Learning & Assessment" ở sidebar lên 12px.
+  - Hình toà nhà ở chân sidebar chưa có trong bản mẫu.
+  - Nếu giữ các thay đổi này thì sửa ở `index.css` và `AppLayout.tsx` cho mọi màn.

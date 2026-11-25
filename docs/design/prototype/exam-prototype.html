@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LMS · Exam prototype (Sprint 2, task 2.4)</title>
+<!--
+  Throw-away clickable prototype of the exam screens (spec 007, task 2.4). Not production code.
+  Screens: #/assessments (list, option B), #/attempt/<id> (exam, option A), #/done/<id> (receipt, option A).
+  All data is fake. "Saved" is simulated in the browser; in the real client only the server's answer may set it (FR-019).
+  The "Prototype" button at the bottom right lets the test facilitator simulate a lost connection, a short time left,
+  a cancelled assessment and the list states. How to run a test: README.md next to this file.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style type="text/tailwindcss">
+  /* Token của dự án (frontend/src/index.css, tailwind.config.js), xếp theo vai màu. */
+  :root {
+    --primary: #79152E;            /* nút chính, link, ô chọn đã chọn */
+    --primary-hover: #621024;
+    --primary-foreground: #ffffff;
+    --primary-light: #FAEDEF;      /* --maroon-soft */
+    --sidebar: #79152E;            /* sidebar đỏ đô của AppLayout */
+    --sidebar-active: #912240;     /* --maroon-active: mục đang chọn */
+    --background: #F8F7F5;         /* --canvas-bg */
+    --surface: #ffffff;
+    --surface-hover: #FBFAF8;
+    --foreground: #1F2937;         /* --ink */
+    --muted: #6B7280;
+    --border: #EBE8E3;             /* --card-border */
+    --border-strong: #D4CFCB;      /* viền ô chọn, nút viền */
+    --border-focus: var(--primary);
+    --ring-focus: rgba(121, 21, 46, 0.12);
+    --secondary: #F1F3F6;
+    --secondary-hover: #E8EBEF;
+    --button-hover: #F5F3F0;
+    --success: #007A44;  --success-bg: #DBF5E7;   /* --status-active, chữ đậm hơn #009D57 cho đủ 4.5:1 */
+    --warning: #B45309;  --warning-bg: #FEF3E2;   /* --status-suspended */
+    --error: #BE123C;    --error-bg: #FFE4E8;
+    --closed: #4B5563;   --closed-bg: #F1F3F6;
+  }
+  @theme inline {
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary-light: var(--primary-light);
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-active: var(--sidebar-active);
+    --color-background: var(--background);
+    --color-surface: var(--surface);
+    --color-surface-hover: var(--surface-hover);
+    --color-foreground: var(--foreground);
+    --color-muted: var(--muted);
+    --color-border: var(--border);
+    --color-border-strong: var(--border-strong);
+    --color-focus: var(--border-focus);
+    --color-secondary: var(--secondary);
+    --color-secondary-hover: var(--secondary-hover);
+    --color-button-hover: var(--button-hover);
+    --color-success: var(--success);
+    --color-success-bg: var(--success-bg);
+    --color-warning: var(--warning);
+    --color-warning-bg: var(--warning-bg);
+    --color-error: var(--error);
+    --color-error-bg: var(--error-bg);
+    --color-closed: var(--closed);
+    --color-closed-bg: var(--closed-bg);
+    --shadow-modal: 0 16px 48px rgb(0 0 0 / .14), 0 2px 6px rgb(0 0 0 / .06);
+  }
+  body { font-family: var(--font-sans); color: var(--foreground); background: var(--background); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  /* Thanh cuộn tự ẩn (I18) */
+  * { --scrollbar-thumb: transparent; }
+  *:hover { --scrollbar-thumb: color-mix(in srgb, var(--foreground) 16%, transparent); }
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+  @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: transparent transparent; } }
+  .scrollbar-clean { scrollbar-width: none; } .scrollbar-clean::-webkit-scrollbar { display: none; }
+  .fade-right { mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+  /* Hộp thoại: lớp phủ và khung là hai anh em, mỗi cái tự mờ (overlay.md, Chuyển động) */
+  .dlg-layer { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; visibility: hidden; transition: visibility 0s linear 150ms; }
+  .dlg-layer[data-open] { visibility: visible; transition-delay: 0s; }
+  .dlg-scrim { position: absolute; inset: 0; background: rgb(20 10 14 / .45); opacity: 0; transition: opacity 100ms ease-in; }
+  .dlg-box { position: relative; opacity: 0; scale: .95; transition: opacity 100ms ease-in, scale 100ms ease-in; }
+  .dlg-layer[data-open] .dlg-scrim { opacity: 1; transition: opacity 150ms ease-out; }
+  .dlg-layer[data-open] .dlg-box { opacity: 1; scale: 1; transition: opacity 150ms ease-out, scale 150ms ease-out; }
+  @media (prefers-reduced-motion: reduce) { .dlg-box { scale: 1 !important; } }
+  .drawer { position: fixed; inset: 0 auto 0 0; z-index: 65; width: 280px; translate: -100% 0; transition: translate 350ms cubic-bezier(.32,.72,0,1); }
+  body[data-menu-open] .drawer { translate: 0 0; transition-duration: 500ms; }
+  .drawer-scrim { position: fixed; inset: 0; z-index: 64; background: rgb(20 10 14 / .45); opacity: 0; pointer-events: none; transition: opacity 350ms; }
+  body[data-menu-open] .drawer-scrim { opacity: 1; pointer-events: auto; transition-duration: 500ms; }
+  @keyframes shimmer { 0% { opacity: .55 } 50% { opacity: 1 } 100% { opacity: .55 } }
+  .skel { background: #EFECE8; border-radius: 6px; animation: shimmer 1.4s ease-in-out infinite; }
+  /* Bảng điều khiển của người điều phối buổi thử, không phải giao diện sản phẩm */
+  .proto-panel { opacity: 0; scale: .95; translate: 0 4px; transform-origin: bottom right; pointer-events: none; transition: opacity 100ms ease-in, scale 100ms ease-in; }
+  .proto[data-open] .proto-panel { opacity: 1; scale: 1; translate: 0 0; pointer-events: auto; transition: opacity 150ms ease-out, scale 150ms ease-out, translate 150ms ease-out; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="dialogs"></div>
+
+<!-- Prototype controls (facilitator only) -->
+<div class="proto fixed bottom-4 right-4 z-[80] font-sans" id="proto">
+  <div class="proto-panel absolute bottom-12 right-0 w-72 rounded-xl border border-neutral-200 bg-white p-3 text-sm text-neutral-800 shadow-modal" role="dialog" aria-label="Prototype controls">
+    <p class="px-1 pb-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">Prototype only</p>
+    <div class="grid gap-1" id="proto-actions"></div>
+  </div>
+  <button type="button" id="proto-toggle" aria-expanded="false" class="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-700 shadow-modal outline-hidden hover:bg-neutral-200">
+    <i data-lucide="sliders-horizontal" class="size-4" aria-hidden="true"></i>Prototype
+  </button>
+</div>
+
+<script>
+new MutationObserver(() => { if (document.querySelector("i[data-lucide]")) lucide.createIcons(); }).observe(document.body, { childList: true, subtree: true });
+
+/* ======================= Dữ liệu giả ======================= */
+const Q_W3 = [
+  { n: 1, t: "single", s: "Which document lists what the system must do, in a form the client can sign off?", o: ["Software Requirements Specification (SRS)", "Architecture description", "Test plan", "Sprint backlog"] },
+  { n: 2, t: "tf", s: "A use case describes the internal design of a class.", o: ["True", "False"] },
+  { n: 3, t: "multi", s: "Which of these are non-functional requirements?", o: ["The exam screen always shows the time left", "A lecturer can publish an assessment", "30 students can take an exam at the same time", "A student can resume an attempt after a reload"] },
+  { n: 4, t: "single", s: "In a use case diagram, what does an «include» relationship mean?", o: ["The base use case always performs the included use case", "The included use case runs only under a condition", "Both use cases have the same actor", "The included use case is optional"] },
+  { n: 5, t: "fill", s: "In Scrum, the time-boxed period in which a usable increment is built is called a ____." },
+  { n: 6, t: "single", s: "Who decides the order of the product backlog?", o: ["Product Owner", "Scrum Master", "Tech Lead", "The client's IT staff"] },
+  { n: 7, t: "tf", s: "Every acceptance criterion should be testable.", o: ["True", "False"] },
+  { n: 8, t: "multi", s: "Which of these are Scrum artifacts?", o: ["Product backlog", "Sprint backlog", "Increment", "Gantt chart"] },
+  { n: 9, t: "fill", s: "The diagram that shows objects exchanging messages over time is a ____ diagram." },
+  { n: 10, t: "single", s: "Business rule BR5 says that the deadline of an attempt is…", o: ["the earlier of start time plus duration and the closing time", "the start time plus the duration, always", "the closing time, always", "set by the clock of the student's device"] },
+  { n: 11, t: "single", s: "What is the main purpose of a sprint retrospective?", o: ["Inspect how the team worked and agree on improvements", "Show the increment to the client", "Estimate the stories of the next sprint", "Assign tasks to each developer"] },
+  { n: 12, t: "tf", s: "A story point measures hours of work.", o: ["True", "False"] },
+];
+const Q_W4 = [
+  { n: 1, t: "single", s: "How long is a sprint in our course project?", o: ["Two weeks", "One week", "One month", "As long as the backlog needs"] },
+  { n: 2, t: "multi", s: "Which of these are Scrum events?", o: ["Sprint planning", "Daily scrum", "Sprint review", "Code freeze"] },
+  { n: 3, t: "tf", s: "The Definition of Done can change in the middle of a sprint without telling the team.", o: ["True", "False"] },
+  { n: 4, t: "fill", s: "The chart that shows the work left in a sprint, day by day, is called a ____ chart." },
+  { n: 5, t: "single", s: "Who takes part in the daily scrum?", o: ["The developers", "Only the Scrum Master", "The client", "The lecturer"] },
+  { n: 6, t: "tf", s: "A sprint review is a demo of the increment to the stakeholders.", o: ["True", "False"] },
+];
+const Q_NORM = [
+  { n: 1, t: "single", s: "A table is in 1NF when…", o: ["every column holds one value per row", "it has no foreign keys", "every column depends on the whole key", "it has exactly one candidate key"] },
+  { n: 2, t: "tf", s: "A partial dependency on a composite key breaks 2NF.", o: ["True", "False"] },
+  { n: 3, t: "multi", s: "Which of these remove redundancy?", o: ["Splitting a table on a transitive dependency", "Adding an index", "Moving repeated groups to their own table", "Adding a surrogate key"] },
+  { n: 4, t: "fill", s: "The normal form that forbids transitive dependencies on the key is ____." },
+  { n: 5, t: "single", s: "In BCNF, the left side of every non-trivial dependency is…", o: ["a superkey", "a foreign key", "a single column", "the primary key only"] },
+];
+const SCORE = "Highest score counts";
+const ASSESSMENTS = [
+  { id: "w3", title: "Week 3 quiz: Requirements, use cases and user stories", short: "Week 3 quiz", cls: "SE101-A", kind: "Practice quiz", state: "open", closes: "30 Nov, 23:59", durationMin: 20, allowed: 3, usedBefore: 1, rule: SCORE, instructions: "Closed book. Answer every question; a wrong answer does not lose marks.", questions: Q_W3 },
+  { id: "norm", title: "Normalisation exercise", short: "Normalisation exercise", cls: "DB101-B", kind: "Practice quiz", state: "open", closes: "Tomorrow, 17:00", soon: true, durationMin: 30, allowed: 5, usedBefore: 0, rule: SCORE, instructions: "Open book. Answer every question; a wrong answer does not lose marks.", questions: Q_NORM },
+  { id: "w4", title: "Week 4 quiz: Scrum events and artifacts", short: "Week 4 quiz", cls: "SE101-A", kind: "Practice quiz", state: "open", closes: "30 Nov, 23:59", durationMin: 15, allowed: 3, usedBefore: 0, rule: SCORE, instructions: "Closed book. You may use scrap paper.", questions: Q_W4 },
+  { id: "mid", title: "Midterm exam", short: "Midterm exam", cls: "SE101-A", kind: "Midterm", state: "upcoming", opens: "3 Dec, 08:00", durationMin: 60, allowed: 1, usedBefore: 0 },
+  { id: "w2", title: "Week 2 quiz: Feasibility and stakeholders", short: "Week 2 quiz", cls: "SE101-A", kind: "Practice quiz", state: "closed", closed: "21 Nov", allowed: 3, usedBefore: 2 },
+  { id: "sql", title: "SQL basics quiz", short: "SQL basics quiz", cls: "DB101-B", kind: "Practice quiz", state: "closed", closed: "19 Nov", allowed: 1, usedBefore: 1 },
+];
+const TYPE_HINT = { single: "Choose one answer", multi: "Choose all that apply", tf: "True or false", fill: "Type your answer" };
+
+/* ======================= Trạng thái của bản mẫu ======================= */
+const S = {
+  online: true,
+  refuseNextStart: false,
+  listMode: "normal",          // normal | empty | error
+  attempts: {},                // id -> attempt
+};
+function newAttempt(a, leftMs) {
+  const now = Date.now();
+  return { id: a.id, number: a.usedBefore + 1, status: "in_progress", startedAt: now, deadline: now + leftMs, answers: {}, saves: {}, cancelled: false, finalizedAt: null, warned: false };
+}
+// Lượt đang làm dở của Week 3 quiz: 10 / 12 câu đã lưu, còn 18:24.
+(function seed() {
+  const a = ASSESSMENTS[0];
+  const at = newAttempt(a, (18 * 60 + 24) * 1000);
+  const pre = { 1: [0], 2: [1], 3: [0, 2], 4: [0], 6: [0], 7: [0], 8: [0, 1, 2], 9: "sequence", 10: [0], 12: [1] };
+  for (const [n, v] of Object.entries(pre)) { at.answers[n] = v; at.saves[n] = "saved"; }
+  S.attempts.w3 = at;
+  at.lastSavedAt = new Date();
+})();
+
+const byId = (id) => ASSESSMENTS.find((a) => a.id === id);
+const used = (a) => a.usedBefore + (S.attempts[a.id] ? 1 : 0);
+const hasValue = (v) => (Array.isArray(v) ? v.length > 0 : typeof v === "string" && v.trim() !== "");
+
+// Mở thẳng một trạng thái để duyệt: ?demo=submitted | auto | cancelled kết thúc sẵn lượt Week 3 quiz (dùng với #/done/w3).
+const demo = new URLSearchParams(location.search).get("demo");
+if (demo) {
+  const at = S.attempts.w3;
+  if (demo === "cancelled") { at.status = "cancelled"; at.finalizedAt = new Date(); ASSESSMENTS[0].state = "cancelled"; }
+  if (demo === "submitted" || demo === "auto") { if (demo === "auto") at.deadline = Date.now(); at.status = demo === "auto" ? "auto_submitted" : "submitted"; at.finalizedAt = new Date(); }
+}
+
+/* ======================= Định dạng ======================= */
+const pad =(x) => String(x).padStart(2, "0");
+function fmtLeft(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return h ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
+}
+const fmtTime = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fmtDateTime = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+
+/* ======================= Mảnh dùng chung ======================= */
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const ic = (name, cls = "size-4") => `<i data-lucide="${name}" class="${cls} shrink-0" aria-hidden="true"></i>`;
+const BTN = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg min-h-10 px-4 py-2 text-sm font-medium leading-tight text-center transition-colors outline-hidden disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress";
+const btn = {
+  primary: `${BTN} bg-primary text-primary-foreground hover:bg-primary-hover`,
+  outline: `${BTN} border border-border-strong bg-surface text-foreground hover:bg-button-hover`,
+  secondary: `${BTN} bg-secondary text-foreground hover:bg-secondary-hover`,
+  ghost: `${BTN} bg-transparent text-muted hover:bg-foreground/5 hover:text-foreground`,
+};
+const badge = (tone, text) => {
+  const tones = { open: "bg-success-bg text-success", upcoming: "bg-closed-bg text-closed", closed: "bg-closed-bg text-closed" };
+  return `<span class="inline-flex shrink-0 items-center gap-1.5 self-start whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold sm:self-auto ${tones[tone]}">${text}</span>`;
+};
+const logo = `<div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-base font-black text-primary-foreground">L</div>`;
+
+/* ======================= Định tuyến ======================= */
+let timerHandle = null;
+function route() {
+  clearInterval(timerHandle);
+  closeDialogs();
+  document.body.removeAttribute("data-menu-open");
+  const [, page, id] = (location.hash || "#/assessments").split("/");
+  if (page === "attempt") return renderAttempt(id);
+  if (page === "done") return renderDone(id);
+  return renderList();
+}
+addEventListener("hashchange", route);
+const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
+const redirect = (hash) => location.replace(hash); // không thêm mục lịch sử: nút Back không kẹt ở biên nhận
+
+/* ======================= Khung app ======================= */
+function sidebarNav() {
+  const item = (href, iconName, label, on) => `<a href="${href}" ${on ? 'aria-current="page"' : ""} class="flex h-9 items-center gap-3 rounded-lg px-3 text-sm outline-hidden transition-colors ${on ? "bg-sidebar-active font-medium text-white" : "text-white/75 hover:bg-white/10 hover:text-white"}">${ic(iconName, "size-4 opacity-90")}<span>${label}</span></a>`;
+  return `<div class="p-5"><div class="flex items-center gap-3"><div class="flex size-8 items-center justify-center rounded-lg bg-white text-lg font-black text-sidebar">L</div><div><div class="text-base font-bold leading-tight text-white">LMS</div><div class="text-xs leading-tight text-white/75">Learning &amp; Assessment</div></div></div></div>
+    <nav class="grid gap-1 px-3 pt-2"><div class="px-3 pb-1.5 text-xs font-semibold uppercase tracking-wider text-white/75">Workspace</div>
+      ${item("../../../preview.html", "book-open", "My classes", false)}${item("#/assessments", "clipboard-check", "Assessments", true)}</nav>`;
+}
+function appShell(crumb, content) {
+  return `<div class="flex min-h-dvh bg-background">
+    <aside class="sticky top-0 h-dvh w-60 shrink-0 self-start bg-sidebar max-lg:hidden" aria-label="Sidebar">${sidebarNav()}</aside>
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-sm sm:px-6">
+        <div class="flex min-w-0 items-center gap-2">
+          <button type="button" data-menu aria-label="Open menu" class="${btn.ghost} size-10 min-h-10 px-0 lg:hidden">${ic("menu", "size-5")}</button>
+          <p class="truncate text-sm text-muted">Home / ${crumb}</p>
+        </div>
+        <div class="flex items-center gap-2 text-sm"><span class="max-sm:hidden">Nguyễn Thị Phương Thảo</span><span class="flex size-8 items-center justify-center rounded-full bg-primary-light text-xs font-semibold text-primary">PT</span></div>
+      </header>
+      <main class="flex-1 p-4 sm:p-6">${content}</main>
+    </div>
+    <div class="drawer-scrim" data-menu-close></div>
+    <aside class="drawer bg-sidebar shadow-modal" aria-label="Menu">${sidebarNav()}</aside>
+  </div>`;
+}
+function simpleTopbar() {
+  return `<header class="border-b border-border bg-surface"><div class="mx-auto flex max-w-[1180px] items-center gap-3 px-4 py-3 sm:px-6">${logo}<span class="text-sm font-semibold">LMS</span></div></header>`;
+}
+
+/* ======================= Màn Danh sách (phương án B) ======================= */
+function metaLine(items) {
+  // Dấu "·" dính vào mục đứng trước, không rơi xuống đầu dòng mới
+  return `<p class="mt-1 text-sm/6 text-muted text-pretty">${items.map((x, i) => `<span>${x}${i < items.length - 1 ? `<span aria-hidden="true">&nbsp;·</span>` : ""}</span>`).join(" ")}</p>`;
+}
+const sectionTitle = (text, count) => `<h2 class="mb-2 flex items-center gap-2 text-sm font-semibold">${text}<span class="tnum font-normal text-muted">${count}</span></h2>`;
+function listLoading() {
+  return `<div class="grid gap-3">${[0, 1, 2, 3].map(() => `<div class="flex items-center gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5"><div class="flex-1"><div class="skel h-4 w-1/2"></div><div class="skel mt-2 h-3 w-1/3"></div></div><div class="skel h-10 w-24 rounded-lg"></div></div>`).join("")}</div>`;
+}
+function listBody() {
+  if (S.listMode === "empty") return `<div class="rounded-xl border border-border bg-surface px-5 py-10 text-center"><p class="text-sm text-muted">No assessment is available yet.</p></div>`;
+  if (S.listMode === "error") return `<div role="alert" class="flex flex-wrap items-center gap-3 rounded-xl border border-error/20 bg-error-bg p-4 text-sm text-error">${ic("circle-alert", "size-4")}<p class="flex-1">Could not load your assessments. Check your connection.</p><button type="button" data-action="retry-list" class="font-medium underline underline-offset-2">Try again</button></div>`;
+  // Bài bị huỷ không hiện, kể cả khi đang làm dở (AC-007-US4-03)
+  const inProgress = ASSESSMENTS.filter((a) => a.state !== "cancelled" && S.attempts[a.id]?.status === "in_progress");
+  const open = ASSESSMENTS.filter((a) => a.state === "open" && S.attempts[a.id]?.status !== "in_progress");
+  const upcoming = ASSESSMENTS.filter((a) => a.state === "upcoming");
+  const closed = ASSESSMENTS.filter((a) => a.state === "closed");
+  let html = "";
+  if (inProgress.length) {
+    html += `<section class="mb-6">${sectionTitle("In progress", inProgress.length)}<div class="grid gap-3">${inProgress.map((a) => {
+      const at = S.attempts[a.id];
+      return `<div class="flex flex-col gap-4 rounded-xl border border-primary/25 bg-surface p-4 sm:flex-row sm:items-center sm:p-5">
+        <div class="min-w-0 flex-1"><p class="text-base font-semibold leading-snug text-pretty">${a.title}</p>
+          ${metaLine([`${a.cls} · ${a.kind}`, `<span class="tnum font-medium text-foreground" data-left="${a.id}">${fmtLeft(at.deadline - Date.now())} left</span>`, `finish by ${fmtTime(new Date(at.deadline))}`])}</div>
+        <a href="#/attempt/${a.id}" class="${btn.primary} sm:shrink-0">Resume</a></div>`;
+    }).join("")}</div></section>`;
+  }
+  const leftText = (a) => { const l = a.allowed - used(a); return l > 0 ? `${l} of ${a.allowed} left` : "No attempts left"; };
+  if (open.length) {
+    html += `<section class="mb-6">${sectionTitle("Open now", open.length)}<ul class="divide-y divide-border rounded-xl border border-border bg-surface">${open.map((a) => {
+      const canStart = a.allowed - used(a) > 0;
+      return `<li class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
+        <div class="min-w-0 flex-1"><p class="text-sm font-semibold leading-snug text-pretty sm:text-base">${a.title}</p>
+          ${metaLine([`${a.cls} · ${a.kind}`, `<span class="${a.soon ? "font-medium text-warning" : ""}">Closes ${a.closes}</span>`, `${a.durationMin} min`, leftText(a), a.rule])}</div>
+        ${canStart ? `<button type="button" data-action="open-rules" data-id="${a.id}" class="${btn.outline} sm:shrink-0">Start</button>` : ""}</li>`;
+    }).join("")}</ul></section>`;
+  }
+  if (upcoming.length) {
+    html += `<section class="mb-6">${sectionTitle("Upcoming", upcoming.length)}<ul class="divide-y divide-border rounded-xl border border-border bg-surface">${upcoming.map((a) => `<li class="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:p-5"><div class="min-w-0 flex-1"><p class="text-sm font-semibold text-pretty sm:text-base">${a.title}</p>${metaLine([`${a.cls} · ${a.kind}`, `Opens ${a.opens}`, `${a.durationMin} min`, `${a.allowed} attempt`])}</div>${badge("upcoming", "Upcoming")}</li>`).join("")}</ul></section>`;
+  }
+  if (closed.length) {
+    html += `<section>${sectionTitle("Closed", closed.length)}<ul class="divide-y divide-border rounded-xl border border-border bg-surface">${closed.map((a) => `<li class="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:p-5"><div class="min-w-0 flex-1"><p class="text-sm font-medium text-foreground/80 text-pretty sm:text-base">${a.title}</p>${metaLine([`${a.cls} · ${a.kind}`, `Closed ${a.closed}`, `${a.usedBefore} of ${a.allowed} used`])}</div>${badge("closed", "Closed")}</li>`).join("")}</ul></section>`;
+  }
+  return html;
+}
+function renderList() {
+  cur = null;
+  const head = `<div class="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h1 class="text-xl font-semibold">Assessments</h1><p class="mt-0.5 text-sm text-muted">Quizzes and exams of your classes. Times are the server's time.</p></div></div>`;
+  document.getElementById("app").innerHTML = appShell("Assessments", `<div class="mx-auto max-w-4xl">${head}<div id="list-body">${listLoading()}</div></div>`);
+  setTimeout(() => {
+    const body = document.getElementById("list-body");
+    if (!body) return;
+    body.innerHTML = listBody();
+  }, 350);
+  timerHandle = setInterval(() => {
+    for (const el of document.querySelectorAll("[data-left]")) {
+      const at = S.attempts[el.dataset.left];
+      if (at) el.textContent = `${fmtLeft(at.deadline - Date.now())} left`;
+    }
+    for (const at of Object.values(S.attempts)) if (at.status === "in_progress" && Date.now() >= at.deadline) { if (at.cancelled) at.status = "cancelled"; else finalize(at, "auto_submitted"); document.getElementById("list-body").innerHTML = listBody(); }
+  }, 1000);
+}
+
+/* ---------- Hộp luật trước khi Start ---------- */
+function rulesDialog(a, refused) {
+  const row = (k, v) => `<div class="grid grid-cols-1 gap-0.5 py-2.5 @sm:grid-cols-[112px_minmax(0,1fr)] @sm:gap-3"><dt class="text-sm text-muted">${k}</dt><dd class="text-sm">${v}</dd></div>`;
+  const finishBy = new Date(Date.now() + a.durationMin * 60000);
+  return `<div class="dlg-layer" data-dialog="rules">
+    <div class="dlg-scrim" data-close-dialog></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="rules-title" class="dlg-box w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-modal">
+      <h2 id="rules-title" class="text-lg font-semibold text-pretty">Start ${a.title}?</h2>
+      <p class="mt-1 text-sm text-muted">${a.cls} · ${a.kind}</p>
+      <dl class="@container mt-4 divide-y divide-border border-y border-border">
+        ${row("Duration", `${a.durationMin} minutes`)}
+        ${row("Finish by", `${fmtTime(finishBy)} today, if you start now`)}
+        ${row("Attempts", `${used(a)} of ${a.allowed} used · ${a.allowed - used(a)} left`)}
+        ${row("Score", a.rule)}
+        ${row("Instructions", a.instructions)}
+      </dl>
+      <p class="mt-4 flex gap-2 text-sm/6 font-medium">${ic("timer", "mt-1 size-4 text-muted")}The time starts when you press Start and does not stop.</p>
+      ${refused ? `<div role="alert" class="mt-4 flex gap-2 rounded-lg bg-error-bg p-3 text-sm/5 text-error">${ic("circle-alert", "mt-0.5 size-4")}<p>This assessment is not open now. It closed at ${fmtTime(new Date())}.</p></div>` : ""}
+      <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button type="button" class="${btn.secondary}" data-close-dialog data-autofocus>Cancel</button>
+        <button type="button" class="${btn.primary}" data-action="start" data-id="${a.id}" ${refused ? "disabled" : ""}>Start attempt</button>
+      </div>
+    </div></div>`;
+}
+function startAttempt(id, button) {
+  const a = byId(id);
+  if (button.getAttribute("aria-busy")) return; // bấm hai lần chỉ tạo một lượt (AC-007-US1-07)
+  button.setAttribute("aria-busy", "true");
+  setTimeout(() => {
+    if (S.refuseNextStart) {
+      S.refuseNextStart = false;
+      showDialog(rulesDialog(a, true));
+      return;
+    }
+    if (S.attempts[id]) a.usedBefore += 1; // lượt trước đã xong (nộp, tự nộp hay huỷ) vẫn tính là đã dùng (BR6)
+    S.attempts[id] = newAttempt(a, a.durationMin * 60000);
+    closeDialogs();
+    go(`#/attempt/${id}`);
+  }, 400);
+}
+
+/* ======================= Màn Làm bài (phương án A) ======================= */
+let cur = null; // { a, at }
+function qSave(at, q) { const s = at.saves[q.n]; if (s === "not" || s === "saving") return s; return hasValue(at.answers[q.n]) ? "saved" : "none"; }
+function qStateHtml(at, q) {
+  const s = qSave(at, q);
+  if (s === "not") return `<span class="inline-flex items-center gap-1 text-xs font-medium text-warning">${ic("cloud-off", "size-3.5")}Not saved</span>`;
+  if (s === "saving") return `<span class="inline-flex items-center gap-1 text-xs text-muted">Saving…</span>`;
+  if (s === "saved" && hasValue(at.answers[q.n])) return `<span class="inline-flex items-center gap-1 text-xs text-muted">${ic("check", "size-3.5")}Saved</span>`;
+  return `<span class="text-xs text-muted">Not answered</span>`;
+}
+const answeredCount = (at, qs) => qs.filter((q) => hasValue(at.answers[q.n])).length;
+function overallSave(at, qs) {
+  const states = qs.map((q) => at.saves[q.n]);
+  if (states.includes("not")) return "not";
+  if (states.includes("saving")) return "saving";
+  return "saved";
+}
+function saveStatusHtml(at, qs) {
+  if (at.status !== "in_progress") return `<span role="status" class="inline-flex items-center gap-1.5 text-xs text-muted">Submitting…</span>`;
+  const s = overallSave(at, qs);
+  if (s === "not") return `<span role="status" class="inline-flex items-center gap-1.5 rounded-md bg-warning-bg px-2 py-1 text-xs font-medium text-warning">${ic("cloud-off", "size-3.5")}Not saved · retrying</span>`;
+  if (s === "saving") return `<span role="status" class="inline-flex items-center gap-1.5 text-xs text-muted">Saving…</span>`;
+  if (!at.lastSavedAt) return `<span role="status" class="text-xs text-muted"></span>`; // chưa lưu câu nào thì không nói "Saved" (FR-019)
+  return `<span role="status" class="inline-flex items-center gap-1.5 text-xs text-muted">${ic("check", "size-3.5")}<span>Saved<span class="max-sm:hidden"> at ${fmtTime(at.lastSavedAt)}</span></span></span>`;
+}
+function timerHtml(at) {
+  const left = at.deadline - Date.now();
+  const low = left <= 5 * 60000;
+  return `<div class="flex items-center gap-2 rounded-lg px-2.5 py-1 ${low ? "bg-warning-bg text-warning" : "text-foreground"}" aria-label="Time left">
+    ${ic("timer", "size-4")}
+    <div class="leading-none"><div class="text-xs font-medium ${low ? "" : "text-muted"} max-sm:hidden">Time left</div><div class="tnum mt-0.5 text-lg font-semibold max-sm:mt-0 max-sm:text-base" data-hook="timer-text">${fmtLeft(left)}</div></div>
+  </div>`;
+}
+function examHeader(a, at, qs) {
+  const dis = at.status !== "in_progress" ? "disabled" : "";
+  return `<header class="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur-sm">
+    <div class="mx-auto flex max-w-[1180px] items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6">
+      <div class="max-sm:hidden">${logo}</div>
+      <div class="min-w-0 flex-1">
+        <h1 class="truncate text-base font-semibold" title="${a.title}">${a.title}</h1>
+        <p class="truncate text-xs text-muted max-sm:hidden">${a.cls} · ${a.kind}<span> · Attempt ${at.number} of ${a.allowed}</span></p>
+      </div>
+      <div class="flex shrink-0 items-center gap-2 sm:gap-4">
+        <div class="max-md:hidden" data-hook="save">${saveStatusHtml(at, qs)}</div>
+        <div class="h-8 w-px bg-border max-md:hidden"></div>
+        <div data-hook="timer">${timerHtml(at)}</div>
+        <button type="button" class="${btn.primary}" data-action="open-submit" ${dis}>Submit</button>
+      </div>
+    </div>
+    <div class="flex items-center justify-between border-t border-border px-4 py-1.5 md:hidden"><span data-hook="save" class="flex">${saveStatusHtml(at, qs)}</span><span class="text-xs text-muted tnum" data-hook="answered">${answeredCount(at, qs)} of ${qs.length} answered</span></div>
+  </header>`;
+}
+function bannerHtml(at) {
+  const box = (iconName, title, text, role = "alert") => `<div role="${role}" class="flex gap-3 rounded-xl border border-warning/25 bg-warning-bg p-4 text-sm text-warning">${ic(iconName, "mt-0.5 size-4")}<div><p class="font-semibold">${title}</p><p class="mt-0.5 text-foreground/80">${text}</p></div></div>`;
+  if (at.status !== "in_progress") return box("alarm-clock-off", "Time is up", "Your saved answers are being submitted.");
+  const notSaved = cur.a.questions.filter((q) => at.saves[q.n] === "not").map((q) => q.n);
+  if (notSaved.length) return box("wifi-off", "Not saved", `Your connection dropped. Your answer to question${notSaved.length > 1 ? "s" : ""} ${notSaved.join(", ")} stays on this screen and is saved as soon as the connection returns. Do not close this page.`);
+  if (at.deadline - Date.now() <= 5 * 60000) return box("timer", "Less than 5 minutes left", "When the time ends, your saved answers are submitted automatically.", "status");
+  return "";
+}
+function optionRow(at, q, i) {
+  const multi = q.t === "multi";
+  const val = at.answers[q.n] || [];
+  const checked = val.includes(i) ? "checked" : "";
+  const dis = at.status !== "in_progress" ? "disabled" : "";
+  const input = multi
+    ? `<span class="relative mt-0.5 inline-flex shrink-0"><input type="checkbox" name="q${q.n}" value="${i}" ${checked} ${dis} class="peer size-5 cursor-pointer appearance-none rounded-md border-[1.5px] border-border-strong bg-surface outline-hidden transition-colors not-checked:hover:border-foreground checked:border-primary checked:bg-primary disabled:cursor-not-allowed" />${ic("check", "pointer-events-none absolute inset-0 m-auto size-3.5 stroke-[3] text-primary-foreground opacity-0 peer-checked:opacity-100")}</span>`
+    : `<input type="radio" name="q${q.n}" value="${i}" ${checked} ${dis} class="mt-0.5 size-5 shrink-0 cursor-pointer appearance-none rounded-full border-[1.5px] border-border-strong bg-surface outline-hidden transition-[border-color,border-width] not-checked:hover:border-foreground checked:border-[6px] checked:border-primary disabled:cursor-not-allowed" />`;
+  return `<label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-border-strong bg-surface px-4 py-3 text-sm transition-colors hover:bg-surface-hover has-[:checked]:border-focus has-[:checked]:ring-2 has-[:checked]:ring-[var(--ring-focus)] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-70">
+    ${input}<span class="min-w-0 text-pretty">${q.o[i]}</span></label>`;
+}
+function questionBody(at, q) {
+  if (q.t === "fill") {
+    const dis = at.status !== "in_progress" ? "disabled" : "";
+    return `<div><label class="sr-only" for="q${q.n}-in">Answer to question ${q.n}</label>
+      <input id="q${q.n}-in" type="text" maxlength="1000" value="${esc(at.answers[q.n] || "")}" ${dis} placeholder="Your answer" autocomplete="off" class="h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-base outline-hidden transition-[border-color,box-shadow] placeholder:text-muted focus:border-focus focus:ring-2 focus:ring-[var(--ring-focus)] disabled:bg-background md:h-10 md:text-sm sm:max-w-md" />
+      <p class="mt-1.5 text-xs text-muted">Up to 1,000 characters.</p></div>`;
+  }
+  const layout = q.t === "tf" ? "grid gap-2 sm:grid-cols-2 sm:max-w-md" : "grid gap-2";
+  return `<fieldset class="${layout}"><legend class="sr-only">Question ${q.n}</legend>${q.o.map((_, i) => optionRow(at, q, i)).join("")}</fieldset>`;
+}
+function questionCard(at, q) {
+  return `<article id="q-${q.n}" data-q="${q.n}" class="scroll-mt-28 rounded-xl border border-border bg-surface p-4 sm:p-5">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <p class="text-xs font-semibold text-muted">Question ${q.n}<span> · ${TYPE_HINT[q.t]}</span></p>
+      <span data-qstate="${q.n}">${qStateHtml(at, q)}</span>
+    </div>
+    <h2 class="mb-4 text-base font-medium leading-snug text-pretty">${q.s}</h2>
+    ${questionBody(at, q)}
+  </article>`;
+}
+function chip(at, q) {
+  const s = qSave(at, q);
+  const cls = s === "not" ? "bg-warning-bg text-warning border-warning/40"
+    : s === "none" ? "bg-surface text-muted border-border-strong hover:bg-button-hover"
+    : "bg-primary-light text-primary border-transparent hover:bg-primary/15";
+  const label = `Question ${q.n}: ${s === "not" ? "not saved" : s === "none" ? "not answered" : "answered"}`;
+  return `<a href="#q-${q.n}" data-goto="${q.n}" aria-label="${label}" class="tnum relative flex size-9 shrink-0 items-center justify-center rounded-lg border text-sm font-medium outline-hidden transition-colors ${cls}">${q.n}${s === "not" ? `<span class="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-warning"></span>` : ""}</a>`;
+}
+function progressBar(at, qs) {
+  const pct = Math.round((answeredCount(at, qs) / qs.length) * 100);
+  return `<div class="h-1.5 overflow-hidden rounded-full bg-secondary"><div class="h-full rounded-full bg-primary transition-[width]" style="width:${pct}%"></div></div>`;
+}
+function navigatorCard(at, qs) {
+  return `<aside aria-label="Questions" class="rounded-xl border border-border bg-surface p-4">
+    <div class="mb-2 flex items-baseline justify-between gap-2"><h2 class="text-sm font-semibold">Questions</h2><span class="tnum text-xs text-muted" data-hook="answered">${answeredCount(at, qs)} of ${qs.length} answered</span></div>
+    <div data-hook="progress">${progressBar(at, qs)}</div>
+    <div class="mt-4 grid grid-cols-5 gap-2" data-hook="chips">${qs.map((q) => chip(at, q)).join("")}</div>
+    <ul class="mt-4 grid gap-2 border-t border-border pt-4 text-xs text-muted">
+      <li class="flex items-center gap-2"><span class="size-3.5 rounded bg-primary-light ring-1 ring-primary/20"></span>Answered</li>
+      <li class="flex items-center gap-2"><span class="size-3.5 rounded border border-border-strong bg-surface"></span>Not answered</li>
+      <li class="flex items-center gap-2"><span class="size-3.5 rounded bg-warning-bg ring-1 ring-warning/40"></span>Not saved</li></ul>
+  </aside>`;
+}
+function messageCard(iconName, tone, title, text, action) {
+  const t = tone === "error" ? "bg-error-bg text-error" : "bg-secondary text-foreground";
+  return `<div class="mx-auto max-w-lg rounded-2xl border border-border bg-surface p-6 sm:p-8">
+    <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4">
+      <div class="flex size-10 items-center justify-center rounded-full ${t}">${ic(iconName, "size-5")}</div>
+      <h2 class="text-lg font-semibold">${title}</h2>
+      <div class="col-span-2 mt-2 sm:col-span-1 sm:col-start-2"><p class="text-sm/6 text-muted">${text}</p><div class="mt-5">${action}</div></div>
+    </div></div>`;
+}
+const backToList = `<a href="#/assessments" class="${btn.outline}">Back to assessments</a>`;
+function renderAttempt(id) {
+  const a = byId(id);
+  const at = S.attempts[id];
+  const app = document.getElementById("app");
+  cur = null;
+  if (!a || !at || !a.questions) {
+    app.innerHTML = `<div class="min-h-dvh bg-background">${simpleTopbar()}<div class="mx-auto max-w-[1180px] p-4 sm:p-6">${messageCard("lock", "neutral", "Not allowed", "You cannot open this page. It may not exist, or it belongs to another student or class.", backToList)}</div></div>`;
+    return;
+  }
+  if (a.state === "cancelled" && at.status === "in_progress") at.status = "cancelled"; // mở lại lượt của bài đã huỷ (AC-007-US1-17)
+  if (at.status === "cancelled") {
+    app.innerHTML = `<div class="min-h-dvh bg-background">${simpleTopbar()}<div class="mx-auto max-w-[1180px] p-4 sm:p-6">${messageCard("ban", "error", "This assessment was cancelled", `Your lecturer cancelled <span class="font-medium text-foreground">${a.title}</span>. This attempt is closed and counts as used. Your saved answers are kept.`, backToList)}</div></div>`;
+    return;
+  }
+  if (at.status !== "in_progress") { redirect(`#/done/${id}`); return; }
+  cur = { a, at };
+  const qs = a.questions;
+  app.innerHTML = `<div class="min-h-dvh bg-background">${examHeader(a, at, qs)}
+    <div class="mx-auto max-w-[1180px] p-4 sm:p-6">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_240px]">
+        <div class="grid min-w-0 grid-cols-1 gap-4">
+          <div class="lg:hidden"><nav aria-label="Questions" class="scrollbar-clean fade-right flex gap-2 overflow-x-auto py-1" data-hook="chips">${qs.map((q) => chip(at, q)).join("")}</nav></div>
+          <div data-hook="banner" class="empty:hidden">${bannerHtml(at)}</div>
+          <div class="grid grid-cols-1 gap-4">${qs.map((q) => questionCard(at, q)).join("")}</div>
+          <p class="py-2 text-center text-sm text-muted">End of the questions. Check the list on the right, then press Submit.</p>
+        </div>
+        <div class="max-lg:hidden"><div class="sticky top-[88px]">${navigatorCard(at, qs)}</div></div>
+      </div>
+    </div></div>`;
+  timerHandle = setInterval(tick, 250);
+}
+function refreshExam() {
+  if (!cur) return;
+  const { a, at } = cur;
+  const qs = a.questions;
+  for (const el of document.querySelectorAll('[data-hook="save"]')) el.innerHTML = saveStatusHtml(at, qs);
+  for (const el of document.querySelectorAll('[data-hook="answered"]')) el.textContent = `${answeredCount(at, qs)} of ${qs.length} answered`;
+  for (const el of document.querySelectorAll('[data-hook="chips"]')) el.innerHTML = qs.map((q) => chip(at, q)).join("");
+  for (const el of document.querySelectorAll('[data-hook="progress"]')) el.innerHTML = progressBar(at, qs);
+  for (const q of qs) { const slot = document.querySelector(`[data-qstate="${q.n}"]`); if (slot) slot.innerHTML = qStateHtml(at, q); }
+  const banner = document.querySelector('[data-hook="banner"]');
+  const html = bannerHtml(at);
+  if (banner && banner.dataset.html !== html) { banner.innerHTML = html; banner.dataset.html = html; }
+}
+let lastLow = null;
+function tick() {
+  if (!cur) return;
+  const { at } = cur;
+  const left = at.deadline - Date.now();
+  const low = left <= 5 * 60000;
+  if (low !== lastLow) { const t = document.querySelector('[data-hook="timer"]'); if (t) t.innerHTML = timerHtml(at); lastLow = low; refreshExam(); }
+  const text = document.querySelector('[data-hook="timer-text"]');
+  if (text) text.textContent = fmtLeft(left);
+  if (left <= 0 && at.status === "in_progress") timeUp();
+}
+function timeUp() {
+  const { at } = cur;
+  if (at.cancelled) { at.status = "cancelled"; route(); return; } // bài đã huỷ thì không nộp (FR-041)
+  at.status = "submitting";
+  for (const el of document.querySelectorAll("#app input")) el.disabled = true;
+  closeDialogs();
+  refreshExam();
+  document.querySelector('[data-action="open-submit"]')?.setAttribute("disabled", "");
+  setTimeout(() => { finalize(at, "auto_submitted"); redirect(`#/done/${at.id}`); }, 1800);
+}
+function finalize(at, status) {
+  // Chỉ câu đã lưu mới tính (BR7): câu "Not saved" lúc nộp thì mất.
+  for (const [n, s] of Object.entries(at.saves)) if (s !== "saved") { at.answers[n] = at.confirmed?.[n] ?? (Array.isArray(at.answers[n]) ? [] : ""); at.saves[n] = "saved"; }
+  at.status = status;
+  at.finalizedAt = status === "auto_submitted" ? new Date(at.deadline) : new Date();
+}
+
+/* ---------- Lưu từng câu (giả lập server) ---------- */
+const typingTimers = {};
+function changeAnswer(n, value) {
+  const { at } = cur;
+  at.confirmed = at.confirmed || {};
+  if (at.saves[n] === "saved" || !at.saves[n]) at.confirmed[n] = at.answers[n];
+  at.answers[n] = value;
+  at.saves[n] = "saving";
+  refreshExam();
+  sendSave(at, n);
+}
+function sendSave(at, n) {
+  const sentValue = JSON.stringify(at.answers[n]);
+  setTimeout(() => {
+    if (at.status !== "in_progress") return;
+    if (at.cancelled) { at.saves[n] = "not"; refreshExam(); setTimeout(() => { at.status = "cancelled"; route(); }, 900); return; }
+    if (!S.online) { at.saves[n] = "not"; refreshExam(); return; }
+    if (JSON.stringify(at.answers[n]) !== sentValue) return; // một thay đổi mới hơn đang đi
+    at.saves[n] = "saved";
+    at.confirmed[n] = at.answers[n];
+    at.lastSavedAt = new Date();
+    refreshExam();
+  }, 500 + Math.random() * 400);
+}
+function retryAll() {
+  if (!cur) return;
+  const { at, a } = cur;
+  for (const q of a.questions) if (at.saves[q.n] === "not") { at.saves[q.n] = "saving"; sendSave(at, q.n); }
+  refreshExam();
+}
+
+/* ---------- Hộp nộp bài ---------- */
+function submitDialog() {
+  const { a, at } = cur;
+  const qs = a.questions;
+  const unanswered = qs.filter((q) => !hasValue(at.answers[q.n])).map((q) => q.n);
+  const notSaved = qs.filter((q) => at.saves[q.n] === "not").map((q) => q.n);
+  const list = (ns) => (ns.length > 1 ? `${ns.slice(0, -1).join(", ")} and ${ns.at(-1)}` : `${ns[0]}`);
+  const unansweredText = unanswered.length
+    ? ` Question${unanswered.length > 1 ? "s" : ""} <span class="font-medium text-foreground">${list(unanswered)}</span> ${unanswered.length > 1 ? "have" : "has"} no answer.`
+    : "";
+  return `<div class="dlg-layer" data-dialog="submit">
+    <div class="dlg-scrim" data-close-dialog></div>
+    <div role="alertdialog" aria-modal="true" aria-labelledby="submit-title" aria-describedby="submit-desc" class="dlg-box w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-modal">
+      <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4">
+        <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-background">${ic("send", "size-5 text-foreground")}</div>
+        <h2 id="submit-title" class="text-lg font-semibold">Submit your attempt?</h2>
+        <div id="submit-desc" class="col-span-2 mt-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:mt-0.5">
+          <p class="text-sm/6 text-muted">You answered <span class="font-medium text-foreground">${qs.filter((q) => hasValue(at.answers[q.n]) && at.saves[q.n] !== "not").length} of ${qs.length}</span> questions.${unansweredText} You have <span class="tnum font-medium text-foreground">${fmtLeft(at.deadline - Date.now())}</span> left; after you submit, you cannot change any answer.</p>
+          ${notSaved.length ? `<div class="mt-3 flex gap-2 rounded-lg bg-warning-bg p-3 text-sm/5 text-warning">${ic("cloud-off", "mt-0.5 size-4")}<p>Question${notSaved.length > 1 ? "s" : ""} ${list(notSaved)} ${notSaved.length > 1 ? "are" : "is"} not saved. ${notSaved.length > 1 ? "They" : "It"} will not count unless saving succeeds before you submit.</p></div>` : ""}
+        </div>
+      </div>
+      <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button type="button" class="${btn.secondary}" data-close-dialog data-autofocus>Back to questions</button>
+        <button type="button" class="${btn.primary}" data-action="submit">Submit attempt</button>
+      </div>
+    </div></div>`;
+}
+function submitAttempt(button) {
+  const { at } = cur;
+  if (button.getAttribute("aria-busy")) return;
+  button.setAttribute("aria-busy", "true");
+  for (const el of document.querySelectorAll("#app input")) el.disabled = true; // không đổi được đáp án khi đang nộp
+  setTimeout(() => {
+    if (at.cancelled) { at.status = "cancelled"; closeDialogs(); route(); return; }
+    finalize(at, Date.now() >= at.deadline ? "auto_submitted" : "submitted");
+    closeDialogs();
+    redirect(`#/done/${at.id}`);
+  }, 700);
+}
+
+/* ======================= Màn Đã nộp (phương án A) ======================= */
+function renderDone(id) {
+  cur = null;
+  const a = byId(id);
+  const at = S.attempts[id];
+  const app = document.getElementById("app");
+  if (!a || !at || at.status === "in_progress") { redirect(at ? `#/attempt/${id}` : "#/assessments"); return; }
+  const auto = at.status === "auto_submitted";
+  const cancelled = at.status === "cancelled";
+  const head = cancelled
+    ? { icon: "ban", tone: "bg-error-bg text-error", title: "Attempt cancelled", text: "This assessment was cancelled. The attempt counts as used and is not graded." }
+    : auto
+    ? { icon: "alarm-clock-check", tone: "bg-success-bg text-success", title: "Submitted automatically", text: `The time ran out, so the answers saved until ${fmtTime(new Date(at.deadline))} were submitted.` }
+    : { icon: "circle-check", tone: "bg-success-bg text-success", title: "Attempt submitted", text: "Your answers were received. You can no longer change them." };
+  const row = (k, v) => `<div class="grid grid-cols-1 gap-0.5 py-2.5 @sm:grid-cols-[140px_minmax(0,1fr)] @sm:gap-3"><dt class="text-sm text-muted">${k}</dt><dd class="text-sm text-pretty">${v}</dd></div>`;
+  app.innerHTML = `<div class="min-h-dvh bg-background">${simpleTopbar()}<div class="p-4 pt-10 sm:p-6 sm:pt-16">
+    <div class="mx-auto max-w-lg rounded-2xl border border-border bg-surface p-6 sm:p-8">
+      <div class="text-center">
+        <div class="mx-auto flex size-12 items-center justify-center rounded-full ${head.tone}">${ic(head.icon, "size-6")}</div>
+        <div class="mt-4"><h1 class="text-lg font-semibold">${head.title}</h1><p class="mt-1 text-sm/6 text-muted">${head.text}</p></div>
+      </div>
+      <dl class="@container mt-5 divide-y divide-border border-y border-border text-left">
+        ${row("Assessment", `<span class="font-medium">${a.title}</span>`)}
+        ${row("Class", `${a.cls} · ${a.kind}`)}
+        ${row(cancelled ? "Cancelled at" : "Submitted at", `<span class="tnum">${fmtDateTime(at.finalizedAt || new Date())}</span>`)}
+        ${row("Answered", `<span class="tnum">${answeredCount(at, a.questions)} of ${a.questions.length} questions</span>`)}
+        ${row("Attempt", `<span class="tnum">${at.number} of ${a.allowed}</span>`)}
+      </dl>
+      ${cancelled ? "" : `<p class="mt-4 text-center text-sm/6 text-muted">Your score appears here when the lecturer publishes the results.</p>`}
+      <div class="mt-6 flex justify-center"><a href="#/assessments" class="${btn.primary}">Back to assessments</a></div>
+    </div></div></div>`;
+}
+
+/* ======================= Hộp thoại ======================= */
+function showDialog(html) {
+  const host = document.getElementById("dialogs");
+  host.innerHTML = html;
+  const layer = host.querySelector(".dlg-layer");
+  requestAnimationFrame(() => requestAnimationFrame(() => { layer.setAttribute("data-open", ""); layer.querySelector("[data-autofocus]")?.focus(); }));
+}
+function closeDialogs() {
+  for (const l of document.querySelectorAll(".dlg-layer[data-open]")) {
+    l.removeAttribute("data-open");
+    setTimeout(() => { if (!l.hasAttribute("data-open")) l.remove(); }, 160);
+  }
+}
+
+/* ======================= Sự kiện ======================= */
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  const action = t.closest("[data-action]");
+  if (action && !action.disabled) {
+    const kind = action.dataset.action;
+    if (kind === "open-rules") showDialog(rulesDialog(byId(action.dataset.id), false));
+    if (kind === "start") startAttempt(action.dataset.id, action);
+    if (kind === "open-submit" && cur) showDialog(submitDialog());
+    if (kind === "submit") submitAttempt(action);
+    if (kind === "retry-list") { S.listMode = "normal"; route(); }
+    return;
+  }
+  if (t.closest("[data-close-dialog]")) closeDialogs();
+  if (t.closest("[data-menu]")) document.body.toggleAttribute("data-menu-open");
+  if (t.closest("[data-menu-close]")) document.body.removeAttribute("data-menu-open");
+  const goto = t.closest("[data-goto]");
+  if (goto) { e.preventDefault(); document.getElementById(`q-${goto.dataset.goto}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
+document.addEventListener("change", (e) => {
+  if (!cur) return;
+  const card = e.target.closest("[data-q]");
+  if (!card || e.target.type === "text") return;
+  const n = Number(card.dataset.q);
+  const q = cur.a.questions.find((x) => x.n === n);
+  const value = q.t === "multi" ? [...card.querySelectorAll("input:checked")].map((i) => Number(i.value)) : [Number(e.target.value)];
+  changeAnswer(n, value);
+});
+// Ô điền từ: lưu 800 ms sau phím cuối và khi rời ô (plan 007, D9)
+document.addEventListener("input", (e) => {
+  if (!cur || e.target.type !== "text") return;
+  const n = Number(e.target.closest("[data-q]").dataset.q);
+  clearTimeout(typingTimers[n]);
+  typingTimers[n] = setTimeout(() => changeAnswer(n, e.target.value), 800);
+});
+document.addEventListener("focusout", (e) => {
+  if (!cur || e.target.type !== "text") return;
+  const n = Number(e.target.closest("[data-q]").dataset.q);
+  if (typingTimers[n]) { clearTimeout(typingTimers[n]); typingTimers[n] = null; if (JSON.stringify(cur.at.answers[n] || "") !== JSON.stringify(e.target.value)) changeAnswer(n, e.target.value); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  closeDialogs();
+  document.body.removeAttribute("data-menu-open");
+  setProto(false);
+});
+// Rời trang khi còn câu "Saving" hay "Not saved" thì trình duyệt hỏi lại (AC-007-US2-11)
+addEventListener("beforeunload", (e) => {
+  if (!cur || cur.at.status !== "in_progress") return;
+  if (["saving", "not"].includes(overallSave(cur.at, cur.a.questions))) { e.preventDefault(); e.returnValue = ""; }
+});
+// Quay lại cửa sổ: lấy lại trạng thái lượt làm (bài bị huỷ thì hiện ngay)
+addEventListener("focus", () => { if (cur?.at.cancelled) { cur.at.status = "cancelled"; route(); } });
+
+/* ======================= Bảng điều khiển bản mẫu ======================= */
+const proto = document.getElementById("proto");
+function setProto(open) { proto.toggleAttribute("data-open", open); document.getElementById("proto-toggle").setAttribute("aria-expanded", String(open)); }
+document.getElementById("proto-toggle").addEventListener("click", () => { renderProto(); setProto(!proto.hasAttribute("data-open")); });
+document.addEventListener("click", (e) => { if (!proto.contains(e.target)) setProto(false); });
+function renderProto() {
+  const item = (key, iconName, label, on) => `<button type="button" data-proto="${key}" class="flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-left text-sm text-neutral-700 outline-hidden hover:bg-neutral-100">${ic(iconName, "size-4 text-neutral-500")}<span class="flex-1">${label}</span>${on === undefined ? "" : `<span class="text-xs ${on ? "font-medium text-neutral-900" : "text-neutral-400"}">${on ? "On" : "Off"}</span>`}</button>`;
+  const inAttempt = Boolean(cur);
+  document.getElementById("proto-actions").innerHTML = [
+    item("offline", S.online ? "wifi" : "wifi-off", "Connection lost", !S.online),
+    inAttempt ? item("five", "timer", "Set 5:10 left") : "",
+    inAttempt ? item("ten", "alarm-clock", "Set 10 s left") : "",
+    inAttempt ? item("cancel", "ban", "Lecturer cancels this assessment") : "",
+    item("refuse", "circle-slash", "Next Start is refused", S.refuseNextStart),
+    `<div class="my-1 border-t border-neutral-200"></div>`,
+    item("list-empty", "inbox", "List: empty", S.listMode === "empty"),
+    item("list-error", "circle-alert", "List: load error", S.listMode === "error"),
+    item("not-allowed", "lock", "Open someone else's attempt"),
+    item("reset", "rotate-ccw", "Reset prototype"),
+  ].join("");
+}
+document.getElementById("proto-actions").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-proto]");
+  if (!b) return;
+  const k = b.dataset.proto;
+  if (k === "offline") { S.online = !S.online; if (S.online) retryAll(); }
+  if (k === "five" && cur) { cur.at.deadline = Date.now() + 310000; lastLow = null; }
+  if (k === "ten" && cur) { cur.at.deadline = Date.now() + 10000; lastLow = null; }
+  if (k === "cancel" && cur) { cur.at.cancelled = true; cur.a.state = "cancelled"; }
+  if (k === "refuse") S.refuseNextStart = !S.refuseNextStart;
+  if (k === "list-empty") { S.listMode = S.listMode === "empty" ? "normal" : "empty"; go("#/assessments"); }
+  if (k === "list-error") { S.listMode = S.listMode === "error" ? "normal" : "error"; go("#/assessments"); }
+  if (k === "not-allowed") go("#/attempt/someone-else");
+  if (k === "reset") { history.replaceState(null, "", location.pathname + "#/assessments"); location.reload(); return; }
+  renderProto();
+});
+
+route();
+</script>
+</body>
+</html>
