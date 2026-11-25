@@ -14,9 +14,9 @@ Tổng cộng 38 bảng, 291 cột (86 cột được NULL), 21 kiểu ENUM và 
 | Thuộc tính thường | Một cột | |
 | Thuộc tính phức hợp | Mỗi thành phần một cột, bỏ tên gộp | `file` thành `storage_key`, `file_name`, `mime_type`, `size_bytes` |
 | Thuộc tính dẫn xuất (nét đứt) | Không thành cột, tính bằng view | `max_total` trong `v_assessment_totals` |
-| Thực thể yếu | FK tới thực thể chủ, UNIQUE (chủ, khóa riêng phần); khóa chính là `id` thay thế | `material_versions` có UNIQUE (`material_id`, `version_no`); `material_publication_versions` không có UNIQUE vì khóa riêng phần là giờ đổi do server gán |
+| Thực thể yếu | FK tới thực thể chủ, UNIQUE (chủ, khóa riêng phần); khóa chính là `id` thay thế | `material_versions` có UNIQUE (`material_id`, `version_no`) |
 | Thực thể liên kết, quan hệ N:M | Một bảng riêng: hai FK cộng thuộc tính của quan hệ | `enrollments`, `attempts`; `granted to` thành `user_roles` |
-| Quan hệ 1:N | Cột FK ở phía `n`, `NOT NULL` khi dòng phía `n` bắt buộc có dòng phía `1` | `classes.course_id` |
+| Quan hệ 1:N | Cột FK ở phía `n`, `NOT NULL` khi dòng phía `n` bắt buộc có dòng phía `1` | `classes.course_id`; `material_publication_versions.publication_id` (`has history`) |
 | Quan hệ phía (0,1) | FK được NULL; thành bảng riêng nếu cột NULL gây phụ thuộc bắc cầu | `results.review_request_id`; `applies to` thành `exception_attempts` |
 | Quan hệ (0,1)–(0,1) | FK có UNIQUE | `assessments.replaces_assessment_id`, `departments.leader_id` |
 | Chuyên biệt hóa (`is a`) | Khóa chính của bảng con cũng là FK tới bảng cha | `student_profiles.user_id`, `lecturer_profiles.user_id` |
@@ -73,6 +73,8 @@ Từ 2026-11-12 (BR22) `users.password_hash` được NULL: sinh viên và giả
 | `question_versions` | QuestionVersion | `id` | `question_id` → `questions.id`; 2 cột `*_by` | (`id`, `question_id`); (`question_id`, `version_no`) |
 | `question_options` | QuestionOption | `id` | `question_version_id` → `question_versions.id` | (`question_version_id`, `position`) |
 | `question_accepted_answers` | AcceptedAnswer | `id` | `question_version_id` → `question_versions.id` | (`question_version_id`, `answer_text`) |
+
+Từ 2026-11-26 PublicationVersion là thực thể thường, không còn là thực thể yếu, nên `material_publication_versions` map như mọi thực thể: khóa chính `id`, quan hệ `has history` thành FK `publication_id` `NOT NULL`, không cần UNIQUE. `changed_at` không làm khóa riêng phần được: trigger gán `statement_timestamp()`, nên các dòng của một publication thêm trong cùng một câu lệnh có cùng giờ; dòng mới nhất xét `changed_at` rồi `id`. Bảng không đổi.
 
 ### Lược đồ 3: đề kiểm tra
 

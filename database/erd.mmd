@@ -403,7 +403,7 @@ erDiagram
     materials ||--o{ material_versions : "has version"
     classes ||--o{ material_publications : "publishes"
     material_versions ||..o{ material_publications : "published as"
-    material_publications ||--|{ material_publication_versions : "has version history"
+    material_publications ||..|{ material_publication_versions : "has version history"
     material_versions ||..o{ material_publication_versions : "recorded in"
 
     courses ||--o{ question_banks : "has"

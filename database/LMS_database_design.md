@@ -44,7 +44,7 @@ Ký hiệu loại: **M** là thực thể mạnh, **Y** là thực thể yếu (
 | 13 | `materials` | Học liệu của học phần (đề cương là một loại học liệu) | M | ER4 |
 | 14 | `material_versions` | Phiên bản file hoặc liên kết | Y | ER4 |
 | 15 | `material_publications` | Công bố học liệu cho lớp, theo chương hoặc tuần | LK | ER4 |
-| 16 | `material_publication_versions` | Lịch sử các phiên bản đã công bố của một publication | Y | ER4 |
+| 16 | `material_publication_versions` | Lịch sử các phiên bản đã công bố của một publication | M | ER4 |
 | **Nhóm 4** | **Ngân hàng câu hỏi** | | | |
 | 17 | `question_banks` | Ngân hàng câu hỏi của học phần | M | ER5 |
 | 18 | `question_bank_grants` | Quyền dùng ngân hàng được cấp tường minh cho giảng viên | LK | ER5 |
@@ -151,7 +151,7 @@ erDiagram
     materials ||--o{ material_versions : "has version"
     classes ||--o{ material_publications : "publishes"
     material_versions ||..o{ material_publications : "published as"
-    material_publications ||--|{ material_publication_versions : "has version history"
+    material_publications ||..|{ material_publication_versions : "has version history"
     material_versions ||..o{ material_publication_versions : "recorded in"
     courses ||--o{ question_banks : "has"
     question_banks ||--o{ question_bank_grants : "shared via"

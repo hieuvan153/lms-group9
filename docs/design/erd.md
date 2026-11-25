@@ -8,7 +8,7 @@ Chữ trên hình (tên quan hệ, chú giải, ràng buộc) viết bằng ti�
 
 Từ 2026-11-11 hình vẽ đúng ký hiệu trong slide *Entity Relationship Model* của môn Database, không dùng (min,max), viền đôi hay ký hiệu thực thể liên kết như bản ngày 03/11.
 
-- Chữ nhật là tập thực thể, thoi là quan hệ, elip là thuộc tính; gạch chân là khóa. Thực thể phiên bản và lịch sử gạch chân khóa trong phạm vi thực thể chủ
+- Chữ nhật là tập thực thể, thoi là quan hệ, elip là thuộc tính; gạch chân là khóa. Khóa riêng phần của thực thể yếu (`version_no`, `position`, `answer_text`) cũng gạch chân, là khóa trong phạm vi thực thể chủ
 - Elip có elip con: thuộc tính phức hợp. Elip nét đứt: thuộc tính dẫn xuất
 - `1`, `n`, `m` đặt cạnh thực thể: một dòng ở đầu `1` ứng với nhiều dòng ở đầu `n`; quan hệ n–m ghi `n` và `m`
 - Ký hiệu này không thể hiện được tham gia bắt buộc hay tùy chọn. Quy ước: dòng ở đầu `n` luôn có dòng ở đầu `1`, trừ các trường hợp ghi trong hộp ghi chú của từng hình
@@ -51,7 +51,7 @@ Từ 2026-11-11 hình vẽ đúng ký hiệu trong slide *Entity Relationship Mo
 
 - **MaterialVersion, QuestionVersion** là thực thể yếu, khóa riêng phần `version_no`: sửa nội dung thì tạo phiên bản mới (ER4, ER5). Phiên bản câu hỏi do một giảng viên khác người soạn duyệt (BR17, chốt ngày 2026-11-12)
 - **MaterialPublication** nối phiên bản với lớp. Danh tính là cặp (lớp, học liệu); phiên bản đang công bố đổi được một cách tường minh
-- **PublicationVersion** (thêm ngày 2026-11-11): thực thể yếu của MaterialPublication, khóa riêng phần `changed_at`. Mỗi lần đổi phiên bản công bố thêm một dòng qua `has history`, dòng đó `records` một MaterialVersion; dòng mới nhất luôn là phiên bản đang công bố (ER4)
+- **PublicationVersion** (thêm ngày 2026-11-11, sửa ngày 2026-11-26): thực thể thường, khóa `id`, như EnrollmentStatusHistory ở ERD 1. Không là thực thể yếu khóa riêng phần `changed_at` được vì nhiều dòng của một publication có thể trùng `changed_at`: trigger gán giờ bắt đầu câu lệnh, nên các dòng thêm trong cùng một câu lệnh cùng giờ. Mỗi lần đổi phiên bản công bố thêm một dòng qua `has history` (mỗi dòng thuộc đúng một MaterialPublication), dòng đó `records` một MaterialVersion; dòng mới nhất (xét `changed_at` rồi `id`) luôn là phiên bản đang công bố (ER4)
 - Một học liệu hay câu hỏi có thể chưa có phiên bản nào, điều này ghi trong hộp ghi chú vì ký hiệu 1–n không thể hiện được
 - **QuestionBankGrant**: quyền vào ngân hàng cấp riêng cho từng giảng viên, không suy ra từ phân công lớp (ER5)
 - **QuestionOption, AcceptedAnswer**: phương án và đáp án điền khuyết là thuộc tính đa trị nên tách thành thực thể yếu. Từ 2026-11-24 (SCR-1) có dạng câu nhiều đáp án: câu một đáp án có đúng 1 phương án đúng, câu nhiều đáp án có từ 1 phương án đúng trở lên (ghi ở hộp ghi chú, mục 3)
@@ -106,3 +106,4 @@ Từ 2026-11-11 hình vẽ đúng ký hiệu trong slide *Entity Relationship Mo
 - Ngày 2026-11-12 sinh lại hình sau khi sửa schema theo sáu quyết định nghiệp vụ của nhóm (đăng nhập Microsoft, duyệt câu hỏi, phạm vi duyệt đề, thi bù, lớp đã đóng chỉ đọc; chi tiết ở [Lược đồ quan hệ](relational-schema.md)). ERD 1 thêm thuộc tính `must_change_password` cho User và ràng buộc 6 trong hộp ghi chú; ERD 2, 3, 4 chỉ đổi chữ trong hộp ghi chú (ERD 3 cao thêm 22 px, hộp ghi chú ERD 4 dời lên 22 px). ERD 0, 5, 6 không đổi. Script báo 0 lỗi cho cả 14 hình; đã mở PNG của ERD 1, 2, 3, 4 để xem: chữ đọc được, không có hình đè nhau. File `.drawio` mới chưa mở lại trong draw.io
 
 - Ngày 2026-11-24 sinh lại hình sau thay đổi schema SCR-1 (dạng câu nhiều đáp án): ERD 4 thêm quan hệ `ticks` và mục ghi chú 7; ERD 2 sửa mục ghi chú 3; ERD tổng quan thêm `ticks` (mô hình giờ có ba cặp đường phải cắt nhau). ERD 1, 3, 5, 6 giống hệt bản cũ; script báo 0 lỗi cho cả 14 hình
+- Ngày 2026-11-26 sinh lại hình theo góp ý review PR #27: PublicationVersion thành thực thể thường, khóa `id`. ERD 2 thêm thuộc tính `id` (gạch chân), `changed_at` thôi gạch chân, mục ghi chú 5 ghi rõ dòng mới nhất xét `changed_at` rồi `id`. Dòng chú giải về gạch chân đổi ở cả 6 ERD (bỏ "history entities", nêu `version_no`, `position`, `answer_text`), nên ERD 1, 3, 4, 5, 6 chỉ đổi đúng dòng chữ đó. ERD 0 và cả 7 lược đồ quan hệ giống hệt bản cũ (bảng không đổi); script báo 0 lỗi cho cả 14 hình. Đã mở PNG ERD 2 và ERD 0: chữ đọc được, không có hình đè nhau. File `.drawio` mới chưa mở lại trong draw.io

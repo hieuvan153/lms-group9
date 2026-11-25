@@ -289,7 +289,8 @@ CREATE TABLE material_publications (
 );
 CREATE INDEX ix_material_publications_version ON material_publications (material_version_id);
 
--- Thực thể yếu của material_publications: lịch sử các phiên bản đã công bố cho lớp
+-- Lịch sử các phiên bản đã công bố cho lớp của một material_publications; thực thể thường, khóa id
+-- ((publication_id, changed_at) không duy nhất: changed_at là giờ bắt đầu câu lệnh)
 -- (ER4: đổi sang phiên bản mới là thao tác tường minh và giữ lịch sử). Mỗi lần gán/đổi
 -- material_publications.material_version_id phải thêm một dòng ở đây trong cùng giao dịch;
 -- dòng mới nhất luôn khớp phiên bản đang công bố (trigger hoãn ở file 02). Chỉ ghi thêm.

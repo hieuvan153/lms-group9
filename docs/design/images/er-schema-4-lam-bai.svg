@@ -130,7 +130,7 @@
 <rect x="30" y="923" width="1000" height="402" fill="#fafafa" stroke="#bbbbbb"/>
 <text x="44" y="945" font-weight="bold">ERD 4: attempts (BP4, ER8, ER11)</text>
 <text x="44" y="967" font-size="13">Rectangle: entity set. Diamond: relationship. Oval: attribute</text>
-<text x="44" y="989" font-size="13">Underline: key (version and history entities: key within the owner)</text>
+<text x="44" y="989" font-size="13">Underline: key (version_no, position, answer_text: key within the owner)</text>
 <text x="44" y="1011" font-size="13">Oval with sub-ovals: composite attribute</text>
 <text x="44" y="1033" font-size="13">1, n, m: one row at the 1 end relates to many rows at the n end</text>
 <text x="44" y="1055" font-size="13">Unless listed below, a row at the n end always has its 1-end row</text>
