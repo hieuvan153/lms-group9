@@ -22,7 +22,7 @@ import { UpdateAssessmentItemDto } from './dto/update-assessment-item.dto.js';
 import { UpdateAssessmentDto } from './dto/update-assessment.dto.js';
 
 /** An id that is not a UUID answers 403, as an unknown class or assessment does. */
-const Id = (name: string) =>
+export const Id = (name: string) =>
   Param(name, new ParseUUIDPipe({ exceptionFactory: () => notAllowed() }));
 
 /**
