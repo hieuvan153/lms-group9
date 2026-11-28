@@ -2,7 +2,13 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, http } from '../../shared/api/http';
-import { assessment, classDetail } from '../../test/assessment-fixtures';
+import {
+  approval,
+  assessment,
+  classDetail,
+  lecturerThree,
+  midterm,
+} from '../../test/assessment-fixtures';
 import { renderWithProviders } from '../../test/render';
 import type { AssessmentDetail } from './api';
 import { AssessmentEditorPage } from './AssessmentEditorPage';
@@ -155,5 +161,107 @@ describe('AssessmentEditorPage', () => {
         'This is the order for lecturers, reviews and exports. Students see the questions in a shuffled order.',
       ),
     ).toBeInTheDocument();
+  });
+
+  it('AC-006-US3-01 offers "Submit for approval" on a draft midterm, also to a supporting lecturer', async () => {
+    renderEditor(midterm({ myClassRole: 'supporting' }));
+    vi.mocked(http.post).mockResolvedValue({ data: approval() });
+    await pageLoaded('Midterm exam');
+
+    expect(
+      screen.queryByRole('button', { name: 'Withdraw from approval' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Return to draft' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Submit for approval' }));
+
+    await waitFor(() =>
+      expect(http.post).toHaveBeenCalledWith('/assessments/a2/approval-requests'),
+    );
+  });
+
+  it('AC-006-US3-07 offers no approval action on a weekly quiz', async () => {
+    renderEditor(assessment());
+    await pageLoaded();
+
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Submit for approval' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Withdraw from approval' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Return to draft' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Approval history' })).not.toBeInTheDocument();
+  });
+
+  it('AC-006-US3-05 shows a pending exam read-only, waiting for the lead lecturer', async () => {
+    renderEditor(
+      midterm({ status: 'pending_approval', myClassRole: 'supporting', approvals: [approval()] }),
+    );
+    await pageLoaded('Midterm exam');
+
+    expect(screen.getByText(/Waiting for the lead lecturer\./)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Withdraw from approval' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Submit for approval' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add questions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
+  });
+
+  it('AC-006-US3-10 withdraws a pending exam after the confirmation', async () => {
+    const pending = midterm({ status: 'pending_approval', approvals: [approval()] });
+    renderEditor(pending);
+    vi.mocked(http.post).mockResolvedValue({
+      data: { ...pending, status: 'draft', approvals: [approval({ withdrawn: true })] },
+    });
+    await pageLoaded('Midterm exam');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Withdraw from approval' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Withdraw from approval' });
+    expect(
+      within(dialog).getByText(
+        "The exam returns to draft and leaves the lead lecturer's list. Submit it again when it is ready.",
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Withdraw' }));
+
+    await waitFor(() =>
+      expect(http.post).toHaveBeenCalledWith('/assessments/a2/withdraw-from-approval'),
+    );
+  });
+
+  it('AC-006-US3-13 offers "Withdraw from approval" only to a lecturer of the class', async () => {
+    renderEditor(
+      midterm({ status: 'pending_approval', myClassRole: null, approvals: [approval()] }),
+    );
+    await pageLoaded('Midterm exam');
+
+    expect(
+      screen.queryByRole('button', { name: 'Withdraw from approval' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('AC-006-US3-06 offers "Return to draft" on an approved exam and names who approved it', async () => {
+    renderEditor(
+      midterm({
+        status: 'approved',
+        myClassRole: 'supporting',
+        approvals: [
+          approval({
+            status: 'approved',
+            decidedBy: lecturerThree,
+            decidedAt: '2026-11-27T03:00:00.000Z',
+          }),
+        ],
+      }),
+    );
+    vi.mocked(http.post).mockResolvedValue({ data: midterm() });
+    await pageLoaded('Midterm exam');
+
+    expect(
+      screen.getByText(/Approved by Lecturer Three · 2026-11-27 10:00:00\. Return it to draft/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Submit for approval' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Return to draft' }));
+
+    await waitFor(() => expect(http.post).toHaveBeenCalledWith('/assessments/a2/return-to-draft'));
   });
 });

@@ -6,9 +6,11 @@ import {
   ASSESSMENT_PURPOSE_LABELS,
   AssessmentDetail,
   AssessmentSettingsRequest,
+  isExam,
   useAssessment,
   useUpdateAssessment,
 } from './api';
+import { ApprovalHistoryPanel } from './ApprovalHistoryPanel';
 import { AssessmentActions } from './AssessmentActions';
 import { AssessmentItemsTable } from './AssessmentItemsTable';
 import { AssessmentSettingsForm } from './AssessmentSettingsForm';
@@ -118,6 +120,7 @@ function Editor({ assessment: a, classDetail }: EditorProps) {
 
         <aside className="space-y-6 min-w-0">
           {(a.status === 'draft' || a.status === 'approved') && <ReadinessPanel assessment={a} />}
+          {isExam(a.purpose) && <ApprovalHistoryPanel approvals={a.approvals} />}
         </aside>
       </div>
 
@@ -212,6 +215,14 @@ function stateNotice(a: AssessmentDetail): string | null {
       return `This assessment is published. Its questions and settings are frozen. Published by ${
         a.publishedBy?.fullName ?? '—'
       } · ${formatDateTime(a.publishedAt)}.`;
+    case 'pending_approval':
+      return 'Waiting for the lead lecturer. Its questions and settings cannot be changed while the exam is under approval.';
+    case 'approved': {
+      const decision = a.approvals.find((r) => r.status === 'approved');
+      return `Approved by ${decision?.decidedBy?.fullName ?? 'the lead lecturer'} · ${formatDateTime(
+        decision?.decidedAt,
+      )}. Return it to draft to change it; it then needs a new approval.`;
+    }
     case 'cancelled':
       return 'This assessment is cancelled. Nothing can be changed.';
     default:

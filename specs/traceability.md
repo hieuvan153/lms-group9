@@ -695,20 +695,20 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-006-US2-07 | US2 | – | publish twice | `assessment-publish.api-spec.ts` "assessments_status_transition" | – |
 | AC-006-US2-08 | US2 | BR4, BR17 | version retired later | `assessment-publish.api-spec.ts` "retired after publication" | – |
 | AC-006-US2-09 | US2 | BR15 | audit | `assessment-audit.api-spec.ts` "publish" | – |
-| AC-006-US3-01 | US3 | BR21 | submit | `assessment-approvals.api-spec.ts` "submit"; `exam-approval.spec.ts` | – |
-| AC-006-US3-02 | US3 | BR21 | approve | `assessment-approvals.api-spec.ts` "approve" | – |
-| AC-006-US3-03 | US3 | BR21 | reject with reason | `assessment-approvals.api-spec.ts` "reject"; `exam-approval.spec.ts` | – |
-| AC-006-US3-04 | US3 | BR21 | not the lead lecturer | `assessment-approvals.api-spec.ts` "403"; `assessment-policy.service.spec.ts` | – |
-| AC-006-US3-05 | US3 | BR21 | locked under approval | `assessment-approvals.api-spec.ts` "locked" | – |
-| AC-006-US3-06 | US3 | BR21 | return to draft, new approval | `assessment-approvals.api-spec.ts` "return to draft" | – |
-| AC-006-US3-07 | US3 | BR21 | quiz not submitted | `assessment-approvals.api-spec.ts` "assessment_approvals_exam_only" | – |
+| AC-006-US3-01 | US3 | BR21 | submit | `assessment-approvals.api-spec.ts` "submit"; `exam-approval.spec.ts`; `ApprovalHistoryPanel.test.tsx` "pending request"; `AssessmentEditorPage.test.tsx` "Submit for approval"; `ExamApprovalsPage.test.tsx` "lists the pending requests" | – |
+| AC-006-US3-02 | US3 | BR21 | approve | `assessment-approvals.api-spec.ts` "approve"; `ApprovalHistoryPanel.test.tsx` "decisions"; `ExamReviewPage.test.tsx` "approves"; `ExamApprovalsPage.test.tsx` "filter" | – |
+| AC-006-US3-03 | US3 | BR21 | reject with reason | `assessment-approvals.api-spec.ts` "reject"; `exam-approval.spec.ts`; `ApprovalHistoryPanel.test.tsx` "rejection with its reason"; `ExamReviewPage.test.tsx` "Reject" | – |
+| AC-006-US3-04 | US3 | BR21 | not the lead lecturer | `assessment-approvals.api-spec.ts` "403"; `assessment-policy.service.spec.ts`; `ExamApprovalsPage.test.tsx` "no exam is waiting"; `ExamReviewPage.test.tsx` "Not allowed" | – |
+| AC-006-US3-05 | US3 | BR21 | locked under approval | `assessment-approvals.api-spec.ts` "locked"; `AssessmentEditorPage.test.tsx` "pending exam read-only" | – |
+| AC-006-US3-06 | US3 | BR21 | return to draft, new approval | `assessment-approvals.api-spec.ts` "return to draft"; `AssessmentEditorPage.test.tsx` "Return to draft" | – |
+| AC-006-US3-07 | US3 | BR21 | quiz not submitted | `assessment-approvals.api-spec.ts` "assessment_approvals_exam_only"; `AssessmentEditorPage.test.tsx` "no approval action on a weekly quiz" | – |
 | AC-006-US3-08 | US3 | BR21 | incomplete exam | `assessment-approvals.api-spec.ts` "assessments_have_items", "ck_assessments_publish_ready" | – |
-| AC-006-US3-09 | US3 | – | decided twice | `assessment-approvals.api-spec.ts` "assessment_approvals_final", "parallel decisions" | – |
-| AC-006-US3-10 | US3 | BR21 | withdraw | `assessment-approvals.api-spec.ts` "withdraw"; `ApprovalHistoryPanel.test.tsx`; `assessment-audit.api-spec.ts` | – |
+| AC-006-US3-09 | US3 | – | decided twice | `assessment-approvals.api-spec.ts` "assessment_approvals_final", "parallel decisions"; `ExamReviewPage.test.tsx` "decided" | – |
+| AC-006-US3-10 | US3 | BR21 | withdraw | `assessment-approvals.api-spec.ts` "withdraw"; `ApprovalHistoryPanel.test.tsx`; `assessment-audit.api-spec.ts`; `AssessmentEditorPage.test.tsx` "withdraws" | – |
 | AC-006-US3-11 | US3 | BR21 | submit again after a withdrawal | `assessment-approvals.api-spec.ts` "submit again" | – |
 | AC-006-US3-12 | US3 | BR21 | withdrawn request not decided | `assessment-approvals.api-spec.ts` "assessment_approvals_state", "withdrawal against decision"; `ExamReviewPage.test.tsx` | – |
 | AC-006-US3-13 | US3 | BR21 | withdraw refused | `assessment-approvals.api-spec.ts` "withdraw wrong state", "403"; `AssessmentEditorPage.test.tsx` | – |
-| AC-006-US3-14 | US3 | BR21 | lead lecturer reads the keys without assignment or bank permission | `assessment-approvals.api-spec.ts` "reads the exam with its answer keys", "never submitted 403" (T031) | – |
+| AC-006-US3-14 | US3 | BR21 | lead lecturer reads the keys without assignment or bank permission | `assessment-approvals.api-spec.ts` "reads the exam with its answer keys", "never submitted 403" (T031); `ExamReviewPage.test.tsx` "answer keys" | – |
 | AC-006-US4-01 | US4 | BR4 | record window | `exam-windows.api-spec.ts` "record" | – |
 | AC-006-US4-02 | US4 | BR4 | times outside | `exam-windows.api-spec.ts` "lecturer times" | – |
 | AC-006-US4-03 | US4 | BR4 | window does not contain times | `exam-windows.api-spec.ts` "ck_assessments_in_window"; `exam-approval.spec.ts` | – |

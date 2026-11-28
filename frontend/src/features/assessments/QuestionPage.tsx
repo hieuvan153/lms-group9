@@ -181,7 +181,8 @@ function VersionCard({ version, mayApprove, isAuthor }: VersionCardProps) {
   );
 }
 
-function AnswerKeyView({ version }: { version: QuestionVersion }) {
+/** The answer key of a version; also shown on the review page of an exam (feature 006). */
+export function AnswerKeyView({ version }: { version: QuestionVersion }) {
   if (version.questionType === 'fill_blank') {
     return (
       <div>

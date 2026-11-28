@@ -4,6 +4,8 @@ import { RequireRole } from '../../app/RequireRole';
 import type { ClassTabRoute } from '../classes/api';
 import { AssessmentEditorPage } from './AssessmentEditorPage';
 import { ClassAssessmentsPage } from './ClassAssessmentsPage';
+import { ExamApprovalsPage } from './ExamApprovalsPage';
+import { ExamReviewPage } from './ExamReviewPage';
 import { MyQuestionBanksPage } from './MyQuestionBanksPage';
 import { QuestionBankPage } from './QuestionBankPage';
 import { QuestionBanksAdminPage } from './QuestionBanksAdminPage';
@@ -20,6 +22,9 @@ const lecturerPages: Array<{ path: string; element: React.ReactNode }> = [
   // Feature 006 (plan D10): the editor is for the lecturers of the class; the API answers 403
   // to everyone else, shown as "Not allowed".
   { path: 'assessments/:assessmentId/edit', element: <AssessmentEditorPage /> },
+  // Lead lecturers: the API lists the requests of the subject groups they lead (plan D10).
+  { path: 'exam-approvals', element: <ExamApprovalsPage /> },
+  { path: 'exam-approvals/:assessmentId', element: <ExamReviewPage /> },
 ];
 
 /**

@@ -621,3 +621,87 @@ export function usePublishAssessment() {
     onSuccess: (data) => setAssessment(qc, data),
   });
 }
+
+// --- Feature 006 US3: approval of midterm and final exams ---
+
+export type ApprovalFilter = ApprovalStatus | 'all';
+
+function invalidateApprovals(qc: ReturnType<typeof useQueryClient>, assessmentId: string): void {
+  void qc.invalidateQueries({ queryKey: ['assessment', assessmentId] });
+  void qc.invalidateQueries({ queryKey: ['class-assessments'] });
+  void qc.invalidateQueries({ queryKey: ['assessment-approvals'] });
+}
+
+export function useSubmitForApproval() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (assessmentId: string) => {
+      const res = await http.post<ApprovalRequest>(
+        `/assessments/${assessmentId}/approval-requests`,
+      );
+      return res.data;
+    },
+    onSuccess: (_data, assessmentId) => invalidateApprovals(qc, assessmentId),
+  });
+}
+
+export function useWithdrawFromApproval() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (assessmentId: string) => {
+      const res = await http.post<AssessmentDetail>(
+        `/assessments/${assessmentId}/withdraw-from-approval`,
+      );
+      return res.data;
+    },
+    onSuccess: (data) => {
+      setAssessment(qc, data);
+      void qc.invalidateQueries({ queryKey: ['assessment-approvals'] });
+    },
+  });
+}
+
+export function useReturnToDraft() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (assessmentId: string) => {
+      const res = await http.post<AssessmentDetail>(`/assessments/${assessmentId}/return-to-draft`);
+      return res.data;
+    },
+    onSuccess: (data) => setAssessment(qc, data),
+  });
+}
+
+/** The requests of the subject groups the caller leads; empty for every other lecturer. */
+export function useApprovalRequests(filter: { status: ApprovalFilter; page?: number }) {
+  return useQuery<PaginatedResult<ApprovalRequest>>({
+    queryKey: ['assessment-approvals', filter],
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const qs = buildQuery({ ...filter, limit: LIST_LIMIT });
+      const res = await http.get<ApprovalRequest[]>(`/assessment-approvals${qs}`);
+      return { items: res.data, meta: res.meta };
+    },
+  });
+}
+
+export function useDecideApproval() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      approvalId,
+      ...body
+    }: {
+      approvalId: string;
+      decision: 'approved' | 'rejected';
+      note?: string;
+    }) => {
+      const res = await http.post<ApprovalRequest>(
+        `/assessment-approvals/${approvalId}/decision`,
+        body,
+      );
+      return res.data;
+    },
+    onSuccess: (data) => invalidateApprovals(qc, data.assessment.id),
+  });
+}

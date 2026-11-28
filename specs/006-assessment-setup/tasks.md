@@ -149,12 +149,12 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ### Frontend for User Story 3
 
-- [ ] T068 [P] [US3] Write the client unit tests `frontend/src/features/assessments/ApprovalHistoryPanel.test.tsx` (labels "Pending", "Withdrawn" for `withdrawn: true`, "Approved", "Rejected" with its reason), cases in `AssessmentEditorPage.test.tsx` ("Submit for approval" only on a draft midterm or final; "Withdraw from approval" only on a pending exam for a viewer with a class role; "Return to draft" only on an approved exam; none of them for a weekly quiz) and `frontend/src/features/assessments/ExamReviewPage.test.tsx` ("Reject" with an empty reason sends nothing and shows the message; with `canDecideApproval` false no action is rendered, and for a withdrawn request the notice "The lecturer withdrew this exam from approval.") → verify: `npx vitest run src/features/assessments` fails for these cases
-- [ ] T038 [P] [US3] Add the hooks `useSubmitForApproval()`, `useWithdrawFromApproval()`, `useReturnToDraft()`, `useApprovalRequests(filter)`, `useDecideApproval()` to `frontend/src/features/assessments/api.ts` → verify: `npm run typecheck`
-- [ ] T039 [US3] Add to `AssessmentEditorPage.tsx`: `ApprovalHistoryPanel.tsx` (requests with submitter, time, decision, decider, reason), "Submit for approval" on a draft midterm or final, "Return to draft" on an approved exam, the state texts "Waiting for the lead lecturer" and "Approved by …" → verify: quickstart.md part C steps 1, 4, 9
-- [ ] T040 [US3] Build `frontend/src/features/assessments/ExamApprovalsPage.tsx` at `/exam-approvals` (pending requests; filter for decided ones; empty state "No exam is waiting for your approval.") → verify: quickstart.md part C steps 5, 16
-- [ ] T041 [US3] Build `frontend/src/features/assessments/ExamReviewPage.tsx` at `/exam-approvals/:assessmentId` (it loads `GET /api/assessments/:assessmentId` and decides with the id of the pending request in `approvals`; a reload shows the same page): the exam read-only with settings, window, questions and answer keys; "Approve"; "Reject" with a required reason; the notice "The lecturer withdrew this exam from approval." and no action when the request is withdrawn → verify: quickstart.md part C steps 6 to 8, 10; T032 passes
-- [ ] T069 [US3] Add to `AssessmentEditorPage.tsx` and `ApprovalHistoryPanel.tsx`: the action "Withdraw from approval" on a pending exam for the lecturers of the class, behind the confirmation of plan D10, and the label "Withdrawn" for a request with `withdrawn: true` → verify: quickstart.md part C steps 20 to 23; T068 passes
+- [x] T068 [P] [US3] Write the client unit tests `frontend/src/features/assessments/ApprovalHistoryPanel.test.tsx` (labels "Pending", "Withdrawn" for `withdrawn: true`, "Approved", "Rejected" with its reason), cases in `AssessmentEditorPage.test.tsx` ("Submit for approval" only on a draft midterm or final; "Withdraw from approval" only on a pending exam for a viewer with a class role; "Return to draft" only on an approved exam; none of them for a weekly quiz) and `frontend/src/features/assessments/ExamReviewPage.test.tsx` ("Reject" with an empty reason sends nothing and shows the message; with `canDecideApproval` false no action is rendered, and for a withdrawn request the notice "The lecturer withdrew this exam from approval.") → verify: `npx vitest run src/features/assessments` fails for these cases
+- [x] T038 [P] [US3] Add the hooks `useSubmitForApproval()`, `useWithdrawFromApproval()`, `useReturnToDraft()`, `useApprovalRequests(filter)`, `useDecideApproval()` to `frontend/src/features/assessments/api.ts` → verify: `npm run typecheck`
+- [x] T039 [US3] Add to `AssessmentEditorPage.tsx`: `ApprovalHistoryPanel.tsx` (requests with submitter, time, decision, decider, reason), "Submit for approval" on a draft midterm or final, "Return to draft" on an approved exam, the state texts "Waiting for the lead lecturer" and "Approved by …" → verify: quickstart.md part C steps 1, 4, 9
+- [x] T040 [US3] Build `frontend/src/features/assessments/ExamApprovalsPage.tsx` at `/exam-approvals` (pending requests; filter for decided ones; empty state "No exam is waiting for your approval.") → verify: quickstart.md part C steps 5, 16
+- [x] T041 [US3] Build `frontend/src/features/assessments/ExamReviewPage.tsx` at `/exam-approvals/:assessmentId` (it loads `GET /api/assessments/:assessmentId` and decides with the id of the pending request in `approvals`; a reload shows the same page): the exam read-only with settings, window, questions and answer keys; "Approve"; "Reject" with a required reason; the notice "The lecturer withdrew this exam from approval." and no action when the request is withdrawn → verify: quickstart.md part C steps 6 to 8, 10; T032 passes
+- [x] T069 [US3] Add to `AssessmentEditorPage.tsx` and `ApprovalHistoryPanel.tsx`: the action "Withdraw from approval" on a pending exam for the lecturers of the class, behind the confirmation of plan D10, and the label "Withdrawn" for a request with `withdrawn: true` → verify: quickstart.md part C steps 20 to 23; T068 passes
 
 **Checkpoint**: a midterm reaches the state "approved"
 
@@ -287,20 +287,20 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 | AC-006-US2-07 | publish twice | `assessment-publish.api-spec.ts` "assessments_status_transition" |
 | AC-006-US2-08 | version retired later | `assessment-publish.api-spec.ts` "retired after publication" |
 | AC-006-US2-09 | audit | `assessment-audit.api-spec.ts` "publish" |
-| AC-006-US3-01 | submit | `assessment-approvals.api-spec.ts` "submit"; `exam-approval.spec.ts` |
-| AC-006-US3-02 | approve | `assessment-approvals.api-spec.ts` "approve" |
-| AC-006-US3-03 | reject with reason | `assessment-approvals.api-spec.ts` "reject"; `exam-approval.spec.ts` |
-| AC-006-US3-04 | not the lead lecturer | `assessment-approvals.api-spec.ts` "403"; `assessment-policy.service.spec.ts` |
-| AC-006-US3-05 | locked under approval | `assessment-approvals.api-spec.ts` "locked" |
-| AC-006-US3-06 | return to draft, new approval | `assessment-approvals.api-spec.ts` "return to draft" |
-| AC-006-US3-07 | quiz not submitted | `assessment-approvals.api-spec.ts` "assessment_approvals_exam_only" |
+| AC-006-US3-01 | submit | `assessment-approvals.api-spec.ts` "submit"; `exam-approval.spec.ts`; `ApprovalHistoryPanel.test.tsx` "pending request"; `AssessmentEditorPage.test.tsx` "Submit for approval"; `ExamApprovalsPage.test.tsx` "lists the pending requests" |
+| AC-006-US3-02 | approve | `assessment-approvals.api-spec.ts` "approve"; `ApprovalHistoryPanel.test.tsx` "decisions"; `ExamReviewPage.test.tsx` "approves"; `ExamApprovalsPage.test.tsx` "filter" |
+| AC-006-US3-03 | reject with reason | `assessment-approvals.api-spec.ts` "reject"; `exam-approval.spec.ts`; `ApprovalHistoryPanel.test.tsx` "rejection with its reason"; `ExamReviewPage.test.tsx` "Reject" |
+| AC-006-US3-04 | not the lead lecturer | `assessment-approvals.api-spec.ts` "403"; `assessment-policy.service.spec.ts`; `ExamApprovalsPage.test.tsx` "no exam is waiting"; `ExamReviewPage.test.tsx` "Not allowed" |
+| AC-006-US3-05 | locked under approval | `assessment-approvals.api-spec.ts` "locked"; `AssessmentEditorPage.test.tsx` "pending exam read-only" |
+| AC-006-US3-06 | return to draft, new approval | `assessment-approvals.api-spec.ts` "return to draft"; `AssessmentEditorPage.test.tsx` "Return to draft" |
+| AC-006-US3-07 | quiz not submitted | `assessment-approvals.api-spec.ts` "assessment_approvals_exam_only"; `AssessmentEditorPage.test.tsx` "no approval action on a weekly quiz" |
 | AC-006-US3-08 | incomplete exam | `assessment-approvals.api-spec.ts` "assessments_have_items", "ck_assessments_publish_ready" |
-| AC-006-US3-09 | decided twice | `assessment-approvals.api-spec.ts` "assessment_approvals_final", "parallel decisions" |
-| AC-006-US3-10 | withdraw | `assessment-approvals.api-spec.ts` "withdraw"; `ApprovalHistoryPanel.test.tsx`; `assessment-audit.api-spec.ts` |
+| AC-006-US3-09 | decided twice | `assessment-approvals.api-spec.ts` "assessment_approvals_final", "parallel decisions"; `ExamReviewPage.test.tsx` "decided" |
+| AC-006-US3-10 | withdraw | `assessment-approvals.api-spec.ts` "withdraw"; `ApprovalHistoryPanel.test.tsx`; `assessment-audit.api-spec.ts`; `AssessmentEditorPage.test.tsx` "withdraws" |
 | AC-006-US3-11 | submit again after a withdrawal | `assessment-approvals.api-spec.ts` "submit again" |
 | AC-006-US3-12 | withdrawn request not decided | `assessment-approvals.api-spec.ts` "assessment_approvals_state", "withdrawal against decision"; `ExamReviewPage.test.tsx` |
 | AC-006-US3-13 | withdraw refused | `assessment-approvals.api-spec.ts` "withdraw wrong state", "403"; `AssessmentEditorPage.test.tsx` |
-| AC-006-US3-14 | lead lecturer reads the keys without assignment or bank permission | `assessment-approvals.api-spec.ts` "reads the exam with its answer keys", "never submitted 403" (T031) |
+| AC-006-US3-14 | lead lecturer reads the keys without assignment or bank permission | `assessment-approvals.api-spec.ts` "reads the exam with its answer keys", "never submitted 403" (T031); `ExamReviewPage.test.tsx` "answer keys" |
 | AC-006-US4-01 | record window | `exam-windows.api-spec.ts` "record" |
 | AC-006-US4-02 | times outside | `exam-windows.api-spec.ts` "lecturer times" |
 | AC-006-US4-03 | window does not contain times | `exam-windows.api-spec.ts` "ck_assessments_in_window"; `exam-approval.spec.ts` |
