@@ -5,8 +5,10 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { argon2id, hash } from 'argon2';
 import {
   PrismaClient,
+  type bank_permission,
   type class_status,
   type material_category,
+  type question_type,
   type teaching_role,
 } from '../src/generated/prisma/client.js';
 
@@ -42,6 +44,20 @@ interface SeedData {
     versions: { number: number; file: string; changeNote?: string }[];
   }[];
   publication: { classCode: string; versionFile: string; week: number; publisher: string };
+  questionBanks: { name: string; course: string }[];
+  bankGrants: { bank: string; lecturer: string; permission: bank_permission }[];
+  questions: {
+    bank: string;
+    topic: string;
+    type: question_type;
+    author: string;
+    prompt: string;
+    options?: { content: string; isCorrect: boolean }[];
+    acceptedAnswers?: string[];
+    caseSensitive?: boolean;
+    normalizeWhitespace?: boolean;
+    reviewer?: string;
+  }[];
 }
 
 function seedReference<T>(values: Map<string, T>, key: string): T {
@@ -249,6 +265,70 @@ export async function seed(prisma: PrismaClient, options: SeedOptions) {
           note: 'Seed',
         },
       });
+
+      // Feature 005: versions are inserted as drafts with their key, then approved
+      // (question_versions_initial_status, question_versions_answer_key).
+      const banks = await tx.question_banks.createManyAndReturn({
+        data: data.questionBanks.map((bank) => ({
+          name: bank.name,
+          course_id: seedReference(courseIds, bank.course),
+          created_by: adminId,
+        })),
+        select: { id: true, name: true },
+      });
+      const bankIds = new Map(banks.map(({ name, id }) => [name, id]));
+      await tx.question_bank_grants.createMany({
+        data: data.bankGrants.map((grant) => ({
+          bank_id: seedReference(bankIds, grant.bank),
+          lecturer_id: seedReference(userIds, grant.lecturer),
+          permission: grant.permission,
+          granted_by: adminId,
+        })),
+      });
+      const approvals: { versionId: string; reviewerId: string }[] = [];
+      for (const question of data.questions) {
+        const authorId = seedReference(userIds, question.author);
+        const created = await tx.questions.create({
+          data: {
+            bank_id: seedReference(bankIds, question.bank),
+            topic: question.topic,
+            created_by: authorId,
+            question_versions: {
+              create: {
+                version_no: 1,
+                question_type: question.type,
+                prompt: question.prompt,
+                case_sensitive: question.caseSensitive,
+                normalize_whitespace: question.normalizeWhitespace,
+                created_by: authorId,
+                question_options: {
+                  create: (question.options ?? []).map((option, index) => ({
+                    position: index + 1,
+                    content: option.content,
+                    is_correct: option.isCorrect,
+                  })),
+                },
+                question_accepted_answers: {
+                  create: (question.acceptedAnswers ?? []).map((answer_text) => ({ answer_text })),
+                },
+              },
+            },
+          },
+          select: { question_versions: { select: { id: true } } },
+        });
+        if (question.reviewer) {
+          approvals.push({
+            versionId: created.question_versions[0].id,
+            reviewerId: seedReference(userIds, question.reviewer),
+          });
+        }
+      }
+      for (const { versionId, reviewerId } of approvals) {
+        await tx.question_versions.update({
+          where: { id: versionId },
+          data: { status: 'approved', reviewed_by: reviewerId, reviewed_at: now },
+        });
+      }
     });
   } catch (error) {
     const removals = await Promise.allSettled(createdFiles.map((path) => unlink(path)));

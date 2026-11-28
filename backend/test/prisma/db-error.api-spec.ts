@@ -95,6 +95,17 @@ describe('PostgreSQL business rule errors', () => {
     expect(ruleIdOf(error)).toBe(rule);
   });
 
+  it('returns 400 validation_failed, not 500, for a text with the NUL character', async () => {
+    await request(app.getHttpServer())
+      .post('/api/test/duplicate-user')
+      .send({ email: `nul\u0000${randomUUID()}@example.test` })
+      .expect(400, {
+        success: false,
+        data: null,
+        error: { code: 'validation_failed', message: 'A text cannot contain the NUL character.' },
+      });
+  });
+
   it('returns 409 with the original rule id and a clear message', async () => {
     const { email } = await createUser(prisma);
     const log = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);

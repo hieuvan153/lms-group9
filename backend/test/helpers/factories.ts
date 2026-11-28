@@ -1,7 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import type {
   Prisma,
+  bank_permission,
   class_status,
+  question_type,
   teaching_role,
   user_status,
   users,
@@ -179,6 +181,103 @@ export function createPublication(
       material_publication_versions: {
         create: { material_version_id: options.versionId, changed_by: options.changedBy },
       },
+    },
+  });
+}
+
+export function createQuestionBank(
+  db: Db,
+  options: { courseId: string; createdBy: string; name?: string },
+) {
+  return db.question_banks.create({
+    data: {
+      course_id: options.courseId,
+      name: options.name ?? code('Bank '),
+      created_by: options.createdBy,
+    },
+  });
+}
+
+export function createBankGrant(
+  db: Db,
+  options: { bankId: string; lecturerId: string; permission: bank_permission; grantedBy: string },
+) {
+  return db.question_bank_grants.create({
+    data: {
+      bank_id: options.bankId,
+      lecturer_id: options.lecturerId,
+      permission: options.permission,
+      granted_by: options.grantedBy,
+    },
+  });
+}
+
+/**
+ * Inserts a question with version 1 as a draft and a valid answer key for the type, then
+ * approves it when `approvedBy` is given. For the two option types the caller may give the
+ * option texts and the positions (1-based) of the correct ones.
+ */
+export async function createQuestionVersion(
+  db: Db,
+  options: {
+    bankId: string;
+    authorId: string;
+    type: question_type;
+    approvedBy?: string;
+    options?: string[];
+    correctPositions?: number[];
+  },
+) {
+  const { type } = options;
+  const texts = options.options ?? ['Option A', 'Option B', 'Option C', 'Option D'];
+  const correct = new Set(options.correctPositions ?? (type === 'multiple_choice' ? [1, 3] : [1]));
+  const keyOptions =
+    type === 'single_choice' || type === 'multiple_choice'
+      ? texts.map((content, index) => ({
+          position: index + 1,
+          content,
+          is_correct: correct.has(index + 1),
+        }))
+      : type === 'true_false'
+        ? [
+            { position: 1, content: 'True', is_correct: true },
+            { position: 2, content: 'False', is_correct: false },
+          ]
+        : [];
+  const question = await db.questions.create({
+    data: {
+      bank_id: options.bankId,
+      topic: code('Topic '),
+      created_by: options.authorId,
+      question_versions: {
+        create: {
+          version_no: 1,
+          question_type: type,
+          prompt: code('Prompt '),
+          created_by: options.authorId,
+          question_options: { create: keyOptions },
+          question_accepted_answers: {
+            create: type === 'fill_blank' ? [{ answer_text: 'answer' }] : [],
+          },
+        },
+      },
+    },
+    include: { question_versions: { select: { id: true } } },
+  });
+  const [{ id }] = question.question_versions;
+  if (options.approvedBy) {
+    await db.$executeRaw`
+      UPDATE question_versions
+         SET status = 'approved', reviewed_by = ${options.approvedBy}::uuid,
+             reviewed_at = statement_timestamp()
+       WHERE id = ${id}::uuid`;
+  }
+  return db.question_versions.findUniqueOrThrow({
+    where: { id },
+    include: {
+      questions: true,
+      question_options: { orderBy: { position: 'asc' } },
+      question_accepted_answers: { orderBy: { id: 'asc' } },
     },
   });
 }
