@@ -40,6 +40,15 @@ export const questions = {
   q5: { topic: 'Testing', prompt: 'A unit test checks the whole system in a real browser.' },
 } as const;
 
+/**
+ * Seed assessments of class SE101-A (feature 006, data-model.md section 6): AS1 published
+ * (Q1 2 marks, Q2 1, Q3 2), AS2 a draft midterm (Q1 5 marks, Q2 5; no times, no window).
+ */
+export const assessments = {
+  as1: 'Week 3 quiz',
+  as2: 'Midterm exam',
+} as const;
+
 /** The roster workbooks of the test plan, written by `npm run fixtures:rosters` in backend/. */
 export const rostersDir = path.join(__dirname, '..', 'fixtures', 'rosters');
 
