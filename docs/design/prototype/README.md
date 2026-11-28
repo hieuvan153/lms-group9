@@ -30,7 +30,7 @@ Mở thẳng một trạng thái để xem: thêm `?demo=submitted`, `?demo=auto
 |---|---|---|---|
 | Làm bài | Saving… rồi Saved (cả trên thanh trên và trên từng câu). Ô điền từ hiện Saving… ngay từ phím đầu, lưu 800 ms sau phím cuối hoặc khi rời ô | Chọn hoặc đổi một đáp án; gõ vào câu 5 hay 9 | FR-019, AC-007-US2-01 |
 | Làm bài | Bỏ chọn đáp án đã chọn cho câu chọn một đáp án / đúng–sai (`Clear selection`): lưu lại trạng thái chưa trả lời | Bấm `Clear selection` ở câu đã chọn (ví dụ câu 1 hoặc 2) | FR-017, AC-007-US2-07 |
-| Làm bài | Điểm từng câu (`maxMark`) và tổng điểm bài kiểm tra trên tiêu đề, bảng số câu và hộp luật | Mở màn làm bài hoặc bấm Start ở danh sách | Contract 007 (`AttemptView.items`) |
+| Làm bài | Điểm từng câu (`maxMark`) trên từng thẻ câu hỏi và tổng điểm bài kiểm tra trên tiêu đề màn làm bài | Mở màn làm bài | Contract 007 (`AttemptView.items`) |
 | Làm bài | Not saved · retrying, câu trả lời vẫn ở trên màn, tự lưu lại khi có mạng | Prototype → Connection lost, đổi một đáp án, rồi tắt Connection lost | AC-007-US2-03 |
 | Làm bài | Còn dưới 5 phút: đồng hồ và thanh thông báo màu hổ phách | Prototype → Set 5:10 left | NFR8 |
 | Làm bài | Hết giờ: khoá ô trả lời, "Time is up. Your saved answers are being submitted.", chờ các lần lưu gửi trước hạn xong, rồi tự sang biên nhận "Submitted automatically" | Prototype → Set 10 s left | AC-007-US3-03 |
@@ -79,10 +79,13 @@ Bản mẫu chỉ giả lập; những bước dưới là logic của client th
 - Dòng 8 và 10: gửi ngay ô điền từ đang chờ, chờ tối đa 5 giây cho các request lưu đang đi, rồi gọi submit; hết giờ thì thử lại mỗi 5 giây nếu lỗi. Bản mẫu thêm một bước so với D9 (dòng 14): sau khi chờ, câu vừa thành Not saved mà hộp chưa báo thì hỏi lại, chưa gọi submit.
 - Một lượt chỉ kết thúc một lần: trạng thái submit trả về (`submitted`, `auto_submitted`, `cancelled`) là trạng thái cuối; hẹn giờ hay request cũ trả về sau đó không được đổi màn hay ghi đè nó.
 - Quay lại cửa sổ: tải lại lượt làm (thời hạn mới, bài bị huỷ, câu đã đổi ở tab khác).
-- Bỏ chọn đáp án (`Clear selection` ở câu chọn một đáp án và đúng/sai): gửi `PUT` với `selectedOptionId: null` và `revision` tăng thêm (`FR-017`, `AC-007-US2-07`), không xoá bản ghi.
+- Sắp xếp nhóm Open Now: `GET /api/me/assessments` trả về theo `openAt` (`contracts/api.md`); client sắp xếp nhóm đang mở theo `closeAt` tăng dần để bài sắp đóng nổi lên đầu.
+- Bỏ chọn đáp án (`Clear selection` ở câu chọn một đáp án và đúng/sai): gửi `PUT` với `selectedOptionId: null` và `revision` tăng thêm (`FR-017`, `AC-007-US2-07`), không xoá bản ghi; giữ tiêu điểm bàn phím trong câu hỏi (không rơi về `<body>`).
 - Thứ tự câu hỏi và đáp án: hiển thị đúng thứ tự mảng `items` và `options` server trả về (đã xáo trộn cố định theo lượt; riêng câu đúng/sai giữ nguyên thứ tự), không sắp xếp lại ở client (`FR-037`, `FR-038`).
-- Điểm câu hỏi: hiển thị `maxMark` của từng mục từ `AttemptView.items` và tổng điểm của bài kiểm tra.
-- Giao diện chung Sprint 1: `/my-assessments` tái sử dụng trực tiếp `AppLayout.tsx` (giữ hình toà nhà ở chân sidebar, khu vực hồ sơ và chuyển vai trò); gộp các token màu đã nâng tương phản (`#007A44`, `#4B5563`) vào `frontend/src/index.css` và `tailwind.config.js`.
+- Điểm câu hỏi & thông tin phụ không có trong `AttemptView`/`AttemptConfirmation`: hiển thị `maxMark` từ `AttemptView.items` và tổng điểm trên màn làm bài (không hiển thị ở hộp luật vì `StudentAssessment` không trả về điểm/số câu). `AttemptView` và `AttemptConfirmation` không chứa `class`, `kind`, `allowed` ("Attempt 2 of 3"): client lấy từ cache danh sách nếu có, hoặc chỉ hiện `Attempt N` khi mở thẳng URL.
+- Hộp thoại & khả năng truy cập: giới hạn chiều cao `calc(100dvh - 32px)`, thân cuộn, chân nút cố định, giới hạn tối đa 10 chip `Jump to` (`and N more`), có focus trap và trả tiêu điểm khi đóng.
+- Giao diện chung Sprint 1: `/my-assessments` tái sử dụng trực tiếp `AppLayout.tsx` (sidebar `#79152E`, mục đang chọn `#912240`, nền chấm bi `#F8F7F5`/`#dfdbd7` 18px) và cập nhật các token trạng thái đạt tương phản 4.5:1 (`#1F6B3B`/`#E3F3E8`, `#8A4B0B`/`#FCEBD3`, `#1F4B7A`/`#E3ECF7`, `#4B5563`/`#F1F3F6`) vào `frontend/src/index.css` theo `DESIGN.md` ở gốc repo.
+- Phạm vi dựng thật (Constitution III): các yếu tố trang trí không nằm trong Spec 007 (tranh minh hoạ bàn học trên banner, confetti trên biên nhận, chấm tròn số lượt, dòng chào "Welcome back") là **tuỳ chọn / ngoài phạm vi bắt buộc của task 2.9** — task 2.9 ưu tiên dựng đầy đủ các phần theo spec và contract trước.
 
 ## Kịch bản thử với 2 sinh viên
 
@@ -116,8 +119,8 @@ Ngày thử: … · Người điều phối: … · Sửa gì sau buổi thử: 
 - **Submit là nút đỏ đô của nút chính**, không tô đỏ cảnh báo: nộp bài là đích của cả luồng, hộp xác nhận đã nêu số câu chưa làm và thời gian còn lại.
 - **Không có đánh dấu câu để xem lại**: spec 007 không có, và cần lưu lên server mới giữ được qua lần tải lại. Câu hỏi thứ ba sau buổi thử là để biết sinh viên có cần nó không.
 - **"Saved" xanh đậm (`#1F6B3B`), "Not saved" hổ phách (`#8A4B0B` trên `#FCEBD3`)**: phân biệt rõ trạng thái đã lưu an toàn và trạng thái cần chú ý khi mất mạng hoặc chưa trả lời.
-- **Điều hướng nhanh tới câu chưa làm**: nút `Go to first unanswered` ở bảng số câu và các chip `Jump to` trong hộp xác nhận nộp bài giúp sinh viên quay lại đúng câu còn bỏ trống.
+- **Điều hướng nhanh tới câu chưa làm**: nút `Go to first unanswered` ở bảng số câu và các chip `Jump to unanswered` (tối đa 10 chip + `and N more`) trong hộp xác nhận nộp bài giúp sinh viên quay lại đúng câu còn bỏ trống.
 - **Đồng bộ với app hiện tại (Sprint 1):**
-  - Đã đưa nền chấm bi (`#F7F5F3` / `#E6DFD9`) và hình toà nhà ở chân sidebar vào bản mẫu.
-  - Bảng màu nâng tương phản: chính `#7C1D31` (sidebar `#5B1424`), trạng thái `Saved`/`Open` `#1F6B3B` trên `#E3F3E8`, `Upcoming`/thông báo `#1F4B7A` trên `#E3ECF7`, `Closed` `#4B4F58` trên `#ECEDEF`, cảnh báo `#8A4B0B` trên `#FCEBD3` — đều đạt tương phản WCAG AA 4.5:1.
-  - Khi dựng thật ở task 2.9, thống nhất token màu và typography vào `frontend/src/index.css` và `AppLayout.tsx` cho toàn bộ các màn.
+  - Dùng đúng bảng màu nền và khung của Sprint 1 (`frontend/src/index.css`, `AppLayout.tsx`): primary & sidebar `#79152E`, mục sidebar đang chọn `#912240`, nền `#F8F7F5` chấm `#dfdbd7` lưới `18px`, viền `#EBE8E3`, chữ `#1F2937` / `#6B7280`, font `Inter`, và hình toà nhà ở chân sidebar.
+  - Chuẩn hoá các token trạng thái đạt tương phản WCAG AA 4.5:1: `Open`/`Saved` `#1F6B3B` trên `#E3F3E8`, `Upcoming`/thông báo `#1F4B7A` trên `#E3ECF7`, `Closed` `#4B5563` trên `#F1F3F6`, cảnh báo `#8A4B0B` trên `#FCEBD3`; vòng focus `#79152E` (> 8:1 trên nền trắng).
+  - Toàn bộ quy ước chung được lưu tại `DESIGN.md` ở gốc repository; khi dựng thật ở task 2.9 chỉ cập nhật 4 nhóm token trạng thái nêu trên trong `frontend/src/index.css` và tái sử dụng nguyên `AppLayout.tsx`.

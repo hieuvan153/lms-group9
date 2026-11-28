@@ -17,38 +17,38 @@
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <style type="text/tailwindcss">
-  /* Design tokens for the exam screens (Task 2.4), aligned with Sprint 1 styling */
+  /* Unified tokens aligned with frontend/src/index.css, AppLayout.tsx, and root DESIGN.md */
   :root {
-    --primary: #7C1D31;
-    --primary-hover: #651627;
+    --primary: #79152E;
+    --primary-hover: #621024;
     --primary-dark: #4A0F1D;
     --primary-foreground: #ffffff;
-    --primary-light: #F6E9EC;
-    --primary-softest: #FBF1F3;
-    --primary-border: #EBD3D9;
-    --primary-border-mid: #E9C4CC;
-    --primary-border-strong: #CFA4AE;
-    --sidebar: #5B1424;
-    --sidebar-active: rgba(255, 255, 255, 0.16);
-    --background: #F7F5F3;
-    --dot: #E6DFD9;
+    --primary-light: #FAEDEF;
+    --primary-softest: #FDF6F7;
+    --primary-border: #F4D9DF;
+    --primary-border-mid: #EBC3CD;
+    --primary-border-strong: #D4A4B1;
+    --sidebar: #79152E;
+    --sidebar-active: #912240;
+    --background: #F8F7F5;
+    --dot: #dfdbd7;
     --surface: #ffffff;
     --surface-hover: #FBF8F8;
-    --foreground: #1B1B22;
-    --foreground-soft: #4A4A57;
-    --muted: #5E5E6B;
-    --border: #E6E3E1;
-    --border-subtle: #EFEBE8;
-    --border-strong: #E3DFDC;
-    --ring-focus: #D79AA7;
-    --secondary: #ECEDEF;
-    --secondary-hover: #E2E4E8;
-    --success: #1F6B3B;       --success-bg: #E3F3E8;     --success-dot: #2F8F4E;
-    --warning: #8A4B0B;       --warning-bg: #FCEBD3;     --warning-soft: #FFF8EA;
+    --foreground: #1F2937;
+    --foreground-soft: #4B5563;
+    --muted: #6B7280;
+    --border: #EBE8E3;
+    --border-subtle: #F0EDE9;
+    --border-strong: #D4CFCB;
+    --ring-focus: #79152E;
+    --secondary: #F1F3F6;
+    --secondary-hover: #E5E7EB;
+    --success: #1F6B3B;        --success-bg: #E3F3E8;     --success-dot: #2F8F4E;
+    --warning: #8A4B0B;        --warning-bg: #FCEBD3;     --warning-soft: #FFF8EA;
     --warning-border: #D9A441; --warning-border-soft: #E7C27A; --unsaved-dot: #D9641A;
-    --info: #1F4B7A;          --info-bg: #E3ECF7;        --info-dot: #3B6FA8;
-    --error: #BE123C;         --error-bg: #FFE4E8;
-    --closed: #4B4F58;        --closed-bg: #ECEDEF;      --closed-tile: #A9A5A2;
+    --info: #1F4B7A;           --info-bg: #E3ECF7;        --info-dot: #3B6FA8;
+    --error: #BE123C;          --error-bg: #FFE4E8;
+    --closed: #4B5563;         --closed-bg: #F1F3F6;      --closed-tile: #9CA3AF;
   }
   @theme inline {
     --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -60,6 +60,7 @@
     --color-primary-softest: var(--primary-softest);
     --color-primary-border: var(--primary-border);
     --color-sidebar: var(--sidebar);
+    --color-sidebar-active: var(--sidebar-active);
     --color-background: var(--background);
     --color-surface: var(--surface);
     --color-surface-hover: var(--surface-hover);
@@ -82,7 +83,7 @@
     --color-error-bg: var(--error-bg);
     --color-closed: var(--closed);
     --color-closed-bg: var(--closed-bg);
-    --shadow-modal: 0 24px 60px rgba(27, 18, 22, 0.35);
+    --shadow-modal: 0 24px 60px rgba(27, 18, 22, 0.32);
     --shadow-float: 0 12px 32px rgba(27, 18, 22, 0.14), 0 2px 6px rgba(27, 18, 22, 0.06);
   }
   body {
@@ -90,28 +91,32 @@
     font-family: var(--font-sans);
     color: var(--foreground);
     background-color: var(--background);
-    background-image: radial-gradient(var(--dot) 1.2px, transparent 1.4px);
-    background-size: 22px 22px;
+    background-image: radial-gradient(var(--dot) 1.25px, transparent 1.25px);
+    background-size: 18px 18px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+  body[data-dialog-open] { overflow: hidden; }
   .bg-canvas-dots {
     background-color: var(--background);
-    background-image: radial-gradient(var(--dot) 1.2px, transparent 1.4px);
-    background-size: 22px 22px;
+    background-image: radial-gradient(var(--dot) 1.25px, transparent 1.25px);
+    background-size: 18px 18px;
   }
   .tnum { font-variant-numeric: tabular-nums; }
-  input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--ring-focus); outline-offset: 2px; }
-  label:has(input:focus-visible) { outline: 3px solid var(--ring-focus); outline-offset: 2px; }
+  input:focus-visible, button:focus-visible, a:focus-visible, [tabindex="-1"]:focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: 2px;
+  }
+  label:has(input:focus-visible) { outline: 2px solid var(--ring-focus); outline-offset: 2px; }
   .card-hover { transition: border-color 150ms ease; }
-  .card-hover:hover { border-color: #D9B9C1; }
+  .card-hover:hover { border-color: var(--primary-border-mid); }
   .opt-card { transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease; }
-  .opt-card:hover { border-color: #CFA4AE; background: #FBF8F8; }
-  .opt-card:has(input:checked) { border-color: #7C1D31; background: #FBF1F3; font-weight: 500; box-shadow: 0 0 0 3px #F3DDE2; }
+  .opt-card:hover { border-color: var(--primary-border-strong); background: var(--surface-hover); }
+  .opt-card:has(input:checked) { border-color: var(--primary); background: var(--primary-softest); font-weight: 500; box-shadow: 0 0 0 3px var(--primary-border); }
   .opt-card:has(input:disabled) { cursor: not-allowed; opacity: 0.72; }
   .qn-chip { transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease; }
-  .qn-chip:hover { border-color: #CFA4AE; }
-  .qn-current { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #7C1D31; }
+  .qn-chip:hover { border-color: var(--primary-border-strong); }
+  .qn-current { border-color: var(--primary) !important; box-shadow: inset 0 0 0 1.5px var(--primary); }
   /* Minimal scrollbars */
   * { --scrollbar-thumb: transparent; }
   *:hover { --scrollbar-thumb: color-mix(in srgb, var(--foreground) 16%, transparent); }
@@ -120,11 +125,11 @@
   ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
   .scrollbar-clean { scrollbar-width: none; } .scrollbar-clean::-webkit-scrollbar { display: none; }
   .fade-right { mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
-  /* Modal dialogs */
+  /* Modal dialogs: bounded to viewport height with scrollable body and fixed footer */
   .dlg-layer { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; visibility: hidden; transition: visibility 0s linear 150ms; }
   .dlg-layer[data-open] { visibility: visible; transition-delay: 0s; }
   .dlg-scrim { position: absolute; inset: 0; background: rgba(27, 18, 22, 0.55); opacity: 0; transition: opacity 100ms ease-in; }
-  .dlg-box { position: relative; opacity: 0; scale: .96; transition: opacity 100ms ease-in, scale 100ms ease-in; }
+  .dlg-box { position: relative; max-height: calc(100dvh - 32px); display: flex; flex-direction: column; overflow: hidden; opacity: 0; scale: .96; transition: opacity 100ms ease-in, scale 100ms ease-in; }
   .dlg-layer[data-open] .dlg-scrim { opacity: 1; transition: opacity 150ms ease-out; }
   .dlg-layer[data-open] .dlg-box { opacity: 1; scale: 1; transition: opacity 150ms ease-out, scale 150ms ease-out; }
   @media (prefers-reduced-motion: reduce) { .dlg-box { scale: 1 !important; } }
@@ -140,7 +145,7 @@
 </style>
 </head>
 <body>
-<!-- Shared SVG symbols matching the design exports -->
+<!-- Shared SVG symbols -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-classes" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2z"/><path d="M12 6.5v13"/></symbol>
   <symbol id="i-assess" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4.5"/></symbol>
@@ -203,10 +208,16 @@ const Q_NORM = [
   { n: 5, t: "single", pts: 2, s: "In BCNF, the left side of every non-trivial dependency is…", o: ["a superkey", "a foreign key", "a single column", "the primary key only"] },
 ];
 const SCORE = "Highest score counts";
+const DAY_MS = 24 * 60 * 60 * 1000;
+function futureClose(daysAhead, hour, minute) {
+  const d = new Date(Date.now() + daysAhead * DAY_MS);
+  d.setHours(hour, minute, 0, 0);
+  return d.getTime();
+}
 const ASSESSMENTS = [
-  { id: "w3", title: "Week 3 Quiz: Requirements, Use Cases, and User Stories", short: "Week 3 Quiz", cls: "SE101-A", subject: "SE", kind: "Practice Quiz", state: "open", closes: "30 Nov at 23:59", durationMin: 30, allowed: 3, usedBefore: 1, rule: SCORE, instructions: "Closed book. Please answer every question; incorrect answers do not deduct marks.", questions: Q_W3 },
-  { id: "norm", title: "Database Normalization Exercise", short: "Normalization Exercise", cls: "DB101-B", subject: "DB", kind: "Practice Quiz", state: "open", closes: "tomorrow at 17:00", soon: true, durationMin: 30, allowed: 5, usedBefore: 0, rule: SCORE, instructions: "Open book. Please answer every question; incorrect answers do not deduct marks.", questions: Q_NORM },
-  { id: "w4", title: "Week 4 Quiz: Scrum Events and Artifacts", short: "Week 4 Quiz", cls: "SE101-A", subject: "SE", kind: "Practice Quiz", state: "open", closes: "30 Nov at 23:59", durationMin: 15, allowed: 3, usedBefore: 0, rule: SCORE, instructions: "Closed book. Blank scratch paper is permitted.", questions: Q_W4 },
+  { id: "w3", title: "Week 3 Quiz: Requirements, Use Cases, and User Stories", short: "Week 3 Quiz", cls: "SE101-A", subject: "SE", kind: "Practice Quiz", state: "open", closes: "30 Nov at 23:59", closesAt: futureClose(3, 23, 59), durationMin: 30, allowed: 3, usedBefore: 1, rule: SCORE, instructions: "Closed book. Please answer every question; incorrect answers do not deduct marks.", questions: Q_W3 },
+  { id: "norm", title: "Database Normalization Exercise", short: "Normalization Exercise", cls: "DB101-B", subject: "DB", kind: "Practice Quiz", state: "open", closes: "tomorrow at 17:00", closesAt: futureClose(1, 17, 0), soon: true, durationMin: 30, allowed: 5, usedBefore: 0, rule: SCORE, instructions: "Open book. Please answer every question; incorrect answers do not deduct marks.", questions: Q_NORM },
+  { id: "w4", title: "Week 4 Quiz: Scrum Events and Artifacts", short: "Week 4 Quiz", cls: "SE101-A", subject: "SE", kind: "Practice Quiz", state: "open", closes: "30 Nov at 23:59", closesAt: futureClose(2, 23, 59), durationMin: 15, allowed: 3, usedBefore: 0, rule: SCORE, instructions: "Closed book. Blank scratch paper is permitted.", questions: Q_W4 },
   { id: "mid", title: "Midterm Examination", short: "Midterm Exam", cls: "SE101-A", subject: "SE", kind: "Midterm Exam", state: "upcoming", opens: "3 Dec at 08:00", durationMin: 60, allowed: 1, usedBefore: 0 },
   { id: "w2", title: "Week 2 Quiz: Feasibility and Stakeholders", short: "Week 2 Quiz", cls: "SE101-A", subject: "SE", kind: "Practice Quiz", state: "closed", closed: "21 Nov", allowed: 3, usedBefore: 2 },
   { id: "sql", title: "SQL Basics Quiz", short: "SQL Basics Quiz", cls: "DB101-B", subject: "DB", kind: "Practice Quiz", state: "closed", closed: "19 Nov", allowed: 1, usedBefore: 1 },
@@ -224,7 +235,8 @@ const S = {
 };
 function newAttempt(a, leftMs) {
   const now = Date.now();
-  return { id: a.id, number: a.usedBefore + 1, status: "in_progress", startedAt: now, deadline: now + leftMs, durationMs: a.durationMin * 60000, answers: {}, saves: {}, cancelled: false, finalizedAt: null };
+  const cappedMs = a.closesAt ? Math.max(0, Math.min(leftMs, a.closesAt - now)) : leftMs;
+  return { id: a.id, number: a.usedBefore + 1, status: "in_progress", startedAt: now, deadline: now + cappedMs, durationMs: a.durationMin * 60000, answers: {}, saves: {}, cancelled: false, finalizedAt: null };
 }
 // Pre-seeded in-progress attempt for Week 3 Quiz: 10 of 12 answers saved, 18:24 remaining (61% of 30 min).
 (function seed() {
@@ -274,10 +286,10 @@ const sym = (id, cls = "size-[18px]", sw = "1.8") => `<svg class="${cls} shrink-
 const BTN = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] min-h-11 px-6 text-[15px] font-semibold leading-tight text-center transition-colors disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress";
 const btn = {
   primary: `${BTN} bg-primary text-white border border-primary hover:bg-primary-hover`,
-  outline: `${BTN} bg-white text-primary border-[1.5px] border-[#CFA4AE] hover:bg-primary-softest hover:text-[#561221]`,
+  outline: `${BTN} bg-white text-primary border-[1.5px] border-[var(--primary-border-strong)] hover:bg-primary-softest hover:text-primary-hover`,
   outlineStrong: `${BTN} bg-white text-primary border-[1.5px] border-primary hover:bg-primary-softest`,
   secondary: `${BTN} bg-secondary text-foreground hover:bg-secondary-hover`,
-  ghost: "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg min-h-10 px-3 text-sm font-medium text-muted transition-colors hover:bg-foreground/5 hover:text-foreground",
+  ghost: "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg min-h-11 px-3 text-sm font-medium text-muted transition-colors hover:bg-foreground/5 hover:text-foreground",
 };
 const logoBadge = (size = "size-11 rounded-xl text-xl") => `<div class="flex ${size} shrink-0 items-center justify-center bg-primary font-bold text-white">L</div>`;
 
@@ -298,29 +310,29 @@ const CAMPUS_SVG = `<svg viewBox="0 0 248 140" width="100%" aria-hidden="true" c
 
 const HERO_DESK_SVG = `<svg width="330" height="150" viewBox="0 0 330 150" role="img" aria-label="Illustration of a clock, a checklist and a quiz on a desk" class="block h-auto max-w-full shrink-0 max-md:hidden">
   <circle cx="62" cy="52" r="36" fill="#fff" stroke="#E3C9CF" stroke-width="3"/>
-  <path d="M62 20v5M62 79v5M30 52h5M89 52h5" stroke="#E9C4CC" stroke-width="3" stroke-linecap="round"/>
-  <path d="M62 52V32M62 52l15 9" stroke="#7C1D31" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="62" cy="52" r="3.5" fill="#7C1D31"/>
+  <path d="M62 20v5M62 79v5M30 52h5M89 52h5" stroke="#EBC3CD" stroke-width="3" stroke-linecap="round"/>
+  <path d="M62 52V32M62 52l15 9" stroke="#79152E" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="62" cy="52" r="3.5" fill="#79152E"/>
   <rect x="108" y="14" width="64" height="80" rx="8" fill="#fff" stroke="#E3C9CF"/>
   <rect x="118" y="26" width="11" height="11" rx="3" fill="#E3F3E8"/>
   <path d="m120.5 31.5 2.2 2.2 4-4.6" stroke="#1F6B3B" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="135" y="29" width="28" height="5" rx="2.5" fill="#E9C4CC"/>
+  <rect x="135" y="29" width="28" height="5" rx="2.5" fill="#EBC3CD"/>
   <rect x="118" y="45" width="11" height="11" rx="3" fill="#E3F3E8"/>
   <path d="m120.5 50.5 2.2 2.2 4-4.6" stroke="#1F6B3B" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="135" y="48" width="22" height="5" rx="2.5" fill="#E9C4CC"/>
+  <rect x="135" y="48" width="22" height="5" rx="2.5" fill="#EBC3CD"/>
   <rect x="118" y="64" width="11" height="11" rx="3" fill="#FCEBD3"/>
-  <rect x="135" y="67" width="26" height="5" rx="2.5" fill="#E9C4CC"/>
-  <rect x="0" y="136" width="330" height="8" rx="4" fill="#EBD3D9"/>
+  <rect x="135" y="67" width="26" height="5" rx="2.5" fill="#EBC3CD"/>
+  <rect x="0" y="136" width="330" height="8" rx="4" fill="#F4D9DF"/>
   <rect x="126" y="100" width="164" height="9" rx="3" fill="#C9A276"/>
   <rect x="134" y="109" width="8" height="27" fill="#B48B5F"/>
   <rect x="274" y="109" width="8" height="27" fill="#B48B5F"/>
   <rect x="186" y="34" width="60" height="62" rx="6" fill="#fff" stroke="#E3C9CF" stroke-width="1.5"/>
-  <rect x="193" y="43" width="30" height="5" rx="2.5" fill="#7C1D31"/>
-  <rect x="193" y="54" width="46" height="4" rx="2" fill="#E9C4CC"/>
-  <circle cx="197" cy="68" r="3.5" fill="none" stroke="#7C1D31" stroke-width="1.5"/><circle cx="197" cy="68" r="1.6" fill="#7C1D31"/>
-  <rect x="205" y="66" width="30" height="4" rx="2" fill="#E9C4CC"/>
+  <rect x="193" y="43" width="30" height="5" rx="2.5" fill="#79152E"/>
+  <rect x="193" y="54" width="46" height="4" rx="2" fill="#EBC3CD"/>
+  <circle cx="197" cy="68" r="3.5" fill="none" stroke="#79152E" stroke-width="1.5"/><circle cx="197" cy="68" r="1.6" fill="#79152E"/>
+  <rect x="205" y="66" width="30" height="4" rx="2" fill="#EBC3CD"/>
   <circle cx="197" cy="80" r="3.5" fill="none" stroke="#E3C9CF" stroke-width="1.5"/>
-  <rect x="205" y="78" width="24" height="4" rx="2" fill="#E9C4CC"/>
+  <rect x="205" y="78" width="24" height="4" rx="2" fill="#EBC3CD"/>
   <rect x="252" y="82" width="15" height="18" rx="3" fill="#fff" stroke="#E3C9CF"/>
   <path d="M267 86h3a3 3 0 0 1 0 8h-3" stroke="#E3C9CF" stroke-width="2" fill="none"/>
   <path d="M256 76c-2-3 2-5 0-8M263 76c-2-3 2-5 0-8" stroke="#C85A6E" stroke-width="1.6" fill="none" stroke-linecap="round"/>
@@ -334,8 +346,8 @@ const HERO_DESK_SVG = `<svg width="330" height="150" viewBox="0 0 330 150" role=
 
 function receiptBannerSvg(cancelled) {
   return `<svg viewBox="0 0 640 200" width="100%" height="200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" class="block">
-    <circle cx="96" cy="60" r="34" fill="#FBF1F3"/>
-    <circle cx="560" cy="150" r="46" fill="#FBF1F3"/>
+    <circle cx="96" cy="60" r="34" fill="#FDF6F7"/>
+    <circle cx="560" cy="150" r="46" fill="#FDF6F7"/>
     ${cancelled ? "" : `
     <rect x="70" y="40" width="10" height="10" rx="2" fill="#E9B44C" transform="rotate(20 75 45)"/>
     <rect x="190" y="26" width="9" height="9" rx="2" fill="#3B6FA8" transform="rotate(-25 194 30)"/>
@@ -347,28 +359,33 @@ function receiptBannerSvg(cancelled) {
     <path d="M130 130q10-14 20 0t20 0" stroke="#4E9A6B" stroke-width="3" fill="none" stroke-linecap="round"/>
     <path d="M470 60q10-14 20 0t20 0" stroke="#3B6FA8" stroke-width="3" fill="none" stroke-linecap="round"/>`}
     <rect x="268" y="40" width="104" height="132" rx="12" fill="#fff" stroke="#E3C9CF" stroke-width="2"/>
-    <rect x="294" y="30" width="52" height="20" rx="8" fill="#7C1D31"/>
+    <rect x="294" y="30" width="52" height="20" rx="8" fill="#79152E"/>
     <circle cx="320" cy="40" r="4" fill="#fff"/>
     <rect x="284" y="68" width="14" height="14" rx="4" fill="#E3F3E8"/>
     <path d="m287 75 3 3 5-6" stroke="#1F6B3B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="306" y="72" width="52" height="6" rx="3" fill="#E9C4CC"/>
+    <rect x="306" y="72" width="52" height="6" rx="3" fill="#EBC3CD"/>
     <rect x="284" y="94" width="14" height="14" rx="4" fill="#E3F3E8"/>
     <path d="m287 101 3 3 5-6" stroke="#1F6B3B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="306" y="98" width="40" height="6" rx="3" fill="#E9C4CC"/>
+    <rect x="306" y="98" width="40" height="6" rx="3" fill="#EBC3CD"/>
     <rect x="284" y="120" width="14" height="14" rx="4" fill="#E3F3E8"/>
     <path d="m287 127 3 3 5-6" stroke="#1F6B3B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="306" y="124" width="46" height="6" rx="3" fill="#E9C4CC"/>
+    <rect x="306" y="124" width="46" height="6" rx="3" fill="#EBC3CD"/>
     <rect x="284" y="146" width="14" height="14" rx="4" fill="#FCEBD3"/>
-    <rect x="306" y="150" width="34" height="6" rx="3" fill="#E9C4CC"/>
+    <rect x="306" y="150" width="34" height="6" rx="3" fill="#EBC3CD"/>
   </svg>`;
 }
 
 /* ======================= Hash routing ======================= */
 let timerHandle = null;
+function setMenuOpen(open) {
+  document.body.toggleAttribute("data-menu-open", open);
+  const drawer = document.querySelector(".drawer");
+  if (drawer) drawer.inert = !open;
+}
 function route() {
   clearInterval(timerHandle);
-  closeDialogs();
-  document.body.removeAttribute("data-menu-open");
+  closeDialogs(false);
+  setMenuOpen(false);
   const [, page, id] = (location.hash || "#/assessments").split("/");
   if (page === "attempt") return renderAttempt(id);
   if (page === "done") return renderDone(id);
@@ -380,18 +397,18 @@ const redirect = (hash) => location.replace(hash);
 
 /* ======================= App shell ======================= */
 function sidebarNav() {
-  const item = (href, symId, label, on) => `<a href="${href}" ${on ? 'aria-current="page"' : ""} class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 text-sm no-underline transition-colors ${on ? "bg-white/16 font-semibold text-white" : "font-medium text-[#F3DDE2] hover:bg-white/10 hover:text-white"}">${sym(symId, "size-[18px]")}<span>${label}</span></a>`;
+  const item = (href, symId, label, on) => `<a href="${href}" ${on ? 'aria-current="page"' : ""} class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 text-sm no-underline transition-colors ${on ? "bg-sidebar-active font-semibold text-white" : "font-medium text-white/80 hover:bg-white/10 hover:text-white"}">${sym(symId, "size-[18px]")}<span>${label}</span></a>`;
   return `<div class="flex h-full flex-col justify-between">
     <div class="flex flex-col gap-7 px-3.5 pt-6">
       <div class="flex items-center gap-3 px-3.5">
         <div class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-white text-lg font-bold text-primary">L</div>
         <div>
           <div class="text-base font-bold leading-tight text-white">LMS</div>
-          <div class="text-xs leading-tight text-[#E9C4CC]">Learning &amp; Assessment</div>
+          <div class="text-xs leading-tight text-white/75">Learning &amp; Assessment</div>
         </div>
       </div>
       <nav aria-label="Main" class="flex flex-col gap-1">
-        <div class="px-3.5 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#E3B6C0]">Workspace</div>
+        <div class="px-3.5 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-white/75">Workspace</div>
         ${item("../../../preview.html", "i-classes", "My classes", false)}
         ${item("#/assessments", "i-assess", "Assessments", true)}
       </nav>
@@ -405,7 +422,7 @@ function appShell(crumb, content) {
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-border bg-white px-4 py-2 sm:px-7">
         <div class="flex min-w-0 items-center gap-2">
-          <button type="button" data-menu aria-label="Open menu" class="${btn.ghost} size-10 px-0 lg:hidden">${ic("menu", "size-5")}</button>
+          <button type="button" data-menu aria-label="Open menu" class="${btn.ghost} size-11 px-0 lg:hidden">${ic("menu", "size-5")}</button>
           <p class="truncate text-sm text-muted">Home <span aria-hidden="true">/</span> <span class="font-semibold text-foreground">${crumb}</span></p>
         </div>
         <div class="flex items-center gap-4">
@@ -413,13 +430,13 @@ function appShell(crumb, content) {
             <span aria-hidden="true" class="flex size-9 items-center justify-center rounded-full bg-primary-light text-[13px] font-bold text-primary">PT</span>
             <span class="text-sm font-semibold text-foreground max-sm:hidden">Nguyễn Thị Phương Thảo</span>
           </div>
-          <a href="#/assessments" class="inline-flex min-h-10 items-center px-1 text-sm font-semibold text-primary no-underline hover:text-[#561221]">Sign out</a>
+          <a href="#/assessments" class="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-primary no-underline hover:text-primary-hover">Sign out</a>
         </div>
       </header>
       <main class="mx-auto w-full max-w-[1120px] flex-1 px-4 pb-14 pt-6 sm:px-7 sm:pt-8">${content}</main>
     </div>
     <div class="drawer-scrim" data-menu-close></div>
-    <aside class="drawer overflow-hidden bg-sidebar shadow-modal" aria-label="Menu">${sidebarNav()}</aside>
+    <aside class="drawer overflow-hidden bg-sidebar shadow-modal" aria-label="Menu" inert>${sidebarNav()}</aside>
   </div>`;
 }
 function simpleTopbar() {
@@ -429,10 +446,10 @@ function simpleTopbar() {
 /* ======================= Assessments list screen ======================= */
 function sectionHead(title, count, tone) {
   const map = {
-    live: { dot: "background:#C85A6E;box-shadow:0 0 0 4px #F3DDE2", badge: "bg-primary-light text-primary" },
+    live: { dot: "background:#C85A6E;box-shadow:0 0 0 4px #F4D9DF", badge: "bg-primary-light text-primary" },
     open: { dot: "background:#2F8F4E;box-shadow:0 0 0 4px #E3F3E8", badge: "bg-success-bg text-success" },
     upcoming: { dot: "background:#3B6FA8;box-shadow:0 0 0 4px #E3ECF7", badge: "bg-info-bg text-info" },
-    closed: { dot: "background:#8C8A92;box-shadow:0 0 0 4px #ECEDEF", badge: "bg-closed-bg text-closed" },
+    closed: { dot: "background:#6B7280;box-shadow:0 0 0 4px #F1F3F6", badge: "bg-closed-bg text-closed" },
   }[tone];
   return `<div class="flex items-center gap-2.5">
     <span aria-hidden="true" class="size-2.5 shrink-0 rounded-full" style="${map.dot}"></span>
@@ -441,11 +458,11 @@ function sectionHead(title, count, tone) {
   </div>`;
 }
 function classChip(a, off) {
-  const tone = off ? "bg-[#ECEDEF] text-[#4B4F58]" : a.subject === "DB" ? "bg-[#E3ECF7] text-[#1F4B7A]" : "bg-[#F6E9EC] text-[#7C1D31]";
+  const tone = off ? "bg-closed-bg text-closed" : a.subject === "DB" ? "bg-info-bg text-info" : "bg-primary-light text-primary";
   return `<span class="rounded-md px-2.5 py-0.5 text-xs font-bold ${tone}">${a.cls}</span>`;
 }
 function iconTile(a, mode) {
-  const bg = mode === "closed" ? "bg-[#A9A5A2]" : a.subject === "DB" ? "bg-[#1F4B7A]" : "bg-[#7C1D31]";
+  const bg = mode === "closed" ? "bg-[var(--closed-tile)]" : a.subject === "DB" ? "bg-info" : "bg-primary";
   const icon = mode === "closed" ? "i-lock" : mode === "upcoming" ? "i-cal" : a.subject === "DB" ? "i-db" : "i-code";
   return `<div class="flex size-12 shrink-0 items-center justify-center rounded-xl text-white ${bg}">${sym(icon, "size-[22px]")}</div>`;
 }
@@ -456,11 +473,11 @@ const META_SEP = `<span aria-hidden="true" class="text-[#C7C1BC]">·</span>`;
 const metaRow = (parts) => `<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px] leading-snug text-muted">${parts.join(META_SEP)}</div>`;
 function listBody() {
   if (S.listMode === "empty") return `<div class="rounded-2xl border border-border bg-white px-6 py-12 text-center"><p class="text-sm text-muted">No assessment is available yet.</p></div>`;
-  if (S.listMode === "error") return `<div role="alert" class="flex flex-wrap items-center gap-3 rounded-2xl border border-error/25 bg-error-bg p-5 text-sm text-error">${ic("circle-alert", "size-4")}<p class="flex-1">Unable to load your assessments. Please check your connection and try again.</p><button type="button" data-action="retry-list" class="cursor-pointer font-semibold underline underline-offset-2">Try again</button></div>`;
+  if (S.listMode === "error") return `<div role="alert" class="flex flex-wrap items-center gap-3 rounded-2xl border border-error/25 bg-error-bg p-5 text-sm text-error">${ic("circle-alert", "size-4")}<p class="flex-1">Unable to load your assessments. Please check your connection and try again.</p><button type="button" data-action="retry-list" class="min-h-11 cursor-pointer px-2 font-semibold underline underline-offset-2">Try again</button></div>`;
 
   const live = (a) => { const s = S.attempts[a.id]?.status; return Boolean(s) && !ENDED.includes(s); };
   const inProgress = ASSESSMENTS.filter((a) => a.state !== "cancelled" && live(a));
-  const open = ASSESSMENTS.filter((a) => a.state === "open" && !live(a));
+  const open = ASSESSMENTS.filter((a) => a.state === "open" && !live(a)).sort((a, b) => (a.closesAt || Infinity) - (b.closesAt || Infinity));
   const upcoming = ASSESSMENTS.filter((a) => a.state === "upcoming");
   const closed = ASSESSMENTS.filter((a) => a.state === "closed");
 
@@ -473,7 +490,7 @@ function listBody() {
       const when = submitting
         ? `<span class="font-semibold text-primary">Submitting…</span>`
         : `<span class="tnum font-semibold text-primary" data-left="${a.id}">${fmtLeft(at.deadline - Date.now())} remaining</span>`;
-      return `<article class="card-hover flex flex-wrap items-center gap-x-5 gap-y-3.5 rounded-2xl border border-[#E9C4CC] bg-primary-softest px-5 py-5 sm:px-6">
+      return `<article class="card-hover flex flex-wrap items-center gap-x-5 gap-y-3.5 rounded-2xl border border-[var(--primary-border-mid)] bg-primary-softest px-5 py-5 sm:px-6">
         ${iconTile(a, "live")}
         <div class="min-w-0 flex-[1_1_300px] flex flex-col gap-2">
           <h3 class="m-0 text-[16px] font-semibold tracking-[-0.01em] leading-snug text-foreground text-pretty">${a.title}</h3>
@@ -541,10 +558,6 @@ function renderList() {
       <div class="text-sm font-medium text-primary">Welcome back, Thảo</div>
       <h1 class="m-0 text-[28px] font-bold tracking-[-0.02em] text-primary-dark sm:text-[30px]">Assessments</h1>
       <p class="m-0 max-w-lg text-[14.5px] leading-relaxed text-muted">View and take quizzes and examinations for your enrolled classes. All schedules follow server time.</p>
-      <span class="tnum mt-1.5 inline-flex items-center gap-2 rounded-full border border-primary-border bg-white px-3.5 py-1 text-[13px] font-medium text-primary-dark">
-        <span class="text-primary">${sym("i-timer", "size-[15px]", "2")}</span>
-        <span data-server-clock>Server time · ${fmtTime(new Date())}</span>
-      </span>
     </div>
     ${HERO_DESK_SVG}
   </div>`;
@@ -557,15 +570,17 @@ function renderList() {
     }, 350);
   }
   timerHandle = setInterval(() => {
-    const clk = document.querySelector("[data-server-clock]");
-    if (clk) clk.textContent = `Server time · ${fmtTime(new Date())}`;
     for (const el of document.querySelectorAll("[data-left]")) {
       const at = S.attempts[el.dataset.left];
       if (at) el.textContent = `${fmtLeft(at.deadline - Date.now())} remaining`;
     }
     for (const bar of document.querySelectorAll("[data-left-bar]")) {
       const at = S.attempts[bar.dataset.leftBar];
-      if (at) bar.style.width = `${timePct(at)}%`;
+      if (at) {
+        const pct = timePct(at);
+        bar.style.width = `${pct}%`;
+        bar.parentElement?.setAttribute("aria-valuenow", String(pct));
+      }
     }
     for (const at of Object.values(S.attempts)) {
       if (at.status === "in_progress" && Date.now() >= at.deadline) {
@@ -579,32 +594,39 @@ function renderList() {
 
 /* ---------- Rules dialog before Start ---------- */
 function rulesDialog(a, refused) {
-  const row = (k, v) => `<div class="flex flex-wrap gap-x-4 gap-y-1 border-b border-border-subtle px-4 py-3 last:border-b-0"><dt class="w-[120px] shrink-0 text-sm text-muted">${k}</dt><dd class="m-0 flex-1 text-sm font-medium text-foreground">${v}</dd></div>`;
-  const finishBy = new Date(Date.now() + a.durationMin * 60000);
+  const row = (k, v) => `<div class="grid grid-cols-1 gap-0.5 border-b border-border-subtle px-4 py-2.5 last:border-b-0 sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-x-4 sm:py-3"><dt class="text-xs font-medium text-muted sm:text-sm sm:font-normal">${k}</dt><dd class="m-0 text-sm font-medium text-foreground">${v}</dd></div>`;
+  const durationEnd = Date.now() + a.durationMin * 60000;
+  const effectiveEnd = a.closesAt ? Math.min(durationEnd, a.closesAt) : durationEnd;
+  const capped = Boolean(a.closesAt && a.closesAt < durationEnd);
+  const finishBy = new Date(effectiveEnd);
+  const dueText = capped
+    ? `<span class="tnum">${fmtTime(finishBy)} (assessment closing time)</span>`
+    : `<span class="tnum">Today at ${fmtTime(finishBy)} (if started now)</span>`;
   return `<div class="dlg-layer" data-dialog="rules">
     <div class="dlg-scrim" data-close-dialog></div>
-    <div role="dialog" aria-modal="true" aria-labelledby="rules-title" class="dlg-box w-full max-w-[540px] rounded-[20px] bg-white p-6 shadow-modal sm:p-8">
-      <div class="flex items-start gap-3.5">
+    <div role="dialog" aria-modal="true" aria-labelledby="rules-title" class="dlg-box w-full max-w-[540px] rounded-[20px] bg-white shadow-modal">
+      <div class="flex shrink-0 items-start gap-3.5 px-5 pb-4 pt-5 sm:px-7 sm:pt-7">
         ${iconTile(a, "open")}
         <div class="min-w-0 flex-1">
-          <h2 id="rules-title" class="m-0 text-xl font-bold leading-snug text-foreground text-pretty">Start ${a.title}?</h2>
+          <h2 id="rules-title" class="m-0 text-lg font-bold leading-snug text-foreground text-pretty sm:text-xl">Start ${a.title}?</h2>
           <p class="mt-1 text-sm text-muted">${a.cls} · ${a.kind}</p>
         </div>
       </div>
-      <dl class="mt-5 overflow-hidden rounded-[14px] border border-border-subtle">
-        ${row("Duration", `${a.durationMin} minutes`)}
-        ${row("Due by", `<span class="tnum">Today at ${fmtTime(finishBy)} (if started now)</span>`)}
-        ${a.questions ? row("Questions", `<span class="tnum">${a.questions.length} questions (${fmtPts(totalPts(a))} total)</span>`) : ""}
-        ${row("Attempts", `<span class="tnum">${used(a)} of ${a.allowed} used · ${a.allowed - used(a)} remaining</span>`)}
-        ${row("Grading policy", a.rule)}
-        ${row("Instructions", `<span class="font-normal text-foreground-soft">${a.instructions}</span>`)}
-      </dl>
-      <p class="mt-4 flex items-center gap-2.5 rounded-xl bg-primary-light px-4 py-3 text-sm font-medium text-primary-dark">
-        <span class="text-primary">${sym("i-timer", "size-[18px]", "2")}</span>
-        The time starts when you press Start and does not stop.
-      </p>
-      ${refused ? `<div role="alert" class="mt-3 flex gap-2.5 rounded-xl bg-error-bg p-3.5 text-sm text-error">${ic("circle-alert", "mt-0.5 size-4")}<p class="m-0">This assessment is not open now. It closed at ${fmtTime(new Date())}.</p></div>` : ""}
-      <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
+      <div class="min-h-0 flex-1 overflow-y-auto px-5 pb-4 sm:px-7">
+        <dl class="m-0 overflow-hidden rounded-[14px] border border-border-subtle">
+          ${row("Duration", `${a.durationMin} minutes`)}
+          ${row("Due by", dueText)}
+          ${row("Attempts", `<span class="tnum">${used(a)} of ${a.allowed} used · ${a.allowed - used(a)} remaining</span>`)}
+          ${row("Grading policy", a.rule)}
+          ${row("Instructions", `<span class="font-normal text-foreground-soft">${a.instructions}</span>`)}
+        </dl>
+        <p class="mb-0 mt-4 flex items-center gap-2.5 rounded-xl bg-primary-light px-4 py-3 text-sm font-medium text-primary-dark">
+          <span class="text-primary">${sym("i-timer", "size-[18px]", "2")}</span>
+          The time starts when you press Start and does not stop.
+        </p>
+        ${refused ? `<div role="alert" class="mt-3 flex gap-2.5 rounded-xl bg-error-bg p-3.5 text-sm text-error">${ic("circle-alert", "mt-0.5 size-4")}<p class="m-0">This assessment is not open now. It closed at ${fmtTime(new Date())}.</p></div>` : ""}
+      </div>
+      <div class="flex shrink-0 flex-col-reverse gap-2.5 border-t border-border-subtle px-5 py-4 sm:flex-row sm:gap-3 sm:px-7 sm:py-5">
         <button type="button" class="${btn.outlineStrong} flex-1" data-close-dialog data-autofocus>Cancel</button>
         <button type="button" class="${btn.primary} flex-1" data-action="start" data-id="${a.id}" ${refused ? "disabled" : ""}>Start attempt</button>
       </div>
@@ -623,7 +645,7 @@ function startAttempt(id, button) {
     if (S.attempts[id]) a.usedBefore += 1;
     S.attempts[id] = newAttempt(a, a.durationMin * 60000);
     S.activeQ = 1;
-    closeDialogs();
+    closeDialogs(false);
     go(`#/attempt/${id}`);
   }, 400);
 }
@@ -683,7 +705,7 @@ function examHeader(a, at, qs) {
         <div class="max-md:hidden" data-hook="save">${saveStatusHtml(at, qs)}</div>
         <div aria-hidden="true" class="h-9 w-px bg-border max-md:hidden"></div>
         <div data-hook="timer">${timerHtml(at)}</div>
-        <button type="button" class="${btn.primary} min-h-9 px-3.5 text-sm sm:min-h-12 sm:px-6 sm:text-[15px]" data-action="open-submit" ${dis}>
+        <button type="button" class="${btn.primary} min-h-11 px-4 text-sm sm:min-h-12 sm:px-6 sm:text-[15px]" data-action="open-submit" ${dis}>
           ${sym("i-send", "size-4 max-sm:hidden", "2")}Submit
         </button>
       </div>
@@ -692,13 +714,13 @@ function examHeader(a, at, qs) {
       <span data-hook="save" class="flex">${saveStatusHtml(at, qs)}</span>
       <span class="tnum text-xs text-muted" data-hook="answered-inline">${answeredCount(at, qs)} of ${qs.length} answered</span>
     </div>
-    <div role="progressbar" aria-label="Time left in this attempt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" class="h-1 bg-[#F0E7EA]">
-      <div data-hook="time-bar" class="h-full transition-[width] ${low ? "bg-[#D9641A]" : "bg-primary"}" style="width:${pct}%"></div>
+    <div role="progressbar" aria-label="Time left in this attempt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" class="h-1 bg-primary-border/60">
+      <div data-hook="time-bar" class="h-full transition-[width] ${low ? "bg-[var(--unsaved-dot)]" : "bg-primary"}" style="width:${pct}%"></div>
     </div>
   </header>`;
 }
 function bannerHtml(at) {
-  const box = (iconName, title, text, role = "alert") => `<div role="${role}" class="flex gap-3 rounded-2xl border border-[#E7C27A] bg-warning-soft p-4 text-sm text-warning">${ic(iconName, "mt-0.5 size-4")}<div><p class="m-0 font-bold">${title}</p><p class="mt-0.5 text-foreground-soft">${text}</p></div></div>`;
+  const box = (iconName, title, text, role = "alert") => `<div role="${role}" class="flex gap-3 rounded-2xl border border-[var(--warning-border-soft)] bg-warning-soft p-4 text-sm text-warning">${ic(iconName, "mt-0.5 size-4")}<div><p class="m-0 font-bold">${title}</p><p class="mt-0.5 text-foreground-soft">${text}</p></div></div>`;
   if (at.status !== "in_progress") return at.timeUp ? box("alarm-clock-off", "Time is up", "Your saved answers are being submitted.") : "";
   const notSaved = cur.a.questions.filter((q) => at.saves[q.n] === "not").map((q) => q.n);
   if (notSaved.length) return box("wifi-off", "Not saved", `Your connection dropped. Your answer to question${notSaved.length > 1 ? "s" : ""} ${notSaved.join(", ")} stays on this screen and is saved as soon as the connection returns. Do not close this page.`);
@@ -713,7 +735,7 @@ function optionRow(at, q, i) {
   const inputType = multi ? "checkbox" : "radio";
   const widthCls = q.t === "tf" ? "flex-[1_1_200px] sm:max-w-[280px]" : "";
   return `<label class="opt-card flex min-h-14 cursor-pointer items-center gap-3.5 rounded-xl border-[1.5px] border-border-strong bg-white px-[18px] py-2.5 text-[15px] leading-snug text-foreground ${widthCls}">
-    <input type="${inputType}" name="q${q.n}" value="${i}" ${checked} ${dis} class="m-0 size-5 shrink-0 cursor-pointer accent-[#7C1D31] disabled:cursor-not-allowed" />
+    <input type="${inputType}" name="q${q.n}" value="${i}" ${checked} ${dis} class="m-0 size-5 shrink-0 cursor-pointer accent-[#79152E] disabled:cursor-not-allowed" />
     <span class="min-w-0 text-pretty">${q.o[i]}</span>
   </label>`;
 }
@@ -733,11 +755,11 @@ function qClearHtml(at, q) {
   if (q.t !== "single" && q.t !== "tf") return "";
   if (!hasValue(at.answers[q.n])) return "";
   const dis = at.status !== "in_progress" ? "disabled" : "";
-  return `<button type="button" data-action="clear-answer" data-q="${q.n}" ${dis} class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:bg-primary-softest hover:text-primary disabled:cursor-not-allowed disabled:opacity-50">${ic("x", "size-3.5")}Clear selection</button>`;
+  return `<button type="button" data-action="clear-answer" data-q="${q.n}" ${dis} class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-muted transition-colors hover:bg-primary-softest hover:text-primary disabled:cursor-not-allowed disabled:opacity-50">${ic("x", "size-3.5")}Clear selection</button>`;
 }
 function qCardBorderClass(at, q) {
   const s = qSave(at, q);
-  return (s === "none" || s === "not") ? "border-[1.5px] border-[#E7C27A]" : "border border-border";
+  return (s === "none" || s === "not") ? "border-[1.5px] border-[var(--warning-border-soft)]" : "border border-border";
 }
 function qNumBadgeClass(at, q) {
   const s = qSave(at, q);
@@ -745,7 +767,7 @@ function qNumBadgeClass(at, q) {
 }
 function questionCard(at, q) {
   const pts = q.pts ? `<span class="tnum rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-muted">${fmtPts(q.pts)}</span>` : "";
-  return `<article id="q-${q.n}" data-q="${q.n}" class="flex scroll-mt-28 flex-col gap-[18px] rounded-2xl bg-white p-5 sm:px-7 sm:py-6 ${qCardBorderClass(at, q)}">
+  return `<article id="q-${q.n}" data-q="${q.n}" tabindex="-1" class="flex scroll-mt-28 flex-col gap-[18px] rounded-2xl bg-white p-5 sm:px-7 sm:py-6 ${qCardBorderClass(at, q)}">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-3">
         <span data-qbadge="${q.n}" class="tnum flex size-[30px] shrink-0 items-center justify-center rounded-full text-sm font-bold ${qNumBadgeClass(at, q)}">${q.n}</span>
@@ -756,28 +778,28 @@ function questionCard(at, q) {
     </div>
     <h2 class="m-0 text-lg font-semibold leading-[1.45] text-foreground text-pretty sm:text-[19px]">${q.s}</h2>
     ${questionBody(at, q)}
-    <div data-qclear="${q.n}" class="-mt-1 empty:hidden">${qClearHtml(at, q)}</div>
+    <div data-qclear="${q.n}" class="-mt-2 empty:hidden">${qClearHtml(at, q)}</div>
   </article>`;
 }
 function chip(at, q) {
   const s = qSave(at, q);
   const isCur = S.activeQ === q.n;
   const cls = s === "none"
-    ? "bg-white text-warning border-[1.5px] border-[#D9A441]"
+    ? "bg-white text-warning border-[1.5px] border-[var(--warning-border)]"
     : "bg-primary-light text-primary border border-primary-border";
   const label = `Question ${q.n}, ${s === "not" ? "not saved yet" : s === "none" ? "not answered" : "answered"}`;
-  return `<a href="#q-${q.n}" data-goto="${q.n}" aria-label="${label}" class="qn-chip tnum relative flex min-h-11 shrink-0 items-center justify-center rounded-[10px] text-[15px] font-semibold no-underline ${cls} ${isCur ? "qn-current" : ""} max-lg:w-11">${q.n}${s === "not" ? `<span aria-hidden="true" class="absolute right-1.5 top-1.5 size-[7px] rounded-full bg-[#D9641A]"></span>` : ""}</a>`;
+  return `<a href="#q-${q.n}" data-goto="${q.n}" aria-label="${label}" class="qn-chip tnum relative flex min-h-11 shrink-0 items-center justify-center rounded-[10px] text-[15px] font-semibold no-underline ${cls} ${isCur ? "qn-current" : ""} max-lg:w-11">${q.n}${s === "not" ? `<span aria-hidden="true" class="absolute right-1.5 top-1.5 size-[7px] rounded-full bg-[var(--unsaved-dot)]"></span>` : ""}</a>`;
 }
 function progressBar(at, qs) {
   const pct = Math.round((answeredCount(at, qs) / qs.length) * 1000) / 10;
-  return `<div role="progressbar" aria-label="Answered questions" aria-valuemin="0" aria-valuemax="${qs.length}" aria-valuenow="${answeredCount(at, qs)}" class="h-2 overflow-hidden rounded bg-[#F0E7EA]"><div class="h-full rounded bg-primary transition-[width]" style="width:${pct}%"></div></div>`;
+  return `<div role="progressbar" aria-label="Answered questions" aria-valuemin="0" aria-valuemax="${qs.length}" aria-valuenow="${answeredCount(at, qs)}" class="h-2 overflow-hidden rounded bg-primary-border/70"><div class="h-full rounded bg-primary transition-[width]" style="width:${pct}%"></div></div>`;
 }
 function firstUnansweredBtnHtml(at, qs) {
   const first = qs.find((q) => !hasValue(at.answers[q.n]));
   if (!first) {
     return `<div class="flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-success-bg px-3 text-sm font-semibold text-success">${sym("i-check", "size-4", "2")}All questions answered</div>`;
   }
-  return `<a href="#q-${first.n}" data-goto="${first.n}" class="flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-[#E7C27A] bg-warning-soft px-3 text-sm font-semibold text-warning no-underline transition-colors hover:bg-warning-bg">${sym("i-alert", "size-4", "2")}Go to first unanswered</a>`;
+  return `<a href="#q-${first.n}" data-goto="${first.n}" class="flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-[var(--warning-border-soft)] bg-warning-soft px-3 text-sm font-semibold text-warning no-underline transition-colors hover:bg-warning-bg">${sym("i-alert", "size-4", "2")}Go to first unanswered</a>`;
 }
 function navigatorCard(a, at, qs) {
   return `<div class="flex flex-col gap-4">
@@ -790,8 +812,8 @@ function navigatorCard(a, at, qs) {
       <div class="grid grid-cols-5 gap-2" data-hook="chips">${qs.map((q) => chip(at, q)).join("")}</div>
       <div class="flex flex-col gap-2.5 border-t border-border-subtle pt-4 text-[13px] text-foreground-soft">
         <div class="flex items-center gap-2.5"><span class="size-[18px] rounded-[5px] border border-primary-border bg-primary-light"></span>Answered</div>
-        <div class="flex items-center gap-2.5"><span class="size-[18px] rounded-[5px] border-[1.5px] border-[#D9A441] bg-white"></span>Not answered</div>
-        <div class="flex items-center gap-2.5"><span class="relative size-[18px] rounded-[5px] border border-primary-border bg-primary-light"><span class="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-[#D9641A]"></span></span>Not saved yet</div>
+        <div class="flex items-center gap-2.5"><span class="size-[18px] rounded-[5px] border-[1.5px] border-[var(--warning-border)] bg-white"></span>Not answered</div>
+        <div class="flex items-center gap-2.5"><span class="relative size-[18px] rounded-[5px] border border-primary-border bg-primary-light"><span class="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-[var(--unsaved-dot)]"></span></span>Not saved yet</div>
       </div>
       <div data-hook="first-unanswered">${firstUnansweredBtnHtml(at, qs)}</div>
     </aside>
@@ -842,8 +864,8 @@ function renderAttempt(id) {
           </div>
           <div data-hook="banner" class="empty:hidden">${bannerHtml(at)}</div>
           <div class="flex flex-col gap-5">${qs.map((q) => questionCard(at, q)).join("")}</div>
-          <div class="flex items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-[#D9D5D2] p-4 text-center text-sm text-muted">
-            You have reached the end of the assessment. Review your answers in the panel on the right, then click Submit.
+          <div class="flex items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-border-strong p-4 text-center text-sm text-muted">
+            You have reached the end of the assessment. Review your answers using the question list, then click Submit.
           </div>
         </div>
         <div class="max-lg:hidden"><div class="sticky top-[104px]">${navigatorCard(a, at, qs)}</div></div>
@@ -872,7 +894,7 @@ function refreshExam() {
     if (card) {
       const warn = qSave(at, q) === "none" || qSave(at, q) === "not";
       card.classList.toggle("border-[1.5px]", warn);
-      card.classList.toggle("border-[#E7C27A]", warn);
+      card.classList.toggle("border-[var(--warning-border-soft)]", warn);
       card.classList.toggle("border", !warn);
       card.classList.toggle("border-border", !warn);
     }
@@ -893,6 +915,7 @@ function tick() {
   if (!cur) return;
   const { at } = cur;
   const left = at.deadline - Date.now();
+  const leftText = fmtLeft(left);
   const low = left <= 5 * 60000;
   if (low !== lastLow) {
     const t = document.querySelector('[data-hook="timer"]');
@@ -901,11 +924,15 @@ function tick() {
     refreshExam();
   }
   const text = document.querySelector('[data-hook="timer-text"]');
-  if (text) text.textContent = fmtLeft(left);
+  if (text) text.textContent = leftText;
+  const subLeft = document.querySelector('[data-hook="submit-left"]');
+  if (subLeft) subLeft.textContent = leftText;
   const bar = document.querySelector('[data-hook="time-bar"]');
   if (bar) {
-    bar.style.width = `${timePct(at)}%`;
-    bar.className = `h-full transition-[width] ${low ? "bg-[#D9641A]" : "bg-primary"}`;
+    const pct = timePct(at);
+    bar.style.width = `${pct}%`;
+    bar.className = `h-full transition-[width] ${low ? "bg-[var(--unsaved-dot)]" : "bg-primary"}`;
+    bar.parentElement?.setAttribute("aria-valuenow", String(pct));
   }
   if (left <= 0 && at.status === "in_progress") timeUp();
 }
@@ -914,7 +941,7 @@ function timeUp() {
   if (at.cancelled) { if (endAttempt(at, "cancelled")) route(); return; }
   autoSubmit(at, 1800);
   setInputsDisabled(true);
-  closeDialogs();
+  closeDialogs(false);
   refreshExam();
   document.querySelector('[data-action="open-submit"]')?.setAttribute("disabled", "");
 }
@@ -991,22 +1018,28 @@ function retryAll() {
 
 /* ---------- Submit confirmation dialog ---------- */
 const savesIn = (at, qs, ...states) => qs.filter((q) => states.includes(at.saves[q.n])).map((q) => q.n);
+const MAX_JUMP_CHIPS = 10;
 function submitDescHtml(at, qs) {
   const unanswered = qs.filter((q) => !hasValue(at.answers[q.n])).map((q) => q.n);
   const notSaved = savesIn(at, qs, "not");
   const saving = savesIn(at, qs, "saving");
   const list = (ns) => (ns.length > 1 ? `${ns.slice(0, -1).join(", ")} and ${ns.at(-1)}` : `${ns[0]}`);
   const answered = qs.filter((q) => hasValue(at.answers[q.n]) && at.saves[q.n] !== "not").length;
-  const unansweredText = unanswered.length
+  const unansweredText = unanswered.length === 0
+    ? ""
+    : unanswered.length <= 5
     ? ` Question${unanswered.length > 1 ? "s" : ""} ${list(unanswered)} ${unanswered.length > 1 ? "remain" : "remains"} unanswered.`
-    : "";
+    : ` ${unanswered.length} questions remain unanswered.`;
+  const shownChips = unanswered.slice(0, MAX_JUMP_CHIPS);
+  const extraCount = unanswered.length - shownChips.length;
   const jumpChips = unanswered.length
-    ? `<div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-        <span class="text-[13px] font-medium text-muted">Jump to unanswered</span>
-        ${unanswered.map((n) => `<button type="button" data-jump="${n}" aria-label="Go to question ${n}, not answered" class="tnum inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-[#D9A441] bg-warning-soft text-[15px] font-bold text-warning transition-colors hover:bg-warning-bg">${n}</button>`).join("")}
+    ? `<div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <span class="w-full text-[13px] font-medium text-muted sm:w-auto">Jump to unanswered</span>
+        ${shownChips.map((n) => `<button type="button" data-jump="${n}" aria-label="Go to question ${n}, not answered" class="tnum inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-[var(--warning-border)] bg-warning-soft text-[15px] font-bold text-warning transition-colors hover:bg-warning-bg">${n}</button>`).join("")}
+        ${extraCount > 0 ? `<span class="text-xs font-medium text-muted">and ${extraCount} more</span>` : ""}
       </div>`
     : "";
-  return `<p class="m-0 text-[15px] leading-relaxed text-foreground-soft">You have answered <strong class="text-foreground">${answered} of ${qs.length}</strong> questions.${unansweredText} You still have <strong class="tnum text-foreground">${fmtLeft(at.deadline - Date.now())}</strong> remaining; once submitted, your responses can no longer be changed.</p>
+  return `<p class="m-0 text-[15px] leading-relaxed text-foreground-soft">You have answered <strong class="text-foreground">${answered} of ${qs.length}</strong> questions.${unansweredText} You still have <strong class="tnum text-foreground" data-hook="submit-left">${fmtLeft(at.deadline - Date.now())}</strong> remaining; once submitted, your responses can no longer be changed.</p>
     ${jumpChips}
     ${saving.length ? `<p class="mt-3 text-sm text-muted">Question${saving.length > 1 ? "s" : ""} ${list(saving)} ${saving.length > 1 ? "are" : "is"} still saving. Submit waits for ${saving.length > 1 ? "them" : "it"}.</p>` : ""}
     ${notSaved.length ? `<div class="mt-3.5 flex items-start gap-2.5 rounded-xl bg-warning-bg p-3.5 text-left text-sm leading-snug text-warning">${ic("cloud-off", "mt-0.5 size-4")}<p class="m-0">Question${notSaved.length > 1 ? "s" : ""} ${list(notSaved)} ${notSaved.length > 1 ? "are" : "is"} not saved. ${notSaved.length > 1 ? "They" : "It"} will not count unless saving succeeds before you submit.</p></div>` : ""}`;
@@ -1014,13 +1047,15 @@ function submitDescHtml(at, qs) {
 function submitDialog(a, at) {
   return `<div class="dlg-layer" data-dialog="submit">
     <div class="dlg-scrim" data-close-dialog></div>
-    <div role="alertdialog" aria-modal="true" aria-labelledby="submit-title" aria-describedby="submit-desc" class="dlg-box flex w-full max-w-[520px] flex-col items-center gap-4 rounded-[20px] bg-white px-6 pb-7 pt-8 text-center shadow-modal sm:px-9 sm:pb-8 sm:pt-9">
-      <div class="flex size-[72px] items-center justify-center rounded-full bg-primary-light text-primary" style="box-shadow:0 0 0 8px #FBF1F3">
-        ${sym("i-send", "size-8", "1.8")}
+    <div role="alertdialog" aria-modal="true" aria-labelledby="submit-title" aria-describedby="submit-desc" class="dlg-box w-full max-w-[520px] rounded-[20px] bg-white text-center shadow-modal">
+      <div class="flex shrink-0 flex-col items-center gap-3 px-6 pb-3 pt-7 sm:px-9 sm:pt-8">
+        <div class="flex size-[68px] items-center justify-center rounded-full bg-primary-light text-primary" style="box-shadow:0 0 0 8px var(--primary-softest)">
+          ${sym("i-send", "size-7", "1.8")}
+        </div>
+        <h2 id="submit-title" class="m-0 mt-1 text-2xl font-bold tracking-[-0.01em] text-foreground sm:text-[26px]">Submit your attempt?</h2>
       </div>
-      <h2 id="submit-title" class="m-0 mt-1 text-2xl font-bold tracking-[-0.01em] text-foreground sm:text-[26px]">Submit your attempt?</h2>
-      <div id="submit-desc" class="w-full">${submitDescHtml(at, a.questions)}</div>
-      <div class="mt-2 flex w-full flex-col-reverse gap-3 sm:flex-row">
+      <div id="submit-desc" class="min-h-0 flex-1 overflow-y-auto px-6 pb-4 sm:px-9">${submitDescHtml(at, a.questions)}</div>
+      <div class="flex w-full shrink-0 flex-col-reverse gap-2.5 border-t border-border-subtle px-6 py-4 sm:flex-row sm:gap-3 sm:px-9 sm:py-5">
         <button type="button" class="${btn.outlineStrong} min-h-12 flex-1" data-close-dialog data-autofocus>Back to questions</button>
         <button type="button" class="${btn.primary} min-h-12 flex-1" data-action="submit">Submit attempt</button>
       </div>
@@ -1075,7 +1110,7 @@ function renderDone(id) {
 
   const attemptDots = Array.from({ length: a.allowed }, (_, idx) => {
     const filled = idx < at.number;
-    return `<span class="size-3 rounded-full ${filled ? "bg-primary" : "border-[1.5px] border-[#CFA4AE] bg-white"}"></span>`;
+    return `<span class="size-3 rounded-full ${filled ? "bg-primary" : "border-[1.5px] border-[var(--primary-border-strong)] bg-white"}"></span>`;
   }).join("");
 
   const row = (k, v, last = false) => `<div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-[18px] py-3.5 ${last ? "" : "border-b border-border-subtle"}"><dt class="w-[130px] shrink-0 text-sm text-muted">${k}</dt><dd class="m-0 flex-1 text-[15px] font-semibold text-foreground">${v}</dd></div>`;
@@ -1100,43 +1135,72 @@ function renderDone(id) {
             ${row("Assessment", a.title)}
             ${row("Class", `${a.cls} · ${a.kind}`)}
             ${row(cancelled ? "Cancelled at" : "Submitted at", `<span class="tnum">${fmtDateTime(at.finalizedAt || new Date())}</span>`)}
-            ${row("Answered", `<div class="flex items-center gap-3"><span class="tnum">${answered} of ${total} questions</span><span role="img" aria-label="${Math.round(pct)} percent answered" class="h-2 max-w-[120px] flex-1 overflow-hidden rounded bg-[#F0E7EA]"><span class="block h-full bg-primary" style="width:${pct}%"></span></span></div>`)}
+            ${row("Answered", `<div class="flex items-center gap-3"><span class="tnum">${answered} of ${total} questions</span><span role="img" aria-label="${Math.round(pct)} percent answered" class="h-2 max-w-[120px] flex-1 overflow-hidden rounded bg-primary-border/70"><span class="block h-full bg-primary" style="width:${pct}%"></span></span></div>`)}
             ${row("Attempt", `<div class="flex items-center gap-3"><span class="tnum">${at.number} of ${a.allowed}</span><span role="img" aria-label="${at.number} of ${a.allowed} attempts used" class="inline-flex gap-1.5">${attemptDots}</span></div>`, true)}
           </dl>
 
           ${cancelled ? "" : `<div class="flex items-start gap-3 rounded-xl bg-info-bg px-4 py-3.5 text-sm leading-relaxed text-info">${sym("i-info", "mt-0.5 size-5", "2")}<span>Your score will be available here once your lecturer publishes the results.</span></div>`}
 
-          <a href="#/assessments" class="${btn.primary} min-h-[52px] w-full text-base no-underline">Return to Assessments</a>
+          <a href="#/assessments" class="${btn.primary} min-h-[52px] w-full text-base no-underline">Back to assessments</a>
         </div>
       </section>
     </main></div>`;
 }
 
-/* ======================= Dialog lifecycle ======================= */
+/* ======================= Dialog lifecycle & focus trap ======================= */
+let lastFocusBeforeDialog = null;
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+function setBackgroundInert(on) {
+  const app = document.getElementById("app");
+  const protoEl = document.getElementById("proto");
+  if (app) app.inert = on;
+  if (protoEl) protoEl.inert = on;
+  document.body.toggleAttribute("data-dialog-open", on);
+}
 function showDialog(html) {
   const host = document.getElementById("dialogs");
+  if (!host.querySelector(".dlg-layer[data-open]")) lastFocusBeforeDialog = document.activeElement;
   host.innerHTML = html;
   const layer = host.querySelector(".dlg-layer");
-  requestAnimationFrame(() => requestAnimationFrame(() => { layer.setAttribute("data-open", ""); layer.querySelector("[data-autofocus]")?.focus(); }));
+  setBackgroundInert(true);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    layer.setAttribute("data-open", "");
+    (layer.querySelector("[data-autofocus]") || layer.querySelector(FOCUSABLE))?.focus();
+  }));
 }
-function closeDialogs() {
-  for (const l of document.querySelectorAll(".dlg-layer[data-open]")) {
+function closeDialogs(restoreFocus = true) {
+  const openLayers = document.querySelectorAll(".dlg-layer[data-open]");
+  setBackgroundInert(false);
+  for (const l of openLayers) {
     l.removeAttribute("data-open");
     setTimeout(() => { if (!l.hasAttribute("data-open")) l.remove(); }, 160);
   }
+  if (restoreFocus && lastFocusBeforeDialog && document.contains(lastFocusBeforeDialog)) {
+    lastFocusBeforeDialog.focus();
+  }
+  lastFocusBeforeDialog = null;
 }
 
 /* ======================= Event listeners ======================= */
-function jumpToQuestion(n) {
+function setActiveChip(n) {
   S.activeQ = Number(n);
-  refreshExam();
-  document.getElementById(`q-${n}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  for (const el of document.querySelectorAll("[data-goto]")) {
+    el.classList.toggle("qn-current", Number(el.dataset.goto) === S.activeQ);
+  }
+}
+function jumpToQuestion(n) {
+  setActiveChip(n);
+  const card = document.getElementById(`q-${n}`);
+  if (card) {
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+    card.focus({ preventScroll: true });
+  }
 }
 document.addEventListener("click", (e) => {
   const t = e.target;
   const jump = t.closest("[data-jump]");
   if (jump && !jump.disabled && !submitting()) {
-    closeDialogs();
+    closeDialogs(false);
     jumpToQuestion(jump.dataset.jump);
     return;
   }
@@ -1152,13 +1216,14 @@ document.addEventListener("click", (e) => {
       const card = document.getElementById(`q-${n}`);
       if (card) for (const inp of card.querySelectorAll('input[type="radio"]')) inp.checked = false;
       changeAnswer(n, []);
+      if (card) (card.querySelector('input[type="radio"]') || card).focus();
     }
     if (kind === "retry-list") { S.listMode = "normal"; route(); }
     return;
   }
-  if (t.closest("[data-close-dialog]") && !submitting()) closeDialogs();
-  if (t.closest("[data-menu]")) document.body.toggleAttribute("data-menu-open");
-  if (t.closest("[data-menu-close]")) document.body.removeAttribute("data-menu-open");
+  if (t.closest("[data-close-dialog]") && !submitting()) closeDialogs(true);
+  if (t.closest("[data-menu]")) setMenuOpen(!document.body.hasAttribute("data-menu-open"));
+  if (t.closest("[data-menu-close]")) setMenuOpen(false);
   const goto = t.closest("[data-goto]");
   if (goto) { e.preventDefault(); jumpToQuestion(goto.dataset.goto); }
 });
@@ -1187,9 +1252,19 @@ document.addEventListener("focusout", (e) => {
   if (typingTimers[key]) { clearTimeout(typingTimers[key]); typingTimers[key] = null; sendSave(cur.at, n); }
 });
 document.addEventListener("keydown", (e) => {
+  const openDlg = document.querySelector(".dlg-layer[data-open] .dlg-box");
+  if (e.key === "Tab" && openDlg) {
+    const items = [...openDlg.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+    if (items.length) {
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !openDlg.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !openDlg.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+    }
+    return;
+  }
   if (e.key !== "Escape") return;
-  if (!submitting()) closeDialogs();
-  document.body.removeAttribute("data-menu-open");
+  if (!submitting()) closeDialogs(true);
+  setMenuOpen(false);
   setProto(false);
 });
 function submitting() { return cur?.at.status === "submitting"; }
