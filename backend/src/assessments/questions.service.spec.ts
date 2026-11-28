@@ -172,4 +172,32 @@ describe('QuestionsService', () => {
     });
     expect(searched.items.map((item) => item.id)).toEqual([approved.question_id]);
   });
+  it('AC-005-US3-01 AC-005-US3-02 AC-005-US3-04 approve, author refused, not a draft', async () => {
+    const draft = await createQuestionVersion(prisma, {
+      bankId,
+      authorId: people.author.id,
+      type: 'single_choice',
+    });
+    const approved = await questions.approve(draft.id, people.manage);
+    expect(approved).toMatchObject({ status: 'approved', reviewer: { id: people.manage.id } });
+    expect(approved.reviewedAt).toBeInstanceOf(Date);
+    await expect(questions.approve(draft.id, people.manage)).rejects.toMatchObject({
+      code: 'question_versions_status_transition',
+    });
+
+    const own = await createQuestionVersion(prisma, {
+      bankId,
+      authorId: people.manage.id,
+      type: 'true_false',
+    });
+    await expect(questions.approve(own.id, people.manage)).rejects.toMatchObject({
+      code: 'ck_question_versions_reviewer_not_author',
+    });
+    await expect(questions.approve(own.id, people.author)).rejects.toMatchObject({
+      code: 'not_allowed',
+    });
+    await expect(questions.approve(randomUUID(), people.manage)).rejects.toMatchObject({
+      code: 'not_allowed',
+    });
+  });
 });

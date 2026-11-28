@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { ApiError, notAllowed } from '../common/api-error.js';
+import { ApiError, notAllowed, ruleRefused } from '../common/api-error.js';
 import type { PageQueryDto } from '../common/pagination.js';
 import type { Prisma, question_type } from '../generated/prisma/client.js';
 import { BankPolicy } from '../policy/bank-policy.service.js';
 import type { PolicyUser } from '../policy/class-policy.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RULE_MESSAGES } from '../prisma/rule-messages.js';
 import { type AnswerKeyInput, toKeyRows, validateAnswerKey } from './answer-key.js';
 import {
   questionVersionInclude,
@@ -145,6 +146,39 @@ export class QuestionsService {
         data: { ...version, question_id: questionId, version_no: (_max.version_no ?? 0) + 1 },
         include: questionVersionInclude,
       });
+    });
+    return toQuestionVersion(row);
+  }
+
+  /**
+   * A lecturer with manage approves a draft written by someone else (BR17). The service
+   * answers with the ids of the database rules that guard the same facts (research.md R7);
+   * the trigger checks the answer key (`question_versions_answer_key`).
+   */
+  async approve(versionId: string, reviewer: PolicyUser) {
+    const version = await this.prisma.question_versions.findUnique({
+      where: { id: versionId },
+      select: { created_by: true, questions: { select: { bank_id: true } } },
+    });
+    if (!version) throw notAllowed();
+    await this.policy.require(reviewer, version.questions.bank_id, 'manage');
+    if (version.created_by === reviewer.id) {
+      const rule = 'ck_question_versions_reviewer_not_author';
+      throw ruleRefused(rule, RULE_MESSAGES[rule]);
+    }
+    const approved = await this.prisma.$executeRaw`
+      UPDATE question_versions
+         SET status = 'approved', reviewed_by = ${reviewer.id}::uuid,
+             reviewed_at = statement_timestamp()
+       WHERE id = ${versionId}::uuid AND status = 'draft'
+    `;
+    if (approved === 0) {
+      const rule = 'question_versions_status_transition';
+      throw ruleRefused(rule, RULE_MESSAGES[rule]);
+    }
+    const row = await this.prisma.question_versions.findUniqueOrThrow({
+      where: { id: versionId },
+      include: questionVersionInclude,
     });
     return toQuestionVersion(row);
   }

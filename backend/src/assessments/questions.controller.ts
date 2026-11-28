@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { CurrentUser, Roles } from '../auth/decorators.js';
 import { notAllowed } from '../common/api-error.js';
 import { CreateQuestionDto } from './dto/create-question.dto.js';
@@ -50,5 +50,11 @@ export class QuestionsController {
     @CurrentUser() user: CurrentUser,
   ) {
     return this.questions.addVersion(questionId, body, user);
+  }
+
+  @Post('question-versions/:versionId/approve')
+  @HttpCode(200)
+  approve(@Id('versionId') versionId: string, @CurrentUser() user: CurrentUser) {
+    return this.questions.approve(versionId, user);
   }
 }
