@@ -11,7 +11,7 @@ import { Injectable } from '@nestjs/common';
 import type { CurrentUser } from '../auth/current-user.js';
 import { notAllowed, ruleRefused } from '../common/api-error.js';
 import type { Page } from '../common/pagination.js';
-import type { Prisma, assessment_status } from '../generated/prisma/client.js';
+import type { Prisma, assessment_status, enrollment_status } from '../generated/prisma/client.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { BankPolicy } from '../policy/bank-policy.service.js';
 import { DbClock } from '../prisma/db-clock.js';
@@ -298,22 +298,7 @@ export class AttemptsService {
     actorId: string | null,
   ) {
     if (!finalized.length) return;
-    const details = await tx.attempts.findMany({
-      where: { id: { in: finalized.map(({ id }) => id) } },
-      select: {
-        id: true,
-        enrollments: { select: { student_id: true, status: true } },
-        assessments: { select: { title: true, class_id: true } },
-      },
-    });
-    const responsible = await tx.teaching_assignments.findMany({
-      where: {
-        class_id: { in: details.map(({ assessments }) => assessments.class_id) },
-        teaching_role: 'responsible',
-        valid_to: null,
-      },
-      select: { class_id: true, lecturer_id: true },
-    });
+    const { details, responsible } = await this.finalizationContext(tx, finalized);
     for (const attempt of finalized) {
       const { enrollments, assessments } = details.find(({ id }) => id === attempt.id)!;
       const context = {
@@ -337,41 +322,78 @@ export class AttemptsService {
         [enrollments.student_id],
       );
       if (enrollments.status === 'active') continue;
-
-      await tx.audit_logs.create({
-        data: {
-          actor_id: null,
-          action: 'attempt.finalized_enrollment_inactive',
-          entity_type: 'attempt',
-          entity_id: attempt.id,
-          new_data: {
-            enrollment_id: attempt.enrollment_id,
-            enrollment_status: enrollments.status,
-            assessment_id: attempt.assessment_id,
-            attempt_status: attempt.status,
-          },
-        },
-      });
       const lecturer = responsible.find(({ class_id }) => class_id === assessments.class_id);
-      if (!lecturer) continue;
-      await this.notifications.notify(
-        tx,
-        {
-          eventType: 'assessment_change',
-          entityType: 'attempt',
-          entityId: attempt.id,
-          payload: {
-            change: 'enrollment_changed_during_attempt',
-            ...context,
-            studentId: enrollments.student_id,
-            attemptNo: attempt.attempt_no,
-            enrollmentStatus: enrollments.status,
-          },
-          actorId: null,
-        },
-        [lecturer.lecturer_id],
-      );
+      await this.recordInactiveEnrollment(tx, attempt, context, enrollments, lecturer?.lecturer_id);
     }
+  }
+
+  /** The student, enrollment status and assessment of each attempt, and the responsible lecturers. */
+  private async finalizationContext(
+    tx: Prisma.TransactionClient,
+    finalized: readonly FinalizedAttempt[],
+  ) {
+    const details = await tx.attempts.findMany({
+      where: { id: { in: finalized.map(({ id }) => id) } },
+      select: {
+        id: true,
+        enrollments: { select: { student_id: true, status: true } },
+        assessments: { select: { title: true, class_id: true } },
+      },
+    });
+    const responsible = await tx.teaching_assignments.findMany({
+      where: {
+        class_id: { in: details.map(({ assessments }) => assessments.class_id) },
+        teaching_role: 'responsible',
+        valid_to: null,
+      },
+      select: { class_id: true, lecturer_id: true },
+    });
+    return { details, responsible };
+  }
+
+  /**
+   * BR23 (decision C15): the audit row and, when the class has a responsible lecturer, a
+   * notification to that lecturer, for an attempt finalized while its enrollment was not active.
+   */
+  private async recordInactiveEnrollment(
+    tx: Prisma.TransactionClient,
+    attempt: FinalizedAttempt,
+    context: { title: string; classId: string; assessmentId: string },
+    enrollment: { student_id: string; status: enrollment_status },
+    lecturerId: string | undefined,
+  ) {
+    await tx.audit_logs.create({
+      data: {
+        actor_id: null,
+        action: 'attempt.finalized_enrollment_inactive',
+        entity_type: 'attempt',
+        entity_id: attempt.id,
+        new_data: {
+          enrollment_id: attempt.enrollment_id,
+          enrollment_status: enrollment.status,
+          assessment_id: attempt.assessment_id,
+          attempt_status: attempt.status,
+        },
+      },
+    });
+    if (!lecturerId) return;
+    await this.notifications.notify(
+      tx,
+      {
+        eventType: 'assessment_change',
+        entityType: 'attempt',
+        entityId: attempt.id,
+        payload: {
+          change: 'enrollment_changed_during_attempt',
+          ...context,
+          studentId: enrollment.student_id,
+          attemptNo: attempt.attempt_no,
+          enrollmentStatus: enrollment.status,
+        },
+        actorId: null,
+      },
+      [lecturerId],
+    );
   }
 
   private listedFor(student: Student): Prisma.assessmentsWhereInput {
