@@ -262,3 +262,61 @@ export function useRevokeBankGrant() {
     onSuccess: (_data, variables) => invalidateGrants(qc, variables.bankId),
   });
 }
+
+// --- US2: questions and versions ---
+
+export interface QuestionFilter {
+  search?: string;
+  type?: QuestionType;
+  hasApproved?: boolean;
+}
+
+export function useQuestions(bankId: string | undefined, filter: QuestionFilter = {}) {
+  return useQuery<PaginatedResult<QuestionSummary>>({
+    queryKey: ['questions', bankId, filter],
+    enabled: Boolean(bankId),
+    queryFn: async () => {
+      const qs = buildQuery({ ...filter, limit: LIST_LIMIT });
+      const res = await http.get<QuestionSummary[]>(`/question-banks/${bankId}/questions${qs}`);
+      return { items: res.data, meta: res.meta };
+    },
+  });
+}
+
+export function useQuestion(questionId: string | undefined) {
+  return useQuery<Question>({
+    queryKey: ['question', questionId],
+    enabled: Boolean(questionId),
+    queryFn: async () => {
+      const res = await http.get<Question>(`/questions/${questionId}`);
+      return res.data;
+    },
+  });
+}
+
+export function useCreateQuestion(bankId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: CreateQuestionRequest) => {
+      const res = await http.post<Question>(`/question-banks/${bankId}/questions`, body);
+      return res.data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['questions', bankId] });
+    },
+  });
+}
+
+export function useAddQuestionVersion(questionId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: SaveQuestionVersionRequest) => {
+      const res = await http.post<QuestionVersion>(`/questions/${questionId}/versions`, body);
+      return res.data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['question', questionId] });
+      void qc.invalidateQueries({ queryKey: ['questions'] });
+    },
+  });
+}

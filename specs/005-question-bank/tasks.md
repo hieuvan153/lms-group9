@@ -118,12 +118,12 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 
 ### Frontend for User Story 2
 
-- [ ] T052 [P] [US2] Write the client unit tests `frontend/src/features/assessments/AnswerKeyFields.test.tsx` (single choice: fewer than two options, no correct option, an empty option text each show their message and no request is sent; fill in the blank: no accepted answer, the same answer twice; true/false: one of the two radios must be chosen; a valid key of each of the three types shows no message) and `QuestionBankPage.test.tsx` ("New question" is shown with `myPermission` author or manage and absent with use; the state label of the newest version) → verify: `npx vitest run src/features/assessments/AnswerKeyFields.test.tsx src/features/assessments/QuestionBankPage.test.tsx` fails (components missing); passes after T031 and T032
-- [ ] T030 [P] [US2] Add the hooks `useQuestions(bankId, filter)`, `useQuestion(questionId)`, `useCreateQuestion(bankId)`, `useAddQuestionVersion(questionId)` to `frontend/src/features/assessments/api.ts` → verify: `npm run typecheck`
-- [ ] T031 [US2] Build `frontend/src/features/assessments/QuestionBankPage.tsx` (table topic, type, newest version with the state label Draft / Approved / Retired, number of versions; filters search, type, "Available for assessments"; "New question" only when `myPermission` is author or manage) and register `/question-banks/:bankId` → verify: quickstart.md part B steps 1 and 9
-- [ ] T032 [P] [US2] Build `frontend/src/features/assessments/AnswerKeyFields.tsx`: single choice (option rows with add and remove, one radio "Correct"), true/false (two radios), fill in the blank (answer rows, check boxes "Match case" and "Ignore extra spaces"); client-side messages that mirror `validateAnswerKey` → verify: quickstart.md part B steps 2 and 5 show the messages without a server call
-- [ ] T033 [US2] Build `frontend/src/features/assessments/QuestionEditorPage.tsx` for `/question-banks/:bankId/questions/new` (type select) and `/questions/:questionId/edit` (type fixed, fields filled from the newest version); after a save, open the question page; show the 409 `uq_question_versions_no` message with a "Reload" action → verify: quickstart.md part B steps 3, 4, 6
-- [ ] T034 [US2] Build `frontend/src/features/assessments/QuestionPage.tsx` for `/questions/:questionId`: every visible version with number, state label, content, answer key, author, reviewer and dates, newest first; "Edit (saves a new version)" with author or manage → verify: quickstart.md part B steps 7 and 8; T023 passes
+- [x] T052 [P] [US2] Write the client unit tests `frontend/src/features/assessments/AnswerKeyFields.test.tsx` (single choice: fewer than two options, no correct option, an empty option text each show their message and no request is sent; fill in the blank: no accepted answer, the same answer twice; true/false: one of the two radios must be chosen; a valid key of each of the three types shows no message) and `QuestionBankPage.test.tsx` ("New question" is shown with `myPermission` author or manage and absent with use; the state label of the newest version) → verify: `npx vitest run src/features/assessments/AnswerKeyFields.test.tsx src/features/assessments/QuestionBankPage.test.tsx` fails (components missing); passes after T031 and T032
+- [x] T030 [P] [US2] Add the hooks `useQuestions(bankId, filter)`, `useQuestion(questionId)`, `useCreateQuestion(bankId)`, `useAddQuestionVersion(questionId)` to `frontend/src/features/assessments/api.ts` → verify: `npm run typecheck`
+- [x] T031 [US2] Build `frontend/src/features/assessments/QuestionBankPage.tsx` (table topic, type, newest version with the state label Draft / Approved / Retired, number of versions; filters search, type, "Available for assessments"; "New question" only when `myPermission` is author or manage) and register `/question-banks/:bankId` → verify: quickstart.md part B steps 1 and 9
+- [x] T032 [P] [US2] Build `frontend/src/features/assessments/AnswerKeyFields.tsx`: single choice (option rows with add and remove, one radio "Correct"), true/false (two radios), fill in the blank (answer rows, check boxes "Match case" and "Ignore extra spaces"); client-side messages that mirror `validateAnswerKey` → verify: quickstart.md part B steps 2 and 5 show the messages without a server call
+- [x] T033 [US2] Build `frontend/src/features/assessments/QuestionEditorPage.tsx` for `/question-banks/:bankId/questions/new` (type select) and `/questions/:questionId/edit` (type fixed, fields filled from the newest version); after a save, open the question page; show the 409 `uq_question_versions_no` message with a "Reload" action → verify: quickstart.md part B steps 3, 4, 6
+- [x] T034 [US2] Build `frontend/src/features/assessments/QuestionPage.tsx` for `/questions/:questionId`: every visible version with number, state label, content, answer key, author, reviewer and dates, newest first; "Edit (saves a new version)" with author or manage → verify: quickstart.md part B steps 7 and 8; T023 passes
 
 **Checkpoint**: lecturers can fill a bank with versioned questions of the three types
 
@@ -214,18 +214,18 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 | AC-005-US1-01 | create bank | `question-banks.api-spec.ts` "create"; `question-bank-access.spec.ts` |
 | AC-005-US1-02 | same name | `question-banks.api-spec.ts` "uq_question_banks_course_name", "other course" |
 | AC-005-US1-03 | grant | `bank-grants.api-spec.ts` "grant"; `question-bank-access.spec.ts`; `BankGrantsDialog.test.tsx` "grants"; `MyQuestionBanksPage.test.tsx` "my permission" |
-| AC-005-US1-04 | no permission, by address | `question-banks.api-spec.ts` "403"; `question-bank-roles.api-spec.ts`; `question-bank-access.spec.ts`; `MyQuestionBanksPage.test.tsx` "empty" |
+| AC-005-US1-04 | no permission, by address | `question-banks.api-spec.ts` "403"; `question-bank-roles.api-spec.ts`; `question-bank-access.spec.ts`; `MyQuestionBanksPage.test.tsx` "empty"; `QuestionBankPage.test.tsx` "Not allowed" |
 | AC-005-US1-05 | revoke | `bank-grants.api-spec.ts` "revoke"; `bank-policy.service.spec.ts` "revoked"; `BankGrantsDialog.test.tsx` "Revoke" |
 | AC-005-US1-06 | second grant | `bank-grants.api-spec.ts` "uq_question_bank_grants_active"; `BankGrantsDialog.test.tsx` "409" |
 | AC-005-US1-07 | not a lecturer | `bank-grants.api-spec.ts` "lecturer_role_required" |
 | AC-005-US1-08 | conflict of interest | `bank-grants.api-spec.ts` "grant_conflict_of_interest" |
-| AC-005-US1-09 | Admin does not read questions | `question-bank-roles.api-spec.ts` "Admin"; `question-bank-access.spec.ts` step 11 |
+| AC-005-US1-09 | Admin does not read questions | `question-bank-roles.api-spec.ts` "Admin"; `question-bank-access.spec.ts` step 11; `QuestionBankPage.test.tsx` "Not allowed" |
 | AC-005-US1-10 | student, or lecturer without manage, manages grants | `bank-grants.api-spec.ts` "403" |
-| AC-005-US1-11 | lecturer with manage grants and revokes | `question-banks.api-spec.ts` "manage grants", "other bank 403", "own_grant" (T048); `bank-grants.api-spec.ts` "grant-candidates" (T068) |
-| AC-005-US2-01 | single choice | `questions.api-spec.ts` "single_choice"; `question-authoring.spec.ts` |
+| AC-005-US1-11 | lecturer with manage grants and revokes | `question-banks.api-spec.ts` "manage grants", "other bank 403", "own_grant" (T048); `bank-grants.api-spec.ts` "grant-candidates" (T068); `QuestionBankPage.test.tsx` "Access" (T050) |
+| AC-005-US2-01 | single choice | `questions.api-spec.ts` "single_choice"; `question-authoring.spec.ts`; `AnswerKeyFields.test.tsx` "valid single-choice key"; `QuestionBankPage.test.tsx` "state label" |
 | AC-005-US2-02 | invalid single-choice key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` |
-| AC-005-US2-03 | true/false | `questions.api-spec.ts` "true_false"; `answer-key.spec.ts` "toKeyRows" |
-| AC-005-US2-04 | fill in the blank | `questions.api-spec.ts` "fill_blank" |
+| AC-005-US2-03 | true/false | `questions.api-spec.ts` "true_false"; `answer-key.spec.ts` "toKeyRows"; `AnswerKeyFields.test.tsx` "true/false" |
+| AC-005-US2-04 | fill in the blank | `questions.api-spec.ts` "fill_blank"; `AnswerKeyFields.test.tsx` "fill-in-the-blank key" |
 | AC-005-US2-05 | invalid fill-in key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` |
 | AC-005-US2-06 | edit a draft | `questions.api-spec.ts` "new version"; `question-authoring.spec.ts` step 7 |
 | AC-005-US2-07 | edit an approved version | `questions.api-spec.ts` "approved untouched"; `question-review.api-spec.ts` "question_versions_immutable" |
@@ -240,7 +240,7 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 | AC-005-US3-02 | author cannot approve | `question-review.api-spec.ts` "ck_question_versions_reviewer_not_author"; `question-review.spec.ts` step 3; `QuestionPage.test.tsx` "author hint" |
 | AC-005-US3-03 | author or use level | `question-review.api-spec.ts` "403" |
 | AC-005-US3-04 | already approved or retired | `question-review.api-spec.ts` "question_versions_status_transition" |
-| AC-005-US3-05 | draft not offered | `question-review.api-spec.ts` "hasApproved" |
+| AC-005-US3-05 | draft not offered | `question-review.api-spec.ts` "hasApproved"; `QuestionBankPage.test.tsx` "Available for assessments" |
 | AC-005-US3-06 | two approved versions | `question-review.api-spec.ts` "version 2" |
 | AC-005-US3-07 | review of a multiple-answers version (blocked by SCR-1) | `QuestionPage.test.tsx` "multiple answers"; `question-review.api-spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G |
 | AC-005-US4-01 | retire | `question-review.api-spec.ts` "retire"; `question-review.spec.ts` part D |
@@ -261,7 +261,7 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 
 - [ ] T048 [P] [US1] Add to the grant cases of `backend/test/assessments/question-banks.api-spec.ts`: a lecturer with manage lists, grants and revokes on that bank → 200 / 201; the same lecturer on another bank → 403; a lecturer with author → 403; a manage holder revoking the own grant → 409 `own_grant` → verify: fails before T049
 - [ ] T049 [US1] In the grant endpoints of `backend/src/assessments/` accept the Admin role or `BankPolicy.require(user, bankId, 'manage')`, and refuse revoking the own grant → verify: T048 passes
-- [ ] T050 [US1] Show the grant dialog in `frontend/src/features/assessments/QuestionBankPage.tsx` to holders of manage → verify: the journey of the quickstart works signed in as a lecturer with manage
+- [x] T050 [US1] Show the grant dialog in `frontend/src/features/assessments/QuestionBankPage.tsx` to holders of manage → verify: the journey of the quickstart works signed in as a lecturer with manage
 
 ## Changes after the decisions of 14 Nov 2026
 
