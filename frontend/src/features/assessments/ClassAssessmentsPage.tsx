@@ -93,7 +93,7 @@ export function ClassAssessmentsPage() {
               <tbody className="divide-y divide-[#F6F4F0] text-xs">
                 {assessments.map((a) => (
                   <tr key={a.id} className="hover:bg-[#FCFBF9] transition-colors">
-                    <td className="py-3 px-5 min-w-[200px] max-w-[360px] font-semibold text-gray-900 break-words">
+                    <td className="py-3 px-5 min-w-[180px] max-w-[360px] font-semibold text-gray-900 break-words">
                       {a.title}
                     </td>
                     <td className="py-3 px-3 text-gray-700">{ASSESSMENT_KIND_LABELS[a.kind]}</td>
