@@ -27,7 +27,9 @@ describe('grading after an attempt taken through the endpoints of 007', () => {
     prisma = app.get(PrismaService);
     grading = app.get(GradingService);
     exam = await createExamClass(app, prisma, await loginAs(app, 'admin@lms.test'));
-    // Grade what earlier test files left, so that each run below meets only these attempts.
+    // Finalize the overdue attempts and grade what earlier test files left, so that each run
+    // below meets only these attempts.
+    await app.get(AutoSubmitJob).tick();
     while ((await grading.gradePending()).graded > 0);
   }, 120_000);
   afterAll(() => app.close());
