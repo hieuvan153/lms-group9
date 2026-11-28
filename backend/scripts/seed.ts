@@ -5,10 +5,13 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { argon2id, hash } from 'argon2';
 import {
   PrismaClient,
+  type assessment_kind,
+  type assessment_purpose,
   type bank_permission,
   type class_status,
   type material_category,
   type question_type,
+  type score_policy,
   type teaching_role,
 } from '../src/generated/prisma/client.js';
 
@@ -21,6 +24,7 @@ interface SeedOptions {
 
 interface SeedData {
   department: { code: string; name: string };
+  departmentLeader: string;
   administrator: string;
   accounts: {
     email: string;
@@ -47,6 +51,7 @@ interface SeedData {
   questionBanks: { name: string; course: string }[];
   bankGrants: { bank: string; lecturer: string; permission: bank_permission }[];
   questions: {
+    key: string;
     bank: string;
     topic: string;
     type: question_type;
@@ -57,6 +62,20 @@ interface SeedData {
     caseSensitive?: boolean;
     normalizeWhitespace?: boolean;
     reviewer?: string;
+  }[];
+  assessments: {
+    title: string;
+    classCode: string;
+    kind: assessment_kind;
+    purpose: assessment_purpose;
+    openInDays?: number;
+    closeInDays?: number;
+    durationMinutes?: number;
+    maxAttempts: number;
+    scorePolicy: score_policy;
+    author: string;
+    publisher?: string;
+    items: { question: string; maxMark: number }[];
   }[];
 }
 
@@ -286,6 +305,7 @@ export async function seed(prisma: PrismaClient, options: SeedOptions) {
         })),
       });
       const approvals: { versionId: string; reviewerId: string }[] = [];
+      const questionVersions = new Map<string, { questionId: string; versionId: string }>();
       for (const question of data.questions) {
         const authorId = seedReference(userIds, question.author);
         const created = await tx.questions.create({
@@ -314,7 +334,11 @@ export async function seed(prisma: PrismaClient, options: SeedOptions) {
               },
             },
           },
-          select: { question_versions: { select: { id: true } } },
+          select: { id: true, question_versions: { select: { id: true } } },
+        });
+        questionVersions.set(question.key, {
+          questionId: created.id,
+          versionId: created.question_versions[0].id,
         });
         if (question.reviewer) {
           approvals.push({
@@ -328,6 +352,54 @@ export async function seed(prisma: PrismaClient, options: SeedOptions) {
           where: { id: versionId },
           data: { status: 'approved', reviewed_by: reviewerId, reviewed_at: now },
         });
+      }
+
+      // Feature 006: the lead lecturer of the subject group; assessments inserted as drafts,
+      // their items next, then published (assessments_initial_status, assessment_items_locked).
+      await tx.departments.update({
+        where: { id: department.id },
+        data: { leader_id: seedReference(userIds, data.departmentLeader) },
+      });
+      const day = 24 * 60 * 60 * 1000;
+      const inDays = (days?: number) =>
+        days === undefined ? null : new Date(now.getTime() + days * day);
+      for (const assessment of data.assessments) {
+        const { id: assessmentId } = await tx.assessments.create({
+          data: {
+            class_id: seedReference(classIds, assessment.classCode),
+            title: assessment.title,
+            kind: assessment.kind,
+            purpose: assessment.purpose,
+            open_at: inDays(assessment.openInDays),
+            close_at: inDays(assessment.closeInDays),
+            duration_minutes: assessment.durationMinutes,
+            max_attempts: assessment.maxAttempts,
+            score_policy: assessment.scorePolicy,
+            created_by: seedReference(userIds, assessment.author),
+          },
+          select: { id: true },
+        });
+        await tx.assessment_items.createMany({
+          data: assessment.items.map((item, index) => {
+            const version = seedReference(questionVersions, item.question);
+            return {
+              assessment_id: assessmentId,
+              question_id: version.questionId,
+              question_version_id: version.versionId,
+              position: index + 1,
+              max_mark: item.maxMark,
+            };
+          }),
+        });
+        if (assessment.publisher) {
+          await tx.assessments.update({
+            where: { id: assessmentId },
+            data: {
+              status: 'published',
+              published_by: seedReference(userIds, assessment.publisher),
+            },
+          });
+        }
       }
     });
   } catch (error) {
