@@ -119,4 +119,11 @@ describe('SignInPage local sign-in form', () => {
     signIn('admin@lms.test', 'local-password-1');
     expect(await screen.findByText('Accounts screen')).toBeInTheDocument();
   });
+
+  it('AC-002-US1-01 opens the accounts page for an Admin who was sent to sign-in from the start page', async () => {
+    vi.mocked(http.post).mockResolvedValue({ data: signedIn } as never);
+    renderAt({ from: { pathname: '/' } });
+    signIn('admin@lms.test', 'local-password-1');
+    expect(await screen.findByText('Accounts screen')).toBeInTheDocument();
+  });
 });

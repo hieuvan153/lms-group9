@@ -455,7 +455,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 |---|---|---|---|---|---|
 | AC-002-US1-01 | US1 | BR22 | correct password | `local-login.api-spec.ts` "signs in A1 with the seed password"; `auth-local.spec.ts` (T-7.2-7) | T-7.2-7 |
 | AC-002-US1-02 | US1 | BR22 | wrong password | `local-login.api-spec.ts` "refuses the four causes with byte-identical bodies" (wrong password); `SignInPage.test.tsx` "401 message"; `auth-local.spec.ts` (T-7.2-3) | T-7.2-3 |
-| AC-002-US1-03 | US1 | BR22 | suspended, same message | `local-login.api-spec.ts` "refuses the four causes with byte-identical bodies" (suspended account); `e2e/tests/accounts.spec.ts` (T-7.2-4) | T-7.2-4 |
+| AC-002-US1-03 | US1 | BR22 | suspended, same message | `local-login.api-spec.ts` "refuses the four causes with byte-identical bodies" (suspended account); `auth-local.spec.ts` (T-7.2-4) | T-7.2-4 |
 | AC-002-US1-04 | US1 | BR22 | no local password | `local-login.api-spec.ts` "refuses the four causes with byte-identical bodies" (no local password) | – |
 | AC-002-US1-05 | US1 | BR22 | forced change, other pages closed | `change-password.api-spec.ts` "keeps every other page closed until the temporary password is changed" (`password_change_required`); `auth-local.spec.ts` (T-7.2-1) | T-7.2-1 |
 | AC-002-US1-06 | US1 | – | nine characters | `change-password.api-spec.ts` "keeps every other page closed until the temporary password is changed" (9 characters); `ChangePasswordPage.test.tsx` "9 characters"; `auth-local.spec.ts` (T-7.2-2) | T-7.2-2 |

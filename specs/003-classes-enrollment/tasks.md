@@ -48,7 +48,7 @@ The backend share is the largest: if two people work on the backend, one takes s
 
 - [x] T004 Write `backend/src/classes/roster-row.ts`: types `RosterRow { row, studentCode, fullName, email, rejection? }`, `EnrollResult { outcome: 'enrolled' | 'skipped' | 'rejected', reason?, status?, enrollmentId? }`, `ImportSummary` and the reason codes with their English messages of contracts/api.md → verify: `npm run typecheck`
 - [ ] T005 [P] Create `frontend/src/features/classes/api.ts` with the types of contracts/api.md (Course, Term, ClassSummary, ClassDetail, TeachingAssignment, Enrollment, EnrollmentDetail, ImportSummary) and no hooks yet; add the menu entries "Courses", "Terms", "Classes" (Admin view) and "My classes" (Lecturer and Student views) to `frontend/src/app/AppLayout.tsx` → verify: `npm run typecheck`; the menus show the entries per role view
-- [ ] T006 [P] Add `e2e/helpers/seed.ts` with the names used by the journeys (class codes, e-mails of the seed, path of `e2e/fixtures/rosters/`) → verify: `npx playwright test --list` in `e2e/` exits 0
+- [x] T006 [P] Add `e2e/helpers/seed.ts` with the names used by the journeys (class codes, e-mails of the seed, path of `e2e/fixtures/rosters/`) → verify: `npx playwright test --list` in `e2e/` exits 0
 
 **Checkpoint**: the module compiles; stories can start
 

@@ -24,7 +24,9 @@ export const SignInPage: React.FC = () => {
   const location = useLocation();
   // RequireAuth passes the page the user was trying to reach, so sign-in can
   // return them there instead of always dropping them on the default landing.
-  const fromPath = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
+  // "/" has no page of its own (it only redirects), so it falls back to the landing by role.
+  const requestedPath = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
+  const fromPath = requestedPath === '/' ? undefined : requestedPath;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
