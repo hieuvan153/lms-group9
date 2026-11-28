@@ -70,19 +70,18 @@ export function QuestionBankPage() {
             <Link to="/question-banks" className="hover:underline">
               Question banks
             </Link>
-            <span className="text-gray-400"> / {bank?.name ?? '…'}</span>
+            <span className="text-gray-600"> / {bank?.name ?? '…'}</span>
           </nav>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight mb-2 break-words">
             {bank?.name ?? 'Question bank'}
           </h1>
           {bank && (
-            <p className="text-xs sm:text-sm text-gray-600 flex items-center gap-2 flex-wrap">
+            <p className="text-xs sm:text-sm text-gray-600 flex items-center gap-x-3 gap-y-1 flex-wrap">
               <span>
                 {bank.course.code} {bank.course.title}
               </span>
               {permission && (
                 <>
-                  <span className="text-gray-400">·</span>
                   <span>Your permission</span>
                   <PermissionBadge permission={permission} />
                 </>
@@ -126,7 +125,7 @@ export function QuestionBankPage() {
               placeholder="Search topic or prompt"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:border-[#79152E] shadow-xs"
+              className="w-full !pl-9 pr-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:border-[#79152E] shadow-xs"
             />
           </div>
 
@@ -181,9 +180,7 @@ export function QuestionBankPage() {
                   <th className="py-3 px-3 font-semibold">Type</th>
                   <th className="py-3 px-3 font-semibold">Newest version</th>
                   <th className="py-3 px-3 font-semibold">Versions</th>
-                  <th className="py-3 px-5 text-right font-semibold">
-                    <span className="sr-only">Actions</span>
-                  </th>
+                  <th className="py-3 px-5 text-right font-semibold"></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F6F4F0] text-xs">

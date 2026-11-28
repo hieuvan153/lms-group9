@@ -50,9 +50,7 @@ export function MyQuestionBanksPage() {
                   <th className="py-3 px-5 font-semibold">Bank</th>
                   <th className="py-3 px-3 font-semibold">Course</th>
                   <th className="py-3 px-3 font-semibold">My permission</th>
-                  <th className="py-3 px-5 text-right font-semibold">
-                    <span className="sr-only">Actions</span>
-                  </th>
+                  <th className="py-3 px-5 text-right font-semibold"></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F6F4F0] text-xs">

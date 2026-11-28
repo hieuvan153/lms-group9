@@ -86,7 +86,7 @@ export function QuestionPage() {
           <VersionCard
             key={v.id}
             version={v}
-            mayApprove={permission === 'manage'}
+            mayApprove={permission === 'manage' && Boolean(user)}
             isAuthor={user?.id === v.author.id}
           />
         ))}
@@ -146,11 +146,6 @@ function VersionCard({ version, mayApprove, isAuthor }: VersionCardProps) {
         )}
       </div>
       <ErrorBanner message={error} />
-      {isDraft && mayApprove && isAuthor && (
-        <p className="m-0 mb-2 text-[11px] font-semibold text-[#B45309]">
-          Written by you: another lecturer with the manage permission must approve it.
-        </p>
-      )}
 
       <div className="text-[11px] text-gray-500 mb-4">
         <div>
@@ -159,6 +154,11 @@ function VersionCard({ version, mayApprove, isAuthor }: VersionCardProps) {
         {version.reviewer && (
           <div>
             Approved by {version.reviewer.fullName} · {formatDateTime(version.reviewedAt)}
+          </div>
+        )}
+        {isDraft && mayApprove && isAuthor && (
+          <div className="mt-1 font-semibold text-[#B45309]">
+            Written by you: another lecturer with the manage permission must approve it.
           </div>
         )}
       </div>

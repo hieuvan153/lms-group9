@@ -3,7 +3,11 @@ import { BankPermission, PERMISSION_LABELS, VERSION_STATUS_LABELS, VersionStatus
 
 /** The permission of a lecturer on a bank: Use, Author or Manage. */
 export function PermissionBadge({ permission }: { permission: BankPermission }) {
-  return <span className="badge bg-[#FAEDEF] text-[#79152E]">{PERMISSION_LABELS[permission]}</span>;
+  return (
+    <span className="badge bg-white text-[#79152E] border border-[#F4D9DF]">
+      {PERMISSION_LABELS[permission]}
+    </span>
+  );
 }
 
 /** Colours of the existing status badges (`index.css`): draft grey, approved green, retired muted. */
