@@ -129,6 +129,28 @@ describe('assessment publication (US-3.6, feature 006)', () => {
     });
   });
 
+  describe('at the same moment', () => {
+    it('AC-006-US2-07 two publications at the same moment give one 200, one 409 and one set of notifications (assessments_status_transition)', async () => {
+      for (let round = 0; round < 20; round += 1) {
+        const quiz = await scenario.draftWithItems(1);
+        const responses = await Promise.all([publish(quiz.id), publish(quiz.id)]);
+        const outcome = responses
+          .map(({ status, body }) => [status, body.error?.code ?? null])
+          .sort(([a], [b]) => Number(a) - Number(b));
+        expect(outcome).toEqual([
+          [200, null],
+          [409, 'assessments_status_transition'],
+        ]);
+        const events = await eventsOf(quiz.id);
+        expect(events).toHaveLength(1);
+        expect(events[0].notifications).toHaveLength(1);
+        await expect(
+          prisma.audit_logs.count({ where: { entity_id: quiz.id, action: 'assessment.publish' } }),
+        ).resolves.toBe(1);
+      }
+    });
+  });
+
   describe('frozen', () => {
     it('AC-006-US2-04 after publication every change of settings or items is refused (frozen)', async () => {
       const quiz = await scenario.draftWithItems(2);

@@ -157,6 +157,43 @@ describe('assessment cancellation (ER7, feature 006)', () => {
     });
   });
 
+  describe('at the same moment', () => {
+    it('AC-006-US6-01 a cancellation against a publication: the state, the notifications and the audit rows agree, never a 500', async () => {
+      for (let round = 0; round < 20; round += 1) {
+        const quiz = await scenario.draftWithItems(1);
+        const [published, cancelled] = await Promise.all([
+          scenario.responsible.session.post(path(quiz.id, '/publish')),
+          cancel(quiz.id),
+        ]);
+        const statuses = [published.status, cancelled.status];
+        expect([
+          [200, 200],
+          [200, 409],
+          [409, 200],
+        ]).toContainEqual(statuses);
+        for (const refused of [published, cancelled].filter(({ status }) => status === 409)) {
+          expect(codeOf(refused)).toBe('assessments_status_transition');
+        }
+        const row = await stored(quiz.id);
+        expect(row.status).toBe(cancelled.status === 200 ? 'cancelled' : 'published');
+        const changes = (await eventsOf(quiz.id)).map(
+          ({ payload }) => (payload as { change: string }).change,
+        );
+        const audit = await cancelAudit(quiz.id);
+        if (published.status === 200 && cancelled.status === 200) {
+          expect(changes).toEqual(['published', 'cancelled']);
+          expect(audit).toMatchObject([{ old_data: { status: 'published' } }]);
+        } else if (published.status === 200) {
+          expect(changes).toEqual(['published']);
+          expect(audit).toEqual([]);
+        } else {
+          expect(changes).toEqual([]);
+          expect(audit).toMatchObject([{ old_data: { status: 'draft' } }]);
+        }
+      }
+    });
+  });
+
   describe('reason and roles', () => {
     it('AC-006-US6-05 an empty, blank or too long reason is refused with 400', async () => {
       const quiz = await scenario.draft();
