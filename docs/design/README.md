@@ -7,6 +7,7 @@ Version 1 of the design (Sprint 1), updated on 12 Nov 2026 for the decided busin
 | [use-case.md](use-case.md) | 3 use case diagrams by business process (BP1–BP7) |
 | [activity-state-diagram.md](activity-state-diagram.md) | 2 activity diagrams and 3 state diagrams for the Sprint 1 scope; 4 state diagrams for the Sprint 2 scope (question version, assessment, approval request, attempt) |
 | [ui-sketch.md](ui-sketch.md) | 6 low-fidelity sketches of the Sprint 1 screens |
+| [prototype/](prototype/README.md) | Clickable prototype of the exam screens (Sprint 2, task 2.4) and the script for the test with two students |
 | [architecture-diagram.md](architecture-diagram.md) | Component, deployment and package diagrams |
 | [class-diagram.md](class-diagram.md) | 3 class diagrams of the domain, and 2 diagrams of the design classes of Sprint 1 |
 | [sequence-diagram.md](sequence-diagram.md) | 6 sequence diagrams of the main flows, drawn with objects and operations |
