@@ -8,6 +8,7 @@ import {
   createClass,
   createEnrollment,
   createQuestionBank,
+  createQuestionVersion,
   createUser,
 } from '../helpers/factories.js';
 import { codeOf, createBankScenario } from './helpers.js';
@@ -152,7 +153,29 @@ describe('bank grants (US-3.1, feature 005)', () => {
     const target = await scenario.lecturer();
     const older = await grant(bank.id, (await lecturerUser()).id, 'use').expect(201);
     const granted = await grant(bank.id, target.user.id, 'author').expect(201);
-    await target.session.get(`/api/question-banks/${bank.id}`).expect(200);
+    const [author, reviewer] = [await lecturerUser(), await lecturerUser()];
+    const approved = await createQuestionVersion(prisma, {
+      bankId: bank.id,
+      authorId: author.id,
+      type: 'single_choice',
+      approvedBy: reviewer.id,
+    });
+    const draft = await createQuestionVersion(prisma, {
+      bankId: bank.id,
+      authorId: author.id,
+      type: 'true_false',
+    });
+    const newVersion = { prompt: 'Saved by the grant holder', correctAnswer: true };
+    // The endpoints that carry answer keys, before and after the revocation.
+    const keyEndpoints = () => [
+      target.session.get(`/api/question-banks/${bank.id}`),
+      target.session.get(`/api/question-banks/${bank.id}/questions`),
+      target.session.get(`/api/questions/${approved.question_id}`),
+      target.session.post(`/api/questions/${draft.question_id}/versions`, newVersion),
+    ];
+    expect((await Promise.all(keyEndpoints())).map(({ status }) => status)).toEqual([
+      200, 200, 200, 201,
+    ]);
 
     const revoked = await admin
       .post(`${grantsOf(bank.id)}/${granted.body.data.id}/revoke`)
@@ -162,7 +185,16 @@ describe('bank grants (US-3.1, feature 005)', () => {
       revokedBy: { id: admin.user.id, fullName: 'Admin One' },
     });
     expect(revoked.body.data.revokedAt).toEqual(expect.any(String));
-    await target.session.get(`/api/question-banks/${bank.id}`).expect(403);
+    for (const response of await Promise.all([
+      ...keyEndpoints(),
+      target.session.post(`/api/question-versions/${draft.id}/approve`),
+    ])) {
+      expect(response.status).toBe(403);
+      expect(codeOf(response)).toBe('not_allowed');
+    }
+    expect(
+      await prisma.question_versions.count({ where: { question_id: draft.question_id } }),
+    ).toBe(2);
     const mine = await target.session.get('/api/question-banks?mine=true').expect(200);
     expect(mine.body.data).toEqual([]);
 
@@ -237,7 +269,7 @@ describe('bank grants (US-3.1, feature 005)', () => {
       return prisma.users.update({ where: { id: user.id }, data: { full_name: fullName } });
     };
 
-    it('AC-005-US1-11 grant-candidates: active lecturers whose name, e-mail or staff code contains the search, by name', async () => {
+    it('grant-candidates (F11): active lecturers whose name, e-mail or staff code contains the search, by name', async () => {
       const zoe = await named('Zoe Candidate', 'z');
       const anna = await named('Anna Candidate', 'a');
       const byCode = await lecturerUser({ staffCode: `${tag.toUpperCase()}X`.slice(0, 20) });
@@ -284,7 +316,7 @@ describe('bank grants (US-3.1, feature 005)', () => {
       expect(byStaffCode.body.data).toEqual([expect.objectContaining({ id: zoe.id })]);
     });
 
-    it('AC-005-US1-11 grant-candidates lists at most 20 rows and lists a lecturer who already holds a grant', async () => {
+    it('grant-candidates (F11) lists at most 20 rows and lists a lecturer who already holds a grant', async () => {
       const many = `${tag}many`;
       for (let index = 0; index < 21; index += 1) {
         await lecturerUser({ email: `${many}-${index}@example.test` });
@@ -297,7 +329,7 @@ describe('bank grants (US-3.1, feature 005)', () => {
       expect(holder.body.data).toEqual([expect.objectContaining({ id: scenario.author.user.id })]);
     });
 
-    it('AC-005-US1-10 grant-candidates 403 for author, no grant, student and manage of another bank; 400 for a short search', async () => {
+    it('grant-candidates (F11) 403 for author, no grant, student and manage of another bank; 400 for a short search', async () => {
       const other = await newBank();
       const otherManage = await scenario.lecturer('manage', other.id);
       for (const person of [scenario.author, scenario.outsider, scenario.student, otherManage]) {

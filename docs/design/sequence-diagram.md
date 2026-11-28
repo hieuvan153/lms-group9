@@ -94,21 +94,33 @@ Luồng của Sprint 2; tên lớp và thao tác lấy theo `specs/006-assessmen
 | `AssessmentsController.addItem(assessmentId, dto)` | `POST /assessments/{id}/items` | 201 câu trong đề |
 | `AssessmentsController.publish(assessmentId)` | `POST /assessments/{id}/publish` | 200 đã công bố; 409 kèm mã luật không đạt |
 
+Ghi chú (plan.md D1): công bố bị từ chối trả 409 kèm mã luật, không phải 422. Không có `checkItem()` và `validateForPublication()`: CSDL từ chối câu không hợp lệ (`assessment_items_version`, `uq_assessment_items_question`) và lần công bố không đạt bằng mã luật của nó; `addItem` nhận thêm người gọi để `BankPolicy` kiểm tra quyền trên ngân hàng. Thông báo cho sinh viên được ghi bằng `NotificationsService.notify` trong cùng giao dịch công bố; trưởng bộ môn được xác định bằng `AssessmentPolicy`. Ngoài luồng này còn có `AssessmentsService.reorderItems` (đổi thứ tự câu của đề nháp) và `AssessmentApprovalsService.withdraw` (rút đề đang chờ duyệt).
+
 ## 5 Làm bài và nộp bài
 
-Luồng của Sprint 2; tên controller và service là tên tạm.
+Luồng của Sprint 2. Tên controller, service và thao tác là tên trong `specs/007-exam-taking/plan.md` (D1); hình chưa được vẽ lại theo các điểm dưới bảng.
 
 ![Sequence 5 Làm bài và nộp bài](images/sequence-5-lam-bai-va-nop-bai.svg)
 
 | Thao tác | Endpoint minh họa | Kết quả minh họa |
 |---|---|---|
-| `AttemptsController.startOrResume(assessmentId)` | `POST /assessments/{id}/attempts` | 200 kèm câu hỏi, câu trả lời đã lưu, deadline, giờ server; 403 kèm lý do |
-| `AttemptsController.saveResponse(attemptId, itemId, answer, revision)` | `PUT /attempts/{id}/responses/{item}` | 200 đã lưu; 409 không lưu |
+| `AttemptsController.startOrResume(assessmentId)` | `POST /assessments/{id}/attempts` | 201 lượt mới, 200 mở lại lượt đang làm, kèm câu hỏi theo thứ tự của lượt, câu trả lời đã lưu, deadline, giờ server; 403 khi sinh viên không được biết đề; 409 kèm mã luật khi CSDL từ chối |
+| `AttemptsController.get(attemptId)` | `GET /attempts/{id}` | lượt đang làm: câu hỏi và câu trả lời đã lưu; lượt đã chốt hoặc đã hủy: chỉ xác nhận |
+| `AttemptsController.saveResponse(attemptId, itemId, answer, revision)` | `PUT /attempts/{id}/responses/{item}` | 200 với `applied` true (đã lưu) hoặc false (revision cũ, trả câu trả lời đang lưu); 409 kèm mã luật, không lưu |
 | `AttemptsController.submit(attemptId)` | `POST /attempts/{id}/submit` | 200 xác nhận, gọi lại cho cùng kết quả |
-| `AttemptsService.finalizeOverdueAttempts()` | không có endpoint, `:Scheduler` gọi mỗi 30 giây | các lượt quá hạn được chốt |
-| `GradingService.gradePending()` | không có endpoint, `GradingJob` (`:Scheduler`) gọi khi API khởi động rồi mỗi 10 giây (`GRADING_INTERVAL_MS`) | mỗi lượt `submitted` hoặc `auto_submitted` chưa có kết quả được chấm bằng `GradingService.grade(attemptId)`: Result v1, chưa công bố |
+| `AttemptsController.listMyAssessments(query)`, `getMyAssessment(assessmentId)` | `GET /me/assessments`, `GET /me/assessments/{id}` | danh sách đề kèm luật, số lượt và trạng thái |
+| `AttemptsService.cancelAttemptsOfCancelledAssessments()`, rồi `finalizeOverdueAttempts()` | không có endpoint, `AutoSubmitJob` (lifeline `:Scheduler`) gọi mỗi 30 giây và một lần khi API khởi động | lượt đang làm của đề đã hủy thành `cancelled`; các lượt quá hạn được chốt `auto_submitted` |
+| `GradingService.gradePending()` | không có endpoint, `GradingJob` (lifeline `:Scheduler`) gọi một lần khi API khởi động rồi mỗi 10 giây (`GRADING_INTERVAL_MS`) | mỗi lượt `submitted` hoặc `auto_submitted` chưa có kết quả được chấm bằng `GradingService.grade(attemptId)`: Result v1, chưa công bố |
 
-Chấm nằm ngoài việc nộp bài: `:AttemptsService` không gọi `:GradingService`, nên lỗi khi chấm không làm hỏng việc nộp bài. Lượt đã hủy không được chấm, và không chỗ nào ghi kết quả ở trạng thái `cancelled`; kết quả của một lượt bị hủy sau khi chấm giữ nguyên nhưng không được tính (feature 008, plan D7).
+Khác với hình (plan D1, D8, D10, D11; ghi ngày 2026-11-28):
+
+- `checkEligibility()` không phải là thao tác: cửa sổ giờ, số lượt, ghi danh, lớp và "đã mở đáp án" do trigger `attempts_guard` quyết định khi thêm lượt; lượt bị từ chối trả 409 với mã luật (ví dụ `attempts_window`), không phải 403 kèm lý do
+- `:AttemptsService` không gọi `:GradingService` (xem thay đổi ngày 2026-11-23); `:Scheduler` được hiện thực bằng hai job: `AutoSubmitJob` (nộp tự động, feature 007) và `GradingJob` (chấm, feature 008)
+- Có thêm `get(attemptId)`: tải lại trang mở lượt theo id, không gọi lại "bắt đầu hoặc tiếp tục"
+- Đề bị hủy khi có lượt đang làm: lượt đó thành `cancelled` ở yêu cầu kế tiếp của sinh viên hoặc ở lần chạy kế tiếp của job; lưu câu trả lời bị từ chối (409 `attempt_assessment_cancelled`), nộp bài không nộp gì, không có thông báo nộp bài
+- Câu hỏi và phương án được trộn theo từng lượt (tính từ id, không lưu); lượt nào cũng giữ đúng thứ tự của mình sau khi tải lại
+
+Chấm (feature 008, plan D4 và D7): chấm nằm ngoài việc nộp bài, nên lỗi khi chấm không làm hỏng việc nộp bài; lượt đã chốt mà chưa có kết quả được chấm ở lần chạy sau của `GradingJob`. Lượt đã hủy không được chấm, và không chỗ nào ghi kết quả ở trạng thái `cancelled`; kết quả của một lượt bị hủy sau khi chấm giữ nguyên nhưng không được tính.
 
 ## 6 Công bố điểm và phúc khảo
 

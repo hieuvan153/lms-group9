@@ -1,0 +1,313 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError, http } from '../../shared/api/http';
+import {
+  approval,
+  assessment,
+  classDetail,
+  lecturerThree,
+  midterm,
+} from '../../test/assessment-fixtures';
+import { renderWithProviders } from '../../test/render';
+import type { AssessmentDetail } from './api';
+import { AssessmentEditorPage } from './AssessmentEditorPage';
+
+vi.mock('../../shared/api/http', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../shared/api/http')>();
+  return {
+    ...actual,
+    http: {
+      get: vi.fn(),
+      post: vi.fn(),
+      put: vi.fn(),
+      patch: vi.fn(),
+      delete: vi.fn(),
+      upload: vi.fn(),
+    },
+  };
+});
+
+function answerGet(detail: AssessmentDetail): void {
+  vi.mocked(http.get).mockImplementation((path: string) => {
+    if (path === `/assessments/${detail.id}`) {
+      return Promise.resolve({ data: detail }) as never;
+    }
+    if (path === `/classes/${detail.classId}`) {
+      return Promise.resolve({ data: classDetail() }) as never;
+    }
+    return new Promise(() => undefined) as never;
+  });
+}
+
+function renderEditor(detail: AssessmentDetail): void {
+  answerGet(detail);
+  renderWithProviders(
+    <Routes>
+      <Route path="/assessments/:assessmentId/edit" element={<AssessmentEditorPage />} />
+    </Routes>,
+    { route: `/assessments/${detail.id}/edit` },
+  );
+}
+
+async function pageLoaded(title = 'Week 4 quiz'): Promise<void> {
+  await screen.findByRole('heading', { level: 1, name: title });
+}
+
+describe('AssessmentEditorPage', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('AC-006-US2-02 renders "Publish" for the responsible lecturer only', async () => {
+    renderEditor(assessment({ myClassRole: 'supporting' }));
+    await pageLoaded();
+
+    expect(screen.queryByRole('button', { name: 'Publish' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add questions' })).toBeInTheDocument();
+  });
+
+  it('AC-006-US2-03 disables "Publish" while the readiness list is incomplete and names the missing parts', async () => {
+    renderEditor(assessment({ openAt: null, closeAt: null, durationMinutes: null }));
+    await pageLoaded();
+
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
+    const readiness = screen.getByRole('region', { name: 'Before publishing' });
+    expect(within(readiness).getByText('Opening and closing time')).toBeInTheDocument();
+    expect(within(readiness).getAllByText('Missing')).toHaveLength(2);
+  });
+
+  it('AC-006-US2-01 publishes a ready quiz after the confirmation', async () => {
+    const ready = assessment();
+    renderEditor(ready);
+    vi.mocked(http.post).mockResolvedValue({
+      data: {
+        ...ready,
+        status: 'published',
+        publishedBy: { id: 'user-l1', fullName: 'Lecturer One' },
+      },
+    });
+    await pageLoaded();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Publish assessment' });
+    expect(
+      within(dialog).getByText(
+        'Students of the class will see this assessment. Its questions, marks and settings can no longer be changed.',
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Publish' }));
+
+    await waitFor(() => expect(http.post).toHaveBeenCalledWith('/assessments/a1/publish'));
+  });
+
+  it('AC-006-US2-06 shows a refused publication inside the confirmation', async () => {
+    renderEditor(assessment());
+    vi.mocked(http.post).mockRejectedValue(
+      new ApiError(
+        409,
+        'assessments_class_closed',
+        'The class is closed. Nothing new can be published in it.',
+      ),
+    );
+    await pageLoaded();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Publish assessment' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Publish' }));
+
+    expect(
+      await within(dialog).findByText('The class is closed. Nothing new can be published in it.'),
+    ).toBeInTheDocument();
+  });
+
+  it('AC-006-US2-04 shows a published assessment frozen: notice, no field, no "Add questions", no "Move up"', async () => {
+    renderEditor(
+      assessment({
+        status: 'published',
+        publishedBy: { id: 'user-l1', fullName: 'Lecturer One' },
+        publishedAt: '2026-11-27T03:00:00.000Z',
+      }),
+    );
+    await pageLoaded();
+
+    expect(
+      screen.getByText(/This assessment is published\. Its questions and settings are frozen\./),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Published by Lecturer One/)).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add questions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Move up/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Publish' })).not.toBeInTheDocument();
+  });
+
+  it('AC-006-US1-13 sends the new order after "Move up" on the last question', async () => {
+    renderEditor(assessment());
+    vi.mocked(http.put).mockResolvedValue({ data: [] });
+    await pageLoaded();
+
+    expect(screen.getByRole('button', { name: 'Move up: question 1' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Move down: question 2' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Move up: question 2' }));
+
+    await waitFor(() =>
+      expect(http.put).toHaveBeenCalledWith('/assessments/a1/items/order', {
+        itemIds: ['item-2', 'item-1'],
+      }),
+    );
+    expect(
+      screen.getByText(
+        'This is the order for lecturers, reviews and exports. Students see the questions in a shuffled order.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('AC-006-US3-01 offers "Submit for approval" on a draft midterm, also to a supporting lecturer', async () => {
+    renderEditor(midterm({ myClassRole: 'supporting' }));
+    vi.mocked(http.post).mockResolvedValue({ data: approval() });
+    await pageLoaded('Midterm exam');
+
+    expect(
+      screen.queryByRole('button', { name: 'Withdraw from approval' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Return to draft' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Submit for approval' }));
+
+    await waitFor(() =>
+      expect(http.post).toHaveBeenCalledWith('/assessments/a2/approval-requests'),
+    );
+  });
+
+  it('AC-006-US3-07 offers no approval action on a weekly quiz', async () => {
+    renderEditor(assessment());
+    await pageLoaded();
+
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Submit for approval' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Withdraw from approval' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Return to draft' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Approval history' })).not.toBeInTheDocument();
+  });
+
+  it('AC-006-US3-05 shows a pending exam read-only, waiting for the lead lecturer', async () => {
+    renderEditor(
+      midterm({ status: 'pending_approval', myClassRole: 'supporting', approvals: [approval()] }),
+    );
+    await pageLoaded('Midterm exam');
+
+    expect(screen.getByText(/Waiting for the lead lecturer\./)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Withdraw from approval' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Submit for approval' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add questions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
+  });
+
+  it('AC-006-US3-10 withdraws a pending exam after the confirmation', async () => {
+    const pending = midterm({ status: 'pending_approval', approvals: [approval()] });
+    renderEditor(pending);
+    vi.mocked(http.post).mockResolvedValue({
+      data: { ...pending, status: 'draft', approvals: [approval({ withdrawn: true })] },
+    });
+    await pageLoaded('Midterm exam');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Withdraw from approval' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Withdraw from approval' });
+    expect(
+      within(dialog).getByText(
+        "The exam returns to draft and leaves the lead lecturer's list. Submit it again when it is ready.",
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Withdraw' }));
+
+    await waitFor(() =>
+      expect(http.post).toHaveBeenCalledWith('/assessments/a2/withdraw-from-approval'),
+    );
+  });
+
+  it('AC-006-US3-13 offers "Withdraw from approval" only to a lecturer of the class', async () => {
+    renderEditor(
+      midterm({ status: 'pending_approval', myClassRole: null, approvals: [approval()] }),
+    );
+    await pageLoaded('Midterm exam');
+
+    expect(
+      screen.queryByRole('button', { name: 'Withdraw from approval' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('AC-006-US3-06 offers "Return to draft" on an approved exam and names who approved it', async () => {
+    renderEditor(
+      midterm({
+        status: 'approved',
+        myClassRole: 'supporting',
+        approvals: [
+          approval({
+            status: 'approved',
+            decidedBy: lecturerThree,
+            decidedAt: '2026-11-27T03:00:00.000Z',
+          }),
+        ],
+      }),
+    );
+    vi.mocked(http.post).mockResolvedValue({ data: midterm() });
+    await pageLoaded('Midterm exam');
+
+    expect(
+      screen.getByText(/Approved by Lecturer Three · 2026-11-27 10:00:00\. Return it to draft/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Submit for approval' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Return to draft' }));
+
+    await waitFor(() => expect(http.post).toHaveBeenCalledWith('/assessments/a2/return-to-draft'));
+  });
+
+  it.each([
+    ['draft', assessment()],
+    ['approved', midterm({ status: 'approved' })],
+    ['published', assessment({ status: 'published' })],
+  ])(
+    'AC-006-US6-02 AC-006-US6-01 renders "Cancel assessment" for the responsible lecturer in the state %s',
+    async (_state, detail) => {
+      renderEditor(detail);
+      await screen.findByRole('heading', { level: 1, name: detail.title });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel assessment' }));
+
+      expect(await screen.findByRole('dialog', { name: 'Cancel assessment' })).toBeInTheDocument();
+    },
+  );
+
+  it.each([
+    ['pending', midterm({ status: 'pending_approval', approvals: [approval()] })],
+    ['cancelled', assessment({ status: 'cancelled' })],
+  ])(
+    'AC-006-US6-04 AC-006-US6-03 renders no "Cancel assessment" in the state %s',
+    async (_state, detail) => {
+      renderEditor(detail);
+      await screen.findByRole('heading', { level: 1, name: detail.title });
+
+      expect(screen.queryByRole('button', { name: 'Cancel assessment' })).not.toBeInTheDocument();
+    },
+  );
+
+  it('AC-006-US6-05 never renders "Cancel assessment" for a supporting lecturer', async () => {
+    renderEditor(assessment({ status: 'published', myClassRole: 'supporting' }));
+    await pageLoaded();
+
+    expect(screen.queryByRole('button', { name: 'Cancel assessment' })).not.toBeInTheDocument();
+  });
+
+  it('AC-006-US6-03 shows a cancelled assessment with no action left', async () => {
+    renderEditor(assessment({ status: 'cancelled' }));
+    await pageLoaded();
+
+    expect(
+      screen.getByText('This assessment is cancelled. Nothing can be changed.'),
+    ).toBeInTheDocument();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+});

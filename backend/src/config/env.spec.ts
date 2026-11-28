@@ -104,6 +104,16 @@ describe('validateEnv', () => {
     );
   });
 
+  it('runs the automatic submission every 30 seconds by default; 0 turns the job off', () => {
+    expect(validateEnv(required).AUTO_SUBMIT_INTERVAL_MS).toBe(30_000);
+    expect(validateEnv({ ...required, AUTO_SUBMIT_INTERVAL_MS: '0' }).AUTO_SUBMIT_INTERVAL_MS).toBe(
+      0,
+    );
+    expect(() => validateEnv({ ...required, AUTO_SUBMIT_INTERVAL_MS: '-1' })).toThrow(
+      'AUTO_SUBMIT_INTERVAL_MS',
+    );
+  });
+
   it('runs the grading job every 10 seconds by default; 0 switches it off', () => {
     expect(validateEnv(required).GRADING_INTERVAL_MS).toBe(10_000);
     expect(validateEnv({ ...required, GRADING_INTERVAL_MS: '0' }).GRADING_INTERVAL_MS).toBe(0);

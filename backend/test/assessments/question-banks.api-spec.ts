@@ -177,9 +177,13 @@ describe('question banks (US-3.1, feature 005)', () => {
       await scenario.student.session.get(`/api/question-banks/${scenario.bank.id}`).expect(403);
     });
 
-    it('AC-005-US1-09 the Admin reads the bank data with myPermission null and gets 404 for an unknown bank', async () => {
+    it('AC-005-US1-09 the Admin reads the bank data and grants but not its questions; 404 for an unknown bank', async () => {
       const bank = await admin.get(`/api/question-banks/${scenario.bank.id}`).expect(200);
       expect(bank.body.data).toMatchObject({ id: scenario.bank.id, myPermission: null });
+      await admin.get(`/api/question-banks/${scenario.bank.id}/grants`).expect(200);
+      expect(
+        codeOf(await admin.get(`/api/question-banks/${scenario.bank.id}/questions`).expect(403)),
+      ).toBe('not_allowed');
       expect(codeOf(await admin.get(`/api/question-banks/${randomUUID()}`).expect(404))).toBe(
         'not_found',
       );

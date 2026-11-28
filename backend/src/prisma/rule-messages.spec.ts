@@ -70,6 +70,24 @@ describe('BP1 rule messages', () => {
     expect(RULE_MESSAGES[ruleId]).toEqual(expect.any(String));
   });
 
+  it.each([
+    'attempts_window',
+    'attempts_limit',
+    'attempts_active_enrollment',
+    'attempts_class_active',
+    'attempts_published_assessment',
+    'attempts_answers_released',
+    'responses_attempt_open',
+    'responses_item_in_assessment',
+    'responses_option_in_version',
+    'responses_text_for_fill_blank',
+    'response_options_attempt_open',
+    'response_options_multiple_choice_only',
+    'response_options_option_in_version',
+  ])('has a message for the exam taking rule %s (feature 007)', (ruleId) => {
+    expect(RULE_MESSAGES[ruleId]).toEqual(expect.any(String));
+  });
+
   it('gives the same archive advice regardless of what refers to a course', () => {
     const message = 'The course is in use and cannot be deleted. Archive it instead.';
     expect(RULE_MESSAGES.classes_course_id_fkey).toBe(message);
