@@ -624,10 +624,10 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 |---|---|---|---|---|---|
 | AC-005-US1-01 | US1 | BR17 | create bank | `question-banks.api-spec.ts` "create"; `question-bank-access.spec.ts` | – |
 | AC-005-US1-02 | US1 | – | same name | `question-banks.api-spec.ts` "uq_question_banks_course_name", "other course" | – |
-| AC-005-US1-03 | US1 | BR17 | grant | `bank-grants.api-spec.ts` "grant"; `question-bank-access.spec.ts` | – |
-| AC-005-US1-04 | US1 | BR1, BR17 | no permission, by address | `question-banks.api-spec.ts` "403"; `question-bank-roles.api-spec.ts`; `question-bank-access.spec.ts` | – |
-| AC-005-US1-05 | US1 | BR17 | revoke | `bank-grants.api-spec.ts` "revoke"; `bank-policy.service.spec.ts` "revoked" | – |
-| AC-005-US1-06 | US1 | – | second grant | `bank-grants.api-spec.ts` "uq_question_bank_grants_active" | – |
+| AC-005-US1-03 | US1 | BR17 | grant | `bank-grants.api-spec.ts` "grant"; `question-bank-access.spec.ts`; `BankGrantsDialog.test.tsx` "grants"; `MyQuestionBanksPage.test.tsx` "my permission" | – |
+| AC-005-US1-04 | US1 | BR1, BR17 | no permission, by address | `question-banks.api-spec.ts` "403"; `question-bank-roles.api-spec.ts`; `question-bank-access.spec.ts`; `MyQuestionBanksPage.test.tsx` "empty" | – |
+| AC-005-US1-05 | US1 | BR17 | revoke | `bank-grants.api-spec.ts` "revoke"; `bank-policy.service.spec.ts` "revoked"; `BankGrantsDialog.test.tsx` "Revoke" | – |
+| AC-005-US1-06 | US1 | – | second grant | `bank-grants.api-spec.ts` "uq_question_bank_grants_active"; `BankGrantsDialog.test.tsx` "409" | – |
 | AC-005-US1-07 | US1 | BR17 | not a lecturer | `bank-grants.api-spec.ts` "lecturer_role_required" | – |
 | AC-005-US1-08 | US1 | BR17 | conflict of interest | `bank-grants.api-spec.ts` "grant_conflict_of_interest" | – |
 | AC-005-US1-09 | US1 | BR12 | Admin does not read questions | `question-bank-roles.api-spec.ts` "Admin"; `question-bank-access.spec.ts` step 11 | – |

@@ -17,6 +17,7 @@ import { CoursesPage } from '../features/classes/CoursesPage';
 import { TeachingAssignmentsPage } from '../features/classes/TeachingAssignmentsPage';
 import { TermsPage } from '../features/classes/TermsPage';
 import { SyllabusPage } from '../features/materials/SyllabusPage';
+import { routes as assessmentRoutes } from '../features/assessments/routes';
 
 const classRoutes = [...classRoutesClasses, ...classRoutesMaterials];
 
@@ -89,6 +90,8 @@ export const router = createBrowserRouter([
                   </RequireRole>
                 ),
               },
+              // Question banks of feature 005 (T018, T020, T031, T033, T034).
+              ...assessmentRoutes,
               {
                 path: '*',
                 element: <Navigate to="/classes" replace />,
