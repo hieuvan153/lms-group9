@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { ConfigService } from '@nestjs/config';
+import pg from 'pg';
 import {
   createAttempt,
   createClass,
@@ -9,6 +10,7 @@ import {
   createUser,
 } from '../../test/helpers/factories.js';
 import { holdTransaction, waitForLockWaiters } from '../../test/helpers/locks.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import { ruleIdOf } from '../prisma/db-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
@@ -367,6 +369,150 @@ describe('attempt statements', () => {
       expect(await ticked()).toEqual([c]);
       await replaceResponseOptions(prisma, attempt.id, item.id, []);
       expect(await ticked()).toEqual([]);
+    });
+  });
+
+  /*
+   * At the deadline, to the microsecond (C16: no grace period; R8; S3 and S4). Every statement of
+   * one simple-query message shares statement_timestamp(), so a fixture statement can set the
+   * deadline of an attempt to the very time at which the next statement of the same message runs
+   * the real SQL of this file. The fixture bypasses attempts_deadline_locked with
+   * session_replication_role, for its own statement only (test database, superuser).
+   */
+  describe('at the deadline, to the microsecond', () => {
+    const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+    beforeAll(() => client.connect());
+    afterAll(() => client.end());
+
+    const literal = (value: unknown) => {
+      if (value === null || value === undefined) return 'NULL';
+      if (typeof value === 'number') return String(value);
+      if (typeof value === 'string') return client.escapeLiteral(value);
+      throw new Error(`No SQL literal for ${typeof value}`);
+    };
+    const setDeadline = (attemptId: string, offsetSeconds: number) => `
+      SET LOCAL session_replication_role = replica;
+      UPDATE attempts SET deadline_at = statement_timestamp() + make_interval(secs => ${offsetSeconds})
+       WHERE id = ${literal(attemptId)};
+      SET LOCAL session_replication_role = origin;`;
+    /** A client whose `$queryRaw` sends `before`, the statement and `after` as one message. */
+    const inMessage = (before: string, after: string, extra: { results?: pg.QueryResult[] }) =>
+      ({
+        $queryRaw: async (strings: TemplateStringsArray, ...values: unknown[]) => {
+          const statement = strings.reduce(
+            (text, part, i) => text + part + (i < values.length ? literal(values[i]) : ''),
+            '',
+          );
+          const statementIndex = before.split(';').filter((part) => part.trim()).length;
+          try {
+            const results = (await client.query(
+              `${before} ${statement}; ${after}`,
+            )) as unknown as pg.QueryResult[];
+            extra.results = results;
+            return results[statementIndex].rows;
+          } catch (error) {
+            await client.query('ROLLBACK');
+            throw error;
+          }
+        },
+      }) as unknown as Pick<Prisma.TransactionClient, '$queryRaw'>;
+    /**
+     * Runs `statement` in one message right after the deadline of the attempt was set to the
+     * message's time plus `offsetSeconds`; `sameTime` proves the statement ran at that time.
+     */
+    const atDeadline = async <T>(
+      attemptId: string,
+      offsetSeconds: number,
+      statement: (db: Pick<Prisma.TransactionClient, '$queryRaw'>) => Promise<T>,
+    ) => {
+      const extra: { results?: pg.QueryResult[] } = {};
+      const before = `BEGIN; ${setDeadline(attemptId, offsetSeconds)} SELECT statement_timestamp()::text AS at;`;
+      const after = `SELECT statement_timestamp()::text AS at,
+                            deadline_at = statement_timestamp() + make_interval(secs => ${offsetSeconds}) AS fixed
+                       FROM attempts WHERE id = ${literal(attemptId)}; COMMIT;`;
+      const value = await statement(inMessage(before, after, extra));
+      const results = extra.results!;
+      const [first] = results[4].rows as { at: string }[];
+      const [last] = results[6].rows as { at: string; fixed: boolean }[];
+      return { value, sameTime: first.at === last.at && last.fixed };
+    };
+    const freshAttempt = async () => {
+      const assessment = await createPublishedAssessment(prisma, { classId });
+      const attempt = await createAttempt(prisma, {
+        enrollmentId: (await enroll()).id,
+        assessmentId: assessment.id,
+      });
+      const [item] = assessment.assessment_items;
+      const answer = {
+        selectedOptionId: item.question_versions.question_options[0].id,
+        textAnswer: null,
+      };
+      return { attempt, item, answer };
+    };
+    const MICROSECOND = 0.000001;
+
+    it('AC-007-US2-04 a save exactly at the deadline is stored; one microsecond later it is refused', async () => {
+      const onTime = await freshAttempt();
+      const saved = await atDeadline(onTime.attempt.id, 0, (db) =>
+        upsertResponse(db, onTime.attempt.id, onTime.item.id, onTime.answer, 1),
+      );
+      expect(saved.sameTime).toBe(true);
+      expect(saved.value).toMatchObject({ revision: 1 });
+
+      const late = await freshAttempt();
+      const refused = await refusal(
+        atDeadline(late.attempt.id, -MICROSECOND, (db) =>
+          upsertResponse(db, late.attempt.id, late.item.id, late.answer, 1),
+        ),
+      );
+      expect(refused).toBe('responses_attempt_open');
+      expect(await prisma.responses.count({ where: { attempt_id: late.attempt.id } })).toBe(0);
+    });
+
+    it('AC-007-US3-03 S3 exactly at the deadline is auto_submitted; one microsecond before it is submitted', async () => {
+      const atTime = await freshAttempt();
+      const automatic = await atDeadline(atTime.attempt.id, 0, (db) =>
+        finalizeAttempt(db, atTime.attempt.id),
+      );
+      expect(automatic.sameTime).toBe(true);
+      expect(automatic.value).toMatchObject({ status: 'auto_submitted' });
+
+      const early = await freshAttempt();
+      const manual = await atDeadline(early.attempt.id, MICROSECOND, (db) =>
+        finalizeAttempt(db, early.attempt.id),
+      );
+      expect(manual.sameTime).toBe(true);
+      expect(manual.value).toMatchObject({ status: 'submitted' });
+    });
+
+    it('AC-007-US3-04 S4 leaves an attempt alone at its deadline and takes it one microsecond after', async () => {
+      const atTime = await freshAttempt();
+      const left = await atDeadline(atTime.attempt.id, 0, (db) => finalizeOverdue(db, 200));
+      expect(left.sameTime).toBe(true);
+      expect(left.value.map(({ id }) => id)).not.toContain(atTime.attempt.id);
+      expect(await statusOf(atTime.attempt.id)).toBe('in_progress');
+
+      const after = await freshAttempt();
+      const taken = await atDeadline(after.attempt.id, -MICROSECOND, (db) =>
+        finalizeOverdue(db, 200),
+      );
+      expect(taken.value.map(({ id }) => id)).toContain(after.attempt.id);
+    });
+
+    it('AC-007-US3-06 a save that holds the attempt when the deadline passes is not overtaken by the job', async () => {
+      const { attempt, item, answer } = await freshAttempt();
+      await client.query(`BEGIN; ${setDeadline(attempt.id, 0.5)} COMMIT;`);
+      const held = inMessage('BEGIN;', '', {});
+      await upsertResponse(held, attempt.id, item.id, answer, 1);
+      await pause(600);
+      expect((await finalizeOverdue(prisma, 200)).map(({ id }) => id)).not.toContain(attempt.id);
+      await client.query('COMMIT');
+      const [finalized] = (await finalizeOverdue(prisma, 200)).filter(
+        ({ id }) => id === attempt.id,
+      );
+      expect(finalized).toMatchObject({ status: 'auto_submitted' });
+      const stored = await prisma.responses.findFirstOrThrow({ where: { attempt_id: attempt.id } });
+      expect(stored.saved_at.getTime()).toBeLessThanOrEqual(finalized.finalized_at.getTime());
     });
   });
 });
