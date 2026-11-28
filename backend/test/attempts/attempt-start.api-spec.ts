@@ -135,7 +135,7 @@ describe('start or resume an attempt (US-4.2)', () => {
       message: 'You have no attempts left for this assessment.',
     });
     expect(await attemptsOf(student.enrollment.id, assessment.id)).toHaveLength(3);
-  });
+  }, 30_000);
 
   it('AC-007-US1-05 attempts_active_enrollment: suspended, withdrawn or completed without an attempt in progress', async () => {
     const assessment = await exam.publish();

@@ -6,8 +6,10 @@ import {
   createEnrollment,
   createPublishedAssessment,
   createUser,
+  setEnrollmentStatus,
 } from '../../test/helpers/factories.js';
 import { ApiError } from '../common/api-error.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { BankPolicy } from '../policy/bank-policy.service.js';
 import { DbClock } from '../prisma/db-clock.js';
 import { ruleIdOf } from '../prisma/db-error.js';
@@ -16,7 +18,12 @@ import { AttemptsService } from './attempts.service.js';
 
 describe('AttemptsService', () => {
   const prisma = new PrismaService(new ConfigService({ DATABASE_URL: process.env.DATABASE_URL }));
-  const service = new AttemptsService(prisma, new DbClock(prisma), new BankPolicy(prisma));
+  const service = new AttemptsService(
+    prisma,
+    new DbClock(prisma),
+    new BankPolicy(prisma),
+    new NotificationsService(),
+  );
   let adminId: string;
   let classId: string;
 
@@ -198,6 +205,118 @@ describe('AttemptsService', () => {
       await prisma.$executeRaw`UPDATE attempts SET status = 'submitted' WHERE id = ${attempt.id}::uuid`;
       const error = await save(1, options[0]).catch((caught) => caught);
       expect(ruleIdOf(error)).toBe('responses_attempt_open');
+    });
+  });
+
+  describe('submit and afterFinalize', () => {
+    const sitting = async (options: { classId?: string } = {}) => {
+      const target = options.classId ?? classId;
+      const user = await createUser(prisma, { roles: ['STUDENT'], grantedBy: adminId });
+      const enrollment = await createEnrollment(prisma, {
+        classId: target,
+        studentId: user.id,
+        approvedBy: adminId,
+      });
+      const assessment = await createPublishedAssessment(prisma, { classId: target });
+      const attempt = await createAttempt(prisma, {
+        enrollmentId: enrollment.id,
+        assessmentId: assessment.id,
+      });
+      return { user, enrollment, assessment, attempt };
+    };
+    const recordsOf = async (attemptId: string) => ({
+      confirmations: await prisma.notification_events.count({
+        where: { entity_id: attemptId, event_type: 'submission_confirmed' },
+      }),
+      changes: await prisma.notification_events.count({
+        where: { entity_id: attemptId, event_type: 'assessment_change' },
+      }),
+      audit: await prisma.audit_logs.count({ where: { entity_id: attemptId } }),
+    });
+
+    it('AC-007-US3-02 notification once: one confirmation however often the attempt is submitted', async () => {
+      const { user, attempt } = await sitting();
+      const first = await service.submit(attempt.id, user);
+      const again = await service.submit(attempt.id, user);
+      expect(again.attempt).toEqual(first.attempt);
+      expect(await recordsOf(attempt.id)).toEqual({ confirmations: 1, changes: 0, audit: 0 });
+    });
+
+    it('AC-007-US1-09 enrollment inactive: the audit row and the notification to the responsible lecturer', async () => {
+      const { user, enrollment, attempt } = await sitting();
+      await setEnrollmentStatus(prisma, {
+        enrollmentId: enrollment.id,
+        status: 'withdrawn',
+        changedBy: adminId,
+      });
+      await service.submit(attempt.id, user);
+      expect(await recordsOf(attempt.id)).toEqual({ confirmations: 1, changes: 1, audit: 1 });
+      const [row] = await prisma.audit_logs.findMany({ where: { entity_id: attempt.id } });
+      expect(row.new_data).toMatchObject({
+        enrollment_status: 'withdrawn',
+        attempt_status: 'submitted',
+      });
+    });
+
+    it('AC-007-US1-09 no responsible lecturer → audit only', async () => {
+      const lonely = await createClass(prisma, { status: 'active', createdBy: adminId });
+      const { user, enrollment, attempt } = await sitting({ classId: lonely.id });
+      await setEnrollmentStatus(prisma, {
+        enrollmentId: enrollment.id,
+        status: 'suspended',
+        changedBy: adminId,
+      });
+      await prisma.$transaction([
+        prisma.$executeRaw`UPDATE teaching_assignments SET valid_to = statement_timestamp(), end_reason = 'Test fixture' WHERE class_id = ${lonely.id}::uuid AND valid_to IS NULL`,
+        prisma.$executeRaw`UPDATE classes SET status = 'closed' WHERE id = ${lonely.id}::uuid`,
+      ]);
+      await service.submit(attempt.id, user);
+      expect(await recordsOf(attempt.id)).toEqual({ confirmations: 1, changes: 0, audit: 1 });
+    });
+  });
+
+  describe('cancelled assessment (plan D11)', () => {
+    const cancelledSitting = async () => {
+      const { user, enrollment } = await student();
+      const assessment = await createPublishedAssessment(prisma, { classId });
+      const attempt = await createAttempt(prisma, {
+        enrollmentId: enrollment.id,
+        assessmentId: assessment.id,
+      });
+      await prisma.$executeRaw`UPDATE assessments SET status = 'cancelled' WHERE id = ${assessment.id}::uuid`;
+      return { user, assessment, attempt };
+    };
+    const statusOf = async (attemptId: string) =>
+      (await prisma.attempts.findUniqueOrThrow({ where: { id: attemptId } })).status;
+
+    it('AC-007-US1-17 get: cancels the attempt and answers its confirmation', async () => {
+      const { user, attempt } = await cancelledSitting();
+      await expect(service.get(attempt.id, user)).resolves.toMatchObject({
+        attempt: { status: 'cancelled' },
+        assessment: { status: 'cancelled' },
+      });
+      expect(await statusOf(attempt.id)).toBe('cancelled');
+    });
+
+    it('AC-007-US2-13 save: 409 attempt_assessment_cancelled', async () => {
+      const { user, assessment, attempt } = await cancelledSitting();
+      const [item] = assessment.assessment_items;
+      const save = service.saveResponse(
+        attempt.id,
+        item.id,
+        { revision: 1, selectedOptionId: item.question_versions.question_options[0].id },
+        user,
+      );
+      expect(await refusal(save)).toBe('409 attempt_assessment_cancelled');
+      expect(await prisma.responses.count({ where: { attempt_id: attempt.id } })).toBe(0);
+    });
+
+    it('AC-007-US3-13 submit: nothing is submitted and no notification is written', async () => {
+      const { user, attempt } = await cancelledSitting();
+      await expect(service.submit(attempt.id, user)).resolves.toMatchObject({
+        attempt: { status: 'cancelled' },
+      });
+      expect(await prisma.notification_events.count({ where: { entity_id: attempt.id } })).toBe(0);
     });
   });
 });

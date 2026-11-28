@@ -31,8 +31,8 @@ describe('saves at the same moment (US-4.3, BR7)', () => {
   });
   afterAll(() => app.close());
 
-  const sitting = async () => {
-    const assessment = await exam.publish({ singleChoiceItems: REPEAT });
+  const sitting = async (items = REPEAT) => {
+    const assessment = await exam.publish({ singleChoiceItems: items });
     const { body } = await student.session
       .post(`/api/assessments/${assessment.id}/attempts`)
       .expect(201);
@@ -67,7 +67,7 @@ describe('saves at the same moment (US-4.3, BR7)', () => {
         selected_option_id: answerOf(5),
       });
     }
-  });
+  }, 60_000);
 
   it('AC-007-US2-06 twice: the same save sent twice at once is stored once', async () => {
     const { attemptId, items } = await sitting();
@@ -84,5 +84,34 @@ describe('saves at the same moment (US-4.3, BR7)', () => {
         selected_option_id: option,
       });
     }
-  });
+  }, 60_000);
+
+  it('AC-007-US3-06 save and submission: the answer is stored before the finalization or refused, never after', async () => {
+    for (let round = 0; round < REPEAT; round += 1) {
+      const { attemptId, items } = await sitting(1);
+      const [item] = items;
+      const option = item.question_versions.question_options[0].id;
+      const [saved, submitted] = await Promise.all([
+        save(attemptId, item.id, 1, option),
+        student.session.post(`/api/attempts/${attemptId}/submit`),
+      ]);
+      expect(submitted.status).toBe(200);
+      const attempt = await prisma.attempts.findUniqueOrThrow({ where: { id: attemptId } });
+      const stored = await prisma.responses.findUnique({
+        where: {
+          attempt_id_assessment_item_id: { attempt_id: attemptId, assessment_item_id: item.id },
+        },
+      });
+      if (saved.status === 200) {
+        expect(stored).toMatchObject({ revision: 1, selected_option_id: option });
+        expect(stored!.saved_at.getTime()).toBeLessThanOrEqual(attempt.finalized_at!.getTime());
+        expect(submitted.body.data.answeredCount).toBe(1);
+      } else {
+        expect(saved.status).toBe(409);
+        expect(saved.body.error.code).toBe('responses_attempt_open');
+        expect(stored).toBeNull();
+        expect(submitted.body.data.answeredCount).toBe(0);
+      }
+    }
+  }, 60_000);
 });

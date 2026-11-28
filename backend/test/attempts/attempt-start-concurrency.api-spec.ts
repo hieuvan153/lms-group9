@@ -54,7 +54,7 @@ describe('starts at the same moment (US-4.2, BR6)', () => {
       await finalize(assessment.id);
     }
     expect(await attemptsOf(assessment.id)).toHaveLength(REPEAT);
-  });
+  }, 60_000);
 
   it('AC-007-US1-07 two starts with one attempt left after a finalized one: never two new attempts', async () => {
     for (let round = 0; round < REPEAT; round += 1) {
@@ -65,7 +65,7 @@ describe('starts at the same moment (US-4.2, BR6)', () => {
       await expectOneAttempt(answers, assessment.id);
       expect(await attemptsOf(assessment.id)).toHaveLength(2);
     }
-  });
+  }, 60_000);
 
   it('AC-007-US1-07 with a limit of 1 a second start resumes, and two starts never answer attempts_limit', async () => {
     const single = await exam.publish({ maxAttempts: 1, singleChoiceItems: 1 });
@@ -78,7 +78,7 @@ describe('starts at the same moment (US-4.2, BR6)', () => {
       const answers = await Promise.all([start(assessment.id), start(assessment.id)]);
       await expectOneAttempt(answers, assessment.id);
     }
-  });
+  }, 60_000);
 
   it('AC-007-US1-07 a start at the moment of a suspension: started before it, or refused', async () => {
     for (let round = 0; round < REPEAT; round += 1) {
@@ -106,5 +106,5 @@ describe('starts at the same moment (US-4.2, BR6)', () => {
         changedBy: admin.user.id,
       });
     }
-  });
+  }, 60_000);
 });

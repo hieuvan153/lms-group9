@@ -117,3 +117,23 @@ export function finalizeOverdue(db: Db, limit: number): Promise<FinalizedAttempt
       FROM due WHERE t.id = due.id
     RETURNING t.id, t.enrollment_id, t.assessment_id, t.attempt_no, t.status, t.finalized_at`;
 }
+
+/**
+ * S5 (plan.md D11): cancel the attempts in progress of cancelled assessments; one attempt (at
+ * its student's next request) or, with null, all of them (the job). The trigger allows
+ * in_progress → cancelled and sets finalized_at. Run alone, outside any transaction.
+ */
+export function cancelForCancelledAssessment(
+  db: Db,
+  attemptId: string | null,
+): Promise<{ id: string }[]> {
+  return db.$queryRaw<{ id: string }[]>`
+    UPDATE attempts t
+       SET status = 'cancelled'
+      FROM assessments a
+     WHERE a.id = t.assessment_id
+       AND a.status = 'cancelled'
+       AND t.status = 'in_progress'
+       AND (${attemptId}::uuid IS NULL OR t.id = ${attemptId}::uuid)
+    RETURNING t.id`;
+}

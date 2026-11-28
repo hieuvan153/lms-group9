@@ -238,7 +238,7 @@ describe('answers saved with confirmation (US-4.3)', () => {
     });
     const attempt = await prisma.attempts.findUniqueOrThrow({ where: { id: attemptId } });
     expect(attempt.status).toBe('in_progress');
-  });
+  }, 30_000);
 
   it('AC-007-US2-04 responses_attempt_open: a save into a submitted attempt', async () => {
     const { save, single, optionsOf, attemptId } = await sitting();

@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Put, Query, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+  Res,
+} from '@nestjs/common';
 import type { Response } from 'express';
 import { CurrentUser, Roles } from '../auth/decorators.js';
 import { notAllowed } from '../common/api-error.js';
@@ -50,5 +61,11 @@ export class AttemptsController {
     @CurrentUser() user: CurrentUser,
   ) {
     return this.attempts.saveResponse(attemptId, itemId, body, user);
+  }
+
+  @Post('attempts/:attemptId/submit')
+  @HttpCode(200)
+  submit(@Id('attemptId') attemptId: string, @CurrentUser() user: CurrentUser) {
+    return this.attempts.submit(attemptId, user);
   }
 }

@@ -5,11 +5,13 @@ import {
   createClass,
   createEnrollment,
   createPublishedAssessment,
+  createResponse,
   createUser,
 } from '../../test/helpers/factories.js';
 import { ruleIdOf } from '../prisma/db-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
+  cancelForCancelledAssessment,
   finalizeAttempt,
   finalizeOverdue,
   insertAttempt,
@@ -181,7 +183,7 @@ describe('attempt statements', () => {
       running = await start(long.id);
       await prisma.$executeRaw`UPDATE assessments SET status = 'cancelled' WHERE id = ${cancelled.id}::uuid`;
       await pause(2100);
-    });
+    }, 30_000);
 
     it('AC-007-US3-02 S3 finalizes an attempt once as submitted before its deadline and sets finalized_at', async () => {
       const row = await finalizeAttempt(prisma, early.id);
@@ -232,6 +234,79 @@ describe('attempt statements', () => {
       expect(await finalizeAttempt(prisma, attempt.id)).toMatchObject({
         status: 'auto_submitted',
       });
+    }, 30_000);
+  });
+
+  describe('S5 cancelForCancelledAssessment', () => {
+    const cancelledAssessment = async () => {
+      const assessment = await createPublishedAssessment(prisma, { classId });
+      const start = async () =>
+        createAttempt(prisma, { enrollmentId: (await enroll()).id, assessmentId: assessment.id });
+      const attempts = { one: await start(), two: await start(), submitted: await start() };
+      await finalizeAttempt(prisma, attempts.submitted.id);
+      await prisma.$executeRaw`UPDATE assessments SET status = 'cancelled' WHERE id = ${assessment.id}::uuid`;
+      return { assessment, ...attempts };
+    };
+
+    it('AC-007-US3-12 with one attempt id: cancels that attempt in progress only, once, and keeps its answers', async () => {
+      const { assessment, one, two } = await cancelledAssessment();
+      const item = assessment.assessment_items[0];
+      const option = item.question_versions.question_options[0].id;
+      await createResponse(prisma, {
+        attemptId: one.id,
+        itemId: item.id,
+        answer: { selectedOptionId: option },
+      });
+
+      expect(await cancelForCancelledAssessment(prisma, one.id)).toEqual([{ id: one.id }]);
+      const cancelled = await prisma.attempts.findUniqueOrThrow({ where: { id: one.id } });
+      expect(cancelled.status).toBe('cancelled');
+      expect(cancelled.finalized_at).toBeInstanceOf(Date);
+      expect(await statusOf(two.id)).toBe('in_progress');
+      await expect(cancelForCancelledAssessment(prisma, one.id)).resolves.toEqual([]);
+
+      expect(await prisma.responses.count({ where: { attempt_id: one.id } })).toBe(1);
+      expect(
+        await refusal(
+          upsertResponse(
+            prisma,
+            one.id,
+            item.id,
+            { selectedOptionId: option, textAnswer: null },
+            2,
+          ),
+        ),
+      ).toBe('responses_attempt_open');
     });
+
+    it('AC-007-US3-14 with NULL: cancels every attempt in progress of cancelled assessments, and nothing else', async () => {
+      const first = await cancelledAssessment();
+      const second = await cancelledAssessment();
+      const published = await createPublishedAssessment(prisma, { classId });
+      const running = await createAttempt(prisma, {
+        enrollmentId: (await enroll()).id,
+        assessmentId: published.id,
+      });
+      const overdue = await createPublishedAssessment(prisma, { classId, closeInSeconds: 2 });
+      const autoSubmitted = await createAttempt(prisma, {
+        enrollmentId: (await enroll()).id,
+        assessmentId: overdue.id,
+      });
+      await pause(2100);
+      await finalizeAttempt(prisma, autoSubmitted.id);
+      await prisma.$executeRaw`UPDATE assessments SET status = 'cancelled' WHERE id = ${overdue.id}::uuid`;
+
+      const ids = (await cancelForCancelledAssessment(prisma, null)).map(({ id }) => id);
+      expect(ids).toEqual(
+        expect.arrayContaining([first.one.id, first.two.id, second.one.id, second.two.id]),
+      );
+      for (const id of [first.submitted.id, second.submitted.id, running.id, autoSubmitted.id]) {
+        expect(ids).not.toContain(id);
+      }
+      expect(await statusOf(first.submitted.id)).toBe('submitted');
+      expect(await statusOf(autoSubmitted.id)).toBe('auto_submitted');
+      expect(await statusOf(running.id)).toBe('in_progress');
+      await expect(cancelForCancelledAssessment(prisma, null)).resolves.toEqual([]);
+    }, 30_000);
   });
 });

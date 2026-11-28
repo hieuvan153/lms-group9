@@ -12,11 +12,19 @@ import type { CurrentUser } from '../auth/current-user.js';
 import { notAllowed, ruleRefused } from '../common/api-error.js';
 import type { Page } from '../common/pagination.js';
 import type { Prisma, assessment_status } from '../generated/prisma/client.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { BankPolicy } from '../policy/bank-policy.service.js';
 import { DbClock } from '../prisma/db-clock.js';
 import { ruleIdOf } from '../prisma/db-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { insertAttempt, upsertResponse } from './attempt-statements.js';
+import {
+  cancelForCancelledAssessment,
+  finalizeAttempt,
+  finalizeOverdue,
+  insertAttempt,
+  upsertResponse,
+  type FinalizedAttempt,
+} from './attempt-statements.js';
 import {
   buildAttemptView,
   buildConfirmation,
@@ -54,6 +62,7 @@ export class AttemptsService {
     private readonly prisma: PrismaService,
     private readonly clock: DbClock,
     private readonly bankPolicy: BankPolicy,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Plan D3: resume the attempt in progress, or start the next one. */
@@ -109,6 +118,10 @@ export class AttemptsService {
    */
   async saveResponse(attemptId: string, itemId: string, dto: SaveResponseDto, student: Student) {
     const attempt = await this.findOwnAttempt(attemptId, student);
+    // No database rule ties a running attempt to the state of its assessment (plan D11).
+    if (attempt.assessment_status === 'cancelled') {
+      throw ruleRefused('attempt_assessment_cancelled', 'This assessment was cancelled.');
+    }
     const answer = {
       selectedOptionId: dto.selectedOptionId ?? null,
       textAnswer: dto.textAnswer ?? null,
@@ -132,6 +145,43 @@ export class AttemptsService {
       deadlineAt: attempt.deadline_at,
       serverNow: attempt.now,
     };
+  }
+
+  /**
+   * Plan D5: S3 and, when this request finalized the attempt, its notification in the same
+   * transaction. Every later call returns the same confirmation and changes nothing. An attempt
+   * of a cancelled assessment has been cancelled by `findOwnAttempt`: S3 finds nothing.
+   */
+  async submit(attemptId: string, student: Student) {
+    await this.findOwnAttempt(attemptId, student);
+    await this.prisma.transaction(async (tx) => {
+      const finalized = await finalizeAttempt(tx, attemptId);
+      if (finalized) await this.afterFinalize(tx, [finalized], student.id);
+    });
+    const attempt = await this.findOwnAttempt(attemptId, student);
+    return buildConfirmation(this.prisma, attempt, attempt.now);
+  }
+
+  /**
+   * Plan D6: finalize every overdue attempt as `auto_submitted`, `limit` at a time, each batch
+   * with its notifications in one transaction. Returns the number finalized.
+   */
+  async finalizeOverdueAttempts(limit = 200): Promise<number> {
+    let total = 0;
+    for (;;) {
+      const count = await this.prisma.transaction(async (tx) => {
+        const finalized = await finalizeOverdue(tx, limit);
+        await this.afterFinalize(tx, finalized, null);
+        return finalized.length;
+      });
+      total += count;
+      if (count < limit) return total;
+    }
+  }
+
+  /** Plan D11: S5 for all attempts in progress of cancelled assessments; no notification, no audit row. */
+  async cancelAttemptsOfCancelledAssessments(): Promise<number> {
+    return (await cancelForCancelledAssessment(this.prisma, null)).length;
   }
 
   /**
@@ -192,6 +242,15 @@ export class AttemptsService {
    * progress whose assessment was cancelled is cancelled here (S5) and read again.
    */
   private async findOwnAttempt(attemptId: string, student: Student): Promise<OwnAttempt> {
+    const attempt = await this.readOwnAttempt(attemptId, student);
+    if (attempt.status !== 'in_progress' || attempt.assessment_status !== 'cancelled') {
+      return attempt;
+    }
+    await cancelForCancelledAssessment(this.prisma, attemptId);
+    return this.readOwnAttempt(attemptId, student);
+  }
+
+  private async readOwnAttempt(attemptId: string, student: Student): Promise<OwnAttempt> {
     const [attempt] = await this.prisma.$queryRaw<OwnAttempt[]>`
       SELECT t.id, t.assessment_id, t.enrollment_id, t.attempt_no, t.status, t.started_at,
              t.deadline_at, t.finalized_at, a.status AS assessment_status,
@@ -202,6 +261,94 @@ export class AttemptsService {
        WHERE t.id = ${attemptId}::uuid AND e.student_id = ${student.id}::uuid`;
     if (!attempt) throw notAllowed();
     return attempt;
+  }
+
+  /**
+   * Plan D6, for attempts that this transaction finalized as `submitted` or `auto_submitted`:
+   * the `submission_confirmed` notification for the student and, when the enrollment is no
+   * longer active (BR23, decision C15), the audit row and a notification to the responsible
+   * lecturer of the class.
+   */
+  private async afterFinalize(
+    tx: Prisma.TransactionClient,
+    finalized: readonly FinalizedAttempt[],
+    actorId: string | null,
+  ) {
+    if (!finalized.length) return;
+    const details = await tx.attempts.findMany({
+      where: { id: { in: finalized.map(({ id }) => id) } },
+      select: {
+        id: true,
+        enrollments: { select: { student_id: true, status: true } },
+        assessments: { select: { title: true, class_id: true } },
+      },
+    });
+    const responsible = await tx.teaching_assignments.findMany({
+      where: {
+        class_id: { in: details.map(({ assessments }) => assessments.class_id) },
+        teaching_role: 'responsible',
+        valid_to: null,
+      },
+      select: { class_id: true, lecturer_id: true },
+    });
+    for (const attempt of finalized) {
+      const { enrollments, assessments } = details.find(({ id }) => id === attempt.id)!;
+      const context = {
+        title: assessments.title,
+        classId: assessments.class_id,
+        assessmentId: attempt.assessment_id,
+      };
+      await this.notifications.notify(
+        tx,
+        {
+          eventType: 'submission_confirmed',
+          entityType: 'attempt',
+          entityId: attempt.id,
+          payload: {
+            ...context,
+            submittedAt: attempt.finalized_at.toISOString(),
+            automatic: attempt.status === 'auto_submitted',
+          },
+          actorId,
+        },
+        [enrollments.student_id],
+      );
+      if (enrollments.status === 'active') continue;
+
+      await tx.audit_logs.create({
+        data: {
+          actor_id: null,
+          action: 'attempt.finalized_enrollment_inactive',
+          entity_type: 'attempt',
+          entity_id: attempt.id,
+          new_data: {
+            enrollment_id: attempt.enrollment_id,
+            enrollment_status: enrollments.status,
+            assessment_id: attempt.assessment_id,
+            attempt_status: attempt.status,
+          },
+        },
+      });
+      const lecturer = responsible.find(({ class_id }) => class_id === assessments.class_id);
+      if (!lecturer) continue;
+      await this.notifications.notify(
+        tx,
+        {
+          eventType: 'assessment_change',
+          entityType: 'attempt',
+          entityId: attempt.id,
+          payload: {
+            change: 'enrollment_changed_during_attempt',
+            ...context,
+            studentId: enrollments.student_id,
+            attemptNo: attempt.attempt_no,
+            enrollmentStatus: enrollments.status,
+          },
+          actorId: null,
+        },
+        [lecturer.lecturer_id],
+      );
+    }
   }
 
   private listedFor(student: Student): Prisma.assessmentsWhereInput {
