@@ -117,10 +117,10 @@ The tester writes the table of cases of T005 and T010 from spec.md stories 1 and
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T018 [P] Write `backend/test/results/grading-performance.api-spec.ts` (SC-006): 30 finalized attempts on an assessment with 20 items (built with the factories), one `gradePending()` → all 30 have a result and the call returns in under 60 seconds; `results_marks_consistent` is not raised → verify: passes on the CI runner and on the demo laptop
-- [ ] T019 [P] Check coverage of `backend/src/results/grading.service.ts`, `grading.rules.ts`, `grading-input.ts`, `grading.job.ts` → verify: `npm test -- --coverage` shows at least 80% of statements for each file (`grading.rules.ts`: 100% of branches)
+- [x] T018 [P] Write `backend/test/results/grading-performance.api-spec.ts` (SC-006): 30 finalized attempts on an assessment with 20 items (built with the factories), one `gradePending()` → all 30 have a result and the call returns in under 60 seconds; `results_marks_consistent` is not raised → verify: passes on the CI runner and on the demo laptop
+- [x] T019 [P] Check coverage of `backend/src/results/grading.service.ts`, `grading.rules.ts`, `grading-input.ts`, `grading.job.ts` → verify: `npm test -- --coverage` shows at least 80% of statements for each file (`grading.rules.ts`: 100% of branches)
 - [ ] T020 Run quickstart.md parts A to E on a fresh seed, with features 005 to 007 deployed; the same run is what is shown in the Sprint 2 review (decided 14 Nov 2026, C22) → verify: every expected result is met; the delays of part E step 1 are under 60 seconds; findings filed as cards
-- [ ] T021 [P] Update the documents: the note under Sequence 5 of `docs/design/sequence-diagram.md` (`GradingJob` calls `GradingService.grade`; grading is outside the submission; a cancelled attempt is not graded and no result state `cancelled` is written) → verify: reviewed by one other member
+- [x] T021 [P] Update the documents: the note under Sequence 5 of `docs/design/sequence-diagram.md` (`GradingJob` calls `GradingService.grade`; grading is outside the submission; a cancelled attempt is not graded and no result state `cancelled` is written) → verify: reviewed by one other member
 
 ---
 

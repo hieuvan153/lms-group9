@@ -106,6 +106,9 @@ Luồng của Sprint 2; tên controller và service là tên tạm.
 | `AttemptsController.saveResponse(attemptId, itemId, answer, revision)` | `PUT /attempts/{id}/responses/{item}` | 200 đã lưu; 409 không lưu |
 | `AttemptsController.submit(attemptId)` | `POST /attempts/{id}/submit` | 200 xác nhận, gọi lại cho cùng kết quả |
 | `AttemptsService.finalizeOverdueAttempts()` | không có endpoint, `:Scheduler` gọi mỗi 30 giây | các lượt quá hạn được chốt |
+| `GradingService.gradePending()` | không có endpoint, `GradingJob` (`:Scheduler`) gọi khi API khởi động rồi mỗi 10 giây (`GRADING_INTERVAL_MS`) | mỗi lượt `submitted` hoặc `auto_submitted` chưa có kết quả được chấm bằng `GradingService.grade(attemptId)`: Result v1, chưa công bố |
+
+Chấm nằm ngoài việc nộp bài: `:AttemptsService` không gọi `:GradingService`, nên lỗi khi chấm không làm hỏng việc nộp bài. Lượt đã hủy không được chấm, và không chỗ nào ghi kết quả ở trạng thái `cancelled`; kết quả của một lượt bị hủy sau khi chấm giữ nguyên nhưng không được tính (feature 008, plan D7).
 
 ## 6 Công bố điểm và phúc khảo
 
