@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { QuestionBank, useCourses, useQuestionBanks } from './api';
 import { BankGrantsDialog } from './BankGrantsDialog';
 import { CreateBankDialog } from './CreateBankDialog';
+import { ListPager } from './ListPager';
 import { ApiError } from '../../shared/api/http';
 import { useSession } from '../../shared/api/session';
 import { useRoleView } from '../../app/role-view';
@@ -18,7 +19,8 @@ export function QuestionBanksAdminPage() {
   const { data: user } = useSession();
   const [roleView] = useRoleView(user?.roles ?? []);
   const [courseId, setCourseId] = useState('');
-  const banksQuery = useQuestionBanks({ courseId: courseId || undefined });
+  const [page, setPage] = useState(1);
+  const banksQuery = useQuestionBanks({ courseId: courseId || undefined, page });
   const { data: courses = [] } = useCourses();
   const [createOpen, setCreateOpen] = useState(false);
   const [accessBank, setAccessBank] = useState<QuestionBank | null>(null);
@@ -32,7 +34,6 @@ export function QuestionBanksAdminPage() {
   }
 
   const banks = banksQuery.data?.items ?? [];
-  const total = banksQuery.data?.meta?.total ?? banks.length;
 
   return (
     <div data-testid="question-banks-admin-page" className="w-full">
@@ -88,7 +89,10 @@ export function QuestionBanksAdminPage() {
         <select
           aria-label="Course"
           value={courseId}
-          onChange={(e) => setCourseId(e.target.value)}
+          onChange={(e) => {
+            setCourseId(e.target.value);
+            setPage(1);
+          }}
           className="appearance-none bg-white border border-gray-200 rounded-xl px-3 py-2 pr-8 text-xs font-medium text-gray-700 shadow-xs cursor-pointer focus:border-[#79152E] max-w-full"
         >
           <option value="">All courses</option>
@@ -159,9 +163,12 @@ export function QuestionBanksAdminPage() {
           </div>
         )}
 
-        <div className="px-5 py-3 border-t border-[#F1ECEE] text-[11px] text-gray-400 font-medium">
-          Showing {banks.length} of {total} banks
-        </div>
+        <ListPager
+          meta={banksQuery.data?.meta}
+          shown={banks.length}
+          noun="banks"
+          onPageChange={setPage}
+        />
       </div>
 
       {createOpen && (
