@@ -158,24 +158,23 @@ export class QuestionsService {
   async approve(versionId: string, reviewer: PolicyUser) {
     const version = await this.prisma.question_versions.findUnique({
       where: { id: versionId },
-      select: { created_by: true, questions: { select: { bank_id: true } } },
+      select: { status: true, created_by: true, questions: { select: { bank_id: true } } },
     });
     if (!version) throw notAllowed();
     await this.policy.require(reviewer, version.questions.bank_id, 'manage');
-    if (version.created_by === reviewer.id) {
-      const rule = 'ck_question_versions_reviewer_not_author';
-      throw ruleRefused(rule, RULE_MESSAGES[rule]);
-    }
+    const refuse = (rule: string) => ruleRefused(rule, RULE_MESSAGES[rule]);
+    // The state is reported first (AC-005-US3-04), also to the author of the version.
+    if (version.status !== 'draft') throw refuse('question_versions_status_transition');
+    if (version.created_by === reviewer.id)
+      throw refuse('ck_question_versions_reviewer_not_author');
     const approved = await this.prisma.$executeRaw`
       UPDATE question_versions
          SET status = 'approved', reviewed_by = ${reviewer.id}::uuid,
              reviewed_at = statement_timestamp()
        WHERE id = ${versionId}::uuid AND status = 'draft'
     `;
-    if (approved === 0) {
-      const rule = 'question_versions_status_transition';
-      throw ruleRefused(rule, RULE_MESSAGES[rule]);
-    }
+    // A parallel approval came first.
+    if (approved === 0) throw refuse('question_versions_status_transition');
     const row = await this.prisma.question_versions.findUniqueOrThrow({
       where: { id: versionId },
       include: questionVersionInclude,

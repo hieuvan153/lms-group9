@@ -42,13 +42,14 @@ interface CreateBankDialogProps {
 /** "New bank" (T018): course, name, description; a 409 answer keeps the dialog open. */
 export function CreateBankDialog({ onClose, onCreated }: CreateBankDialogProps) {
   const ids = useId();
-  const { data: courses = [] } = useCourses();
+  const { data: courses = [] } = useCourses({ archived: 'false' });
   const createMutation = useCreateQuestionBank();
   const [values, setValues] = useState<BankValues>({ courseId: '', name: '', description: '' });
   const [errors, setErrors] = useState<BankErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
 
-  // An archived course takes no new bank (409 course_archived); it is not offered.
+  // An archived course takes no new bank (409 course_archived). The server leaves archived
+  // courses out; the check here keeps them out of the choice as "New class" of feature 003 does.
   const openCourses = courses.filter((c) => c.archivedAt === null);
 
   const setValue = (field: BankField, value: string) => {

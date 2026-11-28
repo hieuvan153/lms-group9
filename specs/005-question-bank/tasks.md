@@ -211,7 +211,7 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 
 | Acceptance criterion | Scenario | Test |
 |---|---|---|
-| AC-005-US1-01 | create bank | `question-banks.api-spec.ts` "create"; `question-bank-access.spec.ts`; `question-banks.service.spec.ts` "create, get and list" |
+| AC-005-US1-01 | create bank | `question-banks.api-spec.ts` "create"; `question-bank-access.spec.ts`; `question-banks.service.spec.ts` "create, get and list"; `QuestionBanksAdminPage.test.tsx` "pages", "New bank" |
 | AC-005-US1-02 | same name | `question-banks.api-spec.ts` "uq_question_banks_course_name", "other course" |
 | AC-005-US1-03 | grant | `bank-grants.api-spec.ts` "grant"; `question-bank-access.spec.ts`; `bank-policy.service.spec.ts` "permissionOf"; `question-banks.service.spec.ts` "grantAccess"; `BankGrantsDialog.test.tsx` "grants"; `MyQuestionBanksPage.test.tsx` "my permission" |
 | AC-005-US1-04 | no permission, by address | `question-banks.api-spec.ts` "403"; `question-bank-roles.api-spec.ts`; `question-bank-access.spec.ts`; `bank-policy.service.spec.ts` "permissionOf is null"; `questions.api-spec.ts` "403"; `MyQuestionBanksPage.test.tsx` "empty"; `QuestionBankPage.test.tsx` "Not allowed" |
@@ -221,7 +221,7 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 | AC-005-US1-08 | conflict of interest | `bank-grants.api-spec.ts` "grant_conflict_of_interest"; `question-banks.service.spec.ts` "grantAccess" |
 | AC-005-US1-09 | Admin does not read questions | `question-bank-roles.api-spec.ts` "Admin"; `question-bank-access.spec.ts` step 11; `question-banks.api-spec.ts` "the Admin reads the bank data"; `questions.api-spec.ts` "403"; `QuestionBankPage.test.tsx` "Not allowed" |
 | AC-005-US1-10 | student, or lecturer without manage, manages grants | `bank-grants.api-spec.ts` "403"; `question-banks.api-spec.ts` "only an Admin creates", "author cannot manage grants" |
-| AC-005-US1-11 | lecturer with manage grants and revokes | `question-banks.api-spec.ts` "manage grants", "other bank 403", "own_grant" (T048); `bank-grants.api-spec.ts` "grant-candidates" (T068); `question-banks.service.spec.ts` "revokeGrant", "searchGrantCandidates"; `QuestionBankPage.test.tsx` "Access" (T050) |
+| AC-005-US1-11 | lecturer with manage grants and revokes | `question-banks.api-spec.ts` "manage grants", "other bank 403", "own_grant" (T048); `question-banks.service.spec.ts` "revokeGrant"; `QuestionBankPage.test.tsx` "Access" (T050) |
 | AC-005-US2-01 | single choice | `questions.api-spec.ts` "single_choice"; `question-authoring.spec.ts`; `answer-key.spec.ts` "toKeyRows"; `questions.service.spec.ts` "create"; `AnswerKeyFields.test.tsx` "valid single-choice key"; `QuestionBankPage.test.tsx` "state label" |
 | AC-005-US2-02 | invalid single-choice key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` |
 | AC-005-US2-03 | true/false | `questions.api-spec.ts` "true_false"; `answer-key.spec.ts` "toKeyRows"; `questions.service.spec.ts` "create"; `AnswerKeyFields.test.tsx` "true/false" |
@@ -229,9 +229,9 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 | AC-005-US2-05 | invalid fill-in key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` |
 | AC-005-US2-06 | edit a draft | `questions.api-spec.ts` "new version"; `question-authoring.spec.ts` step 7; `questions.service.spec.ts` "new version" |
 | AC-005-US2-07 | edit an approved version | `questions.api-spec.ts` "approved untouched"; `question-review.api-spec.ts` "question_versions_immutable"; `questions.service.spec.ts` "approved version untouched" |
-| AC-005-US2-08 | use cannot write | `questions.api-spec.ts` "use 403"; `QuestionBankPage.test.tsx` "New question"; `bank-policy.service.spec.ts` "require"; `QuestionPage.test.tsx` "Edit" |
+| AC-005-US2-08 | use cannot write | `questions.api-spec.ts` "use 403"; `QuestionBankPage.test.tsx` "New question"; `QuestionPage.test.tsx` "Edit"; `bank-policy.service.spec.ts` "require"; `QuestionEditorPage.test.tsx` "no editor with use" |
 | AC-005-US2-09 | use sees approved only | `questions.api-spec.ts` "use visibility"; `question-authoring.spec.ts` step 9; `questions.service.spec.ts` "listForBank and get" |
-| AC-005-US2-10 | two saves at once | `questions.api-spec.ts` "uq_question_versions_no" |
+| AC-005-US2-10 | two saves at once | `questions.api-spec.ts` "uq_question_versions_no"; `QuestionEditorPage.test.tsx` "uq_question_versions_no", "Reload" |
 | AC-005-US2-11 | type fixed | `questions.api-spec.ts` "type of new version"; `questions.api-spec.ts` "multiple_choice: a new version keeps the type" |
 | AC-005-US2-12 | multiple answers (blocked by SCR-1) | `questions.api-spec.ts` "multiple_choice"; `answer-key.spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G; `AnswerKeyFields.test.tsx` "several ticked options"; `QuestionBankPage.test.tsx` "Multiple answers" |
 | AC-005-US2-13 | invalid multiple-answers key (blocked by SCR-1) | `answer-key.spec.ts` "multiple_choice"; `questions.api-spec.ts` "multiple_choice 400"; `AnswerKeyFields.test.tsx` "multiple answers" |
@@ -256,6 +256,7 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 | AC-005-US5-07 | nothing is deleted | `question-archive.api-spec.ts` "no delete route", "row counts" |
 | – | FR-010 audit; FR-030 audit of archiving | `bank-grants.api-spec.ts` "audit"; `question-archive.api-spec.ts` "audit"; T044 |
 | – | FR-027 server-side checks | `question-bank-roles.api-spec.ts` |
+| – | F11 lecturer search of the grant dialog (T068) | `bank-grants.api-spec.ts` "grant-candidates"; `question-banks.service.spec.ts` "searchGrantCandidates" |
 
 ## Changes after the decisions of 13 Nov 2026
 
@@ -310,7 +311,7 @@ Reason and design: plan.md, "Changes of 22 Nov 2026". The tasks above were corre
 
 Order: T068 and T069 after T049 (they share its authorization) and before T019 and T050. T070 before T018. In "Suggested split": T068, T069 backend developer; T070 UI/UX designer.
 
-Acceptance scenarios: no criterion is added or changed. T068 is one more test of AC-005-US1-11 (a lecturer with manage grants and revokes); its row in the table above names it.
+Acceptance scenarios: no criterion is added or changed. T068 tests the lecturer search that the grant dialog needs; no criterion describes that search, so its tests carry no criterion id and the table names them in the line "F11 lecturer search of the grant dialog" (corrected on 28 Nov 2026 in the review of the code; it was first listed under AC-005-US1-11).
 
 ## Changes after the sprint planning of 22 Nov 2026
 

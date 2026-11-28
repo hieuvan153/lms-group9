@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LMS · Exam prototype (Sprint 2, task 2.4)</title>
+<!--
+  Throw-away clickable prototype of the exam screens (spec 007, task 2.4). Not production code.
+  Screens: #/assessments (list), #/attempt/<id> (exam), #/done/<id> (receipt), plus Rules & Submit dialogs.
+  All data is fake. "Saved" is simulated in the browser; in the real client only the server's answer may set it (FR-019).
+  The "Prototype" button at the bottom right lets the test facilitator simulate a lost connection, a short time left,
+  a cancelled assessment and the list states. How to run a test: README.md next to this file.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style type="text/tailwindcss">
+  /* Unified tokens aligned with frontend/src/index.css, AppLayout.tsx, and root DESIGN.md */
+  :root {
+    --primary: #79152E;
+    --primary-hover: #621024;
+    --primary-dark: #4A0F1D;
+    --primary-foreground: #ffffff;
+    --primary-light: #FAEDEF;
+    --primary-softest: #FDF6F7;
+    --primary-border: #F4D9DF;
+    --primary-border-mid: #EBC3CD;
+    --primary-border-strong: #D4A4B1;
+    --sidebar: #79152E;
+    --sidebar-active: #912240;
+    --background: #F8F7F5;
+    --dot: #dfdbd7;
+    --surface: #ffffff;
+    --surface-hover: #FBF8F8;
+    --foreground: #1F2937;
+    --foreground-soft: #4B5563;
+    --muted: #6B7280;
+    --border: #EBE8E3;
+    --border-subtle: #F0EDE9;
+    --border-strong: #D4CFCB;
+    --ring-focus: #79152E;
+    --secondary: #F1F3F6;
+    --secondary-hover: #E5E7EB;
+    --success: #1F6B3B;        --success-bg: #E3F3E8;     --success-dot: #2F8F4E;
+    --warning: #8A4B0B;        --warning-bg: #FCEBD3;     --warning-soft: #FFF8EA;
+    --warning-border: #D9A441; --warning-border-soft: #E7C27A; --unsaved-dot: #D9641A;
+    --info: #1F4B7A;           --info-bg: #E3ECF7;        --info-dot: #3B6FA8;
+    --error: #BE123C;          --error-bg: #FFE4E8;
+    --closed: #4B5563;         --closed-bg: #F1F3F6;      --closed-tile: #9CA3AF;
+  }
+  @theme inline {
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-dark: var(--primary-dark);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary-light: var(--primary-light);
+    --color-primary-softest: var(--primary-softest);
+    --color-primary-border: var(--primary-border);
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-active: var(--sidebar-active);
+    --color-background: var(--background);
+    --color-surface: var(--surface);
+    --color-surface-hover: var(--surface-hover);
+    --color-foreground: var(--foreground);
+    --color-foreground-soft: var(--foreground-soft);
+    --color-muted: var(--muted);
+    --color-border: var(--border);
+    --color-border-subtle: var(--border-subtle);
+    --color-border-strong: var(--border-strong);
+    --color-secondary: var(--secondary);
+    --color-secondary-hover: var(--secondary-hover);
+    --color-success: var(--success);
+    --color-success-bg: var(--success-bg);
+    --color-warning: var(--warning);
+    --color-warning-bg: var(--warning-bg);
+    --color-warning-soft: var(--warning-soft);
+    --color-info: var(--info);
+    --color-info-bg: var(--info-bg);
+    --color-error: var(--error);
+    --color-error-bg: var(--error-bg);
+    --color-closed: var(--closed);
+    --color-closed-bg: var(--closed-bg);
+    --shadow-modal: 0 24px 60px rgba(27, 18, 22, 0.32);
+    --shadow-float: 0 12px 32px rgba(27, 18, 22, 0.14), 0 2px 6px rgba(27, 18, 22, 0.06);
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    background-color: var(--background);
+    background-image: radial-gradient(var(--dot) 1.25px, transparent 1.25px);
+    background-size: 18px 18px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body[data-dialog-open] { overflow: hidden; }
+  .bg-canvas-dots {
+    background-color: var(--background);
+    background-image: radial-gradient(var(--dot) 1.25px, transparent 1.25px);
+    background-size: 18px 18px;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+  input:focus-visible, button:focus-visible, a:focus-visible, [tabindex="-1"]:focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: 2px;
+  }
+  label:has(input:focus-visible) { outline: 2px solid var(--ring-focus); outline-offset: 2px; }
+  .card-hover { transition: border-color 150ms ease; }
+  .card-hover:hover { border-color: var(--primary-border-mid); }
+  .opt-card { transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease; }
+  .opt-card:hover { border-color: var(--primary-border-strong); background: var(--surface-hover); }
+  .opt-card:has(input:checked) { border-color: var(--primary); background: var(--primary-softest); font-weight: 500; box-shadow: 0 0 0 3px var(--primary-border); }
+  .opt-card:has(input:disabled) { cursor: not-allowed; opacity: 0.72; }
+  .qn-chip { transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease; }
+  .qn-chip:hover { border-color: var(--primary-border-strong); }
+  .qn-current { border-color: var(--primary) !important; box-shadow: inset 0 0 0 1.5px var(--primary); }
+  /* Minimal scrollbars */
+  * { --scrollbar-thumb: transparent; }
+  *:hover { --scrollbar-thumb: color-mix(in srgb, var(--foreground) 16%, transparent); }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+  .scrollbar-clean { scrollbar-width: none; } .scrollbar-clean::-webkit-scrollbar { display: none; }
+  .fade-right { mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+  /* Modal dialogs: bounded to viewport height with scrollable body and fixed footer */
+  .dlg-layer { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; visibility: hidden; transition: visibility 0s linear 150ms; }
+  .dlg-layer[data-open] { visibility: visible; transition-delay: 0s; }
+  .dlg-scrim { position: absolute; inset: 0; background: rgba(27, 18, 22, 0.55); opacity: 0; transition: opacity 100ms ease-in; }
+  .dlg-box { position: relative; max-height: calc(100dvh - 32px); display: flex; flex-direction: column; overflow: hidden; opacity: 0; scale: .96; transition: opacity 100ms ease-in, scale 100ms ease-in; }
+  .dlg-layer[data-open] .dlg-scrim { opacity: 1; transition: opacity 150ms ease-out; }
+  .dlg-layer[data-open] .dlg-box { opacity: 1; scale: 1; transition: opacity 150ms ease-out, scale 150ms ease-out; }
+  @media (prefers-reduced-motion: reduce) { .dlg-box { scale: 1 !important; } }
+  .drawer { position: fixed; inset: 0 auto 0 0; z-index: 65; width: 260px; translate: -100% 0; transition: translate 300ms cubic-bezier(.32,.72,0,1); }
+  body[data-menu-open] .drawer { translate: 0 0; transition-duration: 380ms; }
+  .drawer-scrim { position: fixed; inset: 0; z-index: 64; background: rgba(27, 18, 22, 0.5); opacity: 0; pointer-events: none; transition: opacity 300ms; }
+  body[data-menu-open] .drawer-scrim { opacity: 1; pointer-events: auto; }
+  @keyframes shimmer { 0% { opacity: .55 } 50% { opacity: 1 } 100% { opacity: .55 } }
+  .skel { background: #ECE7E3; border-radius: 8px; animation: shimmer 1.4s ease-in-out infinite; }
+  /* Facilitator panel for usability testing (not part of the production UI) */
+  .proto-panel { opacity: 0; scale: .95; translate: 0 4px; transform-origin: bottom right; pointer-events: none; transition: opacity 100ms ease-in, scale 100ms ease-in; }
+  .proto[data-open] .proto-panel { opacity: 1; scale: 1; translate: 0 0; pointer-events: auto; transition: opacity 150ms ease-out, scale 150ms ease-out, translate 150ms ease-out; }
+</style>
+</head>
+<body>
+<!-- Shared SVG symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-classes" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2z"/><path d="M12 6.5v13"/></symbol>
+  <symbol id="i-assess" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4.5"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="M21 3 10 13"/></symbol>
+</svg>
+
+<div id="app"></div>
+<div id="dialogs"></div>
+
+<!-- Prototype controls (facilitator only) -->
+<div class="proto fixed bottom-4 right-4 z-[80] font-sans" id="proto">
+  <div class="proto-panel absolute bottom-12 right-0 w-72 rounded-xl border border-neutral-200 bg-white p-3 text-sm text-neutral-800 shadow-[var(--shadow-float)]" role="dialog" aria-label="Prototype controls">
+    <p class="px-1 pb-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">Prototype only</p>
+    <div class="grid gap-1" id="proto-actions"></div>
+  </div>
+  <button type="button" id="proto-toggle" aria-expanded="false" class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-700 shadow-[var(--shadow-float)] hover:bg-neutral-100">
+    <i data-lucide="sliders-horizontal" class="size-4" aria-hidden="true"></i>Prototype
+  </button>
+</div>
+
+<script>
+new MutationObserver(() => { if (window.lucide && document.querySelector("i[data-lucide]")) lucide.createIcons(); }).observe(document.body, { childList: true, subtree: true });
+
+/* ======================= Mock data ======================= */
+const Q_W3 = [
+  { n: 1, t: "single", pts: 2, s: "Which document lists what the system must do, in a form the client can sign off?", o: ["Software Requirements Specification (SRS)", "Architecture description", "Test plan", "Sprint backlog"] },
+  { n: 2, t: "tf", pts: 1, s: "A use case describes the internal design of a class.", o: ["True", "False"] },
+  { n: 3, t: "multi", pts: 2, s: "Which of these are non-functional requirements?", o: ["The exam screen always shows the time left", "A lecturer can publish an assessment", "30 students can take an exam at the same time", "A student can resume an attempt after a reload"] },
+  { n: 4, t: "single", pts: 2, s: "In a use case diagram, what does an «include» relationship mean?", o: ["The base use case always performs the included use case", "The included use case runs only under a condition", "Both use cases have the same actor", "The included use case is optional"] },
+  { n: 5, t: "fill", pts: 2, s: "In Scrum, the time-boxed period in which a usable increment is built is called a ____." },
+  { n: 6, t: "single", pts: 1, s: "Who decides the order of the product backlog?", o: ["Product Owner", "Scrum Master", "Tech Lead", "The client's IT staff"] },
+  { n: 7, t: "tf", pts: 1, s: "Every acceptance criterion should be testable.", o: ["True", "False"] },
+  { n: 8, t: "multi", pts: 2, s: "Which of these are Scrum artifacts?", o: ["Product backlog", "Sprint backlog", "Increment", "Gantt chart"] },
+  { n: 9, t: "fill", pts: 2, s: "The diagram that shows objects exchanging messages over time is a ____ diagram." },
+  { n: 10, t: "single", pts: 2, s: "Business rule BR5 says that the deadline of an attempt is…", o: ["the earlier of start time plus duration and the closing time", "the start time plus the duration, always", "the closing time, always", "set by the clock of the student's device"] },
+  { n: 11, t: "single", pts: 2, s: "What is the main purpose of a sprint retrospective?", o: ["Inspect how the team worked and agree on improvements", "Show the increment to the client", "Estimate the stories of the next sprint", "Assign tasks to each developer"] },
+  { n: 12, t: "tf", pts: 1, s: "A story point measures hours of work.", o: ["True", "False"] },
+];
+const Q_W4 = [
+  { n: 1, t: "single", pts: 2, s: "How long is a sprint in our course project?", o: ["Two weeks", "One week", "One month", "As long as the backlog needs"] },
+  { n: 2, t: "multi", pts: 2, s: "Which of these are Scrum events?", o: ["Sprint planning", "Daily scrum", "Sprint review", "Code freeze"] },
+  { n: 3, t: "tf", pts: 1, s: "The Definition of Done can change in the middle of a sprint without telling the team.", o: ["True", "False"] },
+  { n: 4, t: "fill", pts: 2, s: "The chart that shows the work left in a sprint, day by day, is called a ____ chart." },
+  { n: 5, t: "single", pts: 2, s: "Who takes part in the daily scrum?", o: ["The developers", "Only the Scrum Master", "The client", "The lecturer"] },
+  { n: 6, t: "tf", pts: 1, s: "A sprint review is a demo of the increment to the stakeholders.", o: ["True", "False"] },
+];
+const Q_NORM = [
+  { n: 1, t: "single", pts: 2, s: "A table is in 1NF when…", o: ["every column holds one value per row", "it has no foreign keys", "every column depends on the whole key", "it has exactly one candidate key"] },
+  { n: 2, t: "tf", pts: 1, s: "A partial dependency on a composite key breaks 2NF.", o: ["True", "False"] },
+  { n: 3, t: "multi", pts: 3, s: "Which of these remove redundancy?", o: ["Splitting a table on a transitive dependency", "Adding an index", "Moving repeated groups to their own table", "Adding a surrogate key"] },
+  { n: 4, t: "fill", pts: 2, s: "The normal form that forbids transitive dependencies on the key is ____." },
+  { n: 5, t: "single", pts: 2, s: "In BCNF, the left side of every non-trivial dependency is…", o: ["a superkey", "a foreign key", "a single column", "the primary key only"] },
+];
+const SCORE = "Highest score counts";
+const DAY_MS = 24 * 60 * 60 * 1000;
+function futureClose(daysAhead, hour, minute) {
+  const d = new Date(Date.now() + daysAhead * DAY_MS);
+  d.setHours(hour, minute, 0, 0);
+  return d.getTime();
+}
+const ASSESSMENTS = [
+  { id: "w3", title: "Week 3 Quiz: Requirements, Use Cases, and User Stories", short: "Week 3 Quiz", cls: "SE101-A", subject: "SE", kind: "Practice Quiz", state: "open", closes: "30 Nov at 23:59", closesAt: futureClose(3, 23, 59), durationMin: 30, allowed: 3, usedBefore: 1, rule: SCORE, instructions: "Closed book. Please answer every question; incorrect answers do not deduct marks.", questions: Q_W3 },
+  { id: "norm", title: "Database Normalization Exercise", short: "Normalization Exercise", cls: "DB101-B", subject: "DB", kind: "Practice Quiz", state: "open", closes: "tomorrow at 17:00", closesAt: futureClose(1, 17, 0), soon: true, durationMin: 30, allowed: 5, usedBefore: 0, rule: SCORE, instructions: "Open book. Please answer every question; incorrect answers do not deduct marks.", questions: Q_NORM },
+  { id: "w4", title: "Week 4 Quiz: Scrum Events and Artifacts", short: "Week 4 Quiz", cls: "SE101-A", subject: "SE", kind: "Practice Quiz", state: "open", closes: "30 Nov at 23:59", closesAt: futureClose(2, 23, 59), durationMin: 15, allowed: 3, usedBefore: 0, rule: SCORE, instructions: "Closed book. Blank scratch paper is permitted.", questions: Q_W4 },
+  { id: "mid", title: "Midterm Examination", short: "Midterm Exam", cls: "SE101-A", subject: "SE", kind: "Midterm Exam", state: "upcoming", opens: "3 Dec at 08:00", durationMin: 60, allowed: 1, usedBefore: 0 },
+  { id: "w2", title: "Week 2 Quiz: Feasibility and Stakeholders", short: "Week 2 Quiz", cls: "SE101-A", subject: "SE", kind: "Practice Quiz", state: "closed", closed: "21 Nov", allowed: 3, usedBefore: 2 },
+  { id: "sql", title: "SQL Basics Quiz", short: "SQL Basics Quiz", cls: "DB101-B", subject: "DB", kind: "Practice Quiz", state: "closed", closed: "19 Nov", allowed: 1, usedBefore: 1 },
+];
+const TYPE_HINT = { single: "Single choice", multi: "Multiple answers", tf: "True or False", fill: "Fill in the blank" };
+
+/* ======================= Prototype state ======================= */
+const S = {
+  online: true,
+  refuseNextStart: false,
+  slowSaves: false,            // Simulate 4-second saves (Prototype -> Slow saves)
+  listMode: "normal",          // normal | empty | error
+  attempts: {},                // id -> attempt
+  activeQ: 1,                  // Currently focused question in the navigator
+};
+function newAttempt(a, leftMs) {
+  const now = Date.now();
+  const cappedMs = a.closesAt ? Math.max(0, Math.min(leftMs, a.closesAt - now)) : leftMs;
+  return { id: a.id, number: a.usedBefore + 1, status: "in_progress", startedAt: now, deadline: now + cappedMs, durationMs: a.durationMin * 60000, answers: {}, saves: {}, cancelled: false, finalizedAt: null };
+}
+// Pre-seeded in-progress attempt for Week 3 Quiz: 10 of 12 answers saved, 18:24 remaining (61% of 30 min).
+(function seed() {
+  const a = ASSESSMENTS[0];
+  const at = newAttempt(a, (18 * 60 + 24) * 1000);
+  const pre = { 1: [0], 2: [1], 3: [0, 2], 4: [0], 6: [0], 7: [0], 8: [0, 1, 2], 9: "sequence", 10: [0], 12: [1] };
+  for (const [n, v] of Object.entries(pre)) { at.answers[n] = v; at.saves[n] = "saved"; }
+  S.attempts.w3 = at;
+  at.lastSavedAt = new Date();
+})();
+
+const byId = (id) => ASSESSMENTS.find((a) => a.id === id);
+const used = (a) => a.usedBefore + (S.attempts[a.id] ? 1 : 0);
+const hasValue = (v) => (Array.isArray(v) ? v.length > 0 : typeof v === "string" && v.trim() !== "");
+
+// Open a specific state directly for review: ?demo=submitted | auto | cancelled | submit-dialog
+const params = new URLSearchParams(location.search);
+const demo = params.get("demo");
+const isShot = params.get("shot") === "1";
+const noSkeleton = params.get("instant") === "1" || isShot;
+if (isShot) { const p = document.getElementById("proto"); if (p) p.style.display = "none"; }
+if (demo) {
+  const at = S.attempts.w3;
+  if (demo === "cancelled") { at.status = "cancelled"; at.finalizedAt = new Date(); ASSESSMENTS[0].state = "cancelled"; }
+  if (demo === "submitted" || demo === "auto") { if (demo === "auto") at.deadline = Date.now(); at.status = demo === "auto" ? "auto_submitted" : "submitted"; at.finalizedAt = new Date(); }
+}
+
+/* ======================= Formatting helpers ======================= */
+const pad = (x) => String(x).padStart(2, "0");
+function fmtLeft(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return h ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
+}
+const fmtTime = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fmtDateTime = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const fmtPts = (p) => `${p} ${p === 1 ? "pt" : "pts"}`;
+const totalPts = (a) => (a.questions || []).reduce((sum, q) => sum + (q.pts || 0), 0);
+const timePct = (at) => Math.max(0, Math.min(100, Math.round(((at.deadline - Date.now()) / (at.durationMs || 1800000)) * 100)));
+
+/* ======================= Shared UI fragments ======================= */
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const ic = (name, cls = "size-4") => `<i data-lucide="${name}" class="${cls} shrink-0" aria-hidden="true"></i>`;
+const sym = (id, cls = "size-[18px]", sw = "1.8") => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#${id}"></use></svg>`;
+
+const BTN = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] min-h-11 px-6 text-[15px] font-semibold leading-tight text-center transition-colors disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress";
+const btn = {
+  primary: `${BTN} bg-primary text-white border border-primary hover:bg-primary-hover`,
+  outline: `${BTN} bg-white text-primary border-[1.5px] border-[var(--primary-border-strong)] hover:bg-primary-softest hover:text-primary-hover`,
+  outlineStrong: `${BTN} bg-white text-primary border-[1.5px] border-primary hover:bg-primary-softest`,
+  secondary: `${BTN} bg-secondary text-foreground hover:bg-secondary-hover`,
+  ghost: "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg min-h-11 px-3 text-sm font-medium text-muted transition-colors hover:bg-foreground/5 hover:text-foreground",
+};
+const logoBadge = (size = "size-11 rounded-xl text-xl") => `<div class="flex ${size} shrink-0 items-center justify-center bg-primary font-bold text-white">L</div>`;
+
+/* ======================= Design SVG illustrations ======================= */
+const CAMPUS_SVG = `<svg viewBox="0 0 248 140" width="100%" aria-hidden="true" class="pointer-events-none block select-none">
+  <rect x="0" y="128" width="248" height="12" fill="rgba(255,255,255,.10)"/>
+  <rect x="10" y="70" width="54" height="58" fill="rgba(255,255,255,.07)"/>
+  <g fill="rgba(255,255,255,.13)"><rect x="18" y="80" width="8" height="10"/><rect x="34" y="80" width="8" height="10"/><rect x="50" y="80" width="8" height="10"/><rect x="18" y="98" width="8" height="10"/><rect x="34" y="98" width="8" height="10"/><rect x="50" y="98" width="8" height="10"/></g>
+  <path d="M78 128V84l46-30 46 30v44z" fill="rgba(255,255,255,.10)"/>
+  <path d="M110 128V104a14 14 0 0 1 28 0v24z" fill="rgba(255,255,255,.14)"/>
+  <circle cx="124" cy="78" r="7" fill="rgba(255,255,255,.14)"/>
+  <rect x="184" y="86" width="50" height="42" fill="rgba(255,255,255,.07)"/>
+  <g fill="rgba(255,255,255,.13)"><rect x="192" y="94" width="8" height="9"/><rect x="208" y="94" width="8" height="9"/><rect x="192" y="110" width="8" height="9"/><rect x="208" y="110" width="8" height="9"/></g>
+  <rect x="69" y="110" width="3" height="18" fill="rgba(255,255,255,.12)"/><circle cx="70.5" cy="104" r="11" fill="rgba(255,255,255,.10)"/>
+  <rect x="236" y="112" width="3" height="16" fill="rgba(255,255,255,.12)"/><circle cx="237.5" cy="106" r="10" fill="rgba(255,255,255,.10)"/>
+  <g fill="rgba(255,255,255,.30)"><circle cx="92" cy="114" r="4"/><rect x="88.5" y="119" width="7" height="9" rx="3"/><circle cx="150" cy="114" r="4"/><rect x="146.5" y="119" width="7" height="9" rx="3"/><circle cx="161" cy="116" r="3.4"/><rect x="158" y="120" width="6" height="8" rx="3"/></g>
+</svg>`;
+
+const HERO_DESK_SVG = `<svg width="330" height="150" viewBox="0 0 330 150" role="img" aria-label="Illustration of a clock, a checklist and a quiz on a desk" class="block h-auto max-w-full shrink-0 max-md:hidden">
+  <circle cx="62" cy="52" r="36" fill="#fff" stroke="#E3C9CF" stroke-width="3"/>
+  <path d="M62 20v5M62 79v5M30 52h5M89 52h5" stroke="#EBC3CD" stroke-width="3" stroke-linecap="round"/>
+  <path d="M62 52V32M62 52l15 9" stroke="#79152E" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="62" cy="52" r="3.5" fill="#79152E"/>
+  <rect x="108" y="14" width="64" height="80" rx="8" fill="#fff" stroke="#E3C9CF"/>
+  <rect x="118" y="26" width="11" height="11" rx="3" fill="#E3F3E8"/>
+  <path d="m120.5 31.5 2.2 2.2 4-4.6" stroke="#1F6B3B" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="135" y="29" width="28" height="5" rx="2.5" fill="#EBC3CD"/>
+  <rect x="118" y="45" width="11" height="11" rx="3" fill="#E3F3E8"/>
+  <path d="m120.5 50.5 2.2 2.2 4-4.6" stroke="#1F6B3B" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="135" y="48" width="22" height="5" rx="2.5" fill="#EBC3CD"/>
+  <rect x="118" y="64" width="11" height="11" rx="3" fill="#FCEBD3"/>
+  <rect x="135" y="67" width="26" height="5" rx="2.5" fill="#EBC3CD"/>
+  <rect x="0" y="136" width="330" height="8" rx="4" fill="#F4D9DF"/>
+  <rect x="126" y="100" width="164" height="9" rx="3" fill="#C9A276"/>
+  <rect x="134" y="109" width="8" height="27" fill="#B48B5F"/>
+  <rect x="274" y="109" width="8" height="27" fill="#B48B5F"/>
+  <rect x="186" y="34" width="60" height="62" rx="6" fill="#fff" stroke="#E3C9CF" stroke-width="1.5"/>
+  <rect x="193" y="43" width="30" height="5" rx="2.5" fill="#79152E"/>
+  <rect x="193" y="54" width="46" height="4" rx="2" fill="#EBC3CD"/>
+  <circle cx="197" cy="68" r="3.5" fill="none" stroke="#79152E" stroke-width="1.5"/><circle cx="197" cy="68" r="1.6" fill="#79152E"/>
+  <rect x="205" y="66" width="30" height="4" rx="2" fill="#EBC3CD"/>
+  <circle cx="197" cy="80" r="3.5" fill="none" stroke="#E3C9CF" stroke-width="1.5"/>
+  <rect x="205" y="78" width="24" height="4" rx="2" fill="#EBC3CD"/>
+  <rect x="252" y="82" width="15" height="18" rx="3" fill="#fff" stroke="#E3C9CF"/>
+  <path d="M267 86h3a3 3 0 0 1 0 8h-3" stroke="#E3C9CF" stroke-width="2" fill="none"/>
+  <path d="M256 76c-2-3 2-5 0-8M263 76c-2-3 2-5 0-8" stroke="#C85A6E" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <g transform="translate(-12 0)">
+    <path d="M306 136l4-24h16l4 24z" fill="#E9B44C"/>
+    <path d="M318 112c-14-6-18-24-10-38 10 6 14 22 10 38z" fill="#4E9A6B"/>
+    <path d="M318 112c10-4 22-18 20-34-12 4-22 18-20 34z" fill="#6FB587"/>
+    <path d="M318 112c-2-14 0-28 4-38 6 12 4 26-4 38z" fill="#3F8558"/>
+  </g>
+</svg>`;
+
+function receiptBannerSvg(cancelled) {
+  return `<svg viewBox="0 0 640 200" width="100%" height="200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" class="block">
+    <circle cx="96" cy="60" r="34" fill="#FDF6F7"/>
+    <circle cx="560" cy="150" r="46" fill="#FDF6F7"/>
+    ${cancelled ? "" : `
+    <rect x="70" y="40" width="10" height="10" rx="2" fill="#E9B44C" transform="rotate(20 75 45)"/>
+    <rect x="190" y="26" width="9" height="9" rx="2" fill="#3B6FA8" transform="rotate(-25 194 30)"/>
+    <rect x="460" y="34" width="10" height="10" rx="2" fill="#4E9A6B" transform="rotate(35 465 39)"/>
+    <rect x="545" y="68" width="9" height="9" rx="2" fill="#C85A6E" transform="rotate(-15 549 72)"/>
+    <circle cx="150" cy="96" r="5" fill="#C85A6E"/>
+    <circle cx="500" cy="100" r="5" fill="#E9B44C"/>
+    <circle cx="238" cy="60" r="4" fill="#7FB6A0"/>
+    <path d="M130 130q10-14 20 0t20 0" stroke="#4E9A6B" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M470 60q10-14 20 0t20 0" stroke="#3B6FA8" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+    <rect x="268" y="40" width="104" height="132" rx="12" fill="#fff" stroke="#E3C9CF" stroke-width="2"/>
+    <rect x="294" y="30" width="52" height="20" rx="8" fill="#79152E"/>
+    <circle cx="320" cy="40" r="4" fill="#fff"/>
+    <rect x="284" y="68" width="14" height="14" rx="4" fill="#E3F3E8"/>
+    <path d="m287 75 3 3 5-6" stroke="#1F6B3B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="306" y="72" width="52" height="6" rx="3" fill="#EBC3CD"/>
+    <rect x="284" y="94" width="14" height="14" rx="4" fill="#E3F3E8"/>
+    <path d="m287 101 3 3 5-6" stroke="#1F6B3B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="306" y="98" width="40" height="6" rx="3" fill="#EBC3CD"/>
+    <rect x="284" y="120" width="14" height="14" rx="4" fill="#E3F3E8"/>
+    <path d="m287 127 3 3 5-6" stroke="#1F6B3B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="306" y="124" width="46" height="6" rx="3" fill="#EBC3CD"/>
+    <rect x="284" y="146" width="14" height="14" rx="4" fill="#FCEBD3"/>
+    <rect x="306" y="150" width="34" height="6" rx="3" fill="#EBC3CD"/>
+  </svg>`;
+}
+
+/* ======================= Hash routing ======================= */
+let timerHandle = null;
+function setMenuOpen(open) {
+  document.body.toggleAttribute("data-menu-open", open);
+  const drawer = document.querySelector(".drawer");
+  if (drawer) drawer.inert = !open;
+}
+function route() {
+  clearInterval(timerHandle);
+  closeDialogs(false);
+  setMenuOpen(false);
+  const [, page, id] = (location.hash || "#/assessments").split("/");
+  if (page === "attempt") return renderAttempt(id);
+  if (page === "done") return renderDone(id);
+  return renderList();
+}
+addEventListener("hashchange", route);
+const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
+const redirect = (hash) => location.replace(hash);
+
+/* ======================= App shell ======================= */
+function sidebarNav() {
+  const item = (href, symId, label, on) => `<a href="${href}" ${on ? 'aria-current="page"' : ""} class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 text-sm no-underline transition-colors ${on ? "bg-sidebar-active font-semibold text-white" : "font-medium text-white/80 hover:bg-white/10 hover:text-white"}">${sym(symId, "size-[18px]")}<span>${label}</span></a>`;
+  return `<div class="flex h-full flex-col justify-between">
+    <div class="flex flex-col gap-7 px-3.5 pt-6">
+      <div class="flex items-center gap-3 px-3.5">
+        <div class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-white text-lg font-bold text-primary">L</div>
+        <div>
+          <div class="text-base font-bold leading-tight text-white">LMS</div>
+          <div class="text-xs leading-tight text-white/75">Learning &amp; Assessment</div>
+        </div>
+      </div>
+      <nav aria-label="Main" class="flex flex-col gap-1">
+        <div class="px-3.5 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-white/75">Workspace</div>
+        ${item("../../../preview.html", "i-classes", "My classes", false)}
+        ${item("#/assessments", "i-assess", "Assessments", true)}
+      </nav>
+    </div>
+    <div class="mt-auto pt-6">${CAMPUS_SVG}</div>
+  </div>`;
+}
+function appShell(crumb, content) {
+  return `<div class="flex min-h-dvh bg-canvas-dots">
+    <aside class="sticky top-0 h-dvh w-[248px] shrink-0 self-start overflow-hidden bg-sidebar max-lg:hidden" aria-label="Sidebar">${sidebarNav()}</aside>
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-border bg-white px-4 py-2 sm:px-7">
+        <div class="flex min-w-0 items-center gap-2">
+          <button type="button" data-menu aria-label="Open menu" class="${btn.ghost} size-11 px-0 lg:hidden">${ic("menu", "size-5")}</button>
+          <p class="truncate text-sm text-muted">Home <span aria-hidden="true">/</span> <span class="font-semibold text-foreground">${crumb}</span></p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2.5">
+            <span aria-hidden="true" class="flex size-9 items-center justify-center rounded-full bg-primary-light text-[13px] font-bold text-primary">PT</span>
+            <span class="text-sm font-semibold text-foreground max-sm:hidden">Nguyễn Thị Phương Thảo</span>
+          </div>
+          <a href="#/assessments" class="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-primary no-underline hover:text-primary-hover">Sign out</a>
+        </div>
+      </header>
+      <main class="mx-auto w-full max-w-[1120px] flex-1 px-4 pb-14 pt-6 sm:px-7 sm:pt-8">${content}</main>
+    </div>
+    <div class="drawer-scrim" data-menu-close></div>
+    <aside class="drawer overflow-hidden bg-sidebar shadow-modal" aria-label="Menu" inert>${sidebarNav()}</aside>
+  </div>`;
+}
+function simpleTopbar() {
+  return `<header class="border-b border-border bg-white"><div class="mx-auto flex max-w-[1240px] items-center gap-3.5 px-4 py-3.5 sm:px-7">${logoBadge()}<span class="text-lg font-bold text-foreground">LMS</span></div></header>`;
+}
+
+/* ======================= Assessments list screen ======================= */
+function sectionHead(title, count, tone) {
+  const map = {
+    live: { dot: "background:#C85A6E;box-shadow:0 0 0 4px #F4D9DF", badge: "bg-primary-light text-primary" },
+    open: { dot: "background:#2F8F4E;box-shadow:0 0 0 4px #E3F3E8", badge: "bg-success-bg text-success" },
+    upcoming: { dot: "background:#3B6FA8;box-shadow:0 0 0 4px #E3ECF7", badge: "bg-info-bg text-info" },
+    closed: { dot: "background:#6B7280;box-shadow:0 0 0 4px #F1F3F6", badge: "bg-closed-bg text-closed" },
+  }[tone];
+  return `<div class="flex items-center gap-2.5">
+    <span aria-hidden="true" class="size-2.5 shrink-0 rounded-full" style="${map.dot}"></span>
+    <h2 class="m-0 text-[17px] font-bold tracking-[-0.005em] text-foreground">${title}</h2>
+    <span class="tnum rounded-full px-2.5 py-0.5 text-xs font-bold ${map.badge}">${count}</span>
+  </div>`;
+}
+function classChip(a, off) {
+  const tone = off ? "bg-closed-bg text-closed" : a.subject === "DB" ? "bg-info-bg text-info" : "bg-primary-light text-primary";
+  return `<span class="rounded-md px-2.5 py-0.5 text-xs font-bold ${tone}">${a.cls}</span>`;
+}
+function iconTile(a, mode) {
+  const bg = mode === "closed" ? "bg-[var(--closed-tile)]" : a.subject === "DB" ? "bg-info" : "bg-primary";
+  const icon = mode === "closed" ? "i-lock" : mode === "upcoming" ? "i-cal" : a.subject === "DB" ? "i-db" : "i-code";
+  return `<div class="flex size-12 shrink-0 items-center justify-center rounded-xl text-white ${bg}">${sym(icon, "size-[22px]")}</div>`;
+}
+function listLoading() {
+  return `<div class="grid gap-3">${[0, 1, 2, 3].map(() => `<div class="flex items-center gap-5 rounded-2xl border border-border bg-white p-5"><div class="skel size-12 rounded-xl"></div><div class="flex-1"><div class="skel h-4 w-1/2"></div><div class="skel mt-2.5 h-3 w-1/3"></div></div><div class="skel h-11 w-24 rounded-[10px]"></div></div>`).join("")}</div>`;
+}
+const META_SEP = `<span aria-hidden="true" class="text-[#C7C1BC]">·</span>`;
+const metaRow = (parts) => `<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px] leading-snug text-muted">${parts.join(META_SEP)}</div>`;
+function listBody() {
+  if (S.listMode === "empty") return `<div class="rounded-2xl border border-border bg-white px-6 py-12 text-center"><p class="text-sm text-muted">No assessment is available yet.</p></div>`;
+  if (S.listMode === "error") return `<div role="alert" class="flex flex-wrap items-center gap-3 rounded-2xl border border-error/25 bg-error-bg p-5 text-sm text-error">${ic("circle-alert", "size-4")}<p class="flex-1">Unable to load your assessments. Please check your connection and try again.</p><button type="button" data-action="retry-list" class="min-h-11 cursor-pointer px-2 font-semibold underline underline-offset-2">Try again</button></div>`;
+
+  const live = (a) => { const s = S.attempts[a.id]?.status; return Boolean(s) && !ENDED.includes(s); };
+  const inProgress = ASSESSMENTS.filter((a) => a.state !== "cancelled" && live(a));
+  const open = ASSESSMENTS.filter((a) => a.state === "open" && !live(a)).sort((a, b) => (a.closesAt || Infinity) - (b.closesAt || Infinity));
+  const upcoming = ASSESSMENTS.filter((a) => a.state === "upcoming");
+  const closed = ASSESSMENTS.filter((a) => a.state === "closed");
+
+  let html = `<div class="flex flex-col gap-7">`;
+  if (inProgress.length) {
+    html += `<section class="flex flex-col gap-3.5">${sectionHead("In Progress", inProgress.length, "live")}<div class="flex flex-col gap-3">${inProgress.map((a) => {
+      const at = S.attempts[a.id];
+      const submitting = at.status === "submitting";
+      const pct = timePct(at);
+      const when = submitting
+        ? `<span class="font-semibold text-primary">Submitting…</span>`
+        : `<span class="tnum font-semibold text-primary" data-left="${a.id}">${fmtLeft(at.deadline - Date.now())} remaining</span>`;
+      return `<article class="card-hover flex flex-wrap items-center gap-x-5 gap-y-3.5 rounded-2xl border border-[var(--primary-border-mid)] bg-primary-softest px-5 py-5 sm:px-6">
+        ${iconTile(a, "live")}
+        <div class="min-w-0 flex-[1_1_300px] flex flex-col gap-2">
+          <h3 class="m-0 text-[16px] font-semibold tracking-[-0.01em] leading-snug text-foreground text-pretty">${a.title}</h3>
+          ${metaRow([classChip(a, false), `<span>${a.kind}</span>`, when, `<span class="tnum">Due by ${fmtTime(new Date(at.deadline))}</span>`])}
+          <div role="progressbar" aria-label="Time left in this attempt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" class="mt-0.5 h-1.5 max-w-[420px] overflow-hidden rounded-full bg-primary-border">
+            <div data-left-bar="${a.id}" class="h-full rounded-full bg-primary transition-[width]" style="width:${pct}%"></div>
+          </div>
+        </div>
+        <a href="#/attempt/${a.id}" class="${submitting ? btn.outline : btn.primary} no-underline sm:shrink-0">${submitting ? "View" : "Resume"}</a>
+      </article>`;
+    }).join("")}</div></section>`;
+  }
+
+  const leftText = (a) => {
+    const l = a.allowed - used(a);
+    return l > 0 ? `${l} of ${a.allowed} ${a.allowed === 1 ? "attempt" : "attempts"} left` : "No attempts remaining";
+  };
+  if (open.length) {
+    html += `<section class="flex flex-col gap-3.5">${sectionHead("Open Now", open.length, "open")}<div class="flex flex-col gap-3">${open.map((a) => {
+      const canStart = a.allowed - used(a) > 0;
+      const closeChip = a.soon
+        ? `<span class="rounded-md bg-warning-bg px-2 py-0.5 text-xs font-semibold text-warning">Closes ${a.closes}</span>`
+        : `<span class="font-medium text-foreground">Closes ${a.closes}</span>`;
+      return `<article class="card-hover flex flex-wrap items-center gap-x-5 gap-y-3.5 rounded-2xl border border-border bg-white px-5 py-5 sm:px-6">
+        ${iconTile(a, "open")}
+        <div class="min-w-0 flex-[1_1_300px] flex flex-col gap-2">
+          <h3 class="m-0 text-[16px] font-semibold tracking-[-0.01em] leading-snug text-foreground text-pretty">${a.title}</h3>
+          ${metaRow([classChip(a, false), `<span>${a.kind}</span>`, closeChip, `<span>${a.durationMin} minutes</span>`, `<span>${leftText(a)}</span>`, `<span>${a.rule}</span>`])}
+        </div>
+        ${canStart ? `<button type="button" data-action="open-rules" data-id="${a.id}" class="${btn.outline} sm:shrink-0">Start</button>` : `<span class="rounded-full bg-closed-bg px-3 py-1 text-xs font-semibold text-closed">No attempts left</span>`}
+      </article>`;
+    }).join("")}</div></section>`;
+  }
+
+  if (upcoming.length) {
+    html += `<section class="flex flex-col gap-3.5">${sectionHead("Upcoming", upcoming.length, "upcoming")}<div class="flex flex-col gap-3">${upcoming.map((a) => `
+      <article class="card-hover flex flex-wrap items-center gap-x-5 gap-y-3.5 rounded-2xl border border-border bg-white px-5 py-5 sm:px-6">
+        ${iconTile(a, "upcoming")}
+        <div class="min-w-0 flex-[1_1_300px] flex flex-col gap-2">
+          <h3 class="m-0 text-[16px] font-semibold tracking-[-0.01em] leading-snug text-foreground text-pretty">${a.title}</h3>
+          ${metaRow([classChip(a, false), `<span>${a.kind}</span>`, `<span class="font-medium text-foreground">Opens ${a.opens}</span>`, `<span>${a.durationMin} minutes</span>`, `<span>${a.allowed} ${a.allowed === 1 ? "attempt" : "attempts"} allowed</span>`])}
+        </div>
+        <span class="rounded-full bg-info-bg px-3 py-1 text-xs font-semibold text-info">Upcoming</span>
+      </article>`).join("")}</div></section>`;
+  }
+
+  if (closed.length) {
+    html += `<section class="flex flex-col gap-3.5">${sectionHead("Closed", closed.length, "closed")}<div class="flex flex-col gap-3">${closed.map((a) => `
+      <article class="flex flex-wrap items-center gap-x-5 gap-y-3.5 rounded-2xl border border-border bg-white px-5 py-5 sm:px-6">
+        ${iconTile(a, "closed")}
+        <div class="min-w-0 flex-[1_1_300px] flex flex-col gap-2">
+          <h3 class="m-0 text-[16px] font-medium tracking-[-0.01em] leading-snug text-muted text-pretty">${a.title}</h3>
+          ${metaRow([classChip(a, true), `<span>${a.kind}</span>`, `<span>Closed on ${a.closed}</span>`, `<span>${a.usedBefore} of ${a.allowed} ${a.allowed === 1 ? "attempt" : "attempts"} used</span>`])}
+        </div>
+        <span class="rounded-full bg-closed-bg px-3 py-1 text-xs font-semibold text-closed">Closed</span>
+      </article>`).join("")}</div></section>`;
+  }
+  html += `</div>`;
+  return html;
+}
+function renderList() {
+  cur = null;
+  const hero = `<div class="mb-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 overflow-hidden rounded-[18px] border border-primary-border bg-primary-light px-6 py-6 sm:px-8">
+    <div class="flex flex-[1_1_280px] flex-col items-start gap-2">
+      <div class="text-sm font-medium text-primary">Welcome back, Thảo</div>
+      <h1 class="m-0 text-[28px] font-bold tracking-[-0.02em] text-primary-dark sm:text-[30px]">Assessments</h1>
+      <p class="m-0 max-w-lg text-[14.5px] leading-relaxed text-[#4B5563]">View and take quizzes and examinations for your enrolled classes. All schedules follow server time.</p>
+    </div>
+    ${HERO_DESK_SVG}
+  </div>`;
+
+  document.getElementById("app").innerHTML = appShell("Assessments", `${hero}<div id="list-body">${noSkeleton ? listBody() : listLoading()}</div>`);
+  if (!noSkeleton) {
+    setTimeout(() => {
+      const body = document.getElementById("list-body");
+      if (body) body.innerHTML = listBody();
+    }, 350);
+  }
+  timerHandle = setInterval(() => {
+    for (const el of document.querySelectorAll("[data-left]")) {
+      const at = S.attempts[el.dataset.left];
+      if (at) el.textContent = `${fmtLeft(at.deadline - Date.now())} remaining`;
+    }
+    for (const bar of document.querySelectorAll("[data-left-bar]")) {
+      const at = S.attempts[bar.dataset.leftBar];
+      if (at) {
+        const pct = timePct(at);
+        bar.style.width = `${pct}%`;
+        bar.parentElement?.setAttribute("aria-valuenow", String(pct));
+      }
+    }
+    for (const at of Object.values(S.attempts)) {
+      if (at.status === "in_progress" && Date.now() >= at.deadline) {
+        autoSubmit(at, 0);
+        const body = document.getElementById("list-body");
+        if (body) body.innerHTML = listBody();
+      }
+    }
+  }, 1000);
+}
+
+/* ---------- Rules dialog before Start ---------- */
+function rulesDialog(a, refused) {
+  const row = (k, v) => `<div class="grid grid-cols-1 gap-0.5 border-b border-border-subtle px-4 py-2.5 last:border-b-0 sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-x-4 sm:py-3"><dt class="text-xs font-medium text-muted sm:text-sm sm:font-normal">${k}</dt><dd class="m-0 text-sm font-medium text-foreground">${v}</dd></div>`;
+  const durationEnd = Date.now() + a.durationMin * 60000;
+  const effectiveEnd = a.closesAt ? Math.min(durationEnd, a.closesAt) : durationEnd;
+  const capped = Boolean(a.closesAt && a.closesAt < durationEnd);
+  const finishBy = new Date(effectiveEnd);
+  const dueText = capped
+    ? `<span class="tnum">${fmtTime(finishBy)} (assessment closing time)</span>`
+    : `<span class="tnum">Today at ${fmtTime(finishBy)} (if started now)</span>`;
+  return `<div class="dlg-layer" data-dialog="rules">
+    <div class="dlg-scrim" data-close-dialog></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="rules-title" class="dlg-box w-full max-w-[540px] rounded-[20px] bg-white shadow-modal">
+      <div class="flex shrink-0 items-start gap-3.5 px-5 pb-4 pt-5 sm:px-7 sm:pt-7">
+        ${iconTile(a, "open")}
+        <div class="min-w-0 flex-1">
+          <h2 id="rules-title" class="m-0 text-lg font-bold leading-snug text-foreground text-pretty sm:text-xl">Start ${a.title}?</h2>
+          <p class="mt-1 text-sm text-muted">${a.cls} · ${a.kind}</p>
+        </div>
+      </div>
+      <div class="min-h-0 flex-1 overflow-y-auto px-5 pb-4 sm:px-7">
+        <dl class="m-0 overflow-hidden rounded-[14px] border border-border-subtle">
+          ${row("Duration", `${a.durationMin} minutes`)}
+          ${row("Due by", dueText)}
+          ${row("Attempts", `<span class="tnum">${used(a)} of ${a.allowed} used · ${a.allowed - used(a)} remaining</span>`)}
+          ${row("Grading policy", a.rule)}
+          ${row("Instructions", `<span class="font-normal text-foreground-soft">${a.instructions}</span>`)}
+        </dl>
+        <p class="mb-0 mt-4 flex items-center gap-2.5 rounded-xl bg-primary-light px-4 py-3 text-sm font-medium text-primary-dark">
+          <span class="text-primary">${sym("i-timer", "size-[18px]", "2")}</span>
+          The time starts when you press Start and does not stop.
+        </p>
+        ${refused ? `<div role="alert" class="mt-3 flex gap-2.5 rounded-xl bg-error-bg p-3.5 text-sm text-error">${ic("circle-alert", "mt-0.5 size-4")}<p class="m-0">This assessment is not open now. It closed at ${fmtTime(new Date())}.</p></div>` : ""}
+      </div>
+      <div class="flex shrink-0 flex-col-reverse gap-2.5 border-t border-border-subtle px-5 py-4 sm:flex-row sm:gap-3 sm:px-7 sm:py-5">
+        <button type="button" class="${btn.outlineStrong} flex-1" data-close-dialog data-autofocus>Cancel</button>
+        <button type="button" class="${btn.primary} flex-1" data-action="start" data-id="${a.id}" ${refused ? "disabled" : ""}>Start attempt</button>
+      </div>
+    </div></div>`;
+}
+function startAttempt(id, button) {
+  const a = byId(id);
+  if (button.getAttribute("aria-busy")) return;
+  button.setAttribute("aria-busy", "true");
+  setTimeout(() => {
+    if (S.refuseNextStart) {
+      S.refuseNextStart = false;
+      showDialog(rulesDialog(a, true));
+      return;
+    }
+    if (S.attempts[id]) a.usedBefore += 1;
+    S.attempts[id] = newAttempt(a, a.durationMin * 60000);
+    S.activeQ = 1;
+    closeDialogs(false);
+    go(`#/attempt/${id}`);
+  }, 400);
+}
+
+/* ======================= Exam taking screen ======================= */
+let cur = null; // { a, at }
+function qSave(at, q) { const s = at.saves[q.n]; if (s === "not" || s === "saving") return s; return hasValue(at.answers[q.n]) ? "saved" : "none"; }
+function qStateHtml(at, q) {
+  const s = qSave(at, q);
+  if (s === "not") return `<span class="inline-flex items-center gap-1.5 rounded-full bg-warning-bg px-2.5 py-0.5 text-xs font-bold text-warning">${ic("cloud-off", "size-3.5")}Not saved</span>`;
+  if (s === "saving") return `<span class="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted">Saving…</span>`;
+  if (s === "saved" && hasValue(at.answers[q.n])) return `<span class="inline-flex items-center gap-1.5 text-[13px] font-medium text-success">${sym("i-check", "size-[15px]", "2.2")}Saved</span>`;
+  return `<span class="inline-flex items-center gap-1.5 rounded-full bg-warning-bg px-2.5 py-0.5 text-xs font-bold text-warning">${sym("i-alert", "size-[14px]", "2.2")}Not answered</span>`;
+}
+const answeredCount = (at, qs) => qs.filter((q) => hasValue(at.answers[q.n])).length;
+function overallSave(at, qs) {
+  const states = qs.map((q) => at.saves[q.n]);
+  if (states.includes("not")) return "not";
+  if (states.includes("saving")) return "saving";
+  return "saved";
+}
+function saveStatusHtml(at, qs) {
+  if (at.status !== "in_progress") return `<span role="status" class="inline-flex items-center gap-2 text-[13px] font-medium text-muted">Submitting…</span>`;
+  const s = overallSave(at, qs);
+  if (s === "not") return `<span role="status" class="inline-flex items-center gap-1.5 rounded-full bg-warning-bg px-3 py-1 text-xs font-bold text-warning">${ic("cloud-off", "size-3.5")}Not saved · retrying</span>`;
+  if (s === "saving") return `<span role="status" class="inline-flex items-center gap-2 text-[13px] font-medium text-muted">Saving…</span>`;
+  if (!at.lastSavedAt) return `<span role="status" class="text-[13px] text-muted"></span>`;
+  return `<span role="status" class="inline-flex items-center gap-2 text-[13px] font-medium text-success">${sym("i-check", "size-4", "2")}<span>Saved<span class="max-sm:hidden"> at ${fmtTime(at.lastSavedAt)}</span></span></span>`;
+}
+function timerHtml(at) {
+  const left = at.deadline - Date.now();
+  const low = left <= 5 * 60000;
+  return `<div class="flex items-center gap-2 sm:gap-2.5" aria-label="Time left">
+    <div class="flex size-8 shrink-0 items-center justify-center rounded-full sm:size-10 ${low ? "bg-warning-bg text-warning" : "bg-primary-light text-primary"}">
+      ${sym("i-timer", "size-4 sm:size-5", "1.9")}
+    </div>
+    <div class="leading-none">
+      <div class="text-xs max-sm:hidden ${low ? "font-semibold text-warning" : "text-muted"}">Time left</div>
+      <div class="tnum text-base font-bold leading-tight sm:text-2xl ${low ? "text-warning" : "text-primary-dark"}" data-hook="timer-text">${fmtLeft(left)}</div>
+    </div>
+  </div>`;
+}
+function examHeader(a, at, qs) {
+  const dis = at.status !== "in_progress" ? "disabled" : "";
+  const pct = timePct(at);
+  const low = (at.deadline - Date.now()) <= 5 * 60000;
+  return `<header class="sticky top-0 z-30 border-b border-border bg-white/95 backdrop-blur-sm">
+    <div class="mx-auto flex max-w-[1240px] items-center justify-between gap-2.5 px-3.5 py-2.5 sm:gap-5 sm:px-7 sm:py-3.5">
+      <div class="flex min-w-0 flex-1 items-center gap-3.5">
+        <div class="max-sm:hidden">${logoBadge()}</div>
+        <div class="min-w-0 flex-1">
+          <h1 class="m-0 truncate text-[15px] font-bold tracking-[-0.005em] text-foreground sm:text-lg" title="${a.title}">${a.title}</h1>
+          <p class="mt-0.5 truncate text-[13px] text-muted max-sm:hidden">${a.cls} · ${a.kind} · Attempt ${at.number} of ${a.allowed} · ${fmtPts(totalPts(a))}</p>
+        </div>
+      </div>
+      <div class="flex shrink-0 items-center gap-2 sm:gap-5">
+        <div class="max-md:hidden" data-hook="save">${saveStatusHtml(at, qs)}</div>
+        <div aria-hidden="true" class="h-9 w-px bg-border max-md:hidden"></div>
+        <div data-hook="timer">${timerHtml(at)}</div>
+        <button type="button" class="${btn.primary} min-h-11 px-4 text-sm sm:min-h-12 sm:px-6 sm:text-[15px]" data-action="open-submit" ${dis}>
+          ${sym("i-send", "size-4 max-sm:hidden", "2")}Submit
+        </button>
+      </div>
+    </div>
+    <div class="flex items-center justify-between border-t border-border-subtle px-4 py-1.5 md:hidden">
+      <span data-hook="save" class="flex">${saveStatusHtml(at, qs)}</span>
+      <span class="tnum text-xs text-muted" data-hook="answered-inline">${answeredCount(at, qs)} of ${qs.length} answered</span>
+    </div>
+    <div role="progressbar" aria-label="Time left in this attempt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" class="h-1 bg-primary-border/60">
+      <div data-hook="time-bar" class="h-full transition-[width] ${low ? "bg-[var(--unsaved-dot)]" : "bg-primary"}" style="width:${pct}%"></div>
+    </div>
+  </header>`;
+}
+function bannerHtml(at) {
+  const box = (iconName, title, text, role = "alert") => `<div role="${role}" class="flex gap-3 rounded-2xl border border-[var(--warning-border-soft)] bg-warning-soft p-4 text-sm text-warning">${ic(iconName, "mt-0.5 size-4")}<div><p class="m-0 font-bold">${title}</p><p class="mt-0.5 text-foreground-soft">${text}</p></div></div>`;
+  if (at.status !== "in_progress") return at.timeUp ? box("alarm-clock-off", "Time is up", "Your saved answers are being submitted.") : "";
+  const notSaved = cur.a.questions.filter((q) => at.saves[q.n] === "not").map((q) => q.n);
+  if (notSaved.length) return box("wifi-off", "Not saved", `Your connection dropped. Your answer to question${notSaved.length > 1 ? "s" : ""} ${notSaved.join(", ")} stays on this screen and is saved as soon as the connection returns. Do not close this page.`);
+  if (at.deadline - Date.now() <= 5 * 60000) return box("timer", "Less than 5 minutes left", "When the time ends, your saved answers are submitted automatically.", "status");
+  return "";
+}
+function optionRow(at, q, i) {
+  const multi = q.t === "multi";
+  const val = at.answers[q.n] || [];
+  const checked = val.includes(i) ? "checked" : "";
+  const dis = at.status !== "in_progress" ? "disabled" : "";
+  const inputType = multi ? "checkbox" : "radio";
+  const widthCls = q.t === "tf" ? "flex-[1_1_200px] sm:max-w-[280px]" : "";
+  return `<label class="opt-card flex min-h-14 cursor-pointer items-center gap-3.5 rounded-xl border-[1.5px] border-border-strong bg-white px-[18px] py-2.5 text-[15px] leading-snug text-foreground ${widthCls}">
+    <input type="${inputType}" name="q${q.n}" value="${i}" ${checked} ${dis} class="m-0 size-5 shrink-0 cursor-pointer accent-[#79152E] disabled:cursor-not-allowed" />
+    <span class="min-w-0 text-pretty">${q.o[i]}</span>
+  </label>`;
+}
+function questionBody(at, q) {
+  if (q.t === "fill") {
+    const dis = at.status !== "in_progress" ? "disabled" : "";
+    return `<div>
+      <label class="sr-only" for="q${q.n}-in">Answer to question ${q.n}</label>
+      <input id="q${q.n}-in" type="text" maxlength="1000" value="${esc(at.answers[q.n] || "")}" ${dis} placeholder="Type your answer" autocomplete="off" class="h-12 w-full rounded-xl border-[1.5px] border-border-strong bg-white px-4 text-[15px] text-foreground transition-colors placeholder:text-muted focus:border-primary focus:bg-white disabled:bg-background sm:max-w-lg" />
+      <p class="mt-2 text-xs text-muted">Up to 1,000 characters.</p>
+    </div>`;
+  }
+  const layout = q.t === "tf" ? "flex flex-wrap gap-3" : "flex flex-col gap-2.5";
+  return `<fieldset class="${layout} m-0 border-0 p-0"><legend class="sr-only">Question ${q.n}</legend>${q.o.map((_, i) => optionRow(at, q, i)).join("")}</fieldset>`;
+}
+function qClearHtml(at, q) {
+  if (q.t !== "single" && q.t !== "tf") return "";
+  if (!hasValue(at.answers[q.n])) return "";
+  const dis = at.status !== "in_progress" ? "disabled" : "";
+  return `<button type="button" data-action="clear-answer" data-q="${q.n}" ${dis} class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-muted transition-colors hover:bg-primary-softest hover:text-primary disabled:cursor-not-allowed disabled:opacity-50">${ic("x", "size-3.5")}Clear selection</button>`;
+}
+function qCardBorderClass(at, q) {
+  const s = qSave(at, q);
+  return (s === "none" || s === "not") ? "border-[1.5px] border-[var(--warning-border-soft)]" : "border border-border";
+}
+function qNumBadgeClass(at, q) {
+  const s = qSave(at, q);
+  return (s === "none" || s === "not") ? "bg-warning-bg text-warning" : "bg-primary-light text-primary";
+}
+function questionCard(at, q) {
+  const pts = q.pts ? `<span class="tnum rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-[#4B5563]">${fmtPts(q.pts)}</span>` : "";
+  return `<article id="q-${q.n}" data-q="${q.n}" tabindex="-1" class="flex scroll-mt-28 flex-col gap-[18px] rounded-2xl bg-white p-5 sm:px-7 sm:py-6 ${qCardBorderClass(at, q)}">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <span data-qbadge="${q.n}" class="tnum flex size-[30px] shrink-0 items-center justify-center rounded-full text-sm font-bold ${qNumBadgeClass(at, q)}">${q.n}</span>
+        <span class="text-[13px] font-semibold text-muted">${TYPE_HINT[q.t]}</span>
+        ${pts}
+      </div>
+      <span data-qstate="${q.n}">${qStateHtml(at, q)}</span>
+    </div>
+    <h2 class="m-0 text-lg font-semibold leading-[1.45] text-foreground text-pretty sm:text-[19px]">${q.s}</h2>
+    ${questionBody(at, q)}
+    <div data-qclear="${q.n}" class="-mt-2 empty:hidden">${qClearHtml(at, q)}</div>
+  </article>`;
+}
+function chip(at, q) {
+  const s = qSave(at, q);
+  const isCur = S.activeQ === q.n;
+  const cls = s === "none"
+    ? "bg-white text-warning border-[1.5px] border-[var(--warning-border)]"
+    : "bg-primary-light text-primary border border-primary-border";
+  const label = `Question ${q.n}, ${s === "not" ? "not saved yet" : s === "none" ? "not answered" : "answered"}`;
+  return `<a href="#q-${q.n}" data-goto="${q.n}" aria-label="${label}" class="qn-chip tnum relative flex min-h-11 shrink-0 items-center justify-center rounded-[10px] text-[15px] font-semibold no-underline ${cls} ${isCur ? "qn-current" : ""} max-lg:w-11">${q.n}${s === "not" ? `<span aria-hidden="true" class="absolute right-1.5 top-1.5 size-[7px] rounded-full bg-[var(--unsaved-dot)]"></span>` : ""}</a>`;
+}
+function progressBar(at, qs) {
+  const pct = Math.round((answeredCount(at, qs) / qs.length) * 1000) / 10;
+  return `<div role="progressbar" aria-label="Answered questions" aria-valuemin="0" aria-valuemax="${qs.length}" aria-valuenow="${answeredCount(at, qs)}" class="h-2 overflow-hidden rounded bg-primary-border/70"><div class="h-full rounded bg-primary transition-[width]" style="width:${pct}%"></div></div>`;
+}
+function firstUnansweredBtnHtml(at, qs) {
+  const first = qs.find((q) => !hasValue(at.answers[q.n]));
+  if (!first) {
+    return `<div class="flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-success-bg px-3 text-sm font-semibold text-success">${sym("i-check", "size-4", "2")}All questions answered</div>`;
+  }
+  return `<a href="#q-${first.n}" data-goto="${first.n}" class="flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-[var(--warning-border-soft)] bg-warning-soft px-3 text-sm font-semibold text-warning no-underline transition-colors hover:bg-warning-bg">${sym("i-alert", "size-4", "2")}Go to first unanswered</a>`;
+}
+function navigatorCard(a, at, qs) {
+  return `<div class="flex flex-col gap-4">
+    <aside aria-label="Question navigator" class="flex flex-col gap-[18px] rounded-2xl border border-border bg-white p-[22px]">
+      <div class="flex items-baseline justify-between gap-3">
+        <h2 class="m-0 text-[17px] font-bold text-foreground">Questions</h2>
+        <span class="tnum text-[13px] text-muted" data-hook="answered"><strong class="text-foreground">${answeredCount(at, qs)}</strong> of ${qs.length} answered</span>
+      </div>
+      <div data-hook="progress">${progressBar(at, qs)}</div>
+      <div class="grid grid-cols-5 gap-2" data-hook="chips">${qs.map((q) => chip(at, q)).join("")}</div>
+      <div class="flex flex-col gap-2.5 border-t border-border-subtle pt-4 text-[13px] text-foreground-soft">
+        <div class="flex items-center gap-2.5"><span class="size-[18px] rounded-[5px] border border-primary-border bg-primary-light"></span>Answered</div>
+        <div class="flex items-center gap-2.5"><span class="size-[18px] rounded-[5px] border-[1.5px] border-[var(--warning-border)] bg-white"></span>Not answered</div>
+        <div class="flex items-center gap-2.5"><span class="relative size-[18px] rounded-[5px] border border-primary-border bg-primary-light"><span class="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-[var(--unsaved-dot)]"></span></span>Not saved yet</div>
+      </div>
+      <div data-hook="first-unanswered">${firstUnansweredBtnHtml(at, qs)}</div>
+    </aside>
+    <div class="flex items-center gap-3.5 rounded-2xl border border-primary-border bg-primary-light px-4 py-3.5">
+      <div aria-hidden="true" class="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-white text-primary">${sym("i-check", "size-[26px]", "1.9")}</div>
+      <div class="text-[13px] leading-relaxed text-primary-dark"><strong class="block text-sm">Take your time</strong>Your answers are saved automatically as you work.</div>
+    </div>
+  </div>`;
+}
+function messageCard(iconName, tone, title, text, action) {
+  const t = tone === "error" ? "bg-error-bg text-error" : "bg-secondary text-foreground";
+  return `<div class="mx-auto max-w-lg rounded-[20px] border border-border bg-white p-7 sm:p-8">
+    <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4">
+      <div class="flex size-11 items-center justify-center rounded-full ${t}">${ic(iconName, "size-5")}</div>
+      <h2 class="m-0 text-xl font-bold text-foreground">${title}</h2>
+      <div class="col-span-2 mt-2 sm:col-span-1 sm:col-start-2"><p class="m-0 text-[15px] leading-relaxed text-muted">${text}</p><div class="mt-5">${action}</div></div>
+    </div></div>`;
+}
+const backToList = `<a href="#/assessments" class="${btn.outlineStrong} no-underline">Back to assessments</a>`;
+function renderAttempt(id) {
+  const a = byId(id);
+  const at = S.attempts[id];
+  const app = document.getElementById("app");
+  cur = null;
+  if (!a || !at || !a.questions) {
+    app.innerHTML = `<div class="min-h-dvh bg-canvas-dots">${simpleTopbar()}<div class="mx-auto max-w-[1240px] p-4 pt-12 sm:p-7">${messageCard("lock", "neutral", "Not allowed", "You cannot open this page. It may not exist, or it belongs to another student or class.", backToList)}</div></div>`;
+    return;
+  }
+  if (a.state === "cancelled") endAttempt(at, "cancelled");
+  if (at.status === "cancelled") {
+    app.innerHTML = `<div class="min-h-dvh bg-canvas-dots">${simpleTopbar()}<div class="mx-auto max-w-[1240px] p-4 pt-12 sm:p-7">${messageCard("ban", "error", "This assessment was cancelled", `Your lecturer cancelled <span class="font-semibold text-foreground">${a.title}</span>. This attempt is closed and counts as used. Your saved answers are kept.`, backToList)}</div></div>`;
+    return;
+  }
+  if (ENDED.includes(at.status)) { redirect(`#/done/${id}`); return; }
+  cur = { a, at };
+  const qs = a.questions;
+  app.innerHTML = `<div class="min-h-dvh overflow-x-clip bg-canvas-dots">${examHeader(a, at, qs)}
+    <main class="mx-auto max-w-[1240px] px-4 py-5 sm:px-7 sm:py-7">
+      <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div class="flex min-w-0 flex-col gap-5">
+          <div class="min-w-0 w-full overflow-hidden lg:hidden"><nav aria-label="Questions" class="scrollbar-clean fade-right flex gap-2 overflow-x-auto px-1 py-1.5" data-hook="chips">${qs.map((q) => chip(at, q)).join("")}</nav></div>
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted">
+            <span class="tnum font-semibold text-foreground">${qs.length} questions</span>
+            <span aria-hidden="true" class="text-[#C7C1BC]">·</span>
+            <span class="tnum font-semibold text-foreground">${fmtPts(totalPts(a))} total</span>
+            <span aria-hidden="true" class="text-[#C7C1BC]">·</span>
+            <span>Answers are saved automatically as you work</span>
+          </div>
+          <div data-hook="banner" class="empty:hidden">${bannerHtml(at)}</div>
+          <div class="flex flex-col gap-5">${qs.map((q) => questionCard(at, q)).join("")}</div>
+          <div class="flex items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-border-strong p-4 text-center text-sm text-muted">
+            You have reached the end of the assessment. Review your answers using the question list, then click Submit.
+          </div>
+        </div>
+        <div class="max-lg:hidden"><div class="sticky top-[104px]">${navigatorCard(a, at, qs)}</div></div>
+      </div>
+    </main></div>`;
+  lastLow = null;
+  timerHandle = setInterval(tick, 250);
+  if (demo === "submit-dialog") showDialog(submitDialog(a, at));
+}
+function refreshExam() {
+  if (!cur) return;
+  const { a, at } = cur;
+  const qs = a.questions;
+  for (const el of document.querySelectorAll('[data-hook="save"]')) el.innerHTML = saveStatusHtml(at, qs);
+  for (const el of document.querySelectorAll('[data-hook="answered"]')) el.innerHTML = `<strong class="text-foreground">${answeredCount(at, qs)}</strong> of ${qs.length} answered`;
+  for (const el of document.querySelectorAll('[data-hook="answered-inline"]')) el.textContent = `${answeredCount(at, qs)} of ${qs.length} answered`;
+  for (const el of document.querySelectorAll('[data-hook="chips"]')) el.innerHTML = qs.map((q) => chip(at, q)).join("");
+  for (const el of document.querySelectorAll('[data-hook="progress"]')) el.innerHTML = progressBar(at, qs);
+  for (const el of document.querySelectorAll('[data-hook="first-unanswered"]')) el.innerHTML = firstUnansweredBtnHtml(at, qs);
+  for (const q of qs) {
+    const slot = document.querySelector(`[data-qstate="${q.n}"]`);
+    if (slot) slot.innerHTML = qStateHtml(at, q);
+    const clr = document.querySelector(`[data-qclear="${q.n}"]`);
+    if (clr) clr.innerHTML = qClearHtml(at, q);
+    const card = document.getElementById(`q-${q.n}`);
+    if (card) {
+      const warn = qSave(at, q) === "none" || qSave(at, q) === "not";
+      card.classList.toggle("border-[1.5px]", warn);
+      card.classList.toggle("border-[var(--warning-border-soft)]", warn);
+      card.classList.toggle("border", !warn);
+      card.classList.toggle("border-border", !warn);
+    }
+    const qbadge = document.querySelector(`[data-qbadge="${q.n}"]`);
+    if (qbadge) {
+      const warn = qSave(at, q) === "none" || qSave(at, q) === "not";
+      qbadge.className = `tnum flex size-[30px] shrink-0 items-center justify-center rounded-full text-sm font-bold ${warn ? "bg-warning-bg text-warning" : "bg-primary-light text-primary"}`;
+    }
+  }
+  const banner = document.querySelector('[data-hook="banner"]');
+  const html = bannerHtml(at);
+  if (banner && banner.dataset.html !== html) { banner.innerHTML = html; banner.dataset.html = html; }
+  const desc = document.getElementById("submit-desc");
+  if (desc && at.status === "in_progress") desc.innerHTML = submitDescHtml(at, qs);
+}
+let lastLow = null;
+function tick() {
+  if (!cur) return;
+  const { at } = cur;
+  const left = at.deadline - Date.now();
+  const leftText = fmtLeft(left);
+  const low = left <= 5 * 60000;
+  if (low !== lastLow) {
+    const t = document.querySelector('[data-hook="timer"]');
+    if (t) t.innerHTML = timerHtml(at);
+    lastLow = low;
+    refreshExam();
+  }
+  const text = document.querySelector('[data-hook="timer-text"]');
+  if (text) text.textContent = leftText;
+  const subLeft = document.querySelector('[data-hook="submit-left"]');
+  if (subLeft) subLeft.textContent = leftText;
+  const bar = document.querySelector('[data-hook="time-bar"]');
+  if (bar) {
+    const pct = timePct(at);
+    bar.style.width = `${pct}%`;
+    bar.className = `h-full transition-[width] ${low ? "bg-[var(--unsaved-dot)]" : "bg-primary"}`;
+    bar.parentElement?.setAttribute("aria-valuenow", String(pct));
+  }
+  if (left <= 0 && at.status === "in_progress") timeUp();
+}
+function timeUp() {
+  const { at } = cur;
+  if (at.cancelled) { if (endAttempt(at, "cancelled")) route(); return; }
+  autoSubmit(at, 1800);
+  setInputsDisabled(true);
+  closeDialogs(false);
+  refreshExam();
+  document.querySelector('[data-action="open-submit"]')?.setAttribute("disabled", "");
+}
+function autoSubmit(at, showMs) {
+  at.status = "submitting";
+  at.timeUp = true;
+  flushTyping(at);
+  setTimeout(() => waitForSaves(at, 5000, () => { if (endAttempt(at, "auto_submitted")) showEnded(at); }), showMs);
+}
+function finalize(at, status) {
+  for (const [n, s] of Object.entries(at.saves)) if (s !== "saved") { at.answers[n] = at.confirmed?.[n] ?? (Array.isArray(at.answers[n]) ? [] : ""); at.saves[n] = "saved"; }
+  at.status = status;
+  at.finalizedAt = status === "auto_submitted" ? new Date(at.deadline) : new Date();
+}
+const ENDED = ["submitted", "auto_submitted", "cancelled"];
+function endAttempt(at, status) {
+  if (ENDED.includes(at.status)) return false;
+  finalize(at, at.cancelled ? "cancelled" : status);
+  return true;
+}
+function showEnded(at) {
+  if (cur?.at !== at) { refreshList(); return; }
+  if (at.status === "cancelled") route(); else redirect(`#/done/${at.id}`);
+}
+function refreshList() { const body = document.getElementById("list-body"); if (body && !body.querySelector(".skel")) body.innerHTML = listBody(); }
+function waitForSaves(at, maxMs, done) {
+  const until = Date.now() + maxMs;
+  (function check() {
+    if (!Object.values(at.saves).includes("saving") || Date.now() >= until) done();
+    else setTimeout(check, 100);
+  })();
+}
+function setInputsDisabled(on) { for (const el of document.querySelectorAll('#app input, #app [data-action="clear-answer"]')) el.disabled = on; }
+
+/* ---------- Per-question save simulation ---------- */
+const typingTimers = {};
+function setAnswer(n, value) {
+  const { at } = cur;
+  S.activeQ = n;
+  at.confirmed = at.confirmed || {};
+  if (at.saves[n] === "saved" || !at.saves[n]) at.confirmed[n] = at.answers[n];
+  at.answers[n] = value;
+  at.saves[n] = "saving";
+  refreshExam();
+}
+function changeAnswer(n, value) { setAnswer(n, value); sendSave(cur.at, n); }
+const typingKey = (at, n) => `${at.id}:${n}`;
+function flushTyping(at) {
+  for (const [key, timer] of Object.entries(typingTimers)) {
+    const [id, n] = key.split(":");
+    if (timer && id === at.id) { clearTimeout(timer); typingTimers[key] = null; sendSave(at, Number(n)); }
+  }
+}
+function sendSave(at, n) {
+  const sentValue = JSON.stringify(at.answers[n]);
+  const sentAt = Date.now();
+  setTimeout(() => {
+    if (ENDED.includes(at.status)) return;
+    if (at.cancelled) { at.saves[n] = "not"; refreshExam(); setTimeout(() => { if (endAttempt(at, "cancelled")) showEnded(at); }, 900); return; }
+    if (!S.online || sentAt >= at.deadline) { at.saves[n] = "not"; refreshExam(); return; }
+    if (JSON.stringify(at.answers[n]) !== sentValue) return;
+    at.saves[n] = "saved";
+    at.confirmed[n] = at.answers[n];
+    at.lastSavedAt = new Date();
+    refreshExam();
+  }, S.slowSaves ? 4000 : 500 + Math.random() * 400);
+}
+function retryAll() {
+  if (!cur) return;
+  const { at, a } = cur;
+  for (const q of a.questions) if (at.saves[q.n] === "not") { at.saves[q.n] = "saving"; sendSave(at, q.n); }
+  refreshExam();
+}
+
+/* ---------- Submit confirmation dialog ---------- */
+const savesIn = (at, qs, ...states) => qs.filter((q) => states.includes(at.saves[q.n])).map((q) => q.n);
+const MAX_JUMP_CHIPS = 10;
+function submitDescHtml(at, qs) {
+  const unanswered = qs.filter((q) => !hasValue(at.answers[q.n])).map((q) => q.n);
+  const notSaved = savesIn(at, qs, "not");
+  const saving = savesIn(at, qs, "saving");
+  const list = (ns) => (ns.length > 1 ? `${ns.slice(0, -1).join(", ")} and ${ns.at(-1)}` : `${ns[0]}`);
+  const answered = qs.filter((q) => hasValue(at.answers[q.n]) && at.saves[q.n] !== "not").length;
+  const unansweredText = unanswered.length === 0
+    ? ""
+    : unanswered.length <= 5
+    ? ` Question${unanswered.length > 1 ? "s" : ""} ${list(unanswered)} ${unanswered.length > 1 ? "remain" : "remains"} unanswered.`
+    : ` ${unanswered.length} questions remain unanswered.`;
+  const shownChips = unanswered.slice(0, MAX_JUMP_CHIPS);
+  const extraCount = unanswered.length - shownChips.length;
+  const jumpChips = unanswered.length
+    ? `<div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <span class="w-full text-[13px] font-medium text-muted sm:w-auto">Jump to unanswered</span>
+        ${shownChips.map((n) => `<button type="button" data-jump="${n}" aria-label="Go to question ${n}, not answered" class="tnum inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-[var(--warning-border)] bg-warning-soft text-[15px] font-bold text-warning transition-colors hover:bg-warning-bg">${n}</button>`).join("")}
+        ${extraCount > 0 ? `<span class="text-xs font-medium text-muted">and ${extraCount} more</span>` : ""}
+      </div>`
+    : "";
+  return `<p class="m-0 text-[15px] leading-relaxed text-foreground-soft">You have answered <strong class="text-foreground">${answered} of ${qs.length}</strong> questions.${unansweredText} You still have <strong class="tnum text-foreground" data-hook="submit-left">${fmtLeft(at.deadline - Date.now())}</strong> remaining; once submitted, your responses can no longer be changed.</p>
+    ${jumpChips}
+    ${saving.length ? `<p class="mt-3 text-sm text-muted">Question${saving.length > 1 ? "s" : ""} ${list(saving)} ${saving.length > 1 ? "are" : "is"} still saving. Submit waits for ${saving.length > 1 ? "them" : "it"}.</p>` : ""}
+    ${notSaved.length ? `<div class="mt-3.5 flex items-start gap-2.5 rounded-xl bg-warning-bg p-3.5 text-left text-sm leading-snug text-warning">${ic("cloud-off", "mt-0.5 size-4")}<p class="m-0">Question${notSaved.length > 1 ? "s" : ""} ${list(notSaved)} ${notSaved.length > 1 ? "are" : "is"} not saved. ${notSaved.length > 1 ? "They" : "It"} will not count unless saving succeeds before you submit.</p></div>` : ""}`;
+}
+function submitDialog(a, at) {
+  return `<div class="dlg-layer" data-dialog="submit">
+    <div class="dlg-scrim" data-close-dialog></div>
+    <div role="alertdialog" aria-modal="true" aria-labelledby="submit-title" aria-describedby="submit-desc" class="dlg-box w-full max-w-[520px] rounded-[20px] bg-white text-center shadow-modal">
+      <div class="flex shrink-0 flex-col items-center gap-3 px-6 pb-3 pt-7 sm:px-9 sm:pt-8">
+        <div class="flex size-[68px] items-center justify-center rounded-full bg-primary-light text-primary" style="box-shadow:0 0 0 8px var(--primary-softest)">
+          ${sym("i-send", "size-7", "1.8")}
+        </div>
+        <h2 id="submit-title" class="m-0 mt-1 text-2xl font-bold tracking-[-0.01em] text-foreground sm:text-[26px]">Submit your attempt?</h2>
+      </div>
+      <div id="submit-desc" class="min-h-0 flex-1 overflow-y-auto px-6 pb-4 sm:px-9">${submitDescHtml(at, a.questions)}</div>
+      <div class="flex w-full shrink-0 flex-col-reverse gap-2.5 border-t border-border-subtle px-6 py-4 sm:flex-row sm:gap-3 sm:px-9 sm:py-5">
+        <button type="button" class="${btn.outlineStrong} min-h-12 flex-1" data-close-dialog data-autofocus>Back to questions</button>
+        <button type="button" class="${btn.primary} min-h-12 flex-1" data-action="submit">Submit attempt</button>
+      </div>
+    </div></div>`;
+}
+function submitAttempt(button) {
+  const { a, at } = cur;
+  if (at.status !== "in_progress" || button.getAttribute("aria-busy")) return;
+  const warned = savesIn(at, a.questions, "not");
+  at.status = "submitting";
+  button.setAttribute("aria-busy", "true");
+  button.textContent = "Submitting…";
+  for (const el of document.querySelectorAll('[data-dialog="submit"] button[data-close-dialog], [data-dialog="submit"] button[data-jump]')) el.disabled = true;
+  document.querySelector('[data-action="open-submit"]')?.setAttribute("disabled", "");
+  flushTyping(at);
+  setInputsDisabled(true);
+  refreshExam();
+  waitForSaves(at, 5000, () => {
+    if (at.status !== "submitting") return;
+    const unsaved = savesIn(at, a.questions, "not", "saving");
+    if (!at.cancelled && unsaved.some((n) => !warned.includes(n))) {
+      at.status = "in_progress";
+      if (cur?.at !== at) { refreshList(); return; }
+      setInputsDisabled(false);
+      document.querySelector('[data-action="open-submit"]')?.removeAttribute("disabled");
+      refreshExam();
+      showDialog(submitDialog(a, at));
+      return;
+    }
+    if (endAttempt(at, Date.now() >= at.deadline ? "auto_submitted" : "submitted")) showEnded(at);
+  });
+}
+
+/* ======================= Submission receipt screen ======================= */
+function renderDone(id) {
+  cur = null;
+  const a = byId(id);
+  const at = S.attempts[id];
+  const app = document.getElementById("app");
+  if (!a || !at || !ENDED.includes(at.status)) { redirect(at ? `#/attempt/${id}` : "#/assessments"); return; }
+  const auto = at.status === "auto_submitted";
+  const cancelled = at.status === "cancelled";
+  const answered = answeredCount(at, a.questions);
+  const total = a.questions.length;
+  const pct = Math.round((answered / total) * 1000) / 10;
+
+  const head = cancelled
+    ? { badgeBg: "bg-error", badgeIcon: ic("ban", "size-5 text-white"), title: "Attempt Cancelled", text: "This assessment was cancelled by your lecturer. This attempt counts as used and will not be graded." }
+    : auto
+    ? { badgeBg: "bg-success", badgeIcon: ic("alarm-clock-check", "size-5 text-white"), title: "Submitted Automatically", text: `The time limit elapsed, so all responses saved before ${fmtTime(new Date(at.deadline))} were submitted automatically.` }
+    : { badgeBg: "bg-success", badgeIcon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`, title: "Attempt Submitted", text: "Your responses have been recorded and can no longer be modified." };
+
+  const attemptDots = Array.from({ length: a.allowed }, (_, idx) => {
+    const filled = idx < at.number;
+    return `<span class="size-3 rounded-full ${filled ? "bg-primary" : "border-[1.5px] border-[var(--primary-border-strong)] bg-white"}"></span>`;
+  }).join("");
+
+  const row = (k, v, last = false) => `<div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-[18px] py-3.5 ${last ? "" : "border-b border-border-subtle"}"><dt class="w-[130px] shrink-0 text-sm text-muted">${k}</dt><dd class="m-0 flex-1 text-[15px] font-semibold text-foreground">${v}</dd></div>`;
+
+  app.innerHTML = `<div class="min-h-dvh bg-canvas-dots">${simpleTopbar()}
+    <main class="mx-auto max-w-[640px] px-4 pb-14 pt-10 sm:px-6 sm:pt-12">
+      <section class="overflow-hidden rounded-[20px] border border-border bg-white">
+        <div class="relative h-[200px] bg-primary-light">
+          ${receiptBannerSvg(cancelled)}
+          <div aria-hidden="true" class="absolute -bottom-[18px] flex size-11 items-center justify-center rounded-full border-4 border-white ${head.badgeBg}" style="right:calc(50% - 76px)">
+            ${head.badgeIcon}
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-6 px-6 pb-8 pt-10 sm:px-9 sm:pb-9">
+          <div class="text-center">
+            <h1 class="m-0 text-[26px] font-bold tracking-[-0.015em] text-foreground sm:text-[30px]">${head.title}</h1>
+            <p class="m-0 mt-2.5 text-base leading-relaxed text-foreground-soft">${head.text}</p>
+          </div>
+
+          <dl class="m-0 overflow-hidden rounded-[14px] border border-border-subtle">
+            ${row("Assessment", a.title)}
+            ${row("Class", `${a.cls} · ${a.kind}`)}
+            ${row(cancelled ? "Cancelled at" : "Submitted at", `<span class="tnum">${fmtDateTime(at.finalizedAt || new Date())}</span>`)}
+            ${row("Answered", `<div class="flex items-center gap-3"><span class="tnum">${answered} of ${total} questions</span><span role="img" aria-label="${Math.round(pct)} percent answered" class="h-2 max-w-[120px] flex-1 overflow-hidden rounded bg-primary-border/70"><span class="block h-full bg-primary" style="width:${pct}%"></span></span></div>`)}
+            ${row("Attempt", `<div class="flex items-center gap-3"><span class="tnum">${at.number} of ${a.allowed}</span><span role="img" aria-label="${at.number} of ${a.allowed} attempts used" class="inline-flex gap-1.5">${attemptDots}</span></div>`, true)}
+          </dl>
+
+          ${cancelled ? "" : `<div class="flex items-start gap-3 rounded-xl bg-info-bg px-4 py-3.5 text-sm leading-relaxed text-info">${sym("i-info", "mt-0.5 size-5", "2")}<span>Your score will be available here once your lecturer publishes the results.</span></div>`}
+
+          <a href="#/assessments" class="${btn.primary} min-h-[52px] w-full text-base no-underline">Back to assessments</a>
+        </div>
+      </section>
+    </main></div>`;
+}
+
+/* ======================= Dialog lifecycle & focus trap ======================= */
+let lastFocusBeforeDialog = null;
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+function setBackgroundInert(on) {
+  const app = document.getElementById("app");
+  // The facilitator's Prototype panel stays usable while a dialog is open (README states 40-41).
+  if (app) app.inert = on;
+  document.body.toggleAttribute("data-dialog-open", on);
+}
+function showDialog(html) {
+  const host = document.getElementById("dialogs");
+  if (!host.querySelector(".dlg-layer[data-open]")) lastFocusBeforeDialog = document.activeElement;
+  host.innerHTML = html;
+  const layer = host.querySelector(".dlg-layer");
+  setBackgroundInert(true);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    layer.setAttribute("data-open", "");
+    (layer.querySelector("[data-autofocus]") || layer.querySelector(FOCUSABLE))?.focus();
+  }));
+}
+function closeDialogs(restoreFocus = true) {
+  const openLayers = document.querySelectorAll(".dlg-layer[data-open]");
+  setBackgroundInert(false);
+  for (const l of openLayers) {
+    l.removeAttribute("data-open");
+    setTimeout(() => { if (!l.hasAttribute("data-open")) l.remove(); }, 160);
+  }
+  if (restoreFocus && lastFocusBeforeDialog && document.contains(lastFocusBeforeDialog)) {
+    lastFocusBeforeDialog.focus();
+  }
+  lastFocusBeforeDialog = null;
+}
+
+/* ======================= Event listeners ======================= */
+function setActiveChip(n) {
+  S.activeQ = Number(n);
+  for (const el of document.querySelectorAll("[data-goto]")) {
+    el.classList.toggle("qn-current", Number(el.dataset.goto) === S.activeQ);
+  }
+}
+function jumpToQuestion(n) {
+  setActiveChip(n);
+  const card = document.getElementById(`q-${n}`);
+  if (card) {
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+    card.focus({ preventScroll: true });
+  }
+}
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  const jump = t.closest("[data-jump]");
+  if (jump && !jump.disabled && !submitting()) {
+    closeDialogs(false);
+    jumpToQuestion(jump.dataset.jump);
+    return;
+  }
+  const action = t.closest("[data-action]");
+  if (action && !action.disabled) {
+    const kind = action.dataset.action;
+    if (kind === "open-rules") showDialog(rulesDialog(byId(action.dataset.id), false));
+    if (kind === "start") startAttempt(action.dataset.id, action);
+    if (kind === "open-submit" && cur) showDialog(submitDialog(cur.a, cur.at));
+    if (kind === "submit") submitAttempt(action);
+    if (kind === "clear-answer" && cur && cur.at.status === "in_progress") {
+      const n = Number(action.dataset.q);
+      const card = document.getElementById(`q-${n}`);
+      if (card) for (const inp of card.querySelectorAll('input[type="radio"]')) inp.checked = false;
+      changeAnswer(n, []);
+      if (card) (card.querySelector('input[type="radio"]') || card).focus();
+    }
+    if (kind === "retry-list") { S.listMode = "normal"; route(); }
+    return;
+  }
+  if (t.closest("[data-close-dialog]") && !submitting()) closeDialogs(true);
+  if (t.closest("[data-menu]")) setMenuOpen(!document.body.hasAttribute("data-menu-open"));
+  if (t.closest("[data-menu-close]")) setMenuOpen(false);
+  const goto = t.closest("[data-goto]");
+  if (goto) { e.preventDefault(); jumpToQuestion(goto.dataset.goto); }
+});
+document.addEventListener("change", (e) => {
+  if (!cur) return;
+  const card = e.target.closest("[data-q]");
+  if (!card || e.target.type === "text") return;
+  const n = Number(card.dataset.q);
+  const q = cur.a.questions.find((x) => x.n === n);
+  const value = q.t === "multi" ? [...card.querySelectorAll("input:checked")].map((i) => Number(i.value)) : [Number(e.target.value)];
+  changeAnswer(n, value);
+});
+document.addEventListener("input", (e) => {
+  if (!cur || e.target.type !== "text") return;
+  const n = Number(e.target.closest("[data-q]").dataset.q);
+  const { at } = cur;
+  const key = typingKey(at, n);
+  setAnswer(n, e.target.value);
+  clearTimeout(typingTimers[key]);
+  typingTimers[key] = setTimeout(() => { typingTimers[key] = null; sendSave(at, n); }, 800);
+});
+document.addEventListener("focusout", (e) => {
+  if (!cur || e.target.type !== "text") return;
+  const n = Number(e.target.closest("[data-q]").dataset.q);
+  const key = typingKey(cur.at, n);
+  if (typingTimers[key]) { clearTimeout(typingTimers[key]); typingTimers[key] = null; sendSave(cur.at, n); }
+});
+document.addEventListener("keydown", (e) => {
+  const openDlg = document.querySelector(".dlg-layer[data-open] .dlg-box");
+  if (e.key === "Tab" && openDlg) {
+    const items = [...openDlg.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+    if (items.length) {
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !openDlg.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !openDlg.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+    }
+    return;
+  }
+  if (e.key !== "Escape") return;
+  if (!submitting()) closeDialogs(true);
+  setMenuOpen(false);
+  setProto(false);
+});
+function submitting() { return cur?.at.status === "submitting"; }
+addEventListener("beforeunload", (e) => {
+  const pending = Object.values(S.attempts).some((at) => !ENDED.includes(at.status) && Object.values(at.saves).some((s) => s === "saving" || s === "not"));
+  if (pending) { e.preventDefault(); e.returnValue = ""; }
+});
+addEventListener("focus", () => { if (cur?.at.cancelled && endAttempt(cur.at, "cancelled")) route(); });
+
+/* ======================= Prototype facilitator panel ======================= */
+const proto = document.getElementById("proto");
+function setProto(open) { proto.toggleAttribute("data-open", open); document.getElementById("proto-toggle").setAttribute("aria-expanded", String(open)); }
+document.getElementById("proto-toggle").addEventListener("click", () => { renderProto(); setProto(!proto.hasAttribute("data-open")); });
+document.addEventListener("click", (e) => { if (!proto.contains(e.target)) setProto(false); });
+function renderProto() {
+  const item = (key, iconName, label, on) => `<button type="button" data-proto="${key}" class="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-left text-sm text-neutral-700 hover:bg-neutral-100">${ic(iconName, "size-4 text-neutral-500")}<span class="flex-1">${label}</span>${on === undefined ? "" : `<span class="text-xs ${on ? "font-semibold text-neutral-900" : "text-neutral-400"}">${on ? "On" : "Off"}</span>`}</button>`;
+  const inAttempt = Boolean(cur);
+  document.getElementById("proto-actions").innerHTML = [
+    item("offline", S.online ? "wifi" : "wifi-off", "Connection lost", !S.online),
+    item("slow", "hourglass", "Slow saves (4 s)", S.slowSaves),
+    inAttempt ? item("five", "timer", "Set 5:10 left") : "",
+    inAttempt ? item("ten", "alarm-clock", "Set 10 s left") : "",
+    inAttempt ? item("cancel", "ban", "Lecturer cancels this assessment") : "",
+    item("refuse", "circle-slash", "Next Start is refused", S.refuseNextStart),
+    `<div class="my-1 border-t border-neutral-200"></div>`,
+    item("list-empty", "inbox", "List: empty", S.listMode === "empty"),
+    item("list-error", "circle-alert", "List: load error", S.listMode === "error"),
+    item("not-allowed", "lock", "Open someone else's attempt"),
+    item("reset", "rotate-ccw", "Reset prototype"),
+  ].join("");
+}
+document.getElementById("proto-actions").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-proto]");
+  if (!b) return;
+  const k = b.dataset.proto;
+  if (k === "offline") { S.online = !S.online; if (S.online) retryAll(); }
+  if (k === "five" && cur) { cur.at.deadline = Date.now() + 310000; lastLow = null; }
+  if (k === "ten" && cur) { cur.at.deadline = Date.now() + 10000; lastLow = null; }
+  if (k === "cancel" && cur) { cur.at.cancelled = true; cur.a.state = "cancelled"; }
+  if (k === "slow") S.slowSaves = !S.slowSaves;
+  if (k === "refuse") S.refuseNextStart = !S.refuseNextStart;
+  if (k === "list-empty") { S.listMode = S.listMode === "empty" ? "normal" : "empty"; go("#/assessments"); }
+  if (k === "list-error") { S.listMode = S.listMode === "error" ? "normal" : "error"; go("#/assessments"); }
+  if (k === "not-allowed") go("#/attempt/someone-else");
+  if (k === "reset") { history.replaceState(null, "", location.pathname + "#/assessments"); location.reload(); return; }
+  renderProto();
+});
+
+route();
+</script>
+</body>
+</html>
