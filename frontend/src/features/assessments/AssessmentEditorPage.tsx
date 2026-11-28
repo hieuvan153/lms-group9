@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Lock, Plus } from 'lucide-react';
+import { Check, Lock, Plus, X } from 'lucide-react';
 import {
   ASSESSMENT_KIND_LABELS,
   ASSESSMENT_PURPOSE_LABELS,
@@ -9,12 +9,14 @@ import {
   useAssessment,
   useUpdateAssessment,
 } from './api';
+import { AssessmentActions } from './AssessmentActions';
 import { AssessmentItemsTable } from './AssessmentItemsTable';
 import { AssessmentSettingsForm } from './AssessmentSettingsForm';
 import { AssessmentSettingsView } from './AssessmentSettingsView';
 import { AssessmentStatusBadge } from './badges';
 import { totalsText } from './marks';
 import { QuestionPickerDialog } from './QuestionPickerDialog';
+import { publishReadiness } from './readiness';
 import { settingsOf } from './settings-form';
 import { ClassDetail, useClass } from '../classes/api';
 import { ApiError } from '../../shared/api/http';
@@ -80,32 +82,43 @@ function Editor({ assessment: a, classDetail }: EditorProps) {
             </span>
           </p>
         </div>
+        <AssessmentActions assessment={a} />
       </div>
 
       <StateNotice assessment={a} />
 
-      <div className="space-y-6 min-w-0">
-        <section aria-labelledby="questions-heading" className={CARD}>
-          <div className="flex items-center justify-between gap-3 mb-3">
-            <h2 id="questions-heading" className="m-0 text-sm font-bold text-gray-900">
-              Questions
-            </h2>
-            {editable && (
-              <button type="button" className="btn-secondary" onClick={() => setPickerOpen(true)}>
-                <Plus className="w-4 h-4" aria-hidden="true" />
-                Add questions
-              </button>
-            )}
-          </div>
-          <AssessmentItemsTable assessment={a} editable={editable} />
-        </section>
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">
+        <div className="space-y-6 min-w-0">
+          <section aria-labelledby="questions-heading" className={CARD}>
+            <div className="flex items-center justify-between gap-3 mb-3">
+              <h2 id="questions-heading" className="m-0 text-sm font-bold text-gray-900">
+                Questions
+              </h2>
+              {editable && (
+                <button type="button" className="btn-secondary" onClick={() => setPickerOpen(true)}>
+                  <Plus className="w-4 h-4" aria-hidden="true" />
+                  Add questions
+                </button>
+              )}
+            </div>
+            <AssessmentItemsTable assessment={a} editable={editable} />
+          </section>
 
-        <section aria-labelledby="settings-heading" className={CARD}>
-          <h2 id="settings-heading" className="m-0 mb-4 text-sm font-bold text-gray-900">
-            Settings
-          </h2>
-          {editable ? <SettingsPanel assessment={a} /> : <AssessmentSettingsView assessment={a} />}
-        </section>
+          <section aria-labelledby="settings-heading" className={CARD}>
+            <h2 id="settings-heading" className="m-0 mb-4 text-sm font-bold text-gray-900">
+              Settings
+            </h2>
+            {editable ? (
+              <SettingsPanel assessment={a} />
+            ) : (
+              <AssessmentSettingsView assessment={a} />
+            )}
+          </section>
+        </div>
+
+        <aside className="space-y-6 min-w-0">
+          {(a.status === 'draft' || a.status === 'approved') && <ReadinessPanel assessment={a} />}
+        </aside>
       </div>
 
       {pickerOpen && (
@@ -155,6 +168,40 @@ function SettingsPanel({ assessment }: { assessment: AssessmentDetail }) {
         serverError={error}
       />
     </>
+  );
+}
+
+/** "Before publishing": the readiness list of plan D10, the reason "Publish" is disabled. */
+function ReadinessPanel({ assessment }: { assessment: AssessmentDetail }) {
+  const items = publishReadiness(assessment);
+  return (
+    <section aria-labelledby="readiness-heading" className={CARD}>
+      <h2 id="readiness-heading" className="m-0 mb-3 text-sm font-bold text-gray-900">
+        Before publishing
+      </h2>
+      <ul className="m-0 p-0 list-none space-y-2">
+        {items.map((item) => (
+          <li key={item.label} className="flex items-start justify-between gap-3 text-xs">
+            <span className="flex items-start gap-2 text-gray-800">
+              {item.done ? (
+                <Check className="w-4 h-4 flex-shrink-0 text-[#009D57]" aria-hidden="true" />
+              ) : (
+                <X className="w-4 h-4 flex-shrink-0 text-[#BA5974]" aria-hidden="true" />
+              )}
+              {item.label}
+            </span>
+            <span
+              className={`flex-shrink-0 font-semibold ${item.done ? 'text-[#009D57]' : 'text-[#BA5974]'}`}
+            >
+              {item.done ? 'Done' : 'Missing'}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="m-0 mt-3 text-[11px] text-gray-500">
+        Only the responsible lecturer publishes. The server checks the list again.
+      </p>
+    </section>
   );
 }
 

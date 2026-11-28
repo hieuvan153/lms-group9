@@ -684,14 +684,14 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-006-US1-10 | US1 | BR16 | closed class | `assessment-drafts.api-spec.ts` "assessments_class_closed" | – |
 | AC-006-US1-11 | US1 | BR4 | change only in draft | `assessment-drafts.api-spec.ts` "patch", "assessment_not_draft" | – |
 | AC-006-US1-12 | US1 | BR6 | practice: attempts set, highest score | `assessment-drafts.api-spec.ts` "practice attempts", "practice score rule"; `AssessmentSettingsForm.test.tsx` | – |
-| AC-006-US1-13 | US1 | BR4 | reorder | `assessment-items.api-spec.ts` "reorder"; `item-order.test.ts`; `assessment-build.spec.ts` | – |
+| AC-006-US1-13 | US1 | BR4 | reorder | `assessment-items.api-spec.ts` "reorder"; `item-order.test.ts`; `assessment-build.spec.ts`; `AssessmentEditorPage.test.tsx` "Move up" | – |
 | AC-006-US1-14 | US1 | BR4 | reorder refused | `assessment-items.api-spec.ts` "assessment_items_locked", "assessment_items_changed" | – |
-| AC-006-US2-01 | US2 | BR4, BR16, BR20 | publish | `assessment-publish.api-spec.ts` "publish", "notifications"; `assessment-publish.spec.ts` | – |
-| AC-006-US2-02 | US2 | BR4, BR16 | others refused | `assessment-publish.api-spec.ts` "403" | – |
-| AC-006-US2-03 | US2 | BR4 | incomplete | `assessment-publish.api-spec.ts` "ck_assessments_publish_ready", "assessments_have_items" | – |
+| AC-006-US2-01 | US2 | BR4, BR16, BR20 | publish | `assessment-publish.api-spec.ts` "publish", "notifications"; `assessment-publish.spec.ts`; `AssessmentEditorPage.test.tsx` "publishes a ready quiz" | – |
+| AC-006-US2-02 | US2 | BR4, BR16 | others refused | `assessment-publish.api-spec.ts` "403"; `AssessmentEditorPage.test.tsx` "Publish for the responsible lecturer only" | – |
+| AC-006-US2-03 | US2 | BR4 | incomplete | `assessment-publish.api-spec.ts` "ck_assessments_publish_ready", "assessments_have_items"; `readiness.test.ts`; `AssessmentEditorPage.test.tsx` "disables Publish" | – |
 | AC-006-US2-04 | US2 | BR4 | frozen | `assessment-publish.api-spec.ts` "frozen", "parallel add"; `assessment-items.api-spec.ts` "assessment_items_locked" (reorder); `AssessmentEditorPage.test.tsx` | – |
-| AC-006-US2-05 | US2 | BR21 | unapproved exam | `assessment-publish.api-spec.ts` "assessments_need_approval" | – |
-| AC-006-US2-06 | US2 | – | closed class | `assessment-publish.api-spec.ts` "assessments_class_closed" | – |
+| AC-006-US2-05 | US2 | BR21 | unapproved exam | `assessment-publish.api-spec.ts` "assessments_need_approval"; `readiness.test.ts` "midterm or final exam" | – |
+| AC-006-US2-06 | US2 | – | closed class | `assessment-publish.api-spec.ts` "assessments_class_closed"; `AssessmentEditorPage.test.tsx` "refused publication" | – |
 | AC-006-US2-07 | US2 | – | publish twice | `assessment-publish.api-spec.ts` "assessments_status_transition" | – |
 | AC-006-US2-08 | US2 | BR4, BR17 | version retired later | `assessment-publish.api-spec.ts` "retired after publication" | – |
 | AC-006-US2-09 | US2 | BR15 | audit | `assessment-audit.api-spec.ts` "publish" | – |
@@ -712,7 +712,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-006-US4-01 | US4 | BR4 | record window | `exam-windows.api-spec.ts` "record" | – |
 | AC-006-US4-02 | US4 | BR4 | times outside | `exam-windows.api-spec.ts` "lecturer times" | – |
 | AC-006-US4-03 | US4 | BR4 | window does not contain times | `exam-windows.api-spec.ts` "ck_assessments_in_window"; `exam-approval.spec.ts` | – |
-| AC-006-US4-04 | US4 | BR4 | publish without window | `exam-windows.api-spec.ts` "ck_assessments_exam_window"; `exam-approval.spec.ts` | – |
+| AC-006-US4-04 | US4 | BR4 | publish without window | `exam-windows.api-spec.ts` "ck_assessments_exam_window"; `exam-approval.spec.ts`; `readiness.test.ts` "exam window" | – |
 | AC-006-US4-05 | US4 | – | not an exam | `exam-windows.api-spec.ts` "exam_window_exam_only" | – |
 | AC-006-US4-06 | US4 | BR12 | Admin sees no questions | `exam-windows.api-spec.ts` "list"; `assessment-roles.api-spec.ts` | – |
 | AC-006-US4-07 | US4 | BR4 | lecturer or student | `exam-windows.api-spec.ts` "403" | – |

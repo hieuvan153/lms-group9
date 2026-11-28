@@ -597,3 +597,16 @@ export function useReorderAssessmentItems() {
     onSettled: (_data, _error, variables) => invalidateAssessment(qc, variables.assessmentId),
   });
 }
+
+// --- Feature 006 US2: publication ---
+
+export function usePublishAssessment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (assessmentId: string) => {
+      const res = await http.post<AssessmentDetail>(`/assessments/${assessmentId}/publish`);
+      return res.data;
+    },
+    onSuccess: (data) => setAssessment(qc, data),
+  });
+}

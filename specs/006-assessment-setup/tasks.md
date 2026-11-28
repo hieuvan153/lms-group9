@@ -119,8 +119,8 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ### Frontend for User Story 2
 
-- [ ] T065 [P] [US2] Write the client unit tests `frontend/src/features/assessments/readiness.test.ts` (`publishReadiness(assessment)` names "Opening and closing time", "Duration", "At least one question" when missing, adds "Exam window" and "Approved by the lead lecturer" only for a midterm or final exam, and is complete for a ready quiz) and `frontend/src/features/assessments/AssessmentEditorPage.test.tsx` (with the data hooks mocked: "Publish" is rendered only when `myClassRole` is `responsible`; it is disabled while the readiness list is incomplete; a published assessment shows the frozen notice and no editable field, no "Add questions", no "Move up") → verify: `npx vitest run src/features/assessments` fails for these cases
-- [ ] T030 [US2] Add to `AssessmentEditorPage.tsx` and `api.ts`: hook `usePublishAssessment()`; the readiness list of plan D10 computed from the assessment data by `publishReadiness(assessment)` in `frontend/src/features/assessments/readiness.ts`; "Publish" only for the responsible lecturer, disabled while the list is incomplete; the confirmation text of plan D10; the read-only view with the frozen notice after publication → verify: quickstart.md part B steps 1, 3, 4, 8; T065 and T027 pass
+- [x] T065 [P] [US2] Write the client unit tests `frontend/src/features/assessments/readiness.test.ts` (`publishReadiness(assessment)` names "Opening and closing time", "Duration", "At least one question" when missing, adds "Exam window" and "Approved by the lead lecturer" only for a midterm or final exam, and is complete for a ready quiz) and `frontend/src/features/assessments/AssessmentEditorPage.test.tsx` (with the data hooks mocked: "Publish" is rendered only when `myClassRole` is `responsible`; it is disabled while the readiness list is incomplete; a published assessment shows the frozen notice and no editable field, no "Add questions", no "Move up") → verify: `npx vitest run src/features/assessments` fails for these cases
+- [x] T030 [US2] Add to `AssessmentEditorPage.tsx` and `api.ts`: hook `usePublishAssessment()`; the readiness list of plan D10 computed from the assessment data by `publishReadiness(assessment)` in `frontend/src/features/assessments/readiness.ts`; "Publish" only for the responsible lecturer, disabled while the list is incomplete; the confirmation text of plan D10; the read-only view with the frozen notice after publication → verify: quickstart.md part B steps 1, 3, 4, 8; T065 and T027 pass
 
 **Checkpoint**: a quiz can be published; feature 007 can start on real data
 
@@ -276,14 +276,14 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 | AC-006-US1-10 | closed class | `assessment-drafts.api-spec.ts` "assessments_class_closed" |
 | AC-006-US1-11 | change only in draft | `assessment-drafts.api-spec.ts` "patch", "assessment_not_draft" |
 | AC-006-US1-12 | practice: attempts set, highest score | `assessment-drafts.api-spec.ts` "practice attempts", "practice score rule"; `AssessmentSettingsForm.test.tsx` |
-| AC-006-US1-13 | reorder | `assessment-items.api-spec.ts` "reorder"; `item-order.test.ts`; `assessment-build.spec.ts` |
+| AC-006-US1-13 | reorder | `assessment-items.api-spec.ts` "reorder"; `item-order.test.ts`; `assessment-build.spec.ts`; `AssessmentEditorPage.test.tsx` "Move up" |
 | AC-006-US1-14 | reorder refused | `assessment-items.api-spec.ts` "assessment_items_locked", "assessment_items_changed" |
-| AC-006-US2-01 | publish | `assessment-publish.api-spec.ts` "publish", "notifications"; `assessment-publish.spec.ts` |
-| AC-006-US2-02 | others refused | `assessment-publish.api-spec.ts` "403" |
-| AC-006-US2-03 | incomplete | `assessment-publish.api-spec.ts` "ck_assessments_publish_ready", "assessments_have_items" |
+| AC-006-US2-01 | publish | `assessment-publish.api-spec.ts` "publish", "notifications"; `assessment-publish.spec.ts`; `AssessmentEditorPage.test.tsx` "publishes a ready quiz" |
+| AC-006-US2-02 | others refused | `assessment-publish.api-spec.ts` "403"; `AssessmentEditorPage.test.tsx` "Publish for the responsible lecturer only" |
+| AC-006-US2-03 | incomplete | `assessment-publish.api-spec.ts` "ck_assessments_publish_ready", "assessments_have_items"; `readiness.test.ts`; `AssessmentEditorPage.test.tsx` "disables Publish" |
 | AC-006-US2-04 | frozen | `assessment-publish.api-spec.ts` "frozen", "parallel add"; `assessment-items.api-spec.ts` "assessment_items_locked" (reorder); `AssessmentEditorPage.test.tsx` |
-| AC-006-US2-05 | unapproved exam | `assessment-publish.api-spec.ts` "assessments_need_approval" |
-| AC-006-US2-06 | closed class | `assessment-publish.api-spec.ts` "assessments_class_closed" |
+| AC-006-US2-05 | unapproved exam | `assessment-publish.api-spec.ts` "assessments_need_approval"; `readiness.test.ts` "midterm or final exam" |
+| AC-006-US2-06 | closed class | `assessment-publish.api-spec.ts` "assessments_class_closed"; `AssessmentEditorPage.test.tsx` "refused publication" |
 | AC-006-US2-07 | publish twice | `assessment-publish.api-spec.ts` "assessments_status_transition" |
 | AC-006-US2-08 | version retired later | `assessment-publish.api-spec.ts` "retired after publication" |
 | AC-006-US2-09 | audit | `assessment-audit.api-spec.ts` "publish" |
@@ -304,7 +304,7 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 | AC-006-US4-01 | record window | `exam-windows.api-spec.ts` "record" |
 | AC-006-US4-02 | times outside | `exam-windows.api-spec.ts` "lecturer times" |
 | AC-006-US4-03 | window does not contain times | `exam-windows.api-spec.ts` "ck_assessments_in_window"; `exam-approval.spec.ts` |
-| AC-006-US4-04 | publish without window | `exam-windows.api-spec.ts` "ck_assessments_exam_window"; `exam-approval.spec.ts` |
+| AC-006-US4-04 | publish without window | `exam-windows.api-spec.ts` "ck_assessments_exam_window"; `exam-approval.spec.ts`; `readiness.test.ts` "exam window" |
 | AC-006-US4-05 | not an exam | `exam-windows.api-spec.ts` "exam_window_exam_only" |
 | AC-006-US4-06 | Admin sees no questions | `exam-windows.api-spec.ts` "list"; `assessment-roles.api-spec.ts` |
 | AC-006-US4-07 | lecturer or student | `exam-windows.api-spec.ts` "403" |
