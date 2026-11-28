@@ -497,12 +497,13 @@ function invalidateAssessment(qc: ReturnType<typeof useQueryClient>, assessmentI
   void qc.invalidateQueries({ queryKey: ['class-assessments'] });
 }
 
-export function useClassAssessments(classId: string | undefined) {
+export function useClassAssessments(classId: string | undefined, page = 1) {
   return useQuery<PaginatedResult<AssessmentSummary>>({
-    queryKey: ['class-assessments', classId],
+    queryKey: ['class-assessments', classId, page],
     enabled: Boolean(classId),
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const qs = buildQuery({ limit: LIST_LIMIT });
+      const qs = buildQuery({ page, limit: LIST_LIMIT });
       const res = await http.get<AssessmentSummary[]>(`/classes/${classId}/assessments${qs}`);
       return { items: res.data, meta: res.meta };
     },

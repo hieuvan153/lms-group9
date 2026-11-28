@@ -10,6 +10,7 @@ import {
 } from './api';
 import { AssessmentSettingsForm } from './AssessmentSettingsForm';
 import { AssessmentStatusBadge } from './badges';
+import { ListPager } from './ListPager';
 import { formatMarks } from './marks';
 import type { ClassDetail } from '../classes/api';
 import { ApiError } from '../../shared/api/http';
@@ -26,7 +27,8 @@ import { formatDateTime, getErrorMessage } from '../../shared/ui/format';
 export function ClassAssessmentsPage() {
   const classDetail = useOutletContext<ClassDetail>();
   const isLecturer = classDetail.myRole === 'responsible' || classDetail.myRole === 'supporting';
-  const listQuery = useClassAssessments(isLecturer ? classDetail.id : undefined);
+  const [page, setPage] = useState(1);
+  const listQuery = useClassAssessments(isLecturer ? classDetail.id : undefined, page);
   const [createOpen, setCreateOpen] = useState(false);
 
   if (!isLecturer || (listQuery.error instanceof ApiError && listQuery.error.status === 403)) {
@@ -34,7 +36,6 @@ export function ClassAssessmentsPage() {
   }
 
   const assessments = listQuery.data?.items ?? [];
-  const total = listQuery.data?.meta?.total ?? assessments.length;
   const closed = classDetail.status === 'closed';
 
   return (
@@ -130,9 +131,12 @@ export function ClassAssessmentsPage() {
           </div>
         )}
 
-        <div className="px-5 py-3 border-t border-[#F1ECEE] text-[11px] text-gray-400 font-medium">
-          Showing {assessments.length} of {total} assessments
-        </div>
+        <ListPager
+          meta={listQuery.data?.meta}
+          shown={assessments.length}
+          noun="assessments"
+          onPageChange={setPage}
+        />
       </div>
 
       {createOpen && (

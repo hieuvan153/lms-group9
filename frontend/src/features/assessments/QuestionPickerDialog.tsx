@@ -8,6 +8,7 @@ import {
   useMyQuestionBanks,
   useQuestions,
 } from './api';
+import { ListPager } from './ListPager';
 import { MARKS_MESSAGE, parseMarks, totalsText } from './marks';
 import { Dialog } from '../../shared/ui/Dialog';
 import { ErrorBanner, FormField } from '../../shared/ui/FormField';
@@ -28,13 +29,15 @@ interface QuestionPickerDialogProps {
  */
 export function QuestionPickerDialog({ assessment, courseId, onClose }: QuestionPickerDialogProps) {
   const banksQuery = useMyQuestionBanks();
-  const banks = (banksQuery.data ?? []).filter((b) => !courseId || b.course.id === courseId);
+  const banks = (banksQuery.data?.items ?? []).filter((b) => !courseId || b.course.id === courseId);
   const [chosenBankId, setChosenBankId] = useState('');
   const bankId = chosenBankId || banks[0]?.id || '';
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const questionsQuery = useQuestions(bankId || undefined, {
     hasApproved: true,
     search: search.trim() || undefined,
+    page,
   });
   const addMutation = useAddAssessmentItem();
   const [marks, setMarks] = useState<Record<string, string>>({});
@@ -102,7 +105,10 @@ export function QuestionPickerDialog({ assessment, courseId, onClose }: Question
                 id="picker-bank"
                 className="w-full"
                 value={bankId}
-                onChange={(e) => setChosenBankId(e.target.value)}
+                onChange={(e) => {
+                  setChosenBankId(e.target.value);
+                  setPage(1);
+                }}
               >
                 {banks.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -121,7 +127,10 @@ export function QuestionPickerDialog({ assessment, courseId, onClose }: Question
                   type="search"
                   placeholder="Topic or prompt"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
                   className="w-full !pl-9"
                 />
               </div>
@@ -201,6 +210,14 @@ export function QuestionPickerDialog({ assessment, courseId, onClose }: Question
                 );
               })}
             </ul>
+          )}
+          {questions.length > 0 && (
+            <ListPager
+              meta={questionsQuery.data?.meta}
+              shown={questionsQuery.data?.items.length ?? 0}
+              noun="questions"
+              onPageChange={setPage}
+            />
           )}
         </>
       )}
