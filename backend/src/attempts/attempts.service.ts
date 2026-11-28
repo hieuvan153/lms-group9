@@ -1,5 +1,224 @@
+/*
+ * Exam taking (specs/007-exam-taking/plan.md D2 to D6, D11 to D13)
+ * ----------------------------------------------------------------
+ * Every state change is one statement of `attempt-statements.ts` whose outcome the database
+ * decides (rules R7 and R8, `uq_attempts_one_active`); this service adds no lock, no cache and
+ * no time of its own. It checks only what the database does not know: whose attempt it is,
+ * whether the caller may know the assessment exists, the conflict of interest of BR17, and
+ * that the assessment of a running attempt was cancelled.
+ */
 import { Injectable } from '@nestjs/common';
+import type { CurrentUser } from '../auth/current-user.js';
+import { notAllowed, ruleRefused } from '../common/api-error.js';
+import type { Page } from '../common/pagination.js';
+import type { Prisma, assessment_status } from '../generated/prisma/client.js';
+import { BankPolicy } from '../policy/bank-policy.service.js';
+import { DbClock } from '../prisma/db-clock.js';
+import { ruleIdOf } from '../prisma/db-error.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { insertAttempt } from './attempt-statements.js';
+import {
+  buildAttemptView,
+  buildConfirmation,
+  studentAssessmentSelect,
+  toStudentAssessment,
+  type AttemptRow,
+  type AttemptView,
+  type StudentAssessment,
+} from './attempt-views.js';
+import type { ListMyAssessmentsDto } from './dto/list-my-assessments.dto.js';
 
-/** `AttemptsService` of specs/007-exam-taking/plan.md D1. */
+type Student = Pick<CurrentUser, 'id'>;
+
+/** An attempt of the caller, with the state of its assessment and the database time. */
+interface OwnAttempt extends AttemptRow {
+  enrollment_id: string;
+  assessment_status: assessment_status;
+  now: Date;
+}
+
+const attemptColumns = {
+  id: true,
+  assessment_id: true,
+  attempt_no: true,
+  status: true,
+  started_at: true,
+  deadline_at: true,
+  finalized_at: true,
+} as const satisfies Prisma.attemptsSelect;
+
 @Injectable()
-export class AttemptsService {}
+export class AttemptsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly clock: DbClock,
+    private readonly bankPolicy: BankPolicy,
+  ) {}
+
+  /** Plan D3: resume the attempt in progress, or start the next one. */
+  async startOrResume(
+    assessmentId: string,
+    student: Student,
+  ): Promise<{ resumed: boolean } & AttemptView> {
+    const { assessment, enrollmentId } = await this.visibleAssessment(assessmentId, student);
+    if (assessment.status === 'published') {
+      const running = await this.attemptInProgress(enrollmentId, assessmentId);
+      if (running) return { resumed: true, ...(await this.viewOf(running)) };
+    }
+    if (await this.bankPolicy.hasGrantInCourse(student.id, assessment.classes.course_id)) {
+      throw ruleRefused(
+        'attempt_conflict_of_interest',
+        'You hold a permission on a question bank of this course, so you cannot take its assessments.',
+      );
+    }
+
+    let startedId: string;
+    try {
+      startedId = (await insertAttempt(this.prisma, enrollmentId, assessmentId)).id;
+    } catch (error) {
+      const rule = ruleIdOf(error);
+      const parallel = rule === 'uq_attempts_one_active' || rule === 'uq_attempts_no';
+      if (!parallel && rule !== 'attempts_limit') throw error;
+      // A parallel start of the same student created the attempt (D3 step 5).
+      const running = await this.attemptInProgress(enrollmentId, assessmentId);
+      if (running) return { resumed: true, ...(await this.viewOf(running)) };
+      if (parallel) throw ruleRefused('attempt_start_conflict', 'Please try again.');
+      throw error;
+    }
+    // Read after S1: a time extension is applied by a trigger after the insert.
+    const started = await this.prisma.attempts.findUniqueOrThrow({
+      where: { id: startedId },
+      select: attemptColumns,
+    });
+    return { resumed: false, ...(await this.viewOf(started)) };
+  }
+
+  /** The attempt in progress as AttemptView; any other state as AttemptConfirmation. */
+  async get(attemptId: string, student: Student) {
+    const attempt = await this.findOwnAttempt(attemptId, student);
+    return attempt.status === 'in_progress'
+      ? buildAttemptView(this.prisma, attempt, attempt.now)
+      : buildConfirmation(this.prisma, attempt, attempt.now);
+  }
+
+  /**
+   * Published assessments of the classes in which the caller has an active enrollment, plus
+   * those with an attempt in progress of the caller; never a cancelled one (plan D11, D13).
+   */
+  async listMyAssessments(
+    student: Student,
+    query: ListMyAssessmentsDto,
+  ): Promise<Page<StudentAssessment>> {
+    const where = {
+      ...this.listedFor(student),
+      ...(query.classId ? { class_id: query.classId } : {}),
+    };
+    const [total, rows] = await Promise.all([
+      this.prisma.assessments.count({ where }),
+      this.prisma.assessments.findMany({
+        where,
+        select: studentAssessmentSelect,
+        orderBy: [{ open_at: 'asc' }, { id: 'asc' }],
+        skip: (query.page - 1) * query.limit,
+        take: query.limit,
+      }),
+    ]);
+    const items = await this.toStudentAssessments(rows, student);
+    return { items, total, page: query.page, limit: query.limit };
+  }
+
+  /** Plan D2: the assessment exists, was published, and the caller has an enrollment in its class. */
+  private async visibleAssessment(assessmentId: string, student: Student) {
+    const assessment = await this.prisma.assessments.findFirst({
+      where: { id: assessmentId, published_at: { not: null } },
+      select: { id: true, status: true, class_id: true, classes: { select: { course_id: true } } },
+    });
+    const enrollment = assessment
+      ? await this.prisma.enrollments.findFirst({
+          where: { class_id: assessment.class_id, student_id: student.id },
+          select: { id: true },
+        })
+      : null;
+    if (!assessment || !enrollment) throw notAllowed();
+    return { assessment, enrollmentId: enrollment.id };
+  }
+
+  private attemptInProgress(enrollmentId: string, assessmentId: string) {
+    return this.prisma.attempts.findFirst({
+      where: { enrollment_id: enrollmentId, assessment_id: assessmentId, status: 'in_progress' },
+      select: attemptColumns,
+    });
+  }
+
+  private async viewOf(attempt: AttemptRow) {
+    return buildAttemptView(this.prisma, attempt, await this.clock.now());
+  }
+
+  /**
+   * Plan D2 and D11: the caller's attempt (any enrollment status), else 403. An attempt in
+   * progress whose assessment was cancelled is cancelled here (S5) and read again.
+   */
+  private async findOwnAttempt(attemptId: string, student: Student): Promise<OwnAttempt> {
+    const [attempt] = await this.prisma.$queryRaw<OwnAttempt[]>`
+      SELECT t.id, t.assessment_id, t.enrollment_id, t.attempt_no, t.status, t.started_at,
+             t.deadline_at, t.finalized_at, a.status AS assessment_status,
+             statement_timestamp() AS now
+        FROM attempts t
+        JOIN enrollments e ON e.id = t.enrollment_id
+        JOIN assessments a ON a.id = t.assessment_id
+       WHERE t.id = ${attemptId}::uuid AND e.student_id = ${student.id}::uuid`;
+    if (!attempt) throw notAllowed();
+    return attempt;
+  }
+
+  private listedFor(student: Student): Prisma.assessmentsWhereInput {
+    return {
+      status: 'published',
+      OR: [
+        { classes: { enrollments: { some: { student_id: student.id, status: 'active' } } } },
+        {
+          attempts: { some: { status: 'in_progress', enrollments: { student_id: student.id } } },
+        },
+      ],
+    };
+  }
+
+  /** The caller's attempts and extra-attempt exceptions on the rows, one query each. */
+  private async toStudentAssessments(
+    rows: Prisma.assessmentsGetPayload<{ select: typeof studentAssessmentSelect }>[],
+    student: Student,
+  ) {
+    const assessmentIds = rows.map(({ id }) => id);
+    const [attempts, extras, now] = await Promise.all([
+      this.prisma.attempts.findMany({
+        where: { assessment_id: { in: assessmentIds }, enrollments: { student_id: student.id } },
+        select: {
+          id: true,
+          assessment_id: true,
+          attempt_no: true,
+          status: true,
+          deadline_at: true,
+          finalized_at: true,
+        },
+      }),
+      this.prisma.assessment_exceptions.groupBy({
+        by: ['assessment_id'],
+        where: {
+          assessment_id: { in: assessmentIds },
+          exception_type: 'extra_attempt',
+          enrollments: { student_id: student.id },
+        },
+        _count: { _all: true },
+      }),
+      this.clock.now(),
+    ]);
+    return rows.map((row) =>
+      toStudentAssessment(
+        row,
+        attempts.filter((attempt) => attempt.assessment_id === row.id),
+        extras.find((extra) => extra.assessment_id === row.id)?._count._all ?? 0,
+        now,
+      ),
+    );
+  }
+}
