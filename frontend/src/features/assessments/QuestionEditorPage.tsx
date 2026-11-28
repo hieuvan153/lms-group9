@@ -41,8 +41,8 @@ function isForbidden(error: unknown): boolean {
 }
 
 /** Writing needs the permission author or manage; the API refuses the save otherwise. */
-function mayWrite(bank: QuestionBank | undefined): boolean {
-  return !bank || bank.myPermission === 'author' || bank.myPermission === 'manage';
+function mayWrite(bank: QuestionBank): boolean {
+  return bank.myPermission === 'author' || bank.myPermission === 'manage';
 }
 
 /**
@@ -60,10 +60,21 @@ export function QuestionEditorPage() {
 
 function NewQuestion({ bankId }: { bankId: string }) {
   const bankQuery = useQuestionBank(bankId);
-  if (isForbidden(bankQuery.error) || !mayWrite(bankQuery.data)) {
+  const bank = bankQuery.data;
+  if (isForbidden(bankQuery.error)) {
     return <NotAllowedPage />;
   }
-  return <QuestionForm bankId={bankId} bank={bankQuery.data} />;
+  if (bankQuery.error) {
+    return <ErrorBanner message={getErrorMessage(bankQuery.error, 'Could not load the bank.')} />;
+  }
+  // No form before the permission is known: a lecturer with use never sees the editor.
+  if (!bank) {
+    return <div className="p-8 text-center text-xs text-gray-500">Loading question bank...</div>;
+  }
+  if (!mayWrite(bank)) {
+    return <NotAllowedPage />;
+  }
+  return <QuestionForm bankId={bankId} bank={bank} />;
 }
 
 function EditQuestion({ questionId }: { questionId: string }) {
@@ -71,28 +82,27 @@ function EditQuestion({ questionId }: { questionId: string }) {
   const question = questionQuery.data;
   const bankQuery = useQuestionBank(question?.bankId);
 
-  if (
-    isForbidden(questionQuery.error) ||
-    isForbidden(bankQuery.error) ||
-    !mayWrite(bankQuery.data)
-  ) {
+  if (isForbidden(questionQuery.error) || isForbidden(bankQuery.error)) {
     return <NotAllowedPage />;
   }
-  if (questionQuery.error) {
-    return (
-      <ErrorBanner message={getErrorMessage(questionQuery.error, 'Could not load the question.')} />
-    );
+  const loadError = questionQuery.error ?? bankQuery.error;
+  if (loadError) {
+    return <ErrorBanner message={getErrorMessage(loadError, 'Could not load the question.')} />;
   }
+  const bank = bankQuery.data;
   const latest = question?.versions[0];
-  if (!question || !latest) {
+  if (!question || !latest || !bank) {
     return <div className="p-8 text-center text-xs text-gray-500">Loading question...</div>;
+  }
+  if (!mayWrite(bank)) {
+    return <NotAllowedPage />;
   }
   return (
     // A reload after a conflict brings a newer version; the form starts again from it.
     <QuestionForm
       key={latest.id}
       bankId={question.bankId}
-      bank={bankQuery.data}
+      bank={bank}
       question={question}
       latest={latest}
       onReload={() => void questionQuery.refetch()}
@@ -102,7 +112,7 @@ function EditQuestion({ questionId }: { questionId: string }) {
 
 interface QuestionFormProps {
   bankId: string;
-  bank: QuestionBank | undefined;
+  bank: QuestionBank;
   /** Given for a new version: the question and its newest version. */
   question?: Question;
   latest?: QuestionVersion;
@@ -206,7 +216,7 @@ function QuestionForm({ bankId, bank, question, latest, onReload }: QuestionForm
           </Link>
           <span className="text-gray-400"> / </span>
           <Link to={`/question-banks/${bankId}`} className="hover:underline">
-            {bank?.name ?? 'Bank'}
+            {bank.name}
           </Link>
           {question && (
             <>
@@ -234,7 +244,15 @@ function QuestionForm({ bankId, bank, question, latest, onReload }: QuestionForm
       >
         {serverError && (
           <div className="error-banner flex items-center justify-between gap-3" role="alert">
-            <span>{serverError}</span>
+            <div>
+              <div>{serverError}</div>
+              {conflict && (
+                // Reload starts the form again from the newest version (QuestionForm `key`).
+                <div className="mt-1 font-normal">
+                  Reload shows the newest version and replaces the changes you made here.
+                </div>
+              )}
+            </div>
             {conflict && onReload && (
               <button type="button" className="btn-secondary" onClick={onReload}>
                 Reload

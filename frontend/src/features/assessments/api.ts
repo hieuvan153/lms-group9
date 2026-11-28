@@ -1,5 +1,5 @@
 // Types of specs/005-question-bank/contracts/api.md and the data hooks of the question bank.
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiMeta, http } from '../../shared/api/http';
 
 export type BankPermission = 'use' | 'author' | 'manage';
@@ -133,7 +133,7 @@ export interface PaginatedResult<T> {
   meta?: ApiMeta;
 }
 
-/** The lists of this page are short; the API allows at most 100 rows per page. */
+/** Rows per page of a list (the API allows at most 100); the lists page with `meta`. */
 const LIST_LIMIT = 100;
 
 function buildQuery(params: Record<string, string | number | boolean | undefined>): string {
@@ -149,19 +149,25 @@ function buildQuery(params: Record<string, string | number | boolean | undefined
 
 // --- US1: banks and grants ---
 
-export function useCourses() {
+/**
+ * The courses of the course filter and of "New bank" (`archived: 'false'`), first 100 only, as
+ * "New class" of feature 003 does.
+ */
+export function useCourses(filter: { archived?: 'false' } = {}) {
   return useQuery<CourseOption[]>({
-    queryKey: ['courses', 'question-banks'],
+    queryKey: ['courses', 'question-banks', filter],
     queryFn: async () => {
-      const res = await http.get<CourseOption[]>(`/courses${buildQuery({ limit: LIST_LIMIT })}`);
+      const qs = buildQuery({ ...filter, limit: LIST_LIMIT });
+      const res = await http.get<CourseOption[]>(`/courses${qs}`);
       return res.data;
     },
   });
 }
 
-export function useQuestionBanks(filter: { courseId?: string } = {}) {
+export function useQuestionBanks(filter: { courseId?: string; page?: number } = {}) {
   return useQuery<PaginatedResult<QuestionBank>>({
     queryKey: ['question-banks', filter],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const qs = buildQuery({ ...filter, limit: LIST_LIMIT });
       const res = await http.get<QuestionBank[]>(`/question-banks${qs}`);
@@ -170,13 +176,14 @@ export function useQuestionBanks(filter: { courseId?: string } = {}) {
   });
 }
 
-export function useMyQuestionBanks() {
-  return useQuery<QuestionBank[]>({
-    queryKey: ['my-question-banks'],
+export function useMyQuestionBanks(page = 1) {
+  return useQuery<PaginatedResult<QuestionBank>>({
+    queryKey: ['my-question-banks', page],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const qs = buildQuery({ mine: true, limit: LIST_LIMIT });
+      const qs = buildQuery({ mine: true, page, limit: LIST_LIMIT });
       const res = await http.get<QuestionBank[]>(`/question-banks${qs}`);
-      return res.data;
+      return { items: res.data, meta: res.meta };
     },
   });
 }
@@ -270,12 +277,15 @@ export interface QuestionFilter {
   search?: string;
   type?: QuestionType;
   hasApproved?: boolean;
+  page?: number;
 }
 
 export function useQuestions(bankId: string | undefined, filter: QuestionFilter = {}) {
   return useQuery<PaginatedResult<QuestionSummary>>({
     queryKey: ['questions', bankId, filter],
     enabled: Boolean(bankId),
+    // A new search, filter or page keeps the rows on screen until the answer arrives.
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const qs = buildQuery({ ...filter, limit: LIST_LIMIT });
       const res = await http.get<QuestionSummary[]>(`/question-banks/${bankId}/questions${qs}`);
@@ -335,5 +345,413 @@ export function useApproveQuestionVersion() {
       void qc.invalidateQueries({ queryKey: ['question'] });
       void qc.invalidateQueries({ queryKey: ['questions'] });
     },
+  });
+}
+
+// --- Feature 006: assessments (specs/006-assessment-setup/contracts/api.md) ---
+
+export type AssessmentKind = 'practice' | 'assessed';
+
+export type AssessmentPurpose = 'weekly_quiz' | 'midterm' | 'final' | 'other';
+
+export type AssessmentStatus =
+  'draft' | 'pending_approval' | 'approved' | 'published' | 'cancelled';
+
+export type ScorePolicy = 'highest' | 'latest';
+
+export type ApprovalStatus = 'pending' | 'approved' | 'rejected';
+
+export interface AssessmentSummary {
+  id: string;
+  classId: string;
+  title: string;
+  kind: AssessmentKind;
+  purpose: AssessmentPurpose;
+  status: AssessmentStatus;
+  openAt: string | null;
+  closeAt: string | null;
+  durationMinutes: number | null;
+  maxAttempts: number;
+  scorePolicy: ScorePolicy;
+  itemCount: number;
+  maxTotal: number;
+  replacesAssessmentId: string | null;
+  replacedByAssessmentId: string | null;
+  publishedAt: string | null;
+}
+
+export interface ExamWindow {
+  startsAt: string;
+  endsAt: string;
+  recordedBy: PersonRef;
+}
+
+export interface AssessmentItem {
+  id: string;
+  position: number;
+  maxMark: number;
+  question: { id: string; topic: string | null; questionType: QuestionType };
+  version: QuestionVersion;
+}
+
+export interface ApprovalRequest {
+  id: string;
+  assessment: {
+    id: string;
+    title: string;
+    purpose: AssessmentPurpose;
+    class: { id: string; classCode: string };
+    course: { id: string; code: string; title: string };
+  };
+  requestedBy: PersonRef;
+  requestedAt: string;
+  status: ApprovalStatus;
+  /** The request is pending but the exam was withdrawn from approval (plan D6). */
+  withdrawn: boolean;
+  decidedBy: PersonRef | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+}
+
+export interface AssessmentDetail extends AssessmentSummary {
+  instructions: string | null;
+  examWindow: ExamWindow | null;
+  createdBy: PersonRef;
+  publishedBy: PersonRef | null;
+  createdAt: string;
+  updatedAt: string;
+  /** In the lecturer's order (`position`). */
+  items: AssessmentItem[];
+  /** Newest first; empty unless midterm or final. */
+  approvals: ApprovalRequest[];
+  /** Null for the lead lecturer without a teaching assignment in the class. */
+  myClassRole: 'responsible' | 'supporting' | null;
+  canDecideApproval: boolean;
+}
+
+export interface ExamWindowRow {
+  assessmentId: string;
+  title: string;
+  purpose: 'midterm' | 'final';
+  status: AssessmentStatus;
+  openAt: string | null;
+  closeAt: string | null;
+  windowStartsAt: string | null;
+  windowEndsAt: string | null;
+  recordedBy: PersonRef | null;
+}
+
+/** The settings of a create (title, kind and purpose required) or of a change (any of them). */
+export interface AssessmentSettingsRequest {
+  title: string;
+  instructions?: string | null;
+  kind: AssessmentKind;
+  purpose: AssessmentPurpose;
+  openAt?: string | null;
+  closeAt?: string | null;
+  durationMinutes?: number | null;
+  maxAttempts?: number;
+  scorePolicy?: ScorePolicy;
+}
+
+export const ASSESSMENT_KIND_LABELS: Record<AssessmentKind, string> = {
+  practice: 'Practice',
+  assessed: 'Assessed',
+};
+
+export const ASSESSMENT_PURPOSE_LABELS: Record<AssessmentPurpose, string> = {
+  weekly_quiz: 'Weekly quiz',
+  midterm: 'Midterm',
+  final: 'Final',
+  other: 'Other',
+};
+
+export const ASSESSMENT_STATUS_LABELS: Record<AssessmentStatus, string> = {
+  draft: 'Draft',
+  pending_approval: 'Pending approval',
+  approved: 'Approved',
+  published: 'Published',
+  cancelled: 'Cancelled',
+};
+
+export const SCORE_POLICY_LABELS: Record<ScorePolicy, string> = {
+  highest: 'Highest',
+  latest: 'Latest',
+};
+
+/** Midterm and final exams are approved by the lead lecturer and need an exam window (BR21, BR4). */
+export function isExam(purpose: AssessmentPurpose): boolean {
+  return purpose === 'midterm' || purpose === 'final';
+}
+
+// --- Feature 006 US1: drafts, items and their order ---
+
+function setAssessment(qc: ReturnType<typeof useQueryClient>, assessment: AssessmentDetail): void {
+  qc.setQueryData(['assessment', assessment.id], assessment);
+  void qc.invalidateQueries({ queryKey: ['class-assessments', assessment.classId] });
+}
+
+/** After a change of the items: the detail (items and totals) and the list of the class. */
+function invalidateAssessment(qc: ReturnType<typeof useQueryClient>, assessmentId: string): void {
+  void qc.invalidateQueries({ queryKey: ['assessment', assessmentId] });
+  void qc.invalidateQueries({ queryKey: ['class-assessments'] });
+}
+
+export function useClassAssessments(classId: string | undefined, page = 1) {
+  return useQuery<PaginatedResult<AssessmentSummary>>({
+    queryKey: ['class-assessments', classId, page],
+    enabled: Boolean(classId),
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const qs = buildQuery({ page, limit: LIST_LIMIT });
+      const res = await http.get<AssessmentSummary[]>(`/classes/${classId}/assessments${qs}`);
+      return { items: res.data, meta: res.meta };
+    },
+  });
+}
+
+export function useAssessment(assessmentId: string | undefined) {
+  return useQuery<AssessmentDetail>({
+    queryKey: ['assessment', assessmentId],
+    enabled: Boolean(assessmentId),
+    queryFn: async () => {
+      const res = await http.get<AssessmentDetail>(`/assessments/${assessmentId}`);
+      return res.data;
+    },
+  });
+}
+
+export function useCreateAssessment(classId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: AssessmentSettingsRequest) => {
+      const res = await http.post<AssessmentDetail>(`/classes/${classId}/assessments`, body);
+      return res.data;
+    },
+    onSuccess: (data) => setAssessment(qc, data),
+  });
+}
+
+export function useUpdateAssessment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      assessmentId,
+      ...body
+    }: AssessmentSettingsRequest & { assessmentId: string }) => {
+      const res = await http.patch<AssessmentDetail>(`/assessments/${assessmentId}`, body);
+      return res.data;
+    },
+    onSuccess: (data) => setAssessment(qc, data),
+  });
+}
+
+export function useAddAssessmentItem() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      assessmentId,
+      ...body
+    }: {
+      assessmentId: string;
+      questionVersionId: string;
+      maxMark: number;
+    }) => {
+      const res = await http.post<AssessmentItem>(`/assessments/${assessmentId}/items`, body);
+      return res.data;
+    },
+    onSuccess: (_data, variables) => invalidateAssessment(qc, variables.assessmentId),
+  });
+}
+
+export function useUpdateAssessmentItem() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      assessmentId,
+      itemId,
+      maxMark,
+    }: {
+      assessmentId: string;
+      itemId: string;
+      maxMark: number;
+    }) => {
+      const res = await http.patch<AssessmentItem>(`/assessments/${assessmentId}/items/${itemId}`, {
+        maxMark,
+      });
+      return res.data;
+    },
+    onSuccess: (_data, variables) => invalidateAssessment(qc, variables.assessmentId),
+  });
+}
+
+export function useRemoveAssessmentItem() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ assessmentId, itemId }: { assessmentId: string; itemId: string }) => {
+      await http.delete(`/assessments/${assessmentId}/items/${itemId}`);
+    },
+    onSuccess: (_data, variables) => invalidateAssessment(qc, variables.assessmentId),
+  });
+}
+
+/** Sends the complete new order; a 409 means the items changed, so the caller reloads them. */
+export function useReorderAssessmentItems() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ assessmentId, itemIds }: { assessmentId: string; itemIds: string[] }) => {
+      const res = await http.put<AssessmentItem[]>(`/assessments/${assessmentId}/items/order`, {
+        itemIds,
+      });
+      return res.data;
+    },
+    onSettled: (_data, _error, variables) => invalidateAssessment(qc, variables.assessmentId),
+  });
+}
+
+// --- Feature 006 US2: publication ---
+
+export function usePublishAssessment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (assessmentId: string) => {
+      const res = await http.post<AssessmentDetail>(`/assessments/${assessmentId}/publish`);
+      return res.data;
+    },
+    onSuccess: (data) => setAssessment(qc, data),
+  });
+}
+
+// --- Feature 006 US3: approval of midterm and final exams ---
+
+export type ApprovalFilter = ApprovalStatus | 'all';
+
+function invalidateApprovals(qc: ReturnType<typeof useQueryClient>, assessmentId: string): void {
+  void qc.invalidateQueries({ queryKey: ['assessment', assessmentId] });
+  void qc.invalidateQueries({ queryKey: ['class-assessments'] });
+  void qc.invalidateQueries({ queryKey: ['assessment-approvals'] });
+}
+
+export function useSubmitForApproval() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (assessmentId: string) => {
+      const res = await http.post<ApprovalRequest>(
+        `/assessments/${assessmentId}/approval-requests`,
+      );
+      return res.data;
+    },
+    onSuccess: (_data, assessmentId) => invalidateApprovals(qc, assessmentId),
+  });
+}
+
+export function useWithdrawFromApproval() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (assessmentId: string) => {
+      const res = await http.post<AssessmentDetail>(
+        `/assessments/${assessmentId}/withdraw-from-approval`,
+      );
+      return res.data;
+    },
+    onSuccess: (data) => {
+      setAssessment(qc, data);
+      void qc.invalidateQueries({ queryKey: ['assessment-approvals'] });
+    },
+  });
+}
+
+export function useReturnToDraft() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (assessmentId: string) => {
+      const res = await http.post<AssessmentDetail>(`/assessments/${assessmentId}/return-to-draft`);
+      return res.data;
+    },
+    onSuccess: (data) => setAssessment(qc, data),
+  });
+}
+
+/** The requests of the subject groups the caller leads; empty for every other lecturer. */
+export function useApprovalRequests(filter: { status: ApprovalFilter; page?: number }) {
+  return useQuery<PaginatedResult<ApprovalRequest>>({
+    queryKey: ['assessment-approvals', filter],
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const qs = buildQuery({ ...filter, limit: LIST_LIMIT });
+      const res = await http.get<ApprovalRequest[]>(`/assessment-approvals${qs}`);
+      return { items: res.data, meta: res.meta };
+    },
+  });
+}
+
+export function useDecideApproval() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      approvalId,
+      ...body
+    }: {
+      approvalId: string;
+      decision: 'approved' | 'rejected';
+      note?: string;
+    }) => {
+      const res = await http.post<ApprovalRequest>(
+        `/assessment-approvals/${approvalId}/decision`,
+        body,
+      );
+      return res.data;
+    },
+    onSuccess: (data) => invalidateApprovals(qc, data.assessment.id),
+  });
+}
+
+// --- Feature 006 US4: exam window (Admin) ---
+
+/** The midterm and final exams of a class that are not cancelled; no item, no question. */
+export function useExamWindows(classId: string | undefined) {
+  return useQuery<ExamWindowRow[]>({
+    queryKey: ['exam-windows', classId],
+    enabled: Boolean(classId),
+    queryFn: async () => {
+      const res = await http.get<ExamWindowRow[]>(`/classes/${classId}/exam-windows`);
+      return res.data;
+    },
+  });
+}
+
+export function useRecordExamWindow() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      assessmentId,
+      ...body
+    }: {
+      assessmentId: string;
+      startsAt: string;
+      endsAt: string;
+    }) => {
+      const res = await http.put<ExamWindowRow>(`/assessments/${assessmentId}/exam-window`, body);
+      return res.data;
+    },
+    onSuccess: (_data, variables) => {
+      void qc.invalidateQueries({ queryKey: ['exam-windows'] });
+      void qc.invalidateQueries({ queryKey: ['assessment', variables.assessmentId] });
+    },
+  });
+}
+
+// --- Feature 006 US6: cancellation ---
+
+export function useCancelAssessment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ assessmentId, reason }: { assessmentId: string; reason: string }) => {
+      const res = await http.post<AssessmentDetail>(`/assessments/${assessmentId}/cancel`, {
+        reason,
+      });
+      return res.data;
+    },
+    onSuccess: (data) => setAssessment(qc, data),
   });
 }

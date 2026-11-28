@@ -121,7 +121,7 @@ describe('QuestionBanksService', () => {
     expect(listed.map(({ id }) => id)).toEqual([two.id, own.id, one.id]);
   });
 
-  it('AC-005-US1-11 searchGrantCandidates finds active lecturers by name, e-mail or staff code', async () => {
+  it('searchGrantCandidates (F11) finds active lecturers by name, e-mail or staff code', async () => {
     const bank = await createQuestionBank(prisma, { courseId, createdBy: admin.id });
     const found = await createUser(prisma, {
       roles: ['LECTURER'],

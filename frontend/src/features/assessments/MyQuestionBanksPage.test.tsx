@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { http } from '../../shared/api/http';
 import { renderWithProviders } from '../../test/render';
@@ -81,5 +81,25 @@ describe('MyQuestionBanksPage', () => {
       await screen.findByText('You have no question bank yet. Ask an administrator for access.'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('AC-005-US1-03 pages through my banks with "Next"', async () => {
+    vi.mocked(http.get).mockImplementation((path: string) => {
+      if (path.includes('mine=true')) {
+        return Promise.resolve(
+          path.includes('page=2')
+            ? { data: [manageBank], meta: { total: 101, page: 2, limit: 100 } }
+            : { data: [authorBank], meta: { total: 101, page: 1, limit: 100 } },
+        ) as never;
+      }
+      return new Promise(() => undefined) as never;
+    });
+    renderWithProviders(<MyQuestionBanksPage />);
+
+    await screen.findByText('SE101 exam questions');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    expect(await screen.findByText('SE101 question bank')).toBeInTheDocument();
+    expect(screen.getByText('Showing 101–101 of 101 banks')).toBeInTheDocument();
   });
 });

@@ -68,7 +68,7 @@ const draftQuestion: QuestionSummary = {
 
 function answerGet(
   myPermission: BankPermission | null,
-  questions: () => Promise<unknown> = () =>
+  questions: (path: string) => Promise<unknown> = () =>
     Promise.resolve({
       data: [draftQuestion, approvedQuestion],
       meta: { total: 2, page: 1, limit: 100 },
@@ -79,7 +79,7 @@ function answerGet(
       return Promise.resolve({ data: bank(myPermission) }) as never;
     }
     if (path.startsWith('/question-banks/b1/questions')) {
-      return questions() as never;
+      return questions(path) as never;
     }
     if (path === '/question-banks/b1/grants') {
       return Promise.resolve({ data: [] }) as never;
@@ -198,5 +198,52 @@ describe('QuestionBankPage', () => {
     await waitFor(() =>
       expect(http.get).toHaveBeenCalledWith(expect.stringMatching(/type=multiple_choice/)),
     );
+  });
+
+  it('AC-005-US2-01 pages through the questions of a bank with "Next" and "Previous"', async () => {
+    const testing: QuestionSummary = { ...draftQuestion, id: 'q5', topic: 'Testing' };
+    answerGet('author', (path) =>
+      Promise.resolve(
+        path.includes('page=2')
+          ? { data: [testing], meta: { total: 101, page: 2, limit: 100 } }
+          : { data: [draftQuestion, approvedQuestion], meta: { total: 101, page: 1, limit: 100 } },
+      ),
+    );
+    renderPage();
+
+    await rowOf('UML');
+    expect(screen.getByText('Showing 1–2 of 101 questions')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    expect(await rowOf('Testing')).toBeInTheDocument();
+    expect(http.get).toHaveBeenCalledWith(expect.stringMatching(/questions\?.*page=2/));
+    expect(screen.getByText('Showing 101–101 of 101 questions')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeEnabled();
+  });
+
+  it('AC-005-US2-01 keeps the rows on screen while a search is loaded', async () => {
+    answerGet('author', (path) =>
+      path.includes('search=')
+        ? new Promise(() => undefined)
+        : Promise.resolve({
+            data: [draftQuestion, approvedQuestion],
+            meta: { total: 2, page: 1, limit: 100 },
+          }),
+    );
+    renderPage();
+
+    await rowOf('Process models');
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search questions' }), {
+      target: { value: 'Scrum' },
+    });
+
+    await waitFor(() =>
+      expect(http.get).toHaveBeenCalledWith(expect.stringMatching(/search=Scrum/)),
+    );
+    expect(screen.getByText('Process models')).toBeInTheDocument();
+    expect(screen.queryByText('Loading questions...')).not.toBeInTheDocument();
   });
 });

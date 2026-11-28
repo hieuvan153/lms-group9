@@ -109,6 +109,23 @@ describe('review and approval (US-3.3, feature 005)', () => {
     expect(await statusOf(draft.id)).toBe('retired');
   });
 
+  it('AC-005-US3-04 question_versions_status_transition: also when the author holds manage and the version is approved or retired', async () => {
+    const own = await createQuestionVersion(prisma, {
+      bankId: scenario.bank.id,
+      authorId: scenario.manage.user.id,
+      type: 'single_choice',
+      approvedBy: (await scenario.lecturer('manage')).user.id,
+    });
+    expect(codeOf(await approve(scenario.manage, own.id).expect(409))).toBe(
+      'question_versions_status_transition',
+    );
+    await prisma.$executeRaw`UPDATE question_versions SET status = 'retired' WHERE id = ${own.id}::uuid`;
+    expect(codeOf(await approve(scenario.manage, own.id).expect(409))).toBe(
+      'question_versions_status_transition',
+    );
+    expect(await statusOf(own.id)).toBe('retired');
+  });
+
   it('AC-005-US3-05 hasApproved: a draft is not offered for selection', async () => {
     const draft = await draftBy(scenario.author);
     expect((await selectable()).map(({ id }) => id)).not.toContain(draft.question_id);
