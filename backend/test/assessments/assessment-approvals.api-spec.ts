@@ -121,6 +121,11 @@ describe('approval of midterm and final exams (US-3.7, feature 006)', () => {
       await publish(quiz.id).expect(200);
     });
 
+    it('AC-006-US3-07 a weekly quiz without times is refused as not an exam first (assessment_approvals_exam_only)', async () => {
+      const quiz = await scenario.draftWithItems(1, { openAt: null, closeAt: null });
+      expect(codeOf(await submit(quiz.id).expect(409))).toBe('assessment_approvals_exam_only');
+    });
+
     it('AC-006-US3-01 a second submission while pending is refused (uq_assessment_approvals_pending)', async () => {
       const { exam: pending } = await pendingExam();
       const again = await submit(pending.id, scenario.responsible.session).expect(409);
@@ -523,6 +528,32 @@ describe('approval of midterm and final exams (US-3.7, feature 006)', () => {
   });
 
   describe('at the same moment', () => {
+    it('AC-006-US3-08 a submission against a change that removes the closing time never leaves a pending exam without it', async () => {
+      for (let round = 0; round < 20; round += 1) {
+        const draft = await exam();
+        const [submitted, changed] = await Promise.all([
+          submit(draft.id),
+          scenario.responsible.session.patch(path(draft.id), { closeAt: null }),
+        ]);
+        const outcome = [submitted, changed].map(({ status, body }) => [
+          status,
+          body.error?.code ?? null,
+        ]);
+        expect([
+          [
+            [201, null],
+            [409, 'assessment_not_draft'],
+          ],
+          [
+            [409, 'ck_assessments_publish_ready'],
+            [200, null],
+          ],
+        ]).toContainEqual(outcome);
+        const row = await prisma.assessments.findUniqueOrThrow({ where: { id: draft.id } });
+        expect(row.status === 'draft' || row.close_at !== null).toBe(true);
+      }
+    });
+
     it('AC-006-US3-01 two submissions at the same moment give one 201 and one 409, never a 500', async () => {
       for (let round = 0; round < 20; round += 1) {
         const draft = await exam();

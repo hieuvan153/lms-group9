@@ -75,10 +75,11 @@ describe('AssessmentApprovalsService', () => {
     });
 
     it('AC-006-US3-07 not an exam → assessment_approvals_exam_only', async () => {
-      const quiz = await f.draft(1);
-      await expect(service.submitForApproval(quiz.id, f.supporting)).rejects.toThrow(
-        /assessment_approvals_exam_only/,
-      );
+      for (const quiz of [await f.draft(1), await f.draft(1, { durationMinutes: null })]) {
+        await expect(service.submitForApproval(quiz.id, f.supporting)).rejects.toEqual(
+          refused('assessment_approvals_exam_only'),
+        );
+      }
     });
 
     it('AC-006-US3-01 already pending → uq_assessment_approvals_pending; approved → assessments_status_transition', async () => {

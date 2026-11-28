@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { notAllowed } from '../common/api-error.js';
-import type { assessment_purpose, assessment_status, Prisma } from '../generated/prisma/client.js';
+import type {
+  assessment_purpose,
+  assessment_status,
+  assessments,
+  Prisma,
+} from '../generated/prisma/client.js';
 import { AssessmentPolicy } from '../policy/assessment-policy.service.js';
 import type { PolicyUser } from '../policy/class-policy.service.js';
 import { DbClock } from '../prisma/db-clock.js';
@@ -42,24 +47,24 @@ export class AssessmentApprovalsService {
 
   /**
    * The assessment row is locked first, so that two submissions at the same moment queue
-   * instead of deadlocking on the unique index. After a withdrawal the pending request of the
+   * instead of deadlocking on the unique index, and so that the purpose and the schedule are
+   * checked on the row that is submitted. After a withdrawal the pending request of the
    * earlier submission is used again (plan.md D6).
    */
   async submitForApproval(assessmentId: string, actor: AssessmentActor) {
     await this.assessments.lecturerAccess(assessmentId, actor);
-    const schedule = await this.prisma.assessments.findUniqueOrThrow({
-      where: { id: assessmentId },
-      select: { open_at: true, close_at: true, duration_minutes: true },
-    });
-    if (!schedule.open_at || !schedule.close_at || schedule.duration_minutes === null) {
-      throw refuseRule('ck_assessments_publish_ready');
-    }
     const now = await this.clock.now();
     const approvalId = await this.prisma.transaction(async (tx) => {
       const [row] = await tx.$queryRaw<
-        { status: assessment_status; purpose: assessment_purpose }[]
-      >`SELECT status, purpose FROM assessments WHERE id = ${assessmentId}::uuid FOR UPDATE`;
+        Pick<assessments, 'status' | 'purpose' | 'open_at' | 'close_at' | 'duration_minutes'>[]
+      >`
+        SELECT status, purpose, open_at, close_at, duration_minutes
+          FROM assessments WHERE id = ${assessmentId}::uuid FOR UPDATE`;
       if (FINAL_STATES.includes(row.status)) throw refuseRule('assessments_status_transition');
+      if (!isExam(row.purpose)) throw refuseRule('assessment_approvals_exam_only');
+      if (!row.open_at || !row.close_at || row.duration_minutes === null) {
+        throw refuseRule('ck_assessments_publish_ready');
+      }
       const pending = await tx.assessment_approvals.findFirst({
         where: { assessment_id: assessmentId, status: 'pending' },
         select: { id: true },
@@ -67,7 +72,6 @@ export class AssessmentApprovalsService {
       if (pending && row.status === 'pending_approval') {
         throw refuseRule('uq_assessment_approvals_pending');
       }
-      if (pending && !isExam(row.purpose)) throw refuseRule('assessment_approvals_exam_only');
       const id =
         pending?.id ??
         (
