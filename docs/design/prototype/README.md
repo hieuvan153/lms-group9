@@ -20,15 +20,17 @@ File: [`exam-prototype.html`](exam-prototype.html). Mọi số liệu trong bả
 
 Hai hộp thoại: hộp luật trước khi bắt đầu (bấm Start ở danh sách) và hộp xác nhận nộp bài (bấm Submit).
 
-Ảnh chụp ở khổ 1280 và 375: [danh sách](screenshots/1-assessments.png), [làm bài](screenshots/2-exam.png), [đã nộp](screenshots/3-submitted.png), [làm bài trên điện thoại](screenshots/4-exam-mobile.png).
+Ảnh chụp ở khổ 1280 và 375: [danh sách](screenshots/1-assessments.png), [làm bài](screenshots/2-exam.png), [hộp xác nhận nộp bài](screenshots/5-submit-dialog.png), [đã nộp](screenshots/3-submitted.png), [làm bài trên điện thoại](screenshots/4-exam-mobile.png).
 
-Mở thẳng một biên nhận để xem: thêm `?demo=submitted`, `?demo=auto` hoặc `?demo=cancelled` trước `#/done/w3`.
+Mở thẳng một trạng thái để xem: thêm `?demo=submitted`, `?demo=auto` hoặc `?demo=cancelled` trước `#/done/w3`, hoặc `?demo=submit-dialog` trước `#/attempt/w3`.
 
 ## Các trạng thái có trong bản mẫu
 
 | Màn | Trạng thái | Cách xem | Yêu cầu |
 |---|---|---|---|
 | Làm bài | Saving… rồi Saved (cả trên thanh trên và trên từng câu). Ô điền từ hiện Saving… ngay từ phím đầu, lưu 800 ms sau phím cuối hoặc khi rời ô | Chọn hoặc đổi một đáp án; gõ vào câu 5 hay 9 | FR-019, AC-007-US2-01 |
+| Làm bài | Bỏ chọn đáp án đã chọn cho câu chọn một đáp án / đúng–sai (`Clear selection`): lưu lại trạng thái chưa trả lời | Bấm `Clear selection` ở câu đã chọn (ví dụ câu 1 hoặc 2) | FR-017, AC-007-US2-07 |
+| Làm bài | Điểm từng câu (`maxMark`) và tổng điểm bài kiểm tra trên tiêu đề, bảng số câu và hộp luật | Mở màn làm bài hoặc bấm Start ở danh sách | Contract 007 (`AttemptView.items`) |
 | Làm bài | Not saved · retrying, câu trả lời vẫn ở trên màn, tự lưu lại khi có mạng | Prototype → Connection lost, đổi một đáp án, rồi tắt Connection lost | AC-007-US2-03 |
 | Làm bài | Còn dưới 5 phút: đồng hồ và thanh thông báo màu hổ phách | Prototype → Set 5:10 left | NFR8 |
 | Làm bài | Hết giờ: khoá ô trả lời, "Time is up. Your saved answers are being submitted.", chờ các lần lưu gửi trước hạn xong, rồi tự sang biên nhận "Submitted automatically" | Prototype → Set 10 s left | AC-007-US3-03 |
@@ -77,6 +79,10 @@ Bản mẫu chỉ giả lập; những bước dưới là logic của client th
 - Dòng 8 và 10: gửi ngay ô điền từ đang chờ, chờ tối đa 5 giây cho các request lưu đang đi, rồi gọi submit; hết giờ thì thử lại mỗi 5 giây nếu lỗi. Bản mẫu thêm một bước so với D9 (dòng 14): sau khi chờ, câu vừa thành Not saved mà hộp chưa báo thì hỏi lại, chưa gọi submit.
 - Một lượt chỉ kết thúc một lần: trạng thái submit trả về (`submitted`, `auto_submitted`, `cancelled`) là trạng thái cuối; hẹn giờ hay request cũ trả về sau đó không được đổi màn hay ghi đè nó.
 - Quay lại cửa sổ: tải lại lượt làm (thời hạn mới, bài bị huỷ, câu đã đổi ở tab khác).
+- Bỏ chọn đáp án (`Clear selection` ở câu chọn một đáp án và đúng/sai): gửi `PUT` với `selectedOptionId: null` và `revision` tăng thêm (`FR-017`, `AC-007-US2-07`), không xoá bản ghi.
+- Thứ tự câu hỏi và đáp án: hiển thị đúng thứ tự mảng `items` và `options` server trả về (đã xáo trộn cố định theo lượt; riêng câu đúng/sai giữ nguyên thứ tự), không sắp xếp lại ở client (`FR-037`, `FR-038`).
+- Điểm câu hỏi: hiển thị `maxMark` của từng mục từ `AttemptView.items` và tổng điểm của bài kiểm tra.
+- Giao diện chung Sprint 1: `/my-assessments` tái sử dụng trực tiếp `AppLayout.tsx` (giữ hình toà nhà ở chân sidebar, khu vực hồ sơ và chuyển vai trò); gộp các token màu đã nâng tương phản (`#007A44`, `#4B5563`) vào `frontend/src/index.css` và `tailwind.config.js`.
 
 ## Kịch bản thử với 2 sinh viên
 
@@ -109,9 +115,9 @@ Ngày thử: … · Người điều phối: … · Sửa gì sau buổi thử: 
 - **Màn thi không có sidebar:** sinh viên không bấm nhầm ra ngoài khi đồng hồ vẫn chạy (rời trang không dừng giờ). Danh sách bài và các màn khác vẫn dùng khung app có sidebar như Sprint 1.
 - **Submit là nút đỏ đô của nút chính**, không tô đỏ cảnh báo: nộp bài là đích của cả luồng, hộp xác nhận đã nêu số câu chưa làm và thời gian còn lại.
 - **Không có đánh dấu câu để xem lại**: spec 007 không có, và cần lưu lên server mới giữ được qua lần tải lại. Câu hỏi thứ ba sau buổi thử là để biết sinh viên có cần nó không.
-- **"Saved" màu xám, không xanh lá**: lưu là việc diễn ra liên tục; chỉ "Not saved" mới có màu (hổ phách) để kéo mắt.
-- **Khác app hiện tại:**
-  - Chữ của badge Open đậm hơn (`#007A44` thay cho `#009D57`), badge Closed đổi sang `#4B5563`, để đủ tương phản 4.5:1.
-  - Nhãn "Workspace" và "Learning & Assessment" ở sidebar lên 12px.
-  - Hình toà nhà ở chân sidebar chưa có trong bản mẫu.
-  - Nếu giữ các thay đổi này thì sửa ở `index.css` và `AppLayout.tsx` cho mọi màn.
+- **"Saved" xanh đậm (`#1F6B3B`), "Not saved" hổ phách (`#8A4B0B` trên `#FCEBD3`)**: phân biệt rõ trạng thái đã lưu an toàn và trạng thái cần chú ý khi mất mạng hoặc chưa trả lời.
+- **Điều hướng nhanh tới câu chưa làm**: nút `Go to first unanswered` ở bảng số câu và các chip `Jump to` trong hộp xác nhận nộp bài giúp sinh viên quay lại đúng câu còn bỏ trống.
+- **Đồng bộ với app hiện tại (Sprint 1):**
+  - Đã đưa nền chấm bi (`#F7F5F3` / `#E6DFD9`) và hình toà nhà ở chân sidebar vào bản mẫu.
+  - Bảng màu nâng tương phản: chính `#7C1D31` (sidebar `#5B1424`), trạng thái `Saved`/`Open` `#1F6B3B` trên `#E3F3E8`, `Upcoming`/thông báo `#1F4B7A` trên `#E3ECF7`, `Closed` `#4B4F58` trên `#ECEDEF`, cảnh báo `#8A4B0B` trên `#FCEBD3` — đều đạt tương phản WCAG AA 4.5:1.
+  - Khi dựng thật ở task 2.9, thống nhất token màu và typography vào `frontend/src/index.css` và `AppLayout.tsx` cho toàn bộ các màn.

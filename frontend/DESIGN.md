@@ -10,10 +10,10 @@ Skill evon:ui-ux đọc file này trước khi dựng. Sửa tay được; file 
 - Điểm khác biệt: "Saved" chỉ hiện khi server xác nhận, đồng hồ theo giờ server, mất mạng không mất bài
 
 ## Giao diện
-- Phong cách riêng của dự án, không theo bộ mặt của skill: sidebar đỏ đô, nền chấm bi, Inter
-- Màu nhấn: đỏ đô `#79152E` (`--maroon` ở `src/index.css`, `maroon` ở `tailwind.config.js`)
-- Vai màu: nút chính nền đỏ đô chữ trắng; mục sidebar đang chọn `#912240`; link chữ đỏ đô; badge nền nhạt chữ đậm theo trạng thái
-- Badge: Open `#007A44` trên `#DBF5E7`; Closed, Upcoming `#4B5563` trên `#F1F3F6` (đậm hơn token cũ cho đủ 4.5:1)
+- Phong cách riêng của dự án: sidebar đỏ đô có hình toà nhà ở chân, nền chấm bi (`#F7F5F3`), font `Inter`
+- Màu nhấn: đỏ đô `#7C1D31` / `#79152E` (`--maroon` ở `src/index.css`, `maroon` ở `tailwind.config.js`), sidebar `#5B1424` / `#79152E`
+- Vai màu: nút chính nền đỏ đô chữ trắng; mục sidebar đang chọn nền sáng mờ `rgba(255,255,255,.16)`; link chữ đỏ đô; badge nền nhạt chữ đậm theo trạng thái
+- Badge: Open/Saved `#1F6B3B` trên `#E3F3E8`; Upcoming/Info `#1F4B7A` trên `#E3ECF7`; Warning/Not answered `#8A4B0B` trên `#FCEBD3`; Closed `#4B4F58` trên `#ECEDEF` (đều đạt tương phản 4.5:1)
 - Nền tối: không có
 
 ## Nguyên tố dùng chung (D1)
@@ -32,5 +32,5 @@ Skill evon:ui-ux đọc file này trước khi dựng. Sửa tay được; file 
 - Bản mẫu và kịch bản thử: `docs/design/prototype/`
 
 ## Luồng
-Làm bài: Danh sách → Start → Hộp luật → Start attempt → Làm bài → Submit → Hộp nộp bài → Submit attempt → Đã nộp. 3 màn, 2 hộp thoại, 0 ô.
-Bảng 13 dòng (nút nào dẫn tới đâu, nhánh Lỗi, Quay lại, Lần sau): `docs/design/prototype/README.md`, mục "Sơ đồ luồng màn".
+Làm bài: Danh sách → Start → Hộp luật → Start attempt → Làm bài → Submit → Hộp nộp bài (có chip Jump to câu chưa trả lời) → Submit attempt → Đã nộp. 3 màn, 2 hộp thoại, 0 ô.
+Bảng 14 dòng (nút nào dẫn tới đâu, nhánh Lỗi, Quay lại, Lần sau): `docs/design/prototype/README.md`, mục "Sơ đồ luồng màn".
