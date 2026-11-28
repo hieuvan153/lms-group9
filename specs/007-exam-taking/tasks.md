@@ -168,11 +168,11 @@ This feature should have the most experienced backend developer and a second rev
 
 ### Tests for User Story 4
 
-- [ ] T042 [P] [US4] Complete `backend/test/attempts/my-assessments.api-spec.ts`: every field of StudentAssessment; `state` upcoming, open, closed by the database time; `attemptsUsed` counts submitted, automatically submitted, cancelled and running attempts; `attemptsAllowed` includes an `extra_attempt` exception inserted by SQL; decision C7: a factory exam (`kind` `assessed`, `purpose` `midterm`, `maxAttempts` 1) shows 1 allowed and, after one submitted attempt, 1 used and 0 left, and 2 allowed after an `extra_attempt` exception, while a practice assessment with `maxAttempts` 5 shows 5 allowed and `scorePolicy` `highest`; an attempt cancelled by SQL counts as used and `attemptsLeft` is never below 0; `lastAttempt`; a student whose enrollment was suspended sees only the assessment with an attempt in progress; filter `classId`; pagination; `GET /api/me/assessments/:assessmentId` for a listed assessment and 403 for a draft, a foreign and a made-up id; lecturer and Admin → 403 → verify: fails for the new cases
+- [x] T042 [P] [US4] Complete `backend/test/attempts/my-assessments.api-spec.ts`: every field of StudentAssessment; `state` upcoming, open, closed by the database time; `attemptsUsed` counts submitted, automatically submitted, cancelled and running attempts; `attemptsAllowed` includes an `extra_attempt` exception inserted by SQL; decision C7: a factory exam (`kind` `assessed`, `purpose` `midterm`, `maxAttempts` 1) shows 1 allowed and, after one submitted attempt, 1 used and 0 left, and 2 allowed after an `extra_attempt` exception, while a practice assessment with `maxAttempts` 5 shows 5 allowed and `scorePolicy` `highest`; an attempt cancelled by SQL counts as used and `attemptsLeft` is never below 0; `lastAttempt`; a student whose enrollment was suspended sees only the assessment with an attempt in progress; filter `classId`; pagination; `GET /api/me/assessments/:assessmentId` for a listed assessment and 403 for a draft, a foreign and a made-up id; lecturer and Admin → 403 → verify: fails for the new cases
 
 ### Backend for User Story 4
 
-- [ ] T043 [US4] Implement `AttemptsService.getMyAssessment` and add `GET /api/me/assessments/:assessmentId` to `attempts.controller.ts`; close the gaps that T042 shows in `listMyAssessments` → verify: T042 passes
+- [x] T043 [US4] Implement `AttemptsService.getMyAssessment` and add `GET /api/me/assessments/:assessmentId` to `attempts.controller.ts`; close the gaps that T042 shows in `listMyAssessments` → verify: T042 passes
 
 ### Frontend for User Story 4
 

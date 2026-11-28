@@ -7,7 +7,7 @@ import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { createTestApp } from '../helpers/app.js';
 import { loginAs, type SignedIn } from '../helpers/auth.js';
 import { setEnrollmentStatus } from '../helpers/factories.js';
-import { codeOf, createExamClass, pause, type ExamClass } from './helpers.js';
+import { codeOf, createExamClass, NOT_ALLOWED, pause, type ExamClass } from './helpers.js';
 
 describe('attempts of a cancelled assessment (decision C9)', () => {
   let app: INestApplication;
@@ -117,9 +117,13 @@ describe('attempts of a cancelled assessment (decision C9)', () => {
       expect(codeOf(response)).toBe('attempts_published_assessment');
     });
 
-    it('AC-007-US4-03 absent from the list: not listed although the student had an attempt in progress', async () => {
+    it('AC-007-US4-03 absent from the list: not listed, and its address answers 403', async () => {
       const list = await current.student.session.get('/api/me/assessments').expect(200);
       expect(list.body.data.map(({ id }: { id: string }) => id)).not.toContain(assessment.id);
+      const one = await current.student.session
+        .get(`/api/me/assessments/${assessment.id}`)
+        .expect(403);
+      expect(one.body).toEqual(NOT_ALLOWED);
     });
 
     it('AC-007-US1-17 keeps attempt_no: the cancelled attempt counts as used', async () => {

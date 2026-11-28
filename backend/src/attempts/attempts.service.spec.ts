@@ -161,6 +161,21 @@ describe('AttemptsService', () => {
     });
   });
 
+  describe('getMyAssessment', () => {
+    it('AC-007-US4-04 a listed assessment, and 403 for an assessment of another class', async () => {
+      const { user } = await student();
+      const listed = await createPublishedAssessment(prisma, { classId });
+      const otherClass = await createClass(prisma, { status: 'active', createdBy: adminId });
+      const foreign = await createPublishedAssessment(prisma, { classId: otherClass.id });
+      await expect(service.getMyAssessment(listed.id, user)).resolves.toMatchObject({
+        id: listed.id,
+        attemptsAllowed: 1,
+        state: 'open',
+      });
+      expect(await refusal(service.getMyAssessment(foreign.id, user))).toBe('403 not_allowed');
+    });
+  });
+
   describe('saveResponse', () => {
     const sitting = async () => {
       const { user, enrollment } = await student();

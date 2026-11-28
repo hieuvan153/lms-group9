@@ -36,6 +36,11 @@ export class AttemptsController {
     return this.attempts.listMyAssessments(user, query);
   }
 
+  @Get('me/assessments/:assessmentId')
+  getMine(@Id('assessmentId') assessmentId: string, @CurrentUser() user: CurrentUser) {
+    return this.attempts.getMyAssessment(assessmentId, user);
+  }
+
   /** 201 when a new attempt was started, 200 when the attempt in progress was opened. */
   @Post('assessments/:assessmentId/attempts')
   async startOrResume(

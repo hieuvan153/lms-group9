@@ -210,6 +210,17 @@ export class AttemptsService {
     return { items, total, page: query.page, limit: query.limit };
   }
 
+  /** One assessment listed for the caller by the rule of `listMyAssessments`, else 403. */
+  async getMyAssessment(assessmentId: string, student: Student): Promise<StudentAssessment> {
+    const row = await this.prisma.assessments.findFirst({
+      where: { id: assessmentId, ...this.listedFor(student) },
+      select: studentAssessmentSelect,
+    });
+    if (!row) throw notAllowed();
+    const [assessment] = await this.toStudentAssessments([row], student);
+    return assessment;
+  }
+
   /** Plan D2: the assessment exists, was published, and the caller has an enrollment in its class. */
   private async visibleAssessment(assessmentId: string, student: Student) {
     const assessment = await this.prisma.assessments.findFirst({
