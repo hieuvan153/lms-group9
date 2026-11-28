@@ -28,4 +28,15 @@ export const RULE_MESSAGES: Readonly<Record<string, string>> = {
     "The class already has a responsible lecturer. Use 'Replace responsible lecturer'.",
   uq_teaching_assignments_current: 'This lecturer is already assigned to the class.',
   teaching_assignments_period: 'This assignment has already ended.',
+  uq_question_banks_course_name: 'This course already has a question bank with this name.',
+  uq_question_bank_grants_active:
+    'This lecturer already has a permission on the bank. Revoke it first.',
+  question_bank_grants_revoked_once: 'This permission was already revoked.',
+  uq_question_versions_no: 'Another version of this question was just saved. Reload and try again.',
+  ck_question_versions_reviewer_not_author:
+    'The author of a version cannot approve it. Another lecturer with the manage permission must review it.',
+  question_versions_status_transition: 'This version is not in the right state for this action.',
+  question_versions_answer_key:
+    'The answer key does not fit the question type, so the version cannot be approved.',
+  question_versions_immutable: 'An approved version cannot be changed. Save a new version instead.',
 };

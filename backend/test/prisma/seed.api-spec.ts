@@ -6,7 +6,7 @@ import { verify } from 'argon2';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { createTestApp } from '../helpers/app.js';
 
-describe('Sprint 1 seed', () => {
+describe('Sprint 1 and 2 seed', () => {
   let app: INestApplication;
   let prisma: PrismaService;
 
@@ -172,6 +172,134 @@ describe('Sprint 1 seed', () => {
         published_at: expect.any(Date),
         material_publication_versions: [{ material_version_id: firstVersion.id, note: 'Seed' }],
       },
+    ]);
+  });
+  it('loads the question bank QB1 with two grants, three approved and two draft questions (005 T007)', async () => {
+    const bank = await prisma.question_banks.findFirstOrThrow({
+      where: { name: 'SE101 question bank' },
+      include: {
+        courses: true,
+        users: true,
+        question_bank_grants: {
+          include: { lecturer_profiles: true, users_question_bank_grants_granted_byTousers: true },
+          orderBy: { permission: 'asc' },
+        },
+      },
+    });
+    expect(bank).toMatchObject({ courses: { code: 'SE101' }, users: { email: 'admin@lms.test' } });
+    expect(
+      bank.question_bank_grants.map((grant) => [
+        grant.lecturer_profiles.staff_code,
+        grant.permission,
+        grant.users_question_bank_grants_granted_byTousers.email,
+        grant.revoked_at,
+      ]),
+    ).toEqual([
+      ['GV002', 'author', 'admin@lms.test', null],
+      ['GV001', 'manage', 'admin@lms.test', null],
+    ]);
+
+    const questions = await prisma.questions.findMany({
+      where: { bank_id: bank.id },
+      // One seed transaction gives every row the same created_at; uuidv7 ids keep the order.
+      orderBy: { id: 'asc' },
+      include: {
+        users: true,
+        question_versions: {
+          include: {
+            question_options: { orderBy: { position: 'asc' } },
+            question_accepted_answers: { orderBy: { id: 'asc' } },
+            users_question_versions_reviewed_byTousers: true,
+          },
+        },
+      },
+    });
+    const summary = questions.map((question) => {
+      const [version] = question.question_versions;
+      return {
+        topic: question.topic,
+        author: question.users.email,
+        versions: question.question_versions.length,
+        type: version.question_type,
+        status: version.status,
+        reviewer: version.users_question_versions_reviewed_byTousers?.email ?? null,
+        authorOfVersion: version.created_by === question.created_by,
+        options: version.question_options.map((option) =>
+          option.is_correct ? `*${option.content}` : option.content,
+        ),
+        answers: version.question_accepted_answers.map((answer) => answer.answer_text),
+        rules: [version.case_sensitive, version.normalize_whitespace],
+      };
+    });
+    expect(summary).toEqual([
+      {
+        topic: 'Process models',
+        author: 'l2@lms.test',
+        versions: 1,
+        type: 'single_choice',
+        status: 'approved',
+        reviewer: 'l1@lms.test',
+        authorOfVersion: true,
+        options: ['Waterfall', '*Incremental development', 'Big-bang integration', 'Code-and-fix'],
+        answers: [],
+        rules: [false, true],
+      },
+      {
+        topic: 'Scrum',
+        author: 'l2@lms.test',
+        versions: 1,
+        type: 'true_false',
+        status: 'approved',
+        reviewer: 'l1@lms.test',
+        authorOfVersion: true,
+        options: ['*True', 'False'],
+        answers: [],
+        rules: [false, true],
+      },
+      {
+        topic: 'Scrum',
+        author: 'l2@lms.test',
+        versions: 1,
+        type: 'fill_blank',
+        status: 'approved',
+        reviewer: 'l1@lms.test',
+        authorOfVersion: true,
+        options: [],
+        answers: ['scrum', 'stand-up', 'standup'],
+        rules: [false, true],
+      },
+      {
+        topic: 'UML',
+        author: 'l2@lms.test',
+        versions: 1,
+        type: 'single_choice',
+        status: 'draft',
+        reviewer: null,
+        authorOfVersion: true,
+        options: ['*Sequence diagram', 'Class diagram', 'Use case diagram', 'Deployment diagram'],
+        answers: [],
+        rules: [false, true],
+      },
+      {
+        topic: 'Testing',
+        author: 'l1@lms.test',
+        versions: 1,
+        type: 'true_false',
+        status: 'draft',
+        reviewer: null,
+        authorOfVersion: true,
+        options: ['True', '*False'],
+        answers: [],
+        rules: [false, true],
+      },
+    ]);
+    const prompts = questions.map((question) => question.question_versions[0].prompt);
+    expect(prompts).toEqual([
+      'Which process model delivers the system in a series of increments?',
+      'In Scrum, the Product Owner orders the product backlog.',
+      'The Scrum event held every working day is the daily ____.',
+      'Which UML diagram shows the order of messages between objects?',
+      'A unit test checks the whole system in a real browser.',
     ]);
   });
 });

@@ -30,6 +30,19 @@ describe('BP1 rule messages', () => {
     expect(RULE_MESSAGES[ruleId]).toEqual(expect.any(String));
   });
 
+  it.each([
+    'uq_question_banks_course_name',
+    'uq_question_bank_grants_active',
+    'question_bank_grants_revoked_once',
+    'uq_question_versions_no',
+    'ck_question_versions_reviewer_not_author',
+    'question_versions_status_transition',
+    'question_versions_answer_key',
+    'question_versions_immutable',
+  ])('has a message for the question bank rule %s', (ruleId) => {
+    expect(RULE_MESSAGES[ruleId]).toEqual(expect.any(String));
+  });
+
   it('gives the same archive advice regardless of what refers to a course', () => {
     const message = 'The course is in use and cannot be deleted. Archive it instead.';
     expect(RULE_MESSAGES.classes_course_id_fkey).toBe(message);

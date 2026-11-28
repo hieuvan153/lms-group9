@@ -9,7 +9,12 @@
     { "email": "l3@lms.test", "name": "Lecturer Three", "role": "LECTURER", "staffCode": "GV003" },
     { "email": "s1@lms.test", "name": "Student One", "role": "STUDENT", "studentCode": "20260001" },
     { "email": "s2@lms.test", "name": "Student Two", "role": "STUDENT", "studentCode": "20260002" },
-    { "email": "s3@lms.test", "name": "Student Three", "role": "STUDENT", "studentCode": "20260003" }
+    {
+      "email": "s3@lms.test",
+      "name": "Student Three",
+      "role": "STUDENT",
+      "studentCode": "20260003"
+    }
   ],
   "intakeYear": 2026,
   "term": {
@@ -65,5 +70,73 @@
     "versionFile": "week1-v1.pdf",
     "week": 1,
     "publisher": "l1@lms.test"
-  }
+  },
+  "questionBanks": [{ "name": "SE101 question bank", "course": "SE101" }],
+  "bankGrants": [
+    { "bank": "SE101 question bank", "lecturer": "l1@lms.test", "permission": "manage" },
+    { "bank": "SE101 question bank", "lecturer": "l2@lms.test", "permission": "author" }
+  ],
+  "questions": [
+    {
+      "bank": "SE101 question bank",
+      "topic": "Process models",
+      "type": "single_choice",
+      "author": "l2@lms.test",
+      "prompt": "Which process model delivers the system in a series of increments?",
+      "options": [
+        { "content": "Waterfall", "isCorrect": false },
+        { "content": "Incremental development", "isCorrect": true },
+        { "content": "Big-bang integration", "isCorrect": false },
+        { "content": "Code-and-fix", "isCorrect": false }
+      ],
+      "reviewer": "l1@lms.test"
+    },
+    {
+      "bank": "SE101 question bank",
+      "topic": "Scrum",
+      "type": "true_false",
+      "author": "l2@lms.test",
+      "prompt": "In Scrum, the Product Owner orders the product backlog.",
+      "options": [
+        { "content": "True", "isCorrect": true },
+        { "content": "False", "isCorrect": false }
+      ],
+      "reviewer": "l1@lms.test"
+    },
+    {
+      "bank": "SE101 question bank",
+      "topic": "Scrum",
+      "type": "fill_blank",
+      "author": "l2@lms.test",
+      "prompt": "The Scrum event held every working day is the daily ____.",
+      "acceptedAnswers": ["scrum", "stand-up", "standup"],
+      "caseSensitive": false,
+      "normalizeWhitespace": true,
+      "reviewer": "l1@lms.test"
+    },
+    {
+      "bank": "SE101 question bank",
+      "topic": "UML",
+      "type": "single_choice",
+      "author": "l2@lms.test",
+      "prompt": "Which UML diagram shows the order of messages between objects?",
+      "options": [
+        { "content": "Sequence diagram", "isCorrect": true },
+        { "content": "Class diagram", "isCorrect": false },
+        { "content": "Use case diagram", "isCorrect": false },
+        { "content": "Deployment diagram", "isCorrect": false }
+      ]
+    },
+    {
+      "bank": "SE101 question bank",
+      "topic": "Testing",
+      "type": "true_false",
+      "author": "l1@lms.test",
+      "prompt": "A unit test checks the whole system in a real browser.",
+      "options": [
+        { "content": "True", "isCorrect": false },
+        { "content": "False", "isCorrect": true }
+      ]
+    }
+  ]
 }
