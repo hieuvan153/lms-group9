@@ -38,15 +38,16 @@ export function VersionStatusBadge({ status }: { status: VersionStatus }) {
 }
 
 /**
- * The state of an assessment (feature 006): draft grey, pending amber, approved blue (the info
- * colour of the exam prototype), published green, cancelled pink.
+ * The state of an assessment (feature 006): the `.badge-*` classes where Sprint 1 has one (draft,
+ * pending, published); approved and cancelled take the Info and Error / Cancelled tokens of
+ * `DESIGN.md`.
  */
 const ASSESSMENT_STATUS_CLASS: Record<AssessmentStatus, string> = {
   draft: 'badge-draft',
   pending_approval: 'badge-suspended',
   approved: 'bg-[#E3ECF7] text-[#1F4B7A]',
   published: 'badge-active',
-  cancelled: 'badge-withdrawn',
+  cancelled: 'bg-[#FFE4E8] text-[#BE123C]',
 };
 
 export function AssessmentStatusBadge({ status }: { status: AssessmentStatus }) {
@@ -66,7 +67,7 @@ const APPROVAL_CLASS: Record<ApprovalLabel, string> = {
   Pending: 'badge-suspended',
   Withdrawn: 'badge-closed',
   Approved: 'badge-active',
-  Rejected: 'badge-withdrawn',
+  Rejected: 'bg-[#FFE4E8] text-[#BE123C]',
 };
 
 /** The label of an approval request: a pending request of a withdrawn exam is "Withdrawn" (D10). */

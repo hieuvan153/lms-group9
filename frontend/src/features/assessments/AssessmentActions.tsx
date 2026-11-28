@@ -17,7 +17,7 @@ import { getErrorMessage } from '../../shared/ui/format';
 const PRIMARY =
   'inline-flex items-center gap-1.5 bg-[#79152E] hover:bg-[#621024] disabled:opacity-55 disabled:cursor-not-allowed text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer';
 const DANGER =
-  'inline-flex items-center gap-1.5 bg-white border border-[#F4D9DF] text-[#BA5974] hover:bg-[#FFDCE4]/50 px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer';
+  'inline-flex items-center gap-1.5 bg-white border border-[#F4D9DF] text-[#BE123C] hover:bg-[#FFE4E8]/60 px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer';
 const OUTLINED =
   'inline-flex items-center gap-1.5 bg-white border border-[#79152E]/40 text-[#79152E] hover:bg-[#FAEDEF] disabled:opacity-55 disabled:cursor-not-allowed px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer';
 

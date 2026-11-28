@@ -189,14 +189,14 @@ function ReadinessPanel({ assessment }: { assessment: AssessmentDetail }) {
           <li key={item.label} className="flex items-start justify-between gap-3 text-xs">
             <span className="flex items-start gap-2 text-gray-800">
               {item.done ? (
-                <Check className="w-4 h-4 flex-shrink-0 text-[#009D57]" aria-hidden="true" />
+                <Check className="w-4 h-4 flex-shrink-0 text-[#1F6B3B]" aria-hidden="true" />
               ) : (
-                <X className="w-4 h-4 flex-shrink-0 text-[#BA5974]" aria-hidden="true" />
+                <X className="w-4 h-4 flex-shrink-0 text-[#BE123C]" aria-hidden="true" />
               )}
               {item.label}
             </span>
             <span
-              className={`flex-shrink-0 font-semibold ${item.done ? 'text-[#009D57]' : 'text-[#BA5974]'}`}
+              className={`flex-shrink-0 font-semibold ${item.done ? 'text-[#1F6B3B]' : 'text-[#BE123C]'}`}
             >
               {item.done ? 'Done' : 'Missing'}
             </span>

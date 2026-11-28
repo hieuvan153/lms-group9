@@ -104,10 +104,10 @@ export function ClassAssessmentsPage() {
                       <AssessmentStatusBadge status={a.status} />
                     </td>
                     <td className="py-3 px-3 text-gray-700 whitespace-nowrap">
-                      {formatDateTime(a.openAt)}
+                      <DateTimeCell iso={a.openAt} />
                     </td>
                     <td className="py-3 px-3 text-gray-700 whitespace-nowrap">
-                      {formatDateTime(a.closeAt)}
+                      <DateTimeCell iso={a.closeAt} />
                     </td>
                     <td className="py-3 px-3 text-gray-700 text-right tabular-nums">
                       {a.itemCount}
@@ -183,5 +183,16 @@ function NewAssessmentDialog({ classId, onClose }: NewAssessmentDialogProps) {
         serverError={serverError}
       />
     </Dialog>
+  );
+}
+
+/** Date on the first line, time under it, so the eight columns fit beside the sidebar. */
+function DateTimeCell({ iso }: { iso: string | null }) {
+  const [date, time] = formatDateTime(iso).split(' ');
+  return (
+    <>
+      <div>{date}</div>
+      {time && <div className="text-[11px] text-gray-500">{time}</div>}
+    </>
   );
 }

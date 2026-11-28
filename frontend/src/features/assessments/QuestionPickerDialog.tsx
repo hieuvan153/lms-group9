@@ -188,7 +188,7 @@ export function QuestionPickerDialog({ assessment, courseId, onClose }: Question
                           onChange={(e) =>
                             setMarks((prev) => ({ ...prev, [q.id]: e.target.value }))
                           }
-                          className="w-20 text-right tabular-nums aria-[invalid=true]:border-[#BA5974]"
+                          className="w-24 text-right tabular-nums aria-[invalid=true]:border-[#BA5974]"
                         />
                         <button
                           type="button"

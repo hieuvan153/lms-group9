@@ -73,100 +73,87 @@ export function AssessmentItemsTable({ assessment, editable }: AssessmentItemsTa
             : 'This assessment has no question.'}
         </p>
       ) : (
-        <div className="overflow-x-auto -mx-5 sm:-mx-6">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-y border-[#F1ECEE] text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                <th className="py-2.5 pl-5 sm:pl-6 pr-2 font-semibold w-10">#</th>
-                <th className="py-2.5 px-2 font-semibold">Question</th>
-                <th className="py-2.5 px-2 font-semibold text-right">Marks</th>
-                {editable && (
-                  <th className="py-2.5 pl-2 pr-5 sm:pr-6 font-semibold text-right">
-                    <span className="sr-only">Actions</span>
-                  </th>
+        <ol className="m-0 p-0 list-none border-t border-[#F1ECEE] divide-y divide-[#F6F4F0] text-xs">
+          {items.map((item, index) => (
+            <li
+              key={item.id}
+              className="py-3 flex flex-col sm:flex-row sm:items-start gap-x-3 gap-y-2"
+            >
+              <div className="flex items-start gap-3 flex-1 min-w-0">
+                <span className="w-5 flex-shrink-0 font-semibold text-gray-500 tabular-nums">
+                  {index + 1}
+                </span>
+                <div className="min-w-0">
+                  <div className="font-semibold text-gray-900 break-words">
+                    {item.question.topic ?? 'No topic'}
+                  </div>
+                  <div className="text-[11px] text-gray-600 line-clamp-2 break-words">
+                    {item.version.prompt}
+                  </div>
+                  <div className="text-[11px] text-gray-500 mt-0.5">
+                    {QUESTION_TYPE_LABELS[item.question.questionType]} · Version{' '}
+                    {item.version.versionNo}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-start justify-end gap-1.5 flex-shrink-0 pl-8 sm:pl-0">
+                {editable ? (
+                  <MarksField
+                    key={`${item.id}-${item.maxMark}`}
+                    assessmentId={assessment.id}
+                    item={item}
+                  />
+                ) : (
+                  <span className="font-semibold text-gray-900 tabular-nums whitespace-nowrap">
+                    {formatMarks(item.maxMark)} {item.maxMark === 1 ? 'mark' : 'marks'}
+                  </span>
                 )}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F6F4F0] text-xs">
-              {items.map((item, index) => (
-                <tr key={item.id} className="align-top">
-                  <td className="py-3 pl-5 sm:pl-6 pr-2 font-semibold text-gray-500 tabular-nums">
-                    {index + 1}
-                  </td>
-                  <td className="py-3 px-2 min-w-[220px]">
-                    <div className="font-semibold text-gray-900 break-words">
-                      {item.question.topic ?? 'No topic'}
-                    </div>
-                    <div className="text-[11px] text-gray-600 line-clamp-2 break-words">
-                      {item.version.prompt}
-                    </div>
-                    <div className="text-[11px] text-gray-500 mt-0.5">
-                      {QUESTION_TYPE_LABELS[item.question.questionType]} · Version{' '}
-                      {item.version.versionNo}
-                    </div>
-                  </td>
-                  <td className="py-3 px-2 text-right whitespace-nowrap">
-                    {editable ? (
-                      <MarksField
-                        key={`${item.id}-${item.maxMark}`}
-                        assessmentId={assessment.id}
-                        item={item}
-                      />
-                    ) : (
-                      <span className="font-semibold text-gray-900 tabular-nums">
-                        {formatMarks(item.maxMark)}
-                      </span>
-                    )}
-                  </td>
-                  {editable && (
-                    <td className="py-3 pl-2 pr-5 sm:pr-6">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          aria-label={`Move up: question ${index + 1}`}
-                          title="Move up"
-                          className={ICON_BUTTON}
-                          disabled={index === 0 || busy}
-                          onClick={() => handleMove(item, 'up')}
-                        >
-                          <ArrowUp className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Move down: question ${index + 1}`}
-                          title="Move down"
-                          className={ICON_BUTTON}
-                          disabled={index === items.length - 1 || busy}
-                          onClick={() => handleMove(item, 'down')}
-                        >
-                          <ArrowDown className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Remove question ${index + 1}`}
-                          title="Remove"
-                          className={`${ICON_BUTTON} hover:!text-[#BA5974]`}
-                          disabled={busy}
-                          onClick={() => handleRemove(item)}
-                        >
-                          <Trash2 className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                {editable && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label={`Move up: question ${index + 1}`}
+                      title="Move up"
+                      className={ICON_BUTTON}
+                      disabled={index === 0 || busy}
+                      onClick={() => handleMove(item, 'up')}
+                    >
+                      <ArrowUp className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Move down: question ${index + 1}`}
+                      title="Move down"
+                      className={ICON_BUTTON}
+                      disabled={index === items.length - 1 || busy}
+                      onClick={() => handleMove(item, 'down')}
+                    >
+                      <ArrowDown className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remove question ${index + 1}`}
+                      title="Remove"
+                      className={`${ICON_BUTTON} hover:!text-[#BE123C]`}
+                      disabled={busy}
+                      onClick={() => handleRemove(item)}
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
       )}
 
-      <div className="mt-3 pt-3 border-t border-[#F1ECEE] flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-        <span className="text-xs font-bold text-gray-900">
+      <div className="mt-3 pt-3 border-t border-[#F1ECEE] flex flex-col sm:flex-row sm:items-start justify-between gap-x-6 gap-y-1">
+        <span className="text-xs font-bold text-gray-900 whitespace-nowrap">
           {totalsText(assessment.itemCount, assessment.maxTotal)}
         </span>
         {items.length > 0 && (
-          <span className="text-[11px] text-gray-500">
+          <span className="text-[11px] text-gray-500 sm:text-right">
             This is the order for lecturers, reviews and exports. Students see the questions in a
             shuffled order.
           </span>
@@ -226,7 +213,7 @@ function MarksField({ assessmentId, item }: MarksFieldProps) {
             void commit();
           }
         }}
-        className="w-20 text-right tabular-nums aria-[invalid=true]:border-[#BA5974]"
+        className="w-24 text-right tabular-nums aria-[invalid=true]:border-[#BA5974]"
       />
       {error && (
         <div
