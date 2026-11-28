@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import { ApiError, notAllowed, notFound, ruleRefused } from '../common/api-error.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import type { assessments, Prisma } from '../generated/prisma/client.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { AssessmentPolicy } from '../policy/assessment-policy.service.js';
 import { BankPolicy } from '../policy/bank-policy.service.js';
@@ -68,6 +68,11 @@ export function auditAssessment(
     },
   });
 }
+
+type LockedSettings = Pick<
+  assessments,
+  'status' | 'kind' | 'purpose' | 'open_at' | 'close_at' | 'max_attempts' | 'score_policy'
+>;
 
 const time = (value: string | null | undefined) =>
   value === undefined ? undefined : value === null ? null : new Date(value);
@@ -211,30 +216,35 @@ export class AssessmentsService {
   }
 
   /**
-   * The rules of the settings are checked on the stored row merged with the request; the
+   * The rules of the settings are checked on the stored row merged with the request, under the
+   * row lock, so that two changes at the same moment are checked one after the other; the
    * update is conditional on the draft state, which also freezes the columns the database
    * leaves open after publication (plan.md D3, Complexity Tracking).
    */
   async updateDraft(assessmentId: string, dto: UpdateAssessmentDto, actor: AssessmentActor) {
     const { role } = await this.lecturerAccess(assessmentId, actor);
-    const row = await this.prisma.assessments.findUniqueOrThrow({ where: { id: assessmentId } });
-    if (row.status !== 'draft') throw refuse('assessment_not_draft');
     const data = settingsData(dto);
-    const errors = settingsErrors({
-      kind: data.kind ?? row.kind,
-      purpose: data.purpose ?? row.purpose,
-      openAt: data.open_at === undefined ? row.open_at : data.open_at,
-      closeAt: data.close_at === undefined ? row.close_at : data.close_at,
-      maxAttempts: data.max_attempts ?? row.max_attempts,
-      scorePolicy: data.score_policy ?? row.score_policy,
-    });
-    if (errors.length) throw new ApiError(400, 'validation_failed', errors.join(' '));
     const now = await this.clock.now();
-    const { count } = await this.prisma.assessments.updateMany({
-      where: { id: assessmentId, status: 'draft' },
-      data: { ...data, updated_at: now },
+    await this.prisma.transaction(async (tx) => {
+      const [row] = await tx.$queryRaw<LockedSettings[]>`
+        SELECT status, kind, purpose, open_at, close_at, max_attempts, score_policy
+          FROM assessments WHERE id = ${assessmentId}::uuid FOR UPDATE`;
+      if (row.status !== 'draft') throw refuse('assessment_not_draft');
+      const errors = settingsErrors({
+        kind: data.kind ?? row.kind,
+        purpose: data.purpose ?? row.purpose,
+        openAt: data.open_at === undefined ? row.open_at : data.open_at,
+        closeAt: data.close_at === undefined ? row.close_at : data.close_at,
+        maxAttempts: data.max_attempts ?? row.max_attempts,
+        scorePolicy: data.score_policy ?? row.score_policy,
+      });
+      if (errors.length) throw new ApiError(400, 'validation_failed', errors.join(' '));
+      const { count } = await tx.assessments.updateMany({
+        where: { id: assessmentId, status: 'draft' },
+        data: { ...data, updated_at: now },
+      });
+      if (count === 0) throw refuse('assessment_not_draft');
     });
-    if (count === 0) throw refuse('assessment_not_draft');
     return this.detail(assessmentId, actor, role);
   }
 

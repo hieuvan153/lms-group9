@@ -325,6 +325,22 @@ describe('assessment drafts (US-3.4, feature 006)', () => {
         ).resolves.toMatchObject({ title: assessment.title, status });
       }
     });
+
+    it('AC-006-US1-08 AC-006-US1-12 two PATCHes at the same moment never store an assessed draft with more than one attempt (assessed attempts)', async () => {
+      for (let round = 0; round < 20; round += 1) {
+        const assessment = await scenario.draft();
+        const path = `/api/assessments/${assessment.id}`;
+        const responses = await Promise.all([
+          scenario.supporting.session.patch(path, { kind: 'assessed' }),
+          scenario.responsible.session.patch(path, { maxAttempts: 5 }),
+        ]);
+        const outcome = responses.map(({ status, body }) => [status, body.error?.code ?? null]);
+        expect(outcome.filter(([status]) => status === 200)).toHaveLength(1);
+        expect(outcome.filter(([status]) => status !== 200)).toEqual([[400, 'validation_failed']]);
+        const row = await prisma.assessments.findUniqueOrThrow({ where: { id: assessment.id } });
+        expect(row.kind === 'practice' || row.max_attempts === 1).toBe(true);
+      }
+    });
   });
 
   describe('403', () => {
