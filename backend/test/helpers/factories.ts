@@ -632,11 +632,16 @@ export async function addGradingAttempt(
   for (const [index, answer] of options.answers.entries()) {
     if (answer === undefined) continue;
     const item = assessment.items[index];
+    const optionAt = (position: number) => {
+      const id = item.optionIds[position - 1];
+      if (!id) throw new Error(`Item ${index + 1} has no option at position ${position}.`);
+      return id;
+    };
     await db.responses.create({
       data: {
         attempt_id: attempt.id,
         assessment_item_id: item.id,
-        selected_option_id: answer && 'option' in answer ? item.optionIds[answer.option - 1] : null,
+        selected_option_id: answer && 'option' in answer ? optionAt(answer.option) : null,
         text_answer: answer && 'text' in answer ? answer.text : null,
       },
     });
@@ -645,7 +650,7 @@ export async function addGradingAttempt(
         data: answer.options.map((position) => ({
           attempt_id: attempt.id,
           assessment_item_id: item.id,
-          option_id: item.optionIds[position - 1],
+          option_id: optionAt(position),
         })),
       });
     }
