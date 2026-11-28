@@ -709,14 +709,14 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-006-US3-12 | US3 | BR21 | withdrawn request not decided | `assessment-approvals.api-spec.ts` "assessment_approvals_state", "withdrawal against decision"; `ExamReviewPage.test.tsx` | – |
 | AC-006-US3-13 | US3 | BR21 | withdraw refused | `assessment-approvals.api-spec.ts` "withdraw wrong state", "403"; `AssessmentEditorPage.test.tsx` | – |
 | AC-006-US3-14 | US3 | BR21 | lead lecturer reads the keys without assignment or bank permission | `assessment-approvals.api-spec.ts` "reads the exam with its answer keys", "never submitted 403" (T031); `ExamReviewPage.test.tsx` "answer keys" | – |
-| AC-006-US4-01 | US4 | BR4 | record window | `exam-windows.api-spec.ts` "record" | – |
+| AC-006-US4-01 | US4 | BR4 | record window | `exam-windows.api-spec.ts` "record"; `RecordWindowDialog.test.tsx` "records the window", "end that is not after the start" | – |
 | AC-006-US4-02 | US4 | BR4 | times outside | `exam-windows.api-spec.ts` "lecturer times" | – |
-| AC-006-US4-03 | US4 | BR4 | window does not contain times | `exam-windows.api-spec.ts` "ck_assessments_in_window"; `exam-approval.spec.ts` | – |
+| AC-006-US4-03 | US4 | BR4 | window does not contain times | `exam-windows.api-spec.ts` "ck_assessments_in_window"; `exam-approval.spec.ts`; `RecordWindowDialog.test.tsx` "ck_assessments_in_window" | – |
 | AC-006-US4-04 | US4 | BR4 | publish without window | `exam-windows.api-spec.ts` "ck_assessments_exam_window"; `exam-approval.spec.ts`; `readiness.test.ts` "exam window" | – |
 | AC-006-US4-05 | US4 | – | not an exam | `exam-windows.api-spec.ts` "exam_window_exam_only" | – |
-| AC-006-US4-06 | US4 | BR12 | Admin sees no questions | `exam-windows.api-spec.ts` "list"; `assessment-roles.api-spec.ts` | – |
+| AC-006-US4-06 | US4 | BR12 | Admin sees no questions | `exam-windows.api-spec.ts` "list"; `assessment-roles.api-spec.ts`; `ExamWindowsPage.test.tsx` "nothing of the questions" | – |
 | AC-006-US4-07 | US4 | BR4 | lecturer or student | `exam-windows.api-spec.ts` "403" | – |
-| AC-006-US4-08 | US4 | BR4 | published or cancelled | `exam-windows.api-spec.ts` "exam_window_locked" | – |
+| AC-006-US4-08 | US4 | BR4 | published or cancelled | `exam-windows.api-spec.ts` "exam_window_locked"; `ExamWindowsPage.test.tsx` "exam_window_locked" | – |
 | AC-006-US5-01 | US5 | BR4 | replacement draft | `assessment-replacement.api-spec.ts` "replace"; `assessment-replace-cancel.spec.ts` | – |
 | AC-006-US5-02 | US5 | BR4, BR20 | publish cancels original | `assessment-replacement.api-spec.ts` "publish replacement", "attempt stays"; attempts in progress: tests of feature 007 | – |
 | AC-006-US5-03 | US5 | – | second replacement | `assessment-replacement.api-spec.ts` "uq_assessments_replaces" | – |

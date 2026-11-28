@@ -17,6 +17,7 @@ import { AssessmentSettingsForm } from './AssessmentSettingsForm';
 import { AssessmentSettingsView } from './AssessmentSettingsView';
 import { AssessmentStatusBadge } from './badges';
 import { totalsText } from './marks';
+import { ExamWindowPanel } from './ExamWindowPanel';
 import { QuestionPickerDialog } from './QuestionPickerDialog';
 import { publishReadiness } from './readiness';
 import { settingsOf } from './settings-form';
@@ -120,6 +121,7 @@ function Editor({ assessment: a, classDetail }: EditorProps) {
 
         <aside className="space-y-6 min-w-0">
           {(a.status === 'draft' || a.status === 'approved') && <ReadinessPanel assessment={a} />}
+          {isExam(a.purpose) && <ExamWindowPanel examWindow={a.examWindow} />}
           {isExam(a.purpose) && <ApprovalHistoryPanel approvals={a.approvals} />}
         </aside>
       </div>

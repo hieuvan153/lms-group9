@@ -705,3 +705,38 @@ export function useDecideApproval() {
     onSuccess: (data) => invalidateApprovals(qc, data.assessment.id),
   });
 }
+
+// --- Feature 006 US4: exam window (Admin) ---
+
+/** The midterm and final exams of a class that are not cancelled; no item, no question. */
+export function useExamWindows(classId: string | undefined) {
+  return useQuery<ExamWindowRow[]>({
+    queryKey: ['exam-windows', classId],
+    enabled: Boolean(classId),
+    queryFn: async () => {
+      const res = await http.get<ExamWindowRow[]>(`/classes/${classId}/exam-windows`);
+      return res.data;
+    },
+  });
+}
+
+export function useRecordExamWindow() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      assessmentId,
+      ...body
+    }: {
+      assessmentId: string;
+      startsAt: string;
+      endsAt: string;
+    }) => {
+      const res = await http.put<ExamWindowRow>(`/assessments/${assessmentId}/exam-window`, body);
+      return res.data;
+    },
+    onSuccess: (_data, variables) => {
+      void qc.invalidateQueries({ queryKey: ['exam-windows'] });
+      void qc.invalidateQueries({ queryKey: ['assessment', variables.assessmentId] });
+    },
+  });
+}

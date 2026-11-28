@@ -6,6 +6,7 @@ import { AssessmentEditorPage } from './AssessmentEditorPage';
 import { ClassAssessmentsPage } from './ClassAssessmentsPage';
 import { ExamApprovalsPage } from './ExamApprovalsPage';
 import { ExamReviewPage } from './ExamReviewPage';
+import { ExamWindowsPage } from './ExamWindowsPage';
 import { MyQuestionBanksPage } from './MyQuestionBanksPage';
 import { QuestionBankPage } from './QuestionBankPage';
 import { QuestionBanksAdminPage } from './QuestionBanksAdminPage';
@@ -37,6 +38,15 @@ export const routes: RouteObject[] = [
     element: (
       <RequireRole role="ADMIN">
         <QuestionBanksAdminPage />
+      </RequireRole>
+    ),
+  },
+  // The exam windows of feature 006 (T045): the Admin sees times and windows, never questions.
+  {
+    path: 'admin/exam-windows',
+    element: (
+      <RequireRole role="ADMIN">
+        <ExamWindowsPage />
       </RequireRole>
     ),
   },

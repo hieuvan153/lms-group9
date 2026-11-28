@@ -177,8 +177,8 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ### Frontend for User Story 4
 
-- [ ] T070 [P] [US4] Write the client unit tests `frontend/src/features/assessments/RecordWindowDialog.test.tsx` (an end that is not after the start shows the message and sends nothing; a 409 `ck_assessments_in_window` answer shows its message inside the dialog) and `frontend/src/features/assessments/ExamWindowsPage.test.tsx` (the table renders title, purpose, state, times, window and "recorded by" and no question field; a 409 `exam_window_locked` answer shows its message) → verify: `npx vitest run src/features/assessments` fails for these cases
-- [ ] T045 [US4] Build `frontend/src/features/assessments/ExamWindowsPage.tsx` at `/admin/exam-windows` (class select from the Admin class list `GET /api/classes` of feature 003; table title, purpose, state, opens, closes, window, recorded by) and `RecordWindowDialog.tsx`; show the window read-only in `AssessmentEditorPage.tsx` and in the readiness list → verify: quickstart.md part C steps 11 to 14, 19; T070 passes
+- [x] T070 [P] [US4] Write the client unit tests `frontend/src/features/assessments/RecordWindowDialog.test.tsx` (an end that is not after the start shows the message and sends nothing; a 409 `ck_assessments_in_window` answer shows its message inside the dialog) and `frontend/src/features/assessments/ExamWindowsPage.test.tsx` (the table renders title, purpose, state, times, window and "recorded by" and no question field; a 409 `exam_window_locked` answer shows its message) → verify: `npx vitest run src/features/assessments` fails for these cases
+- [x] T045 [US4] Build `frontend/src/features/assessments/ExamWindowsPage.tsx` at `/admin/exam-windows` (class select from the Admin class list `GET /api/classes` of feature 003; table title, purpose, state, opens, closes, window, recorded by) and `RecordWindowDialog.tsx`; show the window read-only in `AssessmentEditorPage.tsx` and in the readiness list → verify: quickstart.md part C steps 11 to 14, 19; T070 passes
 - [ ] T046 [P] [US4] Extend `e2e/tests/exam-approval.spec.ts` with quickstart.md part C steps 11 to 15 (window refused, window saved, midterm published) → verify: passes after T045
 
 **Checkpoint**: a midterm can be published end to end
@@ -301,14 +301,14 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 | AC-006-US3-12 | withdrawn request not decided | `assessment-approvals.api-spec.ts` "assessment_approvals_state", "withdrawal against decision"; `ExamReviewPage.test.tsx` |
 | AC-006-US3-13 | withdraw refused | `assessment-approvals.api-spec.ts` "withdraw wrong state", "403"; `AssessmentEditorPage.test.tsx` |
 | AC-006-US3-14 | lead lecturer reads the keys without assignment or bank permission | `assessment-approvals.api-spec.ts` "reads the exam with its answer keys", "never submitted 403" (T031); `ExamReviewPage.test.tsx` "answer keys" |
-| AC-006-US4-01 | record window | `exam-windows.api-spec.ts` "record" |
+| AC-006-US4-01 | record window | `exam-windows.api-spec.ts` "record"; `RecordWindowDialog.test.tsx` "records the window", "end that is not after the start" |
 | AC-006-US4-02 | times outside | `exam-windows.api-spec.ts` "lecturer times" |
-| AC-006-US4-03 | window does not contain times | `exam-windows.api-spec.ts` "ck_assessments_in_window"; `exam-approval.spec.ts` |
+| AC-006-US4-03 | window does not contain times | `exam-windows.api-spec.ts` "ck_assessments_in_window"; `exam-approval.spec.ts`; `RecordWindowDialog.test.tsx` "ck_assessments_in_window" |
 | AC-006-US4-04 | publish without window | `exam-windows.api-spec.ts` "ck_assessments_exam_window"; `exam-approval.spec.ts`; `readiness.test.ts` "exam window" |
 | AC-006-US4-05 | not an exam | `exam-windows.api-spec.ts` "exam_window_exam_only" |
-| AC-006-US4-06 | Admin sees no questions | `exam-windows.api-spec.ts` "list"; `assessment-roles.api-spec.ts` |
+| AC-006-US4-06 | Admin sees no questions | `exam-windows.api-spec.ts` "list"; `assessment-roles.api-spec.ts`; `ExamWindowsPage.test.tsx` "nothing of the questions" |
 | AC-006-US4-07 | lecturer or student | `exam-windows.api-spec.ts` "403" |
-| AC-006-US4-08 | published or cancelled | `exam-windows.api-spec.ts` "exam_window_locked" |
+| AC-006-US4-08 | published or cancelled | `exam-windows.api-spec.ts` "exam_window_locked"; `ExamWindowsPage.test.tsx` "exam_window_locked" |
 | AC-006-US5-01 | replacement draft | `assessment-replacement.api-spec.ts` "replace"; `assessment-replace-cancel.spec.ts` |
 | AC-006-US5-02 | publish cancels original | `assessment-replacement.api-spec.ts` "publish replacement", "attempt stays"; attempts in progress: tests of feature 007 |
 | AC-006-US5-03 | second replacement | `assessment-replacement.api-spec.ts` "uq_assessments_replaces" |
