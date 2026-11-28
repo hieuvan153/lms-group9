@@ -94,6 +94,8 @@ Luồng của Sprint 2; tên lớp và thao tác lấy theo `specs/006-assessmen
 | `AssessmentsController.addItem(assessmentId, dto)` | `POST /assessments/{id}/items` | 201 câu trong đề |
 | `AssessmentsController.publish(assessmentId)` | `POST /assessments/{id}/publish` | 200 đã công bố; 409 kèm mã luật không đạt |
 
+Ghi chú (plan.md D1): công bố bị từ chối trả 409 kèm mã luật, không phải 422. Không có `checkItem()` và `validateForPublication()`: CSDL từ chối câu không hợp lệ (`assessment_items_version`, `uq_assessment_items_question`) và lần công bố không đạt bằng mã luật của nó; `addItem` nhận thêm người gọi để `BankPolicy` kiểm tra quyền trên ngân hàng. Thông báo cho sinh viên được ghi bằng `NotificationsService.notify` trong cùng giao dịch công bố; trưởng bộ môn được xác định bằng `AssessmentPolicy`. Ngoài luồng này còn có `AssessmentsService.reorderItems` (đổi thứ tự câu của đề nháp) và `AssessmentApprovalsService.withdraw` (rút đề đang chờ duyệt).
+
 ## 5 Làm bài và nộp bài
 
 Luồng của Sprint 2; tên controller và service là tên tạm.
