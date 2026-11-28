@@ -10,6 +10,7 @@ import {
 } from './api';
 import { PermissionBadge, VersionStatusBadge } from './badges';
 import { BankGrantsDialog } from './BankGrantsDialog';
+import { ListPager } from './ListPager';
 import { ApiError } from '../../shared/api/http';
 import { NotAllowedPage } from '../../app/NotAllowedPage';
 import { ErrorBanner } from '../../shared/ui/FormField';
@@ -37,12 +38,14 @@ export function QuestionBankPage() {
   const [search, setSearch] = useState('');
   const [type, setType] = useState<QuestionType | ''>('');
   const [availableOnly, setAvailableOnly] = useState(false);
+  const [page, setPage] = useState(1);
   const [accessOpen, setAccessOpen] = useState(false);
 
   const filter: QuestionFilter = {
     search: search.trim() || undefined,
     type: type || undefined,
     hasApproved: availableOnly || undefined,
+    page,
   };
   const questionsQuery = useQuestions(bankId, filter);
 
@@ -124,7 +127,10 @@ export function QuestionBankPage() {
               aria-label="Search questions"
               placeholder="Search topic or prompt"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               className="w-full !pl-9 pr-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:border-[#79152E] shadow-xs"
             />
           </div>
@@ -133,7 +139,10 @@ export function QuestionBankPage() {
             <select
               aria-label="Type"
               value={type}
-              onChange={(e) => setType(e.target.value as QuestionType | '')}
+              onChange={(e) => {
+                setType(e.target.value as QuestionType | '');
+                setPage(1);
+              }}
               className="appearance-none bg-white border border-gray-200 rounded-xl px-3 py-2 pr-8 text-xs font-medium text-gray-700 shadow-xs cursor-pointer focus:border-[#79152E]"
             >
               <option value="">All types</option>
@@ -152,7 +161,10 @@ export function QuestionBankPage() {
             <input
               type="checkbox"
               checked={availableOnly}
-              onChange={(e) => setAvailableOnly(e.target.checked)}
+              onChange={(e) => {
+                setAvailableOnly(e.target.checked);
+                setPage(1);
+              }}
               className="accent-[#79152E]"
             />
             Available for assessments
@@ -217,9 +229,12 @@ export function QuestionBankPage() {
           </div>
         )}
 
-        <div className="px-5 py-3 border-t border-[#F1ECEE] text-[11px] text-gray-400 font-medium">
-          Showing {questions.length} of {total} questions
-        </div>
+        <ListPager
+          meta={questionsQuery.data?.meta}
+          shown={questions.length}
+          noun="questions"
+          onPageChange={setPage}
+        />
       </div>
 
       {accessOpen && bank && <BankGrantsDialog bank={bank} onClose={() => setAccessOpen(false)} />}

@@ -622,7 +622,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 
 | Criterion | Story | Rules | Scenario | Tests | Test plan |
 |---|---|---|---|---|---|
-| AC-005-US1-01 | US1 | BR17 | create bank | `question-banks.api-spec.ts` "create"; `question-bank-access.spec.ts`; `question-banks.service.spec.ts` "create, get and list" | – |
+| AC-005-US1-01 | US1 | BR17 | create bank | `question-banks.api-spec.ts` "create"; `question-bank-access.spec.ts`; `question-banks.service.spec.ts` "create, get and list"; `QuestionBanksAdminPage.test.tsx` "pages", "New bank" | – |
 | AC-005-US1-02 | US1 | – | same name | `question-banks.api-spec.ts` "uq_question_banks_course_name", "other course" | – |
 | AC-005-US1-03 | US1 | BR17 | grant | `bank-grants.api-spec.ts` "grant"; `question-bank-access.spec.ts`; `bank-policy.service.spec.ts` "permissionOf"; `question-banks.service.spec.ts` "grantAccess"; `BankGrantsDialog.test.tsx` "grants"; `MyQuestionBanksPage.test.tsx` "my permission" | – |
 | AC-005-US1-04 | US1 | BR1, BR17 | no permission, by address | `question-banks.api-spec.ts` "403"; `question-bank-roles.api-spec.ts`; `question-bank-access.spec.ts`; `bank-policy.service.spec.ts` "permissionOf is null"; `questions.api-spec.ts` "403"; `MyQuestionBanksPage.test.tsx` "empty"; `QuestionBankPage.test.tsx` "Not allowed" | – |
@@ -640,9 +640,9 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-005-US2-05 | US2 | – | invalid fill-in key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` | – |
 | AC-005-US2-06 | US2 | BR17 | edit a draft | `questions.api-spec.ts` "new version"; `question-authoring.spec.ts` step 7; `questions.service.spec.ts` "new version" | – |
 | AC-005-US2-07 | US2 | BR17 | edit an approved version | `questions.api-spec.ts` "approved untouched"; `question-review.api-spec.ts` "question_versions_immutable"; `questions.service.spec.ts` "approved version untouched" | – |
-| AC-005-US2-08 | US2 | BR17 | use cannot write | `questions.api-spec.ts` "use 403"; `QuestionBankPage.test.tsx` "New question"; `bank-policy.service.spec.ts` "require"; `QuestionPage.test.tsx` "Edit" | – |
+| AC-005-US2-08 | US2 | BR17 | use cannot write | `questions.api-spec.ts` "use 403"; `QuestionBankPage.test.tsx` "New question"; `QuestionPage.test.tsx` "Edit"; `bank-policy.service.spec.ts` "require"; `QuestionEditorPage.test.tsx` "no editor with use" | – |
 | AC-005-US2-09 | US2 | BR17 | use sees approved only | `questions.api-spec.ts` "use visibility"; `question-authoring.spec.ts` step 9; `questions.service.spec.ts` "listForBank and get" | – |
-| AC-005-US2-10 | US2 | – | two saves at once | `questions.api-spec.ts` "uq_question_versions_no" | – |
+| AC-005-US2-10 | US2 | – | two saves at once | `questions.api-spec.ts` "uq_question_versions_no"; `QuestionEditorPage.test.tsx` "uq_question_versions_no", "Reload" | – |
 | AC-005-US2-11 | US2 | BR8 | type fixed | `questions.api-spec.ts` "type of new version"; `questions.api-spec.ts` "multiple_choice: a new version keeps the type" | – |
 | AC-005-US2-12 | US2 | BR8 | multiple answers (blocked by SCR-1) | `questions.api-spec.ts` "multiple_choice"; `answer-key.spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G; `AnswerKeyFields.test.tsx` "several ticked options"; `QuestionBankPage.test.tsx` "Multiple answers" | – |
 | AC-005-US2-13 | US2 | – | invalid multiple-answers key (blocked by SCR-1) | `answer-key.spec.ts` "multiple_choice"; `questions.api-spec.ts` "multiple_choice 400"; `AnswerKeyFields.test.tsx` "multiple answers" | – |

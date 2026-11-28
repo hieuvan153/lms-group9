@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMyQuestionBanks } from './api';
 import { PermissionBadge } from './badges';
+import { ListPager } from './ListPager';
 import { ApiError } from '../../shared/api/http';
 import { NotAllowedPage } from '../../app/NotAllowedPage';
 import { ErrorBanner } from '../../shared/ui/FormField';
@@ -12,7 +13,9 @@ import { getErrorMessage } from '../../shared/ui/format';
  * the lecturer holds a current permission, with that permission.
  */
 export function MyQuestionBanksPage() {
-  const { data: banks = [], isLoading, error } = useMyQuestionBanks();
+  const [page, setPage] = useState(1);
+  const { data, isLoading, error } = useMyQuestionBanks(page);
+  const banks = data?.items ?? [];
 
   if (error instanceof ApiError && error.status === 403) {
     return <NotAllowedPage />;
@@ -84,6 +87,9 @@ export function MyQuestionBanksPage() {
               </tbody>
             </table>
           </div>
+        )}
+        {banks.length > 0 && (
+          <ListPager meta={data?.meta} shown={banks.length} noun="banks" onPageChange={setPage} />
         )}
       </div>
     </div>

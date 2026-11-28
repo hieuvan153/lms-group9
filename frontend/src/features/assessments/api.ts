@@ -1,5 +1,5 @@
 // Types of specs/005-question-bank/contracts/api.md and the data hooks of the question bank.
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiMeta, http } from '../../shared/api/http';
 
 export type BankPermission = 'use' | 'author' | 'manage';
@@ -133,7 +133,7 @@ export interface PaginatedResult<T> {
   meta?: ApiMeta;
 }
 
-/** The lists of this page are short; the API allows at most 100 rows per page. */
+/** Rows per page of a list (the API allows at most 100); the lists page with `meta`. */
 const LIST_LIMIT = 100;
 
 function buildQuery(params: Record<string, string | number | boolean | undefined>): string {
@@ -149,19 +149,25 @@ function buildQuery(params: Record<string, string | number | boolean | undefined
 
 // --- US1: banks and grants ---
 
-export function useCourses() {
+/**
+ * The courses of the course filter and of "New bank" (`archived: 'false'`), first 100 only, as
+ * "New class" of feature 003 does.
+ */
+export function useCourses(filter: { archived?: 'false' } = {}) {
   return useQuery<CourseOption[]>({
-    queryKey: ['courses', 'question-banks'],
+    queryKey: ['courses', 'question-banks', filter],
     queryFn: async () => {
-      const res = await http.get<CourseOption[]>(`/courses${buildQuery({ limit: LIST_LIMIT })}`);
+      const qs = buildQuery({ ...filter, limit: LIST_LIMIT });
+      const res = await http.get<CourseOption[]>(`/courses${qs}`);
       return res.data;
     },
   });
 }
 
-export function useQuestionBanks(filter: { courseId?: string } = {}) {
+export function useQuestionBanks(filter: { courseId?: string; page?: number } = {}) {
   return useQuery<PaginatedResult<QuestionBank>>({
     queryKey: ['question-banks', filter],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const qs = buildQuery({ ...filter, limit: LIST_LIMIT });
       const res = await http.get<QuestionBank[]>(`/question-banks${qs}`);
@@ -170,13 +176,14 @@ export function useQuestionBanks(filter: { courseId?: string } = {}) {
   });
 }
 
-export function useMyQuestionBanks() {
-  return useQuery<QuestionBank[]>({
-    queryKey: ['my-question-banks'],
+export function useMyQuestionBanks(page = 1) {
+  return useQuery<PaginatedResult<QuestionBank>>({
+    queryKey: ['my-question-banks', page],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const qs = buildQuery({ mine: true, limit: LIST_LIMIT });
+      const qs = buildQuery({ mine: true, page, limit: LIST_LIMIT });
       const res = await http.get<QuestionBank[]>(`/question-banks${qs}`);
-      return res.data;
+      return { items: res.data, meta: res.meta };
     },
   });
 }
@@ -270,12 +277,15 @@ export interface QuestionFilter {
   search?: string;
   type?: QuestionType;
   hasApproved?: boolean;
+  page?: number;
 }
 
 export function useQuestions(bankId: string | undefined, filter: QuestionFilter = {}) {
   return useQuery<PaginatedResult<QuestionSummary>>({
     queryKey: ['questions', bankId, filter],
     enabled: Boolean(bankId),
+    // A new search, filter or page keeps the rows on screen until the answer arrives.
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const qs = buildQuery({ ...filter, limit: LIST_LIMIT });
       const res = await http.get<QuestionSummary[]>(`/question-banks/${bankId}/questions${qs}`);
