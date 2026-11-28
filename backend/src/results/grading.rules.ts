@@ -17,6 +17,31 @@ export type FrozenKey =
 /** The saved answer to an item; undefined = the attempt has no response row for it. */
 export type Answer = { selectedOptionId: string | null; textAnswer: string | null } | undefined;
 
+export interface MatchingRules {
+  caseSensitive: boolean;
+  normalizeWhitespace: boolean;
+}
+
+/**
+ * The text in one canonical accent form (FR-008), then trimmed with every run of white space
+ * collapsed to one space when the rule is on (FR-006), then lower-cased when case does not
+ * matter (FR-007). toLowerCase does not depend on the language settings of the server.
+ */
+export function normalizeAnswer(text: string, rules: MatchingRules): string {
+  const canonical = text.normalize('NFC');
+  const spaced = rules.normalizeWhitespace ? canonical.trim().replace(/\s+/g, ' ') : canonical;
+  return rules.caseSensitive ? spaced : spaced.toLowerCase();
+}
+
+/** True when the typed text equals an accepted answer, both normalized by the same rules. */
+export function matchesAccepted(
+  text: string,
+  key: FrozenKey & { questionType: 'fill_blank' },
+): boolean {
+  const typed = normalizeAnswer(text, key);
+  return key.acceptedAnswers.some((accepted) => normalizeAnswer(accepted, key) === typed);
+}
+
 const ZERO = new Prisma.Decimal(0);
 
 /**
@@ -34,7 +59,14 @@ function isCorrect(key: FrozenKey, answer: Answer): boolean {
       const selected = answer?.selectedOptionId;
       return selected != null && selected === key.correctOptionId;
     }
+    case 'fill_blank': {
+      const typed = answer?.textAnswer;
+      return typed != null && matchesAccepted(typed, key);
+    }
     default:
-      throw new Error(`Unsupported question type ${key.questionType}`);
+      // Reached by a key that loadGradingInput passed on unchanged (plan.md D2).
+      throw new Error(
+        `Unsupported question type ${(key as { questionType: string }).questionType}`,
+      );
   }
 }

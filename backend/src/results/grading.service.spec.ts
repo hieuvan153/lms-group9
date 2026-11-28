@@ -1,4 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
+import { randomBytes } from 'node:crypto';
+import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
+import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   createFinalizedAttempt,
@@ -187,5 +189,74 @@ describe('GradingService.grade', () => {
       ),
     ).resolves.toBe('result_item_marks_append_only');
     await expect(resultsOf(attempt.id)).resolves.toEqual([result]);
+  });
+
+  describe('fill in the blank', () => {
+    const fillItem = (answer: string, newerKey?: GradingItem['newerKey']): GradingItem => ({
+      type: 'fill_blank',
+      maxMark: 2,
+      key: { accepted: ['Scrum'], caseSensitive: false, normalizeWhitespace: true },
+      newerKey,
+      answer: { text: answer },
+    });
+
+    it('AC-008-US2-01 fill-in: "  scrum " with match case off and ignore extra spaces on gets the full marks', async () => {
+      const { attempt } = await createFinalizedAttempt(prisma, { items: [fillItem('  scrum ')] });
+
+      await grading.grade(attempt.id);
+
+      expect(marksOf(await resultsOf(attempt.id))).toEqual(['2.00']);
+    });
+
+    it('AC-008-US2-08 newer version with match case on: the rules of the frozen version apply', async () => {
+      const { attempt, assessment } = await createFinalizedAttempt(prisma, {
+        items: [fillItem('  scrum ', { accepted: ['Scrum'], caseSensitive: true })],
+      });
+
+      await grading.grade(attempt.id);
+
+      const results = await resultsOf(attempt.id);
+      expect(marksOf(results)).toEqual(['2.00']);
+      expect(results[0].result_item_marks[0].marking_version_id).toBe(
+        assessment.items[0].versionId,
+      );
+    });
+
+    it('AC-008-US2-05 fill-in: "scrum master" for "Scrum" gets 0', async () => {
+      const { attempt } = await createFinalizedAttempt(prisma, {
+        items: [fillItem('scrum master')],
+      });
+
+      await grading.grade(attempt.id);
+
+      expect(marksOf(await resultsOf(attempt.id))).toEqual(['0.00']);
+    });
+
+    it('FR-020 logger: no accepted answer and no typed text appears in a log line', async () => {
+      const secret = `Kanban${randomBytes(4).toString('hex')}`;
+      const { attempt } = await createFinalizedAttempt(prisma, {
+        items: [
+          {
+            type: 'fill_blank',
+            maxMark: 1,
+            key: { accepted: [secret] },
+            answer: { text: `typed-${secret}` },
+          },
+        ],
+      });
+      const methods = ['log', 'error', 'warn', 'debug', 'verbose', 'fatal'] as const;
+      const spies = methods.map((method) =>
+        jest.spyOn(Logger.prototype, method).mockImplementation(() => undefined),
+      );
+      try {
+        await grading.grade(attempt.id);
+      } finally {
+        spies.forEach((spy) => spy.mockRestore());
+      }
+
+      const logged = JSON.stringify(spies.flatMap((spy) => spy.mock.calls));
+      expect(logged).not.toContain(secret);
+      expect(marksOf(await resultsOf(attempt.id))).toEqual(['0.00']);
+    });
   });
 });
