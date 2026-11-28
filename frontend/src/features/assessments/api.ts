@@ -320,3 +320,19 @@ export function useAddQuestionVersion(questionId: string) {
     },
   });
 }
+
+// --- US3: review and approval ---
+
+export function useApproveQuestionVersion() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (versionId: string) => {
+      const res = await http.post<QuestionVersion>(`/question-versions/${versionId}/approve`);
+      return res.data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['question'] });
+      void qc.invalidateQueries({ queryKey: ['questions'] });
+    },
+  });
+}

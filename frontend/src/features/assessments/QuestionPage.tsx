@@ -1,9 +1,16 @@
-import React, { useId } from 'react';
+import React, { useId, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Check, Pencil } from 'lucide-react';
-import { QUESTION_TYPE_LABELS, QuestionVersion, useQuestion, useQuestionBank } from './api';
+import {
+  QUESTION_TYPE_LABELS,
+  QuestionVersion,
+  useApproveQuestionVersion,
+  useQuestion,
+  useQuestionBank,
+} from './api';
 import { VersionStatusBadge } from './badges';
 import { ApiError } from '../../shared/api/http';
+import { useSession } from '../../shared/api/session';
 import { NotAllowedPage } from '../../app/NotAllowedPage';
 import { ErrorBanner } from '../../shared/ui/FormField';
 import { formatDateTime, getErrorMessage } from '../../shared/ui/format';
@@ -15,10 +22,12 @@ function isForbidden(error: unknown): boolean {
 /**
  * One question (/questions/:questionId), spec 005 stories 2 and 3 (T034): every version the
  * viewer may see, newest first, with content, answer key, author, reviewer and dates; "Edit
- * (saves a new version)" with author or manage.
+ * (saves a new version)" with author or manage; "Approve" on a draft with manage, never for its
+ * author (T039). The API decides; its refusals are shown in the version they concern.
  */
 export function QuestionPage() {
   const { questionId = '' } = useParams<{ questionId: string }>();
+  const { data: user } = useSession();
   const questionQuery = useQuestion(questionId);
   const question = questionQuery.data;
   const bankQuery = useQuestionBank(question?.bankId);
@@ -74,7 +83,12 @@ export function QuestionPage() {
 
       <div className="space-y-4 max-w-3xl">
         {question.versions.map((v) => (
-          <VersionCard key={v.id} version={v} />
+          <VersionCard
+            key={v.id}
+            version={v}
+            mayApprove={permission === 'manage'}
+            isAuthor={user?.id === v.author.id}
+          />
         ))}
       </div>
     </div>
@@ -83,10 +97,30 @@ export function QuestionPage() {
 
 interface VersionCardProps {
   version: QuestionVersion;
+  /** The viewer holds manage on the bank. */
+  mayApprove: boolean;
+  /** The viewer wrote this version: the author never approves it (BR17). */
+  isAuthor: boolean;
 }
 
-function VersionCard({ version }: VersionCardProps) {
+function VersionCard({ version, mayApprove, isAuthor }: VersionCardProps) {
   const headingId = useId();
+  const approveMutation = useApproveQuestionVersion();
+  const [error, setError] = useState<string | null>(null);
+  const isDraft = version.status === 'draft';
+
+  const handleApprove = async () => {
+    if (approveMutation.isPending) {
+      return;
+    }
+    setError(null);
+    try {
+      await approveMutation.mutateAsync(version.id);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Could not approve the version.'));
+    }
+  };
+
   return (
     <section
       aria-labelledby={headingId}
@@ -99,7 +133,24 @@ function VersionCard({ version }: VersionCardProps) {
           </h2>
           <VersionStatusBadge status={version.status} />
         </div>
+        {isDraft && mayApprove && !isAuthor && (
+          <button
+            type="button"
+            onClick={handleApprove}
+            disabled={approveMutation.isPending}
+            className="btn-primary"
+          >
+            <Check className="w-4 h-4" aria-hidden="true" />
+            Approve
+          </button>
+        )}
       </div>
+      <ErrorBanner message={error} />
+      {isDraft && mayApprove && isAuthor && (
+        <p className="m-0 mb-2 text-[11px] font-semibold text-[#B45309]">
+          Written by you: another lecturer with the manage permission must approve it.
+        </p>
+      )}
 
       <div className="text-[11px] text-gray-500 mb-4">
         <div>

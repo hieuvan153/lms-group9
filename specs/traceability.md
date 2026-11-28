@@ -640,16 +640,16 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-005-US2-05 | US2 | – | invalid fill-in key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` | – |
 | AC-005-US2-06 | US2 | BR17 | edit a draft | `questions.api-spec.ts` "new version"; `question-authoring.spec.ts` step 7 | – |
 | AC-005-US2-07 | US2 | BR17 | edit an approved version | `questions.api-spec.ts` "approved untouched"; `question-review.api-spec.ts` "question_versions_immutable" | – |
-| AC-005-US2-08 | US2 | BR17 | use cannot write | `questions.api-spec.ts` "use 403"; `QuestionBankPage.test.tsx` "New question" | – |
+| AC-005-US2-08 | US2 | BR17 | use cannot write | `questions.api-spec.ts` "use 403"; `QuestionBankPage.test.tsx` "New question"; `QuestionPage.test.tsx` "Edit" | – |
 | AC-005-US2-09 | US2 | BR17 | use sees approved only | `questions.api-spec.ts` "use visibility"; `question-authoring.spec.ts` step 9 | – |
 | AC-005-US2-10 | US2 | – | two saves at once | `questions.api-spec.ts` "uq_question_versions_no" | – |
 | AC-005-US2-11 | US2 | BR8 | type fixed | `questions.api-spec.ts` "type of new version" | – |
 | AC-005-US2-12 | US2 | BR8 | multiple answers (blocked by SCR-1) | `questions.api-spec.ts` "multiple_choice"; `answer-key.spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G | – |
 | AC-005-US2-13 | US2 | – | invalid multiple-answers key (blocked by SCR-1) | `answer-key.spec.ts` "multiple_choice"; `questions.api-spec.ts` "multiple_choice 400"; `AnswerKeyFields.test.tsx` "multiple answers" | – |
 | AC-005-US2-14 | US2 | BR8 | another type = new question, old one archived | `questions.api-spec.ts` "type of new version"; `question-archive.api-spec.ts` "archive"; `question-archive.spec.ts` | – |
-| AC-005-US3-01 | US3 | BR17 | approve | `question-review.api-spec.ts` "approve"; `question-review.spec.ts` | – |
+| AC-005-US3-01 | US3 | BR17 | approve | `question-review.api-spec.ts` "approve"; `question-review.spec.ts`; `QuestionPage.test.tsx` "Approve", "reviewer" | – |
 | AC-005-US3-02 | US3 | BR17 | author cannot approve | `question-review.api-spec.ts` "ck_question_versions_reviewer_not_author"; `question-review.spec.ts` step 3; `QuestionPage.test.tsx` "author hint" | – |
-| AC-005-US3-03 | US3 | BR17 | author or use level | `question-review.api-spec.ts` "403" | – |
+| AC-005-US3-03 | US3 | BR17 | author or use level | `question-review.api-spec.ts` "403"; `QuestionPage.test.tsx` "no Approve" | – |
 | AC-005-US3-04 | US3 | – | already approved or retired | `question-review.api-spec.ts` "question_versions_status_transition" | – |
 | AC-005-US3-05 | US3 | BR17 | draft not offered | `question-review.api-spec.ts` "hasApproved"; `QuestionBankPage.test.tsx` "Available for assessments" | – |
 | AC-005-US3-06 | US3 | BR17 | two approved versions | `question-review.api-spec.ts` "version 2" | – |

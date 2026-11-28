@@ -147,8 +147,8 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 
 ### Frontend for User Story 3
 
-- [ ] T053 [P] [US3] Write the client unit test `frontend/src/features/assessments/QuestionPage.test.tsx`: with `myPermission` manage and a draft written by someone else, "Approve" is shown; when the viewer is the author, no "Approve" and the hint "Written by you: another lecturer with the manage permission must approve it."; with author or use, no "Approve"; an approved version shows reviewer and review time; "Edit (saves a new version)" is absent with use → verify: `npx vitest run src/features/assessments/QuestionPage.test.tsx` fails on the approval cases; passes after T039
-- [ ] T039 [US3] Add to `frontend/src/features/assessments/QuestionPage.tsx` and `api.ts`: hook `useApproveQuestionVersion()`; "Approve" on each draft when `myPermission` is manage and the viewer is not the author; for the author the hint "Written by you: another lecturer with the manage permission must approve it."; reviewer and review time on approved versions → verify: quickstart.md part C steps 1 to 4
+- [x] T053 [P] [US3] Write the client unit test `frontend/src/features/assessments/QuestionPage.test.tsx`: with `myPermission` manage and a draft written by someone else, "Approve" is shown; when the viewer is the author, no "Approve" and the hint "Written by you: another lecturer with the manage permission must approve it."; with author or use, no "Approve"; an approved version shows reviewer and review time; "Edit (saves a new version)" is absent with use → verify: `npx vitest run src/features/assessments/QuestionPage.test.tsx` fails on the approval cases; passes after T039
+- [x] T039 [US3] Add to `frontend/src/features/assessments/QuestionPage.tsx` and `api.ts`: hook `useApproveQuestionVersion()`; "Approve" on each draft when `myPermission` is manage and the viewer is not the author; for the author the hint "Written by you: another lecturer with the manage permission must approve it."; reviewer and review time on approved versions → verify: quickstart.md part C steps 1 to 4
 
 **Checkpoint**: approved versions exist and can be selected by feature 006
 
@@ -229,16 +229,16 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 | AC-005-US2-05 | invalid fill-in key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` |
 | AC-005-US2-06 | edit a draft | `questions.api-spec.ts` "new version"; `question-authoring.spec.ts` step 7 |
 | AC-005-US2-07 | edit an approved version | `questions.api-spec.ts` "approved untouched"; `question-review.api-spec.ts` "question_versions_immutable" |
-| AC-005-US2-08 | use cannot write | `questions.api-spec.ts` "use 403"; `QuestionBankPage.test.tsx` "New question" |
+| AC-005-US2-08 | use cannot write | `questions.api-spec.ts` "use 403"; `QuestionBankPage.test.tsx` "New question"; `QuestionPage.test.tsx` "Edit" |
 | AC-005-US2-09 | use sees approved only | `questions.api-spec.ts` "use visibility"; `question-authoring.spec.ts` step 9 |
 | AC-005-US2-10 | two saves at once | `questions.api-spec.ts` "uq_question_versions_no" |
 | AC-005-US2-11 | type fixed | `questions.api-spec.ts` "type of new version" |
 | AC-005-US2-12 | multiple answers (blocked by SCR-1) | `questions.api-spec.ts` "multiple_choice"; `answer-key.spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G |
 | AC-005-US2-13 | invalid multiple-answers key (blocked by SCR-1) | `answer-key.spec.ts` "multiple_choice"; `questions.api-spec.ts` "multiple_choice 400"; `AnswerKeyFields.test.tsx` "multiple answers" |
 | AC-005-US2-14 | another type = new question, old one archived | `questions.api-spec.ts` "type of new version"; `question-archive.api-spec.ts` "archive"; `question-archive.spec.ts` |
-| AC-005-US3-01 | approve | `question-review.api-spec.ts` "approve"; `question-review.spec.ts` |
+| AC-005-US3-01 | approve | `question-review.api-spec.ts` "approve"; `question-review.spec.ts`; `QuestionPage.test.tsx` "Approve", "reviewer" |
 | AC-005-US3-02 | author cannot approve | `question-review.api-spec.ts` "ck_question_versions_reviewer_not_author"; `question-review.spec.ts` step 3; `QuestionPage.test.tsx` "author hint" |
-| AC-005-US3-03 | author or use level | `question-review.api-spec.ts` "403" |
+| AC-005-US3-03 | author or use level | `question-review.api-spec.ts` "403"; `QuestionPage.test.tsx` "no Approve" |
 | AC-005-US3-04 | already approved or retired | `question-review.api-spec.ts` "question_versions_status_transition" |
 | AC-005-US3-05 | draft not offered | `question-review.api-spec.ts` "hasApproved"; `QuestionBankPage.test.tsx` "Available for assessments" |
 | AC-005-US3-06 | two approved versions | `question-review.api-spec.ts` "version 2" |
