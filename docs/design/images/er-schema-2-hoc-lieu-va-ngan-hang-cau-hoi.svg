@@ -51,8 +51,9 @@
 <polyline points="345,867 182,924" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="530,810 368,937" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="530,810 690,880" fill="none" stroke="#444444" stroke-width="1"/>
-<polyline points="1040,810 1215,775" fill="none" stroke="#444444" stroke-width="1"/>
-<polyline points="1040,810 1215,845" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1040,810 1200,750" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1040,810 1232,810" fill="none" stroke="#444444" stroke-width="1"/>
+<polyline points="1040,810 1200,870" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="1590,200 1665.4,66.5" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="1590,200 1719.9,118.5" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="1590,200 1742.1,180.5" fill="none" stroke="#444444" stroke-width="1"/>
@@ -181,10 +182,12 @@
 <text x="368" y="937" text-anchor="middle" dominant-baseline="central">status</text>
 <ellipse cx="690" cy="880" rx="55.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
 <text x="690" y="880" text-anchor="middle" dominant-baseline="central">published_at</text>
-<ellipse cx="1215" cy="775" rx="52.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
-<text x="1215" y="775" text-anchor="middle" dominant-baseline="central" text-decoration="underline">changed_at</text>
-<ellipse cx="1215" cy="845" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
-<text x="1215" y="845" text-anchor="middle" dominant-baseline="central">note</text>
+<ellipse cx="1200" cy="750" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1200" y="750" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+<ellipse cx="1232" cy="810" rx="52.5" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1232" y="810" text-anchor="middle" dominant-baseline="central">changed_at</text>
+<ellipse cx="1200" cy="870" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<text x="1200" y="870" text-anchor="middle" dominant-baseline="central">note</text>
 <ellipse cx="1665.4" cy="66.5" rx="29" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
 <text x="1665.4" y="66.5" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
 <ellipse cx="1719.9" cy="118.5" rx="33" ry="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
@@ -264,7 +267,7 @@
 <rect x="640" y="915" width="560" height="380" fill="#fafafa" stroke="#bbbbbb"/>
 <text x="654" y="937" font-weight="bold">ERD 2: learning materials and question banks (BP2, BP3)</text>
 <text x="654" y="959" font-size="13">Rectangle: entity set. Diamond: relationship. Oval: attribute</text>
-<text x="654" y="981" font-size="13">Underline: key (version and history entities: key within the owner)</text>
+<text x="654" y="981" font-size="13">Underline: key (version_no, position, answer_text: key within the owner)</text>
 <text x="654" y="1003" font-size="13">Oval with sub-ovals: composite attribute</text>
 <text x="654" y="1025" font-size="13">1, n, m: one row at the 1 end relates to many rows at the n end</text>
 <text x="654" y="1047" font-size="13">Unless listed below, a row at the n end always has its 1-end row</text>
@@ -274,8 +277,8 @@
 <text x="654" y="1147" font-size="13">Constraints the ERD cannot show:</text>
 <text x="654" y="1169" font-size="13">1. A published version must belong to a material of the class&#x27;s course</text>
 <text x="654" y="1191" font-size="13">2. A question version is approved by another lecturer, then immutable</text>
-<text x="654" y="1213" font-size="13">3. Single answer: exactly 1 correct option; true/false: exactly 2 options</text>
+<text x="654" y="1213" font-size="13">3. Correct options: single answer 1, multiple answers 1 or more; true/false: 2 options</text>
 <text x="654" y="1235" font-size="13">4. Bank access is granted explicitly, not derived from class assignments</text>
-<text x="654" y="1257" font-size="13">5. A publication has at least one PublicationVersion row; the latest</text>
-<text x="654" y="1279" font-size="13">   row is the version currently published (append-only history)</text>
+<text x="654" y="1257" font-size="13">5. A publication has at least one PublicationVersion row (append-only);</text>
+<text x="654" y="1279" font-size="13">   the latest row, by changed_at then id, is the version currently published</text>
 </svg>

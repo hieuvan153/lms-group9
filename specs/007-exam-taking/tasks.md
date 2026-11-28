@@ -199,7 +199,7 @@ This feature should have the most experienced backend developer and a second rev
 
 **Goal**: FR-043, decision C3 of 14 Nov 2026: a student answers a question of the type "multiple answers" by ticking any number of options (plan D12).
 
-**Start condition**: SCR-1 of `specs/005-question-bank/plan.md` is merged into `database/`, `backend/prisma/schema.prisma` is introspected again (the enum value `multiple_choice` and the table `response_options` are in the Prisma client), and feature 005 can create and approve a multiple-answers version (its blocked tasks). The names below are those proposed in SCR-1; use the merged names if they differ. Phases 1 to 7 are complete without this phase.
+**Start condition**: SCR-1 of `specs/005-question-bank/plan.md` is merged into `database/`, `backend/prisma/schema.prisma` is introspected again (the enum value `multiple_choice` and the table `response_options` are in the Prisma client), and feature 005 can create and approve a multiple-answers version (its blocked tasks). The names below are those proposed in SCR-1; use the merged names if they differ. Since 24 Nov 2026 the change exists as a pull request with exactly the proposed names and rule ids, and its smoke test runs statement S6 against the new guard. Phases 1 to 7 are complete without this phase.
 
 **Independent Test**: quickstart.md part K
 

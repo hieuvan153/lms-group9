@@ -2,7 +2,7 @@
 
 **Phạm vi.** Thiết kế dựa trên tab **Business Description** (ER1–ER13, nguồn chính thức), tài liệu **Pipeline và tech stack** (PostgreSQL, Prisma, autosave, deadline do server quyết định, nộp bài idempotent) và tab **Notes**: *một giảng viên làm trưởng nhóm chuyên môn, đề thi do giảng viên soạn và trưởng nhóm duyệt*. Quy trình làm theo slide *Entity Relationship Model*: tìm tập thực thể từ danh từ, tìm quan hệ từ động từ (loại và bậc), ánh xạ ERD sang lược đồ quan hệ, rồi kiểm tra chuẩn hóa.
 
-**Kết quả.** Lược đồ có 37 bảng nghiệp vụ, 21 kiểu ENUM, 68 trigger cho luật liên bảng và 6 view cho dữ liệu dẫn xuất, đạt **3NF**. Script đã chạy trên PostgreSQL 18.6 với 182/182 ca kiểm thử đạt. Các kịch bản tranh chấp hai phiên đều cho kết quả đúng: autosave với nộp bài, công bố đề với thêm câu, kích hoạt lớp với bỏ giảng viên phụ trách, bắt đầu lượt với đình chỉ ghi danh hoặc đóng lớp, mở đáp án với bắt đầu lượt, công bố đề hoặc học liệu với đóng lớp. Bản này đã qua hai lượt review độc lập, đã sửa theo review và đã cập nhật theo sáu quyết định nghiệp vụ nhóm chốt ngày 2026-11-12 (mục 4).
+**Kết quả.** Lược đồ có 38 bảng nghiệp vụ, 21 kiểu ENUM, 69 trigger cho luật liên bảng và 6 view cho dữ liệu dẫn xuất, đạt **3NF**. Script đã chạy trên PostgreSQL 18.7 với 200/200 ca kiểm thử đạt (lần gần nhất: 2026-11-24, sau thay đổi SCR-1 thêm dạng câu nhiều đáp án). Các kịch bản tranh chấp hai phiên đều cho kết quả đúng: autosave với nộp bài, công bố đề với thêm câu, kích hoạt lớp với bỏ giảng viên phụ trách, bắt đầu lượt với đình chỉ ghi danh hoặc đóng lớp, mở đáp án với bắt đầu lượt, công bố đề hoặc học liệu với đóng lớp. Bản này đã qua hai lượt review độc lập, đã sửa theo review và đã cập nhật theo sáu quyết định nghiệp vụ nhóm chốt ngày 2026-11-12 (mục 4).
 
 ---
 
@@ -20,7 +20,7 @@
 | Danh tính bất biến | Cột định danh như `class_id` của ghi danh, vai trò trong phân công hay nội dung phiên bản không sửa được. Muốn đổi thì tạo dòng mới, nên lịch sử luôn còn. Bảng lịch sử, quyết định và điểm không xóa được. |
 | Khóa | PK dùng `uuid` sinh bằng `uuidv7()` (PostgreSQL 18). UUID v7 tăng theo thời gian nên chèn B-tree gần như tuần tự; id không đoán được khi xuất hiện trên URL; Prisma trả về kiểu `string`, nên tránh lỗi serialize `BigInt`. Khóa tự nhiên được giữ bằng UNIQUE. |
 
-### 1.2 Danh sách thực thể (37 bảng)
+### 1.2 Danh sách thực thể (38 bảng)
 
 Ký hiệu loại: **M** là thực thể mạnh, **Y** là thực thể yếu (khóa nhận diện chứa khóa thực thể chủ), **LK** là bảng liên kết N-N có thuộc tính riêng, **ISA** là chuyên biệt hóa 1-1.
 
@@ -44,13 +44,13 @@ Ký hiệu loại: **M** là thực thể mạnh, **Y** là thực thể yếu (
 | 13 | `materials` | Học liệu của học phần (đề cương là một loại học liệu) | M | ER4 |
 | 14 | `material_versions` | Phiên bản file hoặc liên kết | Y | ER4 |
 | 15 | `material_publications` | Công bố học liệu cho lớp, theo chương hoặc tuần | LK | ER4 |
-| 16 | `material_publication_versions` | Lịch sử các phiên bản đã công bố của một publication | Y | ER4 |
+| 16 | `material_publication_versions` | Lịch sử các phiên bản đã công bố của một publication | M | ER4 |
 | **Nhóm 4** | **Ngân hàng câu hỏi** | | | |
 | 17 | `question_banks` | Ngân hàng câu hỏi của học phần | M | ER5 |
 | 18 | `question_bank_grants` | Quyền dùng ngân hàng được cấp tường minh cho giảng viên | LK | ER5 |
 | 19 | `questions` | Danh tính ổn định của câu hỏi | M | ER5 |
 | 20 | `question_versions` | Nội dung, dạng câu, trạng thái duyệt | Y | ER5 |
-| 21 | `question_options` | Phương án của câu một đáp án hoặc đúng/sai | Y | ER5 |
+| 21 | `question_options` | Phương án của câu một đáp án, nhiều đáp án hoặc đúng/sai | Y | ER5 |
 | 22 | `question_accepted_answers` | Các đáp án được chấp nhận cho câu điền khuyết | Y | ER5 |
 | **Nhóm 5** | **Đề kiểm tra** | | | |
 | 23 | `assessments` | Bài luyện tập hoặc bài tính điểm của lớp | M | ER6, ER7 |
@@ -59,18 +59,19 @@ Ký hiệu loại: **M** là thực thể mạnh, **Y** là thực thể yếu (
 | **Nhóm 6** | **Làm bài** | | | |
 | 26 | `attempts` | Một lượt làm bài của một ghi danh | LK | ER8 |
 | 27 | `responses` | Câu trả lời hiện hành cho từng câu trong lượt | Y | ER8 |
-| 28 | `assessment_exceptions` | Gia hạn, thêm lượt, hủy bài | M | ER11 |
-| 29 | `exception_attempts` | Liên kết tùy chọn từ ngoại lệ tới lượt làm | LK | ER11 |
+| 28 | `response_options` | Các phương án đã chọn của một câu trả lời dạng nhiều đáp án | LK | ER8 |
+| 29 | `assessment_exceptions` | Gia hạn, thêm lượt, hủy bài | M | ER11 |
+| 30 | `exception_attempts` | Liên kết tùy chọn từ ngoại lệ tới lượt làm | LK | ER11 |
 | **Nhóm 7** | **Kết quả** | | | |
-| 30 | `results` | Các phiên bản kết quả của một lượt | Y | ER9 |
-| 31 | `result_item_marks` | Điểm từng câu và cơ sở chấm của mỗi phiên bản | Y | ER9 |
-| 32 | `regrade_decisions` | Quyết định chấm lại, nối đáp án gốc với đáp án sửa | M | ER7, BP5 |
-| 33 | `review_requests` | Yêu cầu xem xét kết quả (phúc khảo) | M | ER10 |
+| 31 | `results` | Các phiên bản kết quả của một lượt | Y | ER9 |
+| 32 | `result_item_marks` | Điểm từng câu và cơ sở chấm của mỗi phiên bản | Y | ER9 |
+| 33 | `regrade_decisions` | Quyết định chấm lại, nối đáp án gốc với đáp án sửa | M | ER7, BP5 |
+| 34 | `review_requests` | Yêu cầu xem xét kết quả (phúc khảo) | M | ER10 |
 | **Nhóm 8** | **Giao tiếp và kiểm toán** | | | |
-| 34 | `announcements` | Thông báo chung của lớp | M | ER12 |
-| 35 | `notification_events` | Sự kiện nghiệp vụ dùng chung cho nhiều người nhận | M | ER12 |
-| 36 | `notifications` | Thông báo cá nhân, lưu trạng thái đã đọc của từng người | LK | ER12 |
-| 37 | `audit_logs` | Nhật ký thay đổi quan trọng, chỉ ghi thêm | M | BP7 |
+| 35 | `announcements` | Thông báo chung của lớp | M | ER12 |
+| 36 | `notification_events` | Sự kiện nghiệp vụ dùng chung cho nhiều người nhận | M | ER12 |
+| 37 | `notifications` | Thông báo cá nhân, lưu trạng thái đã đọc của từng người | LK | ER12 |
+| 38 | `audit_logs` | Nhật ký thay đổi quan trọng, chỉ ghi thêm | M | BP7 |
 
 Ngoài ra có bảng hạ tầng `session` (connect-pg-simple), không thuộc ERD nghiệp vụ. Theo ER13, các đối tượng sau **không** thành thực thể: trang, dashboard, thống kê (dùng view), thời khóa biểu (suy ra từ giờ mở/đóng đề và khung thi), GPA, điểm danh, nộp file bài tập.
 
@@ -112,6 +113,7 @@ Ngoài ra có bảng hạ tầng `session` (connect-pg-simple), không thuộc E
 | `assessments` ↔ `question_versions` | `assessment_items` | Thứ tự, điểm tối đa. `UNIQUE(assessment_id, question_id)`: một câu hỏi không xuất hiện hai lần trong đề, kể cả khác phiên bản (ER6). |
 | `enrollments` ↔ `assessments` | `attempts` | Số lượt, deadline riêng, trạng thái. Mỗi cặp có thể có nhiều lượt theo chính sách đề (ER8). |
 | `attempts` ↔ `assessment_items` | `responses` | Phương án chọn hoặc chữ điền, `revision`. Tối đa một câu trả lời hiện hành cho mỗi cặp (ER8). |
+| `responses` ↔ `question_options` | `response_options` | Không có thuộc tính riêng. Các phương án đã chọn của một câu trả lời dạng nhiều đáp án; các dạng câu khác dùng `responses.selected_option_id` (ER8, SCR-1). |
 | `results` ↔ `assessment_items` | `result_item_marks` | Điểm đạt được và phiên bản đáp án đã dùng để chấm (ER9). |
 | `enrollments` ↔ `assessments` | `assessment_exceptions` | Loại ngoại lệ, lý do, người duyệt, điều kiện hiệu lực (ER11). |
 
@@ -149,7 +151,7 @@ erDiagram
     materials ||--o{ material_versions : "has version"
     classes ||--o{ material_publications : "publishes"
     material_versions ||..o{ material_publications : "published as"
-    material_publications ||--|{ material_publication_versions : "has version history"
+    material_publications ||..|{ material_publication_versions : "has version history"
     material_versions ||..o{ material_publication_versions : "recorded in"
     courses ||--o{ question_banks : "has"
     question_banks ||--o{ question_bank_grants : "shared via"
@@ -168,6 +170,8 @@ erDiagram
     attempts ||--o{ responses : "records"
     assessment_items ||--o{ responses : "answered by"
     question_options |o..o{ responses : "selected by"
+    responses ||--o{ response_options : "ticks"
+    question_options ||--o{ response_options : "ticked in"
     assessments ||..o{ assessment_exceptions : "has exception"
     enrollments ||..o{ assessment_exceptions : "is granted"
     assessment_exceptions ||--o| exception_attempts : "applies to"
@@ -213,7 +217,7 @@ Ký hiệu: **PK** khóa chính, **FK →** khóa ngoại, **UQ** duy nhất, **
 | `unit_type` | chapter, week |
 | `publication_status` | draft, published, hidden |
 | `bank_permission` | use, author, manage |
-| `question_type` | single_choice, true_false, fill_blank |
+| `question_type` | single_choice, multiple_choice, true_false, fill_blank |
 | `question_version_status` | draft, approved, retired |
 | `assessment_kind` | practice, assessed |
 | `assessment_purpose` | weekly_quiz, midterm, final, other |
@@ -516,7 +520,7 @@ Ràng buộc bảng: UQ một phần `(bank_id, lecturer_id) WHERE revoked_at IS
 | reviewed_by | uuid | FK → users | Bắt buộc khi status ≠ draft; CK khác `created_by` |
 | reviewed_at | timestamptz | | Đi cặp với reviewed_by |
 
-Ràng buộc bảng: UQ `(question_id, version_no)`; UQ `(id, question_id)` (đích FK ghép); CK `reviewed_by <> created_by`: phiên bản câu hỏi do một giảng viên khác người soạn duyệt (BR17). Trigger: phiên bản mới phải ở `draft`; khi duyệt, kiểm đáp án hợp lệ với dạng câu (một đáp án: ≥ 2 phương án và đúng 1 phương án đúng; đúng/sai: 2 phương án; điền khuyết: ≥ 1 đáp án chấp nhận). Phiên bản đã duyệt thì bất biến, chỉ được chuyển `approved → retired`.
+Ràng buộc bảng: UQ `(question_id, version_no)`; UQ `(id, question_id)` (đích FK ghép); CK `reviewed_by <> created_by`: phiên bản câu hỏi do một giảng viên khác người soạn duyệt (BR17). Trigger: phiên bản mới phải ở `draft`; khi duyệt, kiểm đáp án hợp lệ với dạng câu (một đáp án: ≥ 2 phương án và đúng 1 phương án đúng; nhiều đáp án: ≥ 2 phương án và ≥ 1 phương án đúng; đúng/sai: 2 phương án, đúng 1 phương án đúng; điền khuyết: ≥ 1 đáp án chấp nhận). Phiên bản đã duyệt thì bất biến, chỉ được chuyển `approved → retired`.
 
 **question_options**
 
@@ -526,7 +530,9 @@ Ràng buộc bảng: UQ `(question_id, version_no)`; UQ `(id, question_id)` (đ�
 | question_version_id | uuid | FK → question_versions ON DELETE CASCADE | NN |
 | position | smallint | | NN; CK > 0; UQ `(question_version_id, position)` |
 | content | text | | NN |
-| is_correct | boolean | | NN DF false; UQ một phần `(question_version_id) WHERE is_correct` |
+| is_correct | boolean | | NN DF false |
+
+Số phương án đúng không còn do index ép (index một phần `uq_question_options_one_correct` đã bỏ ở SCR-1, vì dạng nhiều đáp án cần nhiều phương án đúng). Luật `question_versions_answer_key` kiểm theo dạng câu khi duyệt; bản nháp chưa bị ràng buộc.
 
 **question_accepted_answers**
 
@@ -658,7 +664,24 @@ Trigger:
 | revision | integer | | NN DF 1; CK > 0 (số thứ tự từ client) |
 | saved_at | timestamptz | | NN; trigger gán giờ server |
 
-Bảng đặt `fillfactor = 80` để autosave dùng được HOT update.
+Bảng đặt `fillfactor = 80` để autosave dùng được HOT update. Câu `multiple_choice` có một dòng ở đây với cả hai cột trả lời NULL; các phương án đã chọn nằm ở `response_options`, và trigger từ chối `selected_option_id` cho dạng câu này (`responses_option_in_version`).
+
+**response_options**
+
+| Cột | Kiểu | Khóa | Ràng buộc |
+|---|---|---|---|
+| attempt_id | uuid | PK, FK ghép → responses | |
+| assessment_item_id | uuid | PK, FK ghép → responses | |
+| option_id | uuid | PK, FK → question_options | |
+
+Thêm ở SCR-1 (2026-11-24). Bảng liên kết toàn khóa: mỗi dòng là một phương án sinh viên đã chọn trong một câu nhiều đáp án. Trigger `response_options_guard`:
+
+- chỉ thêm hoặc xóa khi lượt còn `in_progress` và chưa quá deadline theo giờ server, khóa `FOR SHARE` dòng lượt như `responses` (`response_options_attempt_open`);
+- item phải là câu `multiple_choice` (`response_options_multiple_choice_only`);
+- phương án phải thuộc phiên bản câu hỏi của item (`response_options_option_in_version`);
+- không sửa dòng: đổi lựa chọn là xóa rồi thêm (`response_options_no_update`).
+
+Khác `responses`, bảng này cho xóa khi lượt còn mở (bỏ chọn một phương án). Bảng không có `revision`: ứng dụng chỉ thay tập phương án trong cùng giao dịch mà dòng `responses` của câu đó thật sự được ghi (`specs/007-exam-taking/plan.md`, D12); database không kiểm điều này.
 
 Trigger:
 - chỉ ghi khi lượt `in_progress` và giờ server ≤ deadline (khóa `FOR SHARE` dòng attempt);
@@ -840,6 +863,7 @@ Trigger: chặn mọi UPDATE và DELETE (chỉ ghi thêm).
 | Phiên bản câu hỏi do giảng viên khác người soạn duyệt (BR17) | CHECK `ck_question_versions_reviewer_not_author` (`reviewed_by <> created_by`); người soạn không đổi được (luật `question_versions_author_immutable`) |
 | Request autosave cũ đến muộn không ghi đè | `revision` cùng upsert `ON CONFLICT … DO UPDATE`; trigger bỏ qua nếu revision không tăng; không cho xóa câu trả lời |
 | Không lưu sau deadline hoặc sau khi nộp, kể cả khi job chạy trễ | Trigger `responses_guard` dùng giờ server và khóa `FOR SHARE` |
+| Câu nhiều đáp án: phương án đã chọn chỉ thêm hoặc xóa khi lượt còn mở, thuộc đúng phiên bản câu hỏi, chỉ cho câu `multiple_choice` | Trigger `response_options_guard`; `responses_guard` từ chối `selected_option_id` cho dạng câu này |
 | Thời gian làm bài do server quyết định | Trigger gán `started_at`, `deadline_at`, `finalized_at` theo giờ server; deadline chỉ đổi qua ngoại lệ gia hạn; CSDL đặt múi giờ UTC |
 | Ngoại lệ có hiệu lực thật | `exception_attempts`: gia hạn cộng phút vào deadline, hủy bài chuyển lượt sang cancelled, thêm lượt loại lượt bị thay thế khỏi điểm; gia hạn duyệt trước tự áp khi bắt đầu; thi bù chỉ cấp bằng `extra_attempt` có khung thời hạn rõ ràng, gia hạn không mở được lượt ngoài giờ mở đề (BR18) |
 | Lớp active có đúng một giảng viên phụ trách | Unique index một phần (≤ 1) và trigger hoãn tới COMMIT (≥ 1), nên vẫn đổi người trong một giao dịch được; khóa dòng lớp nên kích hoạt lớp và bỏ người phụ trách chạy song song cũng không lọt |
@@ -866,7 +890,7 @@ Trigger: chặn mọi UPDATE và DELETE (chỉ ghi thêm).
 ### 3.4 Kiểm tra chuẩn hóa
 
 - **1NF:** mọi cột nguyên tố. Thuộc tính đa trị được tách bảng: vai trò → `user_roles`, phương án → `question_options`, đáp án chấp nhận → `question_accepted_answers`.
-- **2NF:** chỉ `responses` và `result_item_marks` có PK ghép. Mọi thuộc tính không khóa của chúng phụ thuộc vào cả cặp khóa. Không lưu `assessment_id` trong `responses`, vì `attempt_id → assessment_id` sẽ là phụ thuộc bộ phận.
+- **2NF:** chỉ `responses`, `response_options` và `result_item_marks` có PK ghép. Mọi thuộc tính không khóa của `responses` và `result_item_marks` phụ thuộc vào cả cặp khóa; `response_options` là bảng toàn khóa. Không lưu `assessment_id` trong `responses`, vì `attempt_id → assessment_id` sẽ là phụ thuộc bộ phận.
 - **3NF:** không có phụ thuộc bắc cầu vào thuộc tính không khóa. Ví dụ: `classes` không chứa tên học phần; `attempts` không chứa `class_id`; `review_requests` không chứa người yêu cầu (suy ra qua attempt); `material_publication_versions` không chứa `material_id` (suy ra qua publication). Tính "cùng lớp", "cùng đề" và "cùng học liệu" được kiểm bằng trigger thay vì lưu lặp cột.
 - **Hai trường hợp đạt 3NF nhưng không đạt BCNF, có chủ đích:** `assessment_items` có phụ thuộc `question_version_id → question_id`, và `material_publications` có `material_version_id → material_id`. Vế phải là **thuộc tính khóa**, vì nằm trong khóa ứng viên `(assessment_id, question_id)` hoặc `(class_id, material_id)`, nên vẫn đạt 3NF. Đổi lại, FK ghép kiểm được luật nghiệp vụ một cách khai báo.
 - **Ảnh chụp có kiểm soát:** `results.total_marks` bằng tổng điểm từng câu. Giá trị này được lưu vì phiên bản kết quả là bất biến (không có bất thường cập nhật) và ER9 yêu cầu ghi tổng điểm; trigger hoãn bảo đảm luôn khớp. `attempts.deadline_at` **không** phải thuộc tính dẫn xuất: đó là quyết định được chốt khi bắt đầu, không đổi khi đề đổi giờ đóng.
@@ -897,10 +921,10 @@ Các FK chỉ người thực hiện (`*_by`) không đánh index: `users` khôn
 
 | File | Nội dung |
 |---|---|
-| `01_schema.sql` | 21 ENUM, 37 bảng nghiệp vụ và bảng `session`, khóa, CHECK, 110 chỉ mục (kể cả chỉ mục của PK và UNIQUE), dữ liệu khởi tạo `roles` |
-| `02_business_rules.sql` | Luật R0–R12 với 68 trigger (29 hàm trigger). Lỗi trả SQLSTATE 23514; tên luật nằm ở CONSTRAINT, DETAIL và đầu thông báo `[tên_luật]`, để backend ánh xạ sang HTTP 409/422 |
+| `01_schema.sql` | 21 ENUM, 38 bảng nghiệp vụ và bảng `session`, khóa, CHECK, 110 chỉ mục (kể cả chỉ mục của PK và UNIQUE), dữ liệu khởi tạo `roles` |
+| `02_business_rules.sql` | Luật R0–R12 với 69 trigger (30 hàm trigger). Lỗi trả SQLSTATE 23514; tên luật nằm ở CONSTRAINT, DETAIL và đầu thông báo `[tên_luật]`, để backend ánh xạ sang HTTP 409/422 |
 | `03_views.sql` | `v_current_results`, `v_published_results`, `v_assessment_totals`, `v_assessment_scores`, `v_published_assessment_scores`, `v_enrollment_progress` |
-| `tests/smoke_test.sql` | 183 ca kiểm thử tự kiểm, chạy trong một giao dịch rồi ROLLBACK; có một ca chờ thật 2,5 giây để thử hết giờ |
+| `tests/smoke_test.sql` | 200 ca kiểm thử tự kiểm, chạy trong một giao dịch rồi ROLLBACK; có một ca chờ thật 2,5 giây để thử hết giờ |
 | `erd.mmd` | ERD đầy đủ |
 
 **Chạy:**
@@ -913,9 +937,10 @@ psql -v ON_ERROR_STOP=1 -d lms -f 01_schema.sql -f 02_business_rules.sql -f 03_v
 psql -v ON_ERROR_STOP=1 -d lms -f tests/smoke_test.sql
 ```
 
-**Kết quả kiểm chứng trên PostgreSQL 18.6:**
+**Kết quả kiểm chứng trên PostgreSQL 18.7 (2026-11-24, sau SCR-1):**
 - Cả ba file nạp không lỗi.
-- **183/183 ca kiểm thử PASS**, bao gồm:
+- **200/200 ca kiểm thử PASS**, bao gồm:
+  - SCR-1, dạng câu nhiều đáp án: đáp án hợp lệ khi duyệt, câu một đáp án có hai phương án đúng bị chặn ở bước duyệt, các phương án đã chọn (thêm, bỏ chọn, thay cả tập, sai dạng câu, sai phiên bản, sau khi nộp);
   - đổi giảng viên phụ trách trong một giao dịch;
   - request autosave cũ đến muộn; lưu sau deadline; job tự nộp; nộp lại idempotent;
   - server bỏ qua giờ client gửi;

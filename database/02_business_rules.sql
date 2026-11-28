@@ -420,9 +420,10 @@ BEGIN
           FROM question_options WHERE question_version_id = NEW.id;
         SELECT count(*) INTO v_answers
           FROM question_accepted_answers WHERE question_version_id = NEW.id;
-        IF (NEW.question_type = 'single_choice' AND (v_options < 2 OR v_correct <> 1 OR v_answers > 0))
-        OR (NEW.question_type = 'true_false'    AND (v_options <> 2 OR v_correct <> 1 OR v_answers > 0))
-        OR (NEW.question_type = 'fill_blank'    AND (v_answers < 1 OR v_options > 0)) THEN
+        IF (NEW.question_type = 'single_choice'   AND (v_options < 2 OR v_correct <> 1 OR v_answers > 0))
+        OR (NEW.question_type = 'multiple_choice' AND (v_options < 2 OR v_correct < 1 OR v_answers > 0))
+        OR (NEW.question_type = 'true_false'      AND (v_options <> 2 OR v_correct <> 1 OR v_answers > 0))
+        OR (NEW.question_type = 'fill_blank'      AND (v_answers < 1 OR v_options > 0)) THEN
             PERFORM raise_rule('question_versions_answer_key',
                 'Phương án/đáp án chưa hợp lệ với dạng câu hỏi nên chưa thể duyệt');
         END IF;
@@ -858,6 +859,7 @@ CREATE TRIGGER attempts_apply_extensions
 -- R8. Autosave câu trả lời (ER8 + mục 5 tài liệu pipeline):
 --     chỉ ghi khi lượt còn in_progress và chưa quá deadline theo giờ server;
 --     item thuộc đúng đề của lượt; phương án thuộc đúng phiên bản câu hỏi;
+--     câu multiple_choice không dùng selected_option_id mà dùng bảng response_options;
 --     revision không tăng = request cũ/gửi lặp → bỏ qua (không ghi đè, không lỗi);
 --     không xóa (xóa câu trả lời = đặt NULL với revision mới), nên request cũ không
 --     thể "hồi sinh" sau khi xóa. FOR SHARE: nếu nộp bài/job đang chốt lượt thì
@@ -899,10 +901,11 @@ BEGIN
     IF v_item_assess IS DISTINCT FROM v_assessment THEN
         PERFORM raise_rule('responses_item_in_assessment', 'Câu hỏi không thuộc đề của lượt làm này');
     END IF;
-    IF NEW.selected_option_id IS NOT NULL AND (v_type = 'fill_blank' OR NOT EXISTS (
+    IF NEW.selected_option_id IS NOT NULL AND (v_type IN ('fill_blank', 'multiple_choice') OR NOT EXISTS (
         SELECT 1 FROM question_options
          WHERE id = NEW.selected_option_id AND question_version_id = v_version)) THEN
-        PERFORM raise_rule('responses_option_in_version', 'Phương án không thuộc phiên bản câu hỏi của item');
+        PERFORM raise_rule('responses_option_in_version',
+            'Phương án không thuộc phiên bản câu hỏi của item, hoặc dạng câu không nhận một phương án đơn');
     END IF;
     IF NEW.text_answer IS NOT NULL AND v_type <> 'fill_blank' THEN
         PERFORM raise_rule('responses_text_for_fill_blank', 'Chỉ câu điền khuyết mới nhận câu trả lời dạng chữ');
@@ -915,6 +918,54 @@ END $$;
 CREATE TRIGGER responses_guard
     BEFORE INSERT OR UPDATE OR DELETE ON responses
     FOR EACH ROW EXECUTE FUNCTION trg_responses_guard();
+
+-- Phương án đã chọn của câu multiple_choice: chỉ thêm hoặc xóa khi lượt còn in_progress và
+-- chưa quá deadline (khóa FOR SHARE như responses); item phải là câu multiple_choice và
+-- phương án thuộc đúng phiên bản câu hỏi của item. Dòng không được sửa: đổi lựa chọn = xóa + thêm.
+-- Bảng này không có revision: ứng dụng chỉ thay tập phương án trong cùng giao dịch mà dòng
+-- responses của câu đó thật sự được ghi (request cũ bị R8 bỏ qua thì không đụng tới bảng này).
+CREATE FUNCTION trg_response_options_guard() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_attempt  uuid;
+    v_status   attempt_status;
+    v_deadline timestamptz;
+    v_version  uuid;
+    v_type     question_type;
+BEGIN
+    IF TG_OP = 'UPDATE' THEN
+        PERFORM raise_rule('response_options_no_update',
+            'Không sửa dòng phương án đã chọn; đổi lựa chọn bằng cách xóa và thêm dòng');
+    END IF;
+
+    v_attempt := CASE WHEN TG_OP = 'DELETE' THEN OLD.attempt_id ELSE NEW.attempt_id END;
+    SELECT status, deadline_at INTO v_status, v_deadline
+      FROM attempts WHERE id = v_attempt FOR SHARE;
+    IF v_status IS DISTINCT FROM 'in_progress' OR statement_timestamp() > v_deadline THEN
+        PERFORM raise_rule('response_options_attempt_open', 'Lượt làm đã chốt hoặc đã quá deadline');
+    END IF;
+    IF TG_OP = 'DELETE' THEN
+        RETURN OLD;
+    END IF;
+
+    SELECT ai.question_version_id, qv.question_type INTO v_version, v_type
+      FROM assessment_items ai JOIN question_versions qv ON qv.id = ai.question_version_id
+     WHERE ai.id = NEW.assessment_item_id;
+    IF v_type IS DISTINCT FROM 'multiple_choice' THEN
+        PERFORM raise_rule('response_options_multiple_choice_only',
+            'Chỉ câu nhiều đáp án mới có các phương án đã chọn');
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM question_options
+                    WHERE id = NEW.option_id AND question_version_id = v_version) THEN
+        PERFORM raise_rule('response_options_option_in_version',
+            'Phương án không thuộc phiên bản câu hỏi của item');
+    END IF;
+    RETURN NEW;
+END $$;
+
+CREATE TRIGGER response_options_guard
+    BEFORE INSERT OR UPDATE OR DELETE ON response_options
+    FOR EACH ROW EXECUTE FUNCTION trg_response_options_guard();
 
 -- -----------------------------------------------------------------------------
 -- R9. Ngoại lệ (ER11). Liên kết exception_attempts có hiệu lực theo loại:

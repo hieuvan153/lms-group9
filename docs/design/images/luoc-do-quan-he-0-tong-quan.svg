@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2152" height="1264" viewBox="0 0 2152 1264" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#111111">
+<svg xmlns="http://www.w3.org/2000/svg" width="2152" height="1408" viewBox="0 0 2152 1408" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#111111">
 <title>Relational schema 0: overview of all tables</title>
 <defs><marker id="fk" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444444"/></marker></defs>
-<rect width="2152" height="1264" fill="#ffffff"/>
+<rect width="2152" height="1408" fill="#ffffff"/>
 <rect x="32" y="42" width="944" height="506" rx="6" fill="#fef3c7" fill-opacity="0.45" stroke="#94a3b8" stroke-width="1"/>
 <text x="44" y="60" dominant-baseline="central" font-weight="bold" font-size="14">Schema 1: users, organization and classes</text>
 <rect x="1040" y="42" width="1080" height="410" rx="6" fill="#dcfce7" fill-opacity="0.45" stroke="#94a3b8" stroke-width="1"/>
 <text x="1052" y="60" dominant-baseline="central" font-weight="bold" font-size="14">Schema 2: learning materials and question banks</text>
 <rect x="32" y="618" width="256" height="578" rx="6" fill="#e5e7eb" fill-opacity="0.45" stroke="#94a3b8" stroke-width="1"/>
 <text x="44" y="636" dominant-baseline="central" font-weight="bold" font-size="14">Schema 6: notifications and audit</text>
-<rect x="352" y="618" width="520" height="314" rx="6" fill="#ede9fe" fill-opacity="0.45" stroke="#94a3b8" stroke-width="1"/>
+<rect x="352" y="618" width="520" height="458" rx="6" fill="#ede9fe" fill-opacity="0.45" stroke="#94a3b8" stroke-width="1"/>
 <text x="364" y="636" dominant-baseline="central" font-weight="bold" font-size="14">Schema 4: attempts</text>
 <rect x="936" y="618" width="520" height="290" rx="6" fill="#ffedd5" fill-opacity="0.45" stroke="#94a3b8" stroke-width="1"/>
 <text x="948" y="636" dominant-baseline="central" font-weight="bold" font-size="14">Schema 3: assessments</text>
@@ -244,6 +244,15 @@
 <text x="714" y="872" dominant-baseline="central" fill="#1d4ed8" text-decoration="underline">assessment_item_id</text>
 <text x="670" y="896" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">FK</text>
 <text x="714" y="896" dominant-baseline="central" fill="#1d4ed8">selected_option_id</text>
+<rect x="664" y="950" width="184" height="102" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
+<rect x="664" y="950" width="184" height="30" fill="#dbeafe" stroke="#222222" stroke-width="1.2"/>
+<text x="756" y="965" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">response_options</text>
+<text x="670" y="992" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">PK FK</text>
+<text x="714" y="992" dominant-baseline="central" fill="#1d4ed8" text-decoration="underline">attempt_id</text>
+<text x="670" y="1016" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">PK FK</text>
+<text x="714" y="1016" dominant-baseline="central" fill="#1d4ed8" text-decoration="underline">assessment_item_id</text>
+<text x="670" y="1040" dominant-baseline="central" font-size="11" font-weight="bold" fill="#1d4ed8">PK FK</text>
+<text x="714" y="1040" dominant-baseline="central" fill="#1d4ed8" text-decoration="underline">option_id</text>
 <rect x="960" y="662" width="200" height="102" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
 <rect x="960" y="662" width="200" height="30" fill="#f1f5f9" stroke="#222222" stroke-width="1.2"/>
 <text x="1060" y="677" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">assessments</text>
@@ -336,8 +345,8 @@
 <polyline points="1592,320 1480,320 1480,248 1456,248" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
 <polyline points="1864,176 1800,176 1800,224 1552,224 1552,200" fill="none" stroke="#444444" stroke-width="1.1"/>
 <polyline points="1864,152 1800,152 1800,128 1768,128" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
-<polyline points="1864,296 1744,296" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
-<polyline points="1864,416 1824,416 1824,296" fill="none" stroke="#444444" stroke-width="1.1"/>
+<polyline points="2040,296 2064,296 2064,216 1808,216 1808,296 1744,296" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="2088,416 2112,416 2112,280 2064,280" fill="none" stroke="#444444" stroke-width="1.1"/>
 <polyline points="56,728 16,728 16,336 24,336" fill="none" stroke="#444444" stroke-width="1.1"/>
 <polyline points="56,848 16,848 16,728" fill="none" stroke="#444444" stroke-width="1.1"/>
 <polyline points="56,992 24,992 24,1112 56,1112" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
@@ -351,24 +360,26 @@
 <polyline points="376,848 344,848 344,704 376,704" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
 <polyline points="808,752 928,752 928,776 1192,776" fill="none" stroke="#444444" stroke-width="1.1"/>
 <polyline points="808,728 832,728 832,512 784,512" fill="none" stroke="#444444" stroke-width="1.1"/>
-<polyline points="848,872 928,872 928,896 1464,896 1464,752" fill="none" stroke="#444444" stroke-width="1.1"/>
+<polyline points="664,872 640,872 640,1064 1464,1064 1464,752" fill="none" stroke="#444444" stroke-width="1.1"/>
 <polyline points="664,848 640,848 640,704 664,704" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
-<polyline points="848,896 920,896 920,968 2112,968 2112,272 2040,272" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="848,896 1232,896 1232,464 1840,464 1840,272 1864,272" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="848,992 880,992 880,848 848,848" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="848,1040 888,1040 888,896" fill="none" stroke="#444444" stroke-width="1.1"/>
 <polyline points="960,728 928,728 928,464 960,464 960,400 952,400" fill="none" stroke="#444444" stroke-width="1.1"/>
 <polyline points="1160,752 1184,752 1184,704 1160,704" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
 <polyline points="1144,872 1192,872 1192,736 1184,736" fill="none" stroke="#444444" stroke-width="1.1"/>
 <polyline points="1256,728 1192,728 1192,736" fill="none" stroke="#444444" stroke-width="1.1"/>
-<polyline points="1432,776 1456,776 1456,744 1496,744 1496,600 1792,600" fill="none" stroke="#444444" stroke-width="1.1"/>
+<polyline points="1432,776 1456,776 1456,744 1496,744 1496,600 2128,600" fill="none" stroke="#444444" stroke-width="1.1"/>
 <polyline points="1544,752 1464,752 1464,704 1432,704" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
-<polyline points="1544,728 1512,728 1512,888 1472,888 1472,920 632,920 632,872" fill="none" stroke="#444444" stroke-width="1.1"/>
+<polyline points="1544,728 1512,728 1512,888 1472,888 1472,1088 632,1088 632,872" fill="none" stroke="#444444" stroke-width="1.1"/>
 <polyline points="1544,872 1512,872" fill="none" stroke="#444444" stroke-width="1.1"/>
-<polyline points="1544,896 1512,896 1512,944 2056,944 2056,704 2024,704" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
+<polyline points="1544,896 1512,896 1512,944 2072,944 2072,704 2024,704" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
 <polyline points="1720,920 1744,920 1744,704 1720,704" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
-<polyline points="2024,728 2048,728 2048,800 1752,800 1752,608 1504,608 1504,752" fill="none" stroke="#444444" stroke-width="1.1"/>
-<polyline points="1816,752 1792,752 1792,416 1824,416" fill="none" stroke="#444444" stroke-width="1.1"/>
-<polyline points="1816,776 1784,776 1784,736 1792,736" fill="none" stroke="#444444" stroke-width="1.1"/>
-<polyline points="2000,896 2024,896 2024,800" fill="none" stroke="#444444" stroke-width="1.1"/>
-<polyline points="2000,920 2064,920 2064,648 1792,648" fill="none" stroke="#444444" stroke-width="1.1"/>
+<polyline points="1816,728 1752,728 1752,608 1504,608 1504,752" fill="none" stroke="#444444" stroke-width="1.1"/>
+<polyline points="2024,752 2128,752 2128,400 2112,400" fill="none" stroke="#444444" stroke-width="1.1"/>
+<polyline points="2024,776 2064,776 2064,752" fill="none" stroke="#444444" stroke-width="1.1"/>
+<polyline points="2000,896 2024,896 2024,800 1776,800 1776,728" fill="none" stroke="#444444" stroke-width="1.1"/>
+<polyline points="2000,920 2056,920 2056,776" fill="none" stroke="#444444" stroke-width="1.1"/>
 <polyline points="1816,872 1752,872 1752,848 1720,848" fill="none" stroke="#444444" stroke-width="1.1" marker-end="url(#fk)"/>
 <circle cx="224" cy="128" r="2.6" fill="#444444"/>
 <circle cx="464" cy="72" r="2.6" fill="#444444"/>
@@ -379,7 +390,7 @@
 <circle cx="1272" cy="272" r="2.6" fill="#444444"/>
 <circle cx="960" cy="440" r="2.6" fill="#444444"/>
 <circle cx="1552" cy="200" r="2.6" fill="#444444"/>
-<circle cx="1824" cy="296" r="2.6" fill="#444444"/>
+<circle cx="2064" cy="280" r="2.6" fill="#444444"/>
 <circle cx="24" cy="336" r="2.6" fill="#444444"/>
 <circle cx="16" cy="728" r="2.6" fill="#444444"/>
 <circle cx="16" cy="848" r="2.6" fill="#444444"/>
@@ -391,26 +402,27 @@
 <circle cx="1192" cy="776" r="2.6" fill="#444444"/>
 <circle cx="784" cy="512" r="2.6" fill="#444444"/>
 <circle cx="1464" cy="752" r="2.6" fill="#444444"/>
+<circle cx="888" cy="896" r="2.6" fill="#444444"/>
 <circle cx="952" cy="400" r="2.6" fill="#444444"/>
 <circle cx="1184" cy="736" r="2.6" fill="#444444"/>
 <circle cx="1192" cy="736" r="2.6" fill="#444444"/>
-<circle cx="1792" cy="600" r="2.6" fill="#444444"/>
+<circle cx="2128" cy="600" r="2.6" fill="#444444"/>
 <circle cx="632" cy="872" r="2.6" fill="#444444"/>
 <circle cx="1512" cy="872" r="2.6" fill="#444444"/>
 <circle cx="1504" cy="752" r="2.6" fill="#444444"/>
-<circle cx="1824" cy="416" r="2.6" fill="#444444"/>
-<circle cx="1792" cy="736" r="2.6" fill="#444444"/>
-<circle cx="2024" cy="800" r="2.6" fill="#444444"/>
-<circle cx="1792" cy="648" r="2.6" fill="#444444"/>
-<rect x="352" y="996" width="460" height="236" fill="#fafafa" stroke="#bbbbbb"/>
-<text x="366" y="1018" font-weight="bold">How to read</text>
-<text x="366" y="1040" font-size="13">All 37 business tables, key columns only</text>
-<text x="366" y="1062" font-size="13">Underlined PK: primary key. Blue FK: foreign key column</text>
-<text x="366" y="1084" font-size="13">Arrow: from the FK column to the referenced column</text>
-<text x="366" y="1106" font-size="13">Dot: arrows to the same column join and share one line</text>
-<text x="366" y="1128" font-size="13">Lines crossing without a dot are not connected</text>
-<text x="366" y="1150" font-size="13">Composite FK: one arrow, from its first column</text>
-<text x="366" y="1172" font-size="13">Blue header: table from an associative entity or N:M relationship</text>
-<text x="366" y="1194" font-size="13">Frame: schema 1 - 6, where the full table is drawn</text>
-<text x="366" y="1216" font-size="13">*_by → users.id columns: FK exists, not drawn here</text>
+<circle cx="2112" cy="400" r="2.6" fill="#444444"/>
+<circle cx="2064" cy="752" r="2.6" fill="#444444"/>
+<circle cx="1776" cy="728" r="2.6" fill="#444444"/>
+<circle cx="2056" cy="776" r="2.6" fill="#444444"/>
+<rect x="352" y="1140" width="460" height="236" fill="#fafafa" stroke="#bbbbbb"/>
+<text x="366" y="1162" font-weight="bold">How to read</text>
+<text x="366" y="1184" font-size="13">All 37 business tables, key columns only</text>
+<text x="366" y="1206" font-size="13">Underlined PK: primary key. Blue FK: foreign key column</text>
+<text x="366" y="1228" font-size="13">Arrow: from the FK column to the referenced column</text>
+<text x="366" y="1250" font-size="13">Dot: arrows to the same column join and share one line</text>
+<text x="366" y="1272" font-size="13">Lines crossing without a dot are not connected</text>
+<text x="366" y="1294" font-size="13">Composite FK: one arrow, from its first column</text>
+<text x="366" y="1316" font-size="13">Blue header: table from an associative entity or N:M relationship</text>
+<text x="366" y="1338" font-size="13">Frame: schema 1 - 6, where the full table is drawn</text>
+<text x="366" y="1360" font-size="13">*_by → users.id columns: FK exists, not drawn here</text>
 </svg>

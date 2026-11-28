@@ -288,7 +288,7 @@ The tester writes the Playwright journeys from quickstart.md and, in T043, the r
 
 **Goal**: AC-005-US2-12 and AC-005-US2-13, AC-005-US3-07, FR-028 and FR-029
 
-**Start condition**: SCR-1 (plan.md, "Schema change request") is merged into `database/`; `SELECT enum_range(NULL::question_type)` contains `multiple_choice` and the index `uq_question_options_one_correct` no longer exists. If the merged names differ from the proposal, use the merged names in these tasks.
+**Start condition**: SCR-1 (plan.md, "Schema change request") is merged into `database/`; `SELECT enum_range(NULL::question_type)` contains `multiple_choice` and the index `uq_question_options_one_correct` no longer exists. If the merged names differ from the proposal, use the merged names in these tasks. Since 24 Nov 2026 the change exists as a pull request with exactly the proposed names; these tasks start when it is merged.
 
 **Independent Test**: quickstart.md part G
 

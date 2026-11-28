@@ -138,7 +138,7 @@
 <rect x="30" y="898" width="1000" height="424" fill="#fafafa" stroke="#bbbbbb"/>
 <text x="44" y="920" font-weight="bold">ERD 3: assessments (BP3, ER6, ER7, Notes tab)</text>
 <text x="44" y="942" font-size="13">Rectangle: entity set. Diamond: relationship. Oval: attribute</text>
-<text x="44" y="964" font-size="13">Underline: key (version and history entities: key within the owner)</text>
+<text x="44" y="964" font-size="13">Underline: key (version_no, position, answer_text: key within the owner)</text>
 <text x="44" y="986" font-size="13">Oval with sub-ovals: composite attribute</text>
 <text x="44" y="1008" font-size="13">1, n, m: one row at the 1 end relates to many rows at the n end</text>
 <text x="44" y="1030" font-size="13">Unless listed below, a row at the n end always has its 1-end row</text>

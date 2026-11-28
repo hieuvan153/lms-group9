@@ -180,7 +180,7 @@
 <text x="860" y="253" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
 <text x="763.5" y="253" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">responses</text>
 <text x="1040" y="230" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
-<text x="1213" y="230" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..1</text>
+<text x="1214" y="230" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
 <text x="1127" y="230" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">selected</text>
 <text x="1040" y="280" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
 <text x="1310" y="429" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
@@ -237,6 +237,11 @@
 <text x="931" y="1290" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..1</text>
 <text x="1150" y="1290" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">0..*</text>
 <text x="1040" y="1290" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1c1917">actor</text>
+<polygon points="1040,312 1225,312 1237,324 1237,375 1040,375" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="1225,312 1225,324 1237,324" fill="none" stroke="#0f6e56"/>
+<text x="1048" y="326.5" dominant-baseline="central" font-size="12" fill="#085041">selected: at most one option;</text>
+<text x="1048" y="343.5" dominant-baseline="central" font-size="12" fill="#085041">several only when the question</text>
+<text x="1048" y="360.5" dominant-baseline="central" font-size="12" fill="#085041">takes multiple answers</text>
 <polyline points="300,458 300,390" fill="none" stroke="#0f6e56" stroke-dasharray="3 3"/>
 <polygon points="200,458 387,458 399,470 399,504 200,504" fill="#e1f5ee" stroke="#0f6e56"/>
 <polyline points="387,458 387,470 399,470" fill="none" stroke="#0f6e56"/>

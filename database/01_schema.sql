@@ -35,7 +35,7 @@ CREATE TYPE material_category       AS ENUM ('syllabus', 'lecture', 'reading', '
 CREATE TYPE unit_type               AS ENUM ('chapter', 'week');
 CREATE TYPE publication_status      AS ENUM ('draft', 'published', 'hidden');
 CREATE TYPE bank_permission         AS ENUM ('use', 'author', 'manage');
-CREATE TYPE question_type           AS ENUM ('single_choice', 'true_false', 'fill_blank');
+CREATE TYPE question_type           AS ENUM ('single_choice', 'multiple_choice', 'true_false', 'fill_blank');
 CREATE TYPE question_version_status AS ENUM ('draft', 'approved', 'retired');
 CREATE TYPE assessment_kind         AS ENUM ('practice', 'assessed');
 CREATE TYPE assessment_purpose      AS ENUM ('weekly_quiz', 'midterm', 'final', 'other');
@@ -289,7 +289,8 @@ CREATE TABLE material_publications (
 );
 CREATE INDEX ix_material_publications_version ON material_publications (material_version_id);
 
--- Thực thể yếu của material_publications: lịch sử các phiên bản đã công bố cho lớp
+-- Lịch sử các phiên bản đã công bố cho lớp của một material_publications; thực thể thường, khóa id
+-- ((publication_id, changed_at) không duy nhất: changed_at là giờ bắt đầu câu lệnh)
 -- (ER4: đổi sang phiên bản mới là thao tác tường minh và giữ lịch sử). Mỗi lần gán/đổi
 -- material_publications.material_version_id phải thêm một dòng ở đây trong cùng giao dịch;
 -- dòng mới nhất luôn khớp phiên bản đang công bố (trigger hoãn ở file 02). Chỉ ghi thêm.
@@ -372,7 +373,9 @@ CREATE TABLE question_versions (
     CONSTRAINT ck_question_versions_reviewer_not_author CHECK (reviewed_by <> created_by)
 );
 
--- Phương án cho single_choice và true_false (đúng/sai = 2 phương án)
+-- Phương án cho single_choice, multiple_choice và true_false (đúng/sai = 2 phương án).
+-- Số phương án đúng theo dạng câu (đúng 1, hoặc ít nhất 1 với multiple_choice) do luật
+-- question_versions_answer_key kiểm khi duyệt; bản nháp chưa bị ràng buộc.
 CREATE TABLE question_options (
     id                  uuid     PRIMARY KEY DEFAULT uuidv7(),
     question_version_id uuid     NOT NULL REFERENCES question_versions (id) ON DELETE CASCADE,
@@ -382,8 +385,6 @@ CREATE TABLE question_options (
     CONSTRAINT uq_question_options_position UNIQUE (question_version_id, position),
     CONSTRAINT ck_question_options_position CHECK (position > 0)
 );
-CREATE UNIQUE INDEX uq_question_options_one_correct
-    ON question_options (question_version_id) WHERE is_correct;
 
 -- Đáp án được chấp nhận cho fill_blank
 CREATE TABLE question_accepted_answers (
@@ -528,6 +529,17 @@ CREATE TABLE responses (
     CONSTRAINT ck_responses_single_form CHECK (num_nonnulls(selected_option_id, text_answer) <= 1)
 ) WITH (fillfactor = 80);
 CREATE INDEX ix_responses_item ON responses (assessment_item_id);
+
+-- Các phương án đã chọn của một câu trả lời dạng multiple_choice. Dòng responses của câu đó
+-- giữ revision và saved_at, hai cột trả lời để NULL; bỏ chọn một phương án = xóa dòng ở đây.
+CREATE TABLE response_options (
+    attempt_id         uuid NOT NULL,
+    assessment_item_id uuid NOT NULL,
+    option_id          uuid NOT NULL REFERENCES question_options (id),
+    PRIMARY KEY (attempt_id, assessment_item_id, option_id),
+    CONSTRAINT fk_response_options_response
+        FOREIGN KEY (attempt_id, assessment_item_id) REFERENCES responses (attempt_id, assessment_item_id)
+);
 
 -- Ngoại lệ: gia hạn, thêm lượt, hủy bài cho một enrollment trong một đề.
 -- Thi bù (BR18) chỉ cấp bằng extra_attempt có khung giờ riêng (effective_from/effective_until);

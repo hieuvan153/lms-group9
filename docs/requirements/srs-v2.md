@@ -630,8 +630,8 @@ Changes to version 1. Later decisions changed or extended these statements of ve
 
 Still open:
 
-1. The database change for the type multiple answers (section 8) is not merged yet.
-2. The diagrams of this version (plan task 2.5) are drawn: Use Case Diagram 2 and Sequence 5 were brought in line on 23 Nov 2026; the state diagrams State 4 to State 7, Sequence 4 and Class Diagram 2 on 24 Nov 2026 (section 5). Still open in the diagrams: the question type multiple answers and the selected options of a response in Class Diagrams 2 and 3 and in the ERD, which wait for the database change of item 1; a class diagram of the solution classes of Sprint 2.
+1. The database change for the type multiple answers (section 8, SCR-1) was made on 24 Nov 2026; features 005, 007 and 008 build the type after it.
+2. The diagrams of this version (plan task 2.5) are drawn: Use Case Diagram 2 and Sequence 5 were brought in line on 23 Nov 2026; the state diagrams State 4 to State 7, Sequence 4 and Class Diagram 2 on 24 Nov 2026 (section 5). With the database change of item 1, ERD 2, ERD 4, the relational schemas 2 and 4 and Class Diagram 3 show the selected options of a multiple-answers response. Still open in the diagrams: a class diagram of the solution classes of Sprint 2.
 3. The designs of the screens of section 6 belong to plan task 2.4.
 
 Still an assumption:
