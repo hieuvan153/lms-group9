@@ -1,5 +1,5 @@
-import { Injectable } from '@nestjs/common';
-import { Prisma } from '../generated/prisma/client.js';
+import { Injectable, Logger } from '@nestjs/common';
+import { Prisma, type attempt_status } from '../generated/prisma/client.js';
 import { ruleIdOf } from '../prisma/db-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { loadGradingInput } from './grading-input.js';
@@ -7,11 +7,18 @@ import { gradeItem } from './grading.rules.js';
 
 export type GradeOutcome = 'graded' | 'already_graded' | 'skipped';
 
-const GRADABLE = ['submitted', 'auto_submitted'];
+export interface GradingRun {
+  graded: number;
+  failed: number;
+}
+
+const GRADABLE: attempt_status[] = ['submitted', 'auto_submitted'];
 
 /** Grades finalized attempts (feature 008, plan.md D3 and D4). */
 @Injectable()
 export class GradingService {
+  private readonly logger = new Logger(GradingService.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
   /**
@@ -62,5 +69,30 @@ export class GradingService {
       if (ruleIdOf(error) === 'uq_results_version') return 'already_graded';
       throw error;
     }
+  }
+
+  /**
+   * Grades the finalized attempts that have no result, oldest finalization first, one after
+   * the other. A fault is logged with the attempt id and the error text only (never answers or
+   * keys, FR-020); the attempt stays without a result and is taken again by the next run.
+   */
+  async gradePending(limit = 200): Promise<GradingRun> {
+    const pending = await this.prisma.attempts.findMany({
+      where: { status: { in: GRADABLE }, results: { none: {} } },
+      orderBy: [{ finalized_at: 'asc' }, { id: 'asc' }],
+      take: limit,
+      select: { id: true },
+    });
+    let graded = 0;
+    let failed = 0;
+    for (const { id } of pending) {
+      try {
+        if ((await this.grade(id)) === 'graded') graded += 1;
+      } catch (error) {
+        failed += 1;
+        this.logger.error(`Grading of attempt ${id} failed: ${(error as Error).message}`);
+      }
+    }
+    return { graded, failed };
   }
 }
