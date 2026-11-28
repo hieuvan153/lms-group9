@@ -221,6 +221,7 @@ describe('questions and versions (US-3.2, feature 005)', () => {
         { ...singleChoice, prompt: 'x'.repeat(5001) },
         { ...singleChoice, feedback: 'x'.repeat(5001) },
         { ...singleChoice, topic: 'x'.repeat(151) },
+        { ...singleChoice, prompt: 'a\u0000b' },
       ]) {
         expect(codeOf(await createAs(session, body).expect(400))).toBe('validation_failed');
       }
@@ -527,6 +528,12 @@ describe('questions and versions (US-3.2, feature 005)', () => {
       expect(await ids('hasApproved=true')).toEqual([uml.body.data.id]);
       expect(await ids('hasApproved=false')).toEqual([choice.body.data.id, blank.body.data.id]);
       expect(await ids('limit=1&page=2')).toEqual([blank.body.data.id]);
+      const farPage = await author.session.get(`${questionsOf(bank.id)}?page=99999999999`);
+      expect(farPage.status).toBe(200);
+      expect(farPage.body).toMatchObject({ data: [], meta: { total: 3, page: 99999999999 } });
+      expect(
+        codeOf(await author.session.get(`${questionsOf(bank.id)}?search=a%00b`).expect(400)),
+      ).toBe('validation_failed');
       for (const query of ['type=essay', 'hasApproved=yes', 'archived=maybe', 'limit=101']) {
         await author.session.get(`${questionsOf(bank.id)}?${query}`).expect(400);
       }

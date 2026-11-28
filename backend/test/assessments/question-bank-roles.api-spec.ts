@@ -13,8 +13,21 @@ import {
 } from '../helpers/factories.js';
 import { createBankScenario } from './helpers.js';
 
-type Who = 'admin' | 'manage' | 'author' | 'use' | 'none' | 'student';
-const EVERYONE: Who[] = ['admin', 'manage', 'author', 'use', 'none', 'student'];
+/**
+ * `revoked`: a lecturer whose manage grant was revoked. `roleless`: a lecturer whose manage
+ * grant is current but whose Lecturer role was revoked after sign-in.
+ */
+type Who = 'admin' | 'manage' | 'author' | 'use' | 'none' | 'revoked' | 'roleless' | 'student';
+const EVERYONE: Who[] = [
+  'admin',
+  'manage',
+  'author',
+  'use',
+  'none',
+  'revoked',
+  'roleless',
+  'student',
+];
 type Method = 'get' | 'post';
 interface Ids {
   bankId: string;
@@ -54,7 +67,7 @@ const ENDPOINTS: Endpoint[] = [
     method: 'get',
     route: 'GET /api/question-banks?mine=true',
     path: () => '/api/question-banks?mine=true',
-    allowed: { manage: 200, author: 200, use: 200, none: 200 },
+    allowed: { manage: 200, author: 200, use: 200, none: 200, revoked: 200 },
   },
   {
     method: 'post',
@@ -148,6 +161,8 @@ describe('role and permission matrix of feature 005 (T043, T044)', () => {
       author: scenario.author.session,
       use: scenario.use.session,
       none: scenario.outsider.session,
+      revoked: (await revokedGrant()).session,
+      roleless: (await revokedRole()).session,
       student: scenario.student.session,
     };
     // T044: everything the API writes to the console during this file is kept and checked.
@@ -160,6 +175,21 @@ describe('role and permission matrix of feature 005 (T043, T044)', () => {
     jest.restoreAllMocks();
     await app.close();
   });
+
+  async function revokedGrant() {
+    const person = await scenario.lecturer('manage');
+    await prisma.$executeRaw`
+      UPDATE question_bank_grants SET revoked_at = now(), revoked_by = ${adminId}::uuid
+       WHERE lecturer_id = ${person.user.id}::uuid AND revoked_at IS NULL`;
+    return person;
+  }
+  async function revokedRole() {
+    const person = await scenario.lecturer('manage');
+    await prisma.$executeRaw`
+      UPDATE user_roles SET revoked_at = now(), revoked_by = ${adminId}::uuid
+       WHERE user_id = ${person.user.id}::uuid AND role_code = 'LECTURER'`;
+    return person;
+  }
 
   /** Fresh rows of the scenario bank, so that every allowed call can succeed. */
   async function freshIds(): Promise<Ids> {

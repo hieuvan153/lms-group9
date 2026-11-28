@@ -193,6 +193,15 @@ describe('QuestionsService', () => {
     await expect(questions.approve(own.id, people.manage)).rejects.toMatchObject({
       code: 'ck_question_versions_reviewer_not_author',
     });
+    const ownApproved = await createQuestionVersion(prisma, {
+      bankId,
+      authorId: people.manage.id,
+      type: 'true_false',
+      approvedBy: people.author.id,
+    });
+    await expect(questions.approve(ownApproved.id, people.manage)).rejects.toMatchObject({
+      code: 'question_versions_status_transition',
+    });
     await expect(questions.approve(own.id, people.author)).rejects.toMatchObject({
       code: 'not_allowed',
     });
