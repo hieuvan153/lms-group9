@@ -1,6 +1,9 @@
 import React from 'react';
 import { RouteObject } from 'react-router-dom';
 import { RequireRole } from '../../app/RequireRole';
+import type { ClassTabRoute } from '../classes/api';
+import { AssessmentEditorPage } from './AssessmentEditorPage';
+import { ClassAssessmentsPage } from './ClassAssessmentsPage';
 import { MyQuestionBanksPage } from './MyQuestionBanksPage';
 import { QuestionBankPage } from './QuestionBankPage';
 import { QuestionBanksAdminPage } from './QuestionBanksAdminPage';
@@ -14,6 +17,9 @@ const lecturerPages: Array<{ path: string; element: React.ReactNode }> = [
   { path: 'question-banks/:bankId/questions/new', element: <QuestionEditorPage /> },
   { path: 'questions/:questionId', element: <QuestionPage /> },
   { path: 'questions/:questionId/edit', element: <QuestionEditorPage /> },
+  // Feature 006 (plan D10): the editor is for the lecturers of the class; the API answers 403
+  // to everyone else, shown as "Not allowed".
+  { path: 'assessments/:assessmentId/edit', element: <AssessmentEditorPage /> },
 ];
 
 /**
@@ -33,4 +39,15 @@ export const routes: RouteObject[] = [
     path,
     element: <RequireRole role="LECTURER">{element}</RequireRole>,
   })),
+];
+
+/** The class tab "Assessments" (plan 006 D10): for the lecturers of the class only. */
+export const classRoutes: ClassTabRoute[] = [
+  {
+    path: 'assessments',
+    label: 'Assessments',
+    element: <ClassAssessmentsPage />,
+    visible: (classDetail) =>
+      classDetail.myRole === 'responsible' || classDetail.myRole === 'supporting',
+  },
 ];

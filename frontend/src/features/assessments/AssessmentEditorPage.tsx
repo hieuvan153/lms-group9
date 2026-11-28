@@ -1,0 +1,189 @@
+import React, { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Lock, Plus } from 'lucide-react';
+import {
+  ASSESSMENT_KIND_LABELS,
+  ASSESSMENT_PURPOSE_LABELS,
+  AssessmentDetail,
+  AssessmentSettingsRequest,
+  useAssessment,
+  useUpdateAssessment,
+} from './api';
+import { AssessmentItemsTable } from './AssessmentItemsTable';
+import { AssessmentSettingsForm } from './AssessmentSettingsForm';
+import { AssessmentSettingsView } from './AssessmentSettingsView';
+import { AssessmentStatusBadge } from './badges';
+import { totalsText } from './marks';
+import { QuestionPickerDialog } from './QuestionPickerDialog';
+import { settingsOf } from './settings-form';
+import { ClassDetail, useClass } from '../classes/api';
+import { ApiError } from '../../shared/api/http';
+import { NotAllowedPage } from '../../app/NotAllowedPage';
+import { ErrorBanner } from '../../shared/ui/FormField';
+import { formatDateTime, getErrorMessage } from '../../shared/ui/format';
+
+const CARD = 'bg-white rounded-2xl border border-[#EBE8E3] shadow-xs p-5 sm:p-6';
+
+/**
+ * The editor of one assessment (/assessments/:assessmentId/edit), the AssessmentEditorPage of
+ * Sequence 4 (plan 006 D10): settings, questions in the lecturer's order with their marks and
+ * the totals. Only a draft seen by a lecturer of the class can be changed; the API decides.
+ */
+export function AssessmentEditorPage() {
+  const { assessmentId = '' } = useParams<{ assessmentId: string }>();
+  const query = useAssessment(assessmentId);
+  const assessment = query.data;
+  const classQuery = useClass(assessment?.classId);
+
+  if (query.error instanceof ApiError && query.error.status === 403) {
+    return <NotAllowedPage />;
+  }
+  if (query.isLoading) {
+    return <div className="p-8 text-center text-xs text-gray-500">Loading assessment...</div>;
+  }
+  if (!assessment) {
+    return <ErrorBanner message={getErrorMessage(query.error, 'Could not load the assessment.')} />;
+  }
+  return <Editor assessment={assessment} classDetail={classQuery.data} />;
+}
+
+interface EditorProps {
+  assessment: AssessmentDetail;
+  classDetail: ClassDetail | undefined;
+}
+
+function Editor({ assessment: a, classDetail }: EditorProps) {
+  const editable = a.status === 'draft' && a.myClassRole !== null;
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  return (
+    <div data-testid="assessment-editor-page" className="w-full">
+      <div className="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-6 mb-6 shadow-xs flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="min-w-0">
+          <nav aria-label="Breadcrumb" className="text-xs font-semibold text-[#79152E] mb-1">
+            <Link to="/classes" className="hover:underline">
+              My classes
+            </Link>
+            <span className="text-gray-400"> / </span>
+            <Link to={`/classes/${a.classId}/assessments`} className="hover:underline">
+              {classDetail?.classCode ?? 'Class'} · Assessments
+            </Link>
+          </nav>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight mb-2 break-words">
+            {a.title}
+          </h1>
+          <p className="m-0 text-xs sm:text-sm text-gray-600 flex items-center gap-x-3 gap-y-1 flex-wrap">
+            <AssessmentStatusBadge status={a.status} />
+            <span>
+              {ASSESSMENT_KIND_LABELS[a.kind]} · {ASSESSMENT_PURPOSE_LABELS[a.purpose]} ·{' '}
+              {totalsText(a.itemCount, a.maxTotal)}
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <StateNotice assessment={a} />
+
+      <div className="space-y-6 min-w-0">
+        <section aria-labelledby="questions-heading" className={CARD}>
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <h2 id="questions-heading" className="m-0 text-sm font-bold text-gray-900">
+              Questions
+            </h2>
+            {editable && (
+              <button type="button" className="btn-secondary" onClick={() => setPickerOpen(true)}>
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                Add questions
+              </button>
+            )}
+          </div>
+          <AssessmentItemsTable assessment={a} editable={editable} />
+        </section>
+
+        <section aria-labelledby="settings-heading" className={CARD}>
+          <h2 id="settings-heading" className="m-0 mb-4 text-sm font-bold text-gray-900">
+            Settings
+          </h2>
+          {editable ? <SettingsPanel assessment={a} /> : <AssessmentSettingsView assessment={a} />}
+        </section>
+      </div>
+
+      {pickerOpen && (
+        <QuestionPickerDialog
+          assessment={a}
+          courseId={classDetail?.course.id}
+          onClose={() => setPickerOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+/** The settings of a draft; a save answers with the stored assessment, which resets the form. */
+function SettingsPanel({ assessment }: { assessment: AssessmentDetail }) {
+  const updateMutation = useUpdateAssessment();
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  const handleSubmit = async (settings: AssessmentSettingsRequest) => {
+    setError(null);
+    setSaved(false);
+    try {
+      await updateMutation.mutateAsync({ assessmentId: assessment.id, ...settings });
+      setSaved(true);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Could not save the settings.'));
+    }
+  };
+
+  return (
+    <>
+      {saved && (
+        <div
+          role="status"
+          className="mb-4 px-3 py-2 rounded-xl bg-[#DBF5E7] text-[#009D57] text-xs font-semibold"
+        >
+          ● Settings saved.
+        </div>
+      )}
+      <AssessmentSettingsForm
+        key={assessment.updatedAt}
+        initial={settingsOf(assessment)}
+        submitLabel="Save settings"
+        onSubmit={handleSubmit}
+        isPending={updateMutation.isPending}
+        serverError={error}
+      />
+    </>
+  );
+}
+
+/** What can still change, by state (plan D10): only a draft is edited. */
+function stateNotice(a: AssessmentDetail): string | null {
+  switch (a.status) {
+    case 'published':
+      return `This assessment is published. Its questions and settings are frozen. Published by ${
+        a.publishedBy?.fullName ?? '—'
+      } · ${formatDateTime(a.publishedAt)}.`;
+    case 'cancelled':
+      return 'This assessment is cancelled. Nothing can be changed.';
+    default:
+      return null;
+  }
+}
+
+function StateNotice({ assessment }: { assessment: AssessmentDetail }) {
+  const text = stateNotice(assessment);
+  if (!text) {
+    return null;
+  }
+  return (
+    <div
+      role="note"
+      className="bg-[#FEF3E2] border border-[#F6D9A8] text-[#B45309] text-xs font-semibold px-4 py-3 rounded-xl mb-6 flex items-center gap-2 shadow-xs"
+    >
+      <Lock className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+      <span>{text}</span>
+    </div>
+  );
+}

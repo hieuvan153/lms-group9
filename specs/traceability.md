@@ -678,7 +678,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-006-US1-04 | US1 | BR4, BR17 | draft, retired, other course, archived | `assessment-items.api-spec.ts` "assessment_items_version", "question_archived" | – |
 | AC-006-US1-05 | US1 | BR17 | no bank permission | `assessment-items.api-spec.ts` "403" | – |
 | AC-006-US1-06 | US1 | – | change marks, remove | `assessment-items.api-spec.ts` "change", "remove" | – |
-| AC-006-US1-07 | US1 | – | invalid settings | `assessment-drafts.api-spec.ts` "400"; DTO unit test | – |
+| AC-006-US1-07 | US1 | – | invalid settings | `assessment-drafts.api-spec.ts` "400"; DTO unit test; `AssessmentSettingsForm.test.tsx` "closing time", "midterm of kind Practice" | – |
 | AC-006-US1-08 | US1 | BR6 | exam and assessed: one attempt | `assessment-drafts.api-spec.ts` "assessed attempts"; DTO unit test; `AssessmentSettingsForm.test.tsx` | – |
 | AC-006-US1-09 | US1 | BR1 | not allowed | `assessment-drafts.api-spec.ts` "403"; `assessment-roles.api-spec.ts`; `assessment-build.spec.ts` steps 9, 10 | – |
 | AC-006-US1-10 | US1 | BR16 | closed class | `assessment-drafts.api-spec.ts` "assessments_class_closed" | – |
