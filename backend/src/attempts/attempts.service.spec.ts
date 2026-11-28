@@ -199,6 +199,7 @@ describe('AttemptsService', () => {
         revision: 1,
         selectedOptionId: options[0],
         textAnswer: null,
+        selectedOptionIds: [],
         savedAt: expect.any(Date),
         deadlineAt: attempt.deadline_at,
         serverNow: expect.any(Date),

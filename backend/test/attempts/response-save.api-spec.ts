@@ -78,6 +78,7 @@ describe('answers saved with confirmation (US-4.3)', () => {
       revision: 1,
       selectedOptionId: optionsOf(single)[1],
       textAnswer: null,
+      selectedOptionIds: [],
       savedAt: expect.any(String),
       deadlineAt: attempt.deadline_at.toISOString(),
       serverNow: expect.any(String),

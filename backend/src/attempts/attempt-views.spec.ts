@@ -117,6 +117,7 @@ describe('attempt views', () => {
       itemId: single.id,
       selectedOptionId: single.question_versions.question_options[2].id,
       textAnswer: null,
+      selectedOptionIds: [],
       revision: 3,
       savedAt: expect.any(Date),
     });
@@ -152,6 +153,41 @@ describe('attempt views', () => {
       answeredCount: 1,
       itemCount: 3,
     });
+  });
+
+  it('AC-007-US2-14 a multiple-answers response carries its ticked options and counts only when one is ticked', async () => {
+    const klass = await prisma.classes.findFirstOrThrow({
+      where: { assessments: { some: { id: assessment.id } } },
+    });
+    const enrollment = await prisma.enrollments.findFirstOrThrow({
+      where: { class_id: klass.id },
+    });
+    const multi = await createPublishedAssessment(prisma, {
+      classId: klass.id,
+      multipleChoiceItem: true,
+    });
+    const sitting = await createAttempt(prisma, {
+      enrollmentId: enrollment.id,
+      assessmentId: multi.id,
+    });
+    const item = multi.assessment_items.find(
+      ({ question_versions }) => question_versions.question_type === 'multiple_choice',
+    )!;
+    const [a, b] = item.question_versions.question_options.map(({ id }) => id);
+    await createResponse(prisma, {
+      attemptId: sitting.id,
+      itemId: item.id,
+      answer: { selectedOptionIds: [a, b] },
+    });
+    const view = await buildAttemptView(prisma, sitting, serverNow);
+    expect(view.responses).toEqual([
+      expect.objectContaining({ itemId: item.id, selectedOptionId: null, textAnswer: null }),
+    ]);
+    expect([...view.responses[0].selectedOptionIds].sort()).toEqual([a, b].sort());
+    expect((await buildConfirmation(prisma, sitting, serverNow)).answeredCount).toBe(1);
+
+    await prisma.response_options.deleteMany({ where: { attempt_id: sitting.id } });
+    expect((await buildConfirmation(prisma, sitting, serverNow)).answeredCount).toBe(0);
   });
 
   describe('toStudentAssessment', () => {

@@ -137,3 +137,24 @@ export function cancelForCancelledAssessment(
        AND (${attemptId}::uuid IS NULL OR t.id = ${attemptId}::uuid)
     RETURNING t.id`;
 }
+
+/**
+ * S6 (plan.md D12, after SCR-1): make the ticked options of one multiple-answers answer equal to
+ * `optionIds`. Run only in the transaction in which S2 wrote the `responses` row of the same
+ * request: `response_options` has no revision of its own (a rule kept by this module only).
+ */
+export async function replaceResponseOptions(
+  db: Pick<Prisma.TransactionClient, '$executeRaw'>,
+  attemptId: string,
+  itemId: string,
+  optionIds: readonly string[],
+): Promise<void> {
+  await db.$executeRaw`
+    WITH removed AS (
+        DELETE FROM response_options
+         WHERE attempt_id = ${attemptId}::uuid AND assessment_item_id = ${itemId}::uuid
+           AND option_id <> ALL (${optionIds}::uuid[]))
+    INSERT INTO response_options (attempt_id, assessment_item_id, option_id)
+    SELECT ${attemptId}::uuid, ${itemId}::uuid, o FROM unnest(${optionIds}::uuid[]) AS o
+    ON CONFLICT DO NOTHING`;
+}

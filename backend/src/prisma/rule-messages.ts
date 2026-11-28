@@ -81,4 +81,7 @@ export const RULE_MESSAGES: Readonly<Record<string, string>> = {
   responses_item_in_assessment: 'This question does not belong to the attempt.',
   responses_option_in_version: 'This option does not belong to the question.',
   responses_text_for_fill_blank: 'Only a fill-in-the-blank question takes a text answer.',
+  response_options_attempt_open: 'Not saved: the attempt is closed or its time is over.',
+  response_options_multiple_choice_only: 'Only a multiple-answers question takes several options.',
+  response_options_option_in_version: 'This option does not belong to the question.',
 };

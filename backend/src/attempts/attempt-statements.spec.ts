@@ -15,6 +15,7 @@ import {
   finalizeAttempt,
   finalizeOverdue,
   insertAttempt,
+  replaceResponseOptions,
   upsertResponse,
 } from './attempt-statements.js';
 
@@ -308,5 +309,47 @@ describe('attempt statements', () => {
       expect(await statusOf(running.id)).toBe('in_progress');
       await expect(cancelForCancelledAssessment(prisma, null)).resolves.toEqual([]);
     }, 30_000);
+  });
+
+  describe('S6 replaceResponseOptions', () => {
+    it('AC-007-US2-14 makes the ticked options of one answer equal to the set', async () => {
+      const assessment = await createPublishedAssessment(prisma, {
+        classId,
+        multipleChoiceItem: true,
+      });
+      const attempt = await createAttempt(prisma, {
+        enrollmentId: (await enroll()).id,
+        assessmentId: assessment.id,
+      });
+      const item = assessment.assessment_items.find(
+        ({ question_versions }) => question_versions.question_type === 'multiple_choice',
+      )!;
+      const [a, b, c] = item.question_versions.question_options.map(({ id }) => id);
+      const ticked = async () =>
+        (
+          await prisma.response_options.findMany({
+            where: { attempt_id: attempt.id, assessment_item_id: item.id },
+            select: { option_id: true },
+          })
+        )
+          .map(({ option_id }) => option_id)
+          .sort();
+      await upsertResponse(
+        prisma,
+        attempt.id,
+        item.id,
+        { selectedOptionId: null, textAnswer: null },
+        1,
+      );
+
+      await replaceResponseOptions(prisma, attempt.id, item.id, [a, b]);
+      expect(await ticked()).toEqual([a, b].sort());
+      await replaceResponseOptions(prisma, attempt.id, item.id, [a, b]);
+      expect(await ticked()).toEqual([a, b].sort());
+      await replaceResponseOptions(prisma, attempt.id, item.id, [c]);
+      expect(await ticked()).toEqual([c]);
+      await replaceResponseOptions(prisma, attempt.id, item.id, []);
+      expect(await ticked()).toEqual([]);
+    });
   });
 });

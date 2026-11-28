@@ -81,6 +81,9 @@ describe('BP1 rule messages', () => {
     'responses_item_in_assessment',
     'responses_option_in_version',
     'responses_text_for_fill_blank',
+    'response_options_attempt_open',
+    'response_options_multiple_choice_only',
+    'response_options_option_in_version',
   ])('has a message for the exam taking rule %s (feature 007)', (ruleId) => {
     expect(RULE_MESSAGES[ruleId]).toEqual(expect.any(String));
   });

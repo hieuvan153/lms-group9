@@ -39,6 +39,7 @@ const responseSelect = {
   text_answer: true,
   revision: true,
   saved_at: true,
+  response_options: { select: { option_id: true } },
 } as const satisfies Prisma.responsesSelect;
 
 /** AttemptView: the attempt in progress with its questions in its own order and its answers. */
@@ -84,6 +85,7 @@ export async function buildAttemptView(db: Db, attempt: AttemptRow, serverNow: D
       itemId: response.assessment_item_id,
       selectedOptionId: response.selected_option_id,
       textAnswer: response.text_answer,
+      selectedOptionIds: response.response_options.map(({ option_id }) => option_id),
       revision: response.revision,
       savedAt: response.saved_at,
     })),
@@ -104,7 +106,11 @@ export async function buildConfirmation(db: Db, attempt: AttemptRow, serverNow: 
   const answeredCount = await db.responses.count({
     where: {
       attempt_id: attempt.id,
-      OR: [{ selected_option_id: { not: null } }, { text_answer: { not: null } }],
+      OR: [
+        { selected_option_id: { not: null } },
+        { text_answer: { not: null } },
+        { response_options: { some: {} } },
+      ],
     },
   });
   return {
