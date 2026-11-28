@@ -224,8 +224,8 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ### Frontend for User Story 6
 
-- [ ] T072 [P] [US6] Write the client unit tests `frontend/src/features/assessments/CancelAssessmentDialog.test.tsx` (an empty reason sends nothing and shows the message; for a published assessment the text says that attempts in progress are cancelled and submitted attempts are kept; for a replacement draft the extra warning is shown; for a draft neither text) and cases in `AssessmentEditorPage.test.tsx` ("Cancel" is rendered for the responsible lecturer on a draft, an approved and a published assessment, not on a pending or cancelled one and never for a supporting lecturer) → verify: `npx vitest run src/features/assessments` fails for these cases
-- [ ] T054 [US6] Build `frontend/src/features/assessments/CancelAssessmentDialog.tsx` (reason required; text for a published assessment: "Students can no longer start this assessment. Attempts in progress are cancelled: students who are taking it now are stopped and get no result. Submitted attempts are kept."; extra warning for a replacement draft: "The original cannot be replaced a second time.") and the action "Cancel" for the responsible lecturer in `AssessmentEditorPage.tsx` → verify: quickstart.md part D steps 5 to 7; T072 passes
+- [x] T072 [P] [US6] Write the client unit tests `frontend/src/features/assessments/CancelAssessmentDialog.test.tsx` (an empty reason sends nothing and shows the message; for a published assessment the text says that attempts in progress are cancelled and submitted attempts are kept; for a replacement draft the extra warning is shown; for a draft neither text) and cases in `AssessmentEditorPage.test.tsx` ("Cancel" is rendered for the responsible lecturer on a draft, an approved and a published assessment, not on a pending or cancelled one and never for a supporting lecturer) → verify: `npx vitest run src/features/assessments` fails for these cases
+- [x] T054 [US6] Build `frontend/src/features/assessments/CancelAssessmentDialog.tsx` (reason required; text for a published assessment: "Students can no longer start this assessment. Attempts in progress are cancelled: students who are taking it now are stopped and get no result. Submitted attempts are kept."; extra warning for a replacement draft: "The original cannot be replaced a second time.") and the action "Cancel" for the responsible lecturer in `AssessmentEditorPage.tsx` → verify: quickstart.md part D steps 5 to 7; T072 passes
 
 ---
 
@@ -316,11 +316,11 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 | AC-006-US5-05 | supporting lecturer | `assessment-replacement.api-spec.ts` "403" |
 | AC-006-US5-06 | retired version left out | `assessment-replacement.api-spec.ts` "skippedItems" |
 | AC-006-US5-07 | exam replacement needs approval | `assessment-replacement.api-spec.ts` "midterm" |
-| AC-006-US6-01 | cancel published | `assessment-cancel.api-spec.ts` "published"; `assessment-replace-cancel.spec.ts` |
-| AC-006-US6-02 | cancel draft, approved | `assessment-cancel.api-spec.ts` "draft", "approved" |
-| AC-006-US6-03 | final | `assessment-cancel.api-spec.ts` "after cancel", "no delete" |
-| AC-006-US6-04 | pending approval | `assessment-cancel.api-spec.ts` "pending", "after withdrawal" |
-| AC-006-US6-05 | reason, roles | `assessment-cancel.api-spec.ts` "400", "403"; `CancelAssessmentDialog.test.tsx` |
+| AC-006-US6-01 | cancel published | `assessment-cancel.api-spec.ts` "published"; `assessment-replace-cancel.spec.ts`; `CancelAssessmentDialog.test.tsx` "cancels with the reason"; `AssessmentEditorPage.test.tsx` "Cancel assessment" |
+| AC-006-US6-02 | cancel draft, approved | `assessment-cancel.api-spec.ts` "draft", "approved"; `CancelAssessmentDialog.test.tsx` "replacement draft", "neither text"; `AssessmentEditorPage.test.tsx` "Cancel assessment" |
+| AC-006-US6-03 | final | `assessment-cancel.api-spec.ts` "after cancel", "no delete"; `AssessmentEditorPage.test.tsx` "no action left", "no Cancel assessment" |
+| AC-006-US6-04 | pending approval | `assessment-cancel.api-spec.ts` "pending", "after withdrawal"; `AssessmentEditorPage.test.tsx` "no Cancel assessment" |
+| AC-006-US6-05 | reason, roles | `assessment-cancel.api-spec.ts` "400", "403"; `CancelAssessmentDialog.test.tsx`; `AssessmentEditorPage.test.tsx` "supporting lecturer" |
 | AC-006-US6-06 | attempts in progress | `assessment-cancel.api-spec.ts` "not refused with an attempt in progress"; `CancelAssessmentDialog.test.tsx`; the cancellation of the attempts: tests of feature 007 |
 | – | FR-034, FR-035 access | `assessment-roles.api-spec.ts` |
 | – | FR-036 audit | `assessment-audit.api-spec.ts` |

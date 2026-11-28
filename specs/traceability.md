@@ -724,11 +724,11 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-006-US5-05 | US5 | BR16 | supporting lecturer | `assessment-replacement.api-spec.ts` "403" | – |
 | AC-006-US5-06 | US5 | BR17 | retired version left out | `assessment-replacement.api-spec.ts` "skippedItems" | – |
 | AC-006-US5-07 | US5 | BR21 | exam replacement needs approval | `assessment-replacement.api-spec.ts` "midterm" | – |
-| AC-006-US6-01 | US6 | BR16, BR20 | cancel published | `assessment-cancel.api-spec.ts` "published"; `assessment-replace-cancel.spec.ts` | – |
-| AC-006-US6-02 | US6 | BR16 | cancel draft, approved | `assessment-cancel.api-spec.ts` "draft", "approved" | – |
-| AC-006-US6-03 | US6 | – | final | `assessment-cancel.api-spec.ts` "after cancel", "no delete" | – |
-| AC-006-US6-04 | US6 | BR21 | pending approval | `assessment-cancel.api-spec.ts` "pending", "after withdrawal" | – |
-| AC-006-US6-05 | US6 | BR16 | reason, roles | `assessment-cancel.api-spec.ts` "400", "403"; `CancelAssessmentDialog.test.tsx` | – |
+| AC-006-US6-01 | US6 | BR16, BR20 | cancel published | `assessment-cancel.api-spec.ts` "published"; `assessment-replace-cancel.spec.ts`; `CancelAssessmentDialog.test.tsx` "cancels with the reason"; `AssessmentEditorPage.test.tsx` "Cancel assessment" | – |
+| AC-006-US6-02 | US6 | BR16 | cancel draft, approved | `assessment-cancel.api-spec.ts` "draft", "approved"; `CancelAssessmentDialog.test.tsx` "replacement draft", "neither text"; `AssessmentEditorPage.test.tsx` "Cancel assessment" | – |
+| AC-006-US6-03 | US6 | – | final | `assessment-cancel.api-spec.ts` "after cancel", "no delete"; `AssessmentEditorPage.test.tsx` "no action left", "no Cancel assessment" | – |
+| AC-006-US6-04 | US6 | BR21 | pending approval | `assessment-cancel.api-spec.ts` "pending", "after withdrawal"; `AssessmentEditorPage.test.tsx` "no Cancel assessment" | – |
+| AC-006-US6-05 | US6 | BR16 | reason, roles | `assessment-cancel.api-spec.ts` "400", "403"; `CancelAssessmentDialog.test.tsx`; `AssessmentEditorPage.test.tsx` "supporting lecturer" | – |
 | AC-006-US6-06 | US6 | BR4 | attempts in progress | `assessment-cancel.api-spec.ts` "not refused with an attempt in progress"; `CancelAssessmentDialog.test.tsx`; the cancellation of the attempts: tests of feature 007 | – |
 
 ### 007 Exam taking

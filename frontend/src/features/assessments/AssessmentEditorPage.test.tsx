@@ -264,4 +264,50 @@ describe('AssessmentEditorPage', () => {
 
     await waitFor(() => expect(http.post).toHaveBeenCalledWith('/assessments/a2/return-to-draft'));
   });
+
+  it.each([
+    ['draft', assessment()],
+    ['approved', midterm({ status: 'approved' })],
+    ['published', assessment({ status: 'published' })],
+  ])(
+    'AC-006-US6-02 AC-006-US6-01 renders "Cancel assessment" for the responsible lecturer in the state %s',
+    async (_state, detail) => {
+      renderEditor(detail);
+      await screen.findByRole('heading', { level: 1, name: detail.title });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel assessment' }));
+
+      expect(await screen.findByRole('dialog', { name: 'Cancel assessment' })).toBeInTheDocument();
+    },
+  );
+
+  it.each([
+    ['pending', midterm({ status: 'pending_approval', approvals: [approval()] })],
+    ['cancelled', assessment({ status: 'cancelled' })],
+  ])(
+    'AC-006-US6-04 AC-006-US6-03 renders no "Cancel assessment" in the state %s',
+    async (_state, detail) => {
+      renderEditor(detail);
+      await screen.findByRole('heading', { level: 1, name: detail.title });
+
+      expect(screen.queryByRole('button', { name: 'Cancel assessment' })).not.toBeInTheDocument();
+    },
+  );
+
+  it('AC-006-US6-05 never renders "Cancel assessment" for a supporting lecturer', async () => {
+    renderEditor(assessment({ status: 'published', myClassRole: 'supporting' }));
+    await pageLoaded();
+
+    expect(screen.queryByRole('button', { name: 'Cancel assessment' })).not.toBeInTheDocument();
+  });
+
+  it('AC-006-US6-03 shows a cancelled assessment with no action left', async () => {
+    renderEditor(assessment({ status: 'cancelled' }));
+    await pageLoaded();
+
+    expect(
+      screen.getByText('This assessment is cancelled. Nothing can be changed.'),
+    ).toBeInTheDocument();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
 });

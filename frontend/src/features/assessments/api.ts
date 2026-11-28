@@ -740,3 +740,18 @@ export function useRecordExamWindow() {
     },
   });
 }
+
+// --- Feature 006 US6: cancellation ---
+
+export function useCancelAssessment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ assessmentId, reason }: { assessmentId: string; reason: string }) => {
+      const res = await http.post<AssessmentDetail>(`/assessments/${assessmentId}/cancel`, {
+        reason,
+      });
+      return res.data;
+    },
+    onSuccess: (data) => setAssessment(qc, data),
+  });
+}
