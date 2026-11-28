@@ -153,4 +153,51 @@ describe('AttemptsService', () => {
       expect(page).toMatchObject({ page: 1, limit: 100, total: page.items.length });
     });
   });
+
+  describe('saveResponse', () => {
+    const sitting = async () => {
+      const { user, enrollment } = await student();
+      const assessment = await createPublishedAssessment(prisma, { classId });
+      const attempt = await createAttempt(prisma, {
+        enrollmentId: enrollment.id,
+        assessmentId: assessment.id,
+      });
+      const [item] = assessment.assessment_items;
+      const options = item.question_versions.question_options.map(({ id }) => id);
+      const save = (revision: number, selectedOptionId: string) =>
+        service.saveResponse(attempt.id, item.id, { revision, selectedOptionId }, user);
+      return { attempt, item, options, save };
+    };
+
+    it('AC-007-US2-01 applied: the stored answer with its revision, the deadline and the server time', async () => {
+      const { attempt, item, options, save } = await sitting();
+      await expect(save(1, options[0])).resolves.toEqual({
+        itemId: item.id,
+        applied: true,
+        revision: 1,
+        selectedOptionId: options[0],
+        textAnswer: null,
+        savedAt: expect.any(Date),
+        deadlineAt: attempt.deadline_at,
+        serverNow: expect.any(Date),
+      });
+    });
+
+    it('AC-007-US2-10 ignored: an older revision answers the stored answer', async () => {
+      const { options, save } = await sitting();
+      await save(4, options[1]);
+      await expect(save(2, options[0])).resolves.toMatchObject({
+        applied: false,
+        revision: 4,
+        selectedOptionId: options[1],
+      });
+    });
+
+    it('AC-007-US2-04 attempt closed: the rule of the database is left to the error filter', async () => {
+      const { attempt, options, save } = await sitting();
+      await prisma.$executeRaw`UPDATE attempts SET status = 'submitted' WHERE id = ${attempt.id}::uuid`;
+      const error = await save(1, options[0]).catch((caught) => caught);
+      expect(ruleIdOf(error)).toBe('responses_attempt_open');
+    });
+  });
 });

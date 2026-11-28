@@ -1,9 +1,10 @@
-import { Controller, Get, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Put, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { CurrentUser, Roles } from '../auth/decorators.js';
 import { notAllowed } from '../common/api-error.js';
 import { AttemptsService } from './attempts.service.js';
 import { ListMyAssessmentsDto } from './dto/list-my-assessments.dto.js';
+import { SaveResponseDto } from './dto/save-response.dto.js';
 
 /** An id that is not a UUID answers 403, as an unknown assessment or attempt does. */
 const Id = (name: string) =>
@@ -39,5 +40,15 @@ export class AttemptsController {
   @Get('attempts/:attemptId')
   get(@Id('attemptId') attemptId: string, @CurrentUser() user: CurrentUser) {
     return this.attempts.get(attemptId, user);
+  }
+
+  @Put('attempts/:attemptId/responses/:itemId')
+  saveResponse(
+    @Id('attemptId') attemptId: string,
+    @Id('itemId') itemId: string,
+    @Body() body: SaveResponseDto,
+    @CurrentUser() user: CurrentUser,
+  ) {
+    return this.attempts.saveResponse(attemptId, itemId, body, user);
   }
 }

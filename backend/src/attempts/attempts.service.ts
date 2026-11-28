@@ -16,7 +16,7 @@ import { BankPolicy } from '../policy/bank-policy.service.js';
 import { DbClock } from '../prisma/db-clock.js';
 import { ruleIdOf } from '../prisma/db-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { insertAttempt } from './attempt-statements.js';
+import { insertAttempt, upsertResponse } from './attempt-statements.js';
 import {
   buildAttemptView,
   buildConfirmation,
@@ -27,6 +27,7 @@ import {
   type StudentAssessment,
 } from './attempt-views.js';
 import type { ListMyAssessmentsDto } from './dto/list-my-assessments.dto.js';
+import type { SaveResponseDto } from './dto/save-response.dto.js';
 
 type Student = Pick<CurrentUser, 'id'>;
 
@@ -99,6 +100,38 @@ export class AttemptsService {
     return attempt.status === 'in_progress'
       ? buildAttemptView(this.prisma, attempt, attempt.now)
       : buildConfirmation(this.prisma, attempt, attempt.now);
+  }
+
+  /**
+   * Plan D4: S2 alone, outside any transaction. A revision that is not higher than the stored
+   * one changes nothing and is answered with the stored answer (`applied: false`); the rules
+   * of `responses_guard` (attempt closed, deadline passed, wrong item or option) answer 409.
+   */
+  async saveResponse(attemptId: string, itemId: string, dto: SaveResponseDto, student: Student) {
+    const attempt = await this.findOwnAttempt(attemptId, student);
+    const answer = {
+      selectedOptionId: dto.selectedOptionId ?? null,
+      textAnswer: dto.textAnswer ?? null,
+    };
+    const saved = await upsertResponse(this.prisma, attemptId, itemId, answer, dto.revision);
+    const stored =
+      saved ??
+      (await this.prisma.responses.findUniqueOrThrow({
+        where: {
+          attempt_id_assessment_item_id: { attempt_id: attemptId, assessment_item_id: itemId },
+        },
+        select: { selected_option_id: true, text_answer: true, revision: true, saved_at: true },
+      }));
+    return {
+      itemId,
+      applied: saved !== undefined,
+      revision: stored.revision,
+      selectedOptionId: stored.selected_option_id,
+      textAnswer: stored.text_answer,
+      savedAt: stored.saved_at,
+      deadlineAt: attempt.deadline_at,
+      serverNow: attempt.now,
+    };
   }
 
   /**

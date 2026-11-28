@@ -461,8 +461,9 @@ export const publishedAssessmentInclude = {
  * clock), 20 minutes, three items worth 2 marks: single choice (four options), true/false and
  * fill in the blank. `singleChoiceItems: n` builds n single-choice items of four options
  * instead; `multipleChoiceItem` adds a multiple-answers item with four options, two of them
- * correct. The author is the responsible lecturer of the class (a new lecturer when the class
- * has none) and a second lecturer approves the versions. Not for a midterm or final exam:
+ * correct. The questions go into the first bank of the course (a new one when it has none);
+ * their author is the responsible lecturer of the class (a new lecturer when the class has
+ * none) and a second lecturer approves the versions. Not for a midterm or final exam:
  * those need an approval, see `createApprovedExam`.
  */
 export async function createPublishedAssessment(
@@ -491,7 +492,12 @@ export async function createPublishedAssessment(
   });
   const authorId = responsible?.lecturer_id ?? (await createUser(db, { roles: ['LECTURER'] })).id;
   const reviewerId = (await createUser(db, { roles: ['LECTURER'] })).id;
-  const bank = await createQuestionBank(db, { courseId: klass.course_id, createdBy: authorId });
+  // One bank per course, so that many assessments do not add many banks to the lists of 005.
+  const bank =
+    (await db.question_banks.findFirst({
+      where: { course_id: klass.course_id },
+      orderBy: { id: 'asc' },
+    })) ?? (await createQuestionBank(db, { courseId: klass.course_id, createdBy: authorId }));
   const types: question_type[] = options.singleChoiceItems
     ? Array.from({ length: options.singleChoiceItems }, () => 'single_choice')
     : ['single_choice', 'true_false', 'fill_blank'];

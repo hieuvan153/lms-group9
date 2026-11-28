@@ -103,4 +103,31 @@ describe('the order of questions and options (decision C18)', () => {
     ]);
     expect(keysOf(view)).not.toContain('position');
   });
+
+  it('AC-007-US1-15 an option saved by its id is stored and returned by that id, whatever its place', async () => {
+    const view = (await first.session.post(`/api/assessments/${assessment.id}/attempts`)).body.data;
+    const [shownFirst] = view.items as ViewItem[];
+    const [option] = shownFirst.options;
+    await first.session
+      .put(`/api/attempts/${view.attempt.id}/responses/${shownFirst.itemId}`, {
+        revision: 1,
+        selectedOptionId: option.id,
+      })
+      .expect(200);
+    const read = (await first.session.get(`/api/attempts/${view.attempt.id}`).expect(200)).body
+      .data;
+    expect(read.responses).toEqual([
+      expect.objectContaining({ itemId: shownFirst.itemId, selectedOptionId: option.id }),
+    ]);
+    const stored = await prisma.responses.findUniqueOrThrow({
+      where: {
+        attempt_id_assessment_item_id: {
+          attempt_id: view.attempt.id,
+          assessment_item_id: shownFirst.itemId,
+        },
+      },
+      include: { question_options: { select: { content: true } } },
+    });
+    expect(stored.question_options?.content).toBe(option.content);
+  });
 });
