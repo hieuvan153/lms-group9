@@ -97,4 +97,17 @@ describe('toApiError', () => {
     expect(result?.message).toBe('The change was refused by rule "example_rule".');
     expect(toApiError(new Error('Ordinary error'))).toBeUndefined();
   });
+
+  it('returns 400 validation_failed for a text that holds the NUL character (SQLSTATE 22021)', () => {
+    const result = toApiError(
+      wrapped({
+        originalCode: '22021',
+        originalMessage: 'invalid byte sequence for encoding "UTF8": 0x00',
+      }),
+    );
+    expect(result?.getStatus()).toBe(400);
+    expect(result?.code).toBe('validation_failed');
+    expect(result?.message).toBe('A text cannot contain the NUL character.');
+    expect(ruleIdOf(wrapped({ originalCode: '22021' }))).toBeUndefined();
+  });
 });
