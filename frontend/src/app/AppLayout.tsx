@@ -13,6 +13,7 @@ export const AppLayout: React.FC = () => {
 
   const isMaterialsRoute = location.pathname.includes('/materials');
   const isRosterRoute = location.pathname.includes('/roster') || Boolean(params.classId);
+  const isAssessmentsRoute = location.pathname.startsWith('/my-assessments');
   const isAccountsRoute =
     location.pathname.startsWith('/accounts') || location.pathname.startsWith('/admin/users');
 
@@ -43,7 +44,9 @@ export const AppLayout: React.FC = () => {
       breadcrumb = 'Administration / Classes';
     }
   } else {
-    if (isMaterialsRoute) {
+    if (isAssessmentsRoute) {
+      breadcrumb = 'Home / Assessments';
+    } else if (isMaterialsRoute) {
       breadcrumb = 'My classes / Class / Materials';
     } else if (isRosterRoute) {
       breadcrumb = 'My classes / Class / Roster';
@@ -53,10 +56,13 @@ export const AppLayout: React.FC = () => {
   }
 
   const isAdmin = roleView === 'ADMIN';
+  const isStudent = roleView === 'STUDENT';
 
   const handleRoleChange = (nextRole: RoleType) => {
     setRoleView(nextRole);
     if (nextRole !== 'ADMIN' && isAccountsRoute) {
+      navigate('/classes');
+    } else if (nextRole !== 'STUDENT' && isAssessmentsRoute) {
       navigate('/classes');
     } else if (nextRole === 'STUDENT' && location.pathname.includes('/roster') && params.classId) {
       navigate(`/classes/${params.classId}/materials`);
@@ -95,25 +101,45 @@ export const AppLayout: React.FC = () => {
             {/* WORKSPACE: Displayed for Lecturer & Student, NOT for Admin */}
             {!isAdmin && (
               <div>
-                <div className="text-[11px] font-semibold text-white/50 uppercase tracking-wider px-3 mb-1.5">
+                <div className="text-xs font-semibold text-white/75 uppercase tracking-wider px-3 mb-1.5">
                   Workspace
                 </div>
-                <NavLink
-                  to="/classes"
-                  end
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
-                      isActive && !isRosterRoute
-                        ? 'bg-[#912240] text-white shadow-xs'
-                        : 'text-white/80 hover:text-white hover:bg-white/10'
-                    }`
-                  }
-                >
-                  <svg className="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                  </svg>
-                  <span>My classes</span>
-                </NavLink>
+                <div className="space-y-1">
+                  <NavLink
+                    to="/classes"
+                    end
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                        isActive && !isRosterRoute
+                          ? 'bg-[#912240] text-white shadow-xs'
+                          : 'text-white/80 hover:text-white hover:bg-white/10'
+                      }`
+                    }
+                  >
+                    <svg className="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <span>My classes</span>
+                  </NavLink>
+
+                  {isStudent && (
+                    <NavLink
+                      to="/my-assessments"
+                      className={({ isActive }) =>
+                        `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                          isActive
+                            ? 'bg-[#912240] text-white shadow-xs'
+                            : 'text-white/80 hover:text-white hover:bg-white/10'
+                        }`
+                      }
+                    >
+                      <svg className="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                      </svg>
+                      <span>Assessments</span>
+                    </NavLink>
+                  )}
+                </div>
               </div>
             )}
 

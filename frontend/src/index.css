@@ -18,14 +18,16 @@
   --muted: #6B7280;
   --white: #FFFFFF;
   
-  --status-active-bg: #DBF5E7;
-  --status-active-text: #009D57;
-  --status-suspended-bg: #FEF3E2;
-  --status-suspended-text: #B45309;
-  --status-withdrawn-bg: #FFDCE4;
-  --status-withdrawn-text: #BA5974;
+  --status-active-bg: #E3F3E8;
+  --status-active-text: #1F6B3B;
+  --status-suspended-bg: #FCEBD3;
+  --status-suspended-text: #8A4B0B;
+  --status-info-bg: #E3ECF7;
+  --status-info-text: #1F4B7A;
+  --status-withdrawn-bg: #FFE4E8;
+  --status-withdrawn-text: #BE123C;
   --status-closed-bg: #F1F3F6;
-  --status-closed-text: #6B7280;
+  --status-closed-text: #4B5563;
 }
 
 *,
@@ -141,25 +143,33 @@ body {
   white-space: nowrap;
   flex-shrink: 0;
 }
-.badge-active {
-  background: #DBF5E7;
-  color: #009D57;
+.badge-active,
+.badge-open {
+  background: var(--status-active-bg);
+  color: var(--status-active-text);
 }
 .badge-closed {
-  background: #F1F3F6;
-  color: #6B7280;
+  background: var(--status-closed-bg);
+  color: var(--status-closed-text);
 }
-.badge-suspended {
-  background: #FEF3E2;
-  color: #B45309;
+.badge-suspended,
+.badge-warning {
+  background: var(--status-suspended-bg);
+  color: var(--status-suspended-text);
 }
-.badge-withdrawn {
-  background: #FFDCE4;
-  color: #BA5974;
+.badge-upcoming,
+.badge-info {
+  background: var(--status-info-bg);
+  color: var(--status-info-text);
+}
+.badge-withdrawn,
+.badge-cancelled {
+  background: var(--status-withdrawn-bg);
+  color: var(--status-withdrawn-text);
 }
 .badge-draft {
   background: #ECEFF3;
-  color: #6B7280;
+  color: var(--status-closed-text);
 }
 
 @layer base {

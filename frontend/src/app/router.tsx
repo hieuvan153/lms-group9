@@ -17,6 +17,10 @@ import { CoursesPage } from '../features/classes/CoursesPage';
 import { TeachingAssignmentsPage } from '../features/classes/TeachingAssignmentsPage';
 import { TermsPage } from '../features/classes/TermsPage';
 import { SyllabusPage } from '../features/materials/SyllabusPage';
+import {
+  attemptAppLayoutRoutes,
+  attemptStandaloneRoutes,
+} from '../features/attempts/routes';
 
 const classRoutes = [...classRoutesClasses, ...classRoutesMaterials];
 
@@ -35,6 +39,7 @@ export const router = createBrowserRouter([
             path: '/change-password',
             element: <ChangePasswordPage />,
           },
+          ...attemptStandaloneRoutes,
           {
             path: '/',
             element: <AppLayout />,
@@ -43,6 +48,7 @@ export const router = createBrowserRouter([
                 index: true,
                 element: <Navigate to="/classes" replace />,
               },
+              ...attemptAppLayoutRoutes,
               {
                 path: 'classes',
                 element: <MyClassesPage />,
