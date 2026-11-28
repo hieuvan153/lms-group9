@@ -15,7 +15,12 @@ import { NotAllowedPage } from '../../app/NotAllowedPage';
 import { ErrorBanner } from '../../shared/ui/FormField';
 import { getErrorMessage } from '../../shared/ui/format';
 
-const QUESTION_TYPES: QuestionType[] = ['single_choice', 'true_false', 'fill_blank'];
+const QUESTION_TYPES: QuestionType[] = [
+  'single_choice',
+  'multiple_choice',
+  'true_false',
+  'fill_blank',
+];
 
 function isForbidden(error: unknown): boolean {
   return error instanceof ApiError && error.status === 403;

@@ -4,7 +4,7 @@ import { ApiMeta, http } from '../../shared/api/http';
 
 export type BankPermission = 'use' | 'author' | 'manage';
 
-export type QuestionType = 'single_choice' | 'true_false' | 'fill_blank';
+export type QuestionType = 'single_choice' | 'multiple_choice' | 'true_false' | 'fill_blank';
 
 export type VersionStatus = 'draft' | 'approved' | 'retired';
 
@@ -109,6 +109,7 @@ export const PERMISSION_LABELS: Record<BankPermission, string> = {
 
 export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
   single_choice: 'Single choice',
+  multiple_choice: 'Multiple answers',
   true_false: 'True/false',
   fill_blank: 'Fill in the blank',
 };

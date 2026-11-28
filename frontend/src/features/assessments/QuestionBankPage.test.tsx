@@ -177,4 +177,26 @@ describe('QuestionBankPage', () => {
 
     expect(await screen.findByText('Access Denied (403)')).toBeInTheDocument();
   });
+
+  it('AC-005-US2-12 offers "Multiple answers" in the type filter and names the type in the list', async () => {
+    const multiple: QuestionSummary = {
+      ...draftQuestion,
+      id: 'q7',
+      topic: 'Scrum events',
+      questionType: 'multiple_choice',
+    };
+    answerGet('author', () =>
+      Promise.resolve({ data: [multiple], meta: { total: 1, page: 1, limit: 100 } }),
+    );
+    renderPage();
+
+    const row = await rowOf('Scrum events');
+    expect(within(row).getByText('Multiple answers')).toBeInTheDocument();
+
+    const filter = screen.getByRole('combobox', { name: 'Type' });
+    fireEvent.change(filter, { target: { value: 'multiple_choice' } });
+    await waitFor(() =>
+      expect(http.get).toHaveBeenCalledWith(expect.stringMatching(/type=multiple_choice/)),
+    );
+  });
 });

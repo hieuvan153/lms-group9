@@ -204,26 +204,33 @@ function AnswerKeyView({ version }: { version: QuestionVersion }) {
     );
   }
   return (
-    <ol className="m-0 p-0 list-none space-y-1.5">
-      {version.options.map((o) => (
-        <li
-          key={o.id}
-          className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-xs ${
-            o.isCorrect ? 'border-[#009D57]/30 bg-[#DBF5E7]/40' : 'border-[#EBE8E3]'
-          }`}
-        >
-          <span className="flex-shrink-0 w-5 text-gray-400 font-semibold">{o.position}.</span>
-          <span className="flex-1 min-w-0 text-gray-800 whitespace-pre-wrap break-words">
-            {o.content}
-          </span>
-          {o.isCorrect && (
-            <span className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-[#009D57]">
-              <Check className="w-3.5 h-3.5" aria-hidden="true" />
-              Correct
+    <>
+      <ol className="m-0 p-0 list-none space-y-1.5">
+        {version.options.map((o) => (
+          <li
+            key={o.id}
+            className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-xs ${
+              o.isCorrect ? 'border-[#009D57]/30 bg-[#DBF5E7]/40' : 'border-[#EBE8E3]'
+            }`}
+          >
+            <span className="flex-shrink-0 w-5 text-gray-400 font-semibold">{o.position}.</span>
+            <span className="flex-1 min-w-0 text-gray-800 whitespace-pre-wrap break-words">
+              {o.content}
             </span>
-          )}
-        </li>
-      ))}
-    </ol>
+            {o.isCorrect && (
+              <span className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-[#009D57]">
+                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                Correct
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+      {version.questionType === 'multiple_choice' && (
+        <p className="m-0 mt-2 text-[11px] text-gray-500">
+          Full mark only when exactly the marked options are ticked.
+        </p>
+      )}
+    </>
   );
 }

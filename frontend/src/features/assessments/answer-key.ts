@@ -25,7 +25,11 @@ export interface AnswerKeyErrors {
   rows?: Record<number, string>;
 }
 
-export const MAX_OPTIONS = 10;
+/** The two types whose key is a list of options with correct marks. */
+export type ChoiceType = 'single_choice' | 'multiple_choice';
+
+/** 2 to 10 options for single choice, 2 to 5 for multiple answers (decided 22 Nov 2026, F4). */
+export const MAX_OPTIONS: Record<ChoiceType, number> = { single_choice: 10, multiple_choice: 5 };
 export const MAX_ANSWERS = 20;
 export const OPTION_TEXT_MAX = 5000;
 export const ANSWER_MAX = 500;
@@ -48,6 +52,7 @@ export function answerKeyOf(version: QuestionVersion): AnswerKeyValue {
   const base = emptyAnswerKey();
   switch (version.questionType) {
     case 'single_choice':
+    case 'multiple_choice':
       return {
         ...base,
         options: version.options.map((o) => ({ content: o.content, isCorrect: o.isCorrect })),
@@ -70,7 +75,7 @@ function hasErrors(errors: AnswerKeyErrors): boolean {
   return Boolean(errors.key) || Object.keys(errors.rows ?? {}).length > 0;
 }
 
-function validateOptions(options: OptionRow[]): AnswerKeyErrors {
+function validateOptions(type: ChoiceType, options: OptionRow[]): AnswerKeyErrors {
   const rows: Record<number, string> = {};
   options.forEach((o, i) => {
     const text = o.content.trim();
@@ -84,10 +89,12 @@ function validateOptions(options: OptionRow[]): AnswerKeyErrors {
   let key: string | undefined;
   if (options.length < 2) {
     key = 'Add at least two options.';
-  } else if (options.length > MAX_OPTIONS) {
-    key = `Use at most ${MAX_OPTIONS} options.`;
-  } else if (correct !== 1) {
+  } else if (options.length > MAX_OPTIONS[type]) {
+    key = `Use at most ${MAX_OPTIONS[type]} options.`;
+  } else if (type === 'single_choice' && correct !== 1) {
     key = 'Mark exactly one option as correct.';
+  } else if (type === 'multiple_choice' && correct === 0) {
+    key = 'Mark at least one option as correct.';
   }
   return { key, rows };
 }
@@ -119,7 +126,8 @@ export function validateAnswerKey(
   let errors: AnswerKeyErrors;
   switch (type) {
     case 'single_choice':
-      errors = validateOptions(value.options);
+    case 'multiple_choice':
+      errors = validateOptions(type, value.options);
       break;
     case 'true_false':
       errors = value.correctAnswer === null ? { key: 'Choose the correct answer.' } : {};
@@ -131,10 +139,23 @@ export function validateAnswerKey(
   return hasErrors(errors) ? errors : null;
 }
 
+/**
+ * The key kept when the type of a new question changes: single choice keeps no second correct
+ * mark of multiple answers, so that its radio buttons show what will be sent.
+ */
+export function keyForType(type: QuestionType, value: AnswerKeyValue): AnswerKeyValue {
+  const correct = value.options.filter((o) => o.isCorrect).length;
+  if (type === 'single_choice' && correct > 1) {
+    return { ...value, options: value.options.map((o) => ({ ...o, isCorrect: false })) };
+  }
+  return value;
+}
+
 /** Exactly the key fields of the type (contracts/api.md: any other key field is refused). */
 export function toAnswerKeyRequest(type: QuestionType, value: AnswerKeyValue): AnswerKeyRequest {
   switch (type) {
     case 'single_choice':
+    case 'multiple_choice':
       return {
         options: value.options.map((o) => ({ content: o.content.trim(), isCorrect: o.isCorrect })),
       };

@@ -16,6 +16,7 @@ import {
   AnswerKeyValue,
   answerKeyOf,
   emptyAnswerKey,
+  keyForType,
   toAnswerKeyRequest,
   validateAnswerKey,
 } from './answer-key';
@@ -28,7 +29,12 @@ import { getErrorMessage } from '../../shared/ui/format';
 
 const TOPIC_MAX = 150;
 const TEXT_MAX = 5000;
-const QUESTION_TYPES: QuestionType[] = ['single_choice', 'true_false', 'fill_blank'];
+const QUESTION_TYPES: QuestionType[] = [
+  'single_choice',
+  'multiple_choice',
+  'true_false',
+  'fill_blank',
+];
 
 function isForbidden(error: unknown): boolean {
   return error instanceof ApiError && error.status === 403;
@@ -274,7 +280,9 @@ function QuestionForm({ bankId, bank, question, latest, onReload }: QuestionForm
                 className="w-full"
                 value={questionType}
                 onChange={(e) => {
-                  setQuestionType(e.target.value as QuestionType);
+                  const next = e.target.value as QuestionType;
+                  setQuestionType(next);
+                  setAnswerKey((prev) => keyForType(next, prev));
                   setErrors((prev) => ({ ...prev, key: undefined }));
                 }}
               >

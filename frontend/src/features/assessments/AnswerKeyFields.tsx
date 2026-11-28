@@ -5,6 +5,7 @@ import {
   ANSWER_MAX,
   AnswerKeyErrors,
   AnswerKeyValue,
+  ChoiceType,
   MAX_ANSWERS,
   MAX_OPTIONS,
   OPTION_TEXT_MAX,
@@ -29,7 +30,8 @@ const ADD_BUTTON =
 export function AnswerKeyFields({ type, value, onChange, errors }: AnswerKeyFieldsProps) {
   switch (type) {
     case 'single_choice':
-      return <OptionFields value={value} onChange={onChange} errors={errors} />;
+    case 'multiple_choice':
+      return <OptionFields type={type} value={value} onChange={onChange} errors={errors} />;
     case 'true_false':
       return <TrueFalseFields value={value} onChange={onChange} errors={errors} />;
     case 'fill_blank':
@@ -39,15 +41,26 @@ export function AnswerKeyFields({ type, value, onChange, errors }: AnswerKeyFiel
 
 type FieldsProps = Omit<AnswerKeyFieldsProps, 'type'>;
 
-function OptionFields({ value, onChange, errors }: FieldsProps) {
+/** Single choice: one radio "Correct"; multiple answers: a check box "Correct" on every row. */
+function OptionFields({ type, value, onChange, errors }: FieldsProps & { type: ChoiceType }) {
   const ids = useId();
   const options = value.options;
+  const multiple = type === 'multiple_choice';
+  const max = MAX_OPTIONS[type];
 
   const setOptions = (next: AnswerKeyValue['options']) => onChange({ ...value, options: next });
   const setContent = (index: number, content: string) =>
     setOptions(options.map((o, i) => (i === index ? { ...o, content } : o)));
-  const markCorrect = (index: number) =>
-    setOptions(options.map((o, i) => ({ ...o, isCorrect: i === index })));
+  const markCorrect = (index: number, checked: boolean) =>
+    setOptions(
+      options.map((o, i) =>
+        multiple
+          ? i === index
+            ? { ...o, isCorrect: checked }
+            : o
+          : { ...o, isCorrect: i === index },
+      ),
+    );
   const remove = (index: number) => setOptions(options.filter((_, i) => i !== index));
   const add = () => setOptions([...options, { content: '', isCorrect: false }]);
 
@@ -55,7 +68,12 @@ function OptionFields({ value, onChange, errors }: FieldsProps) {
     <div>
       <span className={GROUP_LABEL}>Options</span>
       <p className="text-[11px] text-gray-500 mb-2">
-        2 to {MAX_OPTIONS} options. Mark the one correct option.
+        <span>
+          {multiple
+            ? 'Tick every correct option. A student gets the mark only by ticking exactly these.'
+            : 'Mark the one correct option.'}
+        </span>{' '}
+        <span>2 to {max} options.</span>
       </p>
       <ol className="m-0 p-0 list-none space-y-2">
         {options.map((o, i) => {
@@ -65,10 +83,10 @@ function OptionFields({ value, onChange, errors }: FieldsProps) {
               <div className="flex items-center gap-2">
                 <label className="flex-shrink-0 flex items-center gap-1.5 text-[11px] font-semibold text-gray-600 cursor-pointer">
                   <input
-                    type="radio"
+                    type={multiple ? 'checkbox' : 'radio'}
                     name={`${ids}-correct`}
                     checked={o.isCorrect}
-                    onChange={() => markCorrect(i)}
+                    onChange={(e) => markCorrect(i, e.target.checked)}
                     aria-label={`Option ${i + 1} is correct`}
                     className="accent-[#79152E]"
                   />
@@ -100,12 +118,7 @@ function OptionFields({ value, onChange, errors }: FieldsProps) {
         })}
       </ol>
       <div className="mt-2 flex items-center gap-3 flex-wrap">
-        <button
-          type="button"
-          onClick={add}
-          disabled={options.length >= MAX_OPTIONS}
-          className={ADD_BUTTON}
-        >
+        <button type="button" onClick={add} disabled={options.length >= max} className={ADD_BUTTON}>
           <Plus className="w-3.5 h-3.5" />
           Add option
         </button>

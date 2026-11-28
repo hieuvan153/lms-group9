@@ -197,4 +197,32 @@ describe('QuestionPage', () => {
       '/questions/q4/edit',
     );
   });
+
+  it('AC-005-US3-07 marks every correct option of a multiple-answers version and shows the note', async () => {
+    const multiple = version({
+      id: 'v7',
+      questionType: 'multiple_choice',
+      prompt: 'Which of these are Scrum events?',
+      options: [
+        { id: 'o1', position: 1, content: 'Sprint planning', isCorrect: true },
+        { id: 'o2', position: 2, content: 'Daily Scrum', isCorrect: true },
+        { id: 'o3', position: 3, content: 'Code freeze', isCorrect: false },
+      ],
+    });
+    answerGet(lecturerOne, 'manage', [multiple]);
+    renderPage();
+
+    const card = await versionCard(1);
+    expect(screen.getByText(/Multiple answers/)).toBeInTheDocument();
+    const options = within(card).getAllByRole('listitem');
+    expect(options.map((o) => o.textContent)).toEqual([
+      '1.Sprint planningCorrect',
+      '2.Daily ScrumCorrect',
+      '3.Code freeze',
+    ]);
+    expect(
+      within(card).getByText('Full mark only when exactly the marked options are ticked.'),
+    ).toBeInTheDocument();
+    expect(await within(card).findByRole('button', { name: 'Approve' })).toBeInTheDocument();
+  });
 });
