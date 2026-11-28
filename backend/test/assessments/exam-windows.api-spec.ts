@@ -172,6 +172,31 @@ describe('exam window (US-3.5, feature 006)', () => {
     });
   });
 
+  describe('at the same moment', () => {
+    it('AC-006-US4-01 two windows recorded at the same moment: each audit row names the window it replaced', async () => {
+      for (let round = 0; round < 10; round += 1) {
+        const exam = await midterm();
+        const [startsAt, endsAt] = around(exam);
+        const wider = [at(new Date(startsAt), -1), at(new Date(endsAt), 1)] as const;
+        await Promise.all([record(exam.id, startsAt, endsAt), record(exam.id, ...wider)]).then(
+          (responses) => responses.forEach(({ status }) => expect(status).toBe(200)),
+        );
+        const rows = await prisma.audit_logs.findMany({
+          where: { entity_id: exam.id, action: 'assessment.exam_window' },
+          orderBy: [{ occurred_at: 'asc' }, { id: 'asc' }],
+        });
+        expect(rows).toHaveLength(2);
+        expect(rows[0].old_data).toEqual({ window_starts_at: null, window_ends_at: null });
+        expect(rows[1].old_data).toEqual(rows[0].new_data);
+        const stored = await prisma.assessments.findUniqueOrThrow({ where: { id: exam.id } });
+        expect(rows[1].new_data).toEqual({
+          window_starts_at: stored.window_starts_at?.toISOString(),
+          window_ends_at: stored.window_ends_at?.toISOString(),
+        });
+      }
+    });
+  });
+
   describe('list', () => {
     it('AC-006-US4-06 the Admin lists the midterm and final exams of a class that are not cancelled, without questions (list)', async () => {
       const own = await scenario.newClass(scenario.responsible.user.id);

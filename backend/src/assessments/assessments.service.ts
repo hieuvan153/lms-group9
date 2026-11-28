@@ -417,16 +417,21 @@ export class AssessmentsService {
 
   /** `ck_assessments_in_window` refuses a window that does not contain the scheduled times. */
   async recordExamWindow(assessmentId: string, dto: RecordExamWindowDto, actor: AssessmentActor) {
-    const row = await this.prisma.assessments.findUnique({ where: { id: assessmentId } });
-    if (!row) throw notFound();
-    if (!isExam(row.purpose)) throw refuse('exam_window_exam_only');
-    if (row.status === 'published' || row.status === 'cancelled') {
-      throw refuse('exam_window_locked');
-    }
     const startsAt = new Date(dto.startsAt);
     const endsAt = new Date(dto.endsAt);
     const now = await this.clock.now();
     await this.prisma.transaction(async (tx) => {
+      // Locked, so that the audit row names the window this change replaces.
+      const [row] = await tx.$queryRaw<
+        Pick<assessments, 'status' | 'purpose' | 'window_starts_at' | 'window_ends_at'>[]
+      >`
+        SELECT status, purpose, window_starts_at, window_ends_at
+          FROM assessments WHERE id = ${assessmentId}::uuid FOR UPDATE`;
+      if (!row) throw notFound();
+      if (!isExam(row.purpose)) throw refuse('exam_window_exam_only');
+      if (row.status === 'published' || row.status === 'cancelled') {
+        throw refuse('exam_window_locked');
+      }
       const { count } = await tx.assessments.updateMany({
         where: { id: assessmentId, status: { in: ['draft', 'pending_approval', 'approved'] } },
         data: {
