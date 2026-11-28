@@ -47,8 +47,8 @@ The tester writes the table of cases of T005 and T010 from spec.md stories 1 and
 
 **Purpose**: reading the frozen key and the answers, used by every story
 
-- [ ] T003 Write the failing test `backend/src/results/grading-input.spec.ts`: `loadGradingInput(tx, attemptId)` returns one entry per item of the attempt's assessment with `itemId`, `maxMark` (Decimal), `versionId`, and the key of that version (`correctOptionId` for the choice types; `acceptedAnswers`, `caseSensitive`, `normalizeWhitespace` for fill in the blank), and the answer of the attempt for the item or `undefined`; after a version 2 of a question is approved with another correct option and version 1 is retired, the entry still carries version 1 and its key → verify: `npm test -- grading-input` fails because the module is missing
-- [ ] T004 Implement `loadGradingInput` in `backend/src/results/grading-input.ts` with the four reads of plan D3 step 3 (items with their version; correct options; accepted answers; responses), selecting only the named columns → verify: T003 passes
+- [x] T003 Write the failing test `backend/src/results/grading-input.spec.ts`: `loadGradingInput(tx, attemptId)` returns one entry per item of the attempt's assessment with `itemId`, `maxMark` (Decimal), `versionId`, and the key of that version (`correctOptionId` for the choice types; `acceptedAnswers`, `caseSensitive`, `normalizeWhitespace` for fill in the blank), and the answer of the attempt for the item or `undefined`; after a version 2 of a question is approved with another correct option and version 1 is retired, the entry still carries version 1 and its key → verify: `npm test -- grading-input` fails because the module is missing
+- [x] T004 Implement `loadGradingInput` in `backend/src/results/grading-input.ts` with the four reads of plan D3 step 3 (items with their version; correct options; accepted answers; responses), selecting only the named columns → verify: T003 passes
 
 ---
 
