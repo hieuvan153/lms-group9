@@ -109,13 +109,13 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ### Tests for User Story 2
 
-- [ ] T026 [P] [US2] Write `backend/test/assessments/assessment-publish.api-spec.ts`: responsible lecturer publishes a complete quiz → 200, `publishedBy`, `publishedAt` within 5 seconds of the database time and independent of any client value; supporting lecturer, lecturer of another class, student, Admin → 403; missing times or duration → 409 `ck_assessments_publish_ready`; no item → 409 `assessments_have_items`; unapproved midterm → 409 `assessments_need_approval`; closed class → 409 `assessments_class_closed`; second publication → 409 `assessments_status_transition` and unchanged `publishedAt`; after publication every change is refused: `PATCH` settings (409 `assessment_not_draft`), add, change, remove item (409 `assessment_items_locked`); one `notification_events` row (`assessment_change`, `payload.change` `published`) and one `notifications` row per student with an active enrollment, none for a suspended student or a lecturer; a version retired after publication is still the item's version with the same content; an add-item request sent in parallel with the publication ends either inside the published set or with 409 → verify: fails
+- [x] T026 [P] [US2] Write `backend/test/assessments/assessment-publish.api-spec.ts`: responsible lecturer publishes a complete quiz → 200, `publishedBy`, `publishedAt` within 5 seconds of the database time and independent of any client value; supporting lecturer, lecturer of another class, student, Admin → 403; missing times or duration → 409 `ck_assessments_publish_ready`; no item → 409 `assessments_have_items`; unapproved midterm → 409 `assessments_need_approval`; closed class → 409 `assessments_class_closed`; second publication → 409 `assessments_status_transition` and unchanged `publishedAt`; after publication every change is refused: `PATCH` settings (409 `assessment_not_draft`), add, change, remove item (409 `assessment_items_locked`); one `notification_events` row (`assessment_change`, `payload.change` `published`) and one `notifications` row per student with an active enrollment, none for a suspended student or a lecturer; a version retired after publication is still the item's version with the same content; an add-item request sent in parallel with the publication ends either inside the published set or with 409 → verify: fails
 - [ ] T027 [P] [US2] Write `e2e/tests/assessment-publish.spec.ts` from quickstart.md part B steps 1 to 4 and 8 → verify: fails
 
 ### Backend for User Story 2
 
-- [ ] T028 [US2] Implement `AssessmentsService.publish` (plan D5 steps 1, 2, 4, 5 in one `prisma.transaction`; step 3 comes with story 5) → verify: unit tests "publish", "pending exam → assessments_need_approval", "rollback leaves no notification" pass
-- [ ] T029 [US2] Add `POST /api/assessments/:assessmentId/publish` to `assessments.controller.ts` → verify: T026 passes
+- [x] T028 [US2] Implement `AssessmentsService.publish` (plan D5 steps 1, 2, 4, 5 in one `prisma.transaction`; step 3 comes with story 5) → verify: unit tests "publish", "pending exam → assessments_need_approval", "rollback leaves no notification" pass
+- [x] T029 [US2] Add `POST /api/assessments/:assessmentId/publish` to `assessments.controller.ts` → verify: T026 passes
 
 ### Frontend for User Story 2
 

@@ -111,4 +111,11 @@ export class AssessmentsController {
   ) {
     return this.assessments.removeItem(assessmentId, itemId, user);
   }
+
+  @Roles('LECTURER')
+  @Post('assessments/:assessmentId/publish')
+  @HttpCode(200)
+  publish(@Id('assessmentId') assessmentId: string, @CurrentUser() user: CurrentUser) {
+    return this.assessments.publish(assessmentId, user);
+  }
 }

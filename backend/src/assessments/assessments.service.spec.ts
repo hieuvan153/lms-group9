@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
+import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
 import { ConfigService } from '@nestjs/config';
 import { createApprovedExam, publishAssessment } from '../../test/helpers/factories.js';
 import { createAssessmentFixture } from '../../test/assessments/unit-fixture.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { AssessmentPolicy } from '../policy/assessment-policy.service.js';
 import { BankPolicy } from '../policy/bank-policy.service.js';
 import { ClassPolicy } from '../policy/class-policy.service.js';
@@ -16,12 +17,14 @@ type Fixture = Awaited<ReturnType<typeof createAssessmentFixture>>;
 describe('AssessmentsService', () => {
   const prisma = new PrismaService(new ConfigService({ DATABASE_URL: process.env.DATABASE_URL }));
   const clock = new DbClock(prisma);
+  const notifications = new NotificationsService();
   const service = new AssessmentsService(
     prisma,
     clock,
     new ClassPolicy(prisma, clock),
     new BankPolicy(prisma),
     new AssessmentPolicy(prisma),
+    notifications,
   );
   const page = { page: 1, limit: 20 };
   let f: Fixture;
@@ -307,6 +310,76 @@ describe('AssessmentsService', () => {
       await expect(service.reorderItems(assessment.id, [a, b, c], f.outsider)).rejects.toEqual(
         refused('not_allowed', 403),
       );
+    });
+  });
+
+  describe('publish', () => {
+    it('AC-006-US2-01 publish sets the publisher, notifies the active students and writes the audit row', async () => {
+      const quiz = await f.draft(1);
+      const published = await service.publish(quiz.id, f.responsible);
+      expect(published).toMatchObject({
+        status: 'published',
+        publishedBy: { id: f.responsible.id },
+        myClassRole: 'responsible',
+      });
+      expect(published.publishedAt).toBeInstanceOf(Date);
+      const events = await prisma.notification_events.findMany({
+        where: { entity_id: quiz.id },
+        include: { notifications: true },
+      });
+      expect(events.map(({ payload }) => payload)).toEqual([
+        expect.objectContaining({ change: 'published', classId: f.klass.id }),
+      ]);
+      expect(events[0].notifications.map(({ recipient_id }) => recipient_id)).toEqual([
+        f.student.id,
+      ]);
+      await expect(
+        prisma.audit_logs.findMany({ where: { entity_id: quiz.id } }),
+      ).resolves.toMatchObject([
+        {
+          action: 'assessment.publish',
+          actor_id: f.responsible.id,
+          old_data: { status: 'draft' },
+          new_data: { status: 'published' },
+        },
+      ]);
+      await expect(service.publish(quiz.id, f.responsible)).rejects.toEqual(
+        refused('assessments_status_transition'),
+      );
+      await expect(service.publish(quiz.id, f.supporting)).rejects.toEqual(
+        refused('not_allowed', 403),
+      );
+    });
+
+    it('AC-006-US2-05 pending exam → assessments_need_approval', async () => {
+      const exam = await f.draft(1, { purpose: 'midterm' });
+      await prisma.assessment_approvals.create({
+        data: { assessment_id: exam.id, requested_by: f.supporting.id },
+      });
+      await prisma.assessments.update({
+        where: { id: exam.id },
+        data: { status: 'pending_approval' },
+      });
+      await expect(service.publish(exam.id, f.responsible)).rejects.toEqual(
+        refused('assessments_need_approval'),
+      );
+    });
+
+    it('AC-006-US2-01 rollback leaves no notification when a later step of the publication fails', async () => {
+      const quiz = await f.draft(1);
+      const failure = new Error('later step failed');
+      const notify = jest.spyOn(notifications, 'notify').mockImplementationOnce(async (...args) => {
+        await NotificationsService.prototype.notify.apply(notifications, args);
+        throw failure;
+      });
+      await expect(service.publish(quiz.id, f.responsible)).rejects.toBe(failure);
+      notify.mockRestore();
+      await expect(
+        prisma.notification_events.count({ where: { entity_id: quiz.id } }),
+      ).resolves.toBe(0);
+      await expect(
+        prisma.assessments.findUniqueOrThrow({ where: { id: quiz.id } }),
+      ).resolves.toMatchObject({ status: 'draft', published_at: null });
     });
   });
 });

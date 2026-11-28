@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import { ApiError, notAllowed, notFound, ruleRefused } from '../common/api-error.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { AssessmentPolicy } from '../policy/assessment-policy.service.js';
 import { BankPolicy } from '../policy/bank-policy.service.js';
 import { ClassPolicy, type ClassRole, type PolicyUser } from '../policy/class-policy.service.js';
@@ -90,6 +91,7 @@ export class AssessmentsService {
     private readonly classes: ClassPolicy,
     private readonly banks: BankPolicy,
     private readonly leads: AssessmentPolicy,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** The class lecturer's role; 403 for anyone else, also for an unknown assessment. */
@@ -322,5 +324,60 @@ export class AssessmentsService {
       orderBy: { position: 'asc' },
     });
     return rows.map(toAssessmentItem);
+  }
+
+  /** The students with an active enrollment in the class (plan.md D5 step 4, D9). */
+  private async activeStudents(tx: Prisma.TransactionClient, classId: string) {
+    const rows = await tx.enrollments.findMany({
+      where: { class_id: classId, status: 'active' },
+      select: { student_id: true },
+    });
+    return rows.map(({ student_id }) => student_id);
+  }
+
+  /**
+   * One conditional update; the database refuses with the rule that fails and sets
+   * `published_at` (plan.md D5). Step 3, the original of a replacement, comes with story 5.
+   */
+  async publish(assessmentId: string, actor: AssessmentActor) {
+    await this.responsibleAccess(assessmentId, actor);
+    const now = await this.clock.now();
+    await this.prisma.transaction(async (tx) => {
+      const row = await tx.assessments.findUniqueOrThrow({ where: { id: assessmentId } });
+      const { count } = await tx.assessments.updateMany({
+        where: { id: assessmentId, status: { in: ['draft', 'approved'] } },
+        data: { status: 'published', published_by: actor.id, updated_at: now },
+      });
+      if (count === 0) {
+        throw refuseRule(
+          row.status === 'pending_approval'
+            ? 'assessments_need_approval'
+            : 'assessments_status_transition',
+        );
+      }
+      await this.notifications.notify(
+        tx,
+        {
+          eventType: 'assessment_change',
+          entityType: 'assessment',
+          entityId: assessmentId,
+          payload: {
+            change: 'published',
+            title: row.title,
+            classId: row.class_id,
+            openAt: row.open_at?.toISOString() ?? null,
+            closeAt: row.close_at?.toISOString() ?? null,
+            replacesAssessmentId: row.replaces_assessment_id,
+          },
+          actorId: actor.id,
+        },
+        await this.activeStudents(tx, row.class_id),
+      );
+      await auditAssessment(tx, actor, 'assessment.publish', assessmentId, {
+        old_data: { status: row.status },
+        new_data: { status: 'published' },
+      });
+    });
+    return this.detail(assessmentId, actor, 'responsible');
   }
 }
