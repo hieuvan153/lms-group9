@@ -448,4 +448,49 @@ describe('AssessmentsService', () => {
       );
     });
   });
+
+  describe('cancel', () => {
+    it('AC-006-US6-01 cancel a published assessment notifies the students and writes one audit row', async () => {
+      const quiz = await f.draft(1);
+      await publishAssessment(prisma, { assessmentId: quiz.id, publishedBy: f.responsible.id });
+      await expect(service.cancel(quiz.id, 'Wrong key', f.responsible)).resolves.toMatchObject({
+        status: 'cancelled',
+      });
+      const events = await prisma.notification_events.findMany({
+        where: { entity_id: quiz.id },
+        include: { notifications: true },
+      });
+      expect(events).toMatchObject([
+        { payload: { change: 'cancelled' }, notifications: [{ recipient_id: f.student.id }] },
+      ]);
+      await expect(
+        prisma.audit_logs.findMany({ where: { entity_id: quiz.id } }),
+      ).resolves.toMatchObject([
+        {
+          action: 'assessment.cancel',
+          old_data: { status: 'published' },
+          new_data: { status: 'cancelled' },
+          reason: 'Wrong key',
+        },
+      ]);
+      await expect(service.cancel(quiz.id, 'Again', f.responsible)).rejects.toEqual(
+        refused('assessments_status_transition'),
+      );
+    });
+
+    it('AC-006-US6-02 AC-006-US6-05 cancel a draft without a notification; others are refused', async () => {
+      const draft = await f.draft();
+      for (const user of [f.supporting, f.outsider, f.lead, f.student, f.admin]) {
+        await expect(service.cancel(draft.id, 'No', user)).rejects.toEqual(
+          refused('not_allowed', 403),
+        );
+      }
+      await expect(service.cancel(draft.id, 'Not needed', f.responsible)).resolves.toMatchObject({
+        status: 'cancelled',
+      });
+      await expect(
+        prisma.notification_events.count({ where: { entity_id: draft.id } }),
+      ).resolves.toBe(0);
+    });
+  });
 });

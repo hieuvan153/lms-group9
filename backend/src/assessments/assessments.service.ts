@@ -445,4 +445,43 @@ export class AssessmentsService {
       }),
     );
   }
+
+  /**
+   * Never refused because of attempts in progress: feature 007 acts on the state `cancelled`
+   * (plan.md D9). Students are notified only when the assessment was published.
+   */
+  async cancel(assessmentId: string, reason: string, actor: AssessmentActor) {
+    await this.responsibleAccess(assessmentId, actor);
+    const now = await this.clock.now();
+    await this.prisma.transaction(async (tx) => {
+      const row = await tx.assessments.findUniqueOrThrow({ where: { id: assessmentId } });
+      const cancellable = ['draft', 'approved', 'published'].includes(row.status);
+      const { count } = cancellable
+        ? await tx.assessments.updateMany({
+            where: { id: assessmentId, status: row.status },
+            data: { status: 'cancelled', updated_at: now },
+          })
+        : { count: 0 };
+      if (count === 0) throw refuseRule('assessments_status_transition');
+      await auditAssessment(tx, actor, 'assessment.cancel', assessmentId, {
+        old_data: { status: row.status },
+        new_data: { status: 'cancelled' },
+        reason,
+      });
+      if (row.status === 'published') {
+        await this.notifications.notify(
+          tx,
+          {
+            eventType: 'assessment_change',
+            entityType: 'assessment',
+            entityId: assessmentId,
+            payload: { change: 'cancelled', title: row.title, classId: row.class_id },
+            actorId: actor.id,
+          },
+          await this.activeStudents(tx, row.class_id),
+        );
+      }
+    });
+    return this.detail(assessmentId, actor, 'responsible');
+  }
 }

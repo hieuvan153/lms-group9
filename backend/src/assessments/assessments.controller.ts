@@ -15,6 +15,7 @@ import { CurrentUser, Roles } from '../auth/decorators.js';
 import { notAllowed, notFound } from '../common/api-error.js';
 import { AssessmentsService } from './assessments.service.js';
 import { AddAssessmentItemDto } from './dto/add-assessment-item.dto.js';
+import { CancelAssessmentDto } from './dto/cancel-assessment.dto.js';
 import { CreateAssessmentDto } from './dto/create-assessment.dto.js';
 import { ListAssessmentsDto } from './dto/list-assessments.dto.js';
 import { RecordExamWindowDto } from './dto/record-exam-window.dto.js';
@@ -121,6 +122,17 @@ export class AssessmentsController {
   @HttpCode(200)
   publish(@Id('assessmentId') assessmentId: string, @CurrentUser() user: CurrentUser) {
     return this.assessments.publish(assessmentId, user);
+  }
+
+  @Roles('LECTURER')
+  @Post('assessments/:assessmentId/cancel')
+  @HttpCode(200)
+  cancel(
+    @Id('assessmentId') assessmentId: string,
+    @Body() body: CancelAssessmentDto,
+    @CurrentUser() user: CurrentUser,
+  ) {
+    return this.assessments.cancel(assessmentId, body.reason, user);
   }
 
   @Roles('ADMIN')

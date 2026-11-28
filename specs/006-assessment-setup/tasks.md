@@ -216,11 +216,11 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ### Tests for User Story 6
 
-- [ ] T052 [P] [US6] Write `backend/test/assessments/assessment-cancel.api-spec.ts`: responsible lecturer cancels a published assessment with a reason → `cancelled`, notification rows (`payload.change` `cancelled`) for the active students, exactly one `audit_logs` row `assessment.cancel` for the assessment, with the reason; a published assessment that has an `in_progress` attempt row (inserted with SQL) is cancelled all the same (200, never refused); a `submitted` attempt row (inserted and submitted with SQL) is unchanged; no assertion on the `in_progress` row after the cancellation (feature 007 cancels it and tests that); cancel a draft and an approved exam → `cancelled`, no notification; cancel a pending exam → 409 `assessments_status_transition`, and after a withdrawal → `cancelled`; cancel twice → 409; empty reason → 400; supporting lecturer, student, Admin → 403; publish, patch, submit on a cancelled assessment → 409; `DELETE FROM assessments` by direct statement → `assessments_no_delete` → verify: fails
+- [x] T052 [P] [US6] Write `backend/test/assessments/assessment-cancel.api-spec.ts`: responsible lecturer cancels a published assessment with a reason → `cancelled`, notification rows (`payload.change` `cancelled`) for the active students, exactly one `audit_logs` row `assessment.cancel` for the assessment, with the reason; a published assessment that has an `in_progress` attempt row (inserted with SQL) is cancelled all the same (200, never refused); a `submitted` attempt row (inserted and submitted with SQL) is unchanged; no assertion on the `in_progress` row after the cancellation (feature 007 cancels it and tests that); cancel a draft and an approved exam → `cancelled`, no notification; cancel a pending exam → 409 `assessments_status_transition`, and after a withdrawal → `cancelled`; cancel twice → 409; empty reason → 400; supporting lecturer, student, Admin → 403; publish, patch, submit on a cancelled assessment → 409; `DELETE FROM assessments` by direct statement → `assessments_no_delete` → verify: fails
 
 ### Backend for User Story 6
 
-- [ ] T053 [US6] Implement `AssessmentsService.cancel` (plan D9), `backend/src/assessments/dto/cancel-assessment.dto.ts` (`reason` 1–500 after trimming) and `POST /api/assessments/:assessmentId/cancel` in `assessments.controller.ts` → verify: T052 passes
+- [x] T053 [US6] Implement `AssessmentsService.cancel` (plan D9), `backend/src/assessments/dto/cancel-assessment.dto.ts` (`reason` 1–500 after trimming) and `POST /api/assessments/:assessmentId/cancel` in `assessments.controller.ts` → verify: T052 passes
 
 ### Frontend for User Story 6
 
