@@ -48,7 +48,7 @@ describe('finalization at the same moment (US-4.4, NFR4)', () => {
     expect(await confirmations(attemptId)).toBe(1);
   };
 
-  it('AC-007-US3-05 two submissions and the job on an attempt before its deadline', async () => {
+  it('AC-007-US3-05 two submissions at once before the deadline, while a run of the job leaves the attempt alone', async () => {
     const assessment = await exam.publish({ maxAttempts: 100, singleChoiceItems: 1 });
     for (let round = 0; round < REPEAT; round += 1) {
       await race(await start(assessment.id), 'submitted');

@@ -92,6 +92,24 @@ describe('submit an attempt (US-4.4)', () => {
     ]);
   });
 
+  it('AC-007-US3-01 answeredCount: a text that is not null counts as an answer, also an empty or blank one', async () => {
+    const { student, assessment, attemptId, submit } = await sitting();
+    const [, , fillBlank] = assessment.assessment_items;
+    for (const [revision, textAnswer] of [
+      [1, ''],
+      [2, '   '],
+    ] as const) {
+      const { body } = await student.session
+        .put(`/api/attempts/${attemptId}/responses/${fillBlank.id}`, { revision, textAnswer })
+        .expect(200);
+      expect(body.data).toMatchObject({ applied: true, textAnswer });
+    }
+    expect((await submit().expect(200)).body.data).toMatchObject({
+      answeredCount: 1,
+      itemCount: 3,
+    });
+  });
+
   it('AC-007-US3-08 confirmation without items: a GET after the submission shows no question', async () => {
     const { student, attemptId, submit } = await sitting();
     const confirmation = (await submit().expect(200)).body.data;

@@ -11,7 +11,7 @@ import { Injectable } from '@nestjs/common';
 import type { CurrentUser } from '../auth/current-user.js';
 import { notAllowed, ruleRefused } from '../common/api-error.js';
 import type { Page } from '../common/pagination.js';
-import type { Prisma, assessment_status } from '../generated/prisma/client.js';
+import type { Prisma, assessment_status, enrollment_status } from '../generated/prisma/client.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { BankPolicy } from '../policy/bank-policy.service.js';
 import { DbClock } from '../prisma/db-clock.js';
@@ -29,6 +29,7 @@ import {
 import {
   buildAttemptView,
   buildConfirmation,
+  readResponses,
   studentAssessmentSelect,
   toStudentAssessment,
   type AttemptRow,
@@ -120,9 +121,12 @@ export class AttemptsService {
    * only when S2 wrote the row, S6 in the same transaction; a refusal of S6 undoes S2.
    */
   async saveResponse(attemptId: string, itemId: string, dto: SaveResponseDto, student: Student) {
-    const attempt = await this.findOwnAttempt(attemptId, student);
-    // No database rule ties a running attempt to the state of its assessment (plan D11).
-    if (attempt.assessment_status === 'cancelled') {
+    // A finalized attempt is refused by responses_guard (responses_attempt_open), also when its
+    // assessment was cancelled later. No database rule ties a running attempt to the state of
+    // its assessment (plan D11): such an attempt is cancelled here and the save refused.
+    const attempt = await this.readOwnAttempt(attemptId, student);
+    if (attempt.status === 'in_progress' && attempt.assessment_status === 'cancelled') {
+      await cancelForCancelledAssessment(this.prisma, attemptId);
       throw ruleRefused('attempt_assessment_cancelled', 'This assessment was cancelled.');
     }
     const answer = {
@@ -135,20 +139,23 @@ export class AttemptsService {
       ? await this.prisma.transaction(async (tx) => {
           const row = await upsertResponse(tx, attemptId, itemId, answer, dto.revision);
           if (row) await replaceResponseOptions(tx, attemptId, itemId, optionIds);
-          return row && { ...row, selectedOptionIds: [...optionIds] };
+          return row && { ...row, selected_option_ids: [...optionIds] };
         })
       : await upsertResponse(this.prisma, attemptId, itemId, answer, dto.revision);
-    const stored = saved ?? (await this.storedResponse(attemptId, itemId));
+    // The stored answer, its options and the time of the read come from one statement.
+    const [stored] = saved ? [] : await readResponses(this.prisma, attemptId, itemId);
+    const current = saved ?? stored;
     return {
       itemId,
       applied: saved !== undefined,
-      revision: stored.revision,
-      selectedOptionId: stored.selected_option_id,
-      textAnswer: stored.text_answer,
-      selectedOptionIds: 'selectedOptionIds' in stored ? stored.selectedOptionIds : [],
-      savedAt: stored.saved_at,
+      revision: current.revision,
+      selectedOptionId: current.selected_option_id,
+      textAnswer: current.text_answer,
+      selectedOptionIds: 'selected_option_ids' in current ? current.selected_option_ids : [],
+      savedAt: current.saved_at,
       deadlineAt: attempt.deadline_at,
-      serverNow: attempt.now,
+      // The time of S2 itself when this request stored the answer, else of the read after it.
+      serverNow: saved ? saved.saved_at : stored.now,
     };
   }
 
@@ -291,22 +298,7 @@ export class AttemptsService {
     actorId: string | null,
   ) {
     if (!finalized.length) return;
-    const details = await tx.attempts.findMany({
-      where: { id: { in: finalized.map(({ id }) => id) } },
-      select: {
-        id: true,
-        enrollments: { select: { student_id: true, status: true } },
-        assessments: { select: { title: true, class_id: true } },
-      },
-    });
-    const responsible = await tx.teaching_assignments.findMany({
-      where: {
-        class_id: { in: details.map(({ assessments }) => assessments.class_id) },
-        teaching_role: 'responsible',
-        valid_to: null,
-      },
-      select: { class_id: true, lecturer_id: true },
-    });
+    const { details, responsible } = await this.finalizationContext(tx, finalized);
     for (const attempt of finalized) {
       const { enrollments, assessments } = details.find(({ id }) => id === attempt.id)!;
       const context = {
@@ -330,59 +322,78 @@ export class AttemptsService {
         [enrollments.student_id],
       );
       if (enrollments.status === 'active') continue;
-
-      await tx.audit_logs.create({
-        data: {
-          actor_id: null,
-          action: 'attempt.finalized_enrollment_inactive',
-          entity_type: 'attempt',
-          entity_id: attempt.id,
-          new_data: {
-            enrollment_id: attempt.enrollment_id,
-            enrollment_status: enrollments.status,
-            assessment_id: attempt.assessment_id,
-            attempt_status: attempt.status,
-          },
-        },
-      });
       const lecturer = responsible.find(({ class_id }) => class_id === assessments.class_id);
-      if (!lecturer) continue;
-      await this.notifications.notify(
-        tx,
-        {
-          eventType: 'assessment_change',
-          entityType: 'attempt',
-          entityId: attempt.id,
-          payload: {
-            change: 'enrollment_changed_during_attempt',
-            ...context,
-            studentId: enrollments.student_id,
-            attemptNo: attempt.attempt_no,
-            enrollmentStatus: enrollments.status,
-          },
-          actorId: null,
-        },
-        [lecturer.lecturer_id],
-      );
+      await this.recordInactiveEnrollment(tx, attempt, context, enrollments, lecturer?.lecturer_id);
     }
   }
 
-  /** The stored answer of one question, with its ticked options. */
-  private async storedResponse(attemptId: string, itemId: string) {
-    const row = await this.prisma.responses.findUniqueOrThrow({
-      where: {
-        attempt_id_assessment_item_id: { attempt_id: attemptId, assessment_item_id: itemId },
-      },
+  /** The student, enrollment status and assessment of each attempt, and the responsible lecturers. */
+  private async finalizationContext(
+    tx: Prisma.TransactionClient,
+    finalized: readonly FinalizedAttempt[],
+  ) {
+    const details = await tx.attempts.findMany({
+      where: { id: { in: finalized.map(({ id }) => id) } },
       select: {
-        selected_option_id: true,
-        text_answer: true,
-        revision: true,
-        saved_at: true,
-        response_options: { select: { option_id: true } },
+        id: true,
+        enrollments: { select: { student_id: true, status: true } },
+        assessments: { select: { title: true, class_id: true } },
       },
     });
-    const { response_options, ...stored } = row;
-    return { ...stored, selectedOptionIds: response_options.map(({ option_id }) => option_id) };
+    const responsible = await tx.teaching_assignments.findMany({
+      where: {
+        class_id: { in: details.map(({ assessments }) => assessments.class_id) },
+        teaching_role: 'responsible',
+        valid_to: null,
+      },
+      select: { class_id: true, lecturer_id: true },
+    });
+    return { details, responsible };
+  }
+
+  /**
+   * BR23 (decision C15): the audit row and, when the class has a responsible lecturer, a
+   * notification to that lecturer, for an attempt finalized while its enrollment was not active.
+   */
+  private async recordInactiveEnrollment(
+    tx: Prisma.TransactionClient,
+    attempt: FinalizedAttempt,
+    context: { title: string; classId: string; assessmentId: string },
+    enrollment: { student_id: string; status: enrollment_status },
+    lecturerId: string | undefined,
+  ) {
+    await tx.audit_logs.create({
+      data: {
+        actor_id: null,
+        action: 'attempt.finalized_enrollment_inactive',
+        entity_type: 'attempt',
+        entity_id: attempt.id,
+        new_data: {
+          enrollment_id: attempt.enrollment_id,
+          enrollment_status: enrollment.status,
+          assessment_id: attempt.assessment_id,
+          attempt_status: attempt.status,
+        },
+      },
+    });
+    if (!lecturerId) return;
+    await this.notifications.notify(
+      tx,
+      {
+        eventType: 'assessment_change',
+        entityType: 'attempt',
+        entityId: attempt.id,
+        payload: {
+          change: 'enrollment_changed_during_attempt',
+          ...context,
+          studentId: enrollment.student_id,
+          attemptNo: attempt.attempt_no,
+          enrollmentStatus: enrollment.status,
+        },
+        actorId: null,
+      },
+      [lecturerId],
+    );
   }
 
   private listedFor(student: Student): Prisma.assessmentsWhereInput {

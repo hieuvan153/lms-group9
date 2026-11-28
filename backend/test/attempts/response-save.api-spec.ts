@@ -9,6 +9,7 @@ import {
   codeOf,
   createExamClass,
   NOT_ALLOWED,
+  PASSWORD,
   pause,
   type ExamClass,
   type Student,
@@ -84,6 +85,10 @@ describe('answers saved with confirmation (US-4.3)', () => {
       serverNow: expect.any(String),
     });
     expect(Math.abs(new Date(body.data.savedAt).getTime() - now.getTime())).toBeLessThan(5000);
+    // serverNow is read with or after the save, never before it.
+    expect(new Date(body.data.serverNow).getTime()).toBeGreaterThanOrEqual(
+      new Date(body.data.savedAt).getTime(),
+    );
   });
 
   it('AC-007-US2-02 next GET: an option answer and a text answer are in the attempt after a reload', async () => {
@@ -127,9 +132,12 @@ describe('answers saved with confirmation (US-4.3)', () => {
   it('AC-007-US2-10 lower revision returns stored: the newer answer and its revision', async () => {
     const { save, single, optionsOf, attemptId } = await sitting();
     const [a, b] = optionsOf(single);
-    await save(single.id, { revision: 5, selectedOptionId: b }).expect(200);
+    const stored = await save(single.id, { revision: 5, selectedOptionId: b }).expect(200);
     const old = await save(single.id, { revision: 3, selectedOptionId: a }).expect(200);
     expect(old.body.data).toMatchObject({ applied: false, revision: 5, selectedOptionId: b });
+    expect(new Date(old.body.data.serverNow).getTime()).toBeGreaterThanOrEqual(
+      new Date(stored.body.data.serverNow).getTime(),
+    );
     expect(await storedOf(attemptId, single.id)).toMatchObject({
       revision: 5,
       selected_option_id: b,
@@ -177,6 +185,32 @@ describe('answers saved with confirmation (US-4.3)', () => {
     expect(codeOf(long)).toBe('validation_failed');
     await save(fillBlank.id, { revision: 1, textAnswer: 'x'.repeat(1000) }).expect(200);
     expect(await storedOf(attemptId, single.id)).toBeNull();
+  });
+
+  it('AC-007-US2-08 a text with the NUL character answers 400, so the client does not retry it', async () => {
+    const { save, fillBlank, attemptId } = await sitting();
+    const response = await save(fillBlank.id, { revision: 1, textAnswer: 'a\u0000' }).expect(400);
+    expect(codeOf(response)).toBe('validation_failed');
+    expect(await storedOf(attemptId, fillBlank.id)).toBeNull();
+  });
+
+  it('AC-007-US2-10 two tabs: the same revision with another answer is applied false, and the next revision wins', async () => {
+    const { student, save, read, single, optionsOf, attemptId } = await sitting();
+    const [a, b, c] = optionsOf(single);
+    const otherTab = await loginAs(app, student.user.email, PASSWORD);
+    await save(single.id, { revision: 1, selectedOptionId: a }).expect(200);
+    await save(single.id, { revision: 2, selectedOptionId: b }).expect(200);
+    const late = await save(single.id, { revision: 2, selectedOptionId: c }, otherTab).expect(200);
+    expect(late.body.data).toMatchObject({ applied: false, revision: 2, selectedOptionId: b });
+    const again = await save(single.id, { revision: 3, selectedOptionId: c }, otherTab).expect(200);
+    expect(again.body.data).toMatchObject({ applied: true, revision: 3, selectedOptionId: c });
+    expect((await read()).responses).toEqual([
+      expect.objectContaining({ itemId: single.id, selectedOptionId: c, revision: 3 }),
+    ]);
+    expect(await storedOf(attemptId, single.id)).toMatchObject({
+      revision: 3,
+      selected_option_id: c,
+    });
   });
 
   it('AC-007-US2-08 the rule ids of a wrong option, item or answer form, and nothing is stored', async () => {

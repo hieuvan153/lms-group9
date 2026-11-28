@@ -1,8 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import type { INestApplication } from '@nestjs/common';
+import { finalizeAttempt, upsertResponse } from '../../src/attempts/attempt-statements.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { createTestApp } from '../helpers/app.js';
 import { loginAs } from '../helpers/auth.js';
+import { holdTransaction, waitForLockWaiters } from '../helpers/locks.js';
 import { createExamClass, type ExamClass, type Student } from './helpers.js';
 
 const REPEAT = 20;
@@ -114,4 +116,67 @@ describe('saves at the same moment (US-4.3, BR7)', () => {
       }
     }
   }, 60_000);
+
+  it('AC-007-US2-10 two tabs: the same revision with two answers at once stores one, the other sees it', async () => {
+    const { attemptId, items } = await sitting();
+    for (const item of items) {
+      const [a, b] = item.question_versions.question_options.map(({ id }) => id);
+      const answers = await Promise.all([
+        save(attemptId, item.id, 1, a),
+        save(attemptId, item.id, 1, b),
+      ]);
+      expect(answers.map((answer) => answer.status)).toEqual([200, 200]);
+      const winner = answers.find((answer) => answer.body.data.applied)!;
+      const other = answers.find((answer) => !answer.body.data.applied)!;
+      expect(other.body.data).toMatchObject({
+        revision: 1,
+        selectedOptionId: winner.body.data.selectedOptionId,
+      });
+      expect(await storedOf(attemptId, item.id)).toMatchObject({
+        revision: 1,
+        selected_option_id: winner.body.data.selectedOptionId,
+      });
+    }
+  }, 60_000);
+
+  describe('save and submission in a forced order (the FOR SHARE lock of responses_guard)', () => {
+    const submit = (attemptId: string) =>
+      student.session.post(`/api/attempts/${attemptId}/submit`).then((response) => response);
+
+    it('AC-007-US3-06 finalization first: a save that waits for the finalization is refused and stores nothing', async () => {
+      const { attemptId, items } = await sitting(1);
+      const [item] = items;
+      const option = item.question_versions.question_options[0].id;
+      const held = await holdTransaction(prisma, (tx) => finalizeAttempt(tx, attemptId));
+      const saving = save(attemptId, item.id, 1, option).then((response) => response);
+      await waitForLockWaiters(prisma);
+      await held.commit();
+      const answer = await saving;
+      expect(answer.status).toBe(409);
+      expect(answer.body.error.code).toBe('responses_attempt_open');
+      expect(await prisma.responses.count({ where: { attempt_id: attemptId } })).toBe(0);
+    });
+
+    it('AC-007-US3-06 save first: a submission that waits for the save finalizes the attempt with that answer', async () => {
+      const { attemptId, items } = await sitting(1);
+      const [item] = items;
+      const option = item.question_versions.question_options[0].id;
+      const held = await holdTransaction(prisma, (tx) =>
+        upsertResponse(tx, attemptId, item.id, { selectedOptionId: option, textAnswer: null }, 1),
+      );
+      const submitting = submit(attemptId);
+      await waitForLockWaiters(prisma);
+      await held.commit();
+      const answer = await submitting;
+      expect(answer.status).toBe(200);
+      expect(answer.body.data).toMatchObject({
+        attempt: { status: 'submitted' },
+        answeredCount: 1,
+      });
+      const stored = await storedOf(attemptId, item.id);
+      const attempt = await prisma.attempts.findUniqueOrThrow({ where: { id: attemptId } });
+      expect(stored.selected_option_id).toBe(option);
+      expect(stored.saved_at.getTime()).toBeLessThanOrEqual(attempt.finalized_at!.getTime());
+    });
+  });
 });
