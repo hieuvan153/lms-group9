@@ -19,6 +19,27 @@ export const classes = {
   b: 'SE101-B',
 } as const;
 
+/** Seed question bank of feature 005 (data-model.md section 6): course SE101, L1 manage, L2 author. */
+export const banks = {
+  qb1: 'SE101 question bank',
+} as const;
+
+/**
+ * Seed questions of QB1 (feature 005, data-model.md section 6), each with its topic and the
+ * prompt of version 1. Q1 to Q3 are approved (author L2, reviewer L1); Q4 (by L2) and Q5 (by L1)
+ * are drafts.
+ */
+export const questions = {
+  q1: {
+    topic: 'Process models',
+    prompt: 'Which process model delivers the system in a series of increments?',
+  },
+  q2: { topic: 'Scrum', prompt: 'In Scrum, the Product Owner orders the product backlog.' },
+  q3: { topic: 'Scrum', prompt: 'The Scrum event held every working day is the daily ____.' },
+  q4: { topic: 'UML', prompt: 'Which UML diagram shows the order of messages between objects?' },
+  q5: { topic: 'Testing', prompt: 'A unit test checks the whole system in a real browser.' },
+} as const;
+
 /** The roster workbooks of the test plan, written by `npm run fixtures:rosters` in backend/. */
 export const rostersDir = path.join(__dirname, '..', 'fixtures', 'rosters');
 
