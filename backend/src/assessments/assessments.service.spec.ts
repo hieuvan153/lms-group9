@@ -382,4 +382,70 @@ describe('AssessmentsService', () => {
       ).resolves.toMatchObject({ status: 'draft', published_at: null });
     });
   });
+
+  describe('exam window', () => {
+    const HOUR = 60 * 60 * 1000;
+    const windowAround = (row: { open_at: Date | null; close_at: Date | null }) => ({
+      startsAt: new Date(row.open_at!.getTime() - HOUR).toISOString(),
+      endsAt: new Date(row.close_at!.getTime() + HOUR).toISOString(),
+    });
+
+    it('AC-006-US4-01 record stores the window with the Admin and writes the audit row', async () => {
+      const exam = await f.draft(1, { purpose: 'midterm' });
+      const window = windowAround(exam);
+      await expect(service.recordExamWindow(exam.id, window, f.admin)).resolves.toMatchObject({
+        assessmentId: exam.id,
+        windowStartsAt: new Date(window.startsAt),
+        windowEndsAt: new Date(window.endsAt),
+        recordedBy: { id: f.admin.id },
+      });
+      await expect(
+        prisma.audit_logs.findFirstOrThrow({
+          where: { entity_id: exam.id, action: 'assessment.exam_window' },
+        }),
+      ).resolves.toMatchObject({
+        new_data: { window_starts_at: window.startsAt, window_ends_at: window.endsAt },
+      });
+      await expect(service.listExamWindows(f.klass.id)).resolves.toEqual(
+        expect.arrayContaining([expect.objectContaining({ assessmentId: exam.id })]),
+      );
+    });
+
+    it('AC-006-US4-05 exam only: a weekly quiz gets no window; an unknown assessment or class is 404', async () => {
+      const quiz = await f.draft(1);
+      await expect(service.recordExamWindow(quiz.id, windowAround(quiz), f.admin)).rejects.toEqual(
+        refused('exam_window_exam_only'),
+      );
+      await expect(
+        service.recordExamWindow(randomUUID(), windowAround(quiz), f.admin),
+      ).rejects.toEqual(refused('not_found', 404));
+      await expect(service.listExamWindows(randomUUID())).rejects.toEqual(
+        refused('not_found', 404),
+      );
+    });
+
+    it('AC-006-US4-08 locked: a published exam keeps its window', async () => {
+      const exam = await createApprovedExam(prisma, {
+        classId: f.klass.id,
+        lecturerId: f.supporting.id,
+        leaderId: f.lead.id,
+        window: { recordedBy: f.admin.id },
+      });
+      await publishAssessment(prisma, { assessmentId: exam.id, publishedBy: f.responsible.id });
+      await expect(service.recordExamWindow(exam.id, windowAround(exam), f.admin)).rejects.toEqual(
+        refused('exam_window_locked'),
+      );
+    });
+
+    it('AC-006-US4-03 times outside: a window that does not contain the times is refused', async () => {
+      const exam = await f.draft(1, { purpose: 'final' });
+      const window = {
+        startsAt: new Date(exam.open_at!.getTime() + HOUR).toISOString(),
+        endsAt: new Date(exam.close_at!.getTime() + HOUR).toISOString(),
+      };
+      await expect(service.recordExamWindow(exam.id, window, f.admin)).rejects.toThrow(
+        /ck_assessments_in_window/,
+      );
+    });
+  });
 });

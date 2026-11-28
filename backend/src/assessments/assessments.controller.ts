@@ -12,11 +12,12 @@ import {
   Query,
 } from '@nestjs/common';
 import { CurrentUser, Roles } from '../auth/decorators.js';
-import { notAllowed } from '../common/api-error.js';
+import { notAllowed, notFound } from '../common/api-error.js';
 import { AssessmentsService } from './assessments.service.js';
 import { AddAssessmentItemDto } from './dto/add-assessment-item.dto.js';
 import { CreateAssessmentDto } from './dto/create-assessment.dto.js';
 import { ListAssessmentsDto } from './dto/list-assessments.dto.js';
+import { RecordExamWindowDto } from './dto/record-exam-window.dto.js';
 import { ReorderAssessmentItemsDto } from './dto/reorder-assessment-items.dto.js';
 import { UpdateAssessmentItemDto } from './dto/update-assessment-item.dto.js';
 import { UpdateAssessmentDto } from './dto/update-assessment.dto.js';
@@ -24,6 +25,9 @@ import { UpdateAssessmentDto } from './dto/update-assessment.dto.js';
 /** An id that is not a UUID answers 403, as an unknown class or assessment does. */
 export const Id = (name: string) =>
   Param(name, new ParseUUIDPipe({ exceptionFactory: () => notAllowed() }));
+/** On the Admin's window endpoints an unknown class or assessment answers 404 (plan.md D2). */
+const AdminId = (name: string) =>
+  Param(name, new ParseUUIDPipe({ exceptionFactory: () => notFound() }));
 
 /**
  * `AssessmentsController` of contracts/api.md. The role is checked here; the class role, the
@@ -117,5 +121,21 @@ export class AssessmentsController {
   @HttpCode(200)
   publish(@Id('assessmentId') assessmentId: string, @CurrentUser() user: CurrentUser) {
     return this.assessments.publish(assessmentId, user);
+  }
+
+  @Roles('ADMIN')
+  @Get('classes/:classId/exam-windows')
+  listExamWindows(@AdminId('classId') classId: string) {
+    return this.assessments.listExamWindows(classId);
+  }
+
+  @Roles('ADMIN')
+  @Put('assessments/:assessmentId/exam-window')
+  recordExamWindow(
+    @AdminId('assessmentId') assessmentId: string,
+    @Body() body: RecordExamWindowDto,
+    @CurrentUser() user: CurrentUser,
+  ) {
+    return this.assessments.recordExamWindow(assessmentId, body, user);
   }
 }

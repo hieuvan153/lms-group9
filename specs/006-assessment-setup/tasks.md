@@ -168,12 +168,12 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ### Tests for User Story 4
 
-- [ ] T042 [P] [US4] Write `backend/test/assessments/exam-windows.api-spec.ts`: Admin records a window on a draft midterm → 200 with `recordedBy`; lecturer then sets times outside → 409 `ck_assessments_in_window`, inside → 200; window that does not contain existing times → 409 `ck_assessments_in_window`; end not after start → 400; weekly quiz → 409 `exam_window_exam_only`; published and cancelled exam → 409 `exam_window_locked`; window recorded while pending approval → 200; approved midterm without window → publish 409 `ck_assessments_exam_window`, with window → 200; list for a class returns only midterm and final exams that are not cancelled and no item field; lecturer and student → 403 on both endpoints; Admin calling `GET /api/assessments/:id` → 403; unknown assessment → 404 for the Admin → verify: fails
+- [x] T042 [P] [US4] Write `backend/test/assessments/exam-windows.api-spec.ts`: Admin records a window on a draft midterm → 200 with `recordedBy`; lecturer then sets times outside → 409 `ck_assessments_in_window`, inside → 200; window that does not contain existing times → 409 `ck_assessments_in_window`; end not after start → 400; weekly quiz → 409 `exam_window_exam_only`; published and cancelled exam → 409 `exam_window_locked`; window recorded while pending approval → 200; approved midterm without window → publish 409 `ck_assessments_exam_window`, with window → 200; list for a class returns only midterm and final exams that are not cancelled and no item field; lecturer and student → 403 on both endpoints; Admin calling `GET /api/assessments/:id` → 403; unknown assessment → 404 for the Admin → verify: fails
 
 ### Backend for User Story 4
 
-- [ ] T043 [US4] Implement `AssessmentsService.recordExamWindow` and `listExamWindows` (plan D7) and `backend/src/assessments/dto/record-exam-window.dto.ts` → verify: unit tests "record", "exam only", "locked", "times outside" pass
-- [ ] T044 [US4] Add `GET /api/classes/:classId/exam-windows` and `PUT /api/assessments/:assessmentId/exam-window` to `assessments.controller.ts` with `@Roles('ADMIN')` → verify: T042 passes
+- [x] T043 [US4] Implement `AssessmentsService.recordExamWindow` and `listExamWindows` (plan D7) and `backend/src/assessments/dto/record-exam-window.dto.ts` → verify: unit tests "record", "exam only", "locked", "times outside" pass
+- [x] T044 [US4] Add `GET /api/classes/:classId/exam-windows` and `PUT /api/assessments/:assessmentId/exam-window` to `assessments.controller.ts` with `@Roles('ADMIN')` → verify: T042 passes
 
 ### Frontend for User Story 4
 

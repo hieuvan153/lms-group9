@@ -14,14 +14,17 @@ import {
   assessmentDetailInclude,
   assessmentItemInclude,
   assessmentSummaryInclude,
+  examWindowInclude,
   toAssessmentDetail,
   toAssessmentItem,
   toAssessmentSummary,
+  toExamWindowRow,
   totalsOf,
 } from './assessment-views.js';
 import type { CreateAssessmentDto } from './dto/create-assessment.dto.js';
 import { settingsErrors } from './dto/create-assessment.dto.js';
 import type { ListAssessmentsDto } from './dto/list-assessments.dto.js';
+import type { RecordExamWindowDto } from './dto/record-exam-window.dto.js';
 import type { UpdateAssessmentDto } from './dto/update-assessment.dto.js';
 
 export interface AssessmentActor extends PolicyUser {
@@ -38,6 +41,8 @@ const MESSAGES = {
   assessment_not_draft: 'Only a draft can be changed. This assessment is no longer a draft.',
   assessment_items_changed: 'The questions of this assessment have changed. Reload and try again.',
   question_archived: 'This question is archived and can no longer be added to an assessment.',
+  exam_window_exam_only: 'Only a midterm or final exam has an exam window.',
+  exam_window_locked: 'The exam window of a published or cancelled exam cannot be changed.',
 } as const;
 
 export const refuse = (code: keyof typeof MESSAGES) => ruleRefused(code, MESSAGES[code]);
@@ -379,5 +384,65 @@ export class AssessmentsService {
       });
     });
     return this.detail(assessmentId, actor, 'responsible');
+  }
+
+  /** Admin only (route); no items or questions are read (BR12, plan.md D7). */
+  async listExamWindows(classId: string) {
+    const klass = await this.prisma.classes.findUnique({
+      where: { id: classId },
+      select: { id: true },
+    });
+    if (!klass) throw notFound();
+    const rows = await this.prisma.assessments.findMany({
+      where: {
+        class_id: classId,
+        purpose: { in: ['midterm', 'final'] },
+        status: { not: 'cancelled' },
+      },
+      include: examWindowInclude,
+      orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
+    });
+    return rows.map(toExamWindowRow);
+  }
+
+  /** `ck_assessments_in_window` refuses a window that does not contain the scheduled times. */
+  async recordExamWindow(assessmentId: string, dto: RecordExamWindowDto, actor: AssessmentActor) {
+    const row = await this.prisma.assessments.findUnique({ where: { id: assessmentId } });
+    if (!row) throw notFound();
+    if (!isExam(row.purpose)) throw refuse('exam_window_exam_only');
+    if (row.status === 'published' || row.status === 'cancelled') {
+      throw refuse('exam_window_locked');
+    }
+    const startsAt = new Date(dto.startsAt);
+    const endsAt = new Date(dto.endsAt);
+    const now = await this.clock.now();
+    await this.prisma.transaction(async (tx) => {
+      const { count } = await tx.assessments.updateMany({
+        where: { id: assessmentId, status: { in: ['draft', 'pending_approval', 'approved'] } },
+        data: {
+          window_starts_at: startsAt,
+          window_ends_at: endsAt,
+          window_recorded_by: actor.id,
+          updated_at: now,
+        },
+      });
+      if (count === 0) throw refuse('exam_window_locked');
+      await auditAssessment(tx, actor, 'assessment.exam_window', assessmentId, {
+        old_data: {
+          window_starts_at: row.window_starts_at?.toISOString() ?? null,
+          window_ends_at: row.window_ends_at?.toISOString() ?? null,
+        },
+        new_data: {
+          window_starts_at: startsAt.toISOString(),
+          window_ends_at: endsAt.toISOString(),
+        },
+      });
+    });
+    return toExamWindowRow(
+      await this.prisma.assessments.findUniqueOrThrow({
+        where: { id: assessmentId },
+        include: examWindowInclude,
+      }),
+    );
   }
 }
