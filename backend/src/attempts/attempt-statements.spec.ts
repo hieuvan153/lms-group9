@@ -8,6 +8,7 @@ import {
   createResponse,
   createUser,
 } from '../../test/helpers/factories.js';
+import { holdTransaction, waitForLockWaiters } from '../../test/helpers/locks.js';
 import { ruleIdOf } from '../prisma/db-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
@@ -86,6 +87,22 @@ describe('attempt statements', () => {
         RETURNING started_at, deadline_at`;
       expect(row.started_at.getFullYear()).toBeGreaterThan(2000);
       expect(row.deadline_at.getTime() - row.started_at.getTime()).toBe(20 * MINUTE);
+    });
+
+    it('AC-007-US1-07 two starts at once: the second waits for the first and is refused by a unique index', async () => {
+      const enrollment = await enroll();
+      const assessment = await createPublishedAssessment(prisma, { classId, maxAttempts: 3 });
+      const held = await holdTransaction(prisma, (tx) =>
+        insertAttempt(tx, enrollment.id, assessment.id),
+      );
+      const second = refusal(insertAttempt(prisma, enrollment.id, assessment.id));
+      await waitForLockWaiters(prisma);
+      await held.commit();
+      expect(['uq_attempts_one_active', 'uq_attempts_no']).toContain(await second);
+      const rows = await prisma.attempts.findMany({
+        where: { enrollment_id: enrollment.id, assessment_id: assessment.id },
+      });
+      expect(rows.map(({ id }) => id)).toEqual([held.value.id]);
     });
 
     it('AC-007-US1-07 ruleIdOf reads uq_attempts_one_active and attempts_limit from a raw statement', async () => {

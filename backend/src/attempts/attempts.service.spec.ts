@@ -8,12 +8,14 @@ import {
   createUser,
   setEnrollmentStatus,
 } from '../../test/helpers/factories.js';
+import { holdTransaction, waitForLockWaiters } from '../../test/helpers/locks.js';
 import { ApiError } from '../common/api-error.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { BankPolicy } from '../policy/bank-policy.service.js';
 import { DbClock } from '../prisma/db-clock.js';
 import { ruleIdOf } from '../prisma/db-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { insertAttempt } from './attempt-statements.js';
 import { AttemptsService } from './attempts.service.js';
 
 describe('AttemptsService', () => {
@@ -88,6 +90,59 @@ describe('AttemptsService', () => {
         expect(new Set(views.map((view) => view.attempt.id)).size).toBe(1);
         expect(views.filter((view) => !view.resumed)).toHaveLength(1);
       }
+    });
+
+    describe('a parallel start at a forced moment (plan D3 step 5)', () => {
+      it('AC-007-US1-07 unique violation → resume: S1 waits for a start that is not committed yet', async () => {
+        const { user, enrollment } = await student();
+        const assessment = await createPublishedAssessment(prisma, { classId, maxAttempts: 3 });
+        const held = await holdTransaction(prisma, (tx) =>
+          insertAttempt(tx, enrollment.id, assessment.id),
+        );
+        const starting = service.startOrResume(assessment.id, user);
+        await waitForLockWaiters(prisma);
+        await held.commit();
+        await expect(starting).resolves.toMatchObject({
+          resumed: true,
+          attempt: { id: held.value.id, attemptNo: 1 },
+        });
+      });
+
+      it('AC-007-US1-07 attempt_start_conflict: the parallel start was finalized in the same instant', async () => {
+        const { user, enrollment } = await student();
+        const assessment = await createPublishedAssessment(prisma, { classId, maxAttempts: 3 });
+        const held = await holdTransaction(prisma, async (tx) => {
+          const attempt = await insertAttempt(tx, enrollment.id, assessment.id);
+          await tx.$executeRaw`UPDATE attempts SET status = 'submitted' WHERE id = ${attempt.id}::uuid`;
+          return attempt;
+        });
+        const starting = refusal(service.startOrResume(assessment.id, user));
+        await waitForLockWaiters(prisma);
+        await held.commit();
+        expect(await starting).toBe('409 attempt_start_conflict');
+      });
+
+      it('AC-007-US1-07 attempts_limit → resume: the parallel start committed between the resume check and S1', async () => {
+        const { user, enrollment } = await student();
+        const assessment = await createPublishedAssessment(prisma, { classId, maxAttempts: 1 });
+        // The BR17 check of the start reads question_bank_grants: holding that table stops the
+        // start after its resume check, while the parallel start commits.
+        const held = await holdTransaction(
+          prisma,
+          (tx) => tx.$executeRaw`LOCK TABLE question_bank_grants IN ACCESS EXCLUSIVE MODE`,
+        );
+        const starting = service.startOrResume(assessment.id, user);
+        await waitForLockWaiters(prisma);
+        const parallel = await createAttempt(prisma, {
+          enrollmentId: enrollment.id,
+          assessmentId: assessment.id,
+        });
+        await held.commit();
+        await expect(starting).resolves.toMatchObject({
+          resumed: true,
+          attempt: { id: parallel.id },
+        });
+      });
     });
 
     it('AC-007-US1-04 a rule refusal of the start is left to the error filter', async () => {
