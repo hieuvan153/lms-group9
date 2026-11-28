@@ -5,7 +5,15 @@ import request from 'supertest';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { createTestApp } from '../helpers/app.js';
 import { loginAs, type SignedIn } from '../helpers/auth.js';
-import { createApprovedExam } from '../helpers/factories.js';
+import {
+  createApprovedExam,
+  createBankGrant,
+  createClass,
+  createCourse,
+  createDepartment,
+  createTeachingAssignment,
+  setDepartmentLeader,
+} from '../helpers/factories.js';
 import { createAssessmentScenario } from './helpers.js';
 
 type Who = 'responsible' | 'supporting' | 'outsider' | 'lead' | 'student' | 'admin';
@@ -300,5 +308,107 @@ describe('role matrix of feature 006 (T055, FR-034, FR-035)', () => {
     }
     const lead = await sessions.lead.get('/api/assessment-approvals?limit=100').expect(200);
     expect(lead.body.data.map(({ id }: { id: string }) => id)).toContain(approvalId);
+  });
+
+  describe('a right removed after sign-in is refused on the next request', () => {
+    type Removal = 'role' | 'assignment' | 'grant';
+    const revokeRole = (userId: string) => prisma.$executeRaw`
+      UPDATE user_roles SET revoked_at = statement_timestamp(), revoked_by = ${admin.user.id}::uuid
+       WHERE user_id = ${userId}::uuid AND role_code = 'LECTURER' AND revoked_at IS NULL`;
+    const endAssignment = (
+      db: Pick<PrismaService, '$executeRaw'>,
+      classId: string,
+      lecturerId: string,
+    ) => db.$executeRaw`
+      UPDATE teaching_assignments SET valid_to = statement_timestamp(), end_reason = 'Test'
+       WHERE class_id = ${classId}::uuid AND lecturer_id = ${lecturerId}::uuid AND valid_to IS NULL`;
+    const revokeGrant = (lecturerId: string) => prisma.$executeRaw`
+      UPDATE question_bank_grants SET revoked_at = statement_timestamp(), revoked_by = ${admin.user.id}::uuid
+       WHERE bank_id = ${scenario.bank.id}::uuid AND lecturer_id = ${lecturerId}::uuid AND revoked_at IS NULL`;
+    const addItem = async (session: SignedIn, assessmentId: string) =>
+      session.post(`/api/assessments/${assessmentId}/items`, {
+        questionVersionId: (await scenario.approvedVersion()).id,
+        maxMark: 1,
+      });
+
+    it.each<Removal>(['role', 'assignment', 'grant'])(
+      'FR-034 AC-006-US1-09 add item after the %s is removed: 403',
+      async (removal) => {
+        const person = await scenario.newLecturer();
+        await createTeachingAssignment(prisma, {
+          classId: scenario.klass.id,
+          lecturerId: person.user.id,
+          assignedBy: admin.user.id,
+        });
+        await createBankGrant(prisma, {
+          bankId: scenario.bank.id,
+          lecturerId: person.user.id,
+          permission: 'use',
+          grantedBy: admin.user.id,
+        });
+        const draft = await scenario.draft();
+        expect((await addItem(person.session, draft.id)).status).toBe(201);
+        if (removal === 'role') await revokeRole(person.user.id);
+        if (removal === 'assignment')
+          await endAssignment(prisma, scenario.klass.id, person.user.id);
+        if (removal === 'grant') await revokeGrant(person.user.id);
+        const refused = await addItem(person.session, draft.id);
+        expect([refused.status, refused.body.error?.code]).toEqual([403, 'not_allowed']);
+        await expect(
+          prisma.assessment_items.count({ where: { assessment_id: draft.id } }),
+        ).resolves.toBe(1);
+      },
+    );
+
+    it.each<Removal>(['role', 'assignment'])(
+      'FR-034 publish after the responsible lecturer loses the %s: 403',
+      async (removal) => {
+        const responsible = await scenario.newLecturer();
+        const own = await scenario.newClass(responsible.user.id);
+        const quiz = await scenario.draftWithItems(1, { classId: own.id });
+        await responsible.session.get(`/api/assessments/${quiz.id}`).expect(200);
+        if (removal === 'role') await revokeRole(responsible.user.id);
+        if (removal === 'assignment') {
+          const successor = await scenario.newLecturer();
+          await prisma.$transaction(async (tx) => {
+            await endAssignment(tx, own.id, responsible.user.id);
+            await createTeachingAssignment(tx, {
+              classId: own.id,
+              lecturerId: successor.user.id,
+              assignedBy: admin.user.id,
+              role: 'responsible',
+            });
+          });
+        }
+        const refused = await responsible.session.post(`/api/assessments/${quiz.id}/publish`);
+        expect([refused.status, refused.body.error?.code]).toEqual([403, 'not_allowed']);
+        await expect(
+          prisma.assessments.findUniqueOrThrow({ where: { id: quiz.id } }),
+        ).resolves.toMatchObject({ status: 'draft' });
+      },
+    );
+
+    it('FR-034 the lead lecturer reads a submitted exam until the Lecturer role is revoked: then 403', async () => {
+      const department = await createDepartment(prisma);
+      const course = await createCourse(prisma, department.id);
+      const lead = await scenario.newLecturer(department.id);
+      await setDepartmentLeader(prisma, { departmentId: department.id, lecturerId: lead.user.id });
+      const teacher = await scenario.newLecturer(department.id);
+      const klass = await createClass(prisma, {
+        courseId: course.id,
+        status: 'active',
+        createdBy: admin.user.id,
+        responsibleLecturerId: teacher.user.id,
+      });
+      const exam = await createApprovedExam(prisma, {
+        classId: klass.id,
+        lecturerId: teacher.user.id,
+        leaderId: lead.user.id,
+      });
+      await lead.session.get(`/api/assessments/${exam.id}`).expect(200);
+      await revokeRole(lead.user.id);
+      const refused = await lead.session.get(`/api/assessments/${exam.id}`);
+      expect([refused.status, refused.body.error?.code]).toEqual([403, 'not_allowed']);
+    });
   });
 });
