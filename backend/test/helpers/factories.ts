@@ -5,6 +5,7 @@ import type {
   assessment_purpose,
   bank_permission,
   class_status,
+  enrollment_status,
   question_type,
   score_policy,
   teaching_role,
@@ -422,4 +423,163 @@ export async function createApprovedExam(
        SET status = 'approved', decided_by = ${leaderId}::uuid, decided_at = statement_timestamp()
      WHERE id = ${request.id}::uuid`;
   return db.assessments.update({ where: { id: exam.id }, data: { status: 'approved' } });
+}
+
+/**
+ * Feature 007: changes the status of an enrollment and writes its history row in one statement
+ * (rule `enrollments_history_in_sync`). `withdrawn` and `completed` also set `ended_at`.
+ */
+export function setEnrollmentStatus(
+  db: Db,
+  options: { enrollmentId: string; status: enrollment_status; changedBy: string },
+) {
+  const ended = options.status === 'withdrawn' || options.status === 'completed';
+  return db.$executeRaw`
+    WITH changed AS (
+        UPDATE enrollments
+           SET status = ${options.status}::enrollment_status,
+               ended_at = CASE WHEN ${ended} THEN statement_timestamp() END
+         WHERE id = ${options.enrollmentId}::uuid
+        RETURNING id)
+    INSERT INTO enrollment_status_history (enrollment_id, status, changed_by, reason)
+    SELECT id, ${options.status}::enrollment_status, ${options.changedBy}::uuid, 'Test fixture'
+      FROM changed`;
+}
+
+export const publishedAssessmentInclude = {
+  assessment_items: {
+    orderBy: { position: 'asc' },
+    include: {
+      question_versions: { include: { question_options: { orderBy: { position: 'asc' } } } },
+    },
+  },
+} as const satisfies Prisma.assessmentsInclude;
+
+/**
+ * Feature 007: a published assessment of the class with its items, in the lecturer's order.
+ * By default a practice weekly quiz that opened an hour ago and closes in seven days (database
+ * clock), 20 minutes, three items worth 2 marks: single choice (four options), true/false and
+ * fill in the blank. `singleChoiceItems: n` builds n single-choice items of four options
+ * instead; `multipleChoiceItem` adds a multiple-answers item with four options, two of them
+ * correct. The author is the responsible lecturer of the class (a new lecturer when the class
+ * has none) and a second lecturer approves the versions. Not for a midterm or final exam:
+ * those need an approval, see `createApprovedExam`.
+ */
+export async function createPublishedAssessment(
+  db: Db,
+  options: {
+    classId: string;
+    openInSeconds?: number;
+    closeInSeconds?: number;
+    durationMinutes?: number;
+    maxAttempts?: number;
+    kind?: assessment_kind;
+    purpose?: assessment_purpose;
+    scorePolicy?: score_policy;
+    title?: string;
+    singleChoiceItems?: number;
+    multipleChoiceItem?: boolean;
+  },
+) {
+  const klass = await db.classes.findUniqueOrThrow({
+    where: { id: options.classId },
+    select: { course_id: true },
+  });
+  const responsible = await db.teaching_assignments.findFirst({
+    where: { class_id: options.classId, teaching_role: 'responsible', valid_to: null },
+    select: { lecturer_id: true },
+  });
+  const authorId = responsible?.lecturer_id ?? (await createUser(db, { roles: ['LECTURER'] })).id;
+  const reviewerId = (await createUser(db, { roles: ['LECTURER'] })).id;
+  const bank = await createQuestionBank(db, { courseId: klass.course_id, createdBy: authorId });
+  const types: question_type[] = options.singleChoiceItems
+    ? Array.from({ length: options.singleChoiceItems }, () => 'single_choice')
+    : ['single_choice', 'true_false', 'fill_blank'];
+  if (options.multipleChoiceItem) types.push('multiple_choice');
+
+  const [{ now }] = await db.$queryRaw<{ now: Date }[]>`SELECT now()`;
+  const at = (seconds: number) => new Date(now.getTime() + seconds * 1000);
+  const assessment = await createAssessment(db, {
+    classId: options.classId,
+    createdBy: authorId,
+    title: options.title,
+    kind: options.kind,
+    purpose: options.purpose,
+    openAt: at(options.openInSeconds ?? -3600),
+    closeAt: at(options.closeInSeconds ?? 7 * 24 * 3600),
+    durationMinutes: options.durationMinutes,
+    maxAttempts: options.maxAttempts,
+    scorePolicy: options.scorePolicy,
+  });
+  for (const type of types) {
+    const version = await createQuestionVersion(db, {
+      bankId: bank.id,
+      authorId,
+      type,
+      approvedBy: reviewerId,
+    });
+    await addAssessmentItem(db, {
+      assessmentId: assessment.id,
+      questionVersionId: version.id,
+      maxMark: 2,
+    });
+  }
+  await publishAssessment(db, { assessmentId: assessment.id, publishedBy: authorId });
+  return db.assessments.findUniqueOrThrow({
+    where: { id: assessment.id },
+    include: publishedAssessmentInclude,
+  });
+}
+
+/** Feature 007: starts an attempt with statement S1 of plan.md D3 (the trigger sets the times). */
+export async function createAttempt(
+  db: Db,
+  options: { enrollmentId: string; assessmentId: string },
+) {
+  const [{ id }] = await db.$queryRaw<{ id: string }[]>`
+    INSERT INTO attempts (enrollment_id, assessment_id, attempt_no)
+    SELECT ${options.enrollmentId}::uuid, ${options.assessmentId}::uuid, coalesce(max(attempt_no), 0) + 1
+      FROM attempts
+     WHERE enrollment_id = ${options.enrollmentId}::uuid AND assessment_id = ${options.assessmentId}::uuid
+    RETURNING id`;
+  return db.attempts.findUniqueOrThrow({ where: { id } });
+}
+
+/**
+ * Feature 007: stores one answer with statement S2 of plan.md D4 (revision 1 by default).
+ * `selectedOptionIds` (a multiple-answers item) writes the `responses` row with both answer
+ * columns NULL and then its ticked options.
+ */
+export async function createResponse(
+  db: Db,
+  options: {
+    attemptId: string;
+    itemId: string;
+    answer: { selectedOptionId?: string; textAnswer?: string; selectedOptionIds?: string[] };
+    revision?: number;
+  },
+) {
+  const { attemptId, itemId, answer } = options;
+  await db.$executeRaw`
+    INSERT INTO responses (attempt_id, assessment_item_id, selected_option_id, text_answer, revision)
+    VALUES (${attemptId}::uuid, ${itemId}::uuid, ${answer.selectedOptionId ?? null}::uuid,
+            ${answer.textAnswer ?? null}, ${options.revision ?? 1})
+    ON CONFLICT (attempt_id, assessment_item_id) DO UPDATE
+       SET selected_option_id = EXCLUDED.selected_option_id,
+           text_answer        = EXCLUDED.text_answer,
+           revision           = EXCLUDED.revision
+     WHERE responses.revision < EXCLUDED.revision`;
+  if (answer.selectedOptionIds?.length) {
+    await db.response_options.createMany({
+      data: answer.selectedOptionIds.map((option_id) => ({
+        attempt_id: attemptId,
+        assessment_item_id: itemId,
+        option_id,
+      })),
+    });
+  }
+  return db.responses.findUniqueOrThrow({
+    where: { attempt_id_assessment_item_id: { attempt_id: attemptId, assessment_item_id: itemId } },
+    include: { response_options: true },
+  });
 }
