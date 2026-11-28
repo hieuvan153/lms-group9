@@ -56,6 +56,7 @@ services:
       MICROSOFT_REDIRECT_URI: ${MICROSOFT_REDIRECT_URI:-}
       OIDC_STUB: ${OIDC_STUB:-false}
       ALLOW_TEST_ACCOUNTS: ${ALLOW_TEST_ACCOUNTS:-false}
+      GRADING_INTERVAL_MS: ${GRADING_INTERVAL_MS:-10000}
     volumes:
       - ./database/seed:/seed:ro
       - material-files:/data/files

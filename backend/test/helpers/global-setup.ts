@@ -14,6 +14,8 @@ process.env.NODE_ENV = 'test';
 // Feature 002: required settings get throwaway values when the environment has none.
 process.env.SESSION_SECRET ||= randomBytes(32).toString('hex');
 process.env.UNIVERSITY_EMAIL_DOMAIN ||= 'lms.test';
+// Feature 008: the grading job stays off; tests call GradingService (or start the job) themselves.
+process.env.GRADING_INTERVAL_MS = '0';
 
 // Jest skips globalSetup when there are no matching tests. Preload this file for both suites.
 const setup = spawnSync(
