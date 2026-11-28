@@ -1,0 +1,312 @@
+import { randomUUID } from 'node:crypto';
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
+import { ConfigService } from '@nestjs/config';
+import { createApprovedExam, publishAssessment } from '../../test/helpers/factories.js';
+import { createAssessmentFixture } from '../../test/assessments/unit-fixture.js';
+import { AssessmentPolicy } from '../policy/assessment-policy.service.js';
+import { BankPolicy } from '../policy/bank-policy.service.js';
+import { ClassPolicy } from '../policy/class-policy.service.js';
+import { DbClock } from '../prisma/db-clock.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { AssessmentsService } from './assessments.service.js';
+import { CreateAssessmentDto } from './dto/create-assessment.dto.js';
+
+type Fixture = Awaited<ReturnType<typeof createAssessmentFixture>>;
+
+describe('AssessmentsService', () => {
+  const prisma = new PrismaService(new ConfigService({ DATABASE_URL: process.env.DATABASE_URL }));
+  const clock = new DbClock(prisma);
+  const service = new AssessmentsService(
+    prisma,
+    clock,
+    new ClassPolicy(prisma, clock),
+    new BankPolicy(prisma),
+    new AssessmentPolicy(prisma),
+  );
+  const page = { page: 1, limit: 20 };
+  let f: Fixture;
+
+  beforeAll(async () => {
+    await prisma.$connect();
+    f = await createAssessmentFixture(prisma);
+  });
+  afterAll(() => prisma.$disconnect());
+
+  const settings = (values: Partial<CreateAssessmentDto> = {}) =>
+    Object.assign(new CreateAssessmentDto(), {
+      title: 'Quiz',
+      kind: 'practice',
+      purpose: 'weekly_quiz',
+      ...values,
+    });
+  const refused = (code: string, status = 409) => expect.objectContaining({ code, status });
+
+  describe('drafts', () => {
+    it('AC-006-US1-01 createDraft stores a draft for a lecturer of the class', async () => {
+      const created = await service.createDraft(
+        f.klass.id,
+        settings({ openAt: '2026-12-01T08:00:00Z', durationMinutes: 20, instructions: '' }),
+        f.supporting,
+      );
+      expect(created).toMatchObject({
+        status: 'draft',
+        maxAttempts: 1,
+        scorePolicy: 'highest',
+        instructions: null,
+        durationMinutes: 20,
+        closeAt: null,
+        myClassRole: 'supporting',
+        createdBy: { id: f.supporting.id },
+      });
+      expect(created.openAt).toEqual(new Date('2026-12-01T08:00:00Z'));
+    });
+
+    it('AC-006-US1-09 AC-006-US1-10 createDraft refuses other users and a closed class', async () => {
+      for (const user of [f.outsider, f.student, f.admin, f.lead]) {
+        await expect(service.createDraft(f.klass.id, settings(), user)).rejects.toEqual(
+          refused('not_allowed', 403),
+        );
+      }
+      const closed = await prisma.classes.create({
+        data: {
+          course_id: f.course.id,
+          term_id: f.klass.term_id,
+          class_code: `CL${randomUUID().slice(0, 8)}`,
+          status: 'active',
+          created_by: f.admin.id,
+          teaching_assignments: {
+            create: {
+              lecturer_id: f.responsible.id,
+              teaching_role: 'responsible',
+              assigned_by: f.admin.id,
+            },
+          },
+        },
+      });
+      await prisma.classes.update({ where: { id: closed.id }, data: { status: 'closed' } });
+      await expect(service.createDraft(closed.id, settings(), f.responsible)).rejects.toEqual(
+        refused('assessments_class_closed'),
+      );
+    });
+
+    it('AC-006-US1-01 listForClass pages the assessments of the class with their totals', async () => {
+      const assessment = await f.draft(2);
+      const list = await service.listForClass(f.klass.id, f.responsible, {
+        ...page,
+        status: 'draft',
+      });
+      expect(list.items.find(({ id }) => id === assessment.id)).toMatchObject({
+        itemCount: 2,
+        maxTotal: 2,
+      });
+      expect(list.items.every(({ status }) => status === 'draft')).toBe(true);
+      await expect(service.listForClass(f.klass.id, f.outsider, page)).rejects.toEqual(
+        refused('not_allowed', 403),
+      );
+    });
+
+    it('AC-006-US1-09 get answers lecturers of the class and refuses everyone else as for an unknown id', async () => {
+      const assessment = await f.draft(1);
+      await expect(service.get(assessment.id, f.responsible)).resolves.toMatchObject({
+        id: assessment.id,
+        myClassRole: 'responsible',
+        canDecideApproval: false,
+      });
+      for (const user of [f.outsider, f.student, f.admin, f.lead]) {
+        await expect(service.get(assessment.id, user)).rejects.toEqual(refused('not_allowed', 403));
+      }
+      await expect(service.get(randomUUID(), f.responsible)).rejects.toEqual(
+        refused('not_allowed', 403),
+      );
+    });
+
+    it('AC-006-US1-11 update draft changes the settings and sets updated_at', async () => {
+      const assessment = await f.draft();
+      const updated = await service.updateDraft(
+        assessment.id,
+        { title: 'Renamed', instructions: '', closeAt: null, durationMinutes: 30 },
+        f.responsible,
+      );
+      expect(updated).toMatchObject({
+        title: 'Renamed',
+        instructions: null,
+        closeAt: null,
+        durationMinutes: 30,
+      });
+      expect(updated.updatedAt.getTime()).toBeGreaterThanOrEqual(assessment.updated_at.getTime());
+    });
+
+    it('AC-006-US1-08 kind changed to assessed with 3 attempts stored is refused on the merged row', async () => {
+      const assessment = await f.draft(0, { maxAttempts: 3 });
+      await expect(
+        service.updateDraft(assessment.id, { kind: 'assessed' }, f.supporting),
+      ).rejects.toEqual(refused('validation_failed', 400));
+      await expect(
+        service.updateDraft(assessment.id, { closeAt: '2000-01-01T00:00:00Z' }, f.supporting),
+      ).rejects.toEqual(refused('validation_failed', 400));
+      await expect(
+        service.updateDraft(assessment.id, { kind: 'assessed', maxAttempts: 1 }, f.supporting),
+      ).resolves.toMatchObject({ kind: 'assessed', maxAttempts: 1 });
+    });
+
+    it('AC-006-US1-11 update draft refuses an assessment that is not a draft (not a draft)', async () => {
+      const published = await f.draft(1);
+      await publishAssessment(prisma, {
+        assessmentId: published.id,
+        publishedBy: f.responsible.id,
+      });
+      const pending = await f.draft(1, { purpose: 'midterm' });
+      await prisma.assessment_approvals.create({
+        data: { assessment_id: pending.id, requested_by: f.supporting.id },
+      });
+      await prisma.assessments.update({
+        where: { id: pending.id },
+        data: { status: 'pending_approval' },
+      });
+      const approved = await createApprovedExam(prisma, {
+        classId: f.klass.id,
+        lecturerId: f.supporting.id,
+        leaderId: f.lead.id,
+      });
+      const cancelled = await f.draft();
+      await prisma.assessments.update({
+        where: { id: cancelled.id },
+        data: { status: 'cancelled' },
+      });
+      for (const { id } of [published, pending, approved, cancelled]) {
+        await expect(service.updateDraft(id, { title: 'x' }, f.responsible)).rejects.toEqual(
+          refused('assessment_not_draft'),
+        );
+      }
+      await expect(service.updateDraft(published.id, { title: 'x' }, f.outsider)).rejects.toEqual(
+        refused('not_allowed', 403),
+      );
+    });
+  });
+
+  describe('items', () => {
+    it('AC-006-US1-02 add places approved versions after the existing items', async () => {
+      const assessment = await f.draft();
+      const first = await f.approvedVersion();
+      const second = await f.approvedVersion();
+      await expect(
+        service.addItem(assessment.id, { questionVersionId: first.id, maxMark: 2 }, f.supporting),
+      ).resolves.toMatchObject({ position: 1, maxMark: 2 });
+      await expect(
+        service.addItem(
+          assessment.id,
+          { questionVersionId: second.id, maxMark: 1.5 },
+          f.supporting,
+        ),
+      ).resolves.toMatchObject({ position: 2, maxMark: 1.5, version: { id: second.id } });
+    });
+
+    it('AC-006-US1-05 no bank permission and an unknown version are refused with 403', async () => {
+      const assessment = await f.draft();
+      const version = await f.approvedVersion();
+      const noGrant = await f.lecturer();
+      await prisma.teaching_assignments.create({
+        data: {
+          class_id: f.klass.id,
+          lecturer_id: noGrant.id,
+          teaching_role: 'supporting',
+          assigned_by: f.admin.id,
+        },
+      });
+      await expect(
+        service.addItem(assessment.id, { questionVersionId: version.id, maxMark: 1 }, noGrant),
+      ).rejects.toEqual(refused('not_allowed', 403));
+      await expect(
+        service.addItem(
+          assessment.id,
+          { questionVersionId: randomUUID(), maxMark: 1 },
+          f.supporting,
+        ),
+      ).rejects.toEqual(refused('not_allowed', 403));
+    });
+
+    it('AC-006-US1-04 archived question is refused with question_archived', async () => {
+      const assessment = await f.draft();
+      const version = await f.approvedVersion();
+      await prisma.questions.update({
+        where: { id: version.question_id },
+        data: { archived_at: new Date() },
+      });
+      await expect(
+        service.addItem(assessment.id, { questionVersionId: version.id, maxMark: 1 }, f.supporting),
+      ).rejects.toEqual(refused('question_archived'));
+    });
+
+    it('AC-006-US1-03 question twice is refused by uq_assessment_items_question', async () => {
+      const assessment = await f.draft();
+      const version = await f.approvedVersion();
+      const input = { questionVersionId: version.id, maxMark: 1 };
+      await service.addItem(assessment.id, input, f.supporting);
+      await expect(service.addItem(assessment.id, input, f.supporting)).rejects.toMatchObject({
+        meta: expect.anything(),
+      });
+      await expect(
+        prisma.assessment_items.count({ where: { assessment_id: assessment.id } }),
+      ).resolves.toBe(1);
+    });
+
+    it('AC-006-US1-06 updateItem and removeItem change an item of the assessment, 404 otherwise', async () => {
+      const assessment = await f.draft(2);
+      const [first, second] = await prisma.assessment_items.findMany({
+        where: { assessment_id: assessment.id },
+        orderBy: { position: 'asc' },
+      });
+      await expect(
+        service.updateItem(assessment.id, second.id, 4, f.responsible),
+      ).resolves.toMatchObject({ id: second.id, maxMark: 4 });
+      await service.removeItem(assessment.id, first.id, f.supporting);
+      for (const itemId of [first.id, randomUUID(), 'x']) {
+        await expect(service.updateItem(assessment.id, itemId, 2, f.supporting)).rejects.toEqual(
+          refused('not_found', 404),
+        );
+        await expect(service.removeItem(assessment.id, itemId, f.supporting)).rejects.toEqual(
+          refused('not_found', 404),
+        );
+      }
+    });
+
+    it('AC-006-US2-04 updateItem and removeItem are refused on a published assessment (assessment_items_locked)', async () => {
+      const assessment = await f.draft(1);
+      const [item] = await prisma.assessment_items.findMany({
+        where: { assessment_id: assessment.id },
+      });
+      await publishAssessment(prisma, {
+        assessmentId: assessment.id,
+        publishedBy: f.responsible.id,
+      });
+      await expect(service.updateItem(assessment.id, item.id, 2, f.responsible)).rejects.toThrow(
+        /assessment_items_locked/,
+      );
+      await expect(service.removeItem(assessment.id, item.id, f.responsible)).rejects.toThrow(
+        /assessment_items_locked/,
+      );
+    });
+
+    it('AC-006-US1-13 AC-006-US1-14 reorder writes 1..n in the given order and refuses another set of items', async () => {
+      const assessment = await f.draft(3);
+      const [a, b, c] = (
+        await prisma.assessment_items.findMany({
+          where: { assessment_id: assessment.id },
+          orderBy: { position: 'asc' },
+        })
+      ).map(({ id }) => id);
+      const items = await service.reorderItems(assessment.id, [c, a, b], f.supporting);
+      expect(items.map(({ id, position }) => [id, position])).toEqual([
+        [c, 1],
+        [a, 2],
+        [b, 3],
+      ]);
+      await expect(service.reorderItems(assessment.id, [a, b], f.supporting)).rejects.toEqual(
+        refused('assessment_items_changed'),
+      );
+      await expect(service.reorderItems(assessment.id, [a, b, c], f.outsider)).rejects.toEqual(
+        refused('not_allowed', 403),
+      );
+    });
+  });
+});
