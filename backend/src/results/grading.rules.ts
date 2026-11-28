@@ -12,10 +12,16 @@ export type FrozenKey =
       acceptedAnswers: string[];
       caseSensitive: boolean;
       normalizeWhitespace: boolean;
-    };
+    }
+  | { questionType: 'multiple_choice'; correctOptionIds: string[] };
 
-/** The saved answer to an item; undefined = the attempt has no response row for it. */
-export type Answer = { selectedOptionId: string | null; textAnswer: string | null } | undefined;
+/**
+ * The saved answer to an item; undefined = the attempt has no response row for it. The options
+ * ticked in a multiple-answer item are in `selectedOptionIds` (empty for the other types).
+ */
+export type Answer =
+  | { selectedOptionId: string | null; textAnswer: string | null; selectedOptionIds: string[] }
+  | undefined;
 
 export interface MatchingRules {
   caseSensitive: boolean;
@@ -62,6 +68,16 @@ function isCorrect(key: FrozenKey, answer: Answer): boolean {
     case 'fill_blank': {
       const typed = answer?.textAnswer;
       return typed != null && matchesAccepted(typed, key);
+    }
+    case 'multiple_choice': {
+      // All or nothing: exactly the correct options are ticked (FR-021). Both lists hold
+      // distinct ids, so equal length and every correct id ticked is set equality.
+      const ticked = answer?.selectedOptionIds ?? [];
+      return (
+        ticked.length > 0 &&
+        ticked.length === key.correctOptionIds.length &&
+        key.correctOptionIds.every((id) => ticked.includes(id))
+      );
     }
     default:
       // Reached by a key that loadGradingInput passed on unchanged (plan.md D2).

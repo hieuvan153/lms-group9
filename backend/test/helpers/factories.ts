@@ -434,8 +434,12 @@ export type GradingKey =
   | { correct: number[] }
   | { accepted: string[]; caseSensitive?: boolean; normalizeWhitespace?: boolean };
 
-/** The answer to one item: undefined = no response row; null = a row with both fields null. */
-export type GradingAnswer = { option: number } | { text: string } | null | undefined;
+/**
+ * The answer to one item: undefined = no response row; null = a row with both fields null;
+ * `options` = the positions ticked in a multiple-answer item (an empty list ticks none).
+ */
+export type GradingAnswer =
+  { option: number } | { text: string } | { options: number[] } | null | undefined;
 
 export interface GradingItem {
   type: question_type;
@@ -636,6 +640,15 @@ export async function addGradingAttempt(
         text_answer: answer && 'text' in answer ? answer.text : null,
       },
     });
+    if (answer && 'options' in answer && answer.options.length > 0) {
+      await db.response_options.createMany({
+        data: answer.options.map((position) => ({
+          attempt_id: attempt.id,
+          assessment_item_id: item.id,
+          option_id: item.optionIds[position - 1],
+        })),
+      });
+    }
   }
   const status = options.status ?? 'submitted';
   return status === 'in_progress'

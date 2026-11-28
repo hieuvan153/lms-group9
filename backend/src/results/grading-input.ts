@@ -1,7 +1,7 @@
 /*
- * What grading needs for one attempt (plan.md D3 step 3): the items of its assessment with the
- * key of the version frozen in each item, and the attempt's answers. The state of a version
- * (approved or retired) is not looked at (FR-003).
+ * What grading needs for one attempt (plan.md D3 step 3, D8): the items of its assessment with
+ * the key of the version frozen in each item, and the attempt's answers with their ticked
+ * options. The state of a version (approved or retired) is not looked at (FR-003).
  */
 import type { Prisma, question_type } from '../generated/prisma/client.js';
 import type { Answer, FrozenKey } from './grading.rules.js';
@@ -49,10 +49,20 @@ export async function loadGradingInput(
     where: { attempt_id: attemptId },
     select: { assessment_item_id: true, selected_option_id: true, text_answer: true },
   });
+  const ticks = await tx.response_options.findMany({
+    where: { attempt_id: attemptId },
+    select: { assessment_item_id: true, option_id: true },
+  });
   const answers = new Map(
     responses.map((row) => [
       row.assessment_item_id,
-      { selectedOptionId: row.selected_option_id, textAnswer: row.text_answer },
+      {
+        selectedOptionId: row.selected_option_id,
+        textAnswer: row.text_answer,
+        selectedOptionIds: ticks
+          .filter((tick) => tick.assessment_item_id === row.assessment_item_id)
+          .map((tick) => tick.option_id),
+      },
     ]),
   );
 
@@ -91,6 +101,8 @@ function frozenKey(
         caseSensitive: version.case_sensitive,
         normalizeWhitespace: version.normalize_whitespace,
       };
+    case 'multiple_choice':
+      return { questionType, correctOptionIds };
     default:
       // A type the rules do not know yet is passed on unchanged: gradeItem refuses it (plan.md D2).
       return { questionType } as unknown as FrozenKey;

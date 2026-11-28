@@ -42,13 +42,13 @@ describe('loadGradingInput', () => {
         itemId: choice.id,
         versionId: choice.versionId,
         key: { questionType: 'single_choice', correctOptionId: choice.optionIds[1] },
-        answer: { selectedOptionId: choice.optionIds[1], textAnswer: null },
+        answer: { selectedOptionId: choice.optionIds[1], textAnswer: null, selectedOptionIds: [] },
       },
       {
         itemId: trueFalse.id,
         versionId: trueFalse.versionId,
         key: { questionType: 'true_false', correctOptionId: trueFalse.optionIds[0] },
-        answer: { selectedOptionId: null, textAnswer: null },
+        answer: { selectedOptionId: null, textAnswer: null, selectedOptionIds: [] },
       },
       {
         itemId: fill.id,
@@ -59,7 +59,7 @@ describe('loadGradingInput', () => {
           caseSensitive: true,
           normalizeWhitespace: false,
         },
-        answer: { selectedOptionId: null, textAnswer: ' scrum ' },
+        answer: { selectedOptionId: null, textAnswer: ' scrum ', selectedOptionIds: [] },
       },
       {
         itemId: unanswered.id,
@@ -111,5 +111,52 @@ describe('loadGradingInput', () => {
         where: { id: { in: [choice.versionId, fill.versionId] }, status: 'retired' },
       }),
     ).resolves.toBe(2);
+  });
+
+  it('AC-008-US4-06 a multiple-answer item carries every correct option of the frozen version and the ticked options', async () => {
+    const { attempt, assessment } = await createFinalizedAttempt(prisma, {
+      items: [
+        {
+          type: 'multiple_choice',
+          maxMark: 2,
+          key: { correct: [1, 3] },
+          newerKey: { correct: [2, 4] },
+          answer: { options: [3, 1] },
+        },
+        { type: 'multiple_choice', maxMark: 1, key: { correct: [2] }, answer: { options: [] } },
+        { type: 'multiple_choice', maxMark: 1 },
+      ],
+    });
+    const [ticked, none, unanswered] = assessment.items;
+
+    const entries = await load(attempt.id);
+
+    expect(entries.map(({ versionId, key, answer }) => ({ versionId, key, answer }))).toEqual([
+      {
+        versionId: ticked.versionId,
+        key: {
+          questionType: 'multiple_choice',
+          correctOptionIds: expect.arrayContaining([ticked.optionIds[0], ticked.optionIds[2]]),
+        },
+        answer: {
+          selectedOptionId: null,
+          textAnswer: null,
+          selectedOptionIds: expect.arrayContaining([ticked.optionIds[0], ticked.optionIds[2]]),
+        },
+      },
+      {
+        versionId: none.versionId,
+        key: { questionType: 'multiple_choice', correctOptionIds: [none.optionIds[1]] },
+        answer: { selectedOptionId: null, textAnswer: null, selectedOptionIds: [] },
+      },
+      {
+        versionId: unanswered.versionId,
+        key: { questionType: 'multiple_choice', correctOptionIds: expect.any(Array) },
+        answer: undefined,
+      },
+    ]);
+    const [first] = entries;
+    expect(first.key).toMatchObject({ correctOptionIds: { length: 2 } });
+    expect(first.answer).toMatchObject({ selectedOptionIds: { length: 2 } });
   });
 });

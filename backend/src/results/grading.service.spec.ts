@@ -259,4 +259,35 @@ describe('GradingService.grade', () => {
       expect(marksOf(await resultsOf(attempt.id))).toEqual(['0.00']);
     });
   });
+
+  it('AC-008-US4-07 one item of each of the four types: one result, four marks, total = their sum', async () => {
+    const { attempt, assessment } = await createFinalizedAttempt(prisma, {
+      items: [
+        { type: 'single_choice', maxMark: 2, key: { correct: [3] }, answer: { option: 3 } },
+        { type: 'true_false', maxMark: 1, key: { correct: [1] }, answer: { option: 2 } },
+        {
+          type: 'fill_blank',
+          maxMark: 1.5,
+          key: { accepted: ['Scrum'] },
+          answer: { text: 'SCRUM' },
+        },
+        {
+          type: 'multiple_choice',
+          maxMark: 2.25,
+          key: { correct: [1, 3] },
+          answer: { options: [3, 1] },
+        },
+      ],
+    });
+
+    await expect(grading.grade(attempt.id)).resolves.toBe('graded');
+
+    const results = await resultsOf(attempt.id);
+    expect(results).toHaveLength(1);
+    expect(marksOf(results)).toEqual(['2.00', '0.00', '1.50', '2.25']);
+    expect(results[0].total_marks?.toFixed(2)).toBe('5.75');
+    expect(results[0].result_item_marks.map((row) => row.marking_version_id)).toEqual(
+      assessment.items.map((item) => item.versionId),
+    );
+  });
 });

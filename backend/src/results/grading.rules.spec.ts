@@ -9,10 +9,11 @@ import {
 } from './grading.rules.js';
 
 const mark = (value: string) => new Prisma.Decimal(value);
-const answer = (selectedOptionId: string | null, textAnswer: string | null = null): Answer => ({
-  selectedOptionId,
-  textAnswer,
-});
+const answer = (
+  selectedOptionId: string | null,
+  textAnswer: string | null = null,
+  selectedOptionIds: string[] = [],
+): Answer => ({ selectedOptionId, textAnswer, selectedOptionIds });
 
 describe('gradeItem: single choice and true/false', () => {
   const key = (questionType: 'single_choice' | 'true_false'): FrozenKey => ({
@@ -176,5 +177,33 @@ describe('gradeItem: fill in the blank', () => {
     ['AC-008-US1-03', 'no response', undefined, '0.00'],
   ] as const)('%s %s gets %s', (_id, _case, given, expected) => {
     expect(gradeItem(key, given, mark('2.50')).toFixed(2)).toBe(expected);
+  });
+});
+
+describe('gradeItem: multiple answers, all or nothing', () => {
+  const key = (...correctOptionIds: string[]): FrozenKey => ({
+    questionType: 'multiple_choice',
+    correctOptionIds,
+  });
+  const ticked = (...ids: string[]) => answer(null, null, ids);
+
+  it.each([
+    ['AC-008-US4-01', '{A, C}', '2.00', key('A', 'C'), ticked('A', 'C')],
+    ['AC-008-US4-01', '{C, A}', '2.00', key('A', 'C'), ticked('C', 'A')],
+    ['AC-008-US4-02', '{A}', '0.00', key('A', 'C'), ticked('A')],
+    ['AC-008-US4-03', '{A, C, D}', '0.00', key('A', 'C'), ticked('A', 'C', 'D')],
+    ['AC-008-US4-03', '{B, D}', '0.00', key('A', 'C'), ticked('B', 'D')],
+    ['AC-008-US4-03', 'every option', '0.00', key('A', 'C'), ticked('A', 'B', 'C', 'D')],
+    ['AC-008-US4-04', 'nothing ticked', '0.00', key('A', 'C'), ticked()],
+    ['AC-008-US4-04', 'no response', '0.00', key('A', 'C'), undefined],
+    ['AC-008-US4-05', 'one correct option {A}', '2.00', key('A'), ticked('A')],
+    ['AC-008-US4-05', 'one correct option, {A, B}', '0.00', key('A'), ticked('A', 'B')],
+  ] as const)('%s %s gets %s', (_id, _case, expected, frozen, given) => {
+    expect(gradeItem(frozen, given, mark('2.00')).toFixed(2)).toBe(expected);
+  });
+
+  it('AC-008-US4-01 returns the max mark 2.50 itself as a Decimal', () => {
+    const maxMark = mark('2.50');
+    expect(gradeItem(key('A', 'C'), ticked('C', 'A'), maxMark)).toBe(maxMark);
   });
 });
