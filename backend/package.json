@@ -28,6 +28,8 @@
     "db:pull": "prisma db pull && prisma generate",
     "db:check": "node scripts/db-check.ts",
     "db:seed": "node --env-file-if-exists=../.env dist/scripts/seed.js",
+    "preload:fixture": "npm run build",
+    "load:fixture": "node --env-file-if-exists=../.env dist/scripts/load-fixture.js",
     "fixtures:rosters": "node test/classes/roster-fixtures.ts"
   },
   "dependencies": {
