@@ -131,6 +131,16 @@ describe('attempts of a cancelled assessment (decision C9)', () => {
     });
   });
 
+  it('AC-007-US3-14 a save into an attempt submitted before the cancellation answers responses_attempt_open', async () => {
+    const assessment = await exam.publish();
+    const submitted = await sitting(assessment);
+    await submitted.student.session.post(`/api/attempts/${submitted.attemptId}/submit`).expect(200);
+    await cancel(assessment.id);
+    const response = await submitted.saveAgain().expect(409);
+    expect(codeOf(response)).toBe('responses_attempt_open');
+    expect((await rowOf(submitted.attemptId)).status).toBe('submitted');
+  });
+
   describe('by the job, for students who are not on the page', () => {
     it('AC-007-US3-12 returns 2: both attempts are cancelled with their answers kept, and a second call returns 0', async () => {
       await service.cancelAttemptsOfCancelledAssessments();

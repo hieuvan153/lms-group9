@@ -29,6 +29,7 @@ import {
 import {
   buildAttemptView,
   buildConfirmation,
+  readResponses,
   studentAssessmentSelect,
   toStudentAssessment,
   type AttemptRow,
@@ -120,9 +121,12 @@ export class AttemptsService {
    * only when S2 wrote the row, S6 in the same transaction; a refusal of S6 undoes S2.
    */
   async saveResponse(attemptId: string, itemId: string, dto: SaveResponseDto, student: Student) {
-    const attempt = await this.findOwnAttempt(attemptId, student);
-    // No database rule ties a running attempt to the state of its assessment (plan D11).
-    if (attempt.assessment_status === 'cancelled') {
+    // A finalized attempt is refused by responses_guard (responses_attempt_open), also when its
+    // assessment was cancelled later. No database rule ties a running attempt to the state of
+    // its assessment (plan D11): such an attempt is cancelled here and the save refused.
+    const attempt = await this.readOwnAttempt(attemptId, student);
+    if (attempt.status === 'in_progress' && attempt.assessment_status === 'cancelled') {
+      await cancelForCancelledAssessment(this.prisma, attemptId);
       throw ruleRefused('attempt_assessment_cancelled', 'This assessment was cancelled.');
     }
     const answer = {
@@ -135,20 +139,23 @@ export class AttemptsService {
       ? await this.prisma.transaction(async (tx) => {
           const row = await upsertResponse(tx, attemptId, itemId, answer, dto.revision);
           if (row) await replaceResponseOptions(tx, attemptId, itemId, optionIds);
-          return row && { ...row, selectedOptionIds: [...optionIds] };
+          return row && { ...row, selected_option_ids: [...optionIds] };
         })
       : await upsertResponse(this.prisma, attemptId, itemId, answer, dto.revision);
-    const stored = saved ?? (await this.storedResponse(attemptId, itemId));
+    // The stored answer, its options and the time of the read come from one statement.
+    const [stored] = saved ? [] : await readResponses(this.prisma, attemptId, itemId);
+    const current = saved ?? stored;
     return {
       itemId,
       applied: saved !== undefined,
-      revision: stored.revision,
-      selectedOptionId: stored.selected_option_id,
-      textAnswer: stored.text_answer,
-      selectedOptionIds: 'selectedOptionIds' in stored ? stored.selectedOptionIds : [],
-      savedAt: stored.saved_at,
+      revision: current.revision,
+      selectedOptionId: current.selected_option_id,
+      textAnswer: current.text_answer,
+      selectedOptionIds: 'selected_option_ids' in current ? current.selected_option_ids : [],
+      savedAt: current.saved_at,
       deadlineAt: attempt.deadline_at,
-      serverNow: attempt.now,
+      // The time of S2 itself when this request stored the answer, else of the read after it.
+      serverNow: saved ? saved.saved_at : stored.now,
     };
   }
 
@@ -365,24 +372,6 @@ export class AttemptsService {
         [lecturer.lecturer_id],
       );
     }
-  }
-
-  /** The stored answer of one question, with its ticked options. */
-  private async storedResponse(attemptId: string, itemId: string) {
-    const row = await this.prisma.responses.findUniqueOrThrow({
-      where: {
-        attempt_id_assessment_item_id: { attempt_id: attemptId, assessment_item_id: itemId },
-      },
-      select: {
-        selected_option_id: true,
-        text_answer: true,
-        revision: true,
-        saved_at: true,
-        response_options: { select: { option_id: true } },
-      },
-    });
-    const { response_options, ...stored } = row;
-    return { ...stored, selectedOptionIds: response_options.map(({ option_id }) => option_id) };
   }
 
   private listedFor(student: Student): Prisma.assessmentsWhereInput {

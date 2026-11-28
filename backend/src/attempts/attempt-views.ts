@@ -33,14 +33,39 @@ const itemSelect = {
   },
 } as const satisfies Prisma.assessment_itemsSelect;
 
-const responseSelect = {
-  assessment_item_id: true,
-  selected_option_id: true,
-  text_answer: true,
-  revision: true,
-  saved_at: true,
-  response_options: { select: { option_id: true } },
-} as const satisfies Prisma.responsesSelect;
+/** One stored answer with its ticked options, as read by `readResponses`. */
+export interface ResponseRow {
+  assessment_item_id: string;
+  selected_option_id: string | null;
+  text_answer: string | null;
+  selected_option_ids: string[];
+  revision: number;
+  saved_at: Date;
+  /** The database time of the read. */
+  now: Date;
+}
+
+/**
+ * The answers of an attempt (or of one of its questions) with their ticked options, in one
+ * statement, so that a row and its options always belong to the same save.
+ */
+export function readResponses(
+  db: Pick<Prisma.TransactionClient, '$queryRaw'>,
+  attemptId: string,
+  itemId: string | null = null,
+): Promise<ResponseRow[]> {
+  return db.$queryRaw<ResponseRow[]>`
+    SELECT r.assessment_item_id, r.selected_option_id, r.text_answer, r.revision, r.saved_at,
+           coalesce(array_agg(o.option_id) FILTER (WHERE o.option_id IS NOT NULL),
+                    '{}') AS selected_option_ids,
+           statement_timestamp() AS now
+      FROM responses r
+      LEFT JOIN response_options o
+        ON o.attempt_id = r.attempt_id AND o.assessment_item_id = r.assessment_item_id
+     WHERE r.attempt_id = ${attemptId}::uuid
+       AND (${itemId}::uuid IS NULL OR r.assessment_item_id = ${itemId}::uuid)
+     GROUP BY r.attempt_id, r.assessment_item_id`;
+}
 
 /** AttemptView: the attempt in progress with its questions in its own order and its answers. */
 export async function buildAttemptView(db: Db, attempt: AttemptRow, serverNow: Date) {
@@ -52,10 +77,7 @@ export async function buildAttemptView(db: Db, attempt: AttemptRow, serverNow: D
     where: { assessment_id: attempt.assessment_id },
     select: itemSelect,
   });
-  const responses = await db.responses.findMany({
-    where: { attempt_id: attempt.id },
-    select: responseSelect,
-  });
+  const responses = await readResponses(db, attempt.id);
   return {
     attempt: {
       id: attempt.id,
@@ -85,7 +107,7 @@ export async function buildAttemptView(db: Db, attempt: AttemptRow, serverNow: D
       itemId: response.assessment_item_id,
       selectedOptionId: response.selected_option_id,
       textAnswer: response.text_answer,
-      selectedOptionIds: response.response_options.map(({ option_id }) => option_id),
+      selectedOptionIds: response.selected_option_ids,
       revision: response.revision,
       savedAt: response.saved_at,
     })),

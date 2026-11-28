@@ -85,6 +85,10 @@ describe('answers saved with confirmation (US-4.3)', () => {
       serverNow: expect.any(String),
     });
     expect(Math.abs(new Date(body.data.savedAt).getTime() - now.getTime())).toBeLessThan(5000);
+    // serverNow is read with or after the save, never before it.
+    expect(new Date(body.data.serverNow).getTime()).toBeGreaterThanOrEqual(
+      new Date(body.data.savedAt).getTime(),
+    );
   });
 
   it('AC-007-US2-02 next GET: an option answer and a text answer are in the attempt after a reload', async () => {
@@ -128,9 +132,12 @@ describe('answers saved with confirmation (US-4.3)', () => {
   it('AC-007-US2-10 lower revision returns stored: the newer answer and its revision', async () => {
     const { save, single, optionsOf, attemptId } = await sitting();
     const [a, b] = optionsOf(single);
-    await save(single.id, { revision: 5, selectedOptionId: b }).expect(200);
+    const stored = await save(single.id, { revision: 5, selectedOptionId: b }).expect(200);
     const old = await save(single.id, { revision: 3, selectedOptionId: a }).expect(200);
     expect(old.body.data).toMatchObject({ applied: false, revision: 5, selectedOptionId: b });
+    expect(new Date(old.body.data.serverNow).getTime()).toBeGreaterThanOrEqual(
+      new Date(stored.body.data.serverNow).getTime(),
+    );
     expect(await storedOf(attemptId, single.id)).toMatchObject({
       revision: 5,
       selected_option_id: b,
