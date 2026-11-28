@@ -36,8 +36,10 @@ Type P = positive (the rule allows the action and the system does it); N = negat
 |---|---|---|---|
 | BR4 Assessment configuration | T-BR4-1 | T-BR4-2 | AC-006-US2-01, AC-006-US2-03 |
 | BR5 Assessment timing | T-BR5-1 | T-BR5-2 | AC-007-US1-01, AC-007-US1-03 |
-| BR6 Attempt limits | T-BR6-1 | T-BR6-2 | AC-007-US4-05, AC-007-US1-04 |
+| BR6 Attempt limits | T-BR6-1 | T-BR6-2 | AC-007-US1-04 (submitted attempts); AC-007-US4-05 partly (see below) |
 | BR7 Interruption and submission | T-BR7-1 | T-BR7-2 | AC-007-US2-01, AC-007-US2-02, AC-007-US2-04 |
 | BR8 Objective grading | T-BR8-1 | T-BR8-2 | AC-008-US1-01, AC-008-US2-01, AC-008-US2-05, AC-008-US3-01 |
 
 Total: 10 cases, one positive and one negative for each of BR4 to BR8.
+
+Partial coverage: BR6 also says that a cancelled attempt counts as a used attempt (AC-007-US1-04, AC-007-US4-05). T-BR6-1 and T-BR6-2 use submitted attempts only, so a system that left cancelled attempts out of the count could still pass them. A cancelled attempt arises only when its assessment is cancelled (after which nobody can start it, so "attempts left" cannot be checked) or through an exception of feature 010, which is not in Sprint 2. The cancelled-attempt count is therefore left to the API test of feature 007 (task T042, `backend/test/attempts/my-assessments.api-spec.ts`, where `attemptsUsed` counts cancelled attempts) and is tested here once feature 010 is built.
