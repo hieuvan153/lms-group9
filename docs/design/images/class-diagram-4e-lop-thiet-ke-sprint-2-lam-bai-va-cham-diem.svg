@@ -1,0 +1,256 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1250" viewBox="0 0 1560 1250" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#1c1917" role="img">
+<title>Class diagram 4e — Sprint 2 solution classes: taking an assessment and automatic grading</title>
+<rect width="1560" height="1250" fill="#ffffff"/>
+<text x="377.6" y="34" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="bold" fill="#1c1917">Class diagram 4e — Sprint 2 solution classes: taking an assessment and automatic grading</text>
+<polyline points="140,152 140,330" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="360,188 360,330" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="491,120 560,120" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="661,242 661,295 400,295 400,330" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="762,120 830,120" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="267.5,484 267.5,560" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="451,600 520,600" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="971,598 1030,598" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="971,668 1030,668" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="159.5,840 159.5,900" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="344.5,840 344.5,900" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="520,820 451,820" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="668,830 760,830" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="668,910 760,910" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1000,830 925,830" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1000,910 925,910" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1137,840 1220,840" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="1240,900 1240,990" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1390,900 1390,990" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1273.5,800 1273.5,756" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1424,800 1424,756" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="30" y="70" width="187" height="82" fill="#ffffff" stroke="#78716c"/>
+<rect x="30" y="70" width="187" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="123.5" y="85" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">MyAssessmentsPage</text>
+<line x1="30" y1="108" x2="217" y2="108" stroke="#78716c"/>
+<text x="38" y="121" dominant-baseline="central" font-size="12">+useMyAssessments(filter)</text>
+<text x="38" y="139" dominant-baseline="central" font-size="12">+useStartAttempt()</text>
+<rect x="255" y="70" width="236" height="118" fill="#ffffff" stroke="#78716c"/>
+<rect x="255" y="70" width="236" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="373" y="85" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AttemptPage</text>
+<line x1="255" y1="108" x2="491" y2="108" stroke="#78716c"/>
+<text x="263" y="121" dominant-baseline="central" font-size="12">+useAttempt(attemptId)</text>
+<text x="263" y="139" dominant-baseline="central" font-size="12">+useSubmitAttempt()</text>
+<text x="263" y="157" dominant-baseline="central" font-size="12">+useAutosave(options)</text>
+<text x="263" y="175" dominant-baseline="central" font-size="12">+useCountdown(deadlineAt, serverNow)</text>
+<rect x="560" y="70" width="202" height="172" fill="#ffffff" stroke="#78716c"/>
+<rect x="560" y="70" width="202" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="661" y="85" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">useAutosave</text>
+<line x1="560" y1="108" x2="762" y2="108" stroke="#78716c"/>
+<text x="568" y="121" dominant-baseline="central" font-size="12">+changeAnswer(itemId, value)</text>
+<text x="568" y="139" dominant-baseline="central" font-size="12">+changeTextAnswer(itemId, text)</text>
+<text x="568" y="157" dominant-baseline="central" font-size="12">+flushTextAnswer(itemId)</text>
+<text x="568" y="175" dominant-baseline="central" font-size="12">+reconcileFromServer(responses)</text>
+<text x="568" y="193" dominant-baseline="central" font-size="12">+waitForInFlight(maxMs)</text>
+<text x="568" y="211" dominant-baseline="central" font-size="12">+getNotSavedItemIds(): String[]</text>
+<text x="568" y="229" dominant-baseline="central" font-size="12">+stop()</text>
+<rect x="830" y="70" width="223" height="298" fill="#ffffff" stroke="#78716c"/>
+<rect x="830" y="70" width="223" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="941.5" y="85" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">SaveQueue</text>
+<text x="838" y="113" dominant-baseline="central" font-size="12">-transport: SaveTransport</text>
+<text x="838" y="131" dominant-baseline="central" font-size="12">-retryDelaysMs: Number[]</text>
+<text x="838" y="149" dominant-baseline="central" font-size="12">-items: Map&lt;String, ItemSaveState&gt;</text>
+<line x1="830" y1="162" x2="1053" y2="162" stroke="#78716c"/>
+<text x="838" y="175" dominant-baseline="central" font-size="12">+init(attemptItems, responses)</text>
+<text x="838" y="193" dominant-baseline="central" font-size="12">+change(itemId, value)</text>
+<text x="838" y="211" dominant-baseline="central" font-size="12">+markPending(itemId, value)</text>
+<text x="838" y="229" dominant-baseline="central" font-size="12">+reconcileFromServer(responses)</text>
+<text x="838" y="247" dominant-baseline="central" font-size="12">+handleOnline()</text>
+<text x="838" y="265" dominant-baseline="central" font-size="12">+waitForInFlight(maxMs)</text>
+<text x="838" y="283" dominant-baseline="central" font-size="12">+getNotSavedItemIds(): String[]</text>
+<text x="838" y="301" dominant-baseline="central" font-size="12">+overallStatusInfo(): OverallStatusInfo</text>
+<text x="838" y="319" dominant-baseline="central" font-size="12">+stop()</text>
+<text x="838" y="337" dominant-baseline="central" font-size="12">-dispatch(entry)</text>
+<text x="838" y="355" dominant-baseline="central" font-size="12">-scheduleRetry(entry)</text>
+<rect x="120" y="330" width="295" height="154" fill="#ffffff" stroke="#78716c"/>
+<rect x="120" y="330" width="295" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="267.5" y="345" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AttemptsController</text>
+<line x1="120" y1="368" x2="415" y2="368" stroke="#78716c"/>
+<text x="128" y="381" dominant-baseline="central" font-size="12">+listMine(query): StudentAssessment[]</text>
+<text x="128" y="399" dominant-baseline="central" font-size="12">+getMine(assessmentId): StudentAssessment</text>
+<text x="128" y="417" dominant-baseline="central" font-size="12">+startOrResume(assessmentId): AttemptView</text>
+<text x="128" y="435" dominant-baseline="central" font-size="12">+get(attemptId): AttemptView | AttemptConfirmation</text>
+<text x="128" y="453" dominant-baseline="central" font-size="12">+saveResponse(attemptId, itemId, dto): SaveResult</text>
+<text x="128" y="471" dominant-baseline="central" font-size="12">+submit(attemptId): AttemptConfirmation</text>
+<rect x="84" y="560" width="367" height="280" fill="#ffffff" stroke="#78716c"/>
+<rect x="84" y="560" width="367" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="267.5" y="575" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AttemptsService</text>
+<text x="92" y="603" dominant-baseline="central" font-size="12">-prisma: PrismaService</text>
+<text x="92" y="621" dominant-baseline="central" font-size="12">-clock: DbClock</text>
+<line x1="84" y1="634" x2="451" y2="634" stroke="#78716c"/>
+<text x="92" y="647" dominant-baseline="central" font-size="12">+startOrResume(assessmentId, student): AttemptView</text>
+<text x="92" y="665" dominant-baseline="central" font-size="12">+get(attemptId, student): AttemptView | AttemptConfirmation</text>
+<text x="92" y="683" dominant-baseline="central" font-size="12">+saveResponse(attemptId, itemId, dto, student): SaveResult</text>
+<text x="92" y="701" dominant-baseline="central" font-size="12">+submit(attemptId, student): AttemptConfirmation</text>
+<text x="92" y="719" dominant-baseline="central" font-size="12">+finalizeOverdueAttempts(limit): Integer</text>
+<text x="92" y="737" dominant-baseline="central" font-size="12">+cancelAttemptsOfCancelledAssessments(): Integer</text>
+<text x="92" y="755" dominant-baseline="central" font-size="12">+listMyAssessments(student, query): StudentAssessment[]</text>
+<text x="92" y="773" dominant-baseline="central" font-size="12">+getMyAssessment(assessmentId, student): StudentAssessment</text>
+<text x="92" y="791" dominant-baseline="central" font-size="12">-visibleAssessment(assessmentId, student)</text>
+<text x="92" y="809" dominant-baseline="central" font-size="12">-findOwnAttempt(attemptId, student)</text>
+<text x="92" y="827" dominant-baseline="central" font-size="12">-afterFinalize(tx, finalized, actorId)</text>
+<rect x="520" y="560" width="451" height="168" fill="#ffffff" stroke="#78716c"/>
+<rect x="520" y="560" width="451" height="44" fill="#f5f5f4" stroke="#78716c"/>
+<text x="745.5" y="574" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1c1917">«utility»</text>
+<text x="745.5" y="591" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">attempt-statements</text>
+<line x1="520" y1="612" x2="971" y2="612" stroke="#78716c"/>
+<text x="528" y="625" dominant-baseline="central" font-size="12">+insertAttempt(db, enrollmentId, assessmentId): StartedAttempt</text>
+<text x="528" y="643" dominant-baseline="central" font-size="12">+upsertResponse(db, attemptId, itemId, answer, revision): StoredResponse [0..1]</text>
+<text x="528" y="661" dominant-baseline="central" font-size="12">+finalizeAttempt(db, attemptId): FinalizedAttempt [0..1]</text>
+<text x="528" y="679" dominant-baseline="central" font-size="12">+finalizeOverdue(db, limit): FinalizedAttempt[]</text>
+<text x="528" y="697" dominant-baseline="central" font-size="12">+cancelForCancelledAssessment(db, attemptId)</text>
+<text x="528" y="715" dominant-baseline="central" font-size="12">+replaceResponseOptions(db, attemptId, itemId, optionIds)</text>
+<rect x="1030" y="580" width="97" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="1078.5" y="598" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">Attempt</text>
+<rect x="1030" y="650" width="111" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="1085.5" y="668" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">Response</text>
+<rect x="100" y="900" width="119" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="159.5" y="918" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">BankPolicy</text>
+<rect x="255" y="900" width="179" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="344.5" y="918" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">NotificationsService</text>
+<rect x="520" y="790" width="148" height="136" fill="#ffffff" stroke="#78716c"/>
+<rect x="520" y="790" width="148" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="594" y="805" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AutoSubmitJob</text>
+<text x="528" y="833" dominant-baseline="central" font-size="12">-config: ConfigService</text>
+<line x1="520" y1="846" x2="668" y2="846" stroke="#78716c"/>
+<text x="528" y="859" dominant-baseline="central" font-size="12">+onModuleInit()</text>
+<text x="528" y="877" dominant-baseline="central" font-size="12">+onModuleDestroy()</text>
+<text x="528" y="895" dominant-baseline="central" font-size="12">+tick()</text>
+<text x="528" y="913" dominant-baseline="central" font-size="12">-run()</text>
+<rect x="760" y="790" width="165" height="78" fill="#ffffff" stroke="#78716c"/>
+<rect x="760" y="790" width="165" height="44" fill="#f5f5f4" stroke="#78716c"/>
+<text x="842.5" y="804" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1c1917">«interface»</text>
+<text x="842.5" y="821" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">OnModuleInit</text>
+<line x1="760" y1="842" x2="925" y2="842" stroke="#78716c"/>
+<text x="768" y="855" dominant-baseline="central" font-size="12">+onModuleInit()</text>
+<rect x="760" y="900" width="165" height="78" fill="#ffffff" stroke="#78716c"/>
+<rect x="760" y="900" width="165" height="44" fill="#f5f5f4" stroke="#78716c"/>
+<text x="842.5" y="914" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1c1917">«interface»</text>
+<text x="842.5" y="931" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">OnModuleDestroy</text>
+<line x1="760" y1="952" x2="925" y2="952" stroke="#78716c"/>
+<text x="768" y="965" dominant-baseline="central" font-size="12">+onModuleDestroy()</text>
+<rect x="1000" y="800" width="137" height="118" fill="#ffffff" stroke="#78716c"/>
+<rect x="1000" y="800" width="137" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1068.5" y="815" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">GradingJob</text>
+<text x="1008" y="843" dominant-baseline="central" font-size="12">-config: ConfigService</text>
+<line x1="1000" y1="856" x2="1137" y2="856" stroke="#78716c"/>
+<text x="1008" y="869" dominant-baseline="central" font-size="12">+onModuleInit()</text>
+<text x="1008" y="887" dominant-baseline="central" font-size="12">+onModuleDestroy()</text>
+<text x="1008" y="905" dominant-baseline="central" font-size="12">+tick()</text>
+<rect x="1220" y="800" width="204" height="100" fill="#ffffff" stroke="#78716c"/>
+<rect x="1220" y="800" width="204" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1322" y="815" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">GradingService</text>
+<text x="1228" y="843" dominant-baseline="central" font-size="12">-prisma: PrismaService</text>
+<line x1="1220" y1="856" x2="1424" y2="856" stroke="#78716c"/>
+<text x="1228" y="869" dominant-baseline="central" font-size="12">+grade(attemptId): GradeOutcome</text>
+<text x="1228" y="887" dominant-baseline="central" font-size="12">+gradePending(limit): GradingRun</text>
+<rect x="990" y="990" width="258" height="114" fill="#ffffff" stroke="#78716c"/>
+<rect x="990" y="990" width="258" height="44" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1119" y="1004" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1c1917">«utility»</text>
+<text x="1119" y="1021" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">grading.rules</text>
+<line x1="990" y1="1042" x2="1248" y2="1042" stroke="#78716c"/>
+<text x="998" y="1055" dominant-baseline="central" font-size="12">+gradeItem(key, answer, maxMark): Decimal</text>
+<text x="998" y="1073" dominant-baseline="central" font-size="12">+normalizeAnswer(text, rules): String</text>
+<text x="998" y="1091" dominant-baseline="central" font-size="12">+matchesAccepted(text, key): Boolean</text>
+<rect x="1270" y="990" width="277" height="78" fill="#ffffff" stroke="#78716c"/>
+<rect x="1270" y="990" width="277" height="44" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1408.5" y="1004" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1c1917">«utility»</text>
+<text x="1408.5" y="1021" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">grading-input</text>
+<line x1="1270" y1="1042" x2="1547" y2="1042" stroke="#78716c"/>
+<text x="1278" y="1055" dominant-baseline="central" font-size="12">+loadGradingInput(tx, attemptId): GradingEntry[]</text>
+<rect x="1230" y="720" width="87" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="1273.5" y="738" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">Result</text>
+<rect x="1350" y="720" width="148" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="1424" y="738" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">ResultItemMark</text>
+<polyline points="135.5,320 140,330 144.5,320" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="355.5,320 360,330 364.5,320" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="550,124.5 560,120 550,115.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="395.5,320 400,330 404.5,320" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="820,124.5 830,120 820,115.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="812.5" y="110" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="263,550 267.5,560 272,550" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="277" y="540" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="510,604.5 520,600 510,595.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1020,602.5 1030,598 1020,593.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1020,672.5 1030,668 1020,663.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="155,890 159.5,900 164,890" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="169" y="880" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="340,890 344.5,900 349,890" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="354" y="880" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="461,824.5 451,820 461,815.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="468.5" y="810" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polygon points="747,837 760,830 747,823" fill="#ffffff" stroke="#57534e" stroke-width="1.2"/>
+<polygon points="747,917 760,910 747,903" fill="#ffffff" stroke="#57534e" stroke-width="1.2"/>
+<polygon points="938,837 925,830 938,823" fill="#ffffff" stroke="#57534e" stroke-width="1.2"/>
+<polygon points="938,917 925,910 938,903" fill="#ffffff" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="1210,844.5 1220,840 1210,835.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="1202.5" y="830" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="1235.5,980 1240,990 1244.5,980" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1385.5,980 1390,990 1394.5,980" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1269,766 1273.5,756 1278,766" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1419.5,766 1424,756 1428.5,766" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1100,290 1053,290" fill="none" stroke="#0f6e56" stroke-dasharray="3 3"/>
+<polyline points="760,480 760,560" fill="none" stroke="#0f6e56" stroke-dasharray="3 3"/>
+<polyline points="237,960 237,840" fill="none" stroke="#0f6e56" stroke-dasharray="3 3"/>
+<polygon points="1100,70 1478,70 1490,82 1490,201 1100,201" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="1478,70 1478,82 1490,82" fill="none" stroke="#0f6e56"/>
+<text x="1108" y="84.5" dominant-baseline="central" font-size="12" fill="#085041">MyAssessmentsPage, AttemptPage, useAutosave and SaveQueue:</text>
+<text x="1108" y="101.5" dominant-baseline="central" font-size="12" fill="#085041">client of pull request #32 (feat/bp4-exam-frontend), in</text>
+<text x="1108" y="118.5" dominant-baseline="central" font-size="12" fill="#085041">review, not on this branch. A page lists the hooks it calls;</text>
+<text x="1108" y="135.5" dominant-baseline="central" font-size="12" fill="#085041">a hook of api.ts sends one request to the controller.</text>
+<text x="1108" y="152.5" dominant-baseline="central" font-size="12" fill="#085041">At 00:00 AttemptPage waits up to 5 s for saves in flight,</text>
+<text x="1108" y="169.5" dominant-baseline="central" font-size="12" fill="#085041">then calls submit; useCountdown counts from serverNow</text>
+<text x="1108" y="186.5" dominant-baseline="central" font-size="12" fill="#085041">with the monotonic clock, never the device clock</text>
+<polygon points="1100,230 1398,230 1410,242 1410,344 1100,344" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="1398,230 1398,242 1410,242" fill="none" stroke="#0f6e56"/>
+<text x="1108" y="244.5" dominant-baseline="central" font-size="12" fill="#085041">one entry per question: value, revision, status;</text>
+<text x="1108" y="261.5" dominant-baseline="central" font-size="12" fill="#085041">change() adds 1 to the revision and sends at once</text>
+<text x="1108" y="278.5" dominant-baseline="central" font-size="12" fill="#085041">(or after the request in flight); a save without</text>
+<text x="1108" y="295.5" dominant-baseline="central" font-size="12" fill="#085041">answer, 429 or 5xx is sent again after 1, 2, 4,</text>
+<text x="1108" y="312.5" dominant-baseline="central" font-size="12" fill="#085041">8 s, then every 15 s, and at once when the browser</text>
+<text x="1108" y="329.5" dominant-baseline="central" font-size="12" fill="#085041">is online; useAutosave holds a typed answer 800 ms</text>
+<polygon points="470,400 834,400 846,412 846,480 470,480" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="834,400 834,412 846,412" fill="none" stroke="#0f6e56"/>
+<text x="478" y="414.5" dominant-baseline="central" font-size="12" fill="#085041">S1 to S6: each state change of an attempt is one SQL statement;</text>
+<text x="478" y="431.5" dominant-baseline="central" font-size="12" fill="#085041">the triggers attempts_guard and responses_guard decide and</text>
+<text x="478" y="448.5" dominant-baseline="central" font-size="12" fill="#085041">refuse with the id of the rule (409); the service adds no lock</text>
+<text x="478" y="465.5" dominant-baseline="central" font-size="12" fill="#085041">and no time of its own</text>
+<polygon points="30,960 324,960 336,972 336,1023 30,1023" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="324,960 324,972 336,972" fill="none" stroke="#0f6e56"/>
+<text x="38" y="974.5" dominant-baseline="central" font-size="12" fill="#085041">items and options come in the order of the attempt:</text>
+<text x="38" y="991.5" dominant-baseline="central" font-size="12" fill="#085041">SHA-256 of the ids (attempt-order.ts, decision C18);</text>
+<text x="38" y="1008.5" dominant-baseline="central" font-size="12" fill="#085041">nothing is stored</text>
+<polygon points="440,1010 898,1010 910,1022 910,1124 440,1124" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="898,1010 898,1022 910,1022" fill="none" stroke="#0f6e56"/>
+<text x="448" y="1024.5" dominant-baseline="central" font-size="12" fill="#085041">both jobs start in onModuleInit(): one tick() at start-up, then one</text>
+<text x="448" y="1041.5" dominant-baseline="central" font-size="12" fill="#085041">every AUTO_SUBMIT_INTERVAL_MS (30 s) or GRADING_INTERVAL_MS (10 s);</text>
+<text x="448" y="1058.5" dominant-baseline="central" font-size="12" fill="#085041">a tick does nothing while the previous one runs. AutoSubmitJob first</text>
+<text x="448" y="1075.5" dominant-baseline="central" font-size="12" fill="#085041">cancels the attempts of cancelled assessments, then finalizes the</text>
+<text x="448" y="1092.5" dominant-baseline="central" font-size="12" fill="#085041">overdue ones. AttemptsService never calls GradingService:</text>
+<text x="448" y="1109.5" dominant-baseline="central" font-size="12" fill="#085041">gradePending() takes every finalized attempt without a result</text>
+<polygon points="440,1150 804,1150 816,1162 816,1196 440,1196" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="804,1150 804,1162 816,1162" fill="none" stroke="#0f6e56"/>
+<text x="448" y="1164.5" dominant-baseline="central" font-size="12" fill="#085041">every service gets PrismaService injected (attribute prisma; class</text>
+<text x="448" y="1181.5" dominant-baseline="central" font-size="12" fill="#085041">in diagram 4a); -clock: DbClock and NotificationsService: see 4d</text>
+<rect x="30" y="1050" width="338" height="178" fill="#ffffff" stroke="#a8a29e"/>
+<text x="38" y="1065" dominant-baseline="central" font-size="12" font-weight="bold">Legend</text>
+<text x="55" y="1090" text-anchor="middle" dominant-baseline="central" font-size="12">-  +</text>
+<text x="84" y="1090" dominant-baseline="central" font-size="12" fill="#57534e">visibility: - private, + public</text>
+<line x1="38" y1="1114" x2="72" y2="1114" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="62,1118.5 72,1114 62,1109.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="84" y="1114" dominant-baseline="central" font-size="12" fill="#57534e">association with navigation: holds a reference to</text>
+<line x1="38" y1="1138" x2="72" y2="1138" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="62,1142.5 72,1138 62,1133.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="84" y="1138" dominant-baseline="central" font-size="12" fill="#57534e">dependency: uses (calls, creates, takes or returns)</text>
+<line x1="38" y1="1162" x2="72" y2="1162" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polygon points="59,1169 72,1162 59,1155" fill="#ffffff" stroke="#57534e" stroke-width="1.2"/>
+<text x="84" y="1162" dominant-baseline="central" font-size="12" fill="#57534e">realization: the class implements the interface</text>
+<rect x="38" y="1178" width="34" height="16" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="84" y="1186" dominant-baseline="central" font-size="12" fill="#57534e">context class, detailed in another class diagram</text>
+<text x="55" y="1210" text-anchor="middle" dominant-baseline="central" font-size="12">[0..1]</text>
+<text x="84" y="1210" dominant-baseline="central" font-size="12" fill="#57534e">optional value (may be absent)</text>
+</svg>
