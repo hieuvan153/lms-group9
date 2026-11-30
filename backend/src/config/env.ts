@@ -102,6 +102,18 @@ class Environment {
   @Transform(toBoolean)
   @IsBoolean()
   ALLOW_TEST_ACCOUNTS = false;
+
+  /** Feature 007: interval of the automatic submission job; 0 turns the job off. */
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  AUTO_SUBMIT_INTERVAL_MS = 30_000;
+
+  /** Pause between two runs of the grading job (feature 008); 0 switches the job off. */
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  GRADING_INTERVAL_MS = 10_000;
 }
 
 export type AppEnvironment = Environment;

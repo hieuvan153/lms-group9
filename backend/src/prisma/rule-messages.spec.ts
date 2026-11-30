@@ -30,6 +30,64 @@ describe('BP1 rule messages', () => {
     expect(RULE_MESSAGES[ruleId]).toEqual(expect.any(String));
   });
 
+  it.each([
+    'uq_question_banks_course_name',
+    'uq_question_bank_grants_active',
+    'question_bank_grants_revoked_once',
+    'uq_question_versions_no',
+    'ck_question_versions_reviewer_not_author',
+    'question_versions_status_transition',
+    'question_versions_answer_key',
+    'question_versions_immutable',
+  ])('has a message for the question bank rule %s', (ruleId) => {
+    expect(RULE_MESSAGES[ruleId]).toEqual(expect.any(String));
+  });
+
+  it.each([
+    'assessment_items_locked',
+    'assessment_items_version',
+    'uq_assessment_items_question',
+    'uq_assessment_items_position',
+    'assessments_have_items',
+    'ck_assessments_publish_ready',
+    'ck_assessments_exam_window',
+    'ck_assessments_in_window',
+    'assessments_need_approval',
+    'assessments_class_closed',
+    'assessments_status_transition',
+    'assessment_approvals_exam_only',
+    'uq_assessment_approvals_pending',
+    'assessment_approvals_final',
+    'assessment_approvals_state',
+    'uq_assessments_replaces',
+    'ck_assessments_exam_is_assessed',
+    'ck_assessments_open_close',
+    'ck_assessments_duration',
+    'ck_assessments_max_attempts',
+    'ck_assessments_window_order',
+    'ck_assessment_items_max_mark',
+  ])('has a message for the assessment rule %s (feature 006)', (ruleId) => {
+    expect(RULE_MESSAGES[ruleId]).toEqual(expect.any(String));
+  });
+
+  it.each([
+    'attempts_window',
+    'attempts_limit',
+    'attempts_active_enrollment',
+    'attempts_class_active',
+    'attempts_published_assessment',
+    'attempts_answers_released',
+    'responses_attempt_open',
+    'responses_item_in_assessment',
+    'responses_option_in_version',
+    'responses_text_for_fill_blank',
+    'response_options_attempt_open',
+    'response_options_multiple_choice_only',
+    'response_options_option_in_version',
+  ])('has a message for the exam taking rule %s (feature 007)', (ruleId) => {
+    expect(RULE_MESSAGES[ruleId]).toEqual(expect.any(String));
+  });
+
   it('gives the same archive advice regardless of what refers to a course', () => {
     const message = 'The course is in use and cannot be deleted. Archive it instead.';
     expect(RULE_MESSAGES.classes_course_id_fkey).toBe(message);

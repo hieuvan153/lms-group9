@@ -11,6 +11,11 @@ export default {
   ...jestConfig,
   testMatch: ['<rootDir>/src/**/*.spec.ts'],
   collectCoverage: true,
-  collectCoverageFrom: ['src/**/*.service.ts', 'src/policy/**/*.ts', 'src/prisma/db-error.ts'],
+  collectCoverageFrom: [
+    'src/**/*.service.ts',
+    'src/policy/**/*.ts',
+    'src/prisma/db-error.ts',
+    'src/assessments/answer-key.ts',
+  ],
   coverageThreshold: { global: { statements: 80 } },
 };

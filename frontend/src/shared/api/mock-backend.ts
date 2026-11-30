@@ -1,6 +1,7 @@
 import { ApiError, type ApiResult } from './http';
 import { handleMockAttemptsRequest } from './mock-attempts';
 import { handleMockMaterialsRequest } from './mock-materials';
+import { handleMockAssessmentsRequest } from './mock-assessments';
 
 /**
  * Interactive in-memory fallback used ONLY when the backend server (:3000) is not running,
@@ -770,6 +771,24 @@ export function handleMockRequest<T>(
   );
   if (materialsResult.matched) {
     return { data: materialsResult.data as T };
+  }
+
+  // Delegate the assessment routes of feature 006
+  const assessmentsResult = handleMockAssessmentsRequest(
+    upperMethod,
+    pathname,
+    searchParams,
+    body,
+    (classId) => {
+      const cls = classes.find((c) => c.id === classId);
+      return cls ? buildClassDetail(cls) : undefined;
+    },
+    currentSessionUser
+      ? { id: currentSessionUser.id, fullName: currentSessionUser.fullName }
+      : { id: 'user-l1', fullName: 'Lecturer One' },
+  );
+  if (assessmentsResult.matched) {
+    return { data: assessmentsResult.data as T, meta: assessmentsResult.meta };
   }
 
   return { data: [] as unknown as T };

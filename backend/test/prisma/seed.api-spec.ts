@@ -6,7 +6,7 @@ import { verify } from 'argon2';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { createTestApp } from '../helpers/app.js';
 
-describe('Sprint 1 seed', () => {
+describe('Sprint 1 and 2 seed', () => {
   let app: INestApplication;
   let prisma: PrismaService;
 
@@ -173,5 +173,232 @@ describe('Sprint 1 seed', () => {
         material_publication_versions: [{ material_version_id: firstVersion.id, note: 'Seed' }],
       },
     ]);
+  });
+  it('loads the question bank QB1 with two grants, three approved and two draft questions (005 T007)', async () => {
+    const bank = await prisma.question_banks.findFirstOrThrow({
+      where: { name: 'SE101 question bank' },
+      include: {
+        courses: true,
+        users: true,
+        question_bank_grants: {
+          include: { lecturer_profiles: true, users_question_bank_grants_granted_byTousers: true },
+          orderBy: { permission: 'asc' },
+        },
+      },
+    });
+    expect(bank).toMatchObject({ courses: { code: 'SE101' }, users: { email: 'admin@lms.test' } });
+    expect(
+      bank.question_bank_grants.map((grant) => [
+        grant.lecturer_profiles.staff_code,
+        grant.permission,
+        grant.users_question_bank_grants_granted_byTousers.email,
+        grant.revoked_at,
+      ]),
+    ).toEqual([
+      ['GV002', 'author', 'admin@lms.test', null],
+      ['GV001', 'manage', 'admin@lms.test', null],
+    ]);
+
+    const questions = await prisma.questions.findMany({
+      where: { bank_id: bank.id },
+      // One seed transaction gives every row the same created_at; uuidv7 ids keep the order.
+      orderBy: { id: 'asc' },
+      include: {
+        users: true,
+        question_versions: {
+          include: {
+            question_options: { orderBy: { position: 'asc' } },
+            question_accepted_answers: { orderBy: { id: 'asc' } },
+            users_question_versions_reviewed_byTousers: true,
+          },
+        },
+      },
+    });
+    const summary = questions.map((question) => {
+      const [version] = question.question_versions;
+      return {
+        topic: question.topic,
+        author: question.users.email,
+        versions: question.question_versions.length,
+        type: version.question_type,
+        status: version.status,
+        reviewer: version.users_question_versions_reviewed_byTousers?.email ?? null,
+        authorOfVersion: version.created_by === question.created_by,
+        options: version.question_options.map((option) =>
+          option.is_correct ? `*${option.content}` : option.content,
+        ),
+        answers: version.question_accepted_answers.map((answer) => answer.answer_text),
+        rules: [version.case_sensitive, version.normalize_whitespace],
+      };
+    });
+    expect(summary).toEqual([
+      {
+        topic: 'Process models',
+        author: 'l2@lms.test',
+        versions: 1,
+        type: 'single_choice',
+        status: 'approved',
+        reviewer: 'l1@lms.test',
+        authorOfVersion: true,
+        options: ['Waterfall', '*Incremental development', 'Big-bang integration', 'Code-and-fix'],
+        answers: [],
+        rules: [false, true],
+      },
+      {
+        topic: 'Scrum',
+        author: 'l2@lms.test',
+        versions: 1,
+        type: 'true_false',
+        status: 'approved',
+        reviewer: 'l1@lms.test',
+        authorOfVersion: true,
+        options: ['*True', 'False'],
+        answers: [],
+        rules: [false, true],
+      },
+      {
+        topic: 'Scrum',
+        author: 'l2@lms.test',
+        versions: 1,
+        type: 'fill_blank',
+        status: 'approved',
+        reviewer: 'l1@lms.test',
+        authorOfVersion: true,
+        options: [],
+        answers: ['scrum', 'stand-up', 'standup'],
+        rules: [false, true],
+      },
+      {
+        topic: 'UML',
+        author: 'l2@lms.test',
+        versions: 1,
+        type: 'single_choice',
+        status: 'draft',
+        reviewer: null,
+        authorOfVersion: true,
+        options: ['*Sequence diagram', 'Class diagram', 'Use case diagram', 'Deployment diagram'],
+        answers: [],
+        rules: [false, true],
+      },
+      {
+        topic: 'Testing',
+        author: 'l1@lms.test',
+        versions: 1,
+        type: 'true_false',
+        status: 'draft',
+        reviewer: null,
+        authorOfVersion: true,
+        options: ['True', '*False'],
+        answers: [],
+        rules: [false, true],
+      },
+    ]);
+    const prompts = questions.map((question) => question.question_versions[0].prompt);
+    expect(prompts).toEqual([
+      'Which process model delivers the system in a series of increments?',
+      'In Scrum, the Product Owner orders the product backlog.',
+      'The Scrum event held every working day is the daily ____.',
+      'Which UML diagram shows the order of messages between objects?',
+      'A unit test checks the whole system in a real browser.',
+    ]);
+  });
+  it('sets L3 as lead lecturer of SE and loads AS1 published and AS2 as a draft (006 T010)', async () => {
+    const department = await prisma.departments.findUniqueOrThrow({
+      where: { code: 'SE' },
+      include: { lecturer_profiles_departments_leader_id_idTolecturer_profiles: true },
+    });
+    expect(department.lecturer_profiles_departments_leader_id_idTolecturer_profiles).toMatchObject({
+      staff_code: 'GV003',
+    });
+
+    const rows = await prisma.assessments.findMany({
+      where: { title: { in: ['Week 3 quiz', 'Midterm exam'] } },
+      orderBy: { title: 'desc' },
+      include: {
+        classes: true,
+        users_assessments_created_byTousers: true,
+        users_assessments_published_byTousers: true,
+        assessment_items: {
+          orderBy: { position: 'asc' },
+          include: { question_versions: { include: { questions: true } } },
+        },
+      },
+    });
+    const [now] = await prisma.$queryRaw<{ now: Date }[]>`SELECT now()`;
+    const days = (date: Date | null) =>
+      date && Math.round((date.getTime() - now.now.getTime()) / (24 * 60 * 60 * 1000));
+    const summary = rows.map((row) => ({
+      title: row.title,
+      classCode: row.classes.class_code,
+      kind: row.kind,
+      purpose: row.purpose,
+      status: row.status,
+      opensInDays: days(row.open_at),
+      closesInDays: days(row.close_at),
+      durationMinutes: row.duration_minutes,
+      maxAttempts: row.max_attempts,
+      scorePolicy: row.score_policy,
+      window: row.window_starts_at,
+      author: row.users_assessments_created_byTousers.email,
+      publisher: row.users_assessments_published_byTousers?.email ?? null,
+      publishedAt: row.published_at !== null,
+      items: row.assessment_items.map((item) => [
+        item.position,
+        item.question_versions.questions.topic,
+        item.question_versions.question_type,
+        item.question_versions.version_no,
+        item.max_mark.toNumber(),
+      ]),
+    }));
+    expect(summary).toEqual([
+      {
+        title: 'Week 3 quiz',
+        classCode: 'SE101-A',
+        kind: 'practice',
+        purpose: 'weekly_quiz',
+        status: 'published',
+        opensInDays: -1,
+        closesInDays: 30,
+        durationMinutes: 20,
+        maxAttempts: 3,
+        scorePolicy: 'highest',
+        window: null,
+        author: 'l2@lms.test',
+        publisher: 'l1@lms.test',
+        publishedAt: true,
+        items: [
+          [1, 'Process models', 'single_choice', 1, 2],
+          [2, 'Scrum', 'true_false', 1, 1],
+          [3, 'Scrum', 'fill_blank', 1, 2],
+        ],
+      },
+      {
+        title: 'Midterm exam',
+        classCode: 'SE101-A',
+        kind: 'assessed',
+        purpose: 'midterm',
+        status: 'draft',
+        opensInDays: null,
+        closesInDays: null,
+        durationMinutes: null,
+        maxAttempts: 1,
+        scorePolicy: 'highest',
+        window: null,
+        author: 'l2@lms.test',
+        publisher: null,
+        publishedAt: false,
+        items: [
+          [1, 'Process models', 'single_choice', 1, 5],
+          [2, 'Scrum', 'true_false', 1, 5],
+        ],
+      },
+    ]);
+    const seeded = rows.map(({ id }) => id);
+    await expect(
+      prisma.assessment_approvals.count({ where: { assessment_id: { in: seeded } } }),
+    ).resolves.toBe(0);
+    await expect(
+      prisma.notification_events.count({ where: { entity_id: { in: seeded } } }),
+    ).resolves.toBe(0);
   });
 });

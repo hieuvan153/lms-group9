@@ -622,36 +622,36 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 
 | Criterion | Story | Rules | Scenario | Tests | Test plan |
 |---|---|---|---|---|---|
-| AC-005-US1-01 | US1 | BR17 | create bank | `question-banks.api-spec.ts` "create"; `question-bank-access.spec.ts` | – |
+| AC-005-US1-01 | US1 | BR17 | create bank | `question-banks.api-spec.ts` "create"; `question-bank-access.spec.ts`; `question-banks.service.spec.ts` "create, get and list"; `QuestionBanksAdminPage.test.tsx` "pages", "New bank" | – |
 | AC-005-US1-02 | US1 | – | same name | `question-banks.api-spec.ts` "uq_question_banks_course_name", "other course" | – |
-| AC-005-US1-03 | US1 | BR17 | grant | `bank-grants.api-spec.ts` "grant"; `question-bank-access.spec.ts` | – |
-| AC-005-US1-04 | US1 | BR1, BR17 | no permission, by address | `question-banks.api-spec.ts` "403"; `question-bank-roles.api-spec.ts`; `question-bank-access.spec.ts` | – |
-| AC-005-US1-05 | US1 | BR17 | revoke | `bank-grants.api-spec.ts` "revoke"; `bank-policy.service.spec.ts` "revoked" | – |
-| AC-005-US1-06 | US1 | – | second grant | `bank-grants.api-spec.ts` "uq_question_bank_grants_active" | – |
-| AC-005-US1-07 | US1 | BR17 | not a lecturer | `bank-grants.api-spec.ts` "lecturer_role_required" | – |
-| AC-005-US1-08 | US1 | BR17 | conflict of interest | `bank-grants.api-spec.ts` "grant_conflict_of_interest" | – |
-| AC-005-US1-09 | US1 | BR12 | Admin does not read questions | `question-bank-roles.api-spec.ts` "Admin"; `question-bank-access.spec.ts` step 11 | – |
-| AC-005-US1-10 | US1 | BR17 | student, or lecturer without manage, manages grants | `bank-grants.api-spec.ts` "403" | – |
-| AC-005-US1-11 | US1 | BR17 | lecturer with manage grants and revokes | `question-banks.api-spec.ts` "manage grants", "other bank 403", "own_grant" (T048); `bank-grants.api-spec.ts` "grant-candidates" (T068) | – |
-| AC-005-US2-01 | US2 | – | single choice | `questions.api-spec.ts` "single_choice"; `question-authoring.spec.ts` | – |
+| AC-005-US1-03 | US1 | BR17 | grant | `bank-grants.api-spec.ts` "grant"; `question-bank-access.spec.ts`; `bank-policy.service.spec.ts` "permissionOf"; `question-banks.service.spec.ts` "grantAccess"; `BankGrantsDialog.test.tsx` "grants"; `MyQuestionBanksPage.test.tsx` "my permission" | – |
+| AC-005-US1-04 | US1 | BR1, BR17 | no permission, by address | `question-banks.api-spec.ts` "403"; `question-bank-roles.api-spec.ts`; `question-bank-access.spec.ts`; `bank-policy.service.spec.ts` "permissionOf is null"; `questions.api-spec.ts` "403"; `MyQuestionBanksPage.test.tsx` "empty"; `QuestionBankPage.test.tsx` "Not allowed" | – |
+| AC-005-US1-05 | US1 | BR17 | revoke | `bank-grants.api-spec.ts` "revoke"; `bank-policy.service.spec.ts` "revoked"; `question-banks.service.spec.ts` "revokeGrant"; `BankGrantsDialog.test.tsx` "Revoke" | – |
+| AC-005-US1-06 | US1 | – | second grant | `bank-grants.api-spec.ts` "uq_question_bank_grants_active"; `BankGrantsDialog.test.tsx` "409" | – |
+| AC-005-US1-07 | US1 | BR17 | not a lecturer | `bank-grants.api-spec.ts` "lecturer_role_required"; `question-banks.service.spec.ts` "grantAccess" | – |
+| AC-005-US1-08 | US1 | BR17 | conflict of interest | `bank-grants.api-spec.ts` "grant_conflict_of_interest"; `question-banks.service.spec.ts` "grantAccess" | – |
+| AC-005-US1-09 | US1 | BR12 | Admin does not read questions | `question-bank-roles.api-spec.ts` "Admin"; `question-bank-access.spec.ts` step 11; `question-banks.api-spec.ts` "the Admin reads the bank data"; `questions.api-spec.ts` "403"; `QuestionBankPage.test.tsx` "Not allowed" | – |
+| AC-005-US1-10 | US1 | BR17 | student, or lecturer without manage, manages grants | `bank-grants.api-spec.ts` "403"; `question-banks.api-spec.ts` "only an Admin creates", "author cannot manage grants" | – |
+| AC-005-US1-11 | US1 | BR17 | lecturer with manage grants and revokes | `question-banks.api-spec.ts` "manage grants", "other bank 403", "own_grant" (T048); `question-banks.service.spec.ts` "revokeGrant"; `QuestionBankPage.test.tsx` "Access" (T050) | – |
+| AC-005-US2-01 | US2 | – | single choice | `questions.api-spec.ts` "single_choice"; `question-authoring.spec.ts`; `answer-key.spec.ts` "toKeyRows"; `questions.service.spec.ts` "create"; `AnswerKeyFields.test.tsx` "valid single-choice key"; `QuestionBankPage.test.tsx` "state label" | – |
 | AC-005-US2-02 | US2 | – | invalid single-choice key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` | – |
-| AC-005-US2-03 | US2 | – | true/false | `questions.api-spec.ts` "true_false"; `answer-key.spec.ts` "toKeyRows" | – |
-| AC-005-US2-04 | US2 | BR8 | fill in the blank | `questions.api-spec.ts` "fill_blank" | – |
+| AC-005-US2-03 | US2 | – | true/false | `questions.api-spec.ts` "true_false"; `answer-key.spec.ts` "toKeyRows"; `questions.service.spec.ts` "create"; `AnswerKeyFields.test.tsx` "true/false" | – |
+| AC-005-US2-04 | US2 | BR8 | fill in the blank | `questions.api-spec.ts` "fill_blank"; `answer-key.spec.ts` "fill_blank"; `questions.service.spec.ts` "create"; `AnswerKeyFields.test.tsx` "fill-in-the-blank key" | – |
 | AC-005-US2-05 | US2 | – | invalid fill-in key | `answer-key.spec.ts`; `questions.api-spec.ts` "400"; `AnswerKeyFields.test.tsx` | – |
-| AC-005-US2-06 | US2 | BR17 | edit a draft | `questions.api-spec.ts` "new version"; `question-authoring.spec.ts` step 7 | – |
-| AC-005-US2-07 | US2 | BR17 | edit an approved version | `questions.api-spec.ts` "approved untouched"; `question-review.api-spec.ts` "question_versions_immutable" | – |
-| AC-005-US2-08 | US2 | BR17 | use cannot write | `questions.api-spec.ts` "use 403"; `QuestionBankPage.test.tsx` "New question" | – |
-| AC-005-US2-09 | US2 | BR17 | use sees approved only | `questions.api-spec.ts` "use visibility"; `question-authoring.spec.ts` step 9 | – |
-| AC-005-US2-10 | US2 | – | two saves at once | `questions.api-spec.ts` "uq_question_versions_no" | – |
-| AC-005-US2-11 | US2 | BR8 | type fixed | `questions.api-spec.ts` "type of new version" | – |
-| AC-005-US2-12 | US2 | BR8 | multiple answers (blocked by SCR-1) | `questions.api-spec.ts` "multiple_choice"; `answer-key.spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G | – |
+| AC-005-US2-06 | US2 | BR17 | edit a draft | `questions.api-spec.ts` "new version"; `question-authoring.spec.ts` step 7; `questions.service.spec.ts` "new version" | – |
+| AC-005-US2-07 | US2 | BR17 | edit an approved version | `questions.api-spec.ts` "approved untouched"; `question-review.api-spec.ts` "question_versions_immutable"; `questions.service.spec.ts` "approved version untouched" | – |
+| AC-005-US2-08 | US2 | BR17 | use cannot write | `questions.api-spec.ts` "use 403"; `QuestionBankPage.test.tsx` "New question"; `QuestionPage.test.tsx` "Edit"; `bank-policy.service.spec.ts` "require"; `QuestionEditorPage.test.tsx` "no editor with use" | – |
+| AC-005-US2-09 | US2 | BR17 | use sees approved only | `questions.api-spec.ts` "use visibility"; `question-authoring.spec.ts` step 9; `questions.service.spec.ts` "listForBank and get" | – |
+| AC-005-US2-10 | US2 | – | two saves at once | `questions.api-spec.ts` "uq_question_versions_no"; `QuestionEditorPage.test.tsx` "uq_question_versions_no", "Reload" | – |
+| AC-005-US2-11 | US2 | BR8 | type fixed | `questions.api-spec.ts` "type of new version"; `questions.api-spec.ts` "multiple_choice: a new version keeps the type" | – |
+| AC-005-US2-12 | US2 | BR8 | multiple answers (blocked by SCR-1) | `questions.api-spec.ts` "multiple_choice"; `answer-key.spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G; `AnswerKeyFields.test.tsx` "several ticked options"; `QuestionBankPage.test.tsx` "Multiple answers" | – |
 | AC-005-US2-13 | US2 | – | invalid multiple-answers key (blocked by SCR-1) | `answer-key.spec.ts` "multiple_choice"; `questions.api-spec.ts` "multiple_choice 400"; `AnswerKeyFields.test.tsx` "multiple answers" | – |
-| AC-005-US2-14 | US2 | BR8 | another type = new question, old one archived | `questions.api-spec.ts` "type of new version"; `question-archive.api-spec.ts` "archive"; `question-archive.spec.ts` | – |
-| AC-005-US3-01 | US3 | BR17 | approve | `question-review.api-spec.ts` "approve"; `question-review.spec.ts` | – |
-| AC-005-US3-02 | US3 | BR17 | author cannot approve | `question-review.api-spec.ts` "ck_question_versions_reviewer_not_author"; `question-review.spec.ts` step 3; `QuestionPage.test.tsx` "author hint" | – |
-| AC-005-US3-03 | US3 | BR17 | author or use level | `question-review.api-spec.ts` "403" | – |
-| AC-005-US3-04 | US3 | – | already approved or retired | `question-review.api-spec.ts` "question_versions_status_transition" | – |
-| AC-005-US3-05 | US3 | BR17 | draft not offered | `question-review.api-spec.ts` "hasApproved" | – |
+| AC-005-US2-14 | US2 | BR8 | another type = new question, old one archived | `questions.api-spec.ts` "type of new version"; `question-archive.api-spec.ts` "archive"; `question-archive.spec.ts`; `AnswerKeyFields.test.tsx` "type of a new version as fixed text" | – |
+| AC-005-US3-01 | US3 | BR17 | approve | `question-review.api-spec.ts` "approve"; `question-review.spec.ts`; `questions.service.spec.ts` "approve"; `QuestionPage.test.tsx` "Approve", "reviewer" | – |
+| AC-005-US3-02 | US3 | BR17 | author cannot approve | `question-review.api-spec.ts` "ck_question_versions_reviewer_not_author"; `question-review.spec.ts` step 3; `QuestionPage.test.tsx` "author hint"; `questions.service.spec.ts` "author refused" | – |
+| AC-005-US3-03 | US3 | BR17 | author or use level | `question-review.api-spec.ts` "403"; `bank-policy.service.spec.ts` "require"; `QuestionPage.test.tsx` "no Approve" | – |
+| AC-005-US3-04 | US3 | – | already approved or retired | `question-review.api-spec.ts` "question_versions_status_transition"; `questions.service.spec.ts` "not a draft" | – |
+| AC-005-US3-05 | US3 | BR17 | draft not offered | `question-review.api-spec.ts` "hasApproved"; `QuestionBankPage.test.tsx` "Available for assessments" | – |
 | AC-005-US3-06 | US3 | BR17 | two approved versions | `question-review.api-spec.ts` "version 2" | – |
 | AC-005-US3-07 | US3 | – | review of a multiple-answers version (blocked by SCR-1) | `QuestionPage.test.tsx` "multiple answers"; `question-review.api-spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G | – |
 | AC-005-US4-01 | US4 | BR17 | retire | `question-review.api-spec.ts` "retire"; `question-review.spec.ts` part D | – |
@@ -678,45 +678,45 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-006-US1-04 | US1 | BR4, BR17 | draft, retired, other course, archived | `assessment-items.api-spec.ts` "assessment_items_version", "question_archived" | – |
 | AC-006-US1-05 | US1 | BR17 | no bank permission | `assessment-items.api-spec.ts` "403" | – |
 | AC-006-US1-06 | US1 | – | change marks, remove | `assessment-items.api-spec.ts` "change", "remove" | – |
-| AC-006-US1-07 | US1 | – | invalid settings | `assessment-drafts.api-spec.ts` "400"; DTO unit test | – |
+| AC-006-US1-07 | US1 | – | invalid settings | `assessment-drafts.api-spec.ts` "400"; DTO unit test; `AssessmentSettingsForm.test.tsx` "closing time", "midterm of kind Practice" | – |
 | AC-006-US1-08 | US1 | BR6 | exam and assessed: one attempt | `assessment-drafts.api-spec.ts` "assessed attempts"; DTO unit test; `AssessmentSettingsForm.test.tsx` | – |
 | AC-006-US1-09 | US1 | BR1 | not allowed | `assessment-drafts.api-spec.ts` "403"; `assessment-roles.api-spec.ts`; `assessment-build.spec.ts` steps 9, 10 | – |
 | AC-006-US1-10 | US1 | BR16 | closed class | `assessment-drafts.api-spec.ts` "assessments_class_closed" | – |
 | AC-006-US1-11 | US1 | BR4 | change only in draft | `assessment-drafts.api-spec.ts` "patch", "assessment_not_draft" | – |
 | AC-006-US1-12 | US1 | BR6 | practice: attempts set, highest score | `assessment-drafts.api-spec.ts` "practice attempts", "practice score rule"; `AssessmentSettingsForm.test.tsx` | – |
-| AC-006-US1-13 | US1 | BR4 | reorder | `assessment-items.api-spec.ts` "reorder"; `item-order.test.ts`; `assessment-build.spec.ts` | – |
+| AC-006-US1-13 | US1 | BR4 | reorder | `assessment-items.api-spec.ts` "reorder"; `item-order.test.ts`; `assessment-build.spec.ts`; `AssessmentEditorPage.test.tsx` "Move up" | – |
 | AC-006-US1-14 | US1 | BR4 | reorder refused | `assessment-items.api-spec.ts` "assessment_items_locked", "assessment_items_changed" | – |
-| AC-006-US2-01 | US2 | BR4, BR16, BR20 | publish | `assessment-publish.api-spec.ts` "publish", "notifications"; `assessment-publish.spec.ts` | – |
-| AC-006-US2-02 | US2 | BR4, BR16 | others refused | `assessment-publish.api-spec.ts` "403" | – |
-| AC-006-US2-03 | US2 | BR4 | incomplete | `assessment-publish.api-spec.ts` "ck_assessments_publish_ready", "assessments_have_items" | – |
+| AC-006-US2-01 | US2 | BR4, BR16, BR20 | publish | `assessment-publish.api-spec.ts` "publish", "notifications"; `assessment-publish.spec.ts`; `AssessmentEditorPage.test.tsx` "publishes a ready quiz" | – |
+| AC-006-US2-02 | US2 | BR4, BR16 | others refused | `assessment-publish.api-spec.ts` "403"; `AssessmentEditorPage.test.tsx` "Publish for the responsible lecturer only" | – |
+| AC-006-US2-03 | US2 | BR4 | incomplete | `assessment-publish.api-spec.ts` "ck_assessments_publish_ready", "assessments_have_items"; `readiness.test.ts`; `AssessmentEditorPage.test.tsx` "disables Publish" | – |
 | AC-006-US2-04 | US2 | BR4 | frozen | `assessment-publish.api-spec.ts` "frozen", "parallel add"; `assessment-items.api-spec.ts` "assessment_items_locked" (reorder); `AssessmentEditorPage.test.tsx` | – |
-| AC-006-US2-05 | US2 | BR21 | unapproved exam | `assessment-publish.api-spec.ts` "assessments_need_approval" | – |
-| AC-006-US2-06 | US2 | – | closed class | `assessment-publish.api-spec.ts` "assessments_class_closed" | – |
+| AC-006-US2-05 | US2 | BR21 | unapproved exam | `assessment-publish.api-spec.ts` "assessments_need_approval"; `readiness.test.ts` "midterm or final exam" | – |
+| AC-006-US2-06 | US2 | – | closed class | `assessment-publish.api-spec.ts` "assessments_class_closed"; `AssessmentEditorPage.test.tsx` "refused publication" | – |
 | AC-006-US2-07 | US2 | – | publish twice | `assessment-publish.api-spec.ts` "assessments_status_transition" | – |
 | AC-006-US2-08 | US2 | BR4, BR17 | version retired later | `assessment-publish.api-spec.ts` "retired after publication" | – |
 | AC-006-US2-09 | US2 | BR15 | audit | `assessment-audit.api-spec.ts` "publish" | – |
-| AC-006-US3-01 | US3 | BR21 | submit | `assessment-approvals.api-spec.ts` "submit"; `exam-approval.spec.ts` | – |
-| AC-006-US3-02 | US3 | BR21 | approve | `assessment-approvals.api-spec.ts` "approve" | – |
-| AC-006-US3-03 | US3 | BR21 | reject with reason | `assessment-approvals.api-spec.ts` "reject"; `exam-approval.spec.ts` | – |
-| AC-006-US3-04 | US3 | BR21 | not the lead lecturer | `assessment-approvals.api-spec.ts` "403"; `assessment-policy.service.spec.ts` | – |
-| AC-006-US3-05 | US3 | BR21 | locked under approval | `assessment-approvals.api-spec.ts` "locked" | – |
-| AC-006-US3-06 | US3 | BR21 | return to draft, new approval | `assessment-approvals.api-spec.ts` "return to draft" | – |
-| AC-006-US3-07 | US3 | BR21 | quiz not submitted | `assessment-approvals.api-spec.ts` "assessment_approvals_exam_only" | – |
+| AC-006-US3-01 | US3 | BR21 | submit | `assessment-approvals.api-spec.ts` "submit"; `exam-approval.spec.ts`; `ApprovalHistoryPanel.test.tsx` "pending request"; `AssessmentEditorPage.test.tsx` "Submit for approval"; `ExamApprovalsPage.test.tsx` "lists the pending requests" | – |
+| AC-006-US3-02 | US3 | BR21 | approve | `assessment-approvals.api-spec.ts` "approve"; `ApprovalHistoryPanel.test.tsx` "decisions"; `ExamReviewPage.test.tsx` "approves"; `ExamApprovalsPage.test.tsx` "filter" | – |
+| AC-006-US3-03 | US3 | BR21 | reject with reason | `assessment-approvals.api-spec.ts` "reject"; `exam-approval.spec.ts`; `ApprovalHistoryPanel.test.tsx` "rejection with its reason"; `ExamReviewPage.test.tsx` "Reject" | – |
+| AC-006-US3-04 | US3 | BR21 | not the lead lecturer | `assessment-approvals.api-spec.ts` "403"; `assessment-policy.service.spec.ts`; `ExamApprovalsPage.test.tsx` "no exam is waiting"; `ExamReviewPage.test.tsx` "Not allowed" | – |
+| AC-006-US3-05 | US3 | BR21 | locked under approval | `assessment-approvals.api-spec.ts` "locked"; `AssessmentEditorPage.test.tsx` "pending exam read-only" | – |
+| AC-006-US3-06 | US3 | BR21 | return to draft, new approval | `assessment-approvals.api-spec.ts` "return to draft"; `AssessmentEditorPage.test.tsx` "Return to draft" | – |
+| AC-006-US3-07 | US3 | BR21 | quiz not submitted | `assessment-approvals.api-spec.ts` "assessment_approvals_exam_only"; `AssessmentEditorPage.test.tsx` "no approval action on a weekly quiz" | – |
 | AC-006-US3-08 | US3 | BR21 | incomplete exam | `assessment-approvals.api-spec.ts` "assessments_have_items", "ck_assessments_publish_ready" | – |
-| AC-006-US3-09 | US3 | – | decided twice | `assessment-approvals.api-spec.ts` "assessment_approvals_final", "parallel decisions" | – |
-| AC-006-US3-10 | US3 | BR21 | withdraw | `assessment-approvals.api-spec.ts` "withdraw"; `ApprovalHistoryPanel.test.tsx`; `assessment-audit.api-spec.ts` | – |
+| AC-006-US3-09 | US3 | – | decided twice | `assessment-approvals.api-spec.ts` "assessment_approvals_final", "parallel decisions"; `ExamReviewPage.test.tsx` "decided" | – |
+| AC-006-US3-10 | US3 | BR21 | withdraw | `assessment-approvals.api-spec.ts` "withdraw"; `ApprovalHistoryPanel.test.tsx`; `assessment-audit.api-spec.ts`; `AssessmentEditorPage.test.tsx` "withdraws" | – |
 | AC-006-US3-11 | US3 | BR21 | submit again after a withdrawal | `assessment-approvals.api-spec.ts` "submit again" | – |
 | AC-006-US3-12 | US3 | BR21 | withdrawn request not decided | `assessment-approvals.api-spec.ts` "assessment_approvals_state", "withdrawal against decision"; `ExamReviewPage.test.tsx` | – |
 | AC-006-US3-13 | US3 | BR21 | withdraw refused | `assessment-approvals.api-spec.ts` "withdraw wrong state", "403"; `AssessmentEditorPage.test.tsx` | – |
-| AC-006-US3-14 | US3 | BR21 | lead lecturer reads the keys without assignment or bank permission | `assessment-approvals.api-spec.ts` "reads the exam with its answer keys", "never submitted 403" (T031) | – |
-| AC-006-US4-01 | US4 | BR4 | record window | `exam-windows.api-spec.ts` "record" | – |
+| AC-006-US3-14 | US3 | BR21 | lead lecturer reads the keys without assignment or bank permission | `assessment-approvals.api-spec.ts` "reads the exam with its answer keys", "never submitted 403" (T031); `ExamReviewPage.test.tsx` "answer keys" | – |
+| AC-006-US4-01 | US4 | BR4 | record window | `exam-windows.api-spec.ts` "record"; `RecordWindowDialog.test.tsx` "records the window", "end that is not after the start" | – |
 | AC-006-US4-02 | US4 | BR4 | times outside | `exam-windows.api-spec.ts` "lecturer times" | – |
-| AC-006-US4-03 | US4 | BR4 | window does not contain times | `exam-windows.api-spec.ts` "ck_assessments_in_window"; `exam-approval.spec.ts` | – |
-| AC-006-US4-04 | US4 | BR4 | publish without window | `exam-windows.api-spec.ts` "ck_assessments_exam_window"; `exam-approval.spec.ts` | – |
+| AC-006-US4-03 | US4 | BR4 | window does not contain times | `exam-windows.api-spec.ts` "ck_assessments_in_window"; `exam-approval.spec.ts`; `RecordWindowDialog.test.tsx` "ck_assessments_in_window" | – |
+| AC-006-US4-04 | US4 | BR4 | publish without window | `exam-windows.api-spec.ts` "ck_assessments_exam_window"; `exam-approval.spec.ts`; `readiness.test.ts` "exam window" | – |
 | AC-006-US4-05 | US4 | – | not an exam | `exam-windows.api-spec.ts` "exam_window_exam_only" | – |
-| AC-006-US4-06 | US4 | BR12 | Admin sees no questions | `exam-windows.api-spec.ts` "list"; `assessment-roles.api-spec.ts` | – |
+| AC-006-US4-06 | US4 | BR12 | Admin sees no questions | `exam-windows.api-spec.ts` "list"; `assessment-roles.api-spec.ts`; `ExamWindowsPage.test.tsx` "nothing of the questions" | – |
 | AC-006-US4-07 | US4 | BR4 | lecturer or student | `exam-windows.api-spec.ts` "403" | – |
-| AC-006-US4-08 | US4 | BR4 | published or cancelled | `exam-windows.api-spec.ts` "exam_window_locked" | – |
+| AC-006-US4-08 | US4 | BR4 | published or cancelled | `exam-windows.api-spec.ts` "exam_window_locked"; `ExamWindowsPage.test.tsx` "exam_window_locked" | – |
 | AC-006-US5-01 | US5 | BR4 | replacement draft | `assessment-replacement.api-spec.ts` "replace"; `assessment-replace-cancel.spec.ts` | – |
 | AC-006-US5-02 | US5 | BR4, BR20 | publish cancels original | `assessment-replacement.api-spec.ts` "publish replacement", "attempt stays"; attempts in progress: tests of feature 007 | – |
 | AC-006-US5-03 | US5 | – | second replacement | `assessment-replacement.api-spec.ts` "uq_assessments_replaces" | – |
@@ -724,11 +724,11 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-006-US5-05 | US5 | BR16 | supporting lecturer | `assessment-replacement.api-spec.ts` "403" | – |
 | AC-006-US5-06 | US5 | BR17 | retired version left out | `assessment-replacement.api-spec.ts` "skippedItems" | – |
 | AC-006-US5-07 | US5 | BR21 | exam replacement needs approval | `assessment-replacement.api-spec.ts` "midterm" | – |
-| AC-006-US6-01 | US6 | BR16, BR20 | cancel published | `assessment-cancel.api-spec.ts` "published"; `assessment-replace-cancel.spec.ts` | – |
-| AC-006-US6-02 | US6 | BR16 | cancel draft, approved | `assessment-cancel.api-spec.ts` "draft", "approved" | – |
-| AC-006-US6-03 | US6 | – | final | `assessment-cancel.api-spec.ts` "after cancel", "no delete" | – |
-| AC-006-US6-04 | US6 | BR21 | pending approval | `assessment-cancel.api-spec.ts` "pending", "after withdrawal" | – |
-| AC-006-US6-05 | US6 | BR16 | reason, roles | `assessment-cancel.api-spec.ts` "400", "403"; `CancelAssessmentDialog.test.tsx` | – |
+| AC-006-US6-01 | US6 | BR16, BR20 | cancel published | `assessment-cancel.api-spec.ts` "published"; `assessment-replace-cancel.spec.ts`; `CancelAssessmentDialog.test.tsx` "cancels with the reason"; `AssessmentEditorPage.test.tsx` "Cancel assessment" | – |
+| AC-006-US6-02 | US6 | BR16 | cancel draft, approved | `assessment-cancel.api-spec.ts` "draft", "approved"; `CancelAssessmentDialog.test.tsx` "replacement draft", "neither text"; `AssessmentEditorPage.test.tsx` "Cancel assessment" | – |
+| AC-006-US6-03 | US6 | – | final | `assessment-cancel.api-spec.ts` "after cancel", "no delete"; `AssessmentEditorPage.test.tsx` "no action left", "no Cancel assessment" | – |
+| AC-006-US6-04 | US6 | BR21 | pending approval | `assessment-cancel.api-spec.ts` "pending", "after withdrawal"; `AssessmentEditorPage.test.tsx` "no Cancel assessment" | – |
+| AC-006-US6-05 | US6 | BR16 | reason, roles | `assessment-cancel.api-spec.ts` "400", "403"; `CancelAssessmentDialog.test.tsx`; `AssessmentEditorPage.test.tsx` "supporting lecturer" | – |
 | AC-006-US6-06 | US6 | BR4 | attempts in progress | `assessment-cancel.api-spec.ts` "not refused with an attempt in progress"; `CancelAssessmentDialog.test.tsx`; the cancellation of the attempts: tests of feature 007 | – |
 
 ### 007 Exam taking

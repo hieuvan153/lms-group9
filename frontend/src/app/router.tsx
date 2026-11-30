@@ -18,11 +18,15 @@ import { TeachingAssignmentsPage } from '../features/classes/TeachingAssignments
 import { TermsPage } from '../features/classes/TermsPage';
 import { SyllabusPage } from '../features/materials/SyllabusPage';
 import {
+  classRoutes as classRoutesAssessments,
+  routes as assessmentRoutes,
+} from '../features/assessments/routes';
+import {
   attemptAppLayoutRoutes,
   attemptStandaloneRoutes,
 } from '../features/attempts/routes';
 
-const classRoutes = [...classRoutesClasses, ...classRoutesMaterials];
+const classRoutes = [...classRoutesClasses, ...classRoutesMaterials, ...classRoutesAssessments];
 
 export const router = createBrowserRouter([
   {
@@ -95,6 +99,9 @@ export const router = createBrowserRouter([
                   </RequireRole>
                 ),
               },
+              // Question banks of feature 005 (T018, T020, T031, T033, T034) and the assessment
+              // pages of feature 006 (T025, T040, T041, T045).
+              ...assessmentRoutes,
               {
                 path: '*',
                 element: <Navigate to="/classes" replace />,

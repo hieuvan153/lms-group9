@@ -29,7 +29,16 @@ export const AppLayout: React.FC = () => {
           ? 'Administration / Classes / Lecturers'
           : path.startsWith('/admin/classes')
             ? 'Administration / Classes'
-            : null;
+            : path.startsWith('/admin/question-banks')
+              ? 'Administration / Question banks'
+              : path.startsWith('/admin/exam-windows')
+                ? 'Administration / Exam windows'
+                : null;
+  /** The lecturer pages of feature 005: the bank list, a bank, a question and its editor. */
+  const isQuestionBankRoute = path.startsWith('/question-banks') || path.startsWith('/questions/');
+  /** The pages of feature 006: the class tab and the editor of an assessment; exam approvals. */
+  const isAssessmentRoute = path.includes('/assessments');
+  const isExamApprovalRoute = path.startsWith('/exam-approvals');
 
   // Dynamic breadcrumb matching role and active page; the class page shows its own code.
   let breadcrumb = 'Home / My classes';
@@ -46,6 +55,12 @@ export const AppLayout: React.FC = () => {
   } else {
     if (isAssessmentsRoute) {
       breadcrumb = 'Home / Assessments';
+    } else if (isQuestionBankRoute) {
+      breadcrumb = 'Home / Question banks';
+    } else if (isExamApprovalRoute) {
+      breadcrumb = 'Home / Exam approvals';
+    } else if (isAssessmentRoute) {
+      breadcrumb = 'My classes / Class / Assessments';
     } else if (isMaterialsRoute) {
       breadcrumb = 'My classes / Class / Materials';
     } else if (isRosterRoute) {
@@ -120,6 +135,45 @@ export const AppLayout: React.FC = () => {
                   </svg>
                   <span>My classes</span>
                 </NavLink>
+
+                {/* Question banks of feature 005 (T006): lecturers only, not in the Student view */}
+                {roleView === 'LECTURER' && (
+                  <NavLink
+                    to="/question-banks"
+                    className={({ isActive }) =>
+                      `mt-0.5 flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                        isActive || isQuestionBankRoute
+                          ? 'bg-[#912240] text-white shadow-xs'
+                          : 'text-white/80 hover:text-white hover:bg-white/10'
+                      }`
+                    }
+                  >
+                    <svg className="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Question banks</span>
+                  </NavLink>
+                )}
+
+                {/* Exam approvals of feature 006 (T009): lecturers only; the API lists the requests of the subject groups the lecturer leads */}
+                {roleView === 'LECTURER' && (
+                  <NavLink
+                    to="/exam-approvals"
+                    className={({ isActive }) =>
+                      `mt-0.5 flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                        isActive
+                          ? 'bg-[#912240] text-white shadow-xs'
+                          : 'text-white/80 hover:text-white hover:bg-white/10'
+                      }`
+                    }
+                  >
+                    <svg className="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                    <span>Exam approvals</span>
+                  </NavLink>
+                )}
+
                 {isStudent && (
                   <NavLink
                     to="/my-assessments"
@@ -211,6 +265,40 @@ export const AppLayout: React.FC = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                     </svg>
                     <span>Classes</span>
+                  </NavLink>
+
+                  {/* Question banks and their grants (feature 005, T006) */}
+                  <NavLink
+                    to="/admin/question-banks"
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                        isActive
+                          ? 'bg-[#912240] text-white shadow-xs'
+                          : 'text-white/80 hover:text-white hover:bg-white/10'
+                      }`
+                    }
+                  >
+                    <svg className="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Question banks</span>
+                  </NavLink>
+
+                  {/* Exam windows of midterm and final exams (feature 006, T009) */}
+                  <NavLink
+                    to="/admin/exam-windows"
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                        isActive
+                          ? 'bg-[#912240] text-white shadow-xs'
+                          : 'text-white/80 hover:text-white hover:bg-white/10'
+                      }`
+                    }
+                  >
+                    <svg className="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Exam windows</span>
                   </NavLink>
                 </div>
               </div>
