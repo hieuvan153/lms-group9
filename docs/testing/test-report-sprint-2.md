@@ -83,7 +83,8 @@ The full Chromium run is evidence for Chromium only; it does not substitute for 
 Edge or Firefox. The local Chrome, Firefox and Chromium suites passed; Edge remains unverified.
 The first PR #40 CI matrix attempt failed during Playwright browser installation because
 Playwright 1.56.1 does not support ffmpeg on the `ubuntu-26.04` runner image, before any
-browser journey ran. The workflow is being pinned to `ubuntu-24.04` for a fresh matrix run.
+browser journey ran. The PR #40 workflow is now pinned to `ubuntu-24.04`; the fresh matrix
+run is pending.
 T-REG-1 and full T-UI-1 browser-matrix verification remain pending until that run passes.
 
 ## Findings on the test plan and the quickstarts
