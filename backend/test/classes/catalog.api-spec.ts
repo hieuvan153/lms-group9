@@ -146,7 +146,16 @@ describe('courses and terms (US-1.1)', () => {
     });
 
     it('lists, edits and deletes terms', async () => {
-      const term = await createTerm(prisma);
+      // Terms are listed newest start first. This one starts after every factory term, so it is
+      // on the first page however many terms the other suites have created.
+      const term = await prisma.academic_terms.create({
+        data: {
+          code: unique('T'),
+          name: 'Listed term',
+          start_date: new Date('2030-01-01'),
+          end_date: new Date('2030-06-30'),
+        },
+      });
       const listed = await admin.get('/api/terms?limit=100').expect(200);
       expect(listed.body.data.some((row: { id: string }) => row.id === term.id)).toBe(true);
 
