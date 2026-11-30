@@ -35,6 +35,7 @@ services:
   api:
     build: ./backend
     environment:
+      NODE_ENV: ${NODE_ENV:-production}
       DATABASE_URL: postgresql://db:5432/${POSTGRES_DB:?set POSTGRES_DB in .env}
       PGUSER: ${APP_DB_USER:-lms_app}
       PGPASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}

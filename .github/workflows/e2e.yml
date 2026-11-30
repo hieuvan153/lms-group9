@@ -1,0 +1,85 @@
+name: e2e
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  journeys:
+    name: Playwright (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chrome, edge, firefox]
+    env:
+      E2E_BASE_URL: https://localhost
+      E2E_COMPOSE_DIR: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Create isolated test credentials
+        run: |
+          seed_password="$(openssl rand -hex 16)"
+          seed_temp_password="$(openssl rand -hex 16)"
+          postgres_password="$(openssl rand -hex 32)"
+          app_db_password="$(openssl rand -hex 32)"
+          session_secret="$(openssl rand -hex 32)"
+          {
+            printf 'POSTGRES_USER=lms\n'
+            printf 'POSTGRES_PASSWORD=%s\n' "$postgres_password"
+            printf 'POSTGRES_DB=lms\n'
+            printf 'POSTGRES_PORT=5432\n'
+            printf 'APP_DB_USER=lms_app\n'
+            printf 'APP_DB_PASSWORD=%s\n' "$app_db_password"
+            printf 'SEED_PASSWORD=%s\n' "$seed_password"
+            printf 'SEED_TEMP_PASSWORD=%s\n' "$seed_temp_password"
+            printf 'SESSION_SECRET=%s\n' "$session_secret"
+            printf 'NODE_ENV=development\n'
+            printf 'OIDC_STUB=true\n'
+            printf 'ALLOW_TEST_ACCOUNTS=true\n'
+            printf 'AUTO_SUBMIT_INTERVAL_MS=30000\n'
+            printf 'GRADING_INTERVAL_MS=10000\n'
+            printf 'SITE_ADDRESS=localhost\n'
+          } > .env
+          {
+            printf 'E2E_SEED_PASSWORD=%s\n' "$seed_password"
+            printf 'E2E_SEED_TEMP_PASSWORD=%s\n' "$seed_temp_password"
+          } >> "$GITHUB_ENV"
+
+      - name: Install E2E dependencies
+        working-directory: e2e
+        run: npm ci
+
+      - name: Install Playwright browsers
+        working-directory: e2e
+        run: npx playwright install --with-deps chrome firefox msedge
+
+      - name: Start the test system
+        run: docker compose up --build -d
+
+      - name: Wait for the API health endpoint
+        run: >-
+          curl --fail --silent --show-error --insecure
+          --retry 60 --retry-delay 2 --retry-connrefused
+          https://localhost/api/health
+
+      - name: Run journeys
+        working-directory: e2e
+        run: npm test -- --project=${{ matrix.project }}
+
+      - name: Stop the test system
+        if: always()
+        run: docker compose down --volumes --remove-orphans
+
+      - name: Remove generated credentials
+        if: always()
+        run: rm -f .env

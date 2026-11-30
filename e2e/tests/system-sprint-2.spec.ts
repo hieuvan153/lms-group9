@@ -37,8 +37,8 @@ import {
  * Chromium: they load the load fixture, start the k6 test of e2e/load in Docker (host network)
  * and measure the student pages while it runs.
  *
- * Not automated: T-NFR4-1 (copied from the CI run of the API tests), T-REG-1 (the other journey
- * files), T-REG-2 (Sprint 1 cases), and Edge for T-UI-1 (the project has Chromium and Firefox).
+ * Not automated: T-NFR4-1 (copied from the API tests), and T-REG-2 (Sprint 1 cases). T-REG-1 is
+ * covered by the other journey files in the CI browser matrix.
  */
 
 const composeDir = process.env.E2E_COMPOSE_DIR ?? path.join(__dirname, '..', '..');
@@ -471,16 +471,13 @@ test.describe('T-NFR2-1 and T-NFR2-2 answers survive going offline and a restart
     await expectSaved(s1);
     const deadlineBefore = sql(`SELECT deadline_at FROM attempts WHERE id = '${attemptId}'`);
 
-    const restart = new Promise<void>((resolve, reject) => {
-      const p = spawn('docker', ['compose', 'restart', 'api'], {
-        cwd: composeDir,
-        stdio: 'ignore',
-      });
-      p.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`restart exit ${code}`))));
-    });
-    await s1.waitForTimeout(1_000);
-    await question(s1, questions.q3.prompt).getByLabel('Your answer').fill('scrum');
-    await restart;
+    compose(['stop', 'api']);
+    try {
+      await question(s1, questions.q3.prompt).getByLabel('Your answer').fill('scrum');
+      await expect(saveStatus(s1)).toHaveText(/^Not saved/, { timeout: 15_000 });
+    } finally {
+      compose(['start', 'api']);
+    }
 
     // The page keeps retrying; once the API is back the answer is saved without a click.
     await expectSaved(s1, 90_000);
@@ -657,9 +654,8 @@ test.describe('T-NFR1-1 and T-NFR1-2 30 students at once (E2E_LOAD=1)', () => {
 
   test('k6 thresholds pass; pages load within 3 seconds meanwhile; all 30 attempts graded', async ({
     browser,
-    browserName,
   }) => {
-    test.skip(browserName !== 'chromium', 'the load test runs once');
+    test.skip(test.info().project.name !== 'chrome', 'the load test runs once in Chrome');
     test.setTimeout(12 * 60_000);
     const loadDir = path.join(__dirname, '..', 'load');
     let k6Output = '';

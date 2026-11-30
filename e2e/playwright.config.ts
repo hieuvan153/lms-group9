@@ -4,7 +4,7 @@
  * How to run
  *   1. Start the whole system (quickstart of feature 001, part A) with ALLOW_TEST_ACCOUNTS=true in
  *      its .env, so that the seed accounts can use the "Admin sign-in" form.
- *   2. Once per machine, in e2e/: npm ci, then npx playwright install chromium firefox
+ *   2. Once per machine, in e2e/: npm ci, then npx playwright install chrome firefox msedge
  *   3. In e2e/, with the variables below set: npm test
  *      One file: npm test -- tests/auth-local.spec.ts. One browser: npm test -- --project=firefox.
  *      Report of the last run (traces of failed tests): npx playwright show-report
@@ -35,7 +35,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'chrome', use: { ...devices['Desktop Chrome'], channel: 'chrome' } },
+    { name: 'edge', use: { ...devices['Desktop Chrome'], channel: 'msedge' } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
   ],
 });

@@ -28,6 +28,7 @@ jobs:
       database: ${{ steps.diff.outputs.database }}
       frontend: ${{ steps.diff.outputs.frontend }}
       specs: ${{ steps.diff.outputs.specs }}
+      e2e: ${{ steps.diff.outputs.e2e }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,6 +65,8 @@ jobs:
           check frontend "^frontend/|$shared"
           # Test files too: a criterion id written in a test title must exist in a spec.
           check specs "^(specs/|docs/requirements/business-rules\.md$|scripts/spec_trace\.py$|backend/(src|test)/|frontend/src/|e2e/|database/tests/)|$shared"
+          # The system journeys exercise changes to either app, the schema, or the E2E harness.
+          check e2e "^(backend/|database/|docker-compose\.yml$|e2e/|frontend/)|$shared"
 
   backend:
     needs: changes
@@ -92,10 +95,16 @@ jobs:
       - name: business rules, acceptance criteria and tests are linked
         run: python3 scripts/spec_trace.py --check
 
+  e2e:
+    name: browser journeys
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
+    uses: ./.github/workflows/e2e.yml
+
   passed:
     name: CI passed
     if: always()
-    needs: [changes, backend, database, frontend, specs]
+    needs: [changes, backend, database, frontend, specs, e2e]
     runs-on: ubuntu-latest
     steps:
       - name: every started check passed
@@ -105,10 +114,11 @@ jobs:
           DATABASE: ${{ needs.database.result }}
           FRONTEND: ${{ needs.frontend.result }}
           SPECS: ${{ needs.specs.result }}
+          E2E: ${{ needs.e2e.result }}
         run: |
-          echo "changes=$CHANGES backend=$BACKEND database=$DATABASE frontend=$FRONTEND specs=$SPECS"
+          echo "changes=$CHANGES backend=$BACKEND database=$DATABASE frontend=$FRONTEND specs=$SPECS e2e=$E2E"
           [ "$CHANGES" = success ] || exit 1
-          for result in "$BACKEND" "$DATABASE" "$FRONTEND" "$SPECS"; do
+          for result in "$BACKEND" "$DATABASE" "$FRONTEND" "$SPECS" "$E2E"; do
             case "$result" in success | skipped) ;; *) exit 1 ;; esac
           done
 
