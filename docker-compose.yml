@@ -57,6 +57,7 @@ services:
       OIDC_STUB: ${OIDC_STUB:-false}
       ALLOW_TEST_ACCOUNTS: ${ALLOW_TEST_ACCOUNTS:-false}
       AUTO_SUBMIT_INTERVAL_MS: ${AUTO_SUBMIT_INTERVAL_MS:-30000}
+      GRADING_INTERVAL_MS: ${GRADING_INTERVAL_MS:-10000}
     volumes:
       - ./database/seed:/seed:ro
       - material-files:/data/files

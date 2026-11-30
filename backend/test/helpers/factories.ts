@@ -589,3 +589,260 @@ export async function createResponse(
     include: { response_options: true },
   });
 }
+
+/*
+ * Feature 008: finalized attempts for grading. The versions are written here because the
+ * factories of 005 do not take a key, accepted answers or the two matching flags.
+ */
+
+/** Positions (1-based) of the correct options, or the accepted answers of a fill-in version. */
+export type GradingKey =
+  | { correct: number[] }
+  | { accepted: string[]; caseSensitive?: boolean; normalizeWhitespace?: boolean };
+
+/**
+ * The answer to one item: undefined = no response row; null = a row with both fields null;
+ * `options` = the positions ticked in a multiple-answer item (an empty list ticks none).
+ */
+export type GradingAnswer =
+  { option: number } | { text: string } | { options: number[] } | null | undefined;
+
+export interface GradingItem {
+  type: question_type;
+  maxMark: number;
+  key?: GradingKey;
+  /** After publication an approved version 2 with this key is added and version 1 retired. */
+  newerKey?: GradingKey;
+  answer?: GradingAnswer;
+}
+
+export interface GradingAssessment {
+  id: string;
+  classId: string;
+  adminId: string;
+  items: { id: string; versionId: string; optionIds: string[]; newerVersionId?: string }[];
+}
+
+const GRADING_OPTIONS: Partial<Record<question_type, string[]>> = {
+  single_choice: ['Option A', 'Option B', 'Option C', 'Option D'],
+  multiple_choice: ['Option A', 'Option B', 'Option C', 'Option D'],
+  true_false: ['True', 'False'],
+};
+const GRADING_KEYS: Record<question_type, GradingKey> = {
+  single_choice: { correct: [1] },
+  multiple_choice: { correct: [1, 3] },
+  true_false: { correct: [1] },
+  fill_blank: { accepted: ['answer'] },
+};
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function addGradingVersion(
+  db: Db,
+  options: {
+    questionId: string;
+    versionNo: number;
+    type: question_type;
+    key: GradingKey;
+    authorId: string;
+    reviewerId: string;
+  },
+) {
+  const { key } = options;
+  const correct = new Set('correct' in key ? key.correct : []);
+  const version = await db.question_versions.create({
+    data: {
+      question_id: options.questionId,
+      version_no: options.versionNo,
+      question_type: options.type,
+      prompt: code('Prompt '),
+      case_sensitive: 'accepted' in key ? key.caseSensitive : undefined,
+      normalize_whitespace: 'accepted' in key ? key.normalizeWhitespace : undefined,
+      created_by: options.authorId,
+      question_options: {
+        create: (GRADING_OPTIONS[options.type] ?? []).map((content, index) => ({
+          position: index + 1,
+          content,
+          is_correct: correct.has(index + 1),
+        })),
+      },
+      question_accepted_answers: {
+        create: ('accepted' in key ? key.accepted : []).map((answer_text) => ({ answer_text })),
+      },
+    },
+    include: { question_options: { orderBy: { position: 'asc' } } },
+  });
+  await db.$executeRaw`
+    UPDATE question_versions
+       SET status = 'approved', reviewed_by = ${options.reviewerId}::uuid,
+           reviewed_at = statement_timestamp()
+     WHERE id = ${version.id}::uuid`;
+  return version;
+}
+
+/**
+ * A published weekly quiz with the given items in a new active class. With `closeInSeconds`
+ * the assessment closes that many seconds after it is created (for automatic submission).
+ */
+export async function createGradingAssessment(
+  db: Db,
+  options: { items: GradingItem[]; closeInSeconds?: number },
+): Promise<GradingAssessment> {
+  const adminId = (await createUser(db, { roles: ['ADMIN'] })).id;
+  const lecturerId = (await createUser(db, { roles: ['LECTURER'], grantedBy: adminId })).id;
+  const reviewerId = (await createUser(db, { roles: ['LECTURER'], grantedBy: adminId })).id;
+  const klass = await createClass(db, {
+    status: 'active',
+    createdBy: adminId,
+    responsibleLecturerId: lecturerId,
+  });
+  const bank = await createQuestionBank(db, { courseId: klass.course_id, createdBy: lecturerId });
+  const versions = [];
+  for (const item of options.items) {
+    const question = await db.questions.create({
+      data: { bank_id: bank.id, topic: code('Topic '), created_by: lecturerId },
+    });
+    versions.push(
+      await addGradingVersion(db, {
+        questionId: question.id,
+        versionNo: 1,
+        type: item.type,
+        key: item.key ?? GRADING_KEYS[item.type],
+        authorId: lecturerId,
+        reviewerId,
+      }),
+    );
+  }
+  const [{ now }] = await db.$queryRaw<{ now: Date }[]>`SELECT clock_timestamp() AS now`;
+  const assessment = await createAssessment(db, {
+    classId: klass.id,
+    createdBy: lecturerId,
+    closeAt:
+      options.closeInSeconds === undefined
+        ? undefined
+        : new Date(now.getTime() + options.closeInSeconds * 1000),
+  });
+  const items = [];
+  for (const [index, version] of versions.entries()) {
+    const item = await addAssessmentItem(db, {
+      assessmentId: assessment.id,
+      questionVersionId: version.id,
+      maxMark: options.items[index].maxMark,
+    });
+    items.push({
+      id: item.id,
+      versionId: version.id,
+      optionIds: version.question_options.map((option) => option.id),
+    });
+  }
+  await publishAssessment(db, { assessmentId: assessment.id, publishedBy: lecturerId });
+
+  for (const [index, { type, newerKey }] of options.items.entries()) {
+    if (!newerKey) continue;
+    const newer = await addGradingVersion(db, {
+      questionId: versions[index].question_id,
+      versionNo: 2,
+      type,
+      key: newerKey,
+      authorId: lecturerId,
+      reviewerId,
+    });
+    await db.question_versions.update({
+      where: { id: versions[index].id },
+      data: { status: 'retired' },
+    });
+    items[index] = { ...items[index], newerVersionId: newer.id };
+  }
+  return { id: assessment.id, classId: klass.id, adminId, items };
+}
+
+/**
+ * Finalizes an attempt by a direct update. `auto_submitted` waits for the deadline of the
+ * attempt first: the database refuses it earlier, and the deadline cannot be moved.
+ */
+export async function finalizeAttemptRow(
+  db: Db,
+  options: { attemptId: string; status: 'submitted' | 'auto_submitted' | 'cancelled' },
+) {
+  if (options.status === 'auto_submitted') {
+    const [{ ms }] = await db.$queryRaw<{ ms: number }[]>`
+      SELECT (extract(epoch FROM deadline_at - clock_timestamp()) * 1000)::float8 AS ms
+        FROM attempts WHERE id = ${options.attemptId}::uuid`;
+    if (ms > 0) await sleep(ms + 50);
+  }
+  return db.attempts.update({
+    where: { id: options.attemptId },
+    data: { status: options.status },
+  });
+}
+
+/** A new student of the class starts an attempt, answers (by item index) and finalizes it. */
+export async function addGradingAttempt(
+  db: Db,
+  options: {
+    assessment: GradingAssessment;
+    answers: GradingAnswer[];
+    status?: 'in_progress' | 'submitted' | 'auto_submitted' | 'cancelled';
+  },
+) {
+  const { assessment } = options;
+  const student = await createUser(db, { roles: ['STUDENT'], grantedBy: assessment.adminId });
+  const enrollment = await createEnrollment(db, {
+    classId: assessment.classId,
+    studentId: student.id,
+    approvedBy: assessment.adminId,
+  });
+  const attempt = await db.attempts.create({
+    data: { enrollment_id: enrollment.id, assessment_id: assessment.id, attempt_no: 1 },
+  });
+  for (const [index, answer] of options.answers.entries()) {
+    if (answer === undefined) continue;
+    const item = assessment.items[index];
+    const optionAt = (position: number) => {
+      const id = item.optionIds[position - 1];
+      if (!id) throw new Error(`Item ${index + 1} has no option at position ${position}.`);
+      return id;
+    };
+    await db.responses.create({
+      data: {
+        attempt_id: attempt.id,
+        assessment_item_id: item.id,
+        selected_option_id: answer && 'option' in answer ? optionAt(answer.option) : null,
+        text_answer: answer && 'text' in answer ? answer.text : null,
+      },
+    });
+    if (answer && 'options' in answer && answer.options.length > 0) {
+      await db.response_options.createMany({
+        data: answer.options.map((position) => ({
+          attempt_id: attempt.id,
+          assessment_item_id: item.id,
+          option_id: optionAt(position),
+        })),
+      });
+    }
+  }
+  const status = options.status ?? 'submitted';
+  return status === 'in_progress'
+    ? attempt
+    : finalizeAttemptRow(db, { attemptId: attempt.id, status });
+}
+
+/** One assessment with the given items and one attempt with the items' answers, finalized. */
+export async function createFinalizedAttempt(
+  db: Db,
+  options: {
+    items: GradingItem[];
+    status?: 'in_progress' | 'submitted' | 'auto_submitted' | 'cancelled';
+  },
+) {
+  const assessment = await createGradingAssessment(db, {
+    items: options.items,
+    closeInSeconds: options.status === 'auto_submitted' ? 3 : undefined,
+  });
+  const attempt = await addGradingAttempt(db, {
+    assessment,
+    answers: options.items.map((item) => item.answer),
+    status: options.status,
+  });
+  return { attempt, assessment };
+}

@@ -1,0 +1,241 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="1570" viewBox="0 0 1360 1570" role="img" font-family="Arial,Helvetica,sans-serif" font-size="12" fill="#1c1917">
+<title>Activity 4 — Prepare, approve and publish an assessment</title>
+<rect width="1360" height="1570" fill="#ffffff"/>
+<text x="24" y="34" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="bold" fill="#1c1917">Activity 4 — Prepare, approve and publish an assessment</text>
+<text x="24" y="56" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">F3.4 to F3.6, F3.8 (UC-31 to UC-33, UC-35, UC-43), BR4, BR16, BR21: a midterm or final exam needs an approval and an exam window before it is published. Sprint 2, as built on 29 Nov 2026</text>
+<rect x="40" y="78" width="1280" height="1467" rx="8" fill="#fafaf9" stroke="#78716c" stroke-width="1.0"/>
+<line x1="40" y1="112" x2="1320" y2="112" stroke="#78716c" stroke-width="1.0"/>
+<text x="242.5" y="95" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Responsible Lecturer</text>
+<text x="677.5" y="95" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">System</text>
+<text x="1017.5" y="95" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Lead Lecturer</text>
+<text x="1222.5" y="95" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Admin</text>
+<line x1="445" y1="78" x2="445" y2="1545" stroke="#78716c" stroke-width="1.0"/>
+<line x1="910" y1="78" x2="910" y2="1545" stroke="#78716c" stroke-width="1.0"/>
+<line x1="1125" y1="78" x2="1125" y2="1545" stroke="#78716c" stroke-width="1.0"/>
+<path d="M190 158L190 190" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M185.9 180.9L190 190L194.1 180.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M190 240L190 270" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M185.9 260.9L190 270L194.1 260.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M190 320L190 358" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M185.9 348.9L190 358L194.1 348.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M173 375L55 375L55 1115L173 1115" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M163.9 1119.1L173 1115L163.9 1110.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="114" y="363" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[other purpose]</text>
+<path d="M207 375L355 375L355 438" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M350.9 428.9L355 438L359.1 428.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="281" y="363" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[midterm or final]</text>
+<path d="M355 472L355 510" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M350.9 500.9L355 510L359.1 500.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M400 535L581 535" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M571.9 539.1L581 535L571.9 530.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M615 535L738.5 535" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M729.4 539.1L738.5 535L729.4 530.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="676.8" y="523" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[else]</text>
+<path d="M818 552L818 584" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M813.9 574.9L818 584L822.1 574.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M598 552L598 590" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M593.9 580.9L598 590L602.1 580.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="660.7" y="564" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[times, duration and</text>
+<text x="660.7" y="578" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">questions set]</text>
+<path d="M598 640L598 678" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M593.9 668.9L598 678L602.1 668.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M581 695L412 695" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M421.1 690.9L412 695L421.1 699.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="496.5" y="669" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[a lecturer</text>
+<text x="496.5" y="683" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">withdraws it]</text>
+<path d="M615 695L935 695" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M925.9 699.1L935 695L925.9 690.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="775" y="669" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[the lead lecturer</text>
+<text x="775" y="683" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">decides]</text>
+<path d="M1018 720L1018 758" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M1013.9 748.9L1018 758L1022.1 748.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M1001 775L684 775" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M693.1 770.9L684 775L693.1 779.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="842.5" y="763" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[reject, with a reason]</text>
+<path d="M355 720L355 758" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M350.9 748.9L355 758L359.1 748.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M512 775L372 775" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M381.1 770.9L372 775L381.1 779.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M355 792L355 830" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M350.9 820.9L355 830L359.1 820.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M307.5 855L75 855L75 455L338 455" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M328.9 459.1L338 455L328.9 450.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M1018 792L1018 855L676 855" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M685.1 850.9L676 855L685.1 859.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="1053" y="823.5" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[approve]</text>
+<path d="M598 880L598 935L1152 935" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M1142.9 939.1L1152 935L1142.9 930.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M1222 960L1222 990L598 990L598 1018" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M593.9 1008.9L598 1018L602.1 1008.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M615 1035L738.5 1035" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M729.4 1039.1L738.5 1035L729.4 1030.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="676.8" y="1023" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[else]</text>
+<path d="M818 1052L818 1084" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M813.9 1074.9L818 1084L822.1 1074.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M598 1052L598 1090" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M593.9 1080.9L598 1090L602.1 1080.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="674.7" y="1071" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[times inside the window]</text>
+<path d="M520 1115L207 1115" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M216.1 1110.9L207 1115L216.1 1119.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M190 1132L190 1178" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M185.9 1168.9L190 1178L194.1 1168.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M226.5 1195L581 1195" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M571.9 1199.1L581 1195L571.9 1190.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M615 1195L738.5 1195" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M729.4 1199.1L738.5 1195L729.4 1190.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="676.8" y="1183" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[else]</text>
+<path d="M818 1212L818 1244" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M813.9 1234.9L818 1244L822.1 1234.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M598 1212L598 1250" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M593.9 1240.9L598 1250L602.1 1240.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="653.7" y="1231" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[every rule holds]</text>
+<path d="M598 1300L598 1348" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M593.9 1338.9L598 1348L602.1 1338.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M615 1365L807 1365" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M797.9 1369.1L807 1365L797.9 1360.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="711" y="1339" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[it runs:</text>
+<text x="711" y="1353" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">Activity 5]</text>
+<path d="M581 1365L404 1365" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M413.1 1360.9L404 1365L413.1 1369.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="492.5" y="1339" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[it must be</text>
+<text x="492.5" y="1353" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">stopped]</text>
+<path d="M355 1390L355 1445L505 1445" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M495.9 1449.1L505 1445L495.9 1440.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M598 1470L598 1504" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M593.9 1494.9L598 1504L602.1 1494.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<circle cx="190" cy="150" r="8" fill="#1c1917"/>
+<rect x="113.5" y="190" width="153" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="190" y="207" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Create a draft with its</text>
+<text x="190" y="223" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">settings and times</text>
+<rect x="104.5" y="270" width="171" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="190" y="287" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Add approved questions</text>
+<text x="190" y="303" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">and their marks</text>
+<polygon points="190,358 207,375 190,392 173,375" fill="#ffffff" stroke="#1c1917" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="355,438 372,455 355,472 338,455" fill="#ffffff" stroke="#1c1917" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="310" y="510" width="90" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="355" y="527" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Submit for</text>
+<text x="355" y="543" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">approval</text>
+<polygon points="598,518 615,535 598,552 581,535" fill="#ffffff" stroke="#1c1917" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="738.5" y="518" width="159" height="34" rx="17" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1.0"/>
+<text x="818" y="535" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#085041">Refuse with the rule id</text>
+<circle cx="818" cy="595" r="10.4" fill="#ffffff" stroke="#1c1917" stroke-width="1.3"/>
+<circle cx="818" cy="595" r="6.5" fill="#1c1917"/>
+<rect x="508" y="590" width="180" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="598" y="607" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Open the request; set the</text>
+<text x="598" y="623" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">exam to pending approval</text>
+<polygon points="598,678 615,695 598,712 581,695" fill="#ffffff" stroke="#1c1917" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="298" y="670" width="114" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="355" y="687" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Withdraw from</text>
+<text x="355" y="703" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">approval</text>
+<rect x="935" y="670" width="166" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="1018" y="687" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Read the exam, its</text>
+<text x="1018" y="703" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">questions, answer keys</text>
+<polygon points="1018,758 1035,775 1018,792 1001,775" fill="#ffffff" stroke="#1c1917" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="512" y="750" width="172" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="598" y="767" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Set the request rejected;</text>
+<text x="598" y="783" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">the exam back to draft</text>
+<polygon points="355,758 372,775 355,792 338,775" fill="#ffffff" stroke="#1c1917" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="307.5" y="830" width="95" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="355" y="847" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Correct the</text>
+<text x="355" y="863" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">draft</text>
+<rect x="520" y="830" width="156" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="598" y="847" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Set the request and</text>
+<text x="598" y="863" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">the exam to approved</text>
+<rect x="1152" y="910" width="140" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="1222" y="927" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Record the exam</text>
+<text x="1222" y="943" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">window (start, end)</text>
+<polygon points="598,1018 615,1035 598,1052 581,1035" fill="#ffffff" stroke="#1c1917" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="738.5" y="1018" width="159" height="34" rx="17" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1.0"/>
+<text x="818" y="1035" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#085041">Refuse with the rule id</text>
+<circle cx="818" cy="1095" r="10.4" fill="#ffffff" stroke="#1c1917" stroke-width="1.3"/>
+<circle cx="818" cy="1095" r="6.5" fill="#1c1917"/>
+<rect x="520" y="1090" width="156" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="598" y="1107" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Store the window and</text>
+<text x="598" y="1123" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">who recorded it</text>
+<polygon points="190,1098 207,1115 190,1132 173,1115" fill="#ffffff" stroke="#1c1917" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="153.5" y="1178" width="73" height="34" rx="17" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="190" y="1195" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Publish</text>
+<polygon points="598,1178 615,1195 598,1212 581,1195" fill="#ffffff" stroke="#1c1917" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="738.5" y="1178" width="159" height="34" rx="17" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1.0"/>
+<text x="818" y="1195" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#085041">Refuse with the rule id</text>
+<circle cx="818" cy="1255" r="10.4" fill="#ffffff" stroke="#1c1917" stroke-width="1.3"/>
+<circle cx="818" cy="1255" r="6.5" fill="#1c1917"/>
+<rect x="498.5" y="1250" width="199" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="598" y="1267" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Set published; freeze the</text>
+<text x="598" y="1283" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">questions; notify the students</text>
+<polygon points="598,1348 615,1365 598,1382 581,1365" fill="#ffffff" stroke="#1c1917" stroke-width="1.0" stroke-linejoin="round"/>
+<circle cx="818" cy="1365" r="10.4" fill="#ffffff" stroke="#1c1917" stroke-width="1.3"/>
+<circle cx="818" cy="1365" r="6.5" fill="#1c1917"/>
+<rect x="306" y="1340" width="98" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="355" y="1357" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Cancel with</text>
+<text x="355" y="1373" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">a reason</text>
+<rect x="505" y="1420" width="186" height="50" rx="16" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="598" y="1437" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Set cancelled; notify the</text>
+<text x="598" y="1453" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">students if it was published</text>
+<circle cx="598" cy="1515" r="10.4" fill="#ffffff" stroke="#1c1917" stroke-width="1.3"/>
+<circle cx="598" cy="1515" r="6.5" fill="#1c1917"/>
+<line x1="310" y1="535" x2="270" y2="535" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M90 495H259L270 506V629H90ZM259 495V506H270" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="100" y="511.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Any lecturer of the class</text>
+<text x="100" y="528.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">may also create the draft,</text>
+<text x="100" y="545.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">submit, withdraw and</text>
+<text x="100" y="562.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">correct it. Only the</text>
+<text x="100" y="579.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">responsible lecturer</text>
+<text x="100" y="596.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">publishes and cancels</text>
+<text x="100" y="613.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">(BR16).</text>
+<line x1="298" y1="695" x2="270" y2="695" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M90 660H259L270 671V794H90ZM259 660V671H270" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="100" y="676.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Withdraw: the exam goes</text>
+<text x="100" y="693.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">back to draft; its request</text>
+<text x="100" y="710.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">stays pending and is</text>
+<text x="100" y="727.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">shown as &quot;withdrawn&quot;. An</text>
+<text x="100" y="744.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">approved exam can also</text>
+<text x="100" y="761.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">go back to draft; it must</text>
+<text x="100" y="778.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">then be approved again.</text>
+<line x1="1018" y1="670" x2="1018" y2="640" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M925 540H1099L1110 551V640H925ZM1099 540V551H1110" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="935" y="556.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Midterm and final exams</text>
+<text x="935" y="573.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">only (BR21): the lead</text>
+<text x="935" y="590.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">lecturer of the subject</text>
+<text x="935" y="607.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">group of the course reads</text>
+<text x="935" y="624.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">and decides.</text>
+<line x1="1222" y1="910" x2="1222" y2="877" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M1137 760H1298L1309 771V877H1137ZM1298 760V771H1309" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="1147" y="776.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Any time before the</text>
+<text x="1147" y="793.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">exam is published;</text>
+<text x="1147" y="810.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">then it is locked</text>
+<text x="1147" y="827.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">(exam_window_locked).</text>
+<text x="1147" y="844.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Times outside it:</text>
+<text x="1147" y="861.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">ck_assessments_in_window</text>
+<line x1="818" y1="518" x2="818" y2="497" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M640 380H889L900 391V497H640ZM889 380V391H900" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="650" y="396.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Rule ids of a refused submission</text>
+<text x="650" y="413.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">assessments_status_transition</text>
+<text x="650" y="430.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">assessment_approvals_exam_only</text>
+<text x="650" y="447.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">ck_assessments_publish_ready</text>
+<text x="650" y="464.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">uq_assessment_approvals_pending</text>
+<text x="650" y="481.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">assessments_have_items</text>
+<line x1="897.5" y1="1195" x2="918" y2="1195" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M918 1135H1107L1118 1146V1286H918ZM1107 1135V1146H1118" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="928" y="1151.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Rule ids of a refused</text>
+<text x="928" y="1168.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">publication</text>
+<text x="928" y="1185.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">ck_assessments_publish_ready</text>
+<text x="928" y="1202.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">assessments_have_items</text>
+<text x="928" y="1219.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">ck_assessments_exam_window</text>
+<text x="928" y="1236.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">assessments_need_approval</text>
+<text x="928" y="1253.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">assessments_class_closed</text>
+<text x="928" y="1270.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">assessments_status_transition</text>
+<line x1="190" y1="1212" x2="190" y2="1228" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M55 1228H294L305 1239V1311H55ZM294 1228V1239H305" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="65" y="1244.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Publish is enabled only when the list</text>
+<text x="65" y="1261.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">&quot;Before publishing&quot; is complete: times,</text>
+<text x="65" y="1278.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">duration, one question; for an exam</text>
+<text x="65" y="1295.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">also the window and the approval.</text>
+<line x1="306" y1="1365" x2="280" y2="1365" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M55 1328H269L280 1339V1428H55ZM269 1328V1339H280" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="65" y="1344.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Cancel from draft, approved or</text>
+<text x="65" y="1361.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">published, with a reason; a</text>
+<text x="65" y="1378.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">pending exam is withdrawn first.</text>
+<text x="65" y="1395.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Cancelled is final; attempts in</text>
+<text x="65" y="1412.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">progress end with it (Activity 5).</text>
+</svg>
