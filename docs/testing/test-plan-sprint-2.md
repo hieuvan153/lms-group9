@@ -52,7 +52,9 @@ The method is the one of [test-plan-sprint-1.md](test-plan-sprint-1.md): system 
 
 In scope: features 005 to 008 (question bank, assessment setup, exam taking, automatic grading) and the exam screens of the client, the rules BR4 to BR8, and NFR1 to NFR4, which Sprint 1 left out because they need the exam module. Not in scope: result publishing, review and regrading, exceptions (features 009 and 010, later sprints).
 
-Run on 3 and 4 Dec 2026 on `main`, after tasks 2.7 to 2.10 are merged. Day 1: steps 1 to 4 of the order below; day 2: steps 5 to 7, the retests of fixed bugs, and the report.
+**Planned schedule:** 3 and 4 Dec 2026 on `main`, after tasks 2.7 to 2.10 are merged. Day 1: steps 1 to 4 of the order below; day 2: steps 5 to 7, the retests of fixed bugs, and the report.
+
+**Actual execution:** the initial run was brought forward to 30 Nov 2026. The report records the exact application and test-harness revisions for that run and for subsequent retests.
 
 Entry: features 005 to 008 and the exam screens are merged into `main`; CI is green on `main`; the system runs on the test machine with the seed.
 
@@ -64,19 +66,19 @@ The test machine runs the whole system with Docker Compose (quickstart of featur
 
 | Variable | Value | Why |
 |---|---|---|
-| `NODE_ENV` | `development` | the stub sign-in is refused in production (the Compose file sets `production` for the API; override it) |
+| `NODE_ENV` | `development` | the stub sign-in is refused in production; Compose reads this value from `.env` and defaults to production |
 | `OIDC_STUB` | `true` | Microsoft sign-in without the university tenant |
 | `ALLOW_TEST_ACCOUNTS` | `true` | seed and load accounts sign in with a password |
 | `AUTO_SUBMIT_INTERVAL_MS` | `30000` | overdue attempts are finalized within 60 seconds (NFR3) |
 | `GRADING_INTERVAL_MS` | `10000` | results appear about 10 seconds after a submission |
 
-Browsers: current Chrome, Edge and Firefox, window 1366 × 768 or larger. Tools: Playwright (`e2e/`), k6 for the load test (`e2e/load/exam-autosave.js`; without a local k6: `docker run --rm -i --network host grafana/k6`), `psql` for the database checks (`docker compose exec db psql -U lms -d lms`).
+Browsers: current Chrome, Edge and Firefox, window 1366 × 768 or larger. The Playwright CI workflow runs the journeys in all three browsers. Tools: Playwright (`e2e/`), k6 for the load test (`e2e/load/exam-autosave.js`; without a local k6: `docker run --rm -i --network host grafana/k6`), `psql` for the database checks (`docker compose exec db psql -U lms -d lms`).
 
 Data: the seed of the section "Test data" above. The load test also needs the load fixture: class `LOAD-A` with the accounts `load01@lms.test` to `load30@lms.test` and the published 20-question "Load quiz" (`docker compose run --rm --no-deps api node dist/scripts/load-fixture.js`). Reload the seed before each step of the order below.
 
 ### Order of the run
 
-1. **Automated suite** (integration level): CI run of `main` green: backend unit tests, API tests, SQL smoke test, client tests. Copy the coverage of services and policies from the coverage report.
+1. **Automated suite** (integration level): CI run of `main` green: backend unit tests, API tests, SQL smoke test, client tests, and Playwright journeys on Chrome, Edge and Firefox. Copy the coverage of services and policies from the coverage report.
 2. **Exam rules**: T-BR4-1 to T-BR8-2 (section "Test cases" above).
 3. **Full exam flow**: T-FLOW-1 to T-FLOW-3.
 4. **Non-functional**: T-NFR1-1 to T-NFR4-1.
@@ -96,12 +98,12 @@ The quickstarts named in the steps describe each step and database check in deta
 | T-NFR1-1 | NFR1 (SC-001 of 007) | P | Load test, 30 users | Seed and load fixture loaded; nobody else uses the system | In `e2e/`: `E2E_SEED_PASSWORD=<SEED_PASSWORD> k6 run load/exam-autosave.js`: 30 students sign in, start "Load quiz", save an answer every 5 to 10 seconds for 5 minutes, submit. One minute later run the queries of quickstart 007 part H and quickstart 008 part E step 2 | The k6 thresholds pass: no failed request; 95th percentile of the save request below 1,000 ms. 30 attempts, none `in_progress`; `not_graded` 0 of 30. Write the median, the 95th percentile and the maximum of the save time in Actual | | |
 | T-NFR1-2 | NFR1 | P | Measurement | During T-NFR1-1 | As S1 in the browser: open "Assessments" and the exam page of "Week 3 quiz"; read the load time in the developer tools (Network, "Load") | Each page loads within 3 seconds while the 30 load students are saving | | |
 | T-NFR2-1 | NFR2, US-4.3 | N | UC alternative | S1 has an attempt of "Week 3 quiz" in progress | Quickstart 007 part B steps 4 to 6: Network → Offline, change the answer of Q1, try to close the tab; then Online | "Not saved" with retry while offline; the browser asks before closing the tab; "Saved" without a click when online; after a reload the new answer is there | | |
-| T-NFR2-2 | NFR2 | N | UC alternative | Same | Quickstart 007 part F: answer Q1 and Q2, wait for "Saved"; `docker compose restart api`; type Q3 while it restarts | Q3 shows "Not saved", then "Saved" without a click when the API is back; after a reload Q1, Q2 and Q3 are there and the deadline is unchanged | | |
+| T-NFR2-2 | NFR2 | N | UC alternative | Same | Quickstart 007 part F: answer Q1 and Q2, wait for "Saved"; run `docker compose stop api`; type Q3 and wait for "Not saved"; run `docker compose start api` | Q3 shows "Not saved" while the API is stopped, then "Saved" without a click when the API is back; after a reload Q1, Q2 and Q3 are there and the deadline is unchanged | | |
 | T-NFR3-1 | NFR3, BR7 | N | BVA (deadline) | "One minute quiz" published (quickstart 007 part D, preparation) | Quickstart 007 part D steps 1 and 2: S2 stays on the page until 0:00; then starts attempt 2, answers Q1, closes the browser and waits two minutes | Attempt 1: the inputs are disabled at 0:00, then "Submitted automatically"; attempt 2: `auto_submitted` with `finalized_at − deadline_at` under 60 seconds | | |
 | T-NFR3-2 | NFR3, BR7 | N | BVA (deadline) | After T-NFR3-1 | Quickstart 007 part D step 3: offline 10 seconds before the deadline, change Q2, online after the deadline | The late save is refused; Q2 is not stored; the page shows "Submitted automatically" | | |
 | T-NFR4-1 | NFR4, BR7 | N | Concurrency (automated) | CI run of `main` | Copy the results of `backend/test/attempts/finalize-concurrency.api-spec.ts` (two submissions and the job at the same moment, also after the deadline) and `backend/test/results/grading-concurrency.api-spec.ts` | Every test passes: an attempt is finalized exactly once and has exactly one result | | |
 | T-UI-1 | NFR8 (SC-006, SC-007 of 007) | P | Checklist | S1 has an attempt in progress | Quickstart 007 part G in Chrome, Edge and Firefox at 1366 × 768: scroll to the last question; reload with a stopwatch | The time left and the save status stay visible; the questions with the saved answers are back within 5 seconds | | |
-| T-REG-1 | Sprint 1 stories, 005, 006 | P | Regression (automated) | Seed loaded | In `e2e/`: `npm test` (every journey on `main`, Chromium and Firefox) | Every journey passes | | |
+| T-REG-1 | Sprint 1 stories, 005, 006 | P | Regression (automated) | Seed loaded | In `e2e/`: `npm test` (every journey on `main`, Chrome, Edge and Firefox) | Every in-scope journey passes; documented `fixme` cases for Sprint 3 remain skipped | | |
 | T-REG-2 | Sprint 1 stories | P/N | Regression | Seed reloaded before each group | Run the 64 cases of the Sprint 1 plan again, as for the [Sprint 1 report](test-report-sprint-1.md) | The results of the Sprint 1 report: 64 pass; bugs B1 to B3 as reported or fixed | | |
 
 T-NFR1-2 needs a person in the browser while k6 runs; all other cases need the system to themselves, because they reload the seed.
