@@ -1,4 +1,5 @@
 import { ApiError, type ApiResult } from './http';
+import { handleMockAttemptsRequest } from './mock-attempts';
 import { handleMockMaterialsRequest } from './mock-materials';
 
 /**
@@ -740,6 +741,20 @@ export function handleMockRequest<T>(
     const id = userDetailMatch[1];
     const acc = accounts.find((a) => a.id === id) ?? null;
     return { data: acc as unknown as T };
+  }
+
+  // Delegate BP4 exam taking routes
+  const attemptsResult = handleMockAttemptsRequest(
+    upperMethod,
+    pathname,
+    searchParams,
+    rawBody,
+  );
+  if (attemptsResult.matched) {
+    return {
+      data: attemptsResult.data as T,
+      ...(attemptsResult.meta ? { meta: attemptsResult.meta } : {}),
+    };
   }
 
   // Delegate BP2 learning materials routes
