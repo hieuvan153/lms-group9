@@ -11,6 +11,7 @@
     { "email": "s2@lms.test", "name": "Student Two", "role": "STUDENT", "studentCode": "20260002" },
     { "email": "s3@lms.test", "name": "Student Three", "role": "STUDENT", "studentCode": "20260003" }
   ],
+  "departmentLeader": "l3@lms.test",
   "intakeYear": 2026,
   "term": {
     "code": "2026-1",
@@ -73,6 +74,7 @@
   ],
   "questions": [
     {
+      "key": "Q1",
       "bank": "SE101 question bank",
       "topic": "Process models",
       "type": "single_choice",
@@ -87,6 +89,7 @@
       "reviewer": "l1@lms.test"
     },
     {
+      "key": "Q2",
       "bank": "SE101 question bank",
       "topic": "Scrum",
       "type": "true_false",
@@ -99,6 +102,7 @@
       "reviewer": "l1@lms.test"
     },
     {
+      "key": "Q3",
       "bank": "SE101 question bank",
       "topic": "Scrum",
       "type": "fill_blank",
@@ -110,6 +114,7 @@
       "reviewer": "l1@lms.test"
     },
     {
+      "key": "Q4",
       "bank": "SE101 question bank",
       "topic": "UML",
       "type": "single_choice",
@@ -123,6 +128,7 @@
       ]
     },
     {
+      "key": "Q5",
       "bank": "SE101 question bank",
       "topic": "Testing",
       "type": "true_false",
@@ -131,6 +137,39 @@
       "options": [
         { "content": "True", "isCorrect": false },
         { "content": "False", "isCorrect": true }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "title": "Week 3 quiz",
+      "classCode": "SE101-A",
+      "kind": "practice",
+      "purpose": "weekly_quiz",
+      "openInDays": -1,
+      "closeInDays": 30,
+      "durationMinutes": 20,
+      "maxAttempts": 3,
+      "scorePolicy": "highest",
+      "author": "l2@lms.test",
+      "publisher": "l1@lms.test",
+      "items": [
+        { "question": "Q1", "maxMark": 2 },
+        { "question": "Q2", "maxMark": 1 },
+        { "question": "Q3", "maxMark": 2 }
+      ]
+    },
+    {
+      "title": "Midterm exam",
+      "classCode": "SE101-A",
+      "kind": "assessed",
+      "purpose": "midterm",
+      "maxAttempts": 1,
+      "scorePolicy": "highest",
+      "author": "l2@lms.test",
+      "items": [
+        { "question": "Q1", "maxMark": 5 },
+        { "question": "Q2", "maxMark": 5 }
       ]
     }
   ]

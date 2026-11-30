@@ -302,4 +302,103 @@ describe('Sprint 1 and 2 seed', () => {
       'A unit test checks the whole system in a real browser.',
     ]);
   });
+  it('sets L3 as lead lecturer of SE and loads AS1 published and AS2 as a draft (006 T010)', async () => {
+    const department = await prisma.departments.findUniqueOrThrow({
+      where: { code: 'SE' },
+      include: { lecturer_profiles_departments_leader_id_idTolecturer_profiles: true },
+    });
+    expect(department.lecturer_profiles_departments_leader_id_idTolecturer_profiles).toMatchObject({
+      staff_code: 'GV003',
+    });
+
+    const rows = await prisma.assessments.findMany({
+      where: { title: { in: ['Week 3 quiz', 'Midterm exam'] } },
+      orderBy: { title: 'desc' },
+      include: {
+        classes: true,
+        users_assessments_created_byTousers: true,
+        users_assessments_published_byTousers: true,
+        assessment_items: {
+          orderBy: { position: 'asc' },
+          include: { question_versions: { include: { questions: true } } },
+        },
+      },
+    });
+    const [now] = await prisma.$queryRaw<{ now: Date }[]>`SELECT now()`;
+    const days = (date: Date | null) =>
+      date && Math.round((date.getTime() - now.now.getTime()) / (24 * 60 * 60 * 1000));
+    const summary = rows.map((row) => ({
+      title: row.title,
+      classCode: row.classes.class_code,
+      kind: row.kind,
+      purpose: row.purpose,
+      status: row.status,
+      opensInDays: days(row.open_at),
+      closesInDays: days(row.close_at),
+      durationMinutes: row.duration_minutes,
+      maxAttempts: row.max_attempts,
+      scorePolicy: row.score_policy,
+      window: row.window_starts_at,
+      author: row.users_assessments_created_byTousers.email,
+      publisher: row.users_assessments_published_byTousers?.email ?? null,
+      publishedAt: row.published_at !== null,
+      items: row.assessment_items.map((item) => [
+        item.position,
+        item.question_versions.questions.topic,
+        item.question_versions.question_type,
+        item.question_versions.version_no,
+        item.max_mark.toNumber(),
+      ]),
+    }));
+    expect(summary).toEqual([
+      {
+        title: 'Week 3 quiz',
+        classCode: 'SE101-A',
+        kind: 'practice',
+        purpose: 'weekly_quiz',
+        status: 'published',
+        opensInDays: -1,
+        closesInDays: 30,
+        durationMinutes: 20,
+        maxAttempts: 3,
+        scorePolicy: 'highest',
+        window: null,
+        author: 'l2@lms.test',
+        publisher: 'l1@lms.test',
+        publishedAt: true,
+        items: [
+          [1, 'Process models', 'single_choice', 1, 2],
+          [2, 'Scrum', 'true_false', 1, 1],
+          [3, 'Scrum', 'fill_blank', 1, 2],
+        ],
+      },
+      {
+        title: 'Midterm exam',
+        classCode: 'SE101-A',
+        kind: 'assessed',
+        purpose: 'midterm',
+        status: 'draft',
+        opensInDays: null,
+        closesInDays: null,
+        durationMinutes: null,
+        maxAttempts: 1,
+        scorePolicy: 'highest',
+        window: null,
+        author: 'l2@lms.test',
+        publisher: null,
+        publishedAt: false,
+        items: [
+          [1, 'Process models', 'single_choice', 1, 5],
+          [2, 'Scrum', 'true_false', 1, 5],
+        ],
+      },
+    ]);
+    const seeded = rows.map(({ id }) => id);
+    await expect(
+      prisma.assessment_approvals.count({ where: { assessment_id: { in: seeded } } }),
+    ).resolves.toBe(0);
+    await expect(
+      prisma.notification_events.count({ where: { entity_id: { in: seeded } } }),
+    ).resolves.toBe(0);
+  });
 });

@@ -39,4 +39,33 @@ export const RULE_MESSAGES: Readonly<Record<string, string>> = {
   question_versions_answer_key:
     'The answer key does not fit the question type, so the version cannot be approved.',
   question_versions_immutable: 'An approved version cannot be changed. Save a new version instead.',
+  // Feature 006 (plan.md "Database rules and API errors").
+  assessment_items_locked:
+    'The questions of this assessment are fixed. Create a replacement to change them.',
+  assessment_items_version:
+    'Only an approved question version from a bank of this course can be used. Remove a question whose version is no longer approved.',
+  uq_assessment_items_question: 'This question is already in the assessment.',
+  uq_assessment_items_position:
+    'Another question was added at the same moment. Reload and try again.',
+  assessments_have_items: 'The assessment needs at least one question.',
+  ck_assessments_publish_ready:
+    'The assessment needs an opening time, a closing time and a duration.',
+  ck_assessments_exam_window: 'The exam window has not been recorded by an administrator.',
+  ck_assessments_in_window: 'The opening and closing times must lie inside the exam window.',
+  assessments_need_approval:
+    'A midterm or final exam must be approved by the lead lecturer before it is published.',
+  assessments_class_closed: 'The class is closed. Nothing new can be published in it.',
+  assessments_status_transition: 'The assessment is not in the right state for this action.',
+  assessment_approvals_exam_only:
+    'Only midterm and final exams are submitted for approval. This assessment can be published directly.',
+  uq_assessment_approvals_pending: 'This exam is already waiting for approval.',
+  assessment_approvals_final: 'This request has already been decided.',
+  assessment_approvals_state: 'The exam is not waiting for approval.',
+  uq_assessments_replaces: 'This assessment already has a replacement.',
+  ck_assessments_exam_is_assessed: 'A midterm or final exam must be of kind assessed.',
+  ck_assessments_open_close: 'The closing time must be after the opening time.',
+  ck_assessments_duration: 'The duration must be between 1 and 600 minutes.',
+  ck_assessments_max_attempts: 'The number of attempts must be between 1 and 100.',
+  ck_assessments_window_order: 'The end of the exam window must be after its start.',
+  ck_assessment_items_max_mark: 'The marks must be greater than 0.',
 };

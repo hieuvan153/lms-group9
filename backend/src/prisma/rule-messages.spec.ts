@@ -43,6 +43,33 @@ describe('BP1 rule messages', () => {
     expect(RULE_MESSAGES[ruleId]).toEqual(expect.any(String));
   });
 
+  it.each([
+    'assessment_items_locked',
+    'assessment_items_version',
+    'uq_assessment_items_question',
+    'uq_assessment_items_position',
+    'assessments_have_items',
+    'ck_assessments_publish_ready',
+    'ck_assessments_exam_window',
+    'ck_assessments_in_window',
+    'assessments_need_approval',
+    'assessments_class_closed',
+    'assessments_status_transition',
+    'assessment_approvals_exam_only',
+    'uq_assessment_approvals_pending',
+    'assessment_approvals_final',
+    'assessment_approvals_state',
+    'uq_assessments_replaces',
+    'ck_assessments_exam_is_assessed',
+    'ck_assessments_open_close',
+    'ck_assessments_duration',
+    'ck_assessments_max_attempts',
+    'ck_assessments_window_order',
+    'ck_assessment_items_max_mark',
+  ])('has a message for the assessment rule %s (feature 006)', (ruleId) => {
+    expect(RULE_MESSAGES[ruleId]).toEqual(expect.any(String));
+  });
+
   it('gives the same archive advice regardless of what refers to a course', () => {
     const message = 'The course is in use and cannot be deleted. Archive it instead.';
     expect(RULE_MESSAGES.classes_course_id_fkey).toBe(message);

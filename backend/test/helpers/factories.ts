@@ -1,9 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import type {
   Prisma,
+  assessment_kind,
+  assessment_purpose,
   bank_permission,
   class_status,
   question_type,
+  score_policy,
   teaching_role,
   user_status,
   users,
@@ -280,4 +283,143 @@ export async function createQuestionVersion(
       question_accepted_answers: { orderBy: { id: 'asc' } },
     },
   });
+}
+
+/** Feature 006: the lead lecturer of a subject group (the lecturer must belong to it). */
+export function setDepartmentLeader(db: Db, options: { departmentId: string; lecturerId: string }) {
+  return db.departments.update({
+    where: { id: options.departmentId },
+    data: { leader_id: options.lecturerId },
+  });
+}
+
+export interface AssessmentOptions {
+  title?: string;
+  instructions?: string | null;
+  kind?: assessment_kind;
+  purpose?: assessment_purpose;
+  openAt?: Date | null;
+  closeAt?: Date | null;
+  durationMinutes?: number | null;
+  maxAttempts?: number;
+  scorePolicy?: score_policy;
+  /** Records an exam window; by default one hour before the opening to one after the closing. */
+  window?: { recordedBy: string; startsAt?: Date; endsAt?: Date };
+}
+
+const HOUR = 60 * 60 * 1000;
+
+/**
+ * Inserts a draft. By default a practice weekly quiz that opened an hour ago (database clock),
+ * closes in seven days and lasts 20 minutes; a midterm or final exam is of kind assessed.
+ */
+export async function createAssessment(
+  db: Db,
+  options: { classId: string; createdBy: string } & AssessmentOptions,
+) {
+  const [{ now }] = await db.$queryRaw<{ now: Date }[]>`SELECT now()`;
+  const purpose = options.purpose ?? 'weekly_quiz';
+  const exam = purpose === 'midterm' || purpose === 'final';
+  const openAt = options.openAt === undefined ? new Date(now.getTime() - HOUR) : options.openAt;
+  const closeAt =
+    options.closeAt === undefined ? new Date(now.getTime() + 7 * 24 * HOUR) : options.closeAt;
+  const window = options.window;
+  return db.assessments.create({
+    data: {
+      class_id: options.classId,
+      title: options.title ?? code('Assessment '),
+      instructions: options.instructions,
+      kind: options.kind ?? (exam ? 'assessed' : 'practice'),
+      purpose,
+      open_at: openAt,
+      close_at: closeAt,
+      duration_minutes: options.durationMinutes === undefined ? 20 : options.durationMinutes,
+      max_attempts: options.maxAttempts,
+      score_policy: options.scorePolicy,
+      window_starts_at: window
+        ? (window.startsAt ?? new Date((openAt ?? now).getTime() - HOUR))
+        : undefined,
+      window_ends_at: window
+        ? (window.endsAt ?? new Date((closeAt ?? openAt ?? now).getTime() + HOUR))
+        : undefined,
+      window_recorded_by: window?.recordedBy,
+      created_by: options.createdBy,
+    },
+  });
+}
+
+/** Appends an item after the existing ones (the assessment must be a draft). */
+export async function addAssessmentItem(
+  db: Db,
+  options: { assessmentId: string; questionVersionId: string; maxMark: number },
+) {
+  const version = await db.question_versions.findUniqueOrThrow({
+    where: { id: options.questionVersionId },
+    select: { question_id: true },
+  });
+  const { _max } = await db.assessment_items.aggregate({
+    where: { assessment_id: options.assessmentId },
+    _max: { position: true },
+  });
+  return db.assessment_items.create({
+    data: {
+      assessment_id: options.assessmentId,
+      question_id: version.question_id,
+      question_version_id: options.questionVersionId,
+      position: (_max.position ?? 0) + 1,
+      max_mark: options.maxMark,
+    },
+  });
+}
+
+/** Sets `status` and `published_by` only; the trigger sets `published_at`. */
+export function publishAssessment(db: Db, options: { assessmentId: string; publishedBy: string }) {
+  return db.assessments.update({
+    where: { id: options.assessmentId },
+    data: { status: 'published', published_by: options.publishedBy },
+  });
+}
+
+/**
+ * A midterm (by default) with one item, submitted by `lecturerId` and approved by `leaderId`,
+ * who must lead the subject group of the class's course (`setDepartmentLeader`). The item is a
+ * single-choice version of a new bank of that course, written by the lecturer and approved
+ * by the leader.
+ */
+export async function createApprovedExam(
+  db: Db,
+  options: { classId: string; lecturerId: string; leaderId: string } & AssessmentOptions,
+) {
+  const { classId, lecturerId, leaderId, ...settings } = options;
+  const { course_id } = await db.classes.findUniqueOrThrow({
+    where: { id: classId },
+    select: { course_id: true },
+  });
+  const bank = await createQuestionBank(db, { courseId: course_id, createdBy: lecturerId });
+  const version = await createQuestionVersion(db, {
+    bankId: bank.id,
+    authorId: lecturerId,
+    type: 'single_choice',
+    approvedBy: leaderId,
+  });
+  const exam = await createAssessment(db, {
+    purpose: 'midterm',
+    ...settings,
+    classId,
+    createdBy: lecturerId,
+  });
+  await addAssessmentItem(db, {
+    assessmentId: exam.id,
+    questionVersionId: version.id,
+    maxMark: 10,
+  });
+  const request = await db.assessment_approvals.create({
+    data: { assessment_id: exam.id, requested_by: lecturerId },
+  });
+  await db.assessments.update({ where: { id: exam.id }, data: { status: 'pending_approval' } });
+  await db.$executeRaw`
+    UPDATE assessment_approvals
+       SET status = 'approved', decided_by = ${leaderId}::uuid, decided_at = statement_timestamp()
+     WHERE id = ${request.id}::uuid`;
+  return db.assessments.update({ where: { id: exam.id }, data: { status: 'approved' } });
 }
