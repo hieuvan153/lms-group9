@@ -75,11 +75,16 @@ These checks are separate from the initial-run totals above. The initial E2E har
 | B5 frontend test | The focused `AttemptPage.test.tsx` suite passed 11/11 on 1 Dec; no speculative code change was made | Pass |
 | Full Chromium suite | 87 passed, 3 intentionally skipped, 0 failed. The skips are two documented Sprint 3 `fixme` cases and the opt-in load test | Pass |
 | Full Google Chrome suite | 87 passed, 3 intentionally skipped, 0 failed. This repeat run also passed the publish journey that failed during the earlier run with `net::ERR_NETWORK_CHANGED` | Pass |
+| Full Firefox suite | 87 passed, 3 intentionally skipped, 0 failed on 1 Dec; the skips are the two documented Sprint 3 `fixme` cases and the opt-in load test | Pass |
 | T-UI-1 on Google Chrome | At 1366 × 768 the remaining time and save status stayed visible; saved answers returned after reload in 1.4 seconds, within the 5-second limit | Pass |
-| Edge and Firefox on the updated harness | To be verified by the PR #40 CI browser matrix | Pending |
+| Edge on the updated harness | To be verified by the PR #40 CI browser matrix | Pending |
 
 The full Chromium run is evidence for Chromium only; it does not substitute for Google Chrome,
-Edge or Firefox. T-REG-1 and T-UI-1 remain pending until the updated browser matrix passes.
+Edge or Firefox. The local Chrome, Firefox and Chromium suites passed; Edge remains unverified.
+The first PR #40 CI matrix attempt failed during Playwright browser installation because
+Playwright 1.56.1 does not support ffmpeg on the `ubuntu-26.04` runner image, before any
+browser journey ran. The workflow is being pinned to `ubuntu-24.04` for a fresh matrix run.
+T-REG-1 and full T-UI-1 browser-matrix verification remain pending until that run passes.
 
 ## Findings on the test plan and the quickstarts
 
