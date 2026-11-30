@@ -9,58 +9,39 @@ export interface SaveStatusProps {
 
 /**
  * Exam header save status indicator (T028, plan D9).
+ * Keeps a single persistent `role="status"` live region across state transitions so
+ * assistive technology announces updates reliably.
  * Renders "Saved hh:mm:ss" ONLY when `info.status === 'saved'` and the server confirmed `lastSavedAt`.
  */
 export const SaveStatus: React.FC<SaveStatusProps> = ({ info }) => {
+  let toneClass = 'bg-[#F1F3F6] font-medium text-[#4B5563]';
+  let icon: React.ReactNode = null;
+  let text = 'Not answered yet';
+
   if (info.status === 'saving') {
-    return (
-      <span
-        role="status"
-        aria-live="polite"
-        className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F3F6] px-3 py-1.5 text-xs font-semibold text-[#4B5563]"
-      >
-        <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" aria-hidden="true" />
-        <span>Saving…</span>
-      </span>
-    );
-  }
-
-  if (info.status === 'saved' && info.lastSavedAt) {
-    return (
-      <span
-        role="status"
-        aria-live="polite"
-        className="inline-flex items-center gap-1.5 rounded-full bg-[#E3F3E8] px-3 py-1.5 text-xs font-semibold text-[#1F6B3B] tabular-nums"
-      >
-        <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>Saved {formatTimeOfDay(info.lastSavedAt)}</span>
-      </span>
-    );
-  }
-
-  if (info.status === 'not_saved') {
+    toneClass = 'bg-[#F1F3F6] font-semibold text-[#4B5563]';
+    icon = <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" aria-hidden="true" />;
+    text = 'Saving…';
+  } else if (info.status === 'saved' && info.lastSavedAt) {
+    toneClass = 'bg-[#E3F3E8] font-semibold text-[#1F6B3B] tabular-nums';
+    icon = <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />;
+    text = `Saved ${formatTimeOfDay(info.lastSavedAt)}`;
+  } else if (info.status === 'not_saved') {
     const detail = info.retrying ? 'Retrying…' : info.errorMessage;
-    return (
-      <span
-        role="status"
-        aria-live="assertive"
-        className="inline-flex items-center gap-1.5 rounded-full bg-[#FCEBD3] px-3 py-1.5 text-xs font-semibold text-[#8A4B0B]"
-      >
-        <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>
-          Not saved{detail ? ` · ${detail}` : ''}
-        </span>
-      </span>
-    );
+    toneClass = 'bg-[#FCEBD3] font-semibold text-[#8A4B0B]';
+    icon = <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />;
+    text = `Not saved${detail ? ` · ${detail}` : ''}`;
   }
 
   return (
     <span
       role="status"
       aria-live="polite"
-      className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F3F6] px-3 py-1.5 text-xs font-medium text-[#4B5563]"
+      aria-atomic="true"
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs ${toneClass}`}
     >
-      <span>Not answered yet</span>
+      {icon}
+      <span>{text}</span>
     </span>
   );
 };

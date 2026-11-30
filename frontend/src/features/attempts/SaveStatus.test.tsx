@@ -65,4 +65,33 @@ describe('SaveStatus', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Not saved');
     expect(screen.getByRole('status')).toHaveTextContent('Answer is too long.');
   });
+
+  it('AC-007-US2-01 keeps a single persistent status live region across state changes', () => {
+    const { rerender } = render(
+      <SaveStatus
+        info={{ status: 'idle', lastSavedAt: null, retrying: false, errorMessage: null }}
+      />,
+    );
+
+    const statusNode = screen.getByRole('status');
+
+    rerender(
+      <SaveStatus
+        info={{ status: 'saving', lastSavedAt: null, retrying: false, errorMessage: null }}
+      />,
+    );
+    expect(screen.getByRole('status')).toBe(statusNode);
+
+    rerender(
+      <SaveStatus
+        info={{
+          status: 'saved',
+          lastSavedAt: '2026-11-28T10:05:30.000Z',
+          retrying: false,
+          errorMessage: null,
+        }}
+      />,
+    );
+    expect(screen.getByRole('status')).toBe(statusNode);
+  });
 });

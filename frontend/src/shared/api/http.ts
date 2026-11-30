@@ -79,31 +79,36 @@ async function request<T>(
   }
 
   let response: Response;
+  let parsed: ApiEnvelope;
   try {
-    response = await fetch(url, {
-      method,
-      headers,
-      credentials: 'same-origin',
-      signal,
-      body: isFormData ? (body as FormData) : body !== undefined ? JSON.stringify(body) : undefined,
-    });
-  } catch {
-    throw new ApiError(0, 'network_error', 'The server cannot be reached.');
+    try {
+      response = await fetch(url, {
+        method,
+        headers,
+        credentials: 'same-origin',
+        signal,
+        body: isFormData ? (body as FormData) : body !== undefined ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      throw new ApiError(0, 'network_error', 'The server cannot be reached.');
+    }
+
+    if (response.status === 204) {
+      return { data: undefined as unknown as T };
+    }
+
+    try {
+      parsed = (await response.json()) as ApiEnvelope;
+    } catch {
+      if (signal?.aborted) {
+        throw new ApiError(0, 'network_error', 'The server cannot be reached.');
+      }
+      throw new ApiError(response.status, 'http_error', response.statusText || 'Request failed');
+    }
   } finally {
     if (timeoutId !== undefined) {
       clearTimeout(timeoutId);
     }
-  }
-
-  if (response.status === 204) {
-    return { data: undefined as unknown as T };
-  }
-
-  let parsed: ApiEnvelope;
-  try {
-    parsed = (await response.json()) as ApiEnvelope;
-  } catch {
-    throw new ApiError(response.status, 'http_error', response.statusText || 'Request failed');
   }
 
   if (!response.ok || parsed?.success === false) {

@@ -22,8 +22,6 @@
   --status-active-text: #1F6B3B;
   --status-suspended-bg: #FCEBD3;
   --status-suspended-text: #8A4B0B;
-  --status-info-bg: #E3ECF7;
-  --status-info-text: #1F4B7A;
   --status-withdrawn-bg: #FFE4E8;
   --status-withdrawn-text: #BE123C;
   --status-closed-bg: #F1F3F6;
@@ -143,8 +141,7 @@ body {
   white-space: nowrap;
   flex-shrink: 0;
 }
-.badge-active,
-.badge-open {
+.badge-active {
   background: var(--status-active-bg);
   color: var(--status-active-text);
 }
@@ -152,18 +149,11 @@ body {
   background: var(--status-closed-bg);
   color: var(--status-closed-text);
 }
-.badge-suspended,
-.badge-warning {
+.badge-suspended {
   background: var(--status-suspended-bg);
   color: var(--status-suspended-text);
 }
-.badge-upcoming,
-.badge-info {
-  background: var(--status-info-bg);
-  color: var(--status-info-text);
-}
-.badge-withdrawn,
-.badge-cancelled {
+.badge-withdrawn {
   background: var(--status-withdrawn-bg);
   color: var(--status-withdrawn-text);
 }

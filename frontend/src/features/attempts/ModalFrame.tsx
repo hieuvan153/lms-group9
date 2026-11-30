@@ -86,7 +86,10 @@ export const ModalFrame: React.FC<ModalFrameProps> = ({
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = prevOverflow;
-      if (previousFocus && document.contains(previousFocus)) {
+      const active = document.activeElement;
+      const shouldRestoreFocus =
+        !active || active === document.body || (container ? container.contains(active) : false);
+      if (shouldRestoreFocus && previousFocus && document.contains(previousFocus)) {
         previousFocus.focus();
       }
     };

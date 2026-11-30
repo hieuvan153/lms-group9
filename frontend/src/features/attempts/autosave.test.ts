@@ -340,4 +340,120 @@ describe('SaveQueue', () => {
     });
     expect(queue.statusOf('item-mc')).toBe('saved');
   });
+
+  it('AC-007-US2-10 resends single_choice when applied: false has a different selectedOptionId even if SaveResult includes selectedOptionIds: []', async () => {
+    const transport = vi
+      .fn<SaveTransport>()
+      .mockResolvedValueOnce(
+        makeResult({
+          itemId: 'item-sc',
+          applied: false,
+          revision: 1,
+          selectedOptionId: 'opt-other',
+          textAnswer: null,
+          selectedOptionIds: [],
+        }),
+      )
+      .mockResolvedValueOnce(
+        makeResult({
+          itemId: 'item-sc',
+          applied: true,
+          revision: 2,
+          selectedOptionId: 'opt-a',
+          textAnswer: null,
+          selectedOptionIds: [],
+        }),
+      );
+
+    const queue = new SaveQueue({ transport });
+    queue.init(
+      [
+        {
+          itemId: 'item-sc',
+          maxMark: 2,
+          questionType: 'single_choice',
+          prompt: 'Pick one',
+          options: [
+            { id: 'opt-a', content: 'A' },
+            { id: 'opt-other', content: 'B' },
+          ],
+        },
+      ],
+      [],
+    );
+
+    queue.change('item-sc', { selectedOptionId: 'opt-a', textAnswer: null });
+    await flushPromises();
+
+    expect(transport).toHaveBeenCalledTimes(2);
+    expect(transport.mock.calls[0][1]).toMatchObject({ revision: 1, selectedOptionId: 'opt-a' });
+    expect(transport.mock.calls[1][1]).toMatchObject({ revision: 2, selectedOptionId: 'opt-a' });
+    expect(queue.statusOf('item-sc')).toBe('saved');
+  });
+
+  it('AC-007-US2-07 sends null for a whitespace-only fill_blank answer so server and UI agree it is unanswered', async () => {
+    const transport = vi.fn<SaveTransport>().mockResolvedValue(
+      makeResult({
+        itemId: 'item-fb',
+        applied: true,
+        revision: 1,
+        selectedOptionId: null,
+        textAnswer: null,
+        selectedOptionIds: [],
+      }),
+    );
+
+    const queue = new SaveQueue({ transport });
+    queue.init(
+      [
+        {
+          itemId: 'item-fb',
+          maxMark: 2,
+          questionType: 'fill_blank',
+          prompt: 'Fill in',
+          options: [],
+        },
+      ],
+      [],
+    );
+
+    queue.change('item-fb', { selectedOptionId: null, textAnswer: '   ' });
+    await flushPromises();
+
+    expect(transport).toHaveBeenCalledWith('item-fb', {
+      revision: 1,
+      selectedOptionId: null,
+      textAnswer: null,
+    });
+    expect(queue.statusOf('item-fb')).toBe('saved');
+  });
+
+  it('AC-007-US2-01 restarts saving via start() after a StrictMode stop() but stays closed after 409', async () => {
+    const transport = vi
+      .fn<SaveTransport>()
+      .mockResolvedValueOnce(makeResult({ applied: true, revision: 1, selectedOptionId: 'opt-a' }))
+      .mockRejectedValueOnce(
+        new ApiError(409, 'responses_attempt_open', 'This attempt is no longer open for answers.'),
+      );
+
+    const queue = new SaveQueue({ transport });
+    // Simulate StrictMode cleanup followed by remount start()
+    queue.stop();
+    queue.start();
+
+    queue.change('item-1', { selectedOptionId: 'opt-a', textAnswer: null });
+    await flushPromises();
+    expect(transport).toHaveBeenCalledTimes(1);
+    expect(queue.statusOf('item-1')).toBe('saved');
+
+    // Now hit 409 closed -> start() must NOT reopen a closed attempt
+    queue.change('item-1', { selectedOptionId: 'opt-b', textAnswer: null });
+    await flushPromises();
+    expect(transport).toHaveBeenCalledTimes(2);
+
+    queue.start();
+    queue.change('item-1', { selectedOptionId: 'opt-c', textAnswer: null });
+    await flushPromises();
+    expect(transport).toHaveBeenCalledTimes(2);
+  });
 });

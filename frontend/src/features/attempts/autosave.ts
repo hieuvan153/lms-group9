@@ -82,7 +82,7 @@ function cloneAnswer(value: AnswerValue): AnswerValue {
 }
 
 function extractResultAnswer(questionType: QuestionType, result: SaveResult): AnswerValue {
-  if (questionType === 'multiple_choice' || result.selectedOptionIds !== undefined) {
+  if (questionType === 'multiple_choice') {
     return {
       selectedOptionId: null,
       textAnswer: null,
@@ -128,6 +128,7 @@ export class SaveQueue {
 
   private lastSavedAt: string | null = null;
   private stopped = false;
+  private closed = false;
   private closedNotified = false;
 
   constructor(options: SaveQueueOptions) {
@@ -148,6 +149,7 @@ export class SaveQueue {
     this.items.clear();
     this.retryAttempts.clear();
     this.stopped = false;
+    this.closed = false;
     this.closedNotified = false;
     this.lastSavedAt = null;
 
@@ -360,6 +362,12 @@ export class SaveQueue {
     };
   }
 
+  /** Re-enables saving after a StrictMode effect cleanup/remount unless permanently closed. */
+  start(): void {
+    if (this.closed) return;
+    this.stopped = false;
+  }
+
   /** Stops all pending retries and ignores subsequent late replies. */
   stop(): void {
     this.stopped = true;
@@ -384,8 +392,6 @@ export class SaveQueue {
         retrying: false,
       };
       this.items.set(itemId, entry);
-    } else if (value?.selectedOptionIds !== undefined && entry.questionType !== 'multiple_choice') {
-      entry.questionType = 'multiple_choice';
     }
     return entry;
   }
@@ -424,7 +430,7 @@ export class SaveQueue {
       }
 
       const serverAnswer = extractResultAnswer(entry.questionType, result);
-      if (result.revision === sentRevision && answersEqual(serverAnswer, sentValue)) {
+      if (result.revision === sentRevision && answersEqual(entry.questionType, serverAnswer, sentValue)) {
         // The same save had already arrived earlier (e.g., confirmation lost on retry).
         this.markConfirmed(entry, result.savedAt);
         return;
@@ -445,6 +451,7 @@ export class SaveQueue {
           entry.status = 'not_saved';
           entry.retrying = false;
           entry.errorMessage = error.message;
+          this.closed = true;
           this.stop();
           this.notify();
           if (!this.closedNotified) {
@@ -458,6 +465,7 @@ export class SaveQueue {
           entry.status = 'not_saved';
           entry.retrying = false;
           entry.errorMessage = error.message;
+          this.closed = true;
           this.stop();
           this.notify();
           return;

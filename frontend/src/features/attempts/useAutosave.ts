@@ -103,6 +103,7 @@ export function useAutosave({
   }, []);
 
   useEffect(() => {
+    queueRef.current?.start();
     const timers = debounceTimersRef.current;
     return () => {
       for (const pending of timers.values()) {

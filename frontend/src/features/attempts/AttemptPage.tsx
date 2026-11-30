@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, UNSAFE_DataRouterContext, useBlocker, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   AlertTriangle,
@@ -21,6 +21,7 @@ import {
 } from './api';
 import { AttemptConfirmation } from './AttemptConfirmation';
 import { formatMarks } from './formatters';
+import { ModalFrame } from './ModalFrame';
 import { QuestionMap, type QuestionMapItem } from './QuestionMap';
 import { QuestionView } from './QuestionView';
 import { SaveStatus } from './SaveStatus';
@@ -31,13 +32,75 @@ import { useCountdown } from './useCountdown';
 const SUBMIT_INFLIGHT_WAIT_MS = 5_000;
 const AUTO_SUBMIT_RETRY_MS = 5_000;
 
+interface NavigationLeaveGuardProps {
+  shouldBlock: boolean;
+  onBlocked?: () => void;
+}
+
+const DataRouterLeaveGuard: React.FC<NavigationLeaveGuardProps> = ({
+  shouldBlock,
+  onBlocked,
+}) => {
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      shouldBlock && currentLocation.pathname !== nextLocation.pathname,
+  );
+
+  useEffect(() => {
+    if (blocker.state === 'blocked') {
+      onBlocked?.();
+    }
+  }, [blocker.state, onBlocked]);
+
+  return (
+    <ModalFrame
+      open={blocker.state === 'blocked'}
+      onClose={() => blocker.reset?.()}
+      title="Leave this exam?"
+      role="alertdialog"
+      maxWidthClass="max-w-[460px]"
+      footer={
+        <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            data-autofocus="true"
+            onClick={() => blocker.reset?.()}
+            className="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-[#79152E] bg-white px-5 text-sm font-semibold text-[#79152E] hover:bg-[#FDF6F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#79152E]"
+          >
+            Stay on exam
+          </button>
+          <button
+            type="button"
+            onClick={() => blocker.proceed?.()}
+            className="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-[#79152E] px-5 text-sm font-semibold text-white hover:bg-[#621024] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#79152E]"
+          >
+            Leave anyway
+          </button>
+        </div>
+      }
+    >
+      <p className="m-0 text-sm leading-relaxed text-[#4B5563]">
+        Some answers are still being saved or could not be saved yet. If you leave now, unsaved changes may be lost.
+      </p>
+    </ModalFrame>
+  );
+};
+
+const NavigationLeaveGuard: React.FC<NavigationLeaveGuardProps> = (props) => {
+  const dataRouterContext = useContext(UNSAFE_DataRouterContext);
+  if (!dataRouterContext) return null;
+  return <DataRouterLeaveGuard {...props} />;
+};
+
 interface ActiveAttemptWorkspaceProps {
   attemptView: AttemptView;
+  backgroundError: string | null;
   onRefetch: () => Promise<unknown>;
 }
 
 const ActiveAttemptWorkspace: React.FC<ActiveAttemptWorkspaceProps> = ({
   attemptView,
+  backgroundError,
   onRefetch,
 }) => {
   const { attempt, assessment, items, responses } = attemptView;
@@ -245,7 +308,9 @@ const ActiveAttemptWorkspace: React.FC<ActiveAttemptWorkspaceProps> = ({
             <SaveStatus info={autosave.overall} />
 
             <div
+              role="timer"
               aria-label="Time remaining"
+              aria-live="off"
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-bold tabular-nums ${timerToneClass}`}
             >
               <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -306,6 +371,27 @@ const ActiveAttemptWorkspace: React.FC<ActiveAttemptWorkspaceProps> = ({
           >
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Less than 5 minutes remaining. Review any unanswered questions before submitting.</span>
+          </div>
+        )}
+
+        {/* Background refetch warning banner (keeps workspace mounted and saves alive) */}
+        {!isTimeUp && backgroundError && (
+          <div
+            role="status"
+            className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D9A441] bg-[#FFF8EA] px-5 py-3.5 text-sm text-[#8A4B0B]"
+          >
+            <div className="flex items-center gap-2.5">
+              <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Could not refresh attempt status. Keep working — your answers stay on this page.</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void onRefetch()}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-[#D9A441] bg-white px-3.5 text-xs font-semibold text-[#8A4B0B] hover:bg-[#FCEBD3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#79152E]"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Retry</span>
+            </button>
           </div>
         )}
 
@@ -386,6 +472,11 @@ const ActiveAttemptWorkspace: React.FC<ActiveAttemptWorkspaceProps> = ({
         </div>
       </main>
 
+      <NavigationLeaveGuard
+        shouldBlock={autosave.hasPendingWork && !isAutoSubmitting}
+        onBlocked={autosave.flushTextAnswer}
+      />
+
       <SubmitDialog
         open={submitDialogOpen}
         answeredCount={answeredCount}
@@ -416,7 +507,7 @@ export const AttemptPage: React.FC = () => {
   const { attemptId } = useParams<{ attemptId: string }>();
   const { data, isLoading, isError, error, refetch } = useAttempt(attemptId);
 
-  if (isLoading) {
+  if (isLoading && !data) {
     return (
       <div className="min-h-screen bg-canvas-dots px-4 py-10" aria-busy="true">
         <div className="mx-auto max-w-4xl space-y-4">
@@ -428,7 +519,11 @@ export const AttemptPage: React.FC = () => {
     );
   }
 
-  if (isError) {
+  if (!data) {
+    if (!isError) {
+      return null;
+    }
+
     const isForbidden = error instanceof ApiError && error.status === 403;
     if (isForbidden) {
       return (
@@ -486,13 +581,17 @@ export const AttemptPage: React.FC = () => {
     );
   }
 
-  if (!data) {
-    return null;
-  }
-
   if (isAttemptConfirmation(data)) {
     return <AttemptConfirmation confirmation={data} />;
   }
 
-  return <ActiveAttemptWorkspace attemptView={data} onRefetch={refetch} />;
+  return (
+    <ActiveAttemptWorkspace
+      attemptView={data}
+      backgroundError={
+        isError ? getErrorMessage(error, 'Could not refresh attempt status.') : null
+      }
+      onRefetch={refetch}
+    />
+  );
 };

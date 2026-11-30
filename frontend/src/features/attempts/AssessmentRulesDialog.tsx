@@ -18,21 +18,8 @@ export interface AssessmentRulesDialogProps {
 }
 
 /**
- * Computes the BR5 effective deadline if started right now: earlier of `now + duration` and `closeAt`.
- */
-function computeEstimatedDueTime(assessment: StudentAssessment): string {
-  const closeMs = Date.parse(assessment.closeAt);
-  const endByDurationMs = Date.now() + assessment.durationMinutes * 60_000;
-  if (!Number.isFinite(closeMs)) {
-    return formatDateTime(new Date(endByDurationMs).toISOString());
-  }
-  const effectiveMs = Math.min(endByDurationMs, closeMs);
-  return formatDateTime(new Date(effectiveMs).toISOString());
-}
-
-/**
  * Confirmation dialog displaying assessment rules before starting a new attempt (T045).
- * Displays only fields returned by `StudentAssessment` in `contracts/api.md`.
+ * Displays only server-provided fields from `StudentAssessment` in `contracts/api.md`.
  */
 export const AssessmentRulesDialog: React.FC<AssessmentRulesDialogProps> = ({
   assessment,
@@ -42,8 +29,6 @@ export const AssessmentRulesDialog: React.FC<AssessmentRulesDialogProps> = ({
   onConfirmStart,
 }) => {
   if (!assessment) return null;
-
-  const estimatedDue = computeEstimatedDueTime(assessment);
 
   return (
     <ModalFrame
@@ -103,12 +88,6 @@ export const AssessmentRulesDialog: React.FC<AssessmentRulesDialogProps> = ({
           <dt className="text-xs font-medium text-[#6B7280]">Closes</dt>
           <dd className="m-0 text-sm font-semibold text-[#1F2937] tabular-nums">
             {formatDateTime(assessment.closeAt)}
-          </dd>
-        </div>
-        <div className="flex flex-col gap-0.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <dt className="text-xs font-medium text-[#6B7280]">Due by (if started now)</dt>
-          <dd className="m-0 text-sm font-semibold text-[#1F2937] tabular-nums">
-            {estimatedDue}
           </dd>
         </div>
         <div className="flex flex-col gap-0.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">

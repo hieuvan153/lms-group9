@@ -137,6 +137,15 @@ export interface MyAssessmentsFilter {
 }
 
 export const SAVE_REQUEST_TIMEOUT_MS = 10_000;
+const ASSESSMENTS_PAGE_LIMIT = 100;
+const MAX_ASSESSMENT_PAGES = 10;
+
+export function normalizeTextAnswer(text: string | null | undefined): string | null {
+  if (typeof text !== 'string') {
+    return null;
+  }
+  return text.trim().length > 0 ? text : null;
+}
 
 export function isAttemptView(detail: AttemptDetail): detail is AttemptView {
   return detail.attempt.status === 'in_progress' && 'items' in detail;
@@ -181,21 +190,24 @@ export function isAnswerFilled(questionType: QuestionType, value: AnswerValue | 
     return (value.selectedOptionIds?.length ?? 0) > 0;
   }
   if (questionType === 'fill_blank') {
-    return typeof value.textAnswer === 'string' && value.textAnswer.trim().length > 0;
+    return normalizeTextAnswer(value.textAnswer) !== null;
   }
-  return value.selectedOptionId !== null;
+  return value.selectedOptionId !== null && value.selectedOptionId !== undefined;
 }
 
 /**
- * Compares two answers for equality. For multiple_choice, option ids are compared as sets
- * regardless of order (contracts/api.md, T068).
+ * Compares two answers for equality according to the item's question type.
+ * For `multiple_choice`, option ids are compared as sets regardless of order (contracts/api.md, T068).
+ * For other types, `selectedOptionIds` (which the server sends as `[]`) is ignored.
  */
-export function answersEqual(a: AnswerValue, b: AnswerValue): boolean {
-  const aIds = a.selectedOptionIds;
-  const bIds = b.selectedOptionIds;
-  if (aIds !== undefined || bIds !== undefined) {
-    const setA = new Set(aIds ?? []);
-    const setB = new Set(bIds ?? []);
+export function answersEqual(
+  questionType: QuestionType,
+  a: AnswerValue,
+  b: AnswerValue,
+): boolean {
+  if (questionType === 'multiple_choice') {
+    const setA = new Set(a.selectedOptionIds ?? []);
+    const setB = new Set(b.selectedOptionIds ?? []);
     if (setA.size !== setB.size) {
       return false;
     }
@@ -206,7 +218,10 @@ export function answersEqual(a: AnswerValue, b: AnswerValue): boolean {
     }
     return true;
   }
-  return (a.selectedOptionId ?? null) === (b.selectedOptionId ?? null) && (a.textAnswer ?? null) === (b.textAnswer ?? null);
+  if (questionType === 'fill_blank') {
+    return normalizeTextAnswer(a.textAnswer) === normalizeTextAnswer(b.textAnswer);
+  }
+  return (a.selectedOptionId ?? null) === (b.selectedOptionId ?? null);
 }
 
 export function buildSavePayload(
@@ -221,11 +236,10 @@ export function buildSavePayload(
     };
   }
   if (questionType === 'fill_blank') {
-    const normalized = value.textAnswer && value.textAnswer.length > 0 ? value.textAnswer : null;
     return {
       revision,
       selectedOptionId: null,
-      textAnswer: normalized,
+      textAnswer: normalizeTextAnswer(value.textAnswer),
     };
   }
   return {
@@ -246,18 +260,44 @@ export const attemptKeys = {
   detail: (attemptId: string) => ['attempts', attemptId] as const,
 };
 
+export async function fetchMyAssessments(filter?: MyAssessmentsFilter) {
+  const limit = filter?.limit ?? ASSESSMENTS_PAGE_LIMIT;
+  const fetchPage = async (page: number) => {
+    const params = new URLSearchParams();
+    if (filter?.classId) params.set('classId', filter.classId);
+    params.set('page', String(page));
+    params.set('limit', String(limit));
+    return http.get<StudentAssessment[]>(`/me/assessments?${params.toString()}`);
+  };
+
+  if (filter?.page !== undefined) {
+    return fetchPage(filter.page);
+  }
+
+  const first = await fetchPage(1);
+  const allItems = [...first.data];
+  const total = first.meta?.total ?? allItems.length;
+  let page = 2;
+  let lastMeta = first.meta;
+
+  while (allItems.length < total && page <= MAX_ASSESSMENT_PAGES) {
+    const next = await fetchPage(page);
+    if (next.data.length === 0) break;
+    allItems.push(...next.data);
+    lastMeta = next.meta ?? lastMeta;
+    page += 1;
+  }
+
+  return {
+    data: allItems,
+    meta: lastMeta ? { ...lastMeta, page: 1, limit: Math.max(limit, allItems.length) } : undefined,
+  };
+}
+
 export function useMyAssessments(filter?: MyAssessmentsFilter) {
   return useQuery({
     queryKey: attemptKeys.myAssessments(filter),
-    queryFn: async () => {
-      const params = new URLSearchParams();
-      if (filter?.classId) params.set('classId', filter.classId);
-      if (filter?.page) params.set('page', String(filter.page));
-      if (filter?.limit) params.set('limit', String(filter.limit));
-      const qs = params.toString();
-      const res = await http.get<StudentAssessment[]>(`/me/assessments${qs ? `?${qs}` : ''}`);
-      return res;
-    },
+    queryFn: () => fetchMyAssessments(filter),
   });
 }
 
@@ -297,13 +337,6 @@ export async function saveResponseRequest(
     timeoutMs: SAVE_REQUEST_TIMEOUT_MS,
   });
   return res.data;
-}
-
-export function useSaveResponse(attemptId: string) {
-  return useMutation({
-    mutationFn: ({ itemId, payload }: { itemId: string; payload: SaveResponsePayload }) =>
-      saveResponseRequest(attemptId, itemId, payload),
-  });
 }
 
 export function useSubmitAttempt() {
