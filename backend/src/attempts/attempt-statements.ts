@@ -68,9 +68,18 @@ export async function upsertResponse(
   revision: number,
 ): Promise<StoredResponse | undefined> {
   const [row] = await db.$queryRaw<StoredResponse[]>`
+    WITH locked_attempt AS MATERIALIZED (
+        SELECT id, assessment_id, status FROM attempts
+         WHERE id = ${attemptId}::uuid FOR SHARE),
+    locked_assessment AS MATERIALIZED (
+        SELECT a.status AS assessment_status, t.status AS attempt_status
+          FROM assessments a JOIN locked_attempt t ON t.assessment_id = a.id
+         FOR SHARE OF a)
     INSERT INTO responses (attempt_id, assessment_item_id, selected_option_id, text_answer, revision)
-    VALUES (${attemptId}::uuid, ${itemId}::uuid, ${answer.selectedOptionId}::uuid,
-            ${answer.textAnswer}, ${revision})
+    SELECT ${attemptId}::uuid, ${itemId}::uuid, ${answer.selectedOptionId}::uuid,
+           ${answer.textAnswer}, ${revision}
+      FROM locked_assessment
+     WHERE assessment_status <> 'cancelled' OR attempt_status <> 'in_progress'
     ON CONFLICT (attempt_id, assessment_item_id) DO UPDATE
        SET selected_option_id = EXCLUDED.selected_option_id,
            text_answer        = EXCLUDED.text_answer,
@@ -83,18 +92,29 @@ export async function upsertResponse(
 /**
  * S3: finalize one attempt, once: `auto_submitted` at or after its deadline (the trigger accepts
  * that state only then, by the same statement time), `submitted` before. Undefined when the
- * attempt was no longer in progress.
+ * attempt was no longer in progress, or was cancelled with its assessment. Lock the attempt
+ * before its assessment, so a cancellation committed during an attempt-lock wait is observed.
  */
 export async function finalizeAttempt(
   db: Db,
   attemptId: string,
 ): Promise<FinalizedAttempt | undefined> {
   const [row] = await db.$queryRaw<FinalizedAttempt[]>`
-    UPDATE attempts
-       SET status = CASE WHEN statement_timestamp() >= deadline_at
-                         THEN 'auto_submitted' ELSE 'submitted' END::attempt_status
-     WHERE id = ${attemptId}::uuid AND status = 'in_progress'
-    RETURNING id, enrollment_id, assessment_id, attempt_no, status, finalized_at`;
+    WITH locked_attempt AS MATERIALIZED (
+        SELECT id, assessment_id FROM attempts
+         WHERE id = ${attemptId}::uuid AND status = 'in_progress' FOR UPDATE),
+    locked_assessment AS MATERIALIZED (
+        SELECT a.status FROM assessments a
+          JOIN locked_attempt t ON t.assessment_id = a.id FOR SHARE OF a),
+    finalized AS (
+        UPDATE attempts t
+           SET status = CASE WHEN a.status = 'cancelled' THEN 'cancelled'
+                             WHEN statement_timestamp() >= t.deadline_at THEN 'auto_submitted'
+                             ELSE 'submitted' END::attempt_status
+          FROM locked_attempt l CROSS JOIN locked_assessment a
+         WHERE t.id = l.id AND t.status = 'in_progress'
+        RETURNING t.id, t.enrollment_id, t.assessment_id, t.attempt_no, t.status, t.finalized_at)
+    SELECT * FROM finalized WHERE status IN ('submitted', 'auto_submitted')`;
   return row;
 }
 
@@ -105,17 +125,25 @@ export async function finalizeAttempt(
  */
 export function finalizeOverdue(db: Db, limit: number): Promise<FinalizedAttempt[]> {
   return db.$queryRaw<FinalizedAttempt[]>`
-    WITH due AS (
-        SELECT id FROM attempts
+    WITH due AS MATERIALIZED (
+        SELECT id, assessment_id FROM attempts
          WHERE status = 'in_progress' AND deadline_at < statement_timestamp()
            AND NOT EXISTS (SELECT 1 FROM assessments a
                             WHERE a.id = attempts.assessment_id AND a.status = 'cancelled')
          ORDER BY deadline_at
          FOR UPDATE SKIP LOCKED
-         LIMIT ${limit})
-    UPDATE attempts t SET status = 'auto_submitted'
-      FROM due WHERE t.id = due.id
-    RETURNING t.id, t.enrollment_id, t.assessment_id, t.attempt_no, t.status, t.finalized_at`;
+         LIMIT ${limit}),
+    locked_assessments AS MATERIALIZED (
+        SELECT id, status FROM assessments
+         WHERE id IN (SELECT assessment_id FROM due) ORDER BY id FOR SHARE),
+    finalized AS (
+        UPDATE attempts t
+           SET status = CASE WHEN a.status = 'cancelled' THEN 'cancelled'
+                             ELSE 'auto_submitted' END::attempt_status
+          FROM due d JOIN locked_assessments a ON a.id = d.assessment_id
+         WHERE t.id = d.id AND t.status = 'in_progress'
+        RETURNING t.id, t.enrollment_id, t.assessment_id, t.attempt_no, t.status, t.finalized_at)
+    SELECT * FROM finalized WHERE status = 'auto_submitted'`;
 }
 
 /**

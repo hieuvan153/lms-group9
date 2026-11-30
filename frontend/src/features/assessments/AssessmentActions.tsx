@@ -25,6 +25,7 @@ type Confirm = 'publish' | 'withdraw' | 'cancel' | null;
 
 interface AssessmentActionsProps {
   assessment: AssessmentDetail;
+  itemsBlocked?: boolean;
 }
 
 /**
@@ -33,7 +34,7 @@ interface AssessmentActionsProps {
  * (C10, C12); the responsible lecturer publishes and cancels. Hiding a control is only a convenience: the
  * API decides every action, and its refusal is shown here.
  */
-export function AssessmentActions({ assessment: a }: AssessmentActionsProps) {
+export function AssessmentActions({ assessment: a, itemsBlocked = false }: AssessmentActionsProps) {
   const publishMutation = usePublishAssessment();
   const submitMutation = useSubmitForApproval();
   const withdrawMutation = useWithdrawFromApproval();
@@ -59,7 +60,7 @@ export function AssessmentActions({ assessment: a }: AssessmentActionsProps) {
   }
 
   const run = async (action: () => Promise<unknown>, fallback: string) => {
-    if (busy) {
+    if (busy || itemsBlocked) {
       return;
     }
     setError(null);
@@ -83,7 +84,7 @@ export function AssessmentActions({ assessment: a }: AssessmentActionsProps) {
           <button
             type="button"
             className={OUTLINED}
-            disabled={busy}
+            disabled={busy || itemsBlocked}
             onClick={() =>
               run(() => returnMutation.mutateAsync(a.id), 'Could not return the exam to draft.')
             }
@@ -102,7 +103,8 @@ export function AssessmentActions({ assessment: a }: AssessmentActionsProps) {
           <button
             type="button"
             className={PRIMARY}
-            disabled={busy}
+            disabled={busy || itemsBlocked}
+            title={itemsBlocked ? 'Save the question changes first.' : undefined}
             onClick={() =>
               run(() => submitMutation.mutateAsync(a.id), 'Could not submit the exam.')
             }
@@ -116,8 +118,14 @@ export function AssessmentActions({ assessment: a }: AssessmentActionsProps) {
             type="button"
             // A draft exam is submitted first; its "Publish" stays visible but secondary.
             className={canSubmit ? OUTLINED : PRIMARY}
-            disabled={!ready}
-            title={ready ? undefined : 'Complete the list "Before publishing" first.'}
+            disabled={!ready || busy || itemsBlocked}
+            title={
+              itemsBlocked
+                ? 'Save the question changes first.'
+                : ready
+                  ? undefined
+                  : 'Complete the list "Before publishing" first.'
+            }
             onClick={() => setConfirm('publish')}
           >
             <Send className="w-4 h-4" aria-hidden="true" />
@@ -127,6 +135,11 @@ export function AssessmentActions({ assessment: a }: AssessmentActionsProps) {
       </div>
       <div className="w-full">
         <ErrorBanner message={error} />
+        {itemsBlocked && (
+          <p role="status" className="m-0 text-xs text-[#B45309]">
+            Question changes are not saved yet.
+          </p>
+        )}
       </div>
 
       {confirm === 'publish' && (
@@ -136,7 +149,7 @@ export function AssessmentActions({ assessment: a }: AssessmentActionsProps) {
           confirmLabel="Publish"
           onConfirm={() => publishMutation.mutateAsync(a.id)}
           onClose={() => setConfirm(null)}
-          isPending={publishMutation.isPending}
+          isPending={publishMutation.isPending || itemsBlocked}
         />
       )}
       {confirm === 'cancel' && (

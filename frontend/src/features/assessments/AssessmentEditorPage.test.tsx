@@ -101,6 +101,69 @@ describe('AssessmentEditorPage', () => {
     await waitFor(() => expect(http.post).toHaveBeenCalledWith('/assessments/a1/publish'));
   });
 
+  it.each(['publish', 'approval'] as const)(
+    'AC-006-US1-06 %s waits for a mark save and the refreshed totals',
+    async (transition) => {
+      const initial = transition === 'publish' ? assessment() : midterm();
+      const saved = {
+        ...initial,
+        maxTotal: 9,
+        items: initial.items.map((item, index) => ({
+          ...item,
+          maxMark: index === 0 ? 7 : item.maxMark,
+        })),
+      };
+      renderEditor(initial);
+      let finishSave!: (value: unknown) => void;
+      const saving = new Promise((resolve) => {
+        finishSave = resolve;
+      });
+      vi.mocked(http.patch).mockReturnValue(saving as never);
+      await pageLoaded(initial.title);
+      const marks = screen.getByRole('spinbutton', { name: 'Marks of Topic 1' });
+      fireEvent.change(marks, { target: { value: '7' } });
+      fireEvent.blur(marks);
+      await waitFor(() => expect(http.patch).toHaveBeenCalled());
+      const label = transition === 'publish' ? 'Publish' : 'Submit for approval';
+      expect(screen.getByRole('button', { name: label })).toBeDisabled();
+      expect(http.post).not.toHaveBeenCalled();
+      let finishRefresh!: (value: unknown) => void;
+      const refreshing = new Promise((resolve) => {
+        finishRefresh = resolve;
+      });
+      let refreshStarted = false;
+      vi.mocked(http.get).mockImplementation((path: string) => {
+        if (path === `/assessments/${initial.id}`) {
+          refreshStarted = true;
+          return refreshing as never;
+        }
+        return new Promise(() => undefined) as never;
+      });
+      finishSave({ data: saved.items[0] });
+      await waitFor(() => expect(refreshStarted).toBe(true));
+      expect(screen.getByRole('button', { name: label })).toBeDisabled();
+      finishRefresh({ data: saved });
+      await waitFor(() =>
+        expect(screen.getByRole('spinbutton', { name: 'Marks of Topic 1' })).toHaveValue(7),
+      );
+      await waitFor(() => expect(screen.getByRole('button', { name: label })).toBeEnabled());
+    },
+  );
+
+  it('AC-006-US1-06 a failed mark save blocks publication until the value is corrected or saved', async () => {
+    renderEditor(assessment());
+    vi.mocked(http.patch).mockRejectedValue(new ApiError(409, 'conflict', 'Mark save failed.'));
+    await pageLoaded();
+    const marks = screen.getByRole('spinbutton', { name: 'Marks of Topic 1' });
+    fireEvent.change(marks, { target: { value: '7' } });
+    fireEvent.blur(marks);
+    await screen.findByText('Mark save failed.');
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
+    fireEvent.change(marks, { target: { value: '2' } });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Publish' })).toBeEnabled());
+    expect(screen.queryByText('Mark save failed.')).not.toBeInTheDocument();
+  });
+
   it('AC-006-US2-06 shows a refused publication inside the confirmation', async () => {
     renderEditor(assessment());
     vi.mocked(http.post).mockRejectedValue(

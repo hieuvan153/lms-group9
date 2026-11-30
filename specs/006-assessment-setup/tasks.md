@@ -355,3 +355,7 @@ In "Suggested split": T073 UI/UX designer. No criterion is added or changed.
 
 - F2: the tasks of US5 carry the mark `(Sprint 3)`. The journey T013 and the role matrix leave out the route `replace` until the story is built.
 - F6: T031 names the lead lecturer without teaching assignment and bank permission; the criterion AC-006-US3-14 has its row in the table.
+
+## PR #31 corrections (30 Nov 2026)
+
+T023/T030/T063, AC-006-US1-06: the editor blocks publication and submission for approval while item writes or their totals refresh are pending. Unsaved or failed mark edits keep both actions blocked until saved or reverted. `AssessmentEditorPage.test.tsx` covers delayed save/refresh on each transition and recovery from a failed save; all three regressions failed before the fix.

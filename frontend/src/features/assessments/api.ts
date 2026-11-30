@@ -1,5 +1,11 @@
 // Types of specs/005-question-bank/contracts/api.md and the data hooks of the question bank.
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { ApiMeta, http } from '../../shared/api/http';
 
 export type BankPermission = 'use' | 'author' | 'manage';
@@ -492,9 +498,25 @@ function setAssessment(qc: ReturnType<typeof useQueryClient>, assessment: Assess
 }
 
 /** After a change of the items: the detail (items and totals) and the list of the class. */
-function invalidateAssessment(qc: ReturnType<typeof useQueryClient>, assessmentId: string): void {
-  void qc.invalidateQueries({ queryKey: ['assessment', assessmentId] });
-  void qc.invalidateQueries({ queryKey: ['class-assessments'] });
+async function invalidateAssessment(qc: ReturnType<typeof useQueryClient>, assessmentId: string) {
+  await Promise.all([
+    qc.invalidateQueries({ queryKey: ['assessment', assessmentId] }, { throwOnError: true }),
+    qc.invalidateQueries({ queryKey: ['class-assessments'] }),
+  ]);
+}
+
+const ITEM_CHANGE_KEY = ['assessment-item-change'];
+
+/** Includes refreshing the confirmed items and totals after the write. */
+export function usePendingAssessmentItemChanges(assessmentId: string): boolean {
+  return (
+    useIsMutating({
+      mutationKey: ITEM_CHANGE_KEY,
+      predicate: (mutation) =>
+        (mutation.state.variables as { assessmentId?: string } | undefined)?.assessmentId ===
+        assessmentId,
+    }) > 0
+  );
 }
 
 export function useClassAssessments(classId: string | undefined, page = 1) {
@@ -549,6 +571,7 @@ export function useUpdateAssessment() {
 export function useAddAssessmentItem() {
   const qc = useQueryClient();
   return useMutation({
+    mutationKey: ITEM_CHANGE_KEY,
     mutationFn: async ({
       assessmentId,
       ...body
@@ -567,6 +590,7 @@ export function useAddAssessmentItem() {
 export function useUpdateAssessmentItem() {
   const qc = useQueryClient();
   return useMutation({
+    mutationKey: ITEM_CHANGE_KEY,
     mutationFn: async ({
       assessmentId,
       itemId,
@@ -588,6 +612,7 @@ export function useUpdateAssessmentItem() {
 export function useRemoveAssessmentItem() {
   const qc = useQueryClient();
   return useMutation({
+    mutationKey: ITEM_CHANGE_KEY,
     mutationFn: async ({ assessmentId, itemId }: { assessmentId: string; itemId: string }) => {
       await http.delete(`/assessments/${assessmentId}/items/${itemId}`);
     },
@@ -599,6 +624,7 @@ export function useRemoveAssessmentItem() {
 export function useReorderAssessmentItems() {
   const qc = useQueryClient();
   return useMutation({
+    mutationKey: ITEM_CHANGE_KEY,
     mutationFn: async ({ assessmentId, itemIds }: { assessmentId: string; itemIds: string[] }) => {
       const res = await http.put<AssessmentItem[]>(`/assessments/${assessmentId}/items/order`, {
         itemIds,

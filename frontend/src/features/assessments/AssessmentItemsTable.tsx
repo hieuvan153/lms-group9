@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import {
   AssessmentDetail,
@@ -20,6 +20,7 @@ interface AssessmentItemsTableProps {
   assessment: AssessmentDetail;
   /** A draft seen by a lecturer of the class: marks, order and removal can be changed. */
   editable: boolean;
+  onMarkStateChange: (itemId: string, unsaved: boolean) => void;
 }
 
 /**
@@ -27,7 +28,11 @@ interface AssessmentItemsTableProps {
  * "Move up" and "Move down", "Remove", and the totals. A refused change shows its message here;
  * a refused reorder also reloads the items.
  */
-export function AssessmentItemsTable({ assessment, editable }: AssessmentItemsTableProps) {
+export function AssessmentItemsTable({
+  assessment,
+  editable,
+  onMarkStateChange,
+}: AssessmentItemsTableProps) {
   const reorderMutation = useReorderAssessmentItems();
   const removeMutation = useRemoveAssessmentItem();
   const [error, setError] = useState<string | null>(null);
@@ -102,6 +107,7 @@ export function AssessmentItemsTable({ assessment, editable }: AssessmentItemsTa
                     key={`${item.id}-${item.maxMark}`}
                     assessmentId={assessment.id}
                     item={item}
+                    onMarkStateChange={onMarkStateChange}
                   />
                 ) : (
                   <span className="font-semibold text-gray-900 tabular-nums whitespace-nowrap">
@@ -166,14 +172,16 @@ export function AssessmentItemsTable({ assessment, editable }: AssessmentItemsTa
 interface MarksFieldProps {
   assessmentId: string;
   item: AssessmentItem;
+  onMarkStateChange: (itemId: string, unsaved: boolean) => void;
 }
 
 /** The marks of one item, saved when the field is left or Enter is pressed (AC-006-US1-06). */
-function MarksField({ assessmentId, item }: MarksFieldProps) {
+function MarksField({ assessmentId, item, onMarkStateChange }: MarksFieldProps) {
   const updateMutation = useUpdateAssessmentItem();
   const [text, setText] = useState(String(item.maxMark));
   const [error, setError] = useState<string | null>(null);
   const errorId = `marks-error-${item.id}`;
+  useEffect(() => () => onMarkStateChange(item.id, false), [item.id, onMarkStateChange]);
 
   const commit = async () => {
     const marks = parseMarks(text);
@@ -187,6 +195,7 @@ function MarksField({ assessmentId, item }: MarksFieldProps) {
     }
     try {
       await updateMutation.mutateAsync({ assessmentId, itemId: item.id, maxMark: marks });
+      onMarkStateChange(item.id, false);
     } catch (err) {
       setError(getErrorMessage(err, 'Could not change the marks.'));
     }
@@ -205,7 +214,11 @@ function MarksField({ assessmentId, item }: MarksFieldProps) {
         aria-describedby={error ? errorId : undefined}
         value={text}
         disabled={updateMutation.isPending}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          setError(null);
+          onMarkStateChange(item.id, parseMarks(e.target.value) !== item.maxMark);
+        }}
         onBlur={commit}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {

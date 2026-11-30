@@ -61,6 +61,27 @@ describe('questions and versions (US-3.2, feature 005)', () => {
   const newBank = () =>
     createQuestionBank(prisma, { courseId: scenario.course.id, createdBy: admin.user.id });
 
+  it('AC-005-US2-02 malformed option elements are validation errors on create and add-version, with no writes', async () => {
+    const { session } = scenario.author;
+    const created = await createAs(session, singleChoice).expect(201);
+    const questionId = created.body.data.id as string;
+    const before = await prisma.questions.count({ where: { bank_id: scenario.bank.id } });
+    for (const options of [
+      [[], []],
+      [singleChoice.options[0], []],
+      [null, []],
+    ]) {
+      const create = await createAs(session, { ...singleChoice, options }).expect(400);
+      expect(codeOf(create)).toBe('validation_failed');
+      const version = await session
+        .post(`/api/questions/${questionId}/versions`, { prompt: 'Changed', options })
+        .expect(400);
+      expect(codeOf(version)).toBe('validation_failed');
+    }
+    expect(await prisma.questions.count({ where: { bank_id: scenario.bank.id } })).toBe(before);
+    expect(await versionCount(questionId)).toBe(1);
+  });
+
   describe('create', () => {
     it('AC-005-US2-01 single_choice: version 1 is a draft written by the lecturer', async () => {
       const { author } = scenario;

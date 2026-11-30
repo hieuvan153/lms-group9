@@ -308,3 +308,7 @@ In "Suggested split": T070 UI/UX designer. Criteria: no text changes; AC-007-US1
 ## Changes after the sprint planning of 22 Nov 2026
 
 `Questions_Human.md`, section F. No task of this feature moves: 70 tasks, of which 5 wait for SCR-1 (T065 to T069); all start once SRS version 2 has the UC numbers. F4 changes T067 (at most 5 options). The cases "cancelled because its replacement is published" of the cancellation tests wait for story 5 of feature 006 (Sprint 3); the cases through the cancellation of an assessment are built now.
+
+## PR #31 corrections (30 Nov 2026)
+
+T004/T015/T033/T059–T062, AC-007-US2-13 and AC-007-US3-12/-13: S2/S3/S4 lock the attempt before checking its assessment under a shared row lock. `finalize-concurrency.api-spec.ts` forces cancellation to commit while save/submit waits for the attempt, and while auto-submit waits for the assessment. The tests prove no late answer, no submitted state, no submission notification and no result; all three regressions failed before the fix. The implementation and concurrency table are updated in plan D4–D7 and D11.

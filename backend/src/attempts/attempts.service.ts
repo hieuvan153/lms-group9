@@ -142,6 +142,14 @@ export class AttemptsService {
           return row && { ...row, selected_option_ids: [...optionIds] };
         })
       : await upsertResponse(this.prisma, attemptId, itemId, answer, dto.revision);
+    // S2 also locks and checks the assessment: cancellation may have committed after our read.
+    if (!saved && attempt.status === 'in_progress') {
+      const current = await this.readOwnAttempt(attemptId, student);
+      if (current.assessment_status === 'cancelled') {
+        await cancelForCancelledAssessment(this.prisma, attemptId);
+        throw ruleRefused('attempt_assessment_cancelled', 'This assessment was cancelled.');
+      }
+    }
     // The stored answer, its options and the time of the read come from one statement.
     const [stored] = saved ? [] : await readResponses(this.prisma, attemptId, itemId);
     const current = saved ?? stored;
@@ -162,7 +170,7 @@ export class AttemptsService {
   /**
    * Plan D5: S3 and, when this request finalized the attempt, its notification in the same
    * transaction. Every later call returns the same confirmation and changes nothing. An attempt
-   * of a cancelled assessment has been cancelled by `findOwnAttempt`: S3 finds nothing.
+   * of a cancelled assessment is cancelled by `findOwnAttempt` or S3, without a notification.
    */
   async submit(attemptId: string, student: Student) {
     await this.findOwnAttempt(attemptId, student);

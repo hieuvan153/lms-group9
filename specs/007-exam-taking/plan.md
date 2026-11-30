@@ -163,14 +163,20 @@ The service never computes `started_at` and `deadline_at`. S1 returns the id of 
 ### D4. Save an answer (`AttemptsService.saveResponse(attemptId, itemId, dto, student)`)
 
 1. `findOwnAttempt` (also returns `deadline_at`, the statement time and the status of the assessment), else `notAllowed()`. The assessment is `cancelled` → 409 `attempt_assessment_cancelled`, nothing stored (D11).
-2. Statement **S2**, as a single statement outside any transaction (`$queryRaw`):
+2. Statement **S2**, as a single statement outside any transaction (`$queryRaw`; with S6 in one transaction for multiple answers):
 
 ```sql
 -- S2: save one answer. The trigger responses_guard locks the attempt row FOR SHARE, refuses when the
 -- attempt is not in progress or the server time is after the deadline, checks item and option, and
 -- sets saved_at. A revision that is not higher than the stored one changes nothing and returns no row.
+WITH locked_attempt AS MATERIALIZED (
+    SELECT id, assessment_id, status FROM attempts WHERE id = $1 FOR SHARE),
+locked_assessment AS MATERIALIZED (
+    SELECT a.status AS assessment_status, t.status AS attempt_status
+      FROM assessments a JOIN locked_attempt t ON t.assessment_id = a.id FOR SHARE OF a)
 INSERT INTO responses (attempt_id, assessment_item_id, selected_option_id, text_answer, revision)
-VALUES ($1, $2, $3, $4, $5)
+SELECT $1, $2, $3, $4, $5 FROM locked_assessment
+ WHERE assessment_status <> 'cancelled' OR attempt_status <> 'in_progress'
 ON CONFLICT (attempt_id, assessment_item_id) DO UPDATE
    SET selected_option_id = EXCLUDED.selected_option_id,
        text_answer        = EXCLUDED.text_answer,
@@ -181,7 +187,7 @@ RETURNING selected_option_id, text_answer, revision, saved_at;
 
 3. Outcome:
    - one row → the answer is stored: `applied: true` with the returned revision and `saved_at`;
-   - no row → the stored revision is equal or higher (a repeated or an old request): read the stored row and answer `applied: false` with **the stored** answer, revision and `saved_at`. This is HTTP 200, not an error;
+   - no row → check cancellation again: when the assessment was cancelled during the request, cancel the running attempt and answer 409 `attempt_assessment_cancelled`; otherwise the stored revision is equal or higher (a repeated or an old request): read the stored row and answer `applied: false` with **the stored** answer, revision and `saved_at`. This is HTTP 200, not an error;
    - `responses_attempt_open` → 409: the attempt is finalized or its deadline has passed. Nothing was stored;
    - `responses_item_in_assessment`, `responses_option_in_version`, `responses_text_for_fill_blank` → 409 (a defect of the client or a manipulated request).
 4. The answer also carries `deadlineAt` and `serverNow`, so the timer follows a changed deadline (time extension, feature 010) at the next save.
@@ -200,17 +206,27 @@ Prisma's `upsert` is not used: for an old request it cannot tell "ignored" from 
 -- S3: finalize one attempt, once. The trigger sets finalized_at. After the deadline the state is
 -- auto_submitted (the trigger accepts that state only at or after the deadline, and the same
 -- statement timestamp is used on both sides).
-UPDATE attempts
-   SET status = CASE WHEN statement_timestamp() >= deadline_at
-                     THEN 'auto_submitted' ELSE 'submitted' END::attempt_status
- WHERE id = $1 AND status = 'in_progress'
-RETURNING id, enrollment_id, assessment_id, attempt_no, status, finalized_at;
+WITH locked_attempt AS MATERIALIZED (
+    SELECT id, assessment_id FROM attempts
+     WHERE id = $1 AND status = 'in_progress' FOR UPDATE),
+locked_assessment AS MATERIALIZED (
+    SELECT a.status FROM assessments a
+      JOIN locked_attempt t ON t.assessment_id = a.id FOR SHARE OF a),
+finalized AS (
+    UPDATE attempts t
+       SET status = CASE WHEN a.status = 'cancelled' THEN 'cancelled'
+                         WHEN statement_timestamp() >= t.deadline_at THEN 'auto_submitted'
+                         ELSE 'submitted' END::attempt_status
+      FROM locked_attempt l CROSS JOIN locked_assessment a
+     WHERE t.id = l.id AND t.status = 'in_progress'
+    RETURNING t.id, t.enrollment_id, t.assessment_id, t.attempt_no, t.status, t.finalized_at)
+SELECT * FROM finalized WHERE status IN ('submitted', 'auto_submitted');
 ```
 
 - One row → this request finalized the attempt: call `afterFinalize(tx, [row], student.id)` (D6) in the same transaction.
-- No row → the attempt was finalized before (by an earlier submission, the job, or a cancellation): nothing is written.
+- No row → the attempt was finalized before, or S3 cancelled it with its assessment: no notification is written.
 - In both cases the answer is the AttemptConfirmation read from the current row, so a repeated submission returns the same confirmation (FR-025).
-- An attempt in progress whose assessment was cancelled never reaches S3 as `in_progress`: `findOwnAttempt` has set it to `cancelled` (D11), S3 returns no row and the confirmation says `cancelled`. Nothing is submitted and no notification is written.
+- `findOwnAttempt` handles an already-cancelled assessment (D11). S3 repeats that decision under row locks to cover cancellation after the earlier read: lock the attempt first, then its assessment. Cancellation committed during an attempt-lock wait is observed; cancellation that waits for the assessment lock follows finalization and its notification. A cancelled attempt never appears in the rows returned for `afterFinalize`.
 
 ### D6. Automatic submission (`AttemptsService.finalizeOverdueAttempts()` and `AutoSubmitJob`)
 
@@ -218,17 +234,25 @@ RETURNING id, enrollment_id, assessment_id, attempt_no, status, finalized_at;
 -- S4: finalize every overdue attempt. SKIP LOCKED: an attempt that a save or a submission holds at this
 -- instant is left for the next run; several API processes can run this at once.
 -- An attempt of a cancelled assessment is never submitted automatically: S5 cancels it (D11).
-WITH due AS (
-    SELECT id FROM attempts
+WITH due AS MATERIALIZED (
+    SELECT id, assessment_id FROM attempts
      WHERE status = 'in_progress' AND deadline_at < statement_timestamp()
        AND NOT EXISTS (SELECT 1 FROM assessments a
                         WHERE a.id = attempts.assessment_id AND a.status = 'cancelled')
      ORDER BY deadline_at
      FOR UPDATE SKIP LOCKED
-     LIMIT 200)
-UPDATE attempts t SET status = 'auto_submitted'
-  FROM due WHERE t.id = due.id
-RETURNING t.id, t.enrollment_id, t.assessment_id, t.attempt_no, t.status, t.finalized_at;
+     LIMIT 200),
+locked_assessments AS MATERIALIZED (
+    SELECT id, status FROM assessments
+     WHERE id IN (SELECT assessment_id FROM due) ORDER BY id FOR SHARE),
+finalized AS (
+    UPDATE attempts t
+       SET status = CASE WHEN a.status = 'cancelled' THEN 'cancelled'
+                         ELSE 'auto_submitted' END::attempt_status
+      FROM due d JOIN locked_assessments a ON a.id = d.assessment_id
+     WHERE t.id = d.id AND t.status = 'in_progress'
+    RETURNING t.id, t.enrollment_id, t.assessment_id, t.attempt_no, t.status, t.finalized_at)
+SELECT * FROM finalized WHERE status = 'auto_submitted';
 ```
 
 - `finalizeOverdueAttempts()`: repeat { one `prisma.transaction`: S4, then `afterFinalize(tx, rows, null)` } until S4 returns fewer than 200 rows; return the number finalized. The query uses the index `ix_attempts_due`.
@@ -255,8 +279,8 @@ Isolation level is the default READ COMMITTED everywhere; the triggers lock the 
 | Job tick while the previous tick still runs; several API processes | the `running` flag inside one process; `FOR UPDATE SKIP LOCKED` across processes | No attempt is taken twice |
 | A time extension (feature 010) during a save | the extension updates the attempt row and waits for the `FOR SHARE` lock of a running save, or the save waits for it | The save is judged against the old or the new deadline, consistently |
 | Finalization and grading (feature 008) | `results_attempt_finalized` accepts a result only for a finalized attempt; after finalization no save is stored | Grading always reads the final answers |
-| A save and the cancellation of the assessment (feature 006) at once | none in the database: `responses_guard` does not read `assessments.status`. The service reads the status in `findOwnAttempt` before S2 | The save is refused when the cancellation was committed before that read. A save whose read came first is stored: the same outcome as a save made just before the cancellation. Harmless, because the saved answers of a cancelled attempt are kept and never marked |
-| A submission and the cancellation of the assessment at once | the same read in `findOwnAttempt`; then `WHERE status = 'in_progress'` of S3 and S5 with the row lock | Cancellation committed before the read: S5 cancels the attempt, S3 finds no row. Otherwise the attempt is `submitted`, as if submitted just before the cancellation (FR-042: such attempts stay) |
+| A save and the cancellation of the assessment (feature 006) at once | S2 locks the attempt and then its assessment `FOR SHARE`, and checks the assessment under that lock | Cancellation first: S2 writes no answer, the service cancels the attempt and returns `attempt_assessment_cancelled`. Save first: cancellation waits for the save (including S6), then cancels the attempt |
+| A submission or auto-submit and the cancellation of the assessment at once | S3/S4 lock the attempt for update, then its assessment `FOR SHARE`, and check the locked assessment state | Cancellation first: the attempt becomes `cancelled`, with no submission confirmation. Finalization first: cancellation waits for finalization and its notification; that already-finalized attempt stays unchanged (FR-042) |
 | S5 against a save, a submission, S4 or another S5 on the same attempt | the row lock of the update; `responses_guard` holds `FOR SHARE` for the length of one save; the waiting statement re-checks `status = 'in_progress'`; S4 skips locked rows and leaves out cancelled assessments | The attempt ends in exactly one final state. After S5 a save is refused by `responses_attempt_open` |
 
 What is deliberately **not** done: no advisory locks, no `SELECT … FOR UPDATE` in the service, no SERIALIZABLE transactions, no retry loops on the server, no in-memory map of running attempts. Each would add a second source of truth next to the rules above.
@@ -359,7 +383,7 @@ UPDATE attempts t
 RETURNING t.id;
 ```
 
-**On the student's next request.** `findOwnAttempt` returns the status of the assessment. When the attempt is `in_progress` and the assessment is `cancelled`, `findOwnAttempt` runs S5 for this attempt and reads the attempt again; its callers then see the real, final state of the row:
+**On the student's next request.** `findOwnAttempt` returns the status of the assessment. When the attempt is `in_progress` and the assessment is `cancelled`, `findOwnAttempt` runs S5 for this attempt and reads the attempt again. S2, S3 and S4 also lock the attempt before its assessment and check the assessment under that lock, so cancellation between the earlier access read and the write cannot be missed. S2 refuses the save; S3/S4 cancel the attempt and return no row for submission notifications. Its callers then see the real, final state of the row:
 
 - `get` → AttemptConfirmation with `attempt.status` `cancelled` and `assessment.status` `cancelled`; the screen shows "This assessment was cancelled." (FR-041).
 - `saveResponse` → 409 `attempt_assessment_cancelled` whenever the assessment is `cancelled`, before S2 (D4 step 1). This is the application check named above.
@@ -531,3 +555,7 @@ Sprint 1 is on `main`. The points below bring this plan in line with that code a
 ## Decisions of 22 Nov 2026 (sprint planning)
 
 `Questions_Human.md`, section F: F8 confirms D10 and D11 as designed; F4 lowers the number of options of a multiple-answers question to 5 (D12, contract); F13 records the application check of D11 in "Complexity Tracking"; F10: no code task before SRS version 2 has the UC numbers (tasks.md, "Format"). F2 moves the replacement of feature 006 to Sprint 3: D11 is unchanged, because it reacts to the state `cancelled` of the assessment whatever set it.
+
+## PR #31 correction (30 Nov 2026)
+
+The earlier access read alone did not serialize cancellation with a later save or finalization. D4–D7 and D11 now keep the assessment-state check in S2/S3/S4 under PostgreSQL row locks, in attempt-then-assessment order. A cancellation committed while the write waits cannot be bypassed. No schema, acceptance criterion or external API changes; the triggers still decide deadlines, revisions and state transitions. The forced-order API regressions in T004/T015/T033/T059–T062 verify the correction.

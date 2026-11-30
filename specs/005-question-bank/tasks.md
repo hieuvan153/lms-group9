@@ -320,3 +320,7 @@ Acceptance scenarios: no criterion is added or changed. T068 tests the lecturer 
 - F2: the tasks of US4 and US5 carry the mark `(Sprint 3)`. In the polish phase, T043 and T045 leave out the routes `retire` and `archive` until those stories are built.
 - F4: T065 checks 2 to 5 options; its tests use the boundaries 2 and 5 and refuse 6.
 - F13: T021 and T024 cover an accepted answer of spaces only.
+
+## PR #31 corrections (30 Nov 2026)
+
+T022/T029, AC-005-US2-02: option elements must be objects before nested validation. `questions.api-spec.ts` "malformed option elements" checks nested arrays and null elements on both create and add-version, 400 `validation_failed`, and no inserted question or version. The regression failed before the DTO fix.

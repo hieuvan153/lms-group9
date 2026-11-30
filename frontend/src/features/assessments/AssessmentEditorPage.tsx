@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Check, Lock, Plus, X } from 'lucide-react';
 import {
@@ -8,6 +8,7 @@ import {
   AssessmentSettingsRequest,
   isExam,
   useAssessment,
+  usePendingAssessmentItemChanges,
   useUpdateAssessment,
 } from './api';
 import { ApprovalHistoryPanel } from './ApprovalHistoryPanel';
@@ -49,7 +50,7 @@ export function AssessmentEditorPage() {
   if (!assessment) {
     return <ErrorBanner message={getErrorMessage(query.error, 'Could not load the assessment.')} />;
   }
-  return <Editor assessment={assessment} classDetail={classQuery.data} />;
+  return <Editor key={assessment.id} assessment={assessment} classDetail={classQuery.data} />;
 }
 
 interface EditorProps {
@@ -60,6 +61,17 @@ interface EditorProps {
 function Editor({ assessment: a, classDetail }: EditorProps) {
   const editable = a.status === 'draft' && a.myClassRole !== null;
   const [pickerOpen, setPickerOpen] = useState(false);
+  const pendingItems = usePendingAssessmentItemChanges(a.id);
+  const [unsavedMarks, setUnsavedMarks] = useState<Set<string>>(() => new Set());
+  const onMarkStateChange = useCallback((itemId: string, unsaved: boolean) => {
+    setUnsavedMarks((previous) => {
+      if (previous.has(itemId) === unsaved) return previous;
+      const next = new Set(previous);
+      if (unsaved) next.add(itemId);
+      else next.delete(itemId);
+      return next;
+    });
+  }, []);
 
   return (
     <div data-testid="assessment-editor-page" className="w-full">
@@ -85,7 +97,7 @@ function Editor({ assessment: a, classDetail }: EditorProps) {
             </span>
           </p>
         </div>
-        <AssessmentActions assessment={a} />
+        <AssessmentActions assessment={a} itemsBlocked={pendingItems || unsavedMarks.size > 0} />
       </div>
 
       <StateNotice assessment={a} />
@@ -104,7 +116,11 @@ function Editor({ assessment: a, classDetail }: EditorProps) {
                 </button>
               )}
             </div>
-            <AssessmentItemsTable assessment={a} editable={editable} />
+            <AssessmentItemsTable
+              assessment={a}
+              editable={editable}
+              onMarkStateChange={onMarkStateChange}
+            />
           </section>
 
           <section aria-labelledby="settings-heading" className={CARD}>
