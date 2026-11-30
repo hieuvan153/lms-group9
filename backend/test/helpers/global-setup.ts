@@ -16,6 +16,8 @@ process.env.SESSION_SECRET ||= randomBytes(32).toString('hex');
 process.env.UNIVERSITY_EMAIL_DOMAIN ||= 'lms.test';
 // Feature 007: no automatic submission job in tests; they call the service directly.
 process.env.AUTO_SUBMIT_INTERVAL_MS = '0';
+// Feature 008: the grading job stays off; tests call GradingService (or start the job) themselves.
+process.env.GRADING_INTERVAL_MS = '0';
 
 // Jest skips globalSetup when there are no matching tests. Preload this file for both suites.
 const setup = spawnSync(

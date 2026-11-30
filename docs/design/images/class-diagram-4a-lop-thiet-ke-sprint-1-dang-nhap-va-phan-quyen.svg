@@ -76,7 +76,7 @@
 <text x="849" y="564" dominant-baseline="central" font-size="12">+getActiveRoles(userId): RoleType[]</text>
 <text x="849" y="582" dominant-baseline="central" font-size="12">+createAccount(dto): User</text>
 <text x="849" y="600" dominant-baseline="central" font-size="12">+setStatus(userId, status)</text>
-<rect x="962" y="250" width="276" height="136" fill="#ffffff" stroke="#78716c"/>
+<rect x="962" y="250" width="276" height="172" fill="#ffffff" stroke="#78716c"/>
 <rect x="962" y="250" width="276" height="30" fill="#f5f5f4" stroke="#78716c"/>
 <text x="1100" y="265" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">ClassPolicy</text>
 <line x1="962" y1="288" x2="1238" y2="288" stroke="#78716c"/>
@@ -85,6 +85,8 @@
 <text x="970" y="337" dominant-baseline="central" font-size="12">+isTeaching(userId, classId): Boolean</text>
 <text x="970" y="355" dominant-baseline="central" font-size="12">+hasActiveEnrollment(userId, classId): Boolean</text>
 <text x="970" y="373" dominant-baseline="central" font-size="12">+canViewMaterial(user, publication): Boolean</text>
+<text x="970" y="391" dominant-baseline="central" font-size="12">+classRoleOf(user, classId): ClassRole [0..1]</text>
+<text x="970" y="409" dominant-baseline="central" font-size="12">+isTeachingCourse(user, courseId): Boolean</text>
 <rect x="955" y="132" width="110" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
 <text x="1010" y="150" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">Enrollment</text>
 <rect x="1111" y="132" width="178" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
