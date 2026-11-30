@@ -1,32 +1,36 @@
 # Test Report, Sprint 2 (task 2.11)
 
-Run of [test-plan-sprint-2.md](test-plan-sprint-2.md) (the cases of task 2.6 and the section "System test (task 2.11)") on `main` at `2bb184d` (after #27, #28, #29, #30, #31, #32 and #36), 30 Nov 2026. Tester: Dovydas Gelmanas.
+Initial run of [test-plan-sprint-2.md](test-plan-sprint-2.md) (the cases of task 2.6 and the section "System test (task 2.11)") on 30 Nov 2026. Tester: Dovydas Gelmanas.
 
-A dry run on the PR stack (#38 merged into `main`) the same day gave the same results: BR cases 10 of 10, load test passed.
+- **Application under test:** `main` at `2bb184dca8d185781ed16a96d27c8d9efbb0a857` (after #27, #28, #29, #30, #31, #32 and #36).
+- **Initial E2E harness:** PR #40 at `4a2cd602e46b461d9292e3624dccea806cb26495`.
 
-## Summary
+A separate dry run on the PR stack with #38 was also performed that day. Its exact application revision was not recorded, so its results are not treated as revision-specific evidence below.
+
+## Initial-run summary
 
 | | Cases |
 |---|---|
 | Planned | 23 (10 exam-rule cases, 13 system test cases) |
 | Run | 23 |
-| Passed | 23 |
-| Failed | 0 |
+| Passed | 20 |
+| Failed | 1 |
+| Incomplete | 2 |
 | Not run | 0 |
 | Open bugs | 0 critical, 0 high, 0 medium, 3 low |
 
-| Group | Pass | Fail | Not run |
-|---|---|---|---|
-| Exam rules BR4 to BR8 (task 2.6) | 10 | 0 | 0 |
-| Full exam flow (T-FLOW) | 3 | 0 | 0 |
-| Non-functional NFR1 to NFR4 (T-NFR) | 7 | 0 | 0 |
-| Exam page (T-UI-1) | 1 | 0 | 0 |
-| Regression of Sprint 1 (T-REG) | 2 | 0 | 0 |
+| Group | Pass | Fail | Incomplete | Not run |
+|---|---|---|---|---|
+| Exam rules BR4 to BR8 (task 2.6) | 10 | 0 | 0 | 0 |
+| Full exam flow (T-FLOW) | 3 | 0 | 0 | 0 |
+| Non-functional NFR1 to NFR4 (T-NFR) | 6 | 0 | 1 | 0 |
+| Exam page (T-UI-1) | 0 | 0 | 1 | 0 |
+| Regression of Sprint 1 (T-REG) | 1 | 1 | 0 | 0 |
 
 How the cases were run:
 
 - The BR cases through the API, with the steps and checks of the plan (a script per case; database checks with `psql`).
-- T-FLOW, T-NFR1 to T-NFR3 and T-UI-1 in the browser with Playwright, in Chromium and Firefox: [e2e/tests/system-sprint-2.spec.ts](../../e2e/tests/system-sprint-2.spec.ts) (the load test with `E2E_LOAD=1`, once, in Chromium). 32 of 33 steps passed in the full run; the one failed step (T-FLOW-3, first step, Chromium) ran 15 minutes against a 30-second limit, so the test machine was paused during it. The case was run again three times in Chromium and passed each time; it also passed in Firefox.
+- T-FLOW, T-NFR1 to T-NFR3 and T-UI-1 in the browser with Playwright, in Chromium and Firefox: [e2e/tests/system-sprint-2.spec.ts](../../e2e/tests/system-sprint-2.spec.ts) (the load test with `E2E_LOAD=1`, once, in Chromium). One T-FLOW-3 step timed out during a 15-minute pause of the test machine; the case passed on three Chromium retests and in Firefox. T-NFR2-2 did not assert `Not saved` during the outage, and Edge was not run for T-UI-1, so those cases were incomplete.
 - T-NFR4-1 from the API tests, as the plan says.
 - A short exploratory look at the screens as S1 and L1 by the tester found nothing new.
 
@@ -39,32 +43,51 @@ Automated checks on the same commit:
 
 Coverage goal (at least 80 % of the statements of services and permission policies): met. All 20 files are at 85 % or more; all files together 97.6 % (1,301 of 1,333 statements). The lowest are `roster-import.service.ts` 85.5 % and `enrollments.service.ts` 93.2 %. The new services: `assessments.service.ts` 98.7 %, `assessment-approvals.service.ts` 97.1 %, `questions.service.ts` 98.5 %, `question-banks.service.ts` 100 %, `attempts.service.ts` 100 %, `grading.service.ts` 97.1 %, `assessment-policy.service.ts` 100 %, `bank-policy.service.ts` 100 %.
 
-**Exit criteria: met.**
+**Initial-run exit criteria: not met.**
 
-- Every case has run.
+- T-REG-1 had two failing assertions, and T-NFR2-2 and T-UI-1 did not verify all expected outcomes.
 - No critical or high bug is open.
-- The automated suite passes on `2bb184d`, apart from the low test bugs B4 and B5.
+- The frontend suite had one failure (B5), and the Playwright regression suite had two failures (B4).
 - The coverage goal is met.
 
 ## Bugs
 
-All three are low. None is in the application code: B4 and B5 are defects of tests, B1 is cosmetic.
+All three were reported as low in the initial run. B4 is a test-selector defect; B5 is a test failure not reproduced in focused runs; B1 is cosmetic.
 
 | ID | Severity | Where | Steps | Expected | Actual | Owner |
 |---|---|---|---|---|---|---|
-| B4 | Low | `e2e/tests/assessment-build.spec.ts:192` | Run the journey (part A step 9) | S1's class page has no tab "Assessments": passes | Fails in both browsers. The check looks for any link named "Assessments" on the page and finds the sidebar entry that students have had since #32. The class tab itself is not shown. With the locator limited to the class tab (`a[href$="/assessments"]`) the file passes 22 of 22 | Hieu |
-| B5 | Low | `frontend/src/features/attempts/AttemptPage.test.tsx`, "AC-007-US2-11 … removes it once saved" | `npm test` in `frontend/` | Passes | Failed in two full runs (`expected true to be false` at line 499); passes 3 of 3 when the file runs alone. CI may fail at random | ntmy12 |
+| B4 | Low | `e2e/tests/assessment-build.spec.ts:192` | Run the journey (part A step 9) | S1's class page has no class tab "Assessments" | The original global link selector matched the student sidebar item. The assertion now targets `a[href$="/assessments"]`; all 11 assessment-build tests passed on Chromium in the 1 Dec retest | Hieu |
+| B5 | Low | `frontend/src/features/attempts/AttemptPage.test.tsx`, "AC-007-US2-11 … removes it once saved" | `npm test` in `frontend/` | Passes | Failed in two historical full runs (`expected true to be false` at line 499); the focused file passed 11/11 in the 1 Dec retest. No code change was made because the failure did not reproduce | ntmy12 |
 | B1 | Low | `AppLayout.tsx` (from Sprint 1) | Sign in as S1 or L2 | No "View as" menu for an account with one role | The menu is still shown | – |
 
 B2 and B3 of Sprint 1 were not seen again.
+
+## Retests after the initial run
+
+These checks are separate from the initial-run totals above. The initial E2E harness was
+`4a2cd602e46b461d9292e3624dccea806cb26495`; the retests use the PR #40 harness at
+`f05b470773dee3e39884dd618d35c68fe4287b91`.
+
+| Area | Retest evidence | Status |
+|---|---|---|
+| B4 assessment access selector | `assessment-build.spec.ts` passed 11/11 on Chromium; the student sidebar link remains visible while the class-specific assessments tab is absent and editor access is denied | Pass |
+| T-NFR2-2 API outage | T-NFR2-1 and T-NFR2-2 passed in order on Chromium. The API was stopped before entering Q3; the test observed `Not saved`, restarted the API, then observed `Saved` and verified answers and deadline after reload | Pass |
+| B5 frontend test | The focused `AttemptPage.test.tsx` suite passed 11/11 on 1 Dec; no speculative code change was made | Pass |
+| Full Chromium suite | 87 passed, 3 intentionally skipped, 0 failed. The skips are two documented Sprint 3 `fixme` cases and the opt-in load test | Pass |
+| Full Google Chrome suite | 87 passed, 3 intentionally skipped, 0 failed. This repeat run also passed the publish journey that failed during the earlier run with `net::ERR_NETWORK_CHANGED` | Pass |
+| T-UI-1 on Google Chrome | At 1366 × 768 the remaining time and save status stayed visible; saved answers returned after reload in 1.4 seconds, within the 5-second limit | Pass |
+| Edge and Firefox on the updated harness | To be verified by the PR #40 CI browser matrix | Pending |
+
+The full Chromium run is evidence for Chromium only; it does not substitute for Google Chrome,
+Edge or Firefox. T-REG-1 and T-UI-1 remain pending until the updated browser matrix passes.
 
 ## Findings on the test plan and the quickstarts
 
 1. **T-BR7-1** names the save status "Saving", then "Saved". The BR case was run through the API (the answer is stored and is there after a reload). The status on the screen was checked by T-FLOW-1, T-NFR2-1 and T-UI-1, which wait for "Saved" after each answer.
 2. **T-NFR3-1**: the banner "Time is up. Your saved answers are being submitted." is shown only while the submission runs, often for less than a second, before the confirmation "Submitted automatically". Both the banner and the disabled inputs were seen in both browsers. A person may not notice the banner; this is a remark, not a bug.
 3. **Quickstart 006, part C step 11** expects the message "The exam window has not been recorded by an administrator." when L1 publishes. The screen disables "Publish" instead while the readiness list misses "Exam window", so the message is never shown. The journey marks the step `fixme`. The quickstart should say that "Publish" is disabled.
-4. **T-UI-1** names Chrome, Edge and Firefox. Playwright runs Chromium and Firefox; Edge was not run separately. It uses the same engine as Chrome. A Playwright project for Edge (`channel: 'msedge'`) would close this gap.
-5. **Environment**: the Compose file starts the API with `NODE_ENV=production`, which refuses `OIDC_STUB=true`. The test run used an override with `NODE_ENV=development`. The plan's "Environment" section says so.
+4. **T-UI-1** names Chrome, Edge and Firefox. The initial run covered Chromium and Firefox only; Edge was not run. PR #40 now adds actual Chrome, Edge (`channel: 'msedge'`) and Firefox projects plus a CI browser matrix; their full CI retest is recorded separately.
+5. **Environment**: the original Compose setup did not pass `.env`'s `NODE_ENV` through to the API, so the test run needed an external override. PR #40 now passes `NODE_ENV` through while retaining production as the default.
 
 ## Environment
 
@@ -73,7 +96,7 @@ B2 and B3 of Sprint 1 were not seen again.
 - **Load test:** k6 0.57.0 in Docker on the host network, through Caddy (`https://localhost`).
 - **Data:** the seed was reloaded before each case group. The load fixture (class `LOAD-A`, 30 students, "Load quiz") was loaded for T-NFR1.
 
-## Results
+## Initial-run results
 
 ### Exam rules BR4 to BR8 (task 2.6)
 
@@ -100,10 +123,10 @@ B2 and B3 of Sprint 1 were not seen again.
 | T-NFR1-1 | k6, 30 students for 5 minutes: 0 failed of 1,341 requests; save median 15.6 ms, 95th percentile 24.5 ms, maximum 84 ms (limit 1,000 ms). All 30 attempts submitted and graded within 10 s. Earlier run the same evening: 0 failed of 1,350, 95th percentile 29.6 ms | Pass |
 | T-NFR1-2 | During the load test S1's "Assessments" page and exam page loaded in 104, 344, 236, 174, 176 and 157 ms (limit 3 s) | Pass |
 | T-NFR2-1 | Offline: "Not saved · Retrying…", the new option stayed selected; closing the tab asked first (`beforeunload`); online: "Saved" without a click; the new answer is there after a reload. Chromium and Firefox | Pass |
-| T-NFR2-2 | During `docker compose restart api` an answer was typed in Q3; "Saved" without a click once the API was back; after a reload Q1, Q2 and Q3 are there and the deadline is unchanged. Chromium and Firefox | Pass |
+| T-NFR2-2 | Q3 was typed during `docker compose restart api`; after recovery it showed "Saved" without a click and Q1, Q2, Q3 remained after reload with the deadline unchanged. The original test never asserted "Not saved" during the outage, so this expected result was not verified. Chromium and Firefox | Incomplete |
 | T-NFR3-1 | On the page: at 0:00 the inputs were disabled and the "Time is up" banner shown, then "Submitted automatically", "1 of 2 answered". Browser closed: the attempt was `auto_submitted` less than 60 s after its deadline. Chromium and Firefox | Pass |
 | T-NFR3-2 | A save made offline 10 s before the deadline and sent after it was refused; the page showed "Submitted automatically"; no answer stored for the attempt. Chromium and Firefox | Pass |
 | T-NFR4-1 | `finalize-concurrency`, `grading-concurrency` and `auto-submit` API tests: 12 of 12 pass on `2bb184d` | Pass |
-| T-UI-1 | At 1366 × 768 the time left and the save status stay in view at the last question; reload to the saved answers in 192 ms (Chromium) and 485 ms (Firefox), limit 5 s. Edge not run separately | Pass |
-| T-REG-1 | Playwright journeys on `main`: 134 pass; 2 fail (B4, a test defect; the class tab is correctly hidden); 4 skipped (`fixme`, Sprint 3) | Pass (B4 filed) |
+| T-UI-1 | At 1366 × 768 the time left and the save status stay in view at the last question; reload to the saved answers in 192 ms (Chromium) and 485 ms (Firefox), limit 5 s. Edge was not run separately | Incomplete |
+| T-REG-1 | Playwright journeys on `main`: 134 pass; 2 fail (B4, an overly broad selector); 4 skipped (`fixme`, Sprint 3) | Fail |
 | T-REG-2 | Sprint 1 cases again: 61 pass on the system and 3 from the integration tests (T-2.3-5 to T-2.3-7), as in the Sprint 1 report; browser checks 13 of 13 | Pass |
