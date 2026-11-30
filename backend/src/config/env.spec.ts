@@ -103,4 +103,14 @@ describe('validateEnv', () => {
       'MATERIAL_ALLOWED_EXTENSIONS',
     );
   });
+
+  it('runs the automatic submission every 30 seconds by default; 0 turns the job off', () => {
+    expect(validateEnv(required).AUTO_SUBMIT_INTERVAL_MS).toBe(30_000);
+    expect(validateEnv({ ...required, AUTO_SUBMIT_INTERVAL_MS: '0' }).AUTO_SUBMIT_INTERVAL_MS).toBe(
+      0,
+    );
+    expect(() => validateEnv({ ...required, AUTO_SUBMIT_INTERVAL_MS: '-1' })).toThrow(
+      'AUTO_SUBMIT_INTERVAL_MS',
+    );
+  });
 });

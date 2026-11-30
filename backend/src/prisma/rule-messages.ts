@@ -68,4 +68,20 @@ export const RULE_MESSAGES: Readonly<Record<string, string>> = {
   ck_assessments_max_attempts: 'The number of attempts must be between 1 and 100.',
   ck_assessments_window_order: 'The end of the exam window must be after its start.',
   ck_assessment_items_max_mark: 'The marks must be greater than 0.',
+  // Feature 007 (plan.md "Database rules and API errors").
+  attempts_window: 'This assessment is not open now.',
+  attempts_limit: 'You have no attempts left for this assessment.',
+  attempts_active_enrollment:
+    'Your enrollment in this class is not active, so you cannot start a new attempt.',
+  attempts_class_active: 'This class is not active.',
+  attempts_published_assessment: 'This assessment is no longer available.',
+  attempts_answers_released:
+    'The answers of this assessment have been released; it can no longer be taken.',
+  responses_attempt_open: 'Not saved: the attempt is closed or its time is over.',
+  responses_item_in_assessment: 'This question does not belong to the attempt.',
+  responses_option_in_version: 'This option does not belong to the question.',
+  responses_text_for_fill_blank: 'Only a fill-in-the-blank question takes a text answer.',
+  response_options_attempt_open: 'Not saved: the attempt is closed or its time is over.',
+  response_options_multiple_choice_only: 'Only a multiple-answers question takes several options.',
+  response_options_option_in_version: 'This option does not belong to the question.',
 };
