@@ -83,4 +83,37 @@ describe('http', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(result.data.email).toBe('admin@lms.test');
   });
+
+  it('aborts with retryable network_error when reading the response body exceeds timeoutMs', async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockImplementation((_url, init) => {
+        const signal = init?.signal as AbortSignal | undefined;
+        const stalledResponse = {
+          ok: true,
+          status: 200,
+          statusText: 'OK',
+          json: () =>
+            new Promise((_resolve, reject) => {
+              signal?.addEventListener('abort', () => {
+                reject(new DOMException('Aborted', 'AbortError'));
+              });
+            }),
+        } as unknown as Response;
+        return Promise.resolve(stalledResponse);
+      });
+
+      const pending = http.put('/attempts/a1/responses/i1', { revision: 1 }, { timeoutMs: 50 }).catch(
+        (e: unknown) => e,
+      );
+
+      await vi.advanceTimersByTimeAsync(50);
+      const error = await pending;
+
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error).toMatchObject({ status: 0, code: 'network_error' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

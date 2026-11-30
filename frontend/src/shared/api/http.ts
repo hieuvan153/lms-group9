@@ -31,11 +31,17 @@ export function getCsrfToken(): string {
   return currentCsrfToken;
 }
 
+export interface RequestOptions {
+  timeoutMs?: number;
+  signal?: AbortSignal;
+}
+
 async function request<T>(
   method: string,
   path: string,
   body?: unknown,
   isFormData = false,
+  options?: RequestOptions,
 ): Promise<ApiResult<T>> {
   // Demo data is used only by `npm run dev:mock`. The condition starts with the build-time
   // constant DEV, so a production build drops this branch and the mock module with it.
@@ -55,27 +61,54 @@ async function request<T>(
     headers['X-CSRF-Token'] = currentCsrfToken;
   }
 
+  let timeoutController: AbortController | undefined;
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  let signal = options?.signal;
+  if (options?.timeoutMs && options.timeoutMs > 0) {
+    timeoutController = new AbortController();
+    timeoutId = setTimeout(() => timeoutController?.abort(), options.timeoutMs);
+    if (signal) {
+      const upstream = signal;
+      if (upstream.aborted) {
+        timeoutController.abort();
+      } else {
+        upstream.addEventListener('abort', () => timeoutController?.abort(), { once: true });
+      }
+    }
+    signal = timeoutController.signal;
+  }
+
   let response: Response;
-  try {
-    response = await fetch(url, {
-      method,
-      headers,
-      credentials: 'same-origin',
-      body: isFormData ? (body as FormData) : body !== undefined ? JSON.stringify(body) : undefined,
-    });
-  } catch {
-    throw new ApiError(0, 'network_error', 'The server cannot be reached.');
-  }
-
-  if (response.status === 204) {
-    return { data: undefined as unknown as T };
-  }
-
   let parsed: ApiEnvelope;
   try {
-    parsed = (await response.json()) as ApiEnvelope;
-  } catch {
-    throw new ApiError(response.status, 'http_error', response.statusText || 'Request failed');
+    try {
+      response = await fetch(url, {
+        method,
+        headers,
+        credentials: 'same-origin',
+        signal,
+        body: isFormData ? (body as FormData) : body !== undefined ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      throw new ApiError(0, 'network_error', 'The server cannot be reached.');
+    }
+
+    if (response.status === 204) {
+      return { data: undefined as unknown as T };
+    }
+
+    try {
+      parsed = (await response.json()) as ApiEnvelope;
+    } catch {
+      if (signal?.aborted) {
+        throw new ApiError(0, 'network_error', 'The server cannot be reached.');
+      }
+      throw new ApiError(response.status, 'http_error', response.statusText || 'Request failed');
+    }
+  } finally {
+    if (timeoutId !== undefined) {
+      clearTimeout(timeoutId);
+    }
   }
 
   if (!response.ok || parsed?.success === false) {
@@ -106,23 +139,23 @@ async function request<T>(
 }
 
 export const http = {
-  get<T>(path: string): Promise<ApiResult<T>> {
-    return request<T>('GET', path);
+  get<T>(path: string, options?: RequestOptions): Promise<ApiResult<T>> {
+    return request<T>('GET', path, undefined, false, options);
   },
-  post<T>(path: string, body?: unknown): Promise<ApiResult<T>> {
-    return request<T>('POST', path, body);
+  post<T>(path: string, body?: unknown, options?: RequestOptions): Promise<ApiResult<T>> {
+    return request<T>('POST', path, body, false, options);
   },
-  put<T>(path: string, body?: unknown): Promise<ApiResult<T>> {
-    return request<T>('PUT', path, body);
+  put<T>(path: string, body?: unknown, options?: RequestOptions): Promise<ApiResult<T>> {
+    return request<T>('PUT', path, body, false, options);
   },
-  patch<T>(path: string, body?: unknown): Promise<ApiResult<T>> {
-    return request<T>('PATCH', path, body);
+  patch<T>(path: string, body?: unknown, options?: RequestOptions): Promise<ApiResult<T>> {
+    return request<T>('PATCH', path, body, false, options);
   },
-  delete<T = void>(path: string): Promise<ApiResult<T>> {
-    return request<T>('DELETE', path);
+  delete<T = void>(path: string, options?: RequestOptions): Promise<ApiResult<T>> {
+    return request<T>('DELETE', path, undefined, false, options);
   },
-  upload<T>(path: string, formData: FormData): Promise<ApiResult<T>> {
-    return request<T>('POST', path, formData, true);
+  upload<T>(path: string, formData: FormData, options?: RequestOptions): Promise<ApiResult<T>> {
+    return request<T>('POST', path, formData, true, options);
   },
 };
 

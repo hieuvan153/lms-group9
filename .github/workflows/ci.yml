@@ -114,11 +114,14 @@ jobs:
 
   # Continuous delivery: the API image goes to the GitHub Container Registry after the
   # checks pass, for every change of main and for every baseline tag (sprint-N, vX.Y).
+  # `!cancelled()` is needed: without a status function GitHub adds `success()`, which is
+  # false as soon as any job before "CI passed" was skipped (for example the client checks
+  # of a backend-only change), so the image was only published when all checks had run.
   publish-api:
     name: publish API image
     needs: [changes, backend, passed]
     if: >-
-      github.event_name == 'push' && needs.passed.result == 'success' &&
+      !cancelled() && github.event_name == 'push' && needs.passed.result == 'success' &&
       needs.backend.result == 'success'
     runs-on: ubuntu-latest
     permissions:
@@ -156,7 +159,7 @@ jobs:
     name: keep frontend build
     needs: [frontend, passed]
     if: >-
-      github.event_name == 'push' && needs.passed.result == 'success' &&
+      !cancelled() && github.event_name == 'push' && needs.passed.result == 'success' &&
       needs.frontend.result == 'success'
     runs-on: ubuntu-latest
     defaults:

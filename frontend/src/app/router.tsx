@@ -21,6 +21,10 @@ import {
   classRoutes as classRoutesAssessments,
   routes as assessmentRoutes,
 } from '../features/assessments/routes';
+import {
+  attemptAppLayoutRoutes,
+  attemptStandaloneRoutes,
+} from '../features/attempts/routes';
 
 const classRoutes = [...classRoutesClasses, ...classRoutesMaterials, ...classRoutesAssessments];
 
@@ -39,6 +43,7 @@ export const router = createBrowserRouter([
             path: '/change-password',
             element: <ChangePasswordPage />,
           },
+          ...attemptStandaloneRoutes,
           {
             path: '/',
             element: <AppLayout />,
@@ -47,6 +52,7 @@ export const router = createBrowserRouter([
                 index: true,
                 element: <Navigate to="/classes" replace />,
               },
+              ...attemptAppLayoutRoutes,
               {
                 path: 'classes',
                 element: <MyClassesPage />,
