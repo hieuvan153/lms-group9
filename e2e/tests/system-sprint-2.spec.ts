@@ -396,9 +396,16 @@ test.describe('T-FLOW-3 assessment cancelled while students take it', () => {
     await expect(dialog).toBeHidden();
 
     await choose(s1, questions.q1.prompt, 'Waterfall');
-    await expect(s1.getByText('This assessment was cancelled.')).toBeVisible({ timeout: 15_000 });
+    // The change is refused because the assessment was cancelled and the page reloads to the
+    // cancellation receipt. Assert on that receipt, not on the whole page: while the workspace is
+    // still shown, the same sentence appears in the save status, the "not saved" banner and the
+    // question, so a page-wide text match is ambiguous.
+    const receipt = s1.locator('section[aria-labelledby="confirmation-heading"]');
+    await expect(receipt.getByRole('heading', { name: 'Cancelled' })).toBeVisible({ timeout: 15_000 });
+    await expect(receipt.getByText('This assessment was cancelled.')).toBeVisible();
     await s1.reload();
-    await expect(s1.getByText('This assessment was cancelled.')).toBeVisible();
+    await expect(receipt.getByRole('heading', { name: 'Cancelled' })).toBeVisible();
+    await expect(receipt.getByText('This assessment was cancelled.')).toBeVisible();
     await openMyAssessments(s1);
     await expect(card(s1, QUIZ)).toHaveCount(0);
   });
