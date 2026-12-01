@@ -30,7 +30,7 @@ Decided 14 Nov 2026 (see the last section): the job never grades a cancelled att
 
 **Constraints**: `results` may depend on `attempts`, `notifications`, `auth`, `policy`, `prisma` (Architecture 3.3); this feature needs only `prisma` and reads the tables of other modules through it (one owner writes, others read). `attempts` does not call `results`. No schema change for the three existing question types; the multiple-answer type (D8) needs the schema change request SCR-1 of `specs/005-question-bank/plan.md`, which the database owner makes in the SQL scripts, not this feature. Answers and keys are never logged.
 
-**Scale/Scope**: 0 endpoints, 1 timer job, 0 screens, 27 tasks (T022 to T027 are blocked by SCR-1)
+**Scale/Scope**: 0 endpoints, 1 timer job, 0 screens, 27 tasks (T022 to T027 waited for SCR-1, merged on 28 Nov 2026)
 
 ## Constitution Check
 
@@ -187,7 +187,9 @@ No row lock is taken to close the third case: its end state is the second case, 
 
 For the readers: `v_assessment_scores` and `v_published_assessment_scores` already count only attempts with status `submitted` or `auto_submitted`, so a cancelled attempt never supplies the selected score. `v_current_results` and `v_published_results` do not look at the attempt; code that reads them joins `attempts` and tests the status (contracts/api.md shows the select).
 
-### D8. Multiple-answer questions (decided 14 Nov 2026, C3; blocked by SCR-1)
+### D8. Multiple-answer questions (decided 14 Nov 2026, C3; after SCR-1, merged on 28 Nov 2026)
+
+Status on 1 Dec 2026: SCR-1 is merged into `main` (28 Nov 2026, pull request #27). The text of this section is kept as it was written before the merge.
 
 The present schema cannot store this type. The change is requested once, as SCR-1 in `specs/005-question-bank/plan.md` (section "Schema change request"), and is not restated here. Grading uses three things of it: the value `multiple_choice` of `question_type`; versions of that type with one or more `question_options` rows marked `is_correct`; and the table `response_options (attempt_id, assessment_item_id, option_id)` with the options a student ticked. These names are a proposal until the database change is merged; if they change, this section and tasks T022 to T027 follow them. Stories 1 to 3 need none of it and are built now.
 

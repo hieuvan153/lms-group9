@@ -124,25 +124,25 @@ The tester writes the table of cases of T005 and T010 from spec.md stories 1 and
 
 ---
 
-## Phase 7: User Story 4 - Multiple-answer questions are graded all or nothing (Priority: P4) (blocked by SCR-1)
+## Phase 7: User Story 4 - Multiple-answer questions are graded all or nothing (Priority: P4) (after SCR-1, merged on 28 Nov 2026)
 
 **Goal**: FR-021 (decision C3 of 14 Nov 2026): the full mark when the ticked options are exactly the correct options, otherwise 0
 
 **Independent Test**: quickstart.md part F
 
-**Start condition**: SCR-1 of `specs/005-question-bank/plan.md` is merged into `database/`, `backend/prisma/schema.prisma` is introspected again (the enum value `multiple_choice` and the table `response_options` are in the Prisma client), and the factories of features 005 and 007 can build a multiple-answer version and its ticked options. The names below are those proposed in SCR-1; use the merged names if they differ. Since 24 Nov 2026 the change exists as a pull request with exactly the proposed names.
+**Start condition**: SCR-1 of `specs/005-question-bank/plan.md` is merged into `database/`, `backend/prisma/schema.prisma` is introspected again (the enum value `multiple_choice` and the table `response_options` are in the Prisma client), and the factories of features 005 and 007 can build a multiple-answer version and its ticked options. The names below are those proposed in SCR-1; use the merged names if they differ. Since 24 Nov 2026 the change exists as a pull request with exactly the proposed names. **Met on 28 Nov 2026**: SCR-1 is merged into `main` (pull request #27), and the tasks of this phase that are ticked were built on it.
 
 ### Tests for User Story 4
 
-- [x] T022 [P] [US4] (blocked by SCR-1) Extend `createFinalizedAttempt` in `backend/test/helpers/factories.ts` for items of type `multiple_choice`: `key` = the positions of the correct options, `answer` = the positions of the ticked options (written as `response_options` rows; an empty list writes none) → verify: a throwaway test builds a finalized attempt with one multiple-answer item and reads back its correct options and its ticked options; `npm run typecheck`
-- [x] T023 [P] [US4] (blocked by SCR-1) Add to the table of `backend/src/results/grading.rules.spec.ts` at least 8 cases of `gradeItem` for `multiple_choice` with the correct options A and C: ticked {A, C} → `maxMark`; {C, A} (other order) → `maxMark`; {A} → 0; {A, C, D} → 0; {B, D} → 0; nothing ticked → 0; no response (`undefined`) → 0; one correct option {A}: ticked {A} → `maxMark`, ticked {A, B} → 0; `maxMark` 2.50 returned unchanged → verify: the new cases fail with `Unsupported question type`
-- [x] T024 [US4] (blocked by SCR-1) Add to `backend/src/results/grading-input.spec.ts`: for a multiple-answer item the key carries `correctOptionIds` with every correct option of the frozen version and the answer carries `selectedOptionIds` from `response_options` (empty when nothing is ticked); after a version 2 with another set of correct options is approved, the key is still that of version 1. Add to `backend/src/results/grading.service.spec.ts`: an attempt on an assessment with one item of each of the four types → one `results` row, four `result_item_marks` rows with the expected marks and `marking_version_id` = the item's version, `total_marks` = their sum, `results_marks_consistent` not raised → verify: fails
+- [x] T022 [P] [US4] Extend `createFinalizedAttempt` in `backend/test/helpers/factories.ts` for items of type `multiple_choice`: `key` = the positions of the correct options, `answer` = the positions of the ticked options (written as `response_options` rows; an empty list writes none) → verify: a throwaway test builds a finalized attempt with one multiple-answer item and reads back its correct options and its ticked options; `npm run typecheck`
+- [x] T023 [P] [US4] Add to the table of `backend/src/results/grading.rules.spec.ts` at least 8 cases of `gradeItem` for `multiple_choice` with the correct options A and C: ticked {A, C} → `maxMark`; {C, A} (other order) → `maxMark`; {A} → 0; {A, C, D} → 0; {B, D} → 0; nothing ticked → 0; no response (`undefined`) → 0; one correct option {A}: ticked {A} → `maxMark`, ticked {A, B} → 0; `maxMark` 2.50 returned unchanged → verify: the new cases fail with `Unsupported question type`
+- [x] T024 [US4] Add to `backend/src/results/grading-input.spec.ts`: for a multiple-answer item the key carries `correctOptionIds` with every correct option of the frozen version and the answer carries `selectedOptionIds` from `response_options` (empty when nothing is ticked); after a version 2 with another set of correct options is approved, the key is still that of version 1. Add to `backend/src/results/grading.service.spec.ts`: an attempt on an assessment with one item of each of the four types → one `results` row, four `result_item_marks` rows with the expected marks and `marking_version_id` = the item's version, `total_marks` = their sum, `results_marks_consistent` not raised → verify: fails
 
 ### Backend for User Story 4
 
-- [x] T025 [US4] (blocked by SCR-1) In `backend/src/results/grading.rules.ts` add the member `{ questionType: 'multiple_choice'; correctOptionIds: string[] }` to `FrozenKey`, the field `selectedOptionIds: string[]` to `Answer`, and the branch of `gradeItem` of plan D8 (same length and every correct id ticked → `maxMark`, else 0; the "both fields null" rule is not applied to this type) → verify: T023 passes; the cases of T005 and T010 still pass
-- [x] T026 [US4] (blocked by SCR-1) In `backend/src/results/grading-input.ts` build `correctOptionIds` from all correct options of a `multiple_choice` version and add the fifth read (`response_options` of the attempt: `assessment_item_id`, `option_id`), grouped by item into `selectedOptionIds` (plan D8) → verify: T024 passes; `npm test -- results` and `npm run test:api -- results` pass
-- [ ] T027 [US4] (blocked by SCR-1) Run quickstart.md part F with features 005 to 007 deployed on the changed database, and update data-model.md sections 1, 3 and 5 of this folder if the merged names differ from the proposal of SCR-1 → verify: every expected result of part F is met; reviewed by one other member
+- [x] T025 [US4] In `backend/src/results/grading.rules.ts` add the member `{ questionType: 'multiple_choice'; correctOptionIds: string[] }` to `FrozenKey`, the field `selectedOptionIds: string[]` to `Answer`, and the branch of `gradeItem` of plan D8 (same length and every correct id ticked → `maxMark`, else 0; the "both fields null" rule is not applied to this type) → verify: T023 passes; the cases of T005 and T010 still pass
+- [x] T026 [US4] In `backend/src/results/grading-input.ts` build `correctOptionIds` from all correct options of a `multiple_choice` version and add the fifth read (`response_options` of the attempt: `assessment_item_id`, `option_id`), grouped by item into `selectedOptionIds` (plan D8) → verify: T024 passes; `npm test -- results` and `npm run test:api -- results` pass
+- [ ] T027 [US4] Run quickstart.md part F with features 005 to 007 deployed on the changed database, and update data-model.md sections 1, 3 and 5 of this folder if the merged names differ from the proposal of SCR-1 → verify: every expected result of part F is met; reviewed by one other member
 
 **Checkpoint**: all four question types are graded
 
@@ -167,7 +167,7 @@ The tester writes the table of cases of T005 and T010 from spec.md stories 1 and
 3. US3: the sweep and the job; from here nothing has to call grading, and the quickstart runs as written.
 4. US4, when SCR-1 is merged: one more branch of the rule and one more read; nothing of steps 1 to 3 changes.
 
-The feature is small (27 tasks, of which T022 to T027 wait for SCR-1); its risk is in the correctness of the rules, so the table of T005 and T010 (and later T023) deserves the review time.
+The feature is small (27 tasks, of which T022 to T027 waited for SCR-1, merged on 28 Nov 2026); its risk is in the correctness of the rules, so the table of T005 and T010 (and later T023) deserves the review time.
 
 ## Acceptance scenarios and their tests
 
@@ -199,7 +199,7 @@ The feature is small (27 tasks, of which T022 to T027 wait for SCR-1); its risk 
 | AC-008-US3-07 | mark per question, total = sum | `grading.service.spec.ts`; `grading-performance.api-spec.ts` (rule `results_marks_consistent` not raised); quickstart.md part D step 6 |
 | AC-008-US3-08 | 30 × 20 within 60 seconds | `grading-performance.api-spec.ts` |
 | AC-008-US3-09 | cancelled after grading | `grading.service.spec.ts` "then set to cancelled"; `grading-sweep.spec.ts` "cancelled afterwards", "no result with status cancelled"; quickstart.md part C steps 6 and 7 (T020) |
-| AC-008-US4-01 | exactly the correct options | `grading.rules.spec.ts` "{A, C}", "{C, A}" (blocked by SCR-1, as all rows of US4) |
+| AC-008-US4-01 | exactly the correct options | `grading.rules.spec.ts` "{A, C}", "{C, A}" |
 | AC-008-US4-02 | a correct option missing | `grading.rules.spec.ts` "{A}" |
 | AC-008-US4-03 | a wrong option ticked as well | `grading.rules.spec.ts` "{A, C, D}" |
 | AC-008-US4-04 | nothing ticked | `grading.rules.spec.ts` "nothing ticked", "no response" |

@@ -110,7 +110,9 @@ Before each run of the automatic submission, the same job calls `AttemptsService
 - After an assessment is cancelled (feature 006), each of its attempts in progress becomes `cancelled` within one job interval (30 seconds by default) or at its student's next request: no result (feature 008 does not grade it), no `submission_confirmed` notification, no audit row; the attempt still counts as used. Attempts that were `submitted` or `auto_submitted` before stay as they are.
 - The order in which a student saw the questions and options is not stored. Features 006 and 009 show `assessment_items.position` and `question_options.position`.
 
-## Multiple-answers questions (blocked by SCR-1)
+## Multiple-answers questions (after SCR-1, merged on 28 Nov 2026)
+
+Status on 1 Dec 2026: SCR-1 is merged into `main` (28 Nov 2026, pull request #27). The text of this section is kept as it was written before the merge.
 
 Valid only after the schema change request SCR-1 of `specs/005-question-bank/plan.md` is merged (plan D12, tasks T065 to T069). Until then no request or answer of this feature contains the fields below, and `questionType` never is `multiple_choice`.
 

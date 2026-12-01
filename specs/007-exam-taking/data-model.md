@@ -150,7 +150,9 @@ A response has no state; it exists from the first stored save of a question and 
 
 No seed row is added. The published assessment AS1 "Week 3 quiz" of feature 006 (class `SE101-A`, open for 30 days from the seed run, 20 minutes, 3 attempts) is what S1 and S2 take in the quickstart. AS1 has no attempt in the seed, so every check starts from "0 attempts used". (Feature 009 later seeds two submitted attempts on another assessment, AS3 "Week 2 test"; the quickstart queries of this feature name their assessment for that reason.) AS1 is a practice assessment, so its 3 attempts and the score rule "highest" agree with the decision of 14 Nov 2026 (C7).
 
-## 7. Multiple answers (blocked by SCR-1)
+## 7. Multiple answers (after SCR-1, merged on 28 Nov 2026)
+
+Status on 1 Dec 2026: SCR-1 is merged into `main` (28 Nov 2026, pull request #27). The text of this section is kept as it was written before the merge.
 
 The current schema cannot store a response with more than one selected option. The change is requested as SCR-1 in `specs/005-question-bank/plan.md` and is not repeated here. What this feature will use once it is merged (names as proposed there):
 

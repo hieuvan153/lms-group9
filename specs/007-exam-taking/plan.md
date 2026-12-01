@@ -30,7 +30,7 @@ The answers of 14 Nov 2026 add three things, each kept as small as the decision 
 
 **Constraints**: the server clock decides (deadline, save time, finalization time are set by triggers); default isolation READ COMMITTED, which the triggers are written for; no queue, cache, WebSocket or in-process lock (Constitution III); `attempts` may depend only on `assessments`, `notifications`, `auth`, `policy`, `prisma` (Architecture 3.3), so it does not call `results`; no answer key ever leaves the API in this feature
 
-**Scale/Scope**: 6 endpoints, 1 timer job, 2 screens, 70 tasks (5 of them blocked by SCR-1)
+**Scale/Scope**: 6 endpoints, 1 timer job, 2 screens, 70 tasks (5 of them waited for SCR-1, merged on 28 Nov 2026)
 
 ## Constitution Check
 
@@ -85,7 +85,7 @@ backend/
         ├── attempt-submit.api-spec.ts, auto-submit.api-spec.ts, finalize-concurrency.api-spec.ts
         ├── assessment-cancelled.api-spec.ts
         ├── my-assessments.api-spec.ts, attempt-roles.api-spec.ts, attempt-durability.api-spec.ts
-        └── response-save-multiple.api-spec.ts          (blocked by SCR-1)
+        └── response-save-multiple.api-spec.ts          (after SCR-1)
 frontend/src/
 ├── app/AppLayout.tsx                      CHANGED: NavLink "Assessments" in the block of lecturers and students, shown in the Student view only (→ /my-assessments); breadcrumb texts
 ├── app/router.tsx                         CHANGED: adds the routes exported by features/attempts/routes.tsx
@@ -194,7 +194,7 @@ RETURNING selected_option_id, text_answer, revision, saved_at;
 
 DTO (`save-response.dto.ts`): `revision` integer 1 to 2,147,483,647; `selectedOptionId` UUID or null; `textAnswer` string of at most 1,000 characters or null; not both set (400). Both null = unanswered. The text is stored as typed; matching rules are applied by grading (feature 008).
 
-The save names the option by its id, never by a place on the page, so the shuffled order of D10 has no effect on what is stored or marked (FR-039). The third answer form, a set of options for a multiple-answers question, is D12 (blocked by SCR-1).
+The save names the option by its id, never by a place on the page, so the shuffled order of D10 has no effect on what is stored or marked (FR-039). The third answer form, a set of options for a multiple-answers question, is D12 (after SCR-1).
 
 Prisma's `upsert` is not used: for an old request it cannot tell "ignored" from "failed" (Database Design, notes on Prisma).
 
@@ -410,9 +410,11 @@ RETURNING t.id;
 
 **What the student notices.** Nothing is pushed to an open exam screen. The student learns of the cancellation at the next save (409 → the page reloads the attempt), when the window gets the focus again (the attempt is fetched again, D9), or when the time ends (the page calls submit and gets the confirmation `cancelled`).
 
-### D12. Multiple-answers questions (C3) (blocked by SCR-1)
+### D12. Multiple-answers questions (C3) (after SCR-1, merged on 28 Nov 2026)
 
-The question type `multiple_choice` ("Multiple answers") cannot be stored by the current schema. The change is requested once, as SCR-1 in `specs/005-question-bank/plan.md`, and is not restated here. Table and column names below are those proposed there and follow the merged change. Nothing of D1 to D11 depends on this section; tasks T065 to T069 hold it and are marked `(blocked by SCR-1)`. Until then a published assessment cannot contain such a question (feature 005 refuses the type).
+Status on 1 Dec 2026: SCR-1 is merged into `main` (28 Nov 2026, pull request #27). The text of this section is kept as it was written before the merge.
+
+The question type `multiple_choice` ("Multiple answers") cannot be stored by the current schema. The change is requested once, as SCR-1 in `specs/005-question-bank/plan.md`, and is not restated here. Table and column names below are those proposed there and follow the merged change. Nothing of D1 to D11 depends on this section; tasks T065 to T069 hold it. Until then a published assessment cannot contain such a question (feature 005 refuses the type).
 
 Once SCR-1 is merged and `backend/prisma/schema.prisma` is introspected again:
 
@@ -423,7 +425,7 @@ Once SCR-1 is merged and `backend/prisma/schema.prisma` is introspected again:
   2. Only when S2 returned a row, statement **S6** replaces the set:
 
 ```sql
--- S6 (blocked by SCR-1): make the ticked options of one answer equal to the set $3.
+-- S6 (after SCR-1): make the ticked options of one answer equal to the set $3.
 WITH removed AS (
     DELETE FROM response_options
      WHERE attempt_id = $1 AND assessment_item_id = $2 AND option_id <> ALL ($3::uuid[]))

@@ -137,7 +137,9 @@ Needs the cancel action of feature 006. Preparation: as `l2@lms.test` create "Ca
 | 8 | Database check: `SELECT count(*) FROM notification_events e JOIN attempts t ON t.id = e.entity_id JOIN assessments a ON a.id = t.assessment_id WHERE a.title = 'Cancel quiz' AND e.event_type = 'submission_confirmed';` and `SELECT count(*) FROM audit_logs l JOIN attempts t ON t.id = l.entity_id JOIN assessments a ON a.id = t.assessment_id WHERE a.title = 'Cancel quiz';` | `0` and `0`: no submission confirmation and no audit row per attempt (the audit row of the cancellation itself is `assessment.cancel`, feature 006) |
 | 9 | With feature 008 running, one minute later: `SELECT count(*) FROM results r JOIN attempts t ON t.id = r.attempt_id JOIN assessments a ON a.id = t.assessment_id WHERE a.title = 'Cancel quiz';` | `0`: a cancelled attempt is not graded |
 
-## K. Multiple answers (blocked by SCR-1)
+## K. Multiple answers (after SCR-1, merged on 28 Nov 2026)
+
+Status on 1 Dec 2026: SCR-1 is merged into `main` (28 Nov 2026, pull request #27). The text of this section is kept as it was written before the merge.
 
 Only after the schema change request SCR-1 of `specs/005-question-bank/plan.md` is merged and features 005 and 008 support the type. Preparation: as L2 create and have approved a multiple-answers question with four options, two of them correct (feature 005); put it into a new practice assessment "Multi quiz" (20 minutes, 3 attempts) and publish it as L1.
 

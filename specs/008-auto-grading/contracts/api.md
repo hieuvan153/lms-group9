@@ -25,7 +25,7 @@ Pure functions (`grading.rules.ts`):
 |---|---|
 | `normalizeAnswer(text, { caseSensitive, normalizeWhitespace })` | the text in canonical accent form (NFC); trimmed with runs of white space collapsed to one space when `normalizeWhitespace`; lower-cased when not `caseSensitive` |
 | `matchesAccepted(text, { acceptedAnswers, caseSensitive, normalizeWhitespace })` | true when the normalized text equals a normalized accepted answer |
-| `gradeItem(key, answer, maxMark)` | `maxMark` or `0` (as `Decimal`) by the table of data-model.md section 5; throws `Unsupported question type` for a type it does not know. The `multiple_choice` row of that table is added by tasks T025 and T026 (blocked by SCR-1, `specs/005-question-bank/plan.md`) |
+| `gradeItem(key, answer, maxMark)` | `maxMark` or `0` (as `Decimal`) by the table of data-model.md section 5; throws `Unsupported question type` for a type it does not know. The `multiple_choice` row of that table is added by tasks T025 and T026 (after SCR-1, `specs/005-question-bank/plan.md`) |
 
 ## Rows written (the contract for features 009 and 010)
 
