@@ -189,7 +189,8 @@ test.describe('part A. Build a draft', () => {
       .getByRole('button', { name: 'Open' })
       .click();
     await expect(s1.getByRole('link', { name: 'Materials', exact: true })).toBeVisible();
-    await expect(s1.getByRole('link', { name: 'Assessments', exact: true })).toHaveCount(0);
+    await expect(s1.getByRole('link', { name: 'Assessments', exact: true })).toBeVisible();
+    await expect(s1.locator('a[href$="/assessments"]')).toHaveCount(0);
 
     await s1.goto(editorAddress);
     await expectNotAllowed(s1);
