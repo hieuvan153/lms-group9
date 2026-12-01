@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="460" viewBox="0 0 1170 460" role="img" font-family="Arial,Helvetica,sans-serif">
+<title>State 10 — Notification</title>
+<rect width="1170" height="460" fill="#ffffff"/>
+<text x="24" y="34" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="bold" fill="#1c1917">State 10 — Notification</text>
+<text x="24" y="56" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">notifications.read_at: empty (unread) or set (read), one row per recipient (F6.4; US-6.4; UC-59 to UC-61; BR20); list and "mark as read": Sprint 3, as planned on 1 Dec 2026</text>
+<rect x="40" y="78" width="1090" height="357" rx="8" fill="#fafaf9" stroke="#78716c" stroke-width="1.0"/>
+<text x="585" y="100" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Notification</text>
+<path d="M98 240L320 240" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M310.9 235.9L320 240L310.9 244.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="209" y="213" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">notify (UC-61)</text>
+<text x="209" y="227" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[System; one per affected user]</text>
+<path d="M490 240L800 240" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M790.9 235.9L800 240L790.9 244.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="645" y="213" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">mark as read, or select the notification (UC-60)</text>
+<text x="645" y="227" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[the recipient]</text>
+<path d="M845 218L845 155L925 155L925 218" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M929.1 208.9L925 218L920.9 208.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="885" y="143" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">mark as read again [nothing changes]</text>
+<circle cx="90" cy="240" r="8" fill="#1c1917"/>
+<rect x="320" y="218" width="170" height="44" rx="10" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="405" y="240" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">Unread</text>
+<rect x="800" y="218" width="170" height="44" rx="10" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="885" y="240" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">Read</text>
+<line x1="405" y1="262" x2="405" y2="310" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M245 310H584L595 321V410H245ZM584 310V321H595" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="255" y="326.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Unread (BR20)</text>
+<text x="255" y="343.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Counted in the unread number beside the notification</text>
+<text x="255" y="360.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">symbol (UC-59). The state is kept per recipient: the</text>
+<text x="255" y="377.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">notifications of the other recipients of the same event</text>
+<text x="255" y="394.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">or announcement do not change.</text>
+<line x1="885" y1="262" x2="885" y2="310" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M740 310H1034L1045 321V393H740ZM1034 310V321H1045" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="750" y="326.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Read is final</text>
+<text x="750" y="343.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">The time of reading is set once, by the server.</text>
+<text x="750" y="360.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">A notification is never set back to unread</text>
+<text x="750" y="377.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">and never deleted.</text>
+</svg>

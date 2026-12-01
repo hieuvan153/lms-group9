@@ -111,7 +111,7 @@ e2e/
 
 ### D1. Design classes and the messages of Sequence 6
 
-Names of Sequence 6 are kept where they exist (the diagram calls them provisional).
+Names of Sequence 6 are kept where they exist (the diagram calls them provisional). "Sequence 6" in this section is the picture of 12 Nov 2026. On 1 Dec 2026 the diagram was redrawn from this plan (`docs/design/sequence-diagram.md`, section 6), so the deviations below are now on the picture.
 
 | Class | Operations of Sequence 6 | Added |
 |---|---|---|
@@ -342,7 +342,7 @@ The data rules below are kept by the application only, although principle II put
 4. **`result_status` value `cancelled`.** Resolved on 14 Nov 2026 (E1): nothing writes it; module `results` derives "cancelled" from `attempts.status` when reading (D11). The enum value and the "not graded" branch of `ck_results_total` stay in the database unused; whether to remove them is for the database owner and no feature depends on it.
 5. **What feature 008 delivers.** As built: for every finalized attempt `GradingService.grade` writes a `results` row with `version_no = 1`, `status = 'graded'`, `basis = 'auto'`, `created_by` NULL, and one `result_item_marks` row per item. `GradingJob` runs every `GRADING_INTERVAL_MS` (default 10 seconds; 0 switches it off, as in the API tests); a result exists within 60 seconds (decided 22 Nov 2026, F9). "Not graded" is the state in between, and a publication in that window simply does not include the attempt yet (spec, AC-009-US2-05). This plan reads the tables only and does not call `GradingService`.
 6. **Seed.** Checked on 1 Dec 2026: the seed after Sprint 2 ends with AS1 "Week 3 quiz" (published, practice) and AS2 "Midterm exam" (draft) and has no attempt and no result. AS3 with its two attempts and results is added here by T003 (the plan of 008 refers to these results as RS1 and RS2). The names AS3, AT1 and AT2 are used by the quickstarts of 009, 010 and 011. AS3 is one more published assessment of class `SE101-A`: see open question 20.
-7. **Names for the diagrams**: see D1. Sequence 6 should show `NotificationsService` as a lifeline in part 1, replace `isTeaching` by the class-role check, show that the database sets the publication time, and change "422" to "409" in its endpoint table. `AssessmentReleaseController` and `AssessmentReleaseService` are new and belong to a Sprint 3 design class diagram.
+7. **Names for the diagrams**: see D1. Sequence 6 should show `NotificationsService` as a lifeline in part 1, replace `isTeaching` by the class-role check, show that the database sets the publication time, and change "422" to "409" in its endpoint table. `AssessmentReleaseController` and `AssessmentReleaseService` are new and belong to a Sprint 3 design class diagram. Done on 1 Dec 2026: Sequence 6 was redrawn from this plan; the review part moved to the new Sequence 10.
 8. **Multiple-answer questions.** Resolved: SCR-1 was merged in Sprint 2. The enum value `multiple_choice` and the table `response_options` exist; D12 and tasks T061 to T064 are built with the rest. `selectedPositions` and `correctPositions` are the field names of this contract.
 9. **Seed without several attempts.** The seed has no student with two attempts of a practice assessment and no cancelled attempt; the API tests build both with the factories, and quickstart.md part F makes them by hand through features 007 and 010.
 

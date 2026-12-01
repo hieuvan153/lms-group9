@@ -179,7 +179,7 @@ Decisions and corrections (US-5.8)
 - **FR-008**: Only the responsible lecturer MUST be able to decide an open request, as accepted or rejected, with a note of 1 to 2,000 characters. A decided request is final. (Story 2; BR13; BR16; ER10)
 - **FR-009**: Accepting MUST create a new version of the result with the corrected marks of the named questions, all other marks copied, the total recomputed, the note as reason, the lecturer and the time, and a link to the request. At least one mark must change; each mark lies between 0 and the maximum of its question. Earlier versions are kept unchanged. (Story 2; BR11; BR13)
 - **FR-010**: Rejecting MUST leave the result unchanged. (Story 2; BR13)
-- **FR-011**: A correction MUST be published at once when the version it replaces was published; otherwise it stays unpublished until the results are published. (Stories 2 and 3; BR10; Sequence 6 part 3; decided 14 Nov 2026)
+- **FR-011**: A correction MUST be published at once when the version it replaces was published; otherwise it stays unpublished until the results are published. (Stories 2 and 3; BR10; Sequence 10 part 2, until 1 Dec 2026 Sequence 6 part 3; decided 14 Nov 2026)
 - **FR-012**: The student MUST be notified of each decision; the decision and the correction MUST each write an audit entry without marks. (Story 2; BR20; BR15; BR12)
 
 Regrading (US-5.9)

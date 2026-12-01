@@ -1,16 +1,16 @@
 # Sequence Diagram
 
-Vẽ ngày 2026-11-11 cho sáu luồng chính; ngày 2026-11-29 thêm ba luồng của Sprint 2: soạn và duyệt câu hỏi (7), duyệt đề thi (8), tự nộp và chấm bài (9). Lifeline là các đối tượng: người dùng, trang React (đối tượng biên), controller, service, `:PrismaService` (PostgreSQL), thêm `:MicrosoftOidcClient` và `:MicrosoftEntraID`, `:FileStorage`, các policy, `:NotificationsService` hay hai job `:AutoSubmitJob` và `:GradingJob` ở luồng cần. Message là thao tác của lớp nhận. Nhóm chưa duyệt.
+Vẽ ngày 2026-11-11 cho sáu luồng chính; ngày 2026-11-29 thêm ba luồng của Sprint 2: soạn và duyệt câu hỏi (7), duyệt đề thi (8), tự nộp và chấm bài (9); ngày 2026-12-01 thêm một luồng của Sprint 3: phúc khảo và sửa điểm (10), tách từ sơ đồ 6. Lifeline là các đối tượng: người dùng, trang React (đối tượng biên), controller, service, `:PrismaService` (PostgreSQL), thêm `:MicrosoftOidcClient` và `:MicrosoftEntraID`, `:FileStorage`, các policy, `:NotificationsService` hay hai job `:AutoSubmitJob` và `:GradingJob` ở luồng cần. Message là thao tác của lớp nhận. Nhóm chưa duyệt.
 
 Bản để sửa bằng draw.io, mỗi sơ đồ một trang: [sequence.drawio](drawio/sequence.drawio). Mỗi sơ đồ có bản PNG cùng tên. Chữ trên hình viết bằng tiếng Anh. Sơ đồ cũ ngày 01/11 của luồng làm bài vẫn nằm ở [Luồng hoạt động](flows.md).
 
-Sơ đồ 1, 4 và 5 được vẽ lại ngày 2026-11-12 theo Quyết định. Cùng ngày, lần 2: cả sáu sơ đồ được vẽ lại theo ký hiệu của slide bài 14 (Models for Program Design). Ngày 2026-11-29, sơ đồ 4 và 5 được vẽ lại theo code đã làm của Sprint 2 và thêm sơ đồ 7, 8 và 9, cùng ký hiệu và cỡ hình gần với sơ đồ 1 đến 3.
+Sơ đồ 1, 4 và 5 được vẽ lại ngày 2026-11-12 theo Quyết định. Cùng ngày, lần 2: cả sáu sơ đồ được vẽ lại theo ký hiệu của slide bài 14 (Models for Program Design). Ngày 2026-11-29, sơ đồ 4 và 5 được vẽ lại theo code đã làm của Sprint 2 và thêm sơ đồ 7, 8 và 9, cùng ký hiệu và cỡ hình gần với sơ đồ 1 đến 3. Ngày 2026-12-01, sơ đồ 6 được vẽ lại theo plan của feature 009 và thêm sơ đồ 10 theo plan của feature 010; code của Sprint 3 chưa có, nên hai sơ đồ này ghi "as planned", không ghi "as built".
 
 ## Cách đọc
 
-- Đầu mỗi lifeline là một đối tượng viết `:TênLớp`, có gạch chân. Tên lớp ở sơ đồ 1 đến 3 là lớp thiết kế của [Class Diagram](class-diagram.md) 4a và 4b; ở các sơ đồ của Sprint 2 là lớp thiết kế của 4c (sơ đồ 7), 4d (sơ đồ 4 và 8) và 4e (sơ đồ 5 và 9). Tên quá dài được ngắt thành hai dòng
+- Đầu mỗi lifeline là một đối tượng viết `:TênLớp`, có gạch chân. Tên lớp ở sơ đồ 1 đến 3 là lớp thiết kế của [Class Diagram](class-diagram.md) 4a và 4b; ở các sơ đồ của Sprint 2 là lớp thiết kế của 4c (sơ đồ 7), 4d (sơ đồ 4 và 8) và 4e (sơ đồ 5 và 9). Ở sơ đồ 6 và 10 (Sprint 3), lớp và thao tác mới lấy từ plan của feature 009 (`specs/009-result-publishing/plan.md`, D1) và feature 010 (`specs/010-review-regrade-exceptions/plan.md`, D1), chưa có trong sơ đồ lớp nào (tên lớp theo plan được liệt kê ở [Class Diagram](class-diagram.md), mục "Thay đổi ngày 2026-12-01"); `:ClassPolicy`, `:NotificationsService` và `:PrismaService` là lớp đã có trong code. Tên quá dài được ngắt thành hai dòng
 - Mũi tên liền đầu đặc: gọi một thao tác của lớp nhận, kèm tham số, ví dụ `handleCallback(code, state)`
-- Ở sơ đồ 4, 5, 7 và 8, mũi tên từ người dùng tới trang React là hook của trang mà trang chạy khi người dùng bấm: hook React Query của `api.ts`, ví dụ `usePublishAssessment().mutateAsync(id)`, hay `useAutosave` ở sơ đồ 5; request của hook là mũi tên kế tiếp, tới thao tác của controller. Mũi tên tới `:PrismaService` ghi thao tác Prisma (`findUnique`, `updateMany`, `$queryRaw`) với tên lớp domain; các câu SQL của `attempt-statements.ts` mang số S1 đến S5 như trong plan 007
+- Ở sơ đồ 4, 5, 7 và 8, mũi tên từ người dùng tới trang React là hook của trang mà trang chạy khi người dùng bấm: hook React Query của `api.ts`, ví dụ `usePublishAssessment().mutateAsync(id)`, hay `useAutosave` ở sơ đồ 5; request của hook là mũi tên kế tiếp, tới thao tác của controller. Sơ đồ 6 và 10 theo cùng cách, với tên hook mà `tasks.md` của feature 009 và 010 đặt cho `features/results/api.ts`, ví dụ `usePublishResults(assessmentId)`. Mũi tên tới `:PrismaService` ghi thao tác Prisma (`findUnique`, `updateMany`, `$queryRaw`) với tên lớp domain; các câu SQL của `attempt-statements.ts` mang số S1 đến S5 như trong plan 007
 - Mũi tên đứt: trả về, chữ trên mũi tên là giá trị trả về
 - Mũi tên vòng về chính lifeline: đối tượng gọi thao tác của chính nó, ví dụ `verifyState(state)`
 - Thanh dọc màu xám: đối tượng đang thực hiện thao tác
@@ -55,9 +55,19 @@ Sprint 2 giờ có đủ sơ đồ trình tự như Sprint 1: sơ đồ 4, 5, 7,
 - **Số sơ đồ:** 6 là luồng của Sprint 3; 7, 8 và 9 là luồng của Sprint 2, đánh số theo thứ tự được thêm
 - **Cách đọc:** thêm cách đọc mũi tên tới trang (hook của trang), khung `ref` và dải tím liệt kê mã luật
 
-## Chín luồng
+## Thay đổi ngày 2026-12-01
 
-Sơ đồ 1 đến 3 là Sprint 1, sơ đồ 4, 5, 7, 8 và 9 là Sprint 2, sơ đồ 6 là Sprint 3. Số 6 đã dùng cho luồng của Sprint 3 và spec 009 đến 012 dẫn tới số đó, nên các luồng thêm cho Sprint 2 mang số 7, 8 và 9 theo thứ tự được thêm.
+Sơ đồ 6 vẽ từ ngày 11 và 12/11 với tên tạm. Ngày 2026-12-01, plan của feature 009 và 010 được soát lại với code của Sprint 2 và đặt tên lớp, thao tác, endpoint và mã lỗi; sơ đồ được vẽ lại theo hai plan đó, cùng bộ sinh hình và cùng ký hiệu với sơ đồ 4, 5, 7, 8 và 9. Code của Sprint 3 chưa có: phụ đề trên hình ghi "Sprint 3, as planned on 1 Dec 2026". Sơ đồ ứng với các use case của bản nháp SRS v3: UC-47 (xem kết quả của lớp), UC-48 (công bố điểm), UC-51 (xem điểm của mình) ở sơ đồ 6; UC-52 (yêu cầu phúc khảo), UC-53 (quyết định phúc khảo) và UC-54 (sửa điểm) ở sơ đồ 10. Để mỗi hình có tối đa 9 lifeline, phần phúc khảo tách khỏi sơ đồ 6 thành sơ đồ 10; chỗ cũ của nó là một khung `ref`, như đã làm với sơ đồ 8 và 9.
+
+- **6 Công bố điểm và phúc khảo (F5.2, F5.3, F5.6):** vẽ lại theo plan 009 (D1 đến D4, D6). "Giảng viên của lớp" được kiểm bằng `ClassPolicy.classRoleOf(actor, classId)`, giảng viên phụ trách bằng `ClassPolicy.isResponsibleLecturer(actor, classId)`; không còn `isTeaching`, vì thao tác này nhận id người dùng và bỏ qua vai trò đã bị thu hồi. Công bố là một giao dịch: đọc dòng lớp với `FOR SHARE` (lớp đã đóng trả 409 `class_closed`, BR16), một lệnh `UPDATE` chỉ ghi `published_by`, còn `published_at` do trigger `results_release_once` đặt theo giờ của CSDL; có dòng được công bố thì ghi thông báo `result_published` qua `NotificationsService.notify` và một dòng `AuditLog`. Thêm lifeline `:NotificationsService`: module `results` không tự ghi `NotificationEvent`. Sinh viên đọc điểm qua view `v_published_results`; kết quả của người khác, không tồn tại hay chưa công bố đều trả 403. Phần phúc khảo là khung `ref` tới sơ đồ 10
+- **10 Phúc khảo và sửa điểm (F5.7, F5.8):** sơ đồ mới, tách từ phần 2 và 3 của sơ đồ 6, theo plan 010 (D1 đến D5). Yêu cầu và quyết định không còn nằm ở `:ResultsController` và `:ResultsService` mà ở `:ReviewRequestsController` và `:ReviewRequestsService`; trang của giảng viên là `:ReviewRequestsTab`, không phải `:ClassResultsPage`. Không còn bước đọc trước "findMany(ReviewRequest, open, same target)": service ghi yêu cầu và CSDL từ chối yêu cầu trùng bằng chỉ mục `uq_review_requests_open`; service chỉ đọc thời điểm công bố đầu tiên để kiểm hạn 7 × 24 giờ (409 `review_window_closed`). Yêu cầu bị từ chối trả 409 kèm mã, không phải 422. Chấp nhận thì `:ReviewRequestsService` đóng yêu cầu trước rồi gọi `ResultCorrectionService.correct`, tạo phiên bản kết quả kế tiếp; phiên bản này được công bố ngay khi phiên bản cũ đã công bố. Sinh viên nhận thông báo `review_decision` ở cả hai nhánh; `result_corrected` chỉ do chấm lại (regrade) gửi
+- **Quyết định D9 và D10 (ngày 14/11, `Questions_Human.md`):** giảng viên không nhận thông báo khi có yêu cầu mới, nên "NotificationEvent for the lecturer" của hình cũ bị bỏ; sinh viên không rút lại được yêu cầu, nên không có thao tác `withdraw`
+- **Số sơ đồ:** luồng mới mang số 10, theo thứ tự được thêm; sơ đồ 6 giữ tên file và tên trang cũ
+- **Cách đọc:** thêm nguồn của lifeline ở sơ đồ 6 và 10 (plan 009 và 010) và tên hook lấy từ `tasks.md`
+
+## Mười luồng
+
+Sơ đồ 1 đến 3 là Sprint 1, sơ đồ 4, 5, 7, 8 và 9 là Sprint 2, sơ đồ 6 và 10 là Sprint 3. Số 6 đã dùng cho luồng của Sprint 3 và spec 009 đến 012 dẫn tới số đó, nên các luồng thêm cho Sprint 2 mang số 7, 8 và 9 theo thứ tự được thêm; phần phúc khảo tách từ sơ đồ 6 mang số 10.
 
 | Sơ đồ | Chức năng | Luật chính |
 |---|---|---|
@@ -66,10 +76,11 @@ Sơ đồ 1 đến 3 là Sprint 1, sơ đồ 4, 5, 7, 8 và 9 là Sprint 2, sơ 
 | 3 Công bố và tải học liệu | F2.3, F2.4 | BR3: mọi lượt tải qua kiểm tra quyền, kể cả link trực tiếp |
 | 4 Soạn và công bố đề | F3.4, F3.6 | BR4, BR16, BR17, BR21: kiểm đủ cấu hình trước khi công bố; đề giữa kỳ và cuối kỳ phải được duyệt trước (sơ đồ 8); chỉ giảng viên phụ trách công bố; công bố thì bộ câu cố định |
 | 5 Làm bài và nộp bài | F4.2–F4.4 | BR5–BR8, BR17, BR23: deadline do server giữ, lưu có xác nhận, chốt bài một lần; người có quyền trên ngân hàng của học phần không làm bài; đổi enrollment không cắt lượt đang làm; tự nộp và chấm ở sơ đồ 9 |
-| 6 Công bố điểm và phúc khảo | F5.3, F5.6–F5.8 | BR10, BR11, BR13: sửa điểm tạo phiên bản kết quả mới |
+| 6 Công bố điểm và phúc khảo | F5.2, F5.3, F5.6 | BR10, BR12, BR16: sinh viên chỉ thấy kết quả đã công bố của chính mình; chỉ giảng viên phụ trách công bố, một lần, giờ công bố do CSDL đặt; lớp đã đóng thì không công bố; phúc khảo ở sơ đồ 10 |
 | 7 Soạn và duyệt câu hỏi | F3.2, F3.3 (quyền ngân hàng của F3.1) | BR17: mỗi lần lưu là một phiên bản nháp mới; người duyệt có quyền manage và không phải tác giả; phiên bản đã duyệt không sửa được |
 | 8 Duyệt đề thi | F3.8 | BR21: đề giữa kỳ và cuối kỳ phải được trưởng nhóm chuyên môn duyệt trước khi công bố; từ chối phải có lý do; quyết định rồi thì không đổi |
 | 9 Tự nộp và chấm bài | F4.4, F5.1 | BR5, BR7, BR8: lượt quá hạn được chốt `auto_submitted` theo giờ của CSDL; mỗi lượt đã chốt được chấm một lần, ngoài việc nộp bài |
+| 10 Phúc khảo và sửa điểm | F5.7, F5.8 | BR11, BR13: yêu cầu trong 7 × 24 giờ từ lần công bố đầu tiên, mỗi đối tượng một yêu cầu đang mở; giảng viên phụ trách quyết định; chấp nhận tạo phiên bản kết quả mới, từ chối giữ nguyên kết quả |
 
 ## 1 Đăng nhập
 
@@ -139,17 +150,23 @@ Ghi chú:
 
 ## 6 Công bố điểm và phúc khảo
 
-Luồng của Sprint 3; tên controller và service là tên tạm.
+Luồng của Sprint 3 (feature 009), vẽ theo plan ngày 2026-12-01; code chưa có. Lớp và thao tác là của `specs/009-result-publishing/plan.md` (D1 đến D4, D6), chưa có trong sơ đồ lớp nào; `:ClassPolicy`, `:NotificationsService` và `:PrismaService` là lớp đã có trong code. Phần 1: một giảng viên của lớp (phụ trách hoặc hỗ trợ) xem kết quả của một đề; giảng viên phụ trách công bố. Phần 2: sinh viên xem kết quả đã công bố của chính mình. Phần 3, yêu cầu phúc khảo và quyết định của giảng viên phụ trách, là khung `ref` tới sơ đồ 10.
 
 ![Sequence 6 Công bố điểm và phúc khảo](images/sequence-6-cong-bo-diem-va-phuc-khao.svg)
 
 | Thao tác | Endpoint minh họa | Kết quả minh họa |
 |---|---|---|
-| `ResultsController.listForAssessment(assessmentId)` | `GET /assessments/{id}/results` | 200 kết quả của lớp |
-| `ResultsController.publish(assessmentId)` | `POST /assessments/{id}/results/publish` | 200 đã công bố |
-| `ResultsController.getOwnResult(attemptId)` | `GET /me/results/{attempt}` | 200, chỉ kết quả đã công bố của chính mình |
-| `ResultsController.requestReview(attemptId, dto)` | `POST /attempts/{id}/review-requests` | 201 đã ghi yêu cầu; 409 kèm lý do |
-| `ResultsController.decide(requestId, dto)` | `POST /review-requests/{id}/decision` | 200 đã ghi quyết định |
+| `ResultsController.listForAssessment(assessmentId)` | `GET /api/assessments/:assessmentId/results` | 200 các lượt làm bài của đề kèm kết quả hiện tại (AttemptResultRow[]), có phân trang; 403 `not_allowed` khi không dạy lớp |
+| `ResultsController.publish(assessmentId)` | `POST /api/assessments/:assessmentId/results/publish` | 200 PublishOutcome (`publishedCount`, `publishedAt`); `publishedCount` là 0 khi không còn gì để công bố; 403 `not_allowed` khi không phải giảng viên phụ trách; 409 `class_closed` |
+| `ResultsController.getOwnResult(attemptId)` | `GET /api/me/results/:attemptId` | 200 MyResultDetail theo mức đã mở (`marks`, `responses`, `answers`); 403 `not_allowed` cho kết quả của người khác, không tồn tại hoặc chưa công bố |
+
+Ghi chú:
+
+- Ai được làm: "giảng viên của lớp" là `ClassPolicy.classRoleOf(actor, classId)` bằng `responsible` hoặc `supporting`; công bố cần `ClassPolicy.isResponsibleLecturer(actor, classId)`. Lớp được lấy từ đề. Người chỉ có vai trò Admin bị chặn ở `RolesGuard` (plan D2, BR12)
+- Công bố (plan D4) là một giao dịch. Service đọc dòng lớp với `SELECT … FOR SHARE`; lớp đã đóng trả 409 `class_closed`. CSDL không có luật cho trường hợp này, nên đây là luật do ứng dụng giữ (BR16, mục Complexity Tracking của plan). Một lệnh `UPDATE` ghi `published_by` cho phiên bản hiện tại, chưa công bố, của mỗi lượt `submitted` hoặc `auto_submitted`; trigger `results_release_once` đặt `published_at` theo giờ của CSDL. Kết quả của lượt đã hủy không bao giờ được công bố. Hai giảng viên bấm cùng lúc: lần sau không thấy dòng nào
+- Có dòng được công bố: `NotificationsService.notify(tx, event, recipientIds)` với sự kiện `result_published` cho các sinh viên có kết quả vừa công bố, và một dòng `AuditLog` `result.publish` ghi số kết quả, không ghi điểm. Không có dòng nào: không thông báo, không `AuditLog`
+- Sinh viên (plan D6): `getOwnResult` đọc view `v_published_results` qua hàm `ownPublishedOne` của `result-queries.ts`, chỉ lấy lượt thuộc ghi danh của người gọi; trạng thái ghi danh không được kiểm (BR2). `result-views.ts` trả kết quả theo ba mức: điểm tổng luôn có; câu hỏi và câu trả lời của sinh viên sau khi mở bài làm (`releaseResponses`); đáp án, điểm từng câu và lời giải thích sau khi mở đáp án (`releaseAnswers`)
+- Ngoài luồng này: tab kết quả của lớp (`listForClass`), xem một lượt làm bài (`getAttemptResult`), danh sách kết quả của sinh viên (`listOwnResults`), xuất Excel (`ResultsExportService.exportClassResults`) và hai lần mở của `AssessmentReleaseController`
 
 ## 7 Soạn và duyệt câu hỏi
 
@@ -192,3 +209,24 @@ Sơ đồ này không có endpoint; mỗi job gọi thẳng service:
 | `GradingJob.tick()` gọi `GradingService.gradePending()` | một lần khi API khởi động, rồi mỗi 10 giây (`GRADING_INTERVAL_MS`, 0 là tắt) | mỗi lượt `submitted` hoặc `auto_submitted` chưa có kết quả được chấm bằng `GradingService.grade(attemptId)`: Result v1, chưa công bố |
 
 Ghi chú: một lượt `tick()` không chạy khi lượt trước còn chạy; một bước lỗi được ghi log và lần chạy sau thử lại. S4 dùng `FOR UPDATE SKIP LOCKED`, nên lượt đang được lưu hay nộp đúng lúc đó để lại cho lần sau, và nhiều tiến trình API cùng chạy job cũng không chốt trùng. Chấm (feature 008, plan D4 và D7): `:AttemptsService` không gọi `:GradingService`; chấm nằm ngoài việc nộp bài, nên lỗi khi chấm không làm hỏng việc nộp bài; lượt đã chốt mà chưa có kết quả được chấm ở lần chạy sau của `GradingJob`. `grade` đọc đáp án của phiên bản câu hỏi đã cố định trong đề (`loadGradingInput`) và chấm từng câu (`gradeItem` của `grading.rules.ts`). Lượt đã hủy không được chấm, và không chỗ nào ghi kết quả ở trạng thái `cancelled`; kết quả của một lượt bị hủy sau khi chấm giữ nguyên nhưng không được tính.
+
+## 10 Phúc khảo và sửa điểm
+
+Luồng của Sprint 3 (feature 010), thêm ngày 2026-12-01 và vẽ theo plan; code chưa có. Lớp và thao tác là của `specs/010-review-regrade-exceptions/plan.md` (D1 đến D5), chưa có trong sơ đồ lớp nào. Đây là khung `ref` cuối sơ đồ 6, tách ra để sơ đồ 6 giữ cỡ của các sơ đồ khác. Phần 1: sinh viên yêu cầu phúc khảo kết quả đã công bố của mình, cho cả kết quả hoặc một câu, ở `ReviewPanel` của `:MyResultPage`. Phần 2: giảng viên phụ trách chấp nhận hoặc từ chối ở `:ReviewRequestsTab`; chấp nhận thì điểm được sửa bằng một phiên bản kết quả mới.
+
+![Sequence 10 Phúc khảo và sửa điểm](images/sequence-10-phuc-khao-va-sua-diem.svg)
+
+| Thao tác | Endpoint minh họa | Kết quả minh họa |
+|---|---|---|
+| `ReviewRequestsController.requestReview(attemptId, dto)` | `POST /api/attempts/:attemptId/review-requests` | 201 yêu cầu ở trạng thái `open` (ReviewRequest); 403 `not_allowed`; 409 `review_window_closed`, `uq_review_requests_open`, `review_requests_published_result` (lượt đã hủy) hoặc `review_requests_item_in_assessment` |
+| `ReviewRequestsController.decide(requestId, dto)` | `POST /api/review-requests/:requestId/decision` | 200 yêu cầu đã có quyết định, kèm `resultingVersionNo` khi chấp nhận; 403 `not_allowed` khi không phải giảng viên phụ trách; 409 `review_requests_final`, `review_no_change`, `result_not_graded`, `attempt_cancelled`, `result_item_marks_valid` hoặc `uq_results_version` |
+
+Ghi chú:
+
+- Hạn phúc khảo (plan D3): `reviewDeadline(firstPublishedAt)` của `review-window.ts` là thời điểm công bố đầu tiên cộng 7 × 24 giờ; `firstPublishedAt` là `published_at` sớm nhất trong các phiên bản kết quả của lượt, đọc bằng một lệnh `aggregate`. `DbClock.now()` từ hạn trở đi thì trả 409 `review_window_closed`. Phiên bản đã sửa được công bố sau không dời hạn. CSDL không kiểm hạn này
+- Gửi yêu cầu: service không đọc trước các yêu cầu đang mở. Lệnh ghi được thử và CSDL có thể từ chối: `uq_review_requests_open` (đối tượng đó đã có yêu cầu đang mở), `review_requests_published_result` (lượt không ở trạng thái đã nộp, tức đã hủy), `review_requests_item_in_assessment` (câu không thuộc đề của lượt). Sinh viên phải là chủ của lượt và lượt phải có kết quả đã công bố, nếu không thì 403. Yêu cầu mới không tạo thông báo cho giảng viên và không có dòng `AuditLog` (quyết định D9); giảng viên của lớp thấy yêu cầu ở `ReviewRequestsTab`
+- Quyết định (plan D4) là một giao dịch. Trước lệnh cập nhật, service kiểm `ClassPolicy.isResponsibleLecturer(actor, classId)` với lớp của yêu cầu, nếu không thì 403; `:ClassPolicy` không có lifeline trên hình để hình giữ 9 lifeline, phép kiểm nằm ở dải tím cuối phần 2. Lệnh `updateMany` có điều kiện `status = 'open'` là khóa chống hai quyết định cùng lúc: 0 dòng trả 409 `review_requests_final`; trigger đặt `closed_at`. Hạn phúc khảo không giới hạn quyết định
+- Chấp nhận: `ResultCorrectionService.correct(tx, input)` (plan D5) đọc phiên bản hiện tại, tạo phiên bản kế tiếp với `basis` là `review` và một dòng điểm cho mỗi câu, ghi `AuditLog` `result.correct`. Phiên bản mới được công bố ngay khi phiên bản cũ đã công bố (`published_by` được ghi, trigger đặt `published_at`). Bị từ chối bằng `attempt_cancelled` (lượt đã hủy), `review_no_change` (không điểm nào đổi), `result_not_graded` (service), `result_item_marks_valid`, `uq_results_version` (CSDL)
+- Từ chối: yêu cầu được đóng kèm ghi chú quyết định, kết quả giữ nguyên
+- Thông báo: cả hai nhánh ghi `review_decision` cho sinh viên qua `NotificationsService.notify` và một dòng `AuditLog` `review_request.decide`. Chấp nhận phúc khảo không gửi `result_corrected`; sự kiện đó chỉ do chấm lại (`RegradeService.regrade`) gửi
+- Ngoài luồng này: đọc trạng thái phúc khảo của một lượt (`listForAttempt`), danh sách yêu cầu của lớp (`listForClass`), chấm lại sau khi sửa đáp án (`RegradesController`, `RegradeService`) và ngoại lệ (`ExceptionsController`, `ExceptionsService`). Rút lại yêu cầu không được làm (quyết định D10)

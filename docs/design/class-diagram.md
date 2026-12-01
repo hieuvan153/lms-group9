@@ -52,6 +52,21 @@ Sơ đồ 1 và 2 được vẽ lại ngày 2026-11-12 theo Quyết định. Cù
 - **Sơ đồ 4a, ClassPolicy:** thêm `classRoleOf(user, classId): ClassRole [0..1]` và `isTeachingCourse(user, courseId): Boolean`. Hai thao tác này có từ feature 002 nhưng sơ đồ chưa vẽ; feature 004 dùng cả hai, feature 006 dùng `classRoleOf` (`AssessmentsService`, thuộc tính `classes`). Hộp ClassPolicy cao thêm hai dòng, không hộp nào khác đổi chỗ
 - **Sơ đồ 2, theo những gì Sprint 2 đã làm:** Assessment thêm `instructions [0..1]`, khung thi `windowStartsAt [0..1]`, `windowEndsAt [0..1]` (Admin ghi nhận, feature 006), `publishedAt [0..1]`, và hai thao tác `returnToDraft()` (đề đã duyệt trở về nháp) và `recordExamWindow(start, end)`. QuestionVersion thêm `caseSensitive: Boolean` và `normalizeWhitespace: Boolean`, luật so khớp của câu điền khuyết (feature 005 lưu, feature 008 chấm theo). QuestionBank thêm `description [0..1]`. Các hộp chỉ dài thêm: Assessment rộng thêm 15 px, vòng `replaces` dưới nó, LecturerProfile, ghi chú `{reviewer ≠ author}` và các nhãn của chúng dời xuống; đường `submitted for` dời xuống ngăn thao tác; hình cao 1220 px thay vì 1170
 
+## Thay đổi ngày 2026-12-01
+
+Rà theo spec và plan của Sprint 3 (feature 009 đến 012) sau khi đối chiếu với code của Sprint 2, cùng lúc với bản nháp SRS v3 (`docs/requirements/srs-v3.md`).
+
+- **Sơ đồ 3, ReviewRequest:** bỏ thao tác `withdraw()`. Theo quyết định D10 ngày 14/11, sinh viên không rút được yêu cầu phúc khảo; spec và plan của feature 010 không làm thao tác này. Hộp «enumeration» ReviewStatus vẫn giữ `withdrawn` vì enum `review_status` của CSDL có giá trị đó, nhưng không thao tác nào ghi nó (`specs/010-review-regrade-exceptions/data-model.md`, mục 1)
+- **Sơ đồ 3, các lớp còn lại:** không đổi. Plan của 009 đến 012 không yêu cầu đổi schema, nên Result, ResultItemMark, RegradeDecision, AssessmentException, Announcement, NotificationEvent, Notification và AuditLog giữ nguyên thuộc tính
+- **Lớp thiết kế của Sprint 3 chưa vẽ.** Sơ đồ 4c đến 4e được vẽ theo code đã viết; code của Sprint 3 chưa có nên chưa có sơ đồ 4f trở đi. Bảng dưới ghi tên lớp mới theo bảng D1 của từng plan, để vẽ khi code đã có và để đọc Sequence 6 và 10. Lớp đã có mà Sprint 3 thêm thao tác: `NotificationsService`, `AttemptsService`, `GradingService`, `AssessmentsService`, `QuestionsService`
+
+| Feature | Module | Lớp mới theo plan |
+|---|---|---|
+| 009 Công bố kết quả | `results`, `assessments` | `ResultsController`, `ResultsService`, `ResultsExportService`, `AssessmentReleaseController`, `AssessmentReleaseService`; trang `ClassResultsPage`, `AttemptResultPage`, `MyResultsPage`, `MyResultPage`; tab `ClassResultsTab`; hộp thoại `PublishResultsDialog`, `ReleaseDialog` |
+| 010 Phúc khảo, chấm lại, ngoại lệ | `results` (phúc khảo, chấm lại), `attempts` (ngoại lệ) | `ReviewRequestsController`, `ReviewRequestsService`, `ResultCorrectionService`, `RegradesController`, `RegradeService`, `ExceptionsController`, `ExceptionsService`; trang `RegradePage`, `ExceptionsPage`; tab `ReviewRequestsTab` và `ReviewPanel` của `MyResultPage`; hộp thoại `RequestReviewDialog`, `DecideReviewDialog`, `RecordExceptionDialog` |
+| 011 Thông báo và tiến độ | `notifications` | `NotificationsController`, `AnnouncementsController`, `AnnouncementsService`, `DeadlineReminderJob`, `ProgressController`, `ProgressService`; trang `NotificationsPage`, `MyProgressPage`; `NotificationBell`, tab `AnnouncementsTab`, `ParticipationTab`; hộp thoại `PostAnnouncementDialog` |
+| 012 Audit log và sao lưu | `admin` | `AuditLogController`, `AuditLogService`, `BackupController`, `BackupService`; trang `AuditLogPage`, `BackupPage`; hộp thoại `AuditEntryDialog` |
+
 ## Chia sơ đồ
 
 | Sơ đồ | Lớp vẽ chi tiết |
