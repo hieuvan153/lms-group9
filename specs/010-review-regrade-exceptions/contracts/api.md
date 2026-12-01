@@ -33,7 +33,7 @@ Marks are numbers with at most two decimals. Times are ISO instants.
 
 **AttemptReviewState**: `{ reviewDeadline: string, windowOpen: boolean, requests: ReviewRequest[] }` (requests newest first). `reviewDeadline` is the first publication of a result of the attempt plus 7 × 24 hours; it is the same before and after a correction.
 
-**VersionKey**: `{ questionVersionId, versionNo, questionType, prompt, options: [{ position, content, isCorrect }], acceptedAnswers: string[], caseSensitive: boolean, normalizeWhitespace: boolean, reviewedAt }`. `questionType` is `single_choice`, `true_false` or `fill_blank`; after schema change request SCR-1 (`specs/005-question-bank/plan.md`) also `multiple_choice`, whose `options` may have several entries with `isCorrect: true`. The shape does not change.
+**VersionKey**: `{ questionVersionId, versionNo, questionType, prompt, options: [{ position, content, isCorrect }], acceptedAnswers: string[], caseSensitive: boolean, normalizeWhitespace: boolean, reviewedAt }`. `questionType` is `single_choice`, `multiple_choice`, `true_false` or `fill_blank`; a `multiple_choice` version may have several `options` with `isCorrect: true`. `options` is empty for `fill_blank`; `acceptedAnswers` is empty for the other types.
 
 **RegradeItem**: `{ assessmentItemId, position, maxMark, questionType, prompt (first 200 characters), deliveredVersionNo, versionInUseNo }`
 
@@ -87,13 +87,14 @@ POST /api/review-requests/0193…/decision
 | Method and path | Who | Request | Success | Errors |
 |---|---|---|---|---|
 | GET `/api/assessments/:assessmentId/regrades` | Lecturer of the class | none | 200 `{ items: RegradeItem[], decisions: RegradeDecision[] }` (items by position; decisions newest first); not paginated | 403 `not_allowed` |
-| GET `/api/assessment-items/:itemId/regrade-options` | Responsible lecturer | none | 200 `{ item: RegradeItem, inUse: VersionKey, candidates: VersionKey[] }`: candidates are the approved versions of the same question with the same question type and, for choice types, the same number of options, other than the version in use | 403 `not_allowed` |
+| GET `/api/assessment-items/:itemId/regrade-options` | Responsible lecturer | none | 200 `{ item: RegradeItem, inUse: VersionKey, candidates: VersionKey[] }`: candidates are the approved versions of the same question with the same question type and, for the types with options, the same number of options, other than the version in use | 403 `not_allowed` |
 | POST `/api/assessments/:assessmentId/regrades` | Responsible lecturer | Body: `assessmentItemId` (UUID, an item of this assessment), `toQuestionVersionId` (UUID), `reason` (string, 1–2,000 characters after trimming) | 201 RegradeOutcome | 403 `not_allowed`; 409 `assessment_not_published`; 409 `regrade_version_mismatch`; 409 `regrade_decisions_versions`; 409 `ck_regrade_decisions_versions`; 409 `regrade_decisions_from_version`; 409 `uq_results_version` |
 
 Notes:
 
 - The version in use ("from") is not sent: the server takes the delivered version of the item or the corrected version of the item's latest decision.
 - A regrading gives every graded, submitted attempt of the assessment a new result version (cause `regrade`), also when its total does not change, published at once where the replaced version was published; cancelled attempts get none; students whose published total changed are notified (`result_corrected`); one audit entry `regrade.decide`.
+- The corrected version is not made here. It is a new version of the same question, saved with `POST /api/questions/:questionId/versions` and approved with `POST /api/question-versions/:versionId/approve` (feature 005). A retired version is not a candidate.
 - There is no endpoint that changes or deletes a decision.
 
 ## Exceptions (`ExceptionsController`, module `attempts`)
@@ -123,6 +124,8 @@ Effects (applied by the database in the same transaction):
 
 Each exception notifies the student (`exception_decision`) and writes the audit entry `assessment_exception.record`. There is no endpoint that changes or deletes an exception.
 
+409 `attempts_answers_released` carries the message that feature 007 gave this rule id ("The answers of this assessment have been released; it can no longer be taken.").
+
 Example of a make-up sitting:
 
 ```json
@@ -135,3 +138,14 @@ POST /api/assessments/0193…/exceptions
   "effectiveUntil": "2026-12-15T04:00:00.000Z",
   "attemptId": "0193…" }
 ```
+
+## Change to two endpoints of feature 007 (task T065)
+
+A make-up window after the closing time needs an entry point in the student's list. `GET /api/me/assessments` and `GET /api/me/assessments/:assessmentId` (`AttemptsController`, contract of feature 007) keep their paths, their access rule and every existing field. StudentAssessment gets one field, and `state` gets one more case:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `makeupUntil` | string \| null | the end of the caller's `extra_attempt` window that contains the database time; null when the caller has no such window |
+| `state` | `'upcoming'` \| `'open'` \| `'closed'` | as today from `openAt` and `closeAt`; in addition `open` while `makeupUntil` is set |
+
+`attemptsAllowed`, `attemptsUsed` and `attemptsLeft` are unchanged (feature 007 already counts the caller's `extra_attempt` exceptions). The same text is added to `specs/007-exam-taking/contracts/api.md` by T065.

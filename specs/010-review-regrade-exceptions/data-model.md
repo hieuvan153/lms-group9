@@ -1,6 +1,6 @@
 # Data Model: Review requests, regrading and exceptions
 
-No table, column, constraint, trigger or view is added or changed. Names are those of `database/01_schema.sql`, `02_business_rules.sql` (rules R7, R9, R10, R11, R12) and `03_views.sql`. The one part that the current schema cannot carry is the regrading of a `multiple_choice` item (section 9); it waits for schema change request SCR-1 of feature 005.
+No table, column, constraint, trigger or view is added or changed. Names are those of `database/01_schema.sql`, `02_business_rules.sql` (rules R0, R4, R6, R7, R9, R10, R11, R12) and `03_views.sql`, checked on 1 Dec 2026 against the scripts on `main`. The schema change request SCR-1 of feature 005 is merged, so the regrading of a `multiple_choice` item (section 9) is carried by the schema as it is.
 
 ## 1. Enums used
 
@@ -13,7 +13,7 @@ No table, column, constraint, trigger or view is added or changed. Names are tho
 | `score_policy` | `highest`, `latest` | score rule of an extra attempt |
 | `attempt_status` | `in_progress`, `submitted`, `auto_submitted`, `cancelled` | read; changed to `cancelled` by a trigger |
 | `question_version_status` | `draft`, `approved`, `retired` | a corrected version must be `approved` |
-| `question_type` | `single_choice`, `true_false`, `fill_blank` | marking rule per type; `multiple_choice` does not exist yet (section 9) |
+| `question_type` | `single_choice`, `multiple_choice`, `true_false`, `fill_blank` | marking rule per type (`gradeItem` of feature 008); `multiple_choice` since SCR-1 (section 9) |
 | `notification_event_type` | … `result_corrected`, `review_decision`, `exception_decision` … | the three events of this feature |
 
 ## 2. `review_requests` (module `results`)
@@ -99,7 +99,9 @@ Guards: `ck_regrade_decisions_versions` (`from` ≠ `to`); rule `regrade_decisio
 
 Effective marking version of an item (derived): `to_question_version_id` of its latest decision (`decided_at DESC, id DESC`), else `assessment_items.question_version_id`. Chain example: delivered v1 → decision 1 (v1 → v2) → decision 2 (v2 → v3); the effective version is v3.
 
-Not guarded by the database, checked by the service: same `question_type` and, for the types with options (`single_choice`, `true_false`, and `multiple_choice` once it exists), same number of `question_options` in the delivered and the corrected version (`regrade_version_mismatch`).
+Not guarded by the database, checked by the service: same `question_type` and, for the types with options (`single_choice`, `true_false`, `multiple_choice`), same number of `question_options` in the delivered and the corrected version (`regrade_version_mismatch`). Through the API of feature 005 a new version always has the type of version 1 of its question, so in practice only the number of options can differ.
+
+Where the `to` version comes from: an approved version and its key never change (rule R4: `question_versions_immutable`), and the items of a published assessment never change (rule R6: `assessment_items_locked`). A corrected key is therefore always a further row of `question_versions` for the same question, written and approved with feature 005. Rule `regrade_decisions_versions` asks for `status = 'approved'` at the moment of the decision: a `retired` version cannot be chosen, and a version that is retired later stays the marking version.
 
 ## 5. `assessment_exceptions` and `exception_attempts` (module `attempts`; inserts only)
 
@@ -157,7 +159,9 @@ Guards and effects:
 | `assessments` | `status`, `kind`, `close_at`, `answers_released_at`, `title` |
 | `assessment_items` | items of the assessment, `position`, `max_mark`, `question_version_id`, `question_id` |
 | `question_versions`, `question_options`, `question_accepted_answers` | key of the version in use and of the candidate versions; `case_sensitive`, `normalize_whitespace` |
-| `responses` | the answer that is marked again |
+| `responses`, `response_options` | the answer that is marked again (`selected_option_id`, `text_answer`; the ticked options of a multiple-answer question), read through `loadGradingInput` of feature 008 |
+| `regrade_decisions` | the latest decision per item: the effective marking version (also read by the first grading, plan.md D6) |
+| `assessment_exceptions` | already read by feature 007 for the count of extra attempts; with T065 also the make-up window of the caller (`effective_from`, `effective_until`) |
 | `v_current_results` | the version a correction starts from; whether that version is published |
 | `v_published_results` | whether the student has a published result version (ownership check of a review request) |
 | `results` | `min(published_at)` of the attempt: the start of the 7-day period |
@@ -170,12 +174,14 @@ Guards and effects:
 | `question_accepted_answers` | Q3 version 2: "scrum", "stand-up", "standup", "stand up" |
 | `question_versions` (update) | Q3 version 2: `status` `approved`, `reviewed_by` L1, `reviewed_at` now |
 
-Rules the seed must satisfy: the version is inserted as a draft, its accepted answers before the approval, and the reviewer L1 is not the author L2 (as in feature 005). AS3 keeps delivering version 1 (`assessment_items` is frozen).
+Rules the seed must satisfy: the version is inserted as a draft, its accepted answers before the approval, and the reviewer L1 is not the author L2 (as in feature 005; L2 holds the author permission and L1 the manage permission on the seed bank). AS1 and AS3 keep delivering version 1 (`assessment_items` is frozen).
+
+As built, `database/seed/seed-data.json` has one version per question and `backend/scripts/seed.ts` inserts it as version 1. T003 adds an optional list of further versions to a question of the seed file and inserts them after version 1; the map from a question key to its delivered version keeps version 1. AS3, its attempts and its results are the seed rows of feature 009 (its data-model.md, section 7) and are not in the seed before its T003. Version 1 of Q3 stays approved, so the question bank shows two approved versions of Q3.
 
 With this row the quickstart can regrade question 3 of AS3 "Week 2 test": S2 answered "stand up" (0 of 3 under version 1, 3 of 3 under version 2: total 3 → 6); S1 answered "Scrum" (3 of 3 under both: total stays 7).
 
-## 9. Dependence on schema change request SCR-1 (multiple answers)
+## 9. Multiple answers (schema change request SCR-1, merged in Sprint 2)
 
-The question type `multiple_choice` (decision C3 of 14 Nov 2026) is not in the current schema: `question_type` has three values, the index `uq_question_options_one_correct` allows one correct option per version, and `responses.selected_option_id` holds one option. The change is requested once, as SCR-1 in `specs/005-question-bank/plan.md`, and is made by the database owner; this feature does not restate it and adds nothing to it.
+The question type `multiple_choice` (decision C3 of 14 Nov 2026) is in the schema since SCR-1 of `specs/005-question-bank/plan.md` was merged: `question_type` has the value `multiple_choice`, a version of that type may have several `question_options` rows with `is_correct` (rule `question_versions_answer_key` checks the key at approval), and the table `response_options (attempt_id, assessment_item_id, option_id)` holds the options a student ticked. This feature adds nothing to it.
 
-What this feature reads once SCR-1 is merged (names are a proposal until then): the correct options of a `multiple_choice` version from `question_options` (several rows with `is_correct`), and the options a student ticked from the table that SCR-1 adds for these answers, through `loadGradingInput` of feature 008. Regrading compares them by `position` and marks all or nothing (plan.md D6). No table of this feature changes: `regrade_decisions`, `results` and `result_item_marks` hold a `multiple_choice` item like any other.
+What this feature reads: the correct options of a `multiple_choice` version from `question_options`, and the ticked options from `response_options`, both through `loadGradingInput` of feature 008. Regrading compares them by `position` and marks all or nothing (plan.md D6). No table of this feature changes: `regrade_decisions`, `results` and `result_item_marks` hold a `multiple_choice` item like any other.

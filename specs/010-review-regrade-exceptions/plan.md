@@ -1,6 +1,6 @@
 # Implementation Plan: Review requests, regrading and exceptions
 
-**Branch**: `010-review-regrade-exceptions` | **Date**: 2026-11-12 | **Spec**: [spec.md](spec.md)
+**Branch**: `010-review-regrade-exceptions` | **Date**: 2026-11-12, revised 2026-12-01 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `/specs/010-review-regrade-exceptions/spec.md`
 
@@ -14,7 +14,7 @@ Three additions to module `results` and one to module `attempts`, all on tables 
 
 **Primary Dependencies**: from 001 and 002. No new package.
 
-**Storage**: PostgreSQL 18; tables written: `review_requests`, `results`, `result_item_marks`, `regrade_decisions` (module `results`); `assessment_exceptions`, `exception_attempts` (module `attempts`); `audit_logs`; through `NotificationsService`: `notification_events`, `notifications`. Changed by database triggers as a consequence: `attempts.deadline_at`, `attempts.status`. Read: `attempts`, `responses`, `enrollments`, `student_profiles`, `users`, `classes`, `teaching_assignments`, `assessments`, `assessment_items`, `question_versions`, `question_options`, `question_accepted_answers`; views `v_current_results`, `v_published_results`
+**Storage**: PostgreSQL 18; tables written: `review_requests`, `results`, `result_item_marks`, `regrade_decisions` (module `results`); `assessment_exceptions`, `exception_attempts` (module `attempts`); `audit_logs`; through `NotificationsService`: `notification_events`, `notifications`. Changed by database triggers as a consequence: `attempts.deadline_at`, `attempts.status`. Read: `attempts`, `responses`, `enrollments`, `student_profiles`, `users`, `classes`, `teaching_assignments`, `assessments`, `assessment_items`, `question_versions`, `question_options`, `question_accepted_answers`, `response_options`; views `v_current_results`, `v_published_results`
 
 **Testing**: Jest unit tests beside the code, Supertest API tests in `backend/test/results/` and `backend/test/attempts/`, Vitest and React Testing Library unit tests beside the client code (`*.test.tsx`), Playwright journeys in `e2e/tests/`
 
@@ -22,11 +22,11 @@ Three additions to module `results` and one to module `attempts`, all on tables 
 
 **Project Type**: Web application (API + client)
 
-**Performance Goals**: a regrading of one question for 30 attempts in one transaction within 10 seconds (SC-004); an extension is one insert and takes effect in the same transaction (SC-005)
+**Performance Goals**: a regrading of one question for 30 attempts in one transaction within 10 seconds (SC-004); an extension is one insert and takes effect in the same transaction (SC-005). `PrismaService.transaction` runs with the default limit of Prisma for an interactive transaction (5 seconds), so the regrading of 30 attempts must in fact end inside 5 seconds; T054 measures it
 
-**Constraints**: `results` may depend only on `attempts`, `notifications`, `auth`, `policy`, `prisma`; `attempts` only on `assessments`, `notifications`, `auth`, `policy`, `prisma` (Architecture 3.3); each table is written by its owner module; no schema change; `notification_event_type` is fixed; one marking rule in the code base (feature 008's), never a second copy; regrading a `multiple_choice` item waits for schema change request SCR-1 (`specs/005-question-bank/plan.md`), the three existing question types do not
+**Constraints**: `results` may depend only on `attempts`, `notifications`, `auth`, `policy`, `prisma`; `attempts` only on `assessments`, `notifications`, `auth`, `policy`, `prisma` (Architecture 3.3); each table is written by its owner module; no schema change; `notification_event_type` is fixed; one marking rule in the code base (feature 008's), never a second copy. The schema change SCR-1 (`multiple_choice`, `response_options`) is merged, so all four question types are regraded on the database as it is
 
-**Scale/Scope**: 4 stories, 9 endpoints, 3 new screens and 3 dialogs, changes to 2 pages of feature 009
+**Scale/Scope**: 4 stories, 9 endpoints, 3 new screens and 3 dialogs, changes to 3 pages of feature 009 and to the student's list of feature 007 (T065)
 
 ## Constitution Check
 
@@ -38,7 +38,7 @@ Three additions to module `results` and one to module `attempts`, all on tables 
 | II. The database guards data, the application guards access | Pass. One open request per target, final decisions, append-only decisions and versions, complete and consistent item marks, valid regrade chains, the effect of each exception and the attempt limit are the database's (R9 to R12, R7). The services decide who may act (responsible lecturer, owner student) and the three rules the database leaves to them: the 7-day period, "a closed assessment needs a make-up window", and "the result of a cancelled attempt is not corrected" (rule `results_attempt_finalized` refuses only an attempt in progress). Refusals are mapped by rule id. |
 | III. Simplicity first | Pass. No new dependency. One shared correction function for review and regrade. Exceptions are plain inserts; their effects are the existing triggers. No job, no queue. |
 | IV. Think before coding | Pass. Assumptions in the spec; decisions and rejected alternatives in research.md; open questions below. |
-| V. Surgical changes | Pass. Outside the new files: one changed loader in the grading of feature 008 (`grading-input.ts`, D6), additions to two pages of feature 009, `rule-messages.ts`, the seed, `factories.ts`. |
+| V. Surgical changes | Pass. Outside the new files: one changed loader in the grading of feature 008 (`grading-input.ts`, D6), one more field in the student's list of feature 007 (T065), additions to three pages of feature 009, one line in `app/router.tsx`, `rule-messages.ts`, the seed, `factories.ts`. |
 | VI. Goal-driven, test-first work | Pass. Every scenario maps to a test (tasks.md, last table); every rule has an allowed and a refused case; access is tested per role. |
 
 Re-check after design: no violation; Complexity Tracking is empty.
@@ -61,9 +61,9 @@ database/seed/seed-data.json               CHANGED: question Q3 version 2 (data-
 backend/
 ├── scripts/seed.ts                        CHANGED: insert the row above
 ├── src/
-│   ├── prisma/rule-messages.ts            CHANGED: messages for the rule ids of this feature
+│   ├── prisma/rule-messages.ts            CHANGED: messages for the rule ids of this feature (and rule-messages.spec.ts)
 │   ├── results/
-│   │   ├── results.module.ts              CHANGED: classes below
+│   │   ├── results.module.ts              CHANGED: classes below (imports AuthModule, PolicyModule, NotificationsModule since feature 009)
 │   │   ├── review-window.ts               REVIEW_WINDOW_DAYS = 7; reviewDeadline(firstPublishedAt)
 │   │   ├── review-requests.controller.ts  ReviewRequestsController
 │   │   ├── review-requests.service.ts     ReviewRequestsService
@@ -72,17 +72,18 @@ backend/
 │   │   ├── regrade.service.ts             RegradeService
 │   │   ├── marking-basis.ts               effectiveMarkingVersions, loadVersionKey, translateAnswer
 │   │   ├── grading-input.ts               CHANGED (feature 008): keys of the effective marking versions; answers translated by position
-│   │   ├── grading.service.ts             CHANGED (feature 008): stores the effective version as marking_version_id
 │   │   ├── dto/request-review.dto.ts, decide-review.dto.ts, list-review-requests.dto.ts, regrade.dto.ts
 │   │   └── *.spec.ts
 │   └── attempts/
-│       ├── attempts.module.ts             CHANGED: classes below; imports NotificationsModule if it does not yet
+│       ├── attempts.module.ts             CHANGED: classes below (it already imports AuthModule, PolicyModule, NotificationsModule)
+│       ├── attempts.service.ts            CHANGED (feature 007, T065): toStudentAssessments passes the caller's open make-up window
+│       ├── attempt-views.ts               CHANGED (feature 007, T065): toStudentAssessment returns state open and makeupUntil for it
 │       ├── exceptions.controller.ts       ExceptionsController
 │       ├── exceptions.service.ts          ExceptionsService
 │       ├── dto/record-exception.dto.ts
 │       └── exceptions.service.spec.ts
 └── test/
-    ├── helpers/factories.ts               CHANGED: createReviewRequest, createQuestionVersionOf (a further approved version of an existing question)
+    ├── helpers/factories.ts               CHANGED: createReviewRequest(db, options), createQuestionVersionOf(db, options) (a further approved version of an existing question)
     ├── prisma/seed.api-spec.ts            CHANGED: expects Q3 version 2
     ├── results/
     │   ├── review-requests.api-spec.ts, review-decisions.api-spec.ts
@@ -91,21 +92,25 @@ backend/
     └── attempts/
         ├── exceptions-extension.api-spec.ts, exceptions-extra-attempt.api-spec.ts
         ├── exceptions-cancellation.api-spec.ts, exceptions-roles.api-spec.ts
+        └── my-assessments.api-spec.ts     CHANGED (feature 007, T065): cases "make-up window"
 frontend/src/
-├── features/results/
-│   ├── routes.tsx                         CHANGED: `classRoutes` entry "Review requests"; route of RegradePage
+├── app/router.tsx                         CHANGED: adds the new `classRoutes` of features/attempts to the class tabs
+├── features/results/                      (folder of feature 009)
+│   ├── routes.tsx                         CHANGED: `classRoutes` entries "Review requests" (tab) and RegradePage (not a tab)
 │   ├── api.ts                             CHANGED: types and hooks of this feature
 │   ├── MyResultPage.tsx                   CHANGED: mounts ReviewPanel
 │   ├── ReviewPanel.tsx                    review panel (period, own requests, "Request a review")
 │   ├── RequestReviewDialog.tsx
 │   ├── ReviewRequestsTab.tsx              class tab for lecturers
 │   ├── DecideReviewDialog.tsx
-│   ├── ClassResultsPage.tsx               CHANGED: links "Regrade a question", "Exceptions"
+│   ├── ClassResultsPage.tsx               CHANGED: links "Regrade a question", "Exceptions", "Cancel attempt"
+│   ├── AttemptResultPage.tsx              CHANGED: cause label "Regrade" in the versions table, if not shown yet
 │   ├── RegradePage.tsx                    questions of the assessment, key in use, candidate versions, decisions so far
 │   └── ReviewPanel.test.tsx, RequestReviewDialog.test.tsx, DecideReviewDialog.test.tsx, RegradePage.test.tsx   client unit tests (Vitest)
 └── features/attempts/
-    ├── routes.tsx                         CHANGED: route of ExceptionsPage
-    ├── api.ts                             CHANGED: types and hooks for exceptions
+    ├── routes.tsx                         CHANGED: new export `classRoutes` with ExceptionsPage (not a tab)
+    ├── api.ts                             CHANGED: types and hooks for exceptions; `makeupUntil` in StudentAssessment (T065)
+    ├── MyAssessmentsPage.tsx              CHANGED (feature 007, T065): "Make-up attempt until …"
     ├── ExceptionsPage.tsx                 list and "Record exception"
     ├── RecordExceptionDialog.tsx
     └── RecordExceptionDialog.test.tsx     client unit test (Vitest)
@@ -134,7 +139,7 @@ Sequence 6 puts `requestReview` and `decide` on `ResultsController` and `request
 | `ExceptionsController` | not drawn | `listForAssessment(assessmentId)`, `record(assessmentId, dto)` |
 | `ExceptionsService` | not drawn; Class Diagram 3: `Attempt.cancel()` | `listForAssessment(assessmentId, actor)`, `record(assessmentId, dto, actor)` |
 | `ClassPolicy` | `isResponsibleLecturer(actor, classId)` | uses `classRoleOf(user, classId)` of feature 002 |
-| `NotificationsService` | "notify student" | `notify(tx, event, recipientIds)` of feature 006 |
+| `NotificationsService` | "notify student" | `notify(tx, event, recipientIds)` of feature 006; `event` is a `NotificationEvent` `{ eventType, entityType, entityId, payload, actorId }` |
 
 Deviations from Sequence 6, each for a stated reason:
 
@@ -191,16 +196,16 @@ One transaction:
 2. `accepted` and `attempts.status = 'cancelled'` → 409 `attempt_cancelled` (decision E1: the result of a cancelled attempt does not count and is not corrected; the database would accept the new version, because rule `results_attempt_finalized` refuses only an attempt in progress).
 3. `updateMany({ where: { id, status: 'open' }, data: { status, decided_by: actor.id, decision_note: note } })`; count 0 → 409 `review_requests_final` (the id of the database rule for a decided request). The trigger sets `closed_at`.
 4. `accepted`: `ResultCorrectionService.correct(tx, { attemptId, changes: itemMarks, basis: 'review', reviewRequestId, reason: note, actor })`.
-5. Notify the student: `review_decision`, `entityType` `'review_request'`, `entityId` = request id, payload `{ title: assessment.title, classId, attemptId, decision }`.
-6. Audit rows: `review_request.decide` (`entity_type` `review_request`, old `{ status: 'open' }`, new `{ status }` plus `result_id` when accepted, `reason` = note) and, when accepted, `result.correct` (D5).
+5. Notify the student: `review_decision`, `entityType` `'review_request'`, `entityId` = request id, payload `{ title: assessment.title, classId, attemptId, decision }`, `actorId` = `actor.id`.
+6. Audit rows (D10): `review_request.decide` (`entity_type` `review_request`, old `{ status: 'open' }`, new `{ status }` plus `result_id` when accepted, `reason` = note) and, when accepted, `result.correct` (D5).
 
 The review period is not checked here: a request filed in time is decided whenever the lecturer gets to it (spec, AC-010-US2-11). An acceptance publishes its version at once when the replaced version was published (D5 step 3; decided 14 Nov 2026, question D13); that publication does not move `reviewDeadline` (D3).
 
 ### D5. Correct score (`ResultCorrectionService.correct(tx, input)`)
 
-Input: `attemptId`; `changes`: `{ assessmentItemId, awardedMark, markingVersionId? }[]`; `basis` `'review'` or `'regrade'`; `reviewRequestId` or `regradeDecisionId`; `reason`; `actor`; `requireChange` (true for a review).
+Input: `attemptId`; `changes`: `{ assessmentItemId, awardedMark, markingVersionId? }[]`; `basis` `'review'` or `'regrade'`; `reviewRequestId` or `regradeDecisionId`; `reason`; `actor` (the `CurrentUser` of feature 002, with `id` and `ip`); `requireChange` (true for a review).
 
-1. Read the current version (highest `version_no`) of the attempt with its `result_item_marks`. None → 409 `result_not_graded`. Every result row has `status = 'graded'`: no code writes `results.status = 'cancelled'` (decision E1), so the status is not tested. `correct` is never called for a cancelled attempt: `decideReview` refuses the acceptance first (D4 step 2) and `regrade` selects only `submitted` and `auto_submitted` attempts (D7 step 4).
+1. Read the current version (highest `version_no`) of the attempt with its `result_item_marks`. None → 409 `result_not_graded`. Every result row has `status = 'graded'`: no code writes `results.status = 'cancelled'` (decision E1), so the status is not tested. `correct` is never called for a cancelled attempt: `decideReview` refuses the acceptance first (D4 step 2) and `regrade` selects only `submitted` and `auto_submitted` attempts (D7 step 5).
 2. New marks = the current marks with the changed items replaced (`marking_version_id` replaced only when given). `requireChange` and no `awarded_mark` differs → 409 `review_no_change` "An accepted review must change at least one mark."
 3. Insert `results`: `attempt_id`, `version_no` + 1, `status` `graded`, `total_marks` = sum, `basis`, the link column, `change_reason` = reason, `created_by` = actor; `published_by` = actor when the replaced version has `published_at` (the trigger then sets `published_at` at insert), else NULL (spec FR-011).
 4. Insert one `result_item_marks` row per item of the assessment.
@@ -211,40 +216,49 @@ The database checks the rest: a mark above the item's maximum or an item of anot
 
 ### D6. One marking rule, and the effective marking version
 
-Feature 008 owns the marking rule and this feature calls it unchanged: `gradeItem(key, answer, maxMark)` in `backend/src/results/grading.rules.ts` (choice types: `answer.selectedOptionId === key.correctOptionId`; fill-in: `matchesAccepted(textAnswer, key)`), and `loadGradingInput(tx, attemptId)` in `backend/src/results/grading-input.ts`, which reads the items with the keys of their delivered versions and the responses. The plan of 008 names both as what a regrade re-uses (its D6).
+Feature 008 owns the marking rule and this feature calls it unchanged. As built in Sprint 2:
+
+- `gradeItem(key: FrozenKey, answer: Answer, maxMark: Prisma.Decimal): Prisma.Decimal` in `backend/src/results/grading.rules.ts`. `FrozenKey` is `{ questionType: 'single_choice' | 'true_false', correctOptionId }`, `{ questionType: 'fill_blank', acceptedAnswers, caseSensitive, normalizeWhitespace }` or `{ questionType: 'multiple_choice', correctOptionIds }`. `Answer` is `{ selectedOptionId, textAnswer, selectedOptionIds }` or `undefined` for a question without a response. Single choice and true/false: `answer.selectedOptionId === key.correctOptionId`; multiple answers: the set `answer.selectedOptionIds` equals the set `key.correctOptionIds`, an empty selection scores 0; fill in the blank: `matchesAccepted(textAnswer, key)`.
+- `loadGradingInput(tx, attemptId): Promise<GradingEntry[]>` in `backend/src/results/grading-input.ts`. A `GradingEntry` is `{ itemId, maxMark, versionId, key, answer }`: the item, the key of its delivered version, and the response read from `responses` and, for the ticked options of a multiple-answer question, from `response_options`.
+- `GradingService.grade(attemptId)` in `backend/src/results/grading.service.ts` writes version 1 and stores `entry.versionId` as `marking_version_id` of each item mark.
+
+The plan of 008 names `gradeItem` and `loadGradingInput` as what a regrade re-uses (its D6).
 
 `gradeItem` compares option ids. A corrected version has option rows of its own, so an answer must be translated before it is marked against another version. `marking-basis.ts` holds the three small pieces:
 
 - `effectiveMarkingVersions(tx, assessmentId): Map<assessmentItemId, questionVersionId>`: for each item the `to_question_version_id` of its latest `regrade_decisions` row (`decided_at DESC, id DESC`), else the item's `question_version_id`.
-- `loadVersionKey(tx, questionVersionId)`: the key of one version in the shape `gradeItem` takes (`questionType`, `correctOptionId`, accepted answers, `caseSensitive`, `normalizeWhitespace`) plus `options: [{ id, position }]`.
-- `translateAnswer(answer, deliveredOptions, markingOptions)`: for a choice answer, replaces `selectedOptionId` by the id of the marking version's option at the same `position`; no selection stays no selection; a fill-in answer is returned unchanged.
+- `loadVersionKey(tx, questionVersionId): { key: FrozenKey; options: { id, position }[] }`: the key of one version and its options with their positions. The key is built by the function that builds it for the first grading (`frozenKey` of `grading-input.ts`, which T031 exports), not by a second copy.
+- `translateAnswer(answer: Answer, deliveredOptions, markingOptions): Answer`: replaces `selectedOptionId` and every id of `selectedOptionIds` by the id of the marking version's option at the same `position`; no selection stays no selection; `textAnswer` is returned unchanged; `undefined` stays `undefined`.
 
-Regrade: mark = `gradeItem(loadVersionKey(to), translateAnswer(response, options of the delivered version, options of to), item.max_mark)`.
+Regrade: mark = `gradeItem(loadVersionKey(to).key, translateAnswer(answer, options of the delivered version, options of to), item.max_mark)`, with `answer` the stored response in the option ids of the delivered version. The regrade does not read responses on its own: once the decision row is inserted (D7 step 4), the changed `loadGradingInput` returns exactly this for the regraded item (the key of `to`, the answer translated from the delivered version, `versionId` = `to`), so `regrade` takes the item's entry from `loadGradingInput(tx, attemptId)` and calls `gradeItem(entry.key, entry.answer, entry.maxMark)`. The first grading and the regrading share one path.
 
-First grading (spec FR-015): `loadGradingInput` of feature 008 is changed so that an item with a regrade decision gets the key of its effective version, its answer translated in the same way, and that version as the `marking_version_id` that `GradingService.grade` stores. Without a decision the input is exactly what it is today, so no test of feature 008 changes. Marks stay `Decimal` values as in feature 008 (its D5); totals are summed with `Decimal.add`.
+First grading (spec FR-015): `loadGradingInput` of feature 008 is changed so that an item with a regrade decision gets the key of its effective version, its answer translated in the same way, and that version as `versionId` of its entry. `GradingService.grade` already stores `entry.versionId`, so `grading.service.ts` is not changed. Without a decision the input is exactly what it is today, so no test of feature 008 changes. Marks stay `Decimal` values as in feature 008 (its D5); totals are summed with `Decimal.add`.
 
-**Multiple answers (blocked by SCR-1).** The question type `multiple_choice` (decision C3 of 14 Nov 2026) cannot be stored by the current schema; the change is requested once, as SCR-1 in `specs/005-question-bank/plan.md`, and its names are a proposal until the database change is merged. Feature 008 extends `gradeItem` for the type with the all-or-nothing rule: the full mark when the set of selected options equals the set of correct options, otherwise 0; an empty selection scores 0. This feature keeps calling `gradeItem` unchanged and only extends its two helpers for the type:
+**Where the corrected version comes from.** An approved version, its options and its accepted answers never change (database rule R4), and the items of an assessment that is no longer a draft never change (rule `assessment_items_locked`). A wrong key is therefore corrected in the question bank with what feature 005 built: a lecturer with the author permission saves a new version of the same question (`POST /api/questions/:questionId/versions`, `QuestionsService.addVersion`), and another lecturer with the manage permission approves it (`POST /api/question-versions/:versionId/approve`, `QuestionsService.approve`). The type of a question is fixed by its version 1, so the new version always has the type of the delivered one; only its number of options can differ. Approving a new version does not retire the earlier one. The regrading decision then names the new version as `to`. The database accepts only a `to` with status `approved` (rule `regrade_decisions_versions`), so a version that was retired with story 4 of feature 005 before the regrading cannot be chosen; a version that is retired after the regrading stays the marking version.
 
-- `loadVersionKey` returns, for a `multiple_choice` version, the key in the shape feature 008 defines for that type (`{ questionType: 'multiple_choice', correctOptionIds }` in its plan) plus `options: [{ id, position }]` as for the other types.
-- `translateAnswer` maps every id in `selectedOptionIds` of the answer (read by `loadGradingInput` of feature 008 from the table that SCR-1 adds for these answers, `response_options` in the proposal) to the id of the marking version's option at the same `position`; an empty selection stays empty.
+**Multiple answers.** The question type `multiple_choice` (decision C3 of 14 Nov 2026) exists since the schema change SCR-1 was merged in Sprint 2, and `gradeItem` marks it all or nothing. This feature keeps calling `gradeItem` unchanged; its two helpers cover the type as written above (T063, T064):
 
-The check "same question type and same number of options" (D7 step 2) covers `multiple_choice` like `single_choice` and `true_false`. Nothing else in this feature depends on the type: `ResultCorrectionService`, the review decision (the lecturer types the mark) and the exceptions are the same for every question type. The tasks for this paragraph are marked `(blocked by SCR-1)` in tasks.md; regrading the three existing types is built and tested without them.
+- `loadVersionKey` returns `{ questionType: 'multiple_choice', correctOptionIds }` plus `options: [{ id, position }]` as for the other types.
+- `translateAnswer` maps every id in `selectedOptionIds` to the id of the marking version's option at the same `position`; an empty selection stays empty.
+
+The check "same question type and same number of options" (D7 step 3) covers `multiple_choice` like `single_choice` and `true_false`. Nothing else in this feature depends on the type: `ResultCorrectionService`, the review decision (the lecturer types the mark) and the exceptions are the same for every question type.
 
 ### D7. Regrading (`RegradeService`)
 
 `listForAssessment(assessmentId, actor)`: `{ items, decisions }`: every item with position, maximum, a short prompt, question type and the version number in use (`effectiveMarkingVersions`); every decision with item position, from and to version numbers, reason, lecturer, time and the number of result versions that carry it.
 
-`listOptions(itemId, actor)`: the version in use and the candidate versions with their keys (contract `VersionKey`): candidates = versions of the same question with `status = 'approved'`, the same `question_type` and, for choice types, the same number of options, other than the version in use.
+`listOptions(itemId, actor)`: the version in use and the candidate versions with their keys (contract `VersionKey`): candidates = versions of the same question with `status = 'approved'`, the same `question_type` and, for the types with options (`single_choice`, `true_false`, `multiple_choice`), the same number of options, other than the version in use.
 
 `regrade(assessmentId, { assessmentItemId, toQuestionVersionId, reason }, actor)`, one transaction:
 
 1. Item of this assessment and `isResponsibleLecturer`, else `notAllowed()`. Assessment `status <> 'published'` → 409 `assessment_not_published`.
-2. `from` = the item's effective marking version. Load `to`; question type differs from the delivered version, or the number of options differs for a choice type → 409 `regrade_version_mismatch`.
-3. Insert `regrade_decisions` (`assessment_item_id`, `from_question_version_id`, `to_question_version_id`, `reason`, `decided_by`, `decided_at` = `DbClock.now()`). The database refuses a wrong version: `regrade_decisions_versions` (not approved or another question), `ck_regrade_decisions_versions` (`to` equals `from`), `regrade_decisions_from_version` (another regrading of the item was recorded in between).
-4. For each attempt of the assessment with `status` in (`submitted`, `auto_submitted`) that has a result version (decided 14 Nov 2026, question D12: every graded attempt, also when its total does not change): mark = `gradeItem` with the key of `to` and the translated response (D6); `ResultCorrectionService.correct(tx, { attemptId, changes: [{ assessmentItemId, awardedMark: mark, markingVersionId: to }], basis: 'regrade', regradeDecisionId, reason, actor, requireChange: false, audit: false })`.
-5. For each outcome with `created.published` and `created.totalMarks <> previous.totalMarks`: notify the student `result_corrected`, `entityType` `'attempt'`, `entityId` = attempt id, payload `{ title, classId, assessmentId, attemptId, cause: 'regrade' }`.
-6. One audit row `regrade.decide`: `entity_type` `regrade_decision`, new `{ assessment_item_id, from_question_version_id, to_question_version_id, results_created }`, `reason`.
-7. Return `{ decision, resultsCreated, totalsChanged }`.
+2. Lock the item against a first grading at the same moment: `SELECT id FROM assessment_items WHERE id = $1 FOR UPDATE` (a raw statement; the row is not changed). `loadGradingInput` reads the items of the attempt's assessment `FOR SHARE` before it reads the decisions (T031). A first grading therefore either commits before this lock is granted, and step 5 finds its result, or waits for this transaction and then reads the new decision. Without the lock, an attempt that the grading job marks while the regrading runs would keep the old key and get no new version (proposal of 1 Dec 2026, to confirm with the owner of feature 008: open question 12).
+3. `from` = the item's effective marking version. Load `to`; question type differs from the delivered version, or the number of options differs for a type with options → 409 `regrade_version_mismatch`.
+4. Insert `regrade_decisions` (`assessment_item_id`, `from_question_version_id`, `to_question_version_id`, `reason`, `decided_by`, `decided_at` = `DbClock.now()`). The database refuses a wrong version: `regrade_decisions_versions` (not approved or another question), `ck_regrade_decisions_versions` (`to` equals `from`), `regrade_decisions_from_version` (another regrading of the item was recorded in between).
+5. For each attempt of the assessment with `status` in (`submitted`, `auto_submitted`) that has a result version (decided 14 Nov 2026, question D12: every graded attempt, also when its total does not change): mark = `gradeItem` with the key of `to` and the translated response (D6); `ResultCorrectionService.correct(tx, { attemptId, changes: [{ assessmentItemId, awardedMark: mark, markingVersionId: to }], basis: 'regrade', regradeDecisionId, reason, actor, requireChange: false, audit: false })`. The mark of each attempt comes from D6.
+6. For each outcome with `created.published` and `created.totalMarks <> previous.totalMarks`: notify the student `result_corrected`, `entityType` `'attempt'`, `entityId` = attempt id, payload `{ title, classId, assessmentId, attemptId, cause: 'regrade' }`, `actorId` = `actor.id`.
+7. One audit row `regrade.decide` (D10): `entity_type` `regrade_decision`, new `{ assessment_item_id, from_question_version_id, to_question_version_id, results_created }`, `reason`.
+8. Return `{ decision, resultsCreated, totalsChanged }`.
 
 Attempts in progress and cancelled attempts are skipped; attempts submitted later are covered by D6. A cancelled attempt keeps its result versions as they are and gets no new one, whatever cancelled it: a `cancellation` exception (D8) or the cancellation of its assessment by feature 007 (decision E1).
 
@@ -263,7 +277,7 @@ One transaction, `now` = `DbClock.now()`:
 1. Assessment with class; `isResponsibleLecturer`, else `notAllowed()`. `status <> 'published'` → 409 `assessment_not_published`.
 2. Enrollment: for `cancellation` the enrollment of the attempt (the attempt must be of this assessment, else `notAllowed()`); otherwise the enrollment of the student with that code in the class of the assessment, any status; none → 409 `student_not_in_class` "No student with this code is enrolled in the class."
 3. Rules of the service (the database leaves them open):
-   - `extra_attempt`, `assessments.kind = 'assessed'` and `answers_released_at` set → 409 `attempts_answers_released` (the id of the database rule that would refuse the start).
+   - `extra_attempt`, `assessments.kind = 'assessed'` and `answers_released_at` set → 409 `attempts_answers_released` (the id of the database rule that would refuse the start; the message is the one feature 007 gave this rule id in `rule-messages.ts`).
    - `extra_attempt` without window while `now >= close_at` → 409 `makeup_window_required` "The assessment is closed. An extra attempt needs its own time window." (decided 14 Nov 2026, question D14)
    - `extra_attempt` with `effectiveUntil <= now` → 409 `makeup_window_past`.
 4. Insert `assessment_exceptions` (`assessment_id`, `enrollment_id`, `exception_type`, `reason`, `extra_minutes`, `score_policy`, `effective_from`, `effective_until`, `approved_by` = actor, `approved_at` = now).
@@ -272,8 +286,8 @@ One transaction, `now` = `DbClock.now()`:
    - `extra_attempt`: insert the link only when `attemptId` is given (the replaced attempt).
    - `cancellation`: insert the link; the trigger sets the attempt to `cancelled`.
    The database refuses a link that does not fit: `exception_attempts_match` (attempt of another student or assessment), `exception_attempts_state` (extension for an attempt no longer in progress; replacement of an attempt that is not submitted; cancellation of a cancelled attempt). On any refusal the whole transaction rolls back, so no exception row stays without its effect.
-6. Notify the student: `exception_decision`, `entityType` `'assessment_exception'`, `entityId` = exception id, payload `{ title, classId, assessmentId, exceptionType, extraMinutes?, effectiveFrom?, effectiveUntil? }`.
-7. Audit row `assessment_exception.record`: `entity_type` `assessment_exception`, new `{ exception_type, assessment_id, enrollment_id, attempt_id, extra_minutes, score_policy, effective_from, effective_until }`, `reason`.
+6. Notify the student: `exception_decision`, `entityType` `'assessment_exception'`, `entityId` = exception id, payload `{ title, classId, assessmentId, exceptionType, extraMinutes?, effectiveFrom?, effectiveUntil? }`, `actorId` = `actor.id`.
+7. Audit row `assessment_exception.record` (D10): `entity_type` `assessment_exception`, new `{ exception_type, assessment_id, enrollment_id, attempt_id, extra_minutes, score_policy, effective_from, effective_until }`, `reason`.
 8. Return the exception with `attempt` (the linked attempt with its new `deadlineAt` or `status`) or `attempt: null`.
 
 `listForAssessment(assessmentId, actor)`: all exceptions of the assessment, newest first, with student, linked attempt and lecturer.
@@ -282,17 +296,25 @@ The effects on attempts are not written by this service: `attempts.deadline_at` 
 
 A cancellation writes nothing to `results` (decision E1 of 14 Nov 2026): the trigger `exception_attempts_apply` sets `attempts.status = 'cancelled'` and that is the whole effect. No result version is added, no `results.status` is changed (no code writes the value `cancelled` of `result_status`), and module `attempts` does not call module `results`, which the dependency rule forbids. The `results` module derives "cancelled" from `attempts.status` when it reads (features 008 and 009); in this feature that means: no review request (database rule `review_requests_published_result`, D3), no correction (`attempt_cancelled`, D4) and no regrade (D7) for the result of a cancelled attempt. The same holds for an attempt that feature 007 cancelled because its assessment was cancelled; such an attempt has no exception row.
 
+What feature 007 built for exceptions (Sprint 2), and what is still missing:
+
+- The student's list counts the caller's `extra_attempt` rows of `assessment_exceptions`: `attemptsAllowed` = `max_attempts` plus that count (`toStudentAssessments` in `backend/src/attempts/attempts.service.ts`, `toStudentAssessment` in `attempt-views.ts`). Nothing is needed here for the count.
+- `AttemptsService.startOrResume` reads the attempt row after the insert, so a time extension that the trigger `attempts_apply_extensions` adds at the start is in the answer. `saveResponse` returns `deadlineAt` and `serverNow` with every save, and the exam screen (`AttemptPage.tsx`) moves its timer to them. Nothing is needed here for the timer.
+- Missing: the entry point of a make-up attempt. `toStudentAssessment` takes `state` only from `open_at` and `close_at`, so the list offers no "Start" inside a make-up window after the closing time, although the database allows the start (rule `attempts_window`). Task T065 adds it: `toStudentAssessments` also reads `effective_from` and `effective_until` of the caller's `extra_attempt` exceptions; for a window that contains the database time, `toStudentAssessment` returns `state` `open` and the new field `makeupUntil`. This changes two files of module `attempts`, which owns both the list and the exceptions, and adds the field to StudentAssessment in the contract of feature 007.
+
 ### D9. Client
 
 - `MyResultPage` (feature 009) gets a panel "Review", the component `ReviewPanel` of this feature, which the page mounts with the attempt id, the numbered questions and the cancelled flag of the result: "You can request a review until <date>." or "The review period has ended." (the date is `reviewDeadline` of the API, first publication plus 7 days, and stays the same after a correction); the student's requests (target, reason, state label, decision note, times); button "Request a review" while the period is open and the attempt is not cancelled → `RequestReviewDialog`: target ("The whole result" or one of the numbered questions), reason (required, counter to 2,000), "Cancel" left of "Send request". 409 messages are shown in the dialog.
-- `ReviewRequestsTab`: `classRoutes` entry `{ path: 'review-requests', label: 'Review requests', visible: myRole is responsible or supporting }`; filter by state (Open by default); table: student, assessment, target, reason, requested at, state; "Open attempt" links to `AttemptResultPage` of feature 009; "Decide" (responsible lecturer only) → `DecideReviewDialog`: the attempt's questions with answer, key and current mark (data of `GET /api/attempts/:attemptId/result`), a mark field per question prefilled with the current mark, "Accept" / "Reject" choice, note (required); "Accept" is disabled until a mark differs.
-- `RegradePage` (`/classes/:classId/results/:assessmentId/regrade`, linked from `ClassResultsPage` as "Regrade a question", responsible lecturer only): the questions of the assessment with the version in use; choosing one shows the key in use beside the key of each candidate version; reason (required); confirmation "Every graded attempt gets a new result version. Published results change at once and the students concerned are notified."; below, the decisions recorded so far.
-- `ExceptionsPage` (`features/attempts`, `/classes/:classId/assessments/:assessmentId/exceptions`, linked from `ClassResultsPage` as "Exceptions"): table of exceptions (type, student, effect, reason, by, at); "Record exception" (responsible lecturer only) → `RecordExceptionDialog`: type; for extension: student code, minutes; for extra attempt: student code, score rule, optional window (from, until, local time sent with offset), optional replaced attempt (attempt number of that student); for cancellation: the attempt, chosen from the row of the results list ("Cancel attempt" link with `attemptId` in the address); reason (required). The confirmation of a cancellation says "The attempt still counts as used. A retake needs an extra attempt."
+- `ReviewRequestsTab`: `classRoutes` entry of `features/results/routes.tsx` `{ path: 'review-requests', label: 'Review requests', element: <ReviewRequestsTab />, visible: (classDetail) => classDetail.myRole === 'responsible' || classDetail.myRole === 'supporting' }` (type `ClassTabRoute` of `features/classes/api.ts`); filter by state (Open by default); table: student, assessment, target, reason, requested at, state; "Open attempt" links to `AttemptResultPage` of feature 009; "Decide" (responsible lecturer only) → `DecideReviewDialog`: the attempt's questions with answer, key and current mark (data of `GET /api/attempts/:attemptId/result`), a mark field per question prefilled with the current mark, "Accept" / "Reject" choice, note (required); "Accept" is disabled until a mark differs.
+- `RegradePage` (`/classes/:classId/results/:assessmentId/regrade`, a `classRoutes` entry with `path: 'results/:assessmentId/regrade'` and `visible: () => false`, the way feature 009 adds its two lecturer pages that are not tabs; linked from `ClassResultsPage` as "Regrade a question", responsible lecturer only): the questions of the assessment with the version in use; choosing one shows the key in use beside the key of each candidate version; reason (required); confirmation "Every graded attempt gets a new result version. Published results change at once and the students concerned are notified."; below, the decisions recorded so far.
+- `ExceptionsPage` (`features/attempts`, `/classes/:classId/assessments/:assessmentId/exceptions`: `features/attempts/routes.tsx` exports today only `attemptAppLayoutRoutes` and `attemptStandaloneRoutes`, so it gets a new export `classRoutes` with the entry `{ path: 'assessments/:assessmentId/exceptions', label: 'Exceptions', element: <ExceptionsPage />, visible: () => false }`, which is added by hand to the class tabs in `app/router.tsx`; linked from `ClassResultsPage` as "Exceptions"): table of exceptions (type, student, effect, reason, by, at); "Record exception" (responsible lecturer only) → `RecordExceptionDialog`: type; for extension: student code, minutes; for extra attempt: student code, score rule, optional window (from, until, local time sent with offset), optional replaced attempt (attempt number of that student); for cancellation: the attempt, chosen from the row of the results list ("Cancel attempt" link with `attemptId` in the address); reason (required). The confirmation of a cancellation says "The attempt still counts as used. A retake needs an extra attempt."
+- `MyAssessmentsPage` (feature 007, T065): a row whose `makeupUntil` is set shows "Make-up attempt until <date>" and offers "Start" by the existing rule of the page (state `open`, attempts left).
 - State labels and times as elsewhere; every 409 message is shown where the action started.
+- The screens are designed before the first client task (task T066, plan task 3.4): the UI/UX designer runs `/evon:ui-ux` with this section as the brief, on the design recorded in `DESIGN.md`. A difference in text, state or rule is a change to the spec first.
 
 ### D10. Audit rows
 
-Written with `tx.audit_logs.create` in the same transaction (the convention of features 002 to 006 and 009):
+Written with `tx.audit_logs.create` in the same transaction (the convention of features 002 to 007 and 009; there is no audit module). Every row also carries `actor_id` = `actor.id` and `ip_address` = `actor.ip ?? null`, as the rows of the earlier features do (for example `auditAssessment` in `backend/src/assessments/assessments.service.ts`):
 
 | `action` | `entity_type` | `entity_id` | Data |
 |---|---|---|---|
@@ -305,7 +327,7 @@ No mark, answer or key is written (BR12; feature 012, D4).
 
 ## Database rules and API errors
 
-Raised by the database, mapped by feature 001 to 409 with `error.code` = rule id; this feature adds the messages to `rule-messages.ts`:
+Raised by the database, mapped by feature 001 to 409 with `error.code` = rule id (`ruleIdOf` reads the rule id of a trigger and the name of a violated index or check, so `uq_review_requests_open` and `uq_results_version` arrive as codes too); this feature adds the twelve messages that `rule-messages.ts` does not have yet:
 
 | Rule id | Raised by | Message |
 |---|---|---|
@@ -321,7 +343,7 @@ Raised by the database, mapped by feature 001 to 409 with `error.code` = rule id
 | `exception_attempts_state` | extension for an attempt no longer in progress; replacement of an attempt that is not submitted; cancellation of a cancelled attempt | "The exception cannot be applied to the attempt in its present state." |
 | `exception_attempts_match` | the named attempt is of another student | "The attempt does not belong to this student and assessment." |
 | `ck_assessment_exceptions_period` | reached only when the DTO check is bypassed | "The end of the time window must be after its start." |
-| `attempts_answers_released` | extra attempt after the answers were released (raised by the service) | "The correct answers of this assessment were released. No new attempt can be started." |
+| `attempts_answers_released` | extra attempt after the answers were released (raised by the service) | already in `rule-messages.ts` since feature 007 and kept: "The answers of this assessment have been released; it can no longer be taken." |
 
 Raised by the database on the student's side as a consequence of an exception and mapped by feature 007: `attempts_limit` (start after a cancelled attempt without extra attempt), `attempts_window` (start outside every window), `responses_attempt_open` (save into a cancelled attempt).
 
@@ -353,7 +375,7 @@ Errors raised by the application:
 | System | student requests, lecturer accepts, student sees the new total; lecturer regrades and both students' results change as expected; extension, cancellation and make-up attempt | `e2e/tests/review-request.spec.ts`, `regrade.spec.ts`, `exceptions.spec.ts` |
 | Manual | SC-004 with 30 attempts built by the factories; the exam screen of feature 007 after an extension and after a cancellation; three browsers | quickstart.md |
 
-Tests never change the seed class: each test builds its own class, lecturers, students, question versions, assessment, attempts and results with the factories (those of features 005, 006 and 009 plus `createReviewRequest` and `createQuestionVersionOf`).
+Tests never change the seed class: each test builds its own class, lecturers, students, question versions, assessment, attempts and results with the factories of `backend/test/helpers/factories.ts`, all of the form `createX(db, options)`: those of features 005 to 008 (`createQuestionVersion`, `createPublishedAssessment`, `createAttempt`, `createResponse`, `createGradingAssessment`, `addGradingAttempt`, `finalizeAttemptRow`, `createFinalizedAttempt`), those that feature 009 adds (`createSubmittedAttempt`, `createResult`, `closeAssessmentWindow`), and `createReviewRequest` and `createQuestionVersionOf` of this feature (T004). Each journey file calls `reloadSeed()` first.
 
 ## Complexity Tracking
 
@@ -363,14 +385,18 @@ No violation of the constitution; nothing to justify.
 
 1. **Notification of the lecturer** (spec FR-006). Resolved 14 Nov 2026 (question D9): no notification; the list of requests is enough. No schema change.
 2. **Start of the 7 days** (spec, story 1). Resolved 14 Nov 2026 (questions D7 and D8), changed from the draft: exactly 7 × 24 hours from the first publication, the earliest `results.published_at` of the attempt; a corrected score does not restart the period (D3).
-3. **Closed class** (spec, edge cases). Resolved 13 Nov 2026 (question A5): review requests, decisions and regrading are allowed in a closed class, so none of these operations gets the `class_closed` check of feature 009. Exceptions are not checked against the class state either (the database refuses the start of an attempt in a class that is not active, rule `attempts_class_active`); A5 did not mention them, so this stays an assumption to confirm (spec, Assumptions).
+3. **Closed class** (spec, edge cases). Resolved 13 Nov 2026 (question A5): review requests, decisions and regrading are allowed in a closed class, so none of these operations gets the `class_closed` check of feature 009. Exceptions are not checked against the class state either (the database refuses the start of an attempt in a class that is not active, rule `attempts_class_active`); A5 and the decision line under BR16 do not mention them, so this stays an assumption to confirm (spec, Assumptions). Product Owner; to answer before T044.
 4. **`loadGradingInput` of feature 008** (D6) is changed by this feature so that later attempts are marked with the corrected version. The owner of feature 008 reviews the change; `gradeItem` itself is not touched.
-5. **Deadline on the open exam screen.** Feature 007 returns `deadlineAt` and `serverNow` with every save and when the window gets the focus again, so the student's timer follows an extension at the next save; nothing is needed here.
+5. **Deadline on the open exam screen.** Settled by the code of Sprint 2: `AttemptsService.saveResponse` returns `deadlineAt` and `serverNow` with every save and `AttemptPage.tsx` moves its timer to them, so the student's timer follows an extension at the next save; nothing is needed here (checked by hand in T052).
 6. **`result_status` value `cancelled`.** Resolved 14 Nov 2026 (question E1, option A): no code writes this value. The `results` module derives "cancelled" from `attempts.status` when it reads; a cancellation through a `cancellation` exception does not write to `results` (D8). The enum value stays in the schema, unused.
 7. **Review columns of `results`** (`reviewed_by`, `reviewed_at`) stay unused, as in feature 009.
 8. **Names for the diagrams**: see D1. Sequence 6 should move `requestReview` and `decide` to `ReviewRequestsController` / `ReviewRequestsService`, add `ResultCorrectionService` and `NotificationsService` as lifelines in part 3, drop "NotificationEvent for the lecturer" (question D9), replace "findMany(ReviewRequest, open, same target)" by the insert that the database may refuse, and change "422" to "409". `RegradesController`, `RegradeService`, `ExceptionsController` and `ExceptionsService` are new.
-9. **Regrading a `multiple_choice` item** (D6, last paragraph) waits for schema change request SCR-1 (`specs/005-question-bank/plan.md`) and for the `multiple_choice` branch of `gradeItem` in feature 008. Until both exist, an assessment cannot contain such an item, so nothing in this feature has to refuse it.
-10. **Entry point of a make-up attempt** (found 22 Nov 2026, proposal of 23 Nov 2026). The student's list of feature 007 offers "Start" only while the assessment itself is open; a make-up window after the closing time would give the student no way to start, although the database allows the start. This feature creates such windows, so it extends the list (task T065): an assessment whose own window is closed and whose make-up window for the caller is open is listed as open, with the end of that window. To be checked when this feature is revised for Sprint 3.
+9. **Regrading a `multiple_choice` item** (D6, last paragraph). The wait is over: SCR-1 is merged and `gradeItem` of feature 008 marks the type, so T063 and T064 are ordinary tasks. Still to confirm (Tech Lead, before T064): the ticked options are compared by their place in the list, and the corrected version must have the same number of options, as for the other types with options (spec, Assumptions).
+10. **Entry point of a make-up attempt** (found 22 Nov 2026, proposal of 23 Nov 2026). The student's list of feature 007 offers "Start" only while the assessment itself is open; a make-up window after the closing time would give the student no way to start, although the database allows the start. This feature creates such windows, so it extends the list (task T065): an assessment whose own window is closed and whose make-up window for the caller is open is listed as open, with the end of that window. Checked on 1 Dec 2026 against the code of Sprint 2: the gap is real (`toStudentAssessment` takes `state` from `open_at` and `close_at` only), and T065 now names the two functions it changes (D8, last list). The change to StudentAssessment (`makeupUntil`) is a change to the contract of feature 007; its owner agrees it before T065 starts.
+11. **One review period per attempt** (spec, Assumptions; Product Owner; to answer before T010). A student with several attempts of one assessment has a period for each attempt, counted from the first publication of that attempt's result. Today's reading (kept): per attempt, because BR13 speaks of "their own published result" and each attempt has its own result.
+12. **A grading and a regrading at the same moment** (D7 step 2; Tech Lead, with the owner of feature 008; to answer before T031). Proposal kept in D7: the regrading locks the item row and `loadGradingInput` reads the items `FOR SHARE`. The other way would be to accept the gap and let `listForAssessment` show the items whose count of results with the decision is lower than the count of graded attempts.
+13. **Results of a cancelled assessment** (Product Owner; to answer before T033; the same question as open question 14 of feature 009). An assessment that was cancelled after attempts were submitted keeps their results. As written today, a student may still request a review of such a published result and the lecturer may decide it (D3 and D4 do not look at the state of the assessment), while a regrading and an exception answer `assessment_not_published` (D7 step 1, D8 step 1). Kept until feature 009 has its answer.
+14. **Start condition of the code tasks** (tasks.md, "Format"). Decision F10 of 22 Nov 2026 was taken for Sprint 2. tasks.md repeats it for Sprint 3 (SRS version 3, plan task 3.3); to confirm at the Sprint 3 planning.
 
 ## Decisions of 14 Nov 2026
 
@@ -382,6 +408,22 @@ From `Questions_Human.md` (D7 to D14, E1). One answer changes the design, one se
 
 Decisions of the same day in other features that this plan follows:
 
-4. **Multiple answers (C3, C20):** D6, last paragraph; open question 9; tasks marked `(blocked by SCR-1)`.
+4. **Multiple answers (C3, C20):** D6, last paragraph; open question 9; tasks T063 and T064 (no longer blocked since SCR-1 was merged in Sprint 2).
 5. **Number of attempts (C7) and cancelled assessments (C9):** no code here; D8, last two paragraphs, states what they mean for an `extra_attempt` exception and for cancelled attempts.
 6. **Unit tests of the web client (E8):** one Vitest task per story before its client tasks (Test approach; tasks.md).
+
+## Changes of 1 Dec 2026 (Sprint 2 as built)
+
+The plan was read against the code and the database scripts on `main` after Sprint 2 (features 005 to 008 built, SCR-1 merged). No decision D1 to D10 changes its meaning; names and steps are corrected in place.
+
+1. **SCR-1 is merged.** `question_type` has the value `multiple_choice`, the table `response_options` holds the ticked options, and `gradeItem` marks the type. Technical Context, D6 (last paragraph), open question 9 and the tasks T063 and T064 no longer wait.
+2. **The marking rule as built (D6).** The real types are `FrozenKey`, `Answer` and `GradingEntry`. `loadVersionKey` returns `{ key, options }`; `translateAnswer` also translates `selectedOptionIds`. `GradingService.grade` already stores `entry.versionId`, so `grading.service.ts` is not changed; only `grading-input.ts` is (T031).
+3. **How a key is corrected (D6, new paragraph).** With the two endpoints of feature 005 for a new version and its approval; the regrading names an approved version; a retired version cannot be chosen.
+4. **A grading and a regrading at the same moment (D7 step 2, new; open question 12).** The steps of D7 after it moved down by one.
+5. **Notifications and audit rows.** Every `notify` call passes `actorId` (the `NotificationEvent` of feature 006 requires it); every audit row carries `actor_id` and `ip_address` (D10).
+6. **Messages.** `attempts_answers_released` already has a message from feature 007; this feature adds twelve messages, not thirteen (T002).
+7. **Modules.** `attempts.module.ts` already imports `AuthModule`, `PolicyModule` and `NotificationsModule`; `results.module.ts` gets them with T001 of feature 009.
+8. **Exceptions and feature 007 (D8, last list).** The count of extra attempts and the moving timer are built; the entry point of a make-up attempt is not (T065, with the real function names).
+9. **Client (D9).** The routes are written the way the code base writes them: `classRoutes` entries with `visible` as a function; a page inside the class page that is not a tab has `visible: () => false`; `features/attempts/routes.tsx` gets a `classRoutes` export and one line in `app/router.tsx`. The design task is T066 (plan task 3.4).
+10. **Tests.** The factories have the form `createX(db, options)`; the names of features 005 to 008 are the real ones; those of feature 009 are new with its T004.
+11. **Transaction limit.** `PrismaService.transaction` uses the 5-second default of Prisma; noted under "Performance Goals".

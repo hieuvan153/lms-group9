@@ -12,11 +12,11 @@
 
 **Stories**: US-7.5 Read the audit log (Should, 3 points), US-7.6 Back up and restore the data (Should, 2 points). Split inside this feature: stories 1 and 2 below are US-7.5; stories 3 and 4 are US-7.6.
 
-**Use cases / function codes**: UC-23 View audit log (F7.5), UC-24 Back up data, UC-25 Restore data (F7.6). SRS version 1 gives these three use cases as outlines "that the next version of this document completes"; this spec completes them.
+**Use cases / function codes**: Use Case Diagram 3: UC-23 View audit log (F7.5), UC-24 Back up data, UC-25 Restore data (F7.6). The numbers are those of SRS version 1, which gives the three use cases as outlines; their full specifications are in SRS version 3 ([`srs-v3.md`](../../docs/requirements/srs-v3.md), draft of 1 Dec 2026, section 3).
 
 **Business rules**: BR15 (significant permission, publication, enrollment, assessment and result changes are logged with actor and time; nothing is deleted automatically), BR12 (the Admin role alone gives no access to answer keys, student responses or grading). Non-functional: NFR7 (auditability), NFR10 (a backup can be restored to a working system). BR14 (integrity monitoring) was named with this feature but has status "Later" in the business rules: this feature contains nothing for it. Also checked by acceptance criteria of this feature: BR1 (role permissions). The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks.
 
-**Input**: Product backlog (Sprint 3, ranks 8 and 9), SRS version 1 section 3.3 (UC-23 to UC-25), System Architecture sections 6.1 (backup and restore) and 6.2 (audit trail), Database Design (table `audit_logs`, operations notes), the audit rows already written by features 002 to 005.
+**Input**: Product backlog (Sprint 3, ranks 8 and 9), SRS version 1 section 3.3 (UC-23 to UC-25), System Architecture sections 6.1 (backup and restore) and 6.2 (audit trail), Database Design (table `audit_logs`, operations notes), the audit rows already written by features 002 to 007, and the answers of 14 Nov 2026 in `Questions_Human.md` (D20 to D23, E11; summary at the end of this file).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -48,7 +48,7 @@ An Admin opens the audit log and finds who changed what and when. (US-7.5; UC-23
 
 Each change that NFR7 and BR15 name is recorded in the audit log at the moment it is saved, so that the log read in story 1 is complete. (US-7.5; NFR7; Architecture 6.2)
 
-**Why this priority**: The page of story 1 is only useful if no listed change is missing. Features 002 to 006, 009 and 010 write the entries of their own changes; this story checks the whole list in one place and closes the gaps.
+**Why this priority**: The page of story 1 is only useful if no listed change is missing. Features 002 to 007, 009 and 010 write the entries of their own changes; this story checks the whole list in one place and closes the gaps.
 
 **Independent Test**: Run the audit coverage test: it performs each change of the list below once and checks the entry.
 
@@ -69,6 +69,7 @@ The Product Owner confirmed this list as sufficient: no area is added (Decided 1
 - **Withdrawal from approval** (a lecturer takes an exam back while it waits for approval) is added to the Assessments line: it is one more step of the approval of an exam, and every other step of it is already in the list.
 - **Cancelling an assessment** stays one entry, with who, when and why. The attempts in progress that are cancelled as its consequence get no entry of their own: the system cancels them, and they are found through the assessment that the entry names.
 - **Not added**: archiving a question (like an edit of a question, it changes no permission), deadline reminders (notifications that the system creates, not a change of roles, enrollment, publication, assessments or results), announcements and changes of a class's status.
+- **The list says what must have an entry; it does not forbid a further entry.** Feature 005 records who archived a question as an entry of its own (its FR-030), because the question stores the time of archiving but not the person. The Admin reads that entry on the page of story 1 like any other; it holds no question content (AC-012-US1-09, AC-012-US2-04).
 
 **Acceptance Scenarios**:
 
@@ -188,11 +189,12 @@ Restore (US-7.6)
 
 ## Assumptions
 
-- **Entries are written by each feature.** Features 002 to 006, 009 and 010 specify the audit entries of their own changes, written together with the change. This feature adds the page, checks the whole list with one test, and adds the entry wherever a listed change turns out to have none. That every part of the system writes into the audit log is an accepted exception to the architecture and is recorded there. (Decided 14 Nov 2026)
+- **Entries are written by each feature.** Features 002 to 007, 009 and 010 specify the audit entries of their own changes, written together with the change. After Sprint 2 the entries of features 002 to 007 are written; those of the replacement of an assessment (feature 006, story 5), of features 009 and 010 and of this feature are written in Sprint 3. This feature adds the page, checks the whole list with one test, and adds the entry wherever a listed change turns out to have none. That every part of the system writes into the audit log is an accepted exception to the architecture and is recorded there. (Decided 14 Nov 2026)
 - **List of audited changes.** NFR7 names roles, enrollment, publication, assessments and results; Architecture 6.2 adds backups; BR15 adds permission changes. The list in story 2 is this spec's reading of those words, and the Product Owner confirmed it as sufficient (Decided 14 Nov 2026). Sign-in and sign-out, reading of data, saving of answers, automatic submission and grading, uploads of material versions, edits and archiving of questions, announcements, changes of a class's status and deadline reminders are not in it.
-- **Attempts cancelled together with their assessment** get no audit entry of their own; the entry of the cancelled assessment is their record (story 2). The decision on cancelling says nothing about the audit log, so this is an assumption to confirm.
-- **Kind-of-change filter.** "Kind of change" (UC-23) is the kind of record (account, enrollment, assessment, result, …) or the start of the action name.
-- **Network address.** Recorded when the earlier feature that writes the entry has it; not shown as a filter.
+- **Attempts cancelled together with their assessment** get no audit entry of their own; the entry of the cancelled assessment is their record (story 2). Feature 007 is built this way (its plan, approved on 24 Nov 2026), so this is no longer an assumption.
+- **Kind-of-change filter.** "Kind of change" (UC-23) is the kind of record (account, enrollment, assessment, result, …) or the start of the action name. The entries "results published", "responses released" and "correct answers released" are entries about an assessment and are found under that kind, not under "Results"; to confirm.
+- **Network address.** Recorded for every entry made by a signed-in user (FR-009); not shown as a filter. After Sprint 2 the entries about enrollment and teaching assignments do not have it yet; this feature adds it.
+- **Reason of an entry.** The reason is the text the user typed, and the Admin reads it as typed. For a rejected exam, a corrected score, a decided review request and a regrading, that text may speak about a question or an answer. The decision of 14 Nov 2026 on scores (D20) does not cover it, so this is an assumption to confirm.
 - **Backup location.** One folder on the server machine. The copy "off the server machine" of Architecture 6.1 is made by hand by the person who operates the machine; the system does not send backups anywhere. (Decided 14 Nov 2026) That the backup reads the folder of the material files directly is an accepted exception to the architecture and is recorded there. (Decided 14 Nov 2026)
 - **Backups are not removed** by the system; the operator removes old ones by hand when space is needed. (Decided 14 Nov 2026)
 - **Restore is rare and is done by the person who operates the server machine**, who also holds the Admin role in the team's setup. The restore is a written procedure with a script, not a button in the application (Decided 14 Nov 2026; story 4).
@@ -209,3 +211,12 @@ Answered by the Product Owner and the Scrum Master (`Questions_Human.md`, D20 to
 - **D22**: a restore is a written procedure run with a script on the server machine, not a button in the application (story 4).
 - **D23**: a backup is kept until a person removes it by hand, and the copy to another machine is made by hand (FR-022, Assumptions).
 - **E11**: the two exceptions to the architecture are accepted and are recorded as exceptions in `docs/architecture/architecture.md`: every module writes the table `audit_logs`, and the `admin` module reads the folder of the material files for the backup.
+
+## Revision of 1 Dec 2026 (Sprints 1 and 2 as built)
+
+The specification was read against the code of Sprints 1 and 2 and against the database scripts. No acceptance criterion and no requirement changes its text, and no criterion is added.
+
+- The header names SRS version 3 for the use cases UC-23 to UC-25.
+- The entries of features 002 to 007 exist; story 2 and the Assumptions say which entries are still to be written in Sprint 3.
+- Story 2 says that the list does not forbid a further entry, because feature 005 records the archiving of a question.
+- One assumption is settled (attempts cancelled with their assessment). Two are new and to confirm with the Product Owner: the reason of an entry is shown to the Admin as typed, and the "Kind of change" filter offers the kinds of record.

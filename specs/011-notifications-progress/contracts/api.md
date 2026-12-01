@@ -39,7 +39,7 @@ Who may call:
   assessments: AssessmentProgress[] }
 ```
 
-**AssessmentProgress**: `{ id, title, kind: 'practice' | 'assessed', purpose, openAt, closeAt, state: 'submitted' | 'in_progress' | 'missing' | 'upcoming', open: boolean, attemptsUsed: integer, maxAttempts: integer, publishedScore: { marks: number, maxTotal: number } | null }`
+**AssessmentProgress**: `{ id, title, kind: 'practice' | 'assessed', purpose, openAt, closeAt, state: 'submitted' | 'in_progress' | 'missing' | 'upcoming', open: boolean, publishedScore: { marks: number, maxTotal: number } | null }`
 
 **AssessmentParticipation**: `{ assessment: { id, title, kind, openAt, closeAt }, activeStudents: integer, submitted: integer, inProgress: integer, notSubmitted: integer }`
 
@@ -61,13 +61,15 @@ Notes:
 - There is no endpoint that creates a notification: they are created inside other operations (`NotificationsService.notify`, announcements) and, for deadline reminders, by the timer job of this module (plan.md D10; decided 14 Nov 2026, D17).
 - A deadline reminder is an ordinary Notification of these three endpoints: `kind` `'event'`, `eventType` `'deadline_reminder'`, `title` = title of the assessment, `classId` and `classCode` of its class, `entityType` `'assessment'`, `entityId` = assessment id, `payload` `{ "title": "…", "classId": "…", "openAt": "<ISO instant>", "closeAt": "<ISO instant>" }`. It is counted by `unread-count` and marked as read like every other notification.
 - There is no endpoint that marks a notification as unread, marks all as read, or deletes one.
+- `payload` is passed on as it is stored. The keys of every kind, as features 006 and 007 store them today and as features 009 and 010 plan them, are in data-model.md section 3.
+- Paginated answers are the `Page` of feature 001: the list in `data`, `{ total, page, limit }` in `meta`.
 
 ## Announcements (`AnnouncementsController`)
 
 | Method and path | Who | Request | Success | Errors |
 |---|---|---|---|---|
 | GET `/api/classes/:classId/announcements` | Class member | Query: `page`, `limit` | 200 Announcement[], ordered by `publishedAt` descending; `meta` | 403 `not_allowed` |
-| POST `/api/classes/:classId/announcements` | Lecturer of the class | Body: `title` (string, 1–200 characters after trimming), `body` (string, 1–5,000 characters after trimming) | 201 Announcement; one notification for every student with an active enrollment in the class | 403 `not_allowed`; 409 `class_closed` |
+| POST `/api/classes/:classId/announcements` | Lecturer of the class | Body: `title` (string, 1–200 characters after trimming), `body` (string, 1–5,000 characters after trimming) | 201 Announcement; one notification for every student with an active enrollment in the class | 403 `not_allowed`; 409 `class_closed` (message "The class is closed. Nothing can be changed.") |
 
 There is no endpoint that changes or removes an announcement (decided 14 Nov 2026, D18); such a request finds no route (404 `not_found` of feature 001).
 
@@ -85,6 +87,8 @@ Notes:
 - No endpoint of this group returns a mark of another person; `publishedScore` is the caller's own published score. With several attempts it is the score that counts under the score policy of the assessment (the highest for a practice assessment), and `state` is `submitted` from the first submitted attempt on.
 - A cancelled assessment appears in none of the three answers, whatever the state of its attempts.
 - States use the database time of the request.
+- The answer has no number of attempts (removed on 1 Dec 2026): the attempts allowed, used and left of an assessment are in `GET /api/me/assessments` of feature 007, which also counts extra attempts. `state` here is not the `state` there: feature 007 answers `upcoming` (not open yet), `open` or `closed` by the time alone; this endpoint answers whether the student has handed in.
+- `publishedAssessments` and `submittedAssessments` count assessments: they equal the number of entries of `assessments` and the number of those with `state` `submitted`.
 
 Example of `GET /api/me/progress`:
 
@@ -99,13 +103,13 @@ Example of `GET /api/me/progress`:
       "assessments": [
         { "id": "0193…", "title": "Week 3 quiz", "kind": "practice", "purpose": "weekly_quiz",
           "openAt": "2026-12-06T02:00:00.000Z", "closeAt": "2027-01-06T02:00:00.000Z",
-          "state": "upcoming", "open": true, "attemptsUsed": 0, "maxAttempts": 3, "publishedScore": null },
+          "state": "upcoming", "open": true, "publishedScore": null },
         { "id": "0193…", "title": "Week 1 quiz", "kind": "practice", "purpose": "weekly_quiz",
           "openAt": "2026-11-27T02:00:00.000Z", "closeAt": "2026-11-30T02:00:00.000Z",
-          "state": "missing", "open": true, "attemptsUsed": 0, "maxAttempts": 1, "publishedScore": null },
+          "state": "missing", "open": true, "publishedScore": null },
         { "id": "0193…", "title": "Week 2 test", "kind": "assessed", "purpose": "weekly_quiz",
           "openAt": "2026-12-04T02:00:00.000Z", "closeAt": "2026-12-05T02:00:00.000Z",
-          "state": "submitted", "open": true, "attemptsUsed": 1, "maxAttempts": 1,
+          "state": "submitted", "open": true,
           "publishedScore": { "marks": 7, "maxTotal": 10 } }
       ]
     }

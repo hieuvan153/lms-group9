@@ -13,7 +13,7 @@ Only decisions that had a real alternative.
 - **Decision**: `AssessmentReleaseController` and `AssessmentReleaseService` in module `assessments`, although US-5.4 belongs to plan task 3.6 (results).
 - **Rationale**: the release columns are in the table `assessments`, and the architecture lets only the owner module write a table. `results` may not import `assessments` directly either (Architecture 3.3 lists `attempts`, `notifications`, `auth`, `policy`, `prisma`). Class Diagram 2 already gives the operation to the class `Assessment` (`releaseAnswers()`).
 - **Alternatives considered**: an update of `assessments` from `ResultsService`: breaks "each table is written by one module"; adding the two operations to `AssessmentsService` of feature 006: that file is already large and belongs to another sprint's work; two new files keep the change surgical.
-- **Confirmed** by the Tech Lead on 14 Nov 2026 (`Questions_Human.md` E12).
+- **Confirmed** by the Tech Lead on 14 Nov 2026 (`Questions_Human.md` E12). As built in Sprint 2, module `assessments` already works this way: `AssessmentApprovalsController` and `AssessmentApprovalsService` are separate files that reuse `AssessmentsService` for the access check and `auditAssessment` for the audit row; the two release files follow them.
 
 ## 3. How the publication is written
 
@@ -32,7 +32,7 @@ Only decisions that had a real alternative.
 - **Decision**: correct answers of choice questions are returned as the `position` of the correct option of the marking version, and the student's choice as the `position` of the selected option.
 - **Rationale**: after a regrade (feature 010) the marking version is another question version with its own option rows; option ids of the two versions differ, positions are what they share. The client highlights the option at that position in the delivered question.
 - **Alternatives considered**: returning the option id of the marking version: it does not exist among the delivered options after a regrade; returning the corrected version's whole option list: the student would see a question text that was not the one delivered (BR19: the delivered content stays).
-- **After the decisions of 14 Nov 2026**: positions also fit the two new facts. The attempt shows questions and options in a shuffled order (C18), but the review uses the stored order, so `position` means the same for every reader. A multiple-answer question (C3, after SCR-1) is shown with arrays of positions for the ticked and the correct options.
+- **After the decisions of 14 Nov 2026**: positions also fit the two new facts. The attempt shows questions and options in a shuffled order (C18), but the review uses the stored order, so `position` means the same for every reader. A multiple-answer question (C3; the type exists since the schema change SCR-1 was merged in Sprint 2) is shown with arrays of positions for the ticked and the correct options.
 
 ## 6. Scope of the export
 
@@ -43,7 +43,7 @@ Only decisions that had a real alternative.
 ## 7. Test data without the endpoints of features 007 and 008
 
 - **Decision**: `createSubmittedAttempt` and `createResult` in `backend/test/helpers/factories.ts` insert attempts, responses, results and item marks directly, in the order the triggers require; the seed gets AS3 with two submitted attempts and their first results the same way.
-- **Rationale**: this feature can be built and tested while 007 and 008 are still in work, and its tests do not break when those endpoints change. The database rules (`attempts_guard`, `responses_guard`, `results_guard`, `results_marks_consistent`) still check every inserted row.
+- **Rationale**: the tests of this feature do not break when the endpoints of 007 and 008 change, and a test can build any state (a cancelled attempt with a result, two versions, an attempt in progress) in a few lines. Features 007 and 008 are built since Sprint 2 and brought factories of the same kind (`createAttempt`, `createResponse`, `finalizeAttemptRow`); `createSubmittedAttempt` composes them and `createResult` adds the result rows. The database rules (`attempts_guard`, `responses_guard`, `results_guard`, `results_marks_consistent`) still check every inserted row.
 - **Alternatives considered**: driving the tests through start, save and submit of feature 007: slower, and it couples every result test to the exam screens' API.
 
 ## 8. Results of cancelled attempts

@@ -2,11 +2,11 @@
 
 Accounts are those of the seed: `admin@lms.test` (A1), `l1@lms.test` (L1, responsible lecturer of class `SE101-A`), `l2@lms.test` (L2, supporting), `l3@lms.test` (L3, no class), `s1@lms.test` (S1) and `s2@lms.test` (S2), both enrolled in `SE101-A`, `s3@lms.test` (S3, not enrolled). All use the password `SEED_PASSWORD` of `.env`. The site is `https://localhost`.
 
-Seed rows used (data-model.md section 7): the assessed quiz AS3 "Week 2 test" (maximum 10, closed two days ago) with the submitted attempts AT1 of S1 (4 + 0 + 3 = 7) and AT2 of S2 (0 + 3 + 0 = 3), both results unpublished, nothing released. AS1 "Week 3 quiz" (feature 006) is an open practice quiz without attempts.
+Seed rows used (data-model.md section 7): the assessed quiz AS3 "Week 2 test" (maximum 10, closed two days ago) with the submitted attempts AT1 of S1 (4 + 0 + 3 = 7) and AT2 of S2 (0 + 3 + 0 = 3), both results unpublished, nothing released. AS1 "Week 3 quiz" (feature 006) is an open practice quiz without attempts (3 attempts, maximum 5). AS3 and its attempts and results are added to the seed by task T003 of this feature; the seed of Sprint 2 does not have them. Checked against the seed on 1 Dec 2026.
 
 ## Prerequisites
 
-1. Features 001 to 008 are running (`docker compose up -d --build`), with `OIDC_STUB=true` and `ALLOW_TEST_ACCOUNTS=true`. Features 011 (the "Notifications" page) and 012 (the "Audit log" page) make steps B4 and B5 visible in the browser; without them use the `psql` lines given there.
+1. Features 001 to 008 are running (`docker compose up -d --build`), with `OIDC_STUB=true` and `ALLOW_TEST_ACCOUNTS=true`, and with `GRADING_INTERVAL_MS` at its default of 10000 (part F needs the grading job of feature 008; 0 switches it off). Features 011 (the "Notifications" page) and 012 (the "Audit log" page) make steps B4 and B5 visible in the browser; without them use the `psql` lines given there.
 2. Reset and reload the seed (quickstart of feature 001, part B step 7).
 3. Use two browsers (or one normal and one private window) for a lecturer and a student at the same time.
 
@@ -73,7 +73,7 @@ The seed has no student with two attempts and no cancelled attempt, so this part
 
 | # | Step | Expected result |
 |---|---|---|
-| 1 | As `s1@lms.test`: take "Week 3 quiz" twice (feature 007): submit the first attempt without answering, answer at least one question correctly in the second; wait half a minute for the grading | Two submitted attempts |
+| 1 | As `s1@lms.test`: take "Week 3 quiz" twice (feature 007): submit the first attempt without answering, answer at least one question correctly in the second; wait up to a minute for the grading (feature 008 grades within 60 seconds) | Two submitted attempts |
 | 2 | As `l1@lms.test`: class `SE101-A` → "Results" → "Week 3 quiz" | Two lines for Student One: attempt 1 "0 / 5" without "Counts"; attempt 2 with its marks (call them n) and "Counts". Figures: 1 student, average, highest and lowest all n |
 | 3 | "Publish results"; as S1: "My results" | Both attempts of "Week 3 quiz" are listed; "Counts" stands on attempt 2 |
 | 4 | As L1: "Export to Excel" and open the file | The cell of Student One under "Week 3 quiz (max 5)" holds n, the highest published score; the cell of Student Two is empty |

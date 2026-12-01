@@ -2,7 +2,7 @@
 
 Accounts are those of the seed: `admin@lms.test` (A1), `l1@lms.test` (L1, responsible lecturer of class `SE101-A`), `l2@lms.test` (L2, supporting), `l3@lms.test` (L3, no class), `s1@lms.test` (S1) and `s2@lms.test` (S2), both enrolled in `SE101-A`. All use the password `SEED_PASSWORD` of `.env`. The site is `https://localhost`.
 
-Seed rows used: AS3 "Week 2 test" (assessed, maximum 10, closed two days ago) with the submitted attempts AT1 of S1 (4 + 0 + 3 = 7) and AT2 of S2 (0 + 3 + 0 = 3; S2 answered question 3 with "stand up", which version 1 of the question does not accept); question Q3 version 2, approved, which accepts "stand up"; AS1 "Week 3 quiz" (practice, open, 20 minutes, 3 attempts).
+Seed rows used: AS3 "Week 2 test" (assessed, maximum 10, 30 minutes, one attempt, closed two days ago) with the submitted attempts AT1 of S1 (4 + 0 + 3 = 7) and AT2 of S2 (0 + 3 + 0 = 3; S2 answered question 3 with "stand up", which version 1 of the question does not accept), both added by feature 009; question Q3 version 2, approved, which accepts "stand up" (added by this feature, T003); AS1 "Week 3 quiz" (practice, open, 20 minutes, 3 attempts; in the seed since feature 006).
 
 ## Prerequisites
 
@@ -70,10 +70,10 @@ Reload the seed and publish the results of "Week 2 test" (prerequisites 2 and 3)
 | 4 | As L1: "Results" → "Week 3 quiz" → "Cancel attempt" on Student One's attempt, reason "Started by mistake on a shared computer." | The confirmation says "The attempt still counts as used. A retake needs an extra attempt." After confirming, the attempt shows "Cancelled". `… psql … -c "select count(*) from results where status = 'cancelled'"` answers 0: the cancellation is kept on the attempt only |
 | 5 | As S1: try to save an answer | Refused; the exam screen says the attempt was cancelled. On the assessment page, 1 of 3 attempts is used (the cancelled one counts) |
 | 6 | As L1: "Cancel attempt" on the same attempt again (direct `POST`) | 409 `exception_attempts_state` |
-| 7 | Make-up sitting: as `s2@lms.test` try to start "Week 2 test" | Refused: the test closed two days ago and S2 has used the one attempt |
+| 7 | Make-up sitting: as `s2@lms.test` open "Assessments" | "Week 2 test" is listed as closed, 1 allowed · 1 used · 0 left, without "Start": the test closed two days ago and S2 has used the one attempt. A direct `POST /api/assessments/<id of AS3>/attempts` answers 409 `attempts_limit` |
 | 8 | As L1: "Results" → "Week 2 test" → "Exceptions" → "Record exception": type "Extra attempt", student code `20260002`, score rule "Latest", no window, reason "Medical certificate." | Refused: "The assessment is closed. An extra attempt needs its own time window." |
 | 9 | The same with a window from now until two hours from now, and "replaces attempt 1" | Listed: Extra attempt, Student Two, the window, Latest, attempt 1 |
-| 10 | As S2: start "Week 2 test" | The attempt starts (attempt 2); its deadline is 30 minutes from now. As S1: starting "Week 2 test" is still refused |
+| 10 | As S2: "Assessments" | "Week 2 test" is listed as open with "Make-up attempt until <end of the window>", 2 allowed · 1 used · 1 left. "Start": the attempt starts (attempt 2); its deadline is 30 minutes from now. As S1: "Week 2 test" is still closed and has no "Start" |
 | 11 | As L1: "Results" → "Week 2 test" | Student Two's attempt 1 is marked "Replaced" and no longer "Counts"; attempt 2 is "In progress" |
 | 12 | As L1: `POST /api/assessments/<id of AS3>/release-answers` (feature 009) | 409 `assessments_answers_sittings_open`: the make-up window has not ended |
 | 13 | As L1: record a time extension with student code `99999999` | Refused: "No student with this code is enrolled in the class." |

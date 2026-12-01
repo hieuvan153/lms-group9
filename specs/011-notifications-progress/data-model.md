@@ -1,12 +1,12 @@
 # Data Model: Notifications and progress
 
-No table, column, constraint, trigger or view is added or changed. Names are those of `database/01_schema.sql`, `02_business_rules.sql` and `03_views.sql`.
+No table, column, constraint, trigger or view is added or changed. Names are those of `database/01_schema.sql`, `02_business_rules.sql` and `03_views.sql`. Revised on 1 Dec 2026 against the scripts and the code on `main` after Sprint 2.
 
 ## 1. Enum used
 
 | Enum | Values | Used by this feature |
 |---|---|---|
-| `notification_event_type` | `material_update`, `assessment_change`, `deadline_reminder`, `submission_confirmed`, `result_published`, `result_corrected`, `review_decision`, `exception_decision` | creates `material_update` and `deadline_reminder` (decided 14 Nov 2026, D17); displays all |
+| `notification_event_type` | `material_update`, `assessment_change`, `deadline_reminder`, `submission_confirmed`, `result_published`, `result_corrected`, `review_decision`, `exception_decision` | creates `material_update` and `deadline_reminder` (decided 14 Nov 2026, D17); displays all. Written on `main` today: `assessment_change` (feature 006, feature 007 for BR23) and `submission_confirmed` (feature 007). The other six have no writer yet: two are written by this feature, `result_published` by feature 009, `result_corrected`, `review_decision` and `exception_decision` by feature 010. No event of BR20 lacks a value: an announcement is not an event (it has its own table), and the BR23 record uses `assessment_change` |
 | `enrollment_status` | `active`, `suspended`, `withdrawn`, `completed` | recipients and progress: `active` only |
 | `attempt_status` | `in_progress`, `submitted`, `auto_submitted`, `cancelled` | progress states |
 | `assessment_status` | `draft`, `pending_approval`, `approved`, `published`, `cancelled` | progress and participation: `published` only |
@@ -26,7 +26,7 @@ No table, column, constraint, trigger or view is added or changed. Names are tho
 | `published_at` | timestamptz, NULL | `DbClock.now()` at posting (never NULL for rows of this feature) |
 | `created_at`, `updated_at` | timestamptz, default `now()` | database defaults |
 
-Trigger `announcements_immutable`: `class_id`, `author_id` cannot change. Index `ix_announcements_class (class_id, published_at DESC)`. This feature never updates or deletes a row.
+Trigger `announcements_immutable`: `class_id`, `author_id` cannot change. Index `ix_announcements_class (class_id, published_at DESC)`. This feature never updates or deletes a row. No trigger refuses an announcement in a closed class; the application refuses it (plan.md D6 and Complexity Tracking).
 
 ### `notification_events` (through `NotificationsService.notify`)
 
@@ -50,7 +50,7 @@ Trigger `announcements_immutable`: `class_id`, `author_id` cannot change. Index 
 | `event_id` | uuid → `notification_events`, NULL | set for an event |
 | `created_at` | timestamptz, default `now()` | database |
 | `delivered_at` | timestamptz, NULL | not used (channel outside the application) |
-| `read_at` | timestamptz, NULL | `DbClock.now()` by "mark as read"; the only column this feature updates |
+| `read_at` | timestamptz, NULL | `now()` in the update statement of "mark as read" (plan.md D5), so that it is never before `created_at`; the only column this feature updates |
 
 Constraints and triggers:
 
@@ -70,19 +70,21 @@ Who creates which event, with which values, and what the client shows (`notifica
 | Source | Created by | `entity_type` / `entity_id` | `payload` (besides `title`, `classId`) | Recipients | Sentence | Target |
 |---|---|---|---|---|---|---|
 | announcement | 011 `AnnouncementsService.post` | – (`announcement_id`) | – | active students of the class | "Announcement: <title>" | `/classes/<classId>/announcements` |
-| `material_update` | 011, inside `MaterialsService.publish` and `switchVersion` (feature 004) | `material_publication` / publication id | `change`: `published` or `version_switched`; `title` = material title | active students of the class | "New material: <title>" or "Material updated: <title>" | `/classes/<classId>/materials` |
-| `assessment_change` | 006 `AssessmentsService.publish`, `cancel` | `assessment` / assessment id | `change`: `published` or `cancelled`; `openAt`, `closeAt`, `replacesAssessmentId` for a publication | active students of the class | "New assessment: <title>" or "Assessment cancelled: <title>" | `/classes/<classId>` |
-| `submission_confirmed` | 007 (`afterFinalize`, on submission and on automatic submission) | `attempt` / attempt id | `assessmentId`, `submittedAt`, `automatic` | the student of the attempt | "Submission received: <title>" (with "submitted automatically at the deadline" when `automatic`) | `/my-progress` |
-| `assessment_change` with `change` = `enrollment_changed_during_attempt` | 007 (`afterFinalize`, BR23) | `attempt` / attempt id | `change`, `assessmentId`, `studentId`, `attemptNo`, `enrollmentStatus` | the responsible lecturer of the class | "A student's enrollment changed during an attempt: <title>" | `/classes/<classId>` |
-| `result_published` | 009 | `assessment` / assessment id | – | students whose result was published | "Results published: <title>" | `/my-results` |
-| `result_corrected` | 010 | `attempt` / attempt id | `assessmentId`, `attemptId`, `cause`: `review` or `regrade` | the student of the attempt | "Your result was corrected: <title>" | `/my-results/<attemptId>` |
-| `review_decision` | 010 | `review_request` / request id | `attemptId`, `decision`: `accepted` or `rejected` | the student who asked | "Your review request was accepted: <title>" or "… was rejected: <title>" | `/my-results/<attemptId>` |
-| `exception_decision` | 010 | `assessment_exception` / exception id | `assessmentId`, `exceptionType`, and `extraMinutes` or `effectiveFrom`, `effectiveUntil` | the student of the enrollment | "A time extension was recorded for you: <title>", "An extra attempt was granted to you: <title>", "Your attempt was cancelled: <title>" | `/classes/<classId>` |
+| `material_update` | 011, inside `MaterialsService.publish` (its `publishInTransaction`) and `switchVersion` (feature 004); `actor_id` = the lecturer | `material_publication` / publication id | `change`: `published` or `version_switched`; `title` = material title | active students of the class | "New material: <title>" or "Material updated: <title>" | `/classes/<classId>/materials` |
+| `assessment_change` | 006 `AssessmentsService.publish`, and `cancel` when the assessment was published; `actor_id` = the lecturer | `assessment` / assessment id | `change`: `published` or `cancelled`; for a publication also `openAt`, `closeAt` (ISO instant or null) and `replacesAssessmentId` (id or null) | active students of the class | "New assessment: <title>" or "Assessment cancelled: <title>" | `/classes/<classId>` |
+| `submission_confirmed` | 007 (`AttemptsService.afterFinalize`, on submission and on automatic submission); `actor_id` = the student, NULL for the job | `attempt` / attempt id | `assessmentId`, `submittedAt` (ISO instant), `automatic` (boolean) | the student of the attempt | "Submission received: <title>" (with "submitted automatically at the deadline" when `automatic`) | `/my-progress` |
+| `assessment_change` with `change` = `enrollment_changed_during_attempt` | 007 (`AttemptsService.recordInactiveEnrollment`, BR23); `actor_id` NULL | `attempt` / attempt id | `change`, `assessmentId`, `studentId`, `attemptNo`, `enrollmentStatus` | the current responsible lecturer of the class; nobody when the class has none | "A student's enrollment changed during an attempt: <title>" | `/classes/<classId>` |
+| `result_published` | 009 (not built yet) | `assessment` / assessment id | – | students whose result was published by that action; a release of responses or answers notifies nobody | "Results published: <title>" | `/my-results` |
+| `result_corrected` | 010 (not built yet) | `attempt` / attempt id | `assessmentId`, `attemptId`, `cause`: `regrade` (feature 010 writes this event for a regrading only; an accepted review request notifies with `review_decision`) | the student of the attempt | "Your result was corrected: <title>" | `/my-results/<attemptId>` |
+| `review_decision` | 010 (not built yet) | `review_request` / request id | `attemptId`, `decision`: `accepted` or `rejected` | the student who asked | "Your review request was accepted: <title>" or "… was rejected: <title>" | `/my-results/<attemptId>` |
+| `exception_decision` | 010 (not built yet) | `assessment_exception` / exception id | `assessmentId`, `exceptionType`, and `extraMinutes` or `effectiveFrom`, `effectiveUntil` | the student of the enrollment | "A time extension was recorded for you: <title>", "An extra attempt was granted to you: <title>", "Your attempt was cancelled: <title>" | `/classes/<classId>` |
 | `deadline_reminder` | 011 `NotificationsService.createDeadlineReminders`, called by `DeadlineReminderJob` every 5 minutes (plan.md D10); `actor_id` NULL | `assessment` / assessment id | `openAt`, `closeAt` | students with an active enrollment in the class of the assessment and no attempt of it with status `submitted` or `auto_submitted`, when the event is created | "Deadline reminder: <title> closes at <closeAt>" (time in the browser's time zone) | `/classes/<classId>` |
 
 At most one `deadline_reminder` event exists per assessment (section 5).
 
-Features 009 and 010 take their rows of this table from here; features 006 and 007 are quoted from their plans.
+The rows of features 006 and 007 are quoted from their code as it is on `main` (`backend/src/assessments/assessments.service.ts`, `backend/src/attempts/attempts.service.ts`); a notification stored today has exactly these values. The rows of features 009 and 010 are quoted from their plans; when one of those plans changes a payload, its row here and its case in `notification-text.test.ts` change with it. Events that create no notification, on purpose: a step of the exam approval (feature 006), a new review request for the lecturer (decision D9 of 14 Nov 2026), a release of responses or answers (D5), an attempt cancelled with its assessment (decision F8 of 22 Nov 2026).
+
+For a student the target `/classes/<classId>` shows the materials and the announcements of the class, not its assessments; plan.md, open question 12, asks whether the three kinds about an assessment should open `/my-assessments` instead.
 
 ## 4. Tables and views read
 
@@ -130,6 +132,8 @@ When the conditions give at least one recipient, one event and one notification 
 Read state of a notification: `read_at IS NULL` (unread) → set once (read). It is never cleared.
 
 ## 6. Seed rows added (after the rows of features 005 and 006, in the same transaction)
+
+The seed on `main` has two assessments, AS1 "Week 3 quiz" (published) and AS2 "Midterm exam" (draft), and no announcement and no notification. In `database/seed/seed-data.json` an assessment gives its times as `openInDays` and `closeInDays`; AS4 uses −10 and −7.
 
 | Table | Rows |
 |---|---|

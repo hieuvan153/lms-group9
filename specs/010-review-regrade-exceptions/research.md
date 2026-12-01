@@ -22,7 +22,7 @@ Only decisions that had a real alternative.
 
 ## 4. Comparing the answer of a choice question with a corrected version
 
-- **Decision**: by the position of the option: `translateAnswer` replaces the selected option by the corrected version's option at the same position, and `gradeItem` of feature 008 then marks it unchanged. The corrected version must have the same question type and the same number of options (`regrade_version_mismatch` otherwise). The same holds for every ticked option of a `multiple_choice` answer, once that type exists (SCR-1 in `specs/005-question-bank/plan.md`).
+- **Decision**: by the position of the option: `translateAnswer` replaces the selected option by the corrected version's option at the same position, and `gradeItem` of feature 008 then marks it unchanged. The corrected version must have the same question type and the same number of options (`regrade_version_mismatch` otherwise). The same holds for every ticked option of a `multiple_choice` answer (the type exists since SCR-1 of `specs/005-question-bank/plan.md` was merged in Sprint 2).
 - **Rationale**: a response stores the id of an option of the delivered version; a new version has option rows of its own, so ids never match. A key correction changes which option is right, not the order of the options that the students saw.
 - **Alternatives considered**: matching options by their text: a corrected typo in an option would break the match; re-linking responses to the new options: responses are the student's record and must not change (BR19: the delivered content stays).
 
@@ -55,3 +55,9 @@ Only decisions that had a real alternative.
 - **Decision** (14 Nov 2026, question E1, option A): a cancellation changes `attempts.status` only. No code writes `results.status = 'cancelled'`; the `results` module takes "cancelled" from the attempt when it reads, and this feature refuses a review request, a correction and a regrade for the result of a cancelled attempt.
 - **Rationale**: `ExceptionsService` is in module `attempts`, which may not call or write `results` (dependencies run `results` → `attempts`). Every reader already has the attempt at hand, and the score views leave cancelled attempts out, so a result row with the state `cancelled` would show nothing new to a user.
 - **Alternatives considered**: a job in `results` that writes the state after a cancellation: a second copy of a fact the attempt already holds, and a delay in which the two disagree; letting `attempts` call `results`: turns the dependency rule of the architecture around for one status value.
+
+## 10. A grading and a regrading at the same moment (added 1 Dec 2026)
+
+- **Decision** (proposal, plan.md open question 12): the regrading locks the row of the item (`FOR UPDATE`), and the first grading reads the items of the assessment `FOR SHARE` before it reads the regrading decisions.
+- **Rationale**: the grading job of feature 008 marks finalized attempts every few seconds, in a transaction of its own. Without a lock it can read "no decision" while the regrading is open and commit version 1 with the old key after the regrading has looked for results; that attempt would then carry the wrong key and no new version, against FR-014 and FR-015. With the lock one of the two always sees the other.
+- **Alternatives considered**: no lock, and a count on the regrade page that shows attempts without the decision: the lecturer would have to notice and no operation could repair it, because the same version cannot be chosen twice; a second pass of the regrading after its commit: a second transaction and still a gap between the two.
