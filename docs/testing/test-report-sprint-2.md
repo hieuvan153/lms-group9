@@ -65,8 +65,8 @@ B2 and B3 of Sprint 1 were not seen again.
 ## Retests after the initial run
 
 These checks are separate from the initial-run totals above. The initial E2E harness was
-`4a2cd602e46b461d9292e3624dccea806cb26495`; the retests use the PR #40 harness at
-`f05b470773dee3e39884dd618d35c68fe4287b91`.
+`4a2cd602e46b461d9292e3624dccea806cb26495`; the retests use the PR #40 harness, earlier at
+`f05b470773dee3e39884dd618d35c68fe4287b91` and finally at `ddd4d7e` for the CI browser matrix.
 
 | Area | Retest evidence | Status |
 |---|---|---|
@@ -77,22 +77,26 @@ These checks are separate from the initial-run totals above. The initial E2E har
 | Full Google Chrome suite | 87 passed, 3 intentionally skipped, 0 failed. This repeat run also passed the publish journey that failed during the earlier run with `net::ERR_NETWORK_CHANGED` | Pass |
 | Full Firefox suite | 87 passed, 3 intentionally skipped, 0 failed on 1 Dec; the skips are the two documented Sprint 3 `fixme` cases and the opt-in load test | Pass |
 | T-UI-1 on Google Chrome | At 1366 × 768 the remaining time and save status stayed visible; saved answers returned after reload in 1.4 seconds, within the 5-second limit | Pass |
-| Edge on the updated harness | To be verified by the PR #40 CI browser matrix | Pending |
+| Full CI browser matrix (Chrome, Edge, Firefox) | PR #40 CI run 46548804511 at `ddd4d7e`: the `chrome`, `edge` and `firefox` projects each passed 87, skipped 3 and failed 0; the protected `CI passed` check succeeded | Pass |
+| Edge on the updated harness | The `edge` project of the CI matrix above passed 87, skipped 3, failed 0, so T-UI-1 and the cancellation receipt run on Edge too | Pass |
 
 The full Chromium run is evidence for Chromium only; it does not substitute for Google Chrome,
-Edge or Firefox. The local Chrome, Firefox and Chromium suites passed; Edge remains unverified.
-The first PR #40 CI matrix attempt failed during Playwright browser installation because
-Playwright 1.56.1 does not support ffmpeg on the `ubuntu-26.04` runner image, before any
-browser journey ran. The PR #40 workflow is now pinned to `ubuntu-24.04`; the fresh matrix
-run is pending.
-T-REG-1 and full T-UI-1 browser-matrix verification remain pending until that run passes.
+Edge or Firefox. The local Chrome, Firefox and Chromium suites passed, and the CI browser matrix
+now covers Edge as well. Two causes of the earlier red matrix are fixed. The first attempt failed
+during Playwright browser installation because Playwright 1.56.1 does not support ffmpeg on the
+`ubuntu-26.04` runner image, before any browser journey ran; the workflow is pinned to
+`ubuntu-24.04`. A second attempt then reached the journeys but failed only on the `T-FLOW-3`
+cancellation receipt, where the sentence "This assessment was cancelled." matched three elements
+while the exam workspace was still shown; the assertion is now scoped to the receipt. With both
+fixes the matrix passes on Chrome, Edge and Firefox.
+T-REG-1 and the full T-UI-1 browser-matrix verification are satisfied by that passing run.
 
 ## Findings on the test plan and the quickstarts
 
 1. **T-BR7-1** names the save status "Saving", then "Saved". The BR case was run through the API (the answer is stored and is there after a reload). The status on the screen was checked by T-FLOW-1, T-NFR2-1 and T-UI-1, which wait for "Saved" after each answer.
 2. **T-NFR3-1**: the banner "Time is up. Your saved answers are being submitted." is shown only while the submission runs, often for less than a second, before the confirmation "Submitted automatically". Both the banner and the disabled inputs were seen in both browsers. A person may not notice the banner; this is a remark, not a bug.
 3. **Quickstart 006, part C step 11** expects the message "The exam window has not been recorded by an administrator." when L1 publishes. The screen disables "Publish" instead while the readiness list misses "Exam window", so the message is never shown. The journey marks the step `fixme`. The quickstart should say that "Publish" is disabled.
-4. **T-UI-1** names Chrome, Edge and Firefox. The initial run covered Chromium and Firefox only; Edge was not run. PR #40 now adds actual Chrome, Edge (`channel: 'msedge'`) and Firefox projects plus a CI browser matrix; their full CI retest is recorded separately.
+4. **T-UI-1** names Chrome, Edge and Firefox. The initial run covered Chromium and Firefox only (Edge was not run). PR #40 now adds actual Chrome, Edge (`channel: 'msedge'`) and Firefox projects plus a CI browser matrix; that matrix passed on all three browsers (see the retest section).
 5. **Environment**: the original Compose setup did not pass `.env`'s `NODE_ENV` through to the API, so the test run needed an external override. PR #40 now passes `NODE_ENV` through while retaining production as the default.
 
 ## Environment
