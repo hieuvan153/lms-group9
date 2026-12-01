@@ -6,7 +6,7 @@ For a developer or the tester. Contract: [contracts/api.md](contracts/api.md). S
 
 1. Features 001 to 003 and 005 are running (`docker compose up -d --build`), with `OIDC_STUB=true` and `ALLOW_TEST_ACCOUNTS=true`.
 2. Reset and reload the seed (quickstart of feature 001, part B step 7). Class `SE101-A`: L1 responsible, L2 supporting, S1 and S2 enrolled. L3 is the lead lecturer of the subject group and teaches no class. Bank QB1: L1 manage, L2 author; Q1 to Q3 approved. Assessments: AS1 "Week 3 quiz" (published), AS2 "Midterm exam" (draft with Q1 and Q2, no times, no window).
-3. Run the parts in order. Dates below are examples: choose dates after today.
+3. Run the parts in order. Dates below are examples: choose dates after today. Part D steps 2 to 4 need story 5 ("Replace"), which is built in Sprint 3 (plan task 3.6); until then step 7 cancels the published "Week 4 quiz" itself and step 8 shows no row `assessment.replace` (state on 1 Dec 2026).
 
 ## A. Build a draft (US-3.4)
 
@@ -55,7 +55,7 @@ Sign in as `l2@lms.test`.
 | 8 | "Reject" with the reason "Add a question on Scrum events." | The request is Rejected with the reason |
 | 9 | As L2 open "Midterm exam" | State Draft; the history shows the rejection with its reason. Add Q3 with 5 marks; "Submit for approval" again |
 | 10 | As L3: "Approve" the new request | State "Approved"; the history shows two requests: rejected, approved |
-| 11 | As L1: "Publish" | Refused: "The exam window has not been recorded by an administrator." |
+| 11 | As L1 open "Midterm exam" and look at "Publish" and the list "Before publishing". Then, with the developer tools as L1: `POST /api/assessments/<id>/publish` with the CSRF header | "Publish" is disabled and the list shows "Exam window" as missing. The request is answered 409 `ck_assessments_exam_window`: "The exam window has not been recorded by an administrator." |
 | 12 | As `admin@lms.test`: menu "Exam windows" → class `SE101-A` | "Midterm exam" with its times and no window; no question is shown anywhere on the page |
 | 13 | "Record window": 10 Dec 09:30 to 12:00 | Refused: "The opening and closing times must lie inside the exam window." |
 | 14 | "Record window": 10 Dec 08:00 to 12:00 | Saved, "Recorded by Admin One" |

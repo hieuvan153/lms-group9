@@ -6,7 +6,7 @@ For a developer or the tester. Contract: [contracts/api.md](contracts/api.md). S
 
 1. Features 001 to 003 are running (`docker compose up -d --build`), with `OIDC_STUB=true` and `ALLOW_TEST_ACCOUNTS=true`.
 2. Reset and reload the seed (quickstart of feature 001, part B step 7). The seed now contains the bank "SE101 question bank" (QB1) with L1 = manage, L2 = author, three approved questions (Q1 to Q3, written by L2, approved by L1) and two drafts (Q4 by L2, Q5 by L1).
-3. Run the parts in order. Parts A to F work on the present database. Part G needs the schema change SCR-1 (plan.md, "Schema change request") and the tasks T061 to T067.
+3. Run the parts in order. Parts A to F work on the present database. Part G needs the schema change SCR-1 (plan.md, "Schema change request") and the tasks T061 to T067. Parts D and F need stories 4 and 5, which are built in Sprint 3 (plan task 3.8); after Sprint 2 the page has no "Retire" and no "Archive" (state on 1 Dec 2026).
 
 ## A. Bank and access (US-3.1)
 
