@@ -53,6 +53,7 @@ Decisions:
 
 - 14 Nov 2026: the lecturer can reorder the questions of a draft assessment; students see the questions and the answer options in a shuffled order.
 - 14 Nov 2026: cancelling a published assessment also cancels its attempts in progress; publishing a replacement cancels the original in the same step.
+- 22 Nov 2026: a replacement starts with the questions of the original whose version is still approved. A question whose version was retired since is left out and reported. A question that was archived since is still copied.
 
 ### BR5 Assessment timing
 
@@ -102,6 +103,14 @@ AI-generated questions, suggested grades and feedback cannot take effect without
 
 A new result is not visible to the student until the responsible lecturer publishes it. Students see only their own published results. Publishing marks, releasing the student's responses and releasing answer-revealing feedback are separate actions. Answers of an assessed assessment are released only after every sitting of it has closed, including make-up and extended attempts.
 
+Decisions:
+
+- 14 Nov 2026: with published marks only, the student sees the total; the mark of each question appears with the released answers.
+- 14 Nov 2026: a practice quiz is published by the responsible lecturer like every other assessment; the exported file holds published scores only.
+- 14 Nov 2026: reviewing results before publication is reading; there is no step "mark as reviewed".
+- 14 Nov 2026: a lecturer of the class reads the answer keys of the class's assessments without a permission on the question bank.
+- In a closed class no result is published and nothing is released (see the decision under BR16).
+
 ### BR11 Grade changes
 
 **Status**: MVP
@@ -113,6 +122,10 @@ Only the responsible lecturer authorizes a score correction. A correction create
 **Status**: MVP
 
 Students cannot view other students' answers, grades or progress. Staff access to student work is limited to assigned classes. The Admin role alone gives no access to answer keys, student responses or grading.
+
+Decisions:
+
+- 14 Nov 2026: an Admin does not see old and new scores in the audit log (see BR15).
 
 ### BR13 Result review requests
 
@@ -136,6 +149,12 @@ Suspicious exam activity can be flagged for review but never triggers an automat
 
 Significant permission, publication, enrollment, assessment and result changes are logged with actor and time. Academic records are retired or archived, never hard-deleted. The MVP deletes nothing automatically; the retention period is left to university policy.
 
+Decisions:
+
+- 14 Nov 2026: the list of audited changes in `specs/012-audit-backup/spec.md` (story 2) is sufficient; announcements and changes of a class's status are not audited.
+- 14 Nov 2026: an audit entry about a result holds identifiers and version numbers only; old and new scores stay in the result history.
+- 14 Nov 2026: a restore is a written procedure run with a script on the server machine, not a function of the application. A backup is kept until a person removes it by hand; the copy to another machine is made by hand.
+
 ### BR16 Responsible lecturer
 
 **Status**: MVP
@@ -145,6 +164,7 @@ An active class has at least one teaching assignment and exactly one responsible
 Decisions:
 
 - 13 Nov 2026: a closed class is read-only for everything new: no roster is imported, no material is published or switched to another version, no assessment or result is published and no answers are released in it. What was published before stays readable. Review requests within the review period, score corrections and regrading stay possible. The responsible lecturer therefore publishes before the class is closed.
+- 22 Nov 2026: the decision of 13 Nov 2026 is also the rule behind two refusals of feature 011: no class announcement is posted and no deadline reminder is created in a closed class.
 
 ### BR17 Question banks and versions
 
@@ -155,6 +175,7 @@ A question bank belongs to one course; access is an explicit grant to a lecturer
 Decisions:
 
 - 13 Nov 2026: a lecturer with the manage permission on a bank may also grant and revoke permissions on that bank.
+- 22 Nov 2026: a question that is no longer used is archived, never deleted. The author permission is enough, also for a question with approved versions. An archived question is not restored; it takes no new version and no approval.
 
 ### BR18 Assessment exceptions
 
@@ -177,6 +198,9 @@ Affected users are notified in the application of class announcements, material 
 Decisions:
 
 - 14 Nov 2026: students are reminded in the application before an assessment closes.
+- 14 Nov 2026: the lecturers of a class get no class notifications; the responsible lecturer gets only the record of BR23. A lecturer is not notified of a new review request, and nobody is notified when responses or answers are released.
+- 14 Nov 2026: a material published with a release time in the future notifies nobody, also when that time arrives.
+- 14 Nov 2026: any lecturer of the class posts announcements; an announcement is not edited and not removed.
 
 ### BR21 Exam approval by the lead lecturer
 
