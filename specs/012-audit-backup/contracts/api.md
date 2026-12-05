@@ -32,6 +32,9 @@ Who may call: **Admin** = the user holds the role ADMIN (`@Roles('ADMIN')`). Eve
 Notes:
 
 - Filters combine with AND. An `actor` filter never matches entries without actor.
+- `entityType` is compared with the stored value as it is. The known values are the thirteen kinds of data-model.md section 2; a value that no entry has gives an empty list, not an error.
+- `oldData`, `newData` and `reason` are returned as stored. What an entry may hold is decided where it is written (plan.md D4); whether the Admin reads the reason of every entry is to confirm (plan.md open question 9).
+- `ipAddress` is `null` for an entry without actor. The entries of module `classes` have it after T043.
 - There is no endpoint that creates, changes or deletes an entry.
 
 Example:
@@ -69,4 +72,5 @@ Notes:
 
 - `POST` answers only when the database dump and the files archive are written; the client shows "Backup running…" meanwhile.
 - A successful `POST` writes the audit entry `backup.create`.
+- `backup_failed` is raised by the application as `ApiError(500, 'backup_failed', …)`; it is not the general 500 `internal_error` of feature 001, whose message carries a reference number.
 - There is no endpoint that downloads, deletes or restores a backup. The restore is `scripts/restore.sh <name>` on the server machine (plan.md D6).

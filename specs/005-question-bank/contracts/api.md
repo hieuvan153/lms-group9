@@ -72,6 +72,8 @@ Who may call:
 | POST `/api/question-versions/:versionId/approve` | Manage on the version's bank, and not the author of the version | none | 200 QuestionVersion (`status` `approved`, `reviewer`, `reviewedAt`) | 403; 409 `question_archived` (the question is archived); 409 `ck_question_versions_reviewer_not_author`; 409 `question_versions_status_transition` (not a draft); 409 `question_versions_answer_key` |
 | POST `/api/question-versions/:versionId/retire` | Manage on the version's bank | none | 200 QuestionVersion (`status` `retired`) | 403; 409 `question_versions_status_transition` (not approved) |
 
+State on 1 Dec 2026 (after Sprint 2): the rows `archive` and `retire`, the query field `archived` and the answer 409 `question_archived` of the rows `versions` and `approve` are built in Sprint 3 (plan task 3.8; tasks T040 to T042 and T054 to T060). Until then the two routes answer 404 and a request with `archived` is answered 400 `validation_failed`. `archivedAt` is already returned and is `null` for every question. When several refusals of `approve` apply, the order is: 403, `question_archived`, `question_versions_status_transition`, `ck_question_versions_reviewer_not_author`, `question_versions_answer_key`.
+
 ## Examples
 
 Create a single-choice question:

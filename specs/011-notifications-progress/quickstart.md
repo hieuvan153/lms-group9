@@ -6,7 +6,7 @@ Seed rows used: the announcement AN1 "Welcome to SE101-A" with one unread notifi
 
 ## Prerequisites
 
-1. Features 001 to 007 are running (`docker compose up -d --build`), with `OIDC_STUB=true` and `ALLOW_TEST_ACCOUNTS=true`. Part B step 4 needs the exam screen of feature 007; part D step 4 needs the seeded results of feature 009. Without them, skip these steps. Part F needs `DEADLINE_REMINDER_INTERVAL_MS` at its default of 300000 (5 minutes) in `.env`; with 0 the reminder job is off.
+1. Features 001 to 008 are on `main` and running (`docker compose up -d --build`), with `OIDC_STUB=true` and `ALLOW_TEST_ACCOUNTS=true`. Part D step 4 needs the seeded results of feature 009; without them, skip that step. Part F needs `DEADLINE_REMINDER_INTERVAL_MS` at its default of 300000 (5 minutes): leave it out of `.env` or set it there; with 0 the reminder job is off. The variable reaches the API only because `docker-compose.yml` lists it for the service `api`.
 2. Reset and reload the seed (quickstart of feature 001, part B step 7).
 3. Use two browsers (or one normal and one private window) so that a lecturer and a student are signed in at the same time.
 
@@ -14,7 +14,7 @@ Seed rows used: the announcement AN1 "Welcome to SE101-A" with one unread notifi
 
 | # | Step | Expected result |
 |---|---|---|
-| 1 | Browser 1: sign in as `s1@lms.test` | The notification symbol at the top right shows 1 |
+| 1 | Browser 1: sign in as `s1@lms.test` | The notification symbol in the header, left of "View as", shows 1 |
 | 2 | Select the symbol | "Notifications" lists one line in bold: "Announcement: Welcome to SE101-A", class `SE101-A`, the time |
 | 3 | "Mark as read" on that line | The line is no longer bold; the symbol shows no number |
 | 4 | Reload the page | Still read, no number |
@@ -33,7 +33,7 @@ Seed rows used: the announcement AN1 "Welcome to SE101-A" with one unread notifi
 | 1 | As `l1@lms.test`: class `SE101-A` → "Materials" → publish "Week 2 slides" to week 2 without a release time | Published |
 | 2 | As `s1@lms.test`: "Notifications" | A new line "New material: Week 2 slides"; selecting it opens the materials of the class |
 | 3 | As L1: upload a new version of "Week 1 slides" and switch the publication to it | As S1: a new line "Material updated: Week 1 slides" |
-| 4 | As `s1@lms.test`: start AS1 "Week 3 quiz", answer one question, submit | A new line "Submission received: Week 3 quiz"; submitting again (reload and "Submit") adds no second line |
+| 4 | As `s1@lms.test`: menu "Assessments" → start AS1 "Week 3 quiz", answer one question, submit | A new line "Submission received: Week 3 quiz". The exam screen offers no second "Submit"; sending `POST /api/attempts/<id>/submit` again from the browser tools adds no second line |
 | 5 | As `admin@lms.test`: class `SE101-A` → "Roster" → suspend Student Two with reason "Quickstart". As L1: upload a third version of "Week 1 slides" and switch the publication to it | As S1: one new line "Material updated: Week 1 slides". As S2 (sign-in is still possible): no new line for the third version |
 | 6 | As L1: hide "Week 2 slides", then show it again | Nobody gets a notification |
 | 7 | As A1: put Student Two back to Active with reason "Quickstart end" | – |
@@ -49,17 +49,17 @@ Seed rows used: the announcement AN1 "Welcome to SE101-A" with one unread notifi
 | 4 | As `s3@lms.test`: open `https://localhost/classes/<id of SE101-A>/announcements` | "Not allowed" |
 | 5 | As `l3@lms.test`: the same address | "Not allowed" |
 | 6 | As `s1@lms.test`: class `SE101-A` → "Announcements" | No "Post announcement" button. A direct `POST /api/classes/<id>/announcements` from the browser tools answers 403 `not_allowed` |
-| 7 | As `admin@lms.test`: create a class `SE101-C`, assign L1 as responsible lecturer, activate it, then close it. As L1: open it → "Announcements" | No "Post announcement" button; a direct `POST` answers 409 `class_closed` "The class is closed. It is read-only." |
+| 7 | As `admin@lms.test`: create a class `SE101-C`, assign L1 as responsible lecturer, activate it, then close it. As L1: open it → "Announcements" | No "Post announcement" button; a direct `POST` answers 409 `class_closed` "The class is closed. Nothing can be changed." |
 
 ## D. My progress (story 4)
 
 | # | Step | Expected result |
 |---|---|---|
-| 1 | Reload the seed. As `s1@lms.test`: menu "My progress" | One card "SE101-A Software Engineering" with "x of y submitted" |
+| 1 | Reload the seed. As `s1@lms.test`: menu "My progress" (under "Assessments") | One card "SE101-A Software Engineering" with "x of y submitted". The page has no "Start" button and no number of attempts: those are on "Assessments" |
 | 2 | Look at the first line | "Week 3 quiz", state "Upcoming", with its opening and closing time: the nearest deadline is first (SC-005) |
 | 3 | Look for "Week 1 quiz" | State "Missing" (it closed 7 days ago and S1 has no attempt) |
 | 4 | With feature 009 installed: look for "Week 2 test" | State "Submitted"; no score while the result is unpublished. After L1 publishes the results (quickstart of feature 009), the line shows "7 / 10" |
-| 5 | Start "Week 3 quiz" in a second tab without submitting; reload "My progress" | "Week 3 quiz" shows "In progress" |
+| 5 | Start "Week 3 quiz" from "Assessments" in a second tab without submitting; reload "My progress" | "Week 3 quiz" shows "In progress" |
 | 6 | As `l1@lms.test`: request `GET /api/me/progress` from the browser tools | 403 `not_allowed` (L1 has no Student role) |
 | 7 | As `s3@lms.test`: "My progress" | "You are not enrolled in a class." |
 

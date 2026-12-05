@@ -12,7 +12,7 @@
 
 **Stories**: US-5.7 Request a result review (Should, 2 points), US-5.8 Decide a review request and correct the score (Should, 2 points), US-5.9 Regrade after an answer-key correction (Should, 2 points), US-4.5 Record a time extension, extra attempt or cancellation (Could, 2 points). Split with feature 009: US-5.2 to US-5.6 (review of results, publication, own results, export, releases) are there; this feature adds to its pages.
 
-**Use cases / function codes**: Use Case Diagram 3: Request result review (F5.7), Decide review request (F5.8), Correct score (shared; extends "Decide review request" when the review is accepted, included by regrading), Regrade after answer-key correction (F5.9), Notify affected users (shared). Use Case Diagram 2: record an exception (F4.5). There is no SRS for Sprint 3 yet; the use cases have no UC number. Sequence Diagram 6, parts 2 (second half) and 3.
+**Use cases / function codes**: Use Case Diagram 3: UC-52 Request result review (F5.7), UC-53 Decide review request (F5.8), UC-54 Correct score (no actor of its own; it extends UC-53 when the review is accepted and is included by UC-55), UC-55 Regrade after answer-key correction (F5.9), and the shared use case UC-61 Notify affected users (feature 011), which UC-53, UC-55 and UC-46 include. Use Case Diagram 2: UC-46 Record assessment exception (F4.5). The numbers are those of SRS version 3 ([`srs-v3.md`](../../docs/requirements/srs-v3.md), draft of 1 Dec 2026). Sequence Diagram 6, parts 2 (second half) and 3.
 
 **Business rules**: BR13 (review request within 7 calendar days of publication, for the whole result or one item; at most one open request per target; the responsible lecturer decides; acceptance creates a new result version, rejection keeps the original), BR11 (only the responsible lecturer authorizes a score correction; a correction creates a new result version with who, when, old and new scores and the reason; earlier versions are kept), BR19 (a flawed answer key is corrected through an explicit regrading decision that links the original and corrected question versions and all affected attempts; the delivered content stays), BR18 (time extension, extra attempt and cancellation are distinct decisions of the responsible lecturer with student, reason and effect; a make-up sitting is an extra attempt with its own time window; a time extension only adds minutes inside the normal window), BR6 (a cancelled attempt counts as used; an extra assessed attempt states whether it replaces an earlier one and which score rule applies), BR5 (a deadline changes only through a recorded time extension), BR2 (review requests stay available after an enrollment ends), BR12, BR16, BR15, BR20; relationships ER7, ER9, ER10, ER11. Non-functional: NFR5, NFR6, NFR7. Also checked by acceptance criteria of this feature: BR8 (objective grading), BR10 (publishing results). The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks.
 
@@ -93,7 +93,7 @@ When the answer key of a question in a published assessment was wrong, the respo
 9. **AC-010-US3-09** **Given** L2, an Admin or a lecturer of another class, **When** they try to regrade, **Then** they get "Not allowed". (BR16; BR11) **Rules:** BR11, BR16.
 10. **AC-010-US3-10** **Given** a regrading, **When** the Admin opens the audit log, **Then** one entry records the decision with the lecturer, the time, the question of the assessment, the two versions, the number of results created and the reason, without marks. **Rules:** BR15.
 11. **AC-010-US3-11** **Given** a regrading decision, **When** anyone tries to change or delete it, **Then** it is refused. (Database Design: decisions are append-only) **Rules:** none.
-12. **AC-010-US3-12** **Given** a multiple-answer question (the question type added on 14 Nov 2026 in feature 005) whose corrected version marks other options as correct, **When** L1 regrades it, **Then** each attempt gets the full mark for the question when the options the student ticked are exactly the correct options of the corrected version, and 0 otherwise; there is no partial mark. This scenario can be built only after the database supports the type (schema change request SCR-1 in `specs/005-question-bank/plan.md`). (Decided 14 Nov 2026 in features 005 and 008) **Rules:** BR8, BR19.
+12. **AC-010-US3-12** **Given** a multiple-answer question (the question type added on 14 Nov 2026 in feature 005) whose corrected version marks other options as correct, **When** L1 regrades it, **Then** each attempt gets the full mark for the question when the options the student ticked are exactly the correct options of the corrected version, and 0 otherwise; there is no partial mark. (Decided 14 Nov 2026 in features 005 and 008; the type exists in the database since the schema change SCR-1 of feature 005 was merged in Sprint 2) **Rules:** BR8, BR19.
 
 ---
 
@@ -179,7 +179,7 @@ Decisions and corrections (US-5.8)
 - **FR-008**: Only the responsible lecturer MUST be able to decide an open request, as accepted or rejected, with a note of 1 to 2,000 characters. A decided request is final. (Story 2; BR13; BR16; ER10)
 - **FR-009**: Accepting MUST create a new version of the result with the corrected marks of the named questions, all other marks copied, the total recomputed, the note as reason, the lecturer and the time, and a link to the request. At least one mark must change; each mark lies between 0 and the maximum of its question. Earlier versions are kept unchanged. (Story 2; BR11; BR13)
 - **FR-010**: Rejecting MUST leave the result unchanged. (Story 2; BR13)
-- **FR-011**: A correction MUST be published at once when the version it replaces was published; otherwise it stays unpublished until the results are published. (Stories 2 and 3; BR10; Sequence 6 part 3; decided 14 Nov 2026)
+- **FR-011**: A correction MUST be published at once when the version it replaces was published; otherwise it stays unpublished until the results are published. (Stories 2 and 3; BR10; Sequence 10 part 2, until 1 Dec 2026 Sequence 6 part 3; decided 14 Nov 2026)
 - **FR-012**: The student MUST be notified of each decision; the decision and the correction MUST each write an audit entry without marks. (Story 2; BR20; BR15; BR12)
 
 Regrading (US-5.9)
@@ -190,7 +190,7 @@ Regrading (US-5.9)
 - **FR-016**: The corrected version MUST have the same question type as the delivered one and, for questions with options (single choice, true or false, multiple answers), the same number of options; otherwise the regrading is refused. The delivered text and options stay what students and lecturers are shown. (Story 3; BR19)
 - **FR-017**: Students whose published total changed MUST be notified; the regrading MUST write one audit entry without marks. (Story 3; BR20; BR15)
 - **FR-018**: The responsible lecturer MUST be shown, before confirming, the key used so far and the key of each approved version that can be chosen. (Story 3)
-- **FR-029**: A multiple-answer question MUST be regraded all or nothing: the full mark when the options the student ticked, compared by their place in the list, are exactly the correct options of the corrected version, otherwise 0. This requirement depends on schema change request SCR-1 (`specs/005-question-bank/plan.md`); the three existing question types do not. (AC-010-US3-12; decided 14 Nov 2026 in features 005 and 008)
+- **FR-029**: A multiple-answer question MUST be regraded all or nothing: the full mark when the options the student ticked, compared by their place in the list, are exactly the correct options of the corrected version, otherwise 0. The schema change SCR-1 of feature 005 that this requirement waited for was merged in Sprint 2, so it is built with the other three question types. (AC-010-US3-12; decided 14 Nov 2026 in features 005 and 008)
 
 Exceptions (US-4.5)
 
@@ -235,12 +235,12 @@ General
 - **A manual correction without a review request** is not built (Decided 14 Nov 2026): Use Case Diagram 3 reaches "Correct score" only from an accepted review and from a regrading.
 - **An accepted review may change any question of the attempt**, also when the request named one question.
 - **Regrading gives every graded attempt a new version**, also when its total does not change, so that every result carries the corrected key; only students whose published total changed are notified (Decided 14 Nov 2026).
-- **A corrected score that appears after the review period has ended cannot be questioned in the system** (assumption to confirm). It follows from two decisions of 14 Nov 2026: the 7 days are not counted again, and there is no correction without a review request or a regrading. A student who finds a mistake in such a correction speaks to the responsible lecturer; inside the system only a further regrading can change the score.
-- **A request sent in time may be decided after the period has ended** (assumption to confirm): the 7 days limit the student, not the lecturer.
-- **Each attempt has its own review period** (assumption to confirm), counted from the first publication of that attempt's result, also when one student has several attempts of an assessment.
-- **A multiple-answer question is regraded by the place of the options**, like the other questions with options, and the corrected version must have the same number of options (assumption to confirm; the type itself waits for schema change request SCR-1 of feature 005).
-- **Exceptions are not refused in a closed class** (assumption to confirm): an extra attempt cannot be started there, because no attempt starts in a class that is not active; a time extension matters only for an attempt that was already running when the class was closed; and a cancellation corrects the record like a score correction does. Question A5 did not mention exceptions.
-- **Creating the corrected question version** is done with the question bank (feature 005): an author edits the question, another lecturer approves the new version. This feature only chooses among approved versions.
+- **A corrected score that appears after the review period has ended cannot be questioned in the system.** It follows from two decisions of 14 Nov 2026 (D8 and D11): the 7 days are not counted again, and there is no correction without a review request or a regrading. A student who finds a mistake in such a correction speaks to the responsible lecturer; inside the system only a further regrading can change the score (AC-010-US1-11).
+- **A request sent in time may be decided after the period has ended**: the 7 days limit the student, not the lecturer (BR13, decision of 14 Nov 2026; AC-010-US2-11).
+- **Each attempt has its own review period** (assumption to confirm; open question 11 of plan.md), counted from the first publication of that attempt's result, also when one student has several attempts of an assessment.
+- **A question with options is regraded by the place of the options**, and the corrected version must have the same number of options (FR-016). For a multiple-answer question this is still an assumption to confirm (open question 9 of plan.md); the type itself exists since SCR-1 was merged.
+- **Exceptions are not refused in a closed class** (assumption to confirm; open question 3 of plan.md): an extra attempt cannot be started there, because no attempt starts in a class that is not active; a time extension matters only for an attempt that was already running when the class was closed; and a cancellation corrects the record like a score correction does. Question A5 did not mention exceptions.
+- **Creating the corrected question version** is done with the question bank (feature 005, built in Sprint 2): a lecturer with the author permission saves a new version of the same question, and another lecturer with the manage permission approves it. An approved version and the questions of a published assessment never change, so this is the only way to correct a key. This feature only chooses among approved versions; a version that was retired (feature 005, story 4) cannot be chosen.
 - **The responsible lecturer sees the answer keys of the versions of a question that is in the class's assessment**, whatever their question bank permission, because regrading is their duty (BR16, BR19; confirmed 14 Nov 2026 by question D6, which belongs to feature 009).
 - **Exceptions are identified by student code**, except a cancellation, which names the attempt.
 - **A time extension has no window of its own**: it applies to the running attempt or to the next one.
@@ -248,7 +248,7 @@ General
 - **No exception changes the class dates** shown to other students.
 - **Audit entries carry no marks** (feature 012, FR-005).
 - **Not in this feature**: appeals above the responsible lecturer, bulk exceptions for a whole class, changing the class's opening and closing times after publication (feature 006 refuses it), proctoring and integrity flags (BR14, Later).
-- **Depends on**: results, their publication and the result pages (feature 009), automatic grading and its marking rule (008), attempts and their deadlines (007), assessments (006), question versions (005), `NotificationsService.notify` (006), classes and enrollments (003), sign-in and class checks (002).
+- **Depends on**: results, their publication and the result pages (feature 009, built in plan task 3.6 just before this feature), automatic grading and its marking rule (008), attempts and their deadlines (007), assessments (006), question versions (005), `NotificationsService.notify` (built by 006), classes and enrollments (003), sign-in and class checks (002). Everything except feature 009 is built (Sprints 1 and 2), and the schema change SCR-1 for multiple-answer questions is merged, so the whole feature is built on the database as it is.
 
 ## Decisions of 13 Nov 2026
 
@@ -271,7 +271,17 @@ Answered by the Product Owner and the Scrum Master (`Questions_Human.md`, D7 to 
 
 Decisions of the same day in other features that this spec follows:
 
-- New question type "multiple answers" (C3, C20; features 005 and 008): regraded all or nothing (AC-010-US3-12, FR-029); waits for schema change request SCR-1 in `specs/005-question-bank/plan.md`.
+- New question type "multiple answers" (C3, C20; features 005 and 008): regraded all or nothing (AC-010-US3-12, FR-029). The schema change request SCR-1 of `specs/005-question-bank/plan.md` that it waited for was merged in Sprint 2.
 - Number of attempts (C7; feature 006): a midterm or final exam has exactly one attempt and more only through an extra-attempt exception; a practice assessment has the number its lecturer set; a cancelled attempt counts as used (AC-010-US4-04 and AC-010-US4-10).
 - Cancelled assessment (C9; feature 007): its attempts in progress are cancelled there; this spec treats every cancelled attempt alike, whatever cancelled it.
 - Unit tests for the web client (E8): see plan.md and tasks.md.
+
+## Revision of 1 Dec 2026 (Sprints 1 and 2 as built)
+
+The specification was read against the code and the database scripts on `main` after Sprint 2. No criterion was added, retired or renumbered, and no requirement changed its meaning.
+
+- The use cases have their numbers of SRS version 3 (header line "Use cases / function codes").
+- The schema change SCR-1 is merged: the question type "multiple answers" and the table of ticked options exist, and the marking rule of feature 008 marks the type. AC-010-US3-12 and FR-029 no longer wait for it.
+- Two former "assumptions to confirm" are decided already: a request sent in time may be decided after the period (BR13, decision of 14 Nov 2026), and a corrected score that appears after the period cannot be questioned (D8 and D11; AC-010-US1-11 already said "decided").
+- The remaining assumptions to confirm name their open question of plan.md.
+- The assumption on the corrected question version says how a key is corrected with what feature 005 built, and that a retired version cannot be chosen (database rule `regrade_decisions_versions`).

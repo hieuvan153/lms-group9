@@ -20,7 +20,7 @@ description: "Task list for feature 006 Assessment setup and publishing"
 - **[P]**: can run in parallel with its neighbours
 - Every task is half a day or less for one person
 - Start condition (decided 22 Nov 2026, `Questions_Human.md` F10): no code task of this feature starts before SRS version 2 is accepted and gives the use cases of this feature their numbers (plan task 2.3). **Met on 24 Nov 2026**: SRS version 2 is accepted, the use case numbers are in the header of spec.md, and the specification and the plan are approved; the code tasks start. The schema change SCR-1 (plan task 2.5), the screen design (plan task 2.4) and the test cases (plan task 2.6) are not code of the feature and do not wait
-- `(Sprint 3)` after the story label: the task belongs to a story that moved to Sprint 3 on 22 Nov 2026 (`Questions_Human.md` F2) and is not started in Sprint 2
+- `(Sprint 3, plan task 3.6)` after the story label: the task belongs to a story that moved to Sprint 3 on 22 Nov 2026 (`Questions_Human.md` F2) and was not started in Sprint 2. It is built under task 3.6 of the Sprint 3 plan. What Sprint 2 already built for this story: "Changes of 1 Dec 2026" at the end of this file
 - API tests sign in with `loginAs`, read seed rows, and change only departments, classes, banks, versions and assessments they create with `backend/test/helpers/factories.ts`. A user made by `createUser` can sign in only when it is created with a `passwordHash`
 - The title of every new test starts with the id of the criterion it proves (`specs/README.md`, "Traceability"), for example `it('AC-006-US1-01 …', …)`. The ids of a test file are the rows of the table "Acceptance scenarios and their tests" at the end of this file that name the file; a test that proves several criteria carries each id. A test file that is renamed or merged is corrected in that table in the same pull request
 - With a coding assistant: load the skill `karpathy-guidelines` for code tasks and use `evon:ui-ux` for the screens (`docs/process/working-with-specs.md`, section 3)
@@ -193,18 +193,19 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 
 ### Tests for User Story 5
 
-- [ ] T047 [P] [US5] (Sprint 3) Write `backend/test/assessments/assessment-replacement.api-spec.ts`: responsible lecturer replaces a published quiz → 201, new draft with `replacesAssessmentId`, same settings and items, original still `published`; an attempt row on the original (inserted with SQL) still references the original after the replacement is published; publishing the replacement → original `cancelled` in the same transaction, one audit row `assessment.cancel` with the reason "Replaced by a corrected assessment"; second replacement of the same original → 409 `uq_assessments_replaces`; replace a draft, an approved exam, a cancelled assessment → 409 `assessment_not_published`; supporting lecturer → 403; an item whose version was retired is not copied and is listed in `skippedItems`; a replacement of a midterm cannot be published before its own approval (409 `assessments_need_approval`) → verify: fails
+- [ ] T047 [P] [US5] (Sprint 3, plan task 3.6) Write `backend/test/assessments/assessment-replacement.api-spec.ts` (scenario: `createAssessmentScenario` of `backend/test/assessments/helpers.ts`; the published original from `createAssessment`, `addAssessmentItem` and `publishAssessment` of `backend/test/helpers/factories.ts`): responsible lecturer replaces a published quiz → 201, new draft with `replacesAssessmentId`, same settings and items, original still `published` with `replacedByAssessmentId` set, one audit row `assessment.replace` on the original with `replacement_id`; an attempt row on the original (made with `createAttempt` for the student of the scenario) still references the original after the replacement is published; publishing the replacement → original `cancelled` in the same transaction, exactly two audit rows (`assessment.publish` on the replacement, `assessment.cancel` on the original with the reason "Replaced by a corrected assessment"), and one notification event with `change` `published` and `replacesAssessmentId` = the original, none with `change` `cancelled`; an original that was cancelled directly before its replacement is published → the publication succeeds and writes no second `assessment.cancel` row; second replacement of the same original → 409 `uq_assessments_replaces`; replace a draft, an approved exam, a cancelled assessment → 409 `assessment_not_published`; supporting lecturer → 403; an item whose version was retired is not copied and is listed in `skippedItems`; an item whose question was archived since is still copied (F7); a published assessment of a class that was closed since → 409 `assessments_class_closed` (title with AC-006-US1-10); a replacement of a midterm cannot be published before its own approval (409 `assessments_need_approval`). The versions are retired and the question archived with a direct statement, as `assessment-items.api-spec.ts` does, so the file does not wait for the stories 4 and 5 of feature 005 → verify: fails (404 on the replacement route)
 
 ### Backend for User Story 5
 
-- [ ] T048 [US5] (Sprint 3) Implement `AssessmentsService.replace` (plan D8: insert the copy, `INSERT … SELECT` of the items with an approved version, audit, `skippedItems`) → verify: unit tests "replace", "retired version skipped", "second replacement" pass
-- [ ] T049 [US5] (Sprint 3) Add step 3 of plan D5 to `AssessmentsService.publish` (cancel the published original of a replacement, with its audit row) and `POST /api/assessments/:assessmentId/replacement` to `assessments.controller.ts` → verify: T047 passes
+- [ ] T048 [US5] (Sprint 3, plan task 3.6) Implement `AssessmentsService.replace(assessmentId, actor)` in `backend/src/assessments/assessments.service.ts` (plan D8: `responsibleAccess`; a closed class → `refuseRule('assessments_class_closed')`, read as in `createDraft`; a state other than `published` → `refuse('assessment_not_published')`, after the code and its message of plan.md are added to `MESSAGES`; insert the copy; `INSERT … SELECT` of the items with an approved version; `auditAssessment(tx, actor, 'assessment.replace', <original id>, { new_data: { replacement_id } })`; `skippedItems`) → verify: unit tests "replace", "retired version skipped", "second replacement" in `backend/src/assessments/assessments.service.spec.ts` pass
+- [ ] T049 [US5] (Sprint 3, plan task 3.6) Add step 3 of plan D5 to `AssessmentsService.publish` (cancel the published original of a replacement; its audit row `assessment.cancel` only when the original row was changed; no notification of its own: the payload of the publication already carries `replacesAssessmentId`) and `POST /api/assessments/:assessmentId/replacement` to `assessments.controller.ts` (`@Roles('LECTURER')`, answer 201); add the route to the list `ENDPOINTS` of `backend/test/assessments/assessment-roles.api-spec.ts` (allowed: responsible 201) → verify: T047 and the role matrix pass; `assessment-publish.api-spec.ts` and `assessment-audit.api-spec.ts` still pass
 
 ### Frontend for User Story 5
 
-- [ ] T071 [P] [US5] (Sprint 3) Add client unit test cases "replace" to `frontend/src/features/assessments/AssessmentEditorPage.test.tsx`: "Replace" is rendered only on a published assessment for the responsible lecturer; the lines "Replaces: …" and "Replaced by: …" appear only when the ids are set; the notice lists the questions of `skippedItems` and is absent when the list is empty → verify: `npx vitest run src/features/assessments` fails for these cases
-- [ ] T050 [P] [US5] (Sprint 3) Add the hook `useReplaceAssessment()` to `frontend/src/features/assessments/api.ts` → verify: `npm run typecheck`
-- [ ] T051 [US5] (Sprint 3) Add to `AssessmentEditorPage.tsx` and `ClassAssessmentsPage.tsx`: "Replace" on a published assessment for the responsible lecturer (confirmation: "A new draft is created with the same settings and questions. The current assessment stays open until the replacement is published; it is then cancelled, together with the attempts that are in progress on it."), the lines "Replaces: …" and "Replaced by: …" with links, the notice listing skipped questions → verify: quickstart.md part D steps 1 to 3; T071 passes
+- [ ] T071 [P] [US5] (Sprint 3, plan task 3.6) Add client unit test cases "replace" to `frontend/src/features/assessments/AssessmentEditorPage.test.tsx`: "Replace" is rendered only on a published assessment without a replacement for the responsible lecturer; pressing it shows the confirmation text of plan D10 before any request is sent; the lines "Replaces: …" and "Replaced by: …" appear only when the ids are set; the notice lists the questions of `skippedItems` and is absent when the list is empty → verify: `npx vitest run src/features/assessments` fails for these cases
+- [ ] T050 [P] [US5] (Sprint 3, plan task 3.6) Add the hook `useReplaceAssessment()` to `frontend/src/features/assessments/api.ts`: `POST /api/assessments/:assessmentId/replacement`, result `{ assessment, skippedItems }`; on success it invalidates the queries `['assessment', <original id>]` and `['class-assessments']`, because the original now has `replacedByAssessmentId`. The types already have `replacesAssessmentId` and `replacedByAssessmentId` → verify: `npm run typecheck`
+- [ ] T051 [US5] (Sprint 3, plan task 3.6) Add "Replace" to `frontend/src/features/assessments/AssessmentActions.tsx`, where the other actions of the editor are (`canCancel`, the type `Confirm`): shown on a published assessment for the responsible lecturer, behind the existing `ConfirmActionDialog` with the text "A new draft is created with the same settings and questions. The current assessment stays open until the replacement is published; it is then cancelled, together with the attempts that are in progress on it."; after the answer the replacement opens (`/assessments/<new id>/edit`). When the original already has a replacement (`replacedByAssessmentId` is set), the action is not offered and the line "Replaced by: …" opens the existing replacement (AC-006-US5-03). Add the lines "Replaces: …" and "Replaced by: …" with links to `AssessmentEditorPage.tsx` and to the rows of `ClassAssessmentsPage.tsx`; the API gives only the ids, so the title of the linked assessment is read with `useAssessment(<linked id>)` (plan D10). Add the notice that lists the skipped questions to the page of the replacement; `skippedItems` is answered only once, so it is carried there in the navigation state → verify: quickstart.md part D steps 1 to 3; T071 passes
+- [ ] T074 [US5] (Sprint 3, plan task 3.6) Complete `e2e/tests/assessment-replace-cancel.spec.ts`: the file holds steps 1, 5, 6 and 7 of quickstart.md part D (T057). Add to step 1 that L2 has no "Replace"; add steps 2 to 4; change step 7 so that it cancels the published replacement. After step 2 two assessments are named "Week 4 quiz", and `openAssessment` of `e2e/helpers/assessments.ts` finds a row by its title: add a way to open a row by title and state → verify: `npx playwright test assessment-replace-cancel` passes; T057 is then complete
 
 ---
 
@@ -258,7 +259,7 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 1. Setup, Foundational, US1, US2: a lecturer builds, orders and publishes a quiz (the Must stories; demo: quickstart parts A and B). Feature 007 can start as soon as T010 or T028 exists.
 2. US3 and US4 together: a midterm from draft to published. Both are Must since 13 Nov 2026. Withdrawal (T066, T067, T069) is the last part of US3.
 3. US6 (small) before US5 if time is short: without cancellation a mistaken draft stays in the list for ever.
-4. US5 is not part of Sprint 2 (decided 22 Nov 2026, F2); it is built in Sprint 3.
+4. US5 is not part of Sprint 2 (decided 22 Nov 2026, F2); it is built in Sprint 3 under plan task 3.6.
 
 ## Acceptance scenarios and their tests
 
@@ -273,7 +274,7 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 | AC-006-US1-07 | invalid settings | `assessment-drafts.api-spec.ts` "400"; DTO unit test; `AssessmentSettingsForm.test.tsx` "closing time", "midterm of kind Practice" |
 | AC-006-US1-08 | exam and assessed: one attempt | `assessment-drafts.api-spec.ts` "assessed attempts"; DTO unit test; `AssessmentSettingsForm.test.tsx` |
 | AC-006-US1-09 | not allowed | `assessment-drafts.api-spec.ts` "403"; `assessment-roles.api-spec.ts`; `assessment-build.spec.ts` steps 9, 10 |
-| AC-006-US1-10 | closed class | `assessment-drafts.api-spec.ts` "assessments_class_closed" |
+| AC-006-US1-10 | closed class | `assessment-drafts.api-spec.ts` "assessments_class_closed"; `assessment-replacement.api-spec.ts` "assessments_class_closed" |
 | AC-006-US1-11 | change only in draft | `assessment-drafts.api-spec.ts` "patch", "assessment_not_draft" |
 | AC-006-US1-12 | practice: attempts set, highest score | `assessment-drafts.api-spec.ts` "practice attempts", "practice score rule"; `AssessmentSettingsForm.test.tsx` |
 | AC-006-US1-13 | reorder | `assessment-items.api-spec.ts` "reorder"; `item-order.test.ts`; `assessment-build.spec.ts`; `AssessmentEditorPage.test.tsx` "Move up" |
@@ -309,12 +310,12 @@ If two people work on the backend, one takes stories 1, 2, 5 and 6 (`assessments
 | AC-006-US4-06 | Admin sees no questions | `exam-windows.api-spec.ts` "list"; `assessment-roles.api-spec.ts`; `ExamWindowsPage.test.tsx` "nothing of the questions" |
 | AC-006-US4-07 | lecturer or student | `exam-windows.api-spec.ts` "403" |
 | AC-006-US4-08 | published or cancelled | `exam-windows.api-spec.ts` "exam_window_locked"; `ExamWindowsPage.test.tsx` "exam_window_locked" |
-| AC-006-US5-01 | replacement draft | `assessment-replacement.api-spec.ts` "replace"; `assessment-replace-cancel.spec.ts` |
+| AC-006-US5-01 | replacement draft | `assessment-replacement.api-spec.ts` "replace", "archived question copied"; `assessment-replace-cancel.spec.ts`; `AssessmentEditorPage.test.tsx` "replace" |
 | AC-006-US5-02 | publish cancels original | `assessment-replacement.api-spec.ts` "publish replacement", "attempt stays"; attempts in progress: tests of feature 007 |
-| AC-006-US5-03 | second replacement | `assessment-replacement.api-spec.ts` "uq_assessments_replaces" |
+| AC-006-US5-03 | second replacement | `assessment-replacement.api-spec.ts` "uq_assessments_replaces"; `AssessmentEditorPage.test.tsx` "replace" |
 | AC-006-US5-04 | not published | `assessment-replacement.api-spec.ts` "assessment_not_published" |
-| AC-006-US5-05 | supporting lecturer | `assessment-replacement.api-spec.ts` "403" |
-| AC-006-US5-06 | retired version left out | `assessment-replacement.api-spec.ts` "skippedItems" |
+| AC-006-US5-05 | supporting lecturer | `assessment-replacement.api-spec.ts` "403"; `AssessmentEditorPage.test.tsx` "replace" |
+| AC-006-US5-06 | retired version left out | `assessment-replacement.api-spec.ts` "skippedItems"; `AssessmentEditorPage.test.tsx` "replace" |
 | AC-006-US5-07 | exam replacement needs approval | `assessment-replacement.api-spec.ts` "midterm" |
 | AC-006-US6-01 | cancel published | `assessment-cancel.api-spec.ts` "published"; `assessment-replace-cancel.spec.ts`; `CancelAssessmentDialog.test.tsx` "cancels with the reason"; `AssessmentEditorPage.test.tsx` "Cancel assessment" |
 | AC-006-US6-02 | cancel draft, approved | `assessment-cancel.api-spec.ts` "draft", "approved"; `CancelAssessmentDialog.test.tsx` "replacement draft", "neither text"; `AssessmentEditorPage.test.tsx` "Cancel assessment" |
@@ -359,3 +360,30 @@ In "Suggested split": T073 UI/UX designer. No criterion is added or changed.
 ## PR #31 corrections (30 Nov 2026)
 
 T023/T030/T063, AC-006-US1-06: the editor blocks publication and submission for approval while item writes or their totals refresh are pending. Unsaved or failed mark edits keep both actions blocked until saved or reverted. `AssessmentEditorPage.test.tsx` covers delayed save/refresh on each transition and recovery from a failed save; all three regressions failed before the fix.
+
+## Changes of 1 Dec 2026 (Sprint 2 as built, for the story carried to Sprint 3)
+
+The tasks of US5 (T047 to T051, T071) were checked against the code of Sprint 2 on `main` and corrected in place. Their mark is now `(Sprint 3, plan task 3.6)`. No criterion changed and no existing task id changed. No task was ticked. Reason and design: plan.md, "Changes of 1 Dec 2026".
+
+Already on `main`, so a task no longer asks for it:
+
+- `replacesAssessmentId` and `replacedByAssessmentId` are returned by `toAssessmentSummary` (`backend/src/assessments/assessment-views.ts`) and are in the client types (T050).
+- The notification of a publication already carries `replacesAssessmentId` (`AssessmentsService.publish`).
+- The message of `uq_assessments_replaces` is in `backend/src/prisma/rule-messages.ts`.
+- The cancel dialog warns for a replacement draft that the original cannot be replaced a second time (`CancelAssessmentDialog.tsx`, T054).
+- `e2e/tests/assessment-replace-cancel.spec.ts` exists with steps 1, 5, 6 and 7 of quickstart.md part D.
+- The factories for assessments and attempts exist (`createAssessment`, `addAssessmentItem`, `publishAssessment`, `createAttempt`), so T047 makes no assessment and no attempt with SQL.
+
+Not on `main`: `AssessmentsService.replace`, the route `replacement`, step 3 of `publish`, the code `assessment_not_published`, the hook, the action "Replace", the lines "Replaces: …" and "Replaced by: …", the notice of skipped questions, `assessment-replacement.api-spec.ts`, and steps 2 to 4 of the journey.
+
+Corrected:
+
+- T051 named `AssessmentEditorPage.tsx` and `ClassAssessmentsPage.tsx` for the action "Replace". The actions of the editor are in `AssessmentActions.tsx`, and the class list has no action besides "Open" (plan D10), so "Replace" goes to `AssessmentActions.tsx` only. The list gets the two lines.
+- T047 takes over the cases of the replacement that T056 names (the row `assessment.replace`; two rows for the publication of a replacement). `assessment-audit.api-spec.ts` does not have them, because the route did not exist when the file was written.
+- T047 and T048 name the refusal in a closed class (FR-009; plan D8).
+- New task T074 (journey steps 2 to 4), placed after T051. T057 stays open until T074 is done. In "Suggested split": T074 tester.
+- The table "Acceptance scenarios and their tests" names the client test of T071 in the rows of story 5, and the new closed-class case in the row AC-006-US1-10.
+
+Quickstart: part C step 11 was corrected (finding 3 of `docs/testing/test-report-sprint-2.md`); see quickstart.md.
+
+Other open tasks of this file (T057, T058, T060, T073) are not changed here.

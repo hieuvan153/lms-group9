@@ -644,8 +644,8 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-005-US2-09 | US2 | BR17 | use sees approved only | `questions.api-spec.ts` "use visibility"; `question-authoring.spec.ts` step 9; `questions.service.spec.ts` "listForBank and get" | – |
 | AC-005-US2-10 | US2 | – | two saves at once | `questions.api-spec.ts` "uq_question_versions_no"; `QuestionEditorPage.test.tsx` "uq_question_versions_no", "Reload" | – |
 | AC-005-US2-11 | US2 | BR8 | type fixed | `questions.api-spec.ts` "type of new version"; `questions.api-spec.ts` "multiple_choice: a new version keeps the type" | – |
-| AC-005-US2-12 | US2 | BR8 | multiple answers (blocked by SCR-1) | `questions.api-spec.ts` "multiple_choice"; `answer-key.spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G; `AnswerKeyFields.test.tsx` "several ticked options"; `QuestionBankPage.test.tsx` "Multiple answers" | – |
-| AC-005-US2-13 | US2 | – | invalid multiple-answers key (blocked by SCR-1) | `answer-key.spec.ts` "multiple_choice"; `questions.api-spec.ts` "multiple_choice 400"; `AnswerKeyFields.test.tsx` "multiple answers" | – |
+| AC-005-US2-12 | US2 | BR8 | multiple answers | `questions.api-spec.ts` "multiple_choice"; `answer-key.spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G; `AnswerKeyFields.test.tsx` "several ticked options"; `QuestionBankPage.test.tsx` "Multiple answers" | – |
+| AC-005-US2-13 | US2 | – | invalid multiple-answers key | `answer-key.spec.ts` "multiple_choice"; `questions.api-spec.ts` "multiple_choice 400"; `AnswerKeyFields.test.tsx` "multiple answers" | – |
 | AC-005-US2-14 | US2 | BR8 | another type = new question, old one archived | `questions.api-spec.ts` "type of new version"; `question-archive.api-spec.ts` "archive"; `question-archive.spec.ts`; `AnswerKeyFields.test.tsx` "type of a new version as fixed text" | – |
 | AC-005-US3-01 | US3 | BR17 | approve | `question-review.api-spec.ts` "approve"; `question-review.spec.ts`; `questions.service.spec.ts` "approve"; `QuestionPage.test.tsx` "Approve", "reviewer" | – |
 | AC-005-US3-02 | US3 | BR17 | author cannot approve | `question-review.api-spec.ts` "ck_question_versions_reviewer_not_author"; `question-review.spec.ts` step 3; `QuestionPage.test.tsx` "author hint"; `questions.service.spec.ts` "author refused" | – |
@@ -653,7 +653,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-005-US3-04 | US3 | – | already approved or retired | `question-review.api-spec.ts` "question_versions_status_transition"; `questions.service.spec.ts` "not a draft" | – |
 | AC-005-US3-05 | US3 | BR17 | draft not offered | `question-review.api-spec.ts` "hasApproved"; `QuestionBankPage.test.tsx` "Available for assessments" | – |
 | AC-005-US3-06 | US3 | BR17 | two approved versions | `question-review.api-spec.ts` "version 2" | – |
-| AC-005-US3-07 | US3 | – | review of a multiple-answers version (blocked by SCR-1) | `QuestionPage.test.tsx` "multiple answers"; `question-review.api-spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G | – |
+| AC-005-US3-07 | US3 | – | review of a multiple-answers version | `QuestionPage.test.tsx` "multiple answers"; `question-review.api-spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G | – |
 | AC-005-US4-01 | US4 | BR17 | retire | `question-review.api-spec.ts` "retire"; `question-review.spec.ts` part D | – |
 | AC-005-US4-02 | US4 | – | retire a draft | `question-review.api-spec.ts` "retire draft" | – |
 | AC-005-US4-03 | US4 | – | retired is final | `question-review.api-spec.ts` "approve retired", "question_versions_immutable" | – |
@@ -681,7 +681,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-006-US1-07 | US1 | – | invalid settings | `assessment-drafts.api-spec.ts` "400"; DTO unit test; `AssessmentSettingsForm.test.tsx` "closing time", "midterm of kind Practice" | – |
 | AC-006-US1-08 | US1 | BR6 | exam and assessed: one attempt | `assessment-drafts.api-spec.ts` "assessed attempts"; DTO unit test; `AssessmentSettingsForm.test.tsx` | – |
 | AC-006-US1-09 | US1 | BR1 | not allowed | `assessment-drafts.api-spec.ts` "403"; `assessment-roles.api-spec.ts`; `assessment-build.spec.ts` steps 9, 10 | – |
-| AC-006-US1-10 | US1 | BR16 | closed class | `assessment-drafts.api-spec.ts` "assessments_class_closed" | – |
+| AC-006-US1-10 | US1 | BR16 | closed class | `assessment-drafts.api-spec.ts` "assessments_class_closed"; `assessment-replacement.api-spec.ts` "assessments_class_closed" | – |
 | AC-006-US1-11 | US1 | BR4 | change only in draft | `assessment-drafts.api-spec.ts` "patch", "assessment_not_draft" | – |
 | AC-006-US1-12 | US1 | BR6 | practice: attempts set, highest score | `assessment-drafts.api-spec.ts` "practice attempts", "practice score rule"; `AssessmentSettingsForm.test.tsx` | – |
 | AC-006-US1-13 | US1 | BR4 | reorder | `assessment-items.api-spec.ts` "reorder"; `item-order.test.ts`; `assessment-build.spec.ts`; `AssessmentEditorPage.test.tsx` "Move up" | – |
@@ -717,12 +717,12 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-006-US4-06 | US4 | BR12 | Admin sees no questions | `exam-windows.api-spec.ts` "list"; `assessment-roles.api-spec.ts`; `ExamWindowsPage.test.tsx` "nothing of the questions" | – |
 | AC-006-US4-07 | US4 | BR4 | lecturer or student | `exam-windows.api-spec.ts` "403" | – |
 | AC-006-US4-08 | US4 | BR4 | published or cancelled | `exam-windows.api-spec.ts` "exam_window_locked"; `ExamWindowsPage.test.tsx` "exam_window_locked" | – |
-| AC-006-US5-01 | US5 | BR4 | replacement draft | `assessment-replacement.api-spec.ts` "replace"; `assessment-replace-cancel.spec.ts` | – |
+| AC-006-US5-01 | US5 | BR4 | replacement draft | `assessment-replacement.api-spec.ts` "replace", "archived question copied"; `assessment-replace-cancel.spec.ts`; `AssessmentEditorPage.test.tsx` "replace" | – |
 | AC-006-US5-02 | US5 | BR4, BR20 | publish cancels original | `assessment-replacement.api-spec.ts` "publish replacement", "attempt stays"; attempts in progress: tests of feature 007 | – |
-| AC-006-US5-03 | US5 | – | second replacement | `assessment-replacement.api-spec.ts` "uq_assessments_replaces" | – |
+| AC-006-US5-03 | US5 | – | second replacement | `assessment-replacement.api-spec.ts` "uq_assessments_replaces"; `AssessmentEditorPage.test.tsx` "replace" | – |
 | AC-006-US5-04 | US5 | – | not published | `assessment-replacement.api-spec.ts` "assessment_not_published" | – |
-| AC-006-US5-05 | US5 | BR16 | supporting lecturer | `assessment-replacement.api-spec.ts` "403" | – |
-| AC-006-US5-06 | US5 | BR17 | retired version left out | `assessment-replacement.api-spec.ts` "skippedItems" | – |
+| AC-006-US5-05 | US5 | BR16 | supporting lecturer | `assessment-replacement.api-spec.ts` "403"; `AssessmentEditorPage.test.tsx` "replace" | – |
+| AC-006-US5-06 | US5 | BR17 | retired version left out | `assessment-replacement.api-spec.ts` "skippedItems"; `AssessmentEditorPage.test.tsx` "replace" | – |
 | AC-006-US5-07 | US5 | BR21 | exam replacement needs approval | `assessment-replacement.api-spec.ts` "midterm" | – |
 | AC-006-US6-01 | US6 | BR16, BR20 | cancel published | `assessment-cancel.api-spec.ts` "published"; `assessment-replace-cancel.spec.ts`; `CancelAssessmentDialog.test.tsx` "cancels with the reason"; `AssessmentEditorPage.test.tsx` "Cancel assessment" | – |
 | AC-006-US6-02 | US6 | BR16 | cancel draft, approved | `assessment-cancel.api-spec.ts` "draft", "approved"; `CancelAssessmentDialog.test.tsx` "replacement draft", "neither text"; `AssessmentEditorPage.test.tsx` "Cancel assessment" | – |
@@ -767,7 +767,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-007-US2-11 | US2 | – | status visible, leaving | `exam-autosave.spec.ts` step 5; quickstart.md part G (T051) | – |
 | AC-007-US2-12 | US2 | BR7 | server restart | `attempt-durability.api-spec.ts`; quickstart.md part F (T051) | – |
 | AC-007-US2-13 | US2 | BR4 | save after the assessment was cancelled | `assessment-cancelled.api-spec.ts` "save"; `finalize-concurrency.api-spec.ts` "cancelled assessment"; `autosave.test.ts` "attempt_assessment_cancelled" | – |
-| AC-007-US2-14 | US2 | BR7 | multiple answers (blocked by SCR-1) | `response-save-multiple.api-spec.ts`; `attempt-statements.spec.ts` S6; `QuestionView.test.tsx`; `exam-autosave.spec.ts` "multiple answers"; quickstart.md part K (T065 to T069) | – |
+| AC-007-US2-14 | US2 | BR7 | multiple answers | `response-save-multiple.api-spec.ts`; `attempt-statements.spec.ts` S6; `QuestionView.test.tsx`; `exam-autosave.spec.ts` "multiple answers"; quickstart.md part K (T065 to T069) | – |
 | AC-007-US3-01 | US3 | BR7, BR20 | submit | `attempt-submit.api-spec.ts` "submit"; `exam-submit.spec.ts` | – |
 | AC-007-US3-02 | US3 | BR7, BR20 | submit twice | `attempt-submit.api-spec.ts` "second submit", "one notification" | – |
 | AC-007-US3-03 | US3 | BR7 | time ends with the page open | `attempt-submit.api-spec.ts` "after the deadline"; `exam-submit.spec.ts` "Time is up" | – |
@@ -823,7 +823,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-008-US3-07 | US3 | BR8 | mark per question, total = sum | `grading.service.spec.ts`; `grading-performance.api-spec.ts` (rule `results_marks_consistent` not raised); quickstart.md part D step 6 | – |
 | AC-008-US3-08 | US3 | – | 30 × 20 within 60 seconds | `grading-performance.api-spec.ts` | – |
 | AC-008-US3-09 | US3 | BR8 | cancelled after grading | `grading.service.spec.ts` "then set to cancelled"; `grading-sweep.spec.ts` "cancelled afterwards", "no result with status cancelled"; quickstart.md part C steps 6 and 7 (T020) | – |
-| AC-008-US4-01 | US4 | BR8 | exactly the correct options | `grading.rules.spec.ts` "{A, C}", "{C, A}" (blocked by SCR-1, as all rows of US4) | – |
+| AC-008-US4-01 | US4 | BR8 | exactly the correct options | `grading.rules.spec.ts` "{A, C}", "{C, A}" | – |
 | AC-008-US4-02 | US4 | BR8 | a correct option missing | `grading.rules.spec.ts` "{A}" | – |
 | AC-008-US4-03 | US4 | BR8 | a wrong option ticked as well | `grading.rules.spec.ts` "{A, C, D}" | – |
 | AC-008-US4-04 | US4 | BR8 | nothing ticked | `grading.rules.spec.ts` "nothing ticked", "no response" | – |
@@ -846,7 +846,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-009-US1-07 | US1 | BR11 | versions of a result | `attempt-result.api-spec.ts` "versions" | – |
 | AC-009-US1-08 | US1 | BR12 | who may review | `results-roles.api-spec.ts` "review" | – |
 | AC-009-US1-09 | US1 | BR16 | closed class readable | `class-results.api-spec.ts` "closed class" | – |
-| AC-009-US1-10 | US1 | BR8 | multiple answers (blocked by SCR-1) | `attempt-result.api-spec.ts` "multiple answers" (T061); `ResultItemList.test.tsx` "multiple answers" (T064) | – |
+| AC-009-US1-10 | US1 | BR8 | multiple answers | `attempt-result.api-spec.ts` "multiple answers" (T061); `ResultItemList.test.tsx` "multiple answers" (T064) | – |
 | AC-009-US2-01 | US2 | BR10, BR16 | publish current results | `publish-results.api-spec.ts` "publish"; `results.service.spec.ts`; `results-review-publish.spec.ts` | – |
 | AC-009-US2-02 | US2 | BR20 | students notified once | `publish-results.api-spec.ts` "notifications" | – |
 | AC-009-US2-03 | US2 | BR15 | audit entry | `publish-results.api-spec.ts` "audit"; `audit-coverage.api-spec.ts` (feature 012) | – |
@@ -879,7 +879,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-009-US5-07 | US5 | – | release once | `assessment-release.api-spec.ts` "second call" | – |
 | AC-009-US5-08 | US5 | BR15 | audit entry | `assessment-release.api-spec.ts` "audit"; `audit-coverage.api-spec.ts` (feature 012) | – |
 | AC-009-US5-09 | US5 | BR10 | nothing without a published result | `result-visibility.api-spec.ts` "released but unpublished" | – |
-| AC-009-US5-10 | US5 | BR10 | multiple answers (blocked by SCR-1) | `result-visibility.api-spec.ts` "multiple answers" (T062); `ResultItemList.test.tsx` "multiple answers" (T064) | – |
+| AC-009-US5-10 | US5 | BR10 | multiple answers | `result-visibility.api-spec.ts` "multiple answers" (T062); `ResultItemList.test.tsx` "multiple answers" (T064) | – |
 
 ### 010 Review requests, regrading and exceptions
 
@@ -912,7 +912,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-010-US3-01 | US3 | BR19 | decision recorded | `regrades.api-spec.ts` "decision row" | – |
 | AC-010-US3-02 | US3 | BR11, BR19 | every graded attempt gets a version | `regrades.api-spec.ts` "versions"; `regrade.service.spec.ts` | – |
 | AC-010-US3-03 | US3 | BR10, BR19, BR20 | published at once or not; who is notified | `regrades.api-spec.ts` "published", "notification" | – |
-| AC-010-US3-04 | US3 | BR19 | later attempts use the corrected key | `regrade-later-attempts.api-spec.ts` | – |
+| AC-010-US3-04 | US3 | BR19 | later attempts use the corrected key | `regrade-later-attempts.api-spec.ts` "later attempt", "at the same moment" | – |
 | AC-010-US3-05 | US3 | BR8 | cancelled attempt not regraded | `regrades.api-spec.ts` "cancelled attempt" | – |
 | AC-010-US3-06 | US3 | BR19 | delivered content, corrected key shown | `regrades.api-spec.ts` "attempt view" | – |
 | AC-010-US3-07 | US3 | BR19 | wrong version refused | `regrades.api-spec.ts` "refusals" | – |
@@ -920,7 +920,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-010-US3-09 | US3 | BR11, BR16 | who may regrade | `review-regrade-roles.api-spec.ts` "regrade" | – |
 | AC-010-US3-10 | US3 | BR15 | audit entry | `regrades.api-spec.ts` "audit"; `audit-coverage.api-spec.ts` (feature 012) | – |
 | AC-010-US3-11 | US3 | – | decision cannot change | `regrades.api-spec.ts` "append-only" | – |
-| AC-010-US3-12 | US3 | BR8, BR19 | multiple answers, all or nothing (blocked by SCR-1) | `marking-basis.spec.ts` "multiple answers"; `regrades.api-spec.ts` "multiple answers" (T063) | – |
+| AC-010-US3-12 | US3 | BR8, BR19 | multiple answers, all or nothing | `marking-basis.spec.ts` "multiple answers"; `regrades.api-spec.ts` "multiple answers" (T063) | – |
 | AC-010-US4-01 | US4 | BR5, BR18 | extension of a running attempt | `exceptions-extension.api-spec.ts` "running" | – |
 | AC-010-US4-02 | US4 | BR18 | extension waits for the next attempt | `exceptions-extension.api-spec.ts` "no attempt", "next attempt" | – |
 | AC-010-US4-03 | US4 | BR18 | extension opens no sitting | `exceptions-extension.api-spec.ts` "closed window" | – |
@@ -958,9 +958,9 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-011-US2-01 | US2 | BR20 | material published | `notification-events.api-spec.ts` "publish"; `notifications.spec.ts` | – |
 | AC-011-US2-02 | US2 | BR20 | version switched | `notification-events.api-spec.ts` "switch" | – |
 | AC-011-US2-03 | US2 | BR2 | not active, not notified | `notification-events.api-spec.ts` "suspended"; `notifications.service.spec.ts` "classRecipients" | – |
-| AC-011-US2-04 | US2 | BR20 | later release or hidden | `notification-events.api-spec.ts` "future release", "hide, show" | – |
+| AC-011-US2-04 | US2 | BR20 | later release or hidden | `notification-events.api-spec.ts` "future release", "hide, show", "hidden entry published again" (T016) | – |
 | AC-011-US2-05 | US2 | BR20 | submission received | `notification-events.api-spec.ts` "submit", "auto-submit", "submit twice" (events of feature 007) | – |
-| AC-011-US2-06 | US2 | – | refused change | `notification-events.api-spec.ts` "refused"; `notifications.service.spec.ts` "rollback" | – |
+| AC-011-US2-06 | US2 | – | refused change | `notification-events.api-spec.ts` "refused"; `notifications.service.spec.ts` "rollback" (the case of feature 006, T021) | – |
 | AC-011-US2-07 | US2 | BR20 | a sentence per kind | `notification-text.test.ts` (T052, T053); `notification-events.api-spec.ts` "enrollment changed"; quickstart B2–B4; kinds of 009 and 010 in their own journeys | – |
 | AC-011-US3-01 | US3 | BR20 | post and notify | `announcements.api-spec.ts` "post"; `announcements.spec.ts` | – |
 | AC-011-US3-02 | US3 | – | student reads | `announcements.api-spec.ts` "GET as student"; `announcements.spec.ts` | – |
@@ -1008,9 +1008,9 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-012-US1-05 | US1 | – | no match | `audit-log.api-spec.ts` "empty"; `AuditLogPage.test.tsx` "empty states" (T040); quickstart A7 | – |
 | AC-012-US1-06 | US1 | BR1 | lecturer or student refused | `audit-log.api-spec.ts` "403"; `audit-log.spec.ts` "Not allowed" | – |
 | AC-012-US1-07 | US1 | – | system entry | `audit-log.api-spec.ts` "actor null"; `AuditLogPage.test.tsx` "System" (T040); quickstart D8 | – |
-| AC-012-US1-08 | US1 | BR15 | cannot be changed or deleted | `audit-append-only.api-spec.ts`; quickstart A11, A12 | – |
+| AC-012-US1-08 | US1 | BR15 | cannot be changed or deleted | `audit-append-only.api-spec.ts`; quickstart A11, A12 (already on `main`: `backend/test/materials/app-role.api-spec.ts` for one statement as `lms_app`, `database/tests/smoke_test.sql` for the three statements as the owner) | – |
 | AC-012-US1-09 | US1 | BR12 | no mark, key or response content | `audit-coverage.api-spec.ts` "forbidden keys" (T016 b, T020) | – |
-| AC-012-US2-01 | US2 | BR15 | one entry per listed change | `audit-coverage.api-spec.ts` cases of T014, T015, T019 (with the withdrawal from approval), T020 | – |
+| AC-012-US2-01 | US2 | BR15 | one entry per listed change | `audit-coverage.api-spec.ts` cases of T014, T015, T019 (with the withdrawal from approval), T020; network address: the same cases (T043) | – |
 | AC-012-US2-02 | US2 | – | refused change leaves no entry | `audit-coverage.api-spec.ts` "refused" (T016 a) | – |
 | AC-012-US2-03 | US2 | BR15 | no change without its entry | `audit-rollback.spec.ts` (T017) | – |
 | AC-012-US2-04 | US2 | BR12 | nothing forbidden in an entry | `audit-coverage.api-spec.ts` "forbidden keys"; quickstart B3 | – |

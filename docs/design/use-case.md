@@ -11,10 +11,11 @@ Sơ đồ 1 và 2 được vẽ lại ngày 2026-11-12 theo Quyết định. Cù
 - Actor: Student, Lecturer, Admin. Responsible Lecturer (giảng viên phụ trách một lớp) và Lead Lecturer (trưởng nhóm chuyên môn) là Lecturer có thêm quyền trong một phạm vi, nên có mũi tên tổng quát hóa tới Lecturer; đây không phải role thứ tư hay thứ năm
 - User (chữ nghiêng) là actor trừu tượng mà Student, Lecturer và Admin kế thừa; nó giữ các use case chung (Sign in, Sign out, xem thông báo) để các đường nối không cắt nhau
 - Microsoft identity platform là actor phụ của use case Sign in: sinh viên và giảng viên xác thực ở đó bằng tài khoản Microsoft của trường (OpenID Connect)
-- Scheduler là actor phụ: job tự nộp bài khi hết giờ
+- Scheduler là actor phụ: job tự nộp bài khi hết giờ (sơ đồ 2) và job nhắc hạn nộp (sơ đồ 3, từ 2026-12-01)
 - Tên use case là một động từ kèm một cụm danh từ; mã F ghi dưới tên trỏ tới chức năng ở mục 7 của Doc. Một chức năng F gồm nhiều thao tác thì tách thành nhiều use case mang cùng mã F
 - Elip tím: use case có actor gọi trực tiếp. Elip xanh lá: use case dùng chung, được «include» hoặc «extend» từ ít nhất hai use case khác (Grade attempt automatically, Correct score, Notify affected users)
 - Ghi chú (hình tờ giấy gấp góc) ghi điều kiện và bước xử lý bên trong của hệ thống: kiểm tra quyền truy cập, kiểm tra cấu hình đề, điều kiện duyệt đề. Các bước này không vẽ thành use case; chi tiết nằm ở đặc tả use case trong SRS v1
+- Mã UC không ghi trên hình. Bảng đối chiếu tên use case với mã UC nằm ở mục 3.1 của từng bản SRS: UC-1 tới UC-25 trong SRS v1, UC-26 tới UC-45 trong SRS v2, UC-46 tới UC-63 trong SRS v3
 
 ## Thay đổi ngày 2026-11-12
 
@@ -64,7 +65,18 @@ Sơ đồ 1 và 2 được vẽ lại ngày 2026-11-12 theo Quyết định. Cù
 | 3 | Release responses and answers (F5.4) | Release correct answers |
 | 3 | Correct score (new result version) | Correct score |
 
-Các use case không có trong bảng giữ nguyên tên. Sơ đồ 1 có 25 use case, sơ đồ 2 có 21 (18 trước ngày 2026-11-23), sơ đồ 3 có 15.
+Các use case không có trong bảng giữ nguyên tên. Sơ đồ 1 có 25 use case, sơ đồ 2 có 21 (18 trước ngày 2026-11-23), sơ đồ 3 có 17 (15 trước ngày 2026-12-01).
+
+## Thay đổi ngày 2026-12-01
+
+Chỉnh theo bản nháp SRS v3 (`docs/requirements/srs-v3.md`), sau khi rà spec và plan của Sprint 3 với code của Sprint 2. Nhóm chưa duyệt; câu G20 trong `Questions_Human.md` hỏi Product Owner có nhận hai use case mới không.
+
+- **Sơ đồ 3, Send deadline reminder (F6.4, UC-62):** use case mới, actor là Scheduler. Mỗi đề đã công bố có một lần nhắc khi còn 24 giờ hoặc ít hơn, gửi cho sinh viên đang ghi danh và chưa nộp (D17). Nó «include» Notify affected users. Trước đây việc nhắc hạn chỉ là một dòng trong "Done when" của US-6.4, không có use case
+- **Sơ đồ 3, View class announcements (F6.3, UC-63):** use case mới, actor là Student và Lecturer. Đây là phần đọc của Post announcement: actor khác (sinh viên chỉ đọc) và chỗ từ chối khác (lớp đã đóng vẫn đọc được, nhưng không đăng mới được)
+- **Sơ đồ 3, Release correct answers (UC-49):** tên giữ nguyên. Trong SRS v3 use case này gồm cả hai lần mở của BR10: mở bài làm của sinh viên (luồng thay thế 1a) và mở đáp án đúng (câu G8)
+- **Sơ đồ 3, Notify affected users (UC-61):** hình vẽ năm mũi tên «include» (Post announcement, Publish results, Decide review request, Correct score, Send deadline reminder). Theo plan của 010, kết quả được sửa qua phúc khảo chỉ sinh thông báo "review decision" của Decide review request; thông báo "Your result was corrected" chỉ sinh khi chấm lại. Mũi tên từ Correct score vì thế ứng với đường Regrade after answer-key correction «include» Correct score. Các use case ở sơ đồ 1 và 2 gọi thông báo (công bố học liệu, công bố và hủy đề, tự nộp, chấm tự động, ngoại lệ) ghi việc này trong ghi chú hoặc trong đặc tả, không vẽ mũi tên sang sơ đồ 3
+- **Sơ đồ 1, Restore data (UC-25):** thêm ghi chú. Theo quyết định D22, khôi phục là quy trình viết sẵn, chạy bằng script trên máy chủ; ứng dụng không có trang khôi phục. Back up data (UC-24) vẫn là thao tác của Admin trên trang "Backups" (câu G36 hỏi lại điều này nếu image api không cài được `pg_dump`)
+- **Sơ đồ 2:** hình không đổi. Record assessment exception có mã UC-46
 
 ## Chia 3 sơ đồ
 
@@ -78,14 +90,36 @@ Các use case không có trong bảng giữ nguyên tên. Sơ đồ 1 có 25 use
 
 ![Use Case 1 Quản trị, lớp học và học liệu](images/use-case-1-quan-tri-lop-hoc-va-hoc-lieu.svg)
 
-Đây là phạm vi của Sprint 1. Mỗi use case của sơ đồ này có mã UC-1 tới UC-25 và một bảng đặc tả (mục tiêu, actor, trigger, tiền điều kiện, hậu điều kiện, luồng chính, luồng thay thế, ngoại lệ) trong SRS v1 ở thư mục code, `docs/requirements/srs-v1.md`. Luồng hoạt động và trạng thái của các đối tượng chính: [Activity và State Diagram](activity-state-diagram.md).
+Đây là phạm vi của Sprint 1. Mỗi use case của sơ đồ này có mã UC-1 tới UC-25 và một bảng đặc tả (mục tiêu, actor, trigger, tiền điều kiện, hậu điều kiện, luồng chính, luồng thay thế, ngoại lệ) trong SRS v1 ở thư mục code, `docs/requirements/srs-v1.md`. Ba use case làm ở Sprint 3 (View audit log UC-23, Back up data UC-24, Restore data UC-25) có đặc tả đầy đủ trong bản nháp SRS v3. Luồng hoạt động và trạng thái của các đối tượng chính: [Activity và State Diagram](activity-state-diagram.md).
 
 ## 2 Soạn đề và làm bài
 
 ![Use Case 2 Soạn đề và làm bài](images/use-case-2-soan-de-va-lam-bai.svg)
 
-Từ 2026-11-23 sơ đồ 2 có 21 use case. Ba use case được thêm theo các quyết định ngày 14/11 và 22/11: Cancel assessment, Retire question version, Archive question. Các use case của sơ đồ này có mã UC-26 tới UC-45 và bảng đặc tả trong SRS v2, `docs/requirements/srs-v2.md`; Replace published assessment, Retire question version và Archive question làm ở Sprint 3 nên SRS v2 mới có đặc tả tóm tắt. Record assessment exception (F4.5) thuộc Sprint 3 và chưa có mã.
+Từ 2026-11-23 sơ đồ 2 có 21 use case. Ba use case được thêm theo các quyết định ngày 14/11 và 22/11: Cancel assessment, Retire question version, Archive question. Các use case của sơ đồ này có mã UC-26 tới UC-45 và bảng đặc tả trong SRS v2, `docs/requirements/srs-v2.md`; Replace published assessment (UC-34), Retire question version (UC-44) và Archive question (UC-45) làm ở Sprint 3 nên SRS v2 mới có đặc tả tóm tắt; đặc tả đầy đủ nằm trong bản nháp SRS v3, `docs/requirements/srs-v3.md`. Record assessment exception (F4.5) thuộc Sprint 3, có mã UC-46 trong SRS v3.
 
 ## 3 Kết quả và thông báo
 
 ![Use Case 3 Kết quả và thông báo](images/use-case-3-ket-qua-va-thong-bao.svg)
+
+Từ 2026-12-01 sơ đồ 3 có 17 use case, mã UC-47 tới UC-63, với bảng đặc tả trong bản nháp SRS v3, `docs/requirements/srs-v3.md` (bản nháp ngày 01/12/2026, nhóm chưa duyệt). Đây là phạm vi của Sprint 3 cùng với UC-23 tới UC-25 (sơ đồ 1) và UC-34, UC-44, UC-45, UC-46 (sơ đồ 2).
+
+| Mã | Use case trên hình | Mã F |
+|---|---|---|
+| UC-47 | Review class results | F5.2 |
+| UC-48 | Publish results | F5.3 |
+| UC-49 | Release correct answers | F5.4 |
+| UC-50 | Export class results | F5.5 |
+| UC-51 | View own published results | F5.6 |
+| UC-52 | Request result review | F5.7 |
+| UC-53 | Decide review request | F5.8 |
+| UC-54 | Correct score | F5.8, F5.9 |
+| UC-55 | Regrade after answer-key correction | F5.9 |
+| UC-56 | View own progress | F6.1 |
+| UC-57 | View class statistics | F6.2 |
+| UC-58 | Post announcement | F6.3 |
+| UC-59 | View notifications | F6.4 |
+| UC-60 | Mark notification as read | F6.4 |
+| UC-61 | Notify affected users | không có mã F (BR20) |
+| UC-62 | Send deadline reminder | F6.4 |
+| UC-63 | View class announcements | F6.3 |

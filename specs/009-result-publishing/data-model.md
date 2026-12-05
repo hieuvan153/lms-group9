@@ -2,7 +2,7 @@
 
 No table, column, constraint, trigger or view is added or changed. Names are those of `database/01_schema.sql`, `02_business_rules.sql` (rules R5, R12) and `03_views.sql`.
 
-One part waits for a database change that this feature does not make: showing a multiple-answer response needs the enum value `multiple_choice` and the table `response_options` of the schema change request SCR-1 (`specs/005-question-bank/plan.md`). Neither exists today; they are named below only where marked "SCR-1", and the names are a proposal until the change is merged.
+Checked against the three scripts on 1 Dec 2026. The enum value `multiple_choice` and the table `response_options`, which this document once named as a proposal of the schema change request SCR-1, are in `01_schema.sql` since Sprint 2. This feature has no schema change request.
 
 ## 1. Enums used
 
@@ -11,10 +11,10 @@ One part waits for a database change that this feature does not make: showing a 
 | `result_status` | `graded`, `cancelled` | every row read here is `graded`: no feature writes `cancelled` (decided 14 Nov 2026, E1). A result does not count when its attempt is `cancelled` (section 6) |
 | `result_basis` | `auto`, `manual`, `regrade`, `review` | shown as the cause of a version ("Automatic", "Manual", "Regrade", "Review") |
 | `attempt_status` | `in_progress`, `submitted`, `auto_submitted`, `cancelled` | shown; publication and the score views take `submitted` and `auto_submitted`; `cancelled` is where "the result does not count" is read from |
-| `assessment_status` | `draft`, `pending_approval`, `approved`, `published`, `cancelled` | lists take `published` and `cancelled`; releases and the export take `published` |
+| `assessment_status` | `draft`, `pending_approval`, `approved`, `published`, `cancelled` | lists take every assessment with `published_at` set: status `published`, or `cancelled` after its publication (also the original of a replacement, feature 006 story 5); publication of results does not look at the status; releases and the export take `published` (plan.md, open question 15) |
 | `assessment_kind` | `practice`, `assessed` | decides the database rule for the release of answers |
 | `score_policy` | `highest`, `latest` | applied by the score views; `highest` for every practice assessment (decided 14 Nov 2026, C7; set by feature 006); `latest` can reach this feature through `assessment_exceptions.score_policy` of an `extra_attempt` exception |
-| `question_type` | `single_choice`, `true_false`, `fill_blank` | how a response and its key are shown. SCR-1 proposes a fourth value `multiple_choice`, which does not exist yet (plan.md D12) |
+| `question_type` | `single_choice`, `multiple_choice`, `true_false`, `fill_blank` | how a response and its key are shown; `multiple_choice` is the type "multiple answers" (plan.md D12) |
 | `class_status` | `draft`, `active`, `closed` | `closed`: publish and release refused |
 | `notification_event_type` | … `result_published` … | the event of a publication |
 
@@ -84,7 +84,7 @@ One event per publication that published at least one result: `event_type` `resu
 | `student_profiles`, `users` | `student_code`; `full_name`, `email` | names |
 | `classes` | `id`, `class_code`, `status` | class of an assessment; closed check |
 | `responses` | `attempt_id`, `assessment_item_id`, `selected_option_id`, `text_answer` | the answers shown |
-| `response_options` (SCR-1; does not exist yet) | `attempt_id`, `assessment_item_id`, `option_id` | the ticked options of a multiple-answer response (plan.md D12) |
+| `response_options` | `attempt_id`, `assessment_item_id`, `option_id` | the ticked options of a multiple-answer response; its `responses` row has both answer columns NULL (plan.md D12) |
 | `assessment_items` | `id`, `assessment_id`, `question_version_id`, `position`, `max_mark` | questions of the assessment; `position` is the order of every review here (decided 14 Nov 2026, C18) |
 | `result_item_marks` | `result_id`, `assessment_item_id`, `awarded_mark`, `marking_version_id` | mark per question and the key that was used |
 | `question_versions` | `id`, `question_type`, `prompt`, `feedback`, `version_no` | delivered text; explanation of the marking version |
@@ -147,6 +147,8 @@ In the fourth line the release of answers implies the content of the release of 
 | Figures of an assessment | over `v_assessment_scores` with `assessment_id = $1`: `count(*)`, `round(avg(selected_marks), 2)`, `max`, `min` |
 
 ## 7. Seed rows added (after the rows of features 005 and 006, in the same transaction)
+
+None of these rows exists yet: the seed after Sprint 2 ends with the assessments AS1 "Week 3 quiz" and AS2 "Midterm exam" and has no attempt and no result. Task T003 adds them. Q1, Q2 and Q3 are the approved seed questions of feature 005; their marks in AS1 are 2, 1 and 2, here 4, 3 and 3.
 
 | Table | Rows |
 |---|---|

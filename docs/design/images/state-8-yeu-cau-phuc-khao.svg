@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="585" viewBox="0 0 1170 585" role="img" font-family="Arial,Helvetica,sans-serif">
+<title>State 8 — Review request</title>
+<rect width="1170" height="585" fill="#ffffff"/>
+<text x="24" y="34" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="bold" fill="#1c1917">State 8 — Review request</text>
+<text x="24" y="56" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">review_requests.status: open, accepted, rejected (F5.7, F5.8; US-5.7, US-5.8; UC-52, UC-53; BR13); Sprint 3, as planned on 1 Dec 2026</text>
+<rect x="40" y="78" width="1090" height="482" rx="8" fill="#fafaf9" stroke="#78716c" stroke-width="1.0"/>
+<text x="585" y="100" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Review request</text>
+<path d="M98 260L330 260" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M320.9 255.9L330 260L320.9 264.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="214" y="219" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">request a review (UC-52)</text>
+<text x="214" y="233" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[student; in the review period;</text>
+<text x="214" y="247" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">no open request for the target]</text>
+<path d="M500 248L590 248L590 190L870 190" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M860.9 185.9L870 190L860.9 194.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="730" y="149" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">accept (UC-53)</text>
+<text x="730" y="163" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[responsible lecturer; with a note; at least</text>
+<text x="730" y="177" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">one changed mark; attempt not cancelled]</text>
+<path d="M500 272L590 272L590 350L870 350" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M860.9 345.9L870 350L860.9 354.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<text x="730" y="365" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">reject (UC-53)</text>
+<text x="730" y="379" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">[responsible lecturer; with a note]</text>
+<path d="M1020 190L1074 190" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M1064.9 185.9L1074 190L1064.9 194.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M1020 350L1074 350" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<path d="M1064.9 345.9L1074 350L1064.9 354.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
+<circle cx="90" cy="260" r="8" fill="#1c1917"/>
+<rect x="330" y="238" width="170" height="44" rx="10" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="415" y="260" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">Open</text>
+<rect x="870" y="168" width="150" height="44" rx="10" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="945" y="190" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">Accepted</text>
+<rect x="870" y="328" width="150" height="44" rx="10" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
+<text x="945" y="350" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold" fill="#3c3489">Rejected</text>
+<circle cx="1085" cy="190" r="10.4" fill="#ffffff" stroke="#1c1917" stroke-width="1.3"/>
+<circle cx="1085" cy="190" r="6.5" fill="#1c1917"/>
+<circle cx="1085" cy="350" r="10.4" fill="#ffffff" stroke="#1c1917" stroke-width="1.3"/>
+<circle cx="1085" cy="350" r="6.5" fill="#1c1917"/>
+<line x1="415" y1="282" x2="415" y2="330" stroke="#a8a29e" stroke-width="1.25" stroke-dasharray="3 3"/>
+<path d="M120 330H529L540 341V447H120ZM529 330V341H540" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="130" y="346.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Open (BR13)</text>
+<text x="130" y="363.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">The student's own attempt, submitted, with a published result;</text>
+<text x="130" y="380.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">a cancelled attempt is refused. The review period is 7 × 24 hours</text>
+<text x="130" y="397.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">from the first publication of a result of the attempt; a corrected</text>
+<text x="130" y="414.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">score does not restart it. One open request per target: the</text>
+<text x="130" y="431.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">whole result or one question.</text>
+<path d="M120 470H489L500 481V536H120ZM489 470V481H500" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="130" y="486.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Withdrawn is not a state in use (decision D10)</text>
+<text x="130" y="503.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">review_status also has the value withdrawn. No operation</text>
+<text x="130" y="520.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">sets it: a student cannot withdraw a request.</text>
+<path d="M610 420H1029L1040 431V520H610ZM1029 420V431H1040" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="620" y="436.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Decided (UC-53, UC-54)</text>
+<text x="620" y="453.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Accepted: a new result version with the corrected marks (State 9).</text>
+<text x="620" y="470.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Rejected: the result is unchanged. The student is notified of the</text>
+<text x="620" y="487.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">decision. A decided request never changes. A request sent in</text>
+<text x="620" y="504.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">time can be decided after the review period has ended.</text>
+</svg>

@@ -182,7 +182,7 @@ One `prisma.transaction`:
 
 1. Load the assessment; `ClassPolicy.isResponsibleLecturer(actor, class_id)` else `notAllowed()`.
 2. `updateMany({ where: { id, status: { in: ['draft', 'approved'] } }, data: { status: 'published', published_by: actor.id, updated_at: now } })`. The trigger sets `published_at` from the database clock and refuses: no item (`assessments_have_items`), midterm or final not approved (`assessments_need_approval`), closed class (`assessments_class_closed`); the constraints refuse missing times or duration (`ck_assessments_publish_ready`) and a missing window of an exam (`ck_assessments_exam_window`). Count 0: the state is `pending_approval` → 409 `assessments_need_approval`; otherwise → 409 `assessments_status_transition`.
-3. When `replaces_assessment_id` is set: `updateMany({ where: { id: replaces_assessment_id, status: 'published' }, data: { status: 'cancelled', updated_at: now } })` and the audit row `assessment.cancel` with the reason "Replaced by a corrected assessment" (FR-031; decided 14 Nov 2026, C8). Attempts in progress on the original are then cancelled by feature 007, exactly as after a direct cancellation (D9).
+3. When `replaces_assessment_id` is set: `updateMany({ where: { id: replaces_assessment_id, status: 'published' }, data: { status: 'cancelled', updated_at: now } })` and the audit row `assessment.cancel` with the reason "Replaced by a corrected assessment" (FR-031; decided 14 Nov 2026, C8). The audit row is written only when the update changed the original; an original that was already cancelled is left as it is and gets no second row. This step sends no notification of its own: the notification of step 4 carries `replacesAssessmentId`. Attempts in progress on the original are then cancelled by feature 007, exactly as after a direct cancellation (D9).
 4. Recipients = `student_id` of the `enrollments` rows of the class with `status = 'active'`; `NotificationsService.notify(tx, { eventType: 'assessment_change', entityType: 'assessment', entityId, payload: { change: 'published', title, classId, openAt, closeAt, replacesAssessmentId }, actorId: actor.id }, recipients)`.
 5. Audit row `assessment.publish`.
 
@@ -210,7 +210,7 @@ One `prisma.transaction`:
 
 ### D8. Replacement (`AssessmentsService.replace(assessmentId, actor)`)
 
-Responsible lecturer; state must be `published` (else 409 `assessment_not_published`). One transaction:
+Responsible lecturer; the class must not be closed (else 409 `assessments_class_closed`, as in `createDraft`: FR-009, a closed class is read-only); state must be `published` (else 409 `assessment_not_published`). One transaction:
 
 1. Insert a new `assessments` row: `class_id`, `title`, `instructions`, `kind`, `purpose`, `open_at`, `close_at`, `duration_minutes`, `max_attempts`, `score_policy`, `window_starts_at`, `window_ends_at`, `window_recorded_by` copied; `replaces_assessment_id` = the original; `created_by` = actor; state `draft` by default. `uq_assessments_replaces` refuses a second replacement; `assessments_replaces_same_class` and `assessments_replaces_cycle` are guarded by the database and cannot occur here.
 2. Copy the items whose version has `status = 'approved'` with one `INSERT … SELECT` (same `question_id`, `question_version_id`, `position`, `max_mark`). An item whose question was archived since (feature 005) is still copied: archiving stops a new selection through `addItem`, not the copy of an assessment that already uses the question (confirmed 22 Nov 2026, F7).
@@ -273,7 +273,7 @@ Raised by the database, mapped by feature 001 to 409 with `error.code` = rule id
 | `ck_assessments_exam_window` | publish | "The exam window has not been recorded by an administrator." |
 | `ck_assessments_in_window` | change times; record window | "The opening and closing times must lie inside the exam window." |
 | `assessments_need_approval` | publish (also raised by the service for a pending exam) | "A midterm or final exam must be approved by the lead lecturer before it is published." |
-| `assessments_class_closed` | publish; create (raised by the service) | "The class is closed. Nothing new can be published in it." |
+| `assessments_class_closed` | publish; create and replace (raised by the service) | "The class is closed. Nothing new can be published in it." |
 | `assessments_status_transition` | publish, submit, withdraw, return to draft, cancel in the wrong state (also raised by the service) | "The assessment is not in the right state for this action." |
 | `assessment_approvals_exam_only` | submit (also raised by the service when the request of an earlier withdrawal is used again) | "Only midterm and final exams are submitted for approval. This assessment can be published directly." |
 | `uq_assessment_approvals_pending` | submit while pending; two at once (also raised by the service) | "This exam is already waiting for approval." |
@@ -294,7 +294,7 @@ Errors raised by the application:
 | 409 | `assessment_not_draft` | change of settings outside the draft state |
 | 409 | `assessment_items_changed` | reorder with a list that is not exactly the items of the assessment; message "The questions of this assessment have changed. Reload and try again." |
 | 409 | `question_archived` | add an item whose question is archived (the code of feature 005); message "This question is archived and can no longer be added to an assessment." |
-| 409 | `assessment_not_published` | replacement of an assessment that is not published |
+| 409 | `assessment_not_published` | replacement of an assessment that is not published; message "Only a published assessment can be replaced." |
 | 409 | `exam_window_exam_only` | window for an assessment that is not a midterm or final exam |
 | 409 | `exam_window_locked` | window change on a published or cancelled exam |
 
@@ -374,3 +374,18 @@ Sprint 1 is on `main`. The points below bring this plan in line with that code a
 - **F10**: no code task before SRS version 2 has the UC numbers (tasks.md, "Format").
 - **F12**: the review page keyed by the exam is confirmed.
 - **F13**: two application-only rules are recorded in "Complexity Tracking".
+
+## Changes of 1 Dec 2026 (Sprint 2 as built, for the story carried to Sprint 3)
+
+Story 5 (US-3.8, UC-34) is built in Sprint 3 under plan task 3.6. The points below bring the parts of this plan that its tasks rely on in line with the code of Sprint 2 on `main`. Nothing here changes a requirement of spec.md.
+
+- **Step 3 of the publication (D5, made exact).** The audit row `assessment.cancel` of the original is written only when the conditional update changed a row. The lecturer can cancel the original directly before the replacement is published; the publication then succeeds and the original keeps its one cancellation row. Step 3 sends no notification: the payload of the publication already has `replacesAssessmentId` (built in Sprint 2), and the students get one notification, as after a direct cancellation.
+- **Replacement in a closed class (D8, gap).** D8 did not say what happens in a closed class. `createDraft` refuses a new assessment there with `assessments_class_closed` (FR-009, AC-006-US1-10), and the database refuses every publication in a closed class, so a replacement draft could never be published. `replace` gives the same refusal as `createDraft`.
+- **Message of `assessment_not_published` (gap).** The plan gave the code without a text; it is now in "Errors raised by the application" and goes into `MESSAGES` of `assessments.service.ts`.
+- **Where the action is (D10, as built).** The actions of the editor are in `AssessmentActions.tsx`, not in `AssessmentEditorPage.tsx`; the confirmations other than "Cancel" use `ConfirmActionDialog`. `ClassAssessmentsPage` has no action per row besides "Open". "Replace" is therefore an action of the editor only.
+- **Titles in "Replaces: …" and "Replaced by: …" (D10, gap).** `AssessmentSummary` gives `replacesAssessmentId` and `replacedByAssessmentId`, not the titles. The client reads the linked assessment with the existing `GET /api/assessments/:assessmentId` (`useAssessment`); a lecturer of the class may read it in every state. The contract is not changed.
+- **Skipped questions (D10, gap).** `skippedItems` is in the answer of the replacement request only and is not stored. The client shows the notice on the page of the new draft, once, and carries the list there in the navigation state.
+- **Second replacement (AC-006-US5-03).** The client does not offer "Replace" when `replacedByAssessmentId` is set; the line "Replaced by: …" opens the existing replacement. The server still answers 409 `uq_assessments_replaces`.
+- **Already built.** `replacesAssessmentId` and `replacedByAssessmentId` in `toAssessmentSummary` and in the client types; the message of `uq_assessments_replaces`; the warning of the cancel dialog for a replacement draft (open question 5); the journey file with the cancellation half of quickstart part D; the factories for assessments and attempts.
+- **Role matrix and audit test.** `backend/test/assessments/assessment-roles.api-spec.ts` lists the endpoints built in Sprint 2; T049 adds the route `replacement`. `assessment-audit.api-spec.ts` has no case for a replacement; T047 covers the rows `assessment.replace` and the two rows of the publication of a replacement.
+- **Quickstart part C step 11 (correction).** The step expected the server message for a missing exam window. As built, "Publish" is disabled while the list "Before publishing" misses "Exam window" (D10), so the message is never shown on the screen. The step now describes the disabled button and sends the request with the developer tools to see the message (finding 3 of `docs/testing/test-report-sprint-2.md`).

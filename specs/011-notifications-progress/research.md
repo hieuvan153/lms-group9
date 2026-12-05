@@ -24,7 +24,7 @@ Only decisions that had a real alternative.
 
 - **Decision**: `NotificationsService.classRecipients(tx, classId)` returns the students with an active enrollment; `materials` and the announcements use it.
 - **Rationale**: the rule "only active enrollments receive class notifications" (BR2) is then written once inside the module that owns notifications; `notifications` may read `enrollments` through `prisma` (Architecture 3.3 rule 4).
-- **Alternatives considered**: each caller queries `enrollments` (as feature 006 does for one call): three copies of the same rule; `EnrollmentsService` of module `classes`: `notifications` may not depend on `classes`.
+- **Alternatives considered**: each caller queries `enrollments` (as feature 006 does in its private `AssessmentsService.activeStudents`, which stays): three copies of the same rule; `EnrollmentsService` of module `classes`: `notifications` may not depend on `classes`.
 
 ## 5. Views in queries
 
@@ -41,5 +41,17 @@ Only decisions that had a real alternative.
 ## 7. How deadline reminders are created (decision D17 of 14 Nov 2026)
 
 - **Decision**: a timer in the API process (`DeadlineReminderJob`, every 5 minutes) calls `NotificationsService.createDeadlineReminders()`. One query finds the published assessments that close within 24 hours and have no `deadline_reminder` event yet, with their students who have not submitted; one `notify` call per assessment writes the event and the notifications. "Already reminded" is read from `notification_events`; nothing else is stored.
-- **Rationale**: it is the pattern the project already has for timed work (the auto-submit job of feature 007), needs no package and no schema change, and stays inside the dependency rules: `notifications` reads the other modules' tables through `prisma` (Architecture 3.3 rule 4) and writes only its own. A restart loses nothing, because the next run finds every assessment that is still due.
+- **Rationale**: it is the pattern the project already has for timed work (the auto-submit job of feature 007 and the grading job of feature 008, both built in Sprint 2 with an interval variable that is 0 in the Jest runs), needs no package and no schema change, and stays inside the dependency rules: `notifications` reads the other modules' tables through `prisma` (Architecture 3.3 rule 4) and writes only its own. A restart loses nothing, because the next run finds every assessment that is still due.
 - **Alternatives considered**: creating the reminder at publication with a "show from" time: `notifications` has no column for a later delivery, and the recipients must be those who have not submitted 24 hours before closing, which is not known at publication; a timer per assessment (`setTimeout` at `close_at` minus 24 hours): lost at a restart and wrong after a cancellation; the package `@nestjs/schedule` with a cron expression: a new dependency for one `setInterval`; a reminder per student with its own bookkeeping table: a schema change; calling `AssessmentsService` or `AttemptsService` for the data: `notifications` may not depend on feature modules.
+
+## 8. "My progress" beside "Assessments" (1 Dec 2026)
+
+- **Decision**: "My progress" keeps its own endpoint and page, shows state and published score per class, and carries no count of attempts and no button to start; the page "Assessments" of feature 007 stays the place where a student starts and resumes.
+- **Rationale**: feature 007 built `GET /api/me/assessments` for US-4.1 with the states `upcoming`, `open` and `closed` by time and with the attempts allowed, used and left. US-6.1 asks a different question (submitted, missing, upcoming) and needs the published score, which feature 007 does not read. Two answers that both carried attempt numbers would differ for a student with an extra attempt.
+- **Alternatives considered**: adding the progress state and the score to the answer of feature 007 and dropping this page: changes a "Must" story that is built and tested in order to deliver a "Could" story, and mixes results (BR10) into the exam-taking module; keeping `attemptsUsed` and `maxAttempts` here: no screen shows them.
+
+## 9. Who sets the time of "read" (1 Dec 2026)
+
+- **Decision**: the update statement of "mark as read" sets `read_at = now()` in the database.
+- **Rationale**: `ck_notifications_read` demands `read_at >= created_at`. `created_at` is the database default with microseconds; a date read through `DbClock` and sent back has milliseconds and can be earlier by a part of a millisecond when a notification is marked directly after its creation.
+- **Alternatives considered**: `DbClock.now()` as the first draft said: fails in exactly that case, which the tests of this feature produce; rounding up in the application: guesses at the database's precision.
