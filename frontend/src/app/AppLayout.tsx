@@ -1,6 +1,8 @@
 import React from 'react';
-import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { RoleType, signOut, useSession } from '../shared/api/session';
+import { useClass } from '../features/classes/api';
+import { headerBreadcrumb } from './header-breadcrumb';
 import { useRoleView } from './role-view';
 
 export const AppLayout: React.FC = () => {
@@ -9,66 +11,27 @@ export const AppLayout: React.FC = () => {
   const roles = user?.roles ?? ['LECTURER', 'STUDENT', 'ADMIN'];
   const [roleView, setRoleView] = useRoleView(roles);
   const location = useLocation();
-  const params = useParams();
+
+  const classMatch = useMatch('/classes/:classId/*');
+  const classId = classMatch?.params.classId;
+  const { data: classDetail, error: classError } = useClass(classId);
 
   const isMaterialsRoute = location.pathname.includes('/materials');
-  const isRosterRoute = location.pathname.includes('/roster') || Boolean(params.classId);
+  const isRosterRoute = location.pathname.includes('/roster') || Boolean(classId);
   const isAssessmentsRoute = location.pathname.startsWith('/my-assessments');
   const isAccountsRoute =
     location.pathname.startsWith('/accounts') || location.pathname.startsWith('/admin/users');
 
   const path = location.pathname;
-  /** Breadcrumbs of the Admin pages of features 003 and 004 (/admin/...). */
-  const adminBreadcrumb = path.startsWith('/admin/courses/')
-    ? 'Administration / Courses / Syllabus'
-    : path.startsWith('/admin/courses')
-      ? 'Administration / Courses'
-      : path.startsWith('/admin/terms')
-        ? 'Administration / Terms'
-        : path.startsWith('/admin/classes/')
-          ? 'Administration / Classes / Lecturers'
-          : path.startsWith('/admin/classes')
-            ? 'Administration / Classes'
-            : path.startsWith('/admin/question-banks')
-              ? 'Administration / Question banks'
-              : path.startsWith('/admin/exam-windows')
-                ? 'Administration / Exam windows'
-                : null;
   /** The lecturer pages of feature 005: the bank list, a bank, a question and its editor. */
   const isQuestionBankRoute = path.startsWith('/question-banks') || path.startsWith('/questions/');
-  /** The pages of feature 006: the class tab and the editor of an assessment; exam approvals. */
-  const isAssessmentRoute = path.includes('/assessments');
-  const isExamApprovalRoute = path.startsWith('/exam-approvals');
 
   // Dynamic breadcrumb matching role and active page; the class page shows its own code.
-  let breadcrumb = 'Home / My classes';
-  if (roleView === 'ADMIN') {
-    if (isAccountsRoute) {
-      breadcrumb = 'Administration / Accounts';
-    } else if (adminBreadcrumb) {
-      breadcrumb = adminBreadcrumb;
-    } else if (isRosterRoute) {
-      breadcrumb = 'Classes / Class / Roster';
-    } else {
-      breadcrumb = 'Administration / Classes';
-    }
-  } else {
-    if (isAssessmentsRoute) {
-      breadcrumb = 'Home / Assessments';
-    } else if (isQuestionBankRoute) {
-      breadcrumb = 'Home / Question banks';
-    } else if (isExamApprovalRoute) {
-      breadcrumb = 'Home / Exam approvals';
-    } else if (isAssessmentRoute) {
-      breadcrumb = 'My classes / Class / Assessments';
-    } else if (isMaterialsRoute) {
-      breadcrumb = 'My classes / Class / Materials';
-    } else if (isRosterRoute) {
-      breadcrumb = 'My classes / Class / Roster';
-    } else {
-      breadcrumb = 'Home / My classes';
-    }
-  }
+  const breadcrumb = headerBreadcrumb(
+    path,
+    roleView,
+    classId && classDetail && !classError ? { id: classId, code: classDetail.classCode } : null,
+  );
 
   const isAdmin = roleView === 'ADMIN';
   const isStudent = roleView === 'STUDENT';
@@ -79,10 +42,10 @@ export const AppLayout: React.FC = () => {
       navigate('/classes');
     } else if (nextRole !== 'STUDENT' && isAssessmentsRoute) {
       navigate('/classes');
-    } else if (nextRole === 'STUDENT' && location.pathname.includes('/roster') && params.classId) {
-      navigate(`/classes/${params.classId}/materials`);
-    } else if (nextRole === 'ADMIN' && isMaterialsRoute && params.classId) {
-      navigate(`/classes/${params.classId}/roster`);
+    } else if (nextRole === 'STUDENT' && location.pathname.includes('/roster') && classId) {
+      navigate(`/classes/${classId}/materials`);
+    } else if (nextRole === 'ADMIN' && isMaterialsRoute && classId) {
+      navigate(`/classes/${classId}/roster`);
     }
   };
 
@@ -365,9 +328,25 @@ export const AppLayout: React.FC = () => {
         {/* Top Header */}
         <header className="h-14 px-6 sm:px-8 flex items-center justify-between border-b border-[#EBE8E3] bg-[#F8F7F5]/85 backdrop-blur-xs sticky top-0 z-20">
           {/* Breadcrumb */}
-          <div className="text-xs text-gray-500 font-medium tracking-tight">
-            {breadcrumb}
-          </div>
+          <nav aria-label="Header breadcrumb" className="text-xs text-gray-500 font-medium tracking-tight">
+            {breadcrumb.map((segment, index) => {
+              const isLast = index === breadcrumb.length - 1;
+              const isLink = Boolean(segment.to) && segment.to !== path;
+              // Only the last segment, and only as text (the current page), is `aria-current`.
+              return (
+                <React.Fragment key={index}>
+                  {index > 0 && ' / '}
+                  {isLink && segment.to ? (
+                    <Link to={segment.to} className="hover:underline">
+                      {segment.label}
+                    </Link>
+                  ) : (
+                    <span aria-current={isLast ? 'page' : undefined}>{segment.label}</span>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </nav>
 
           {/* Right Header Controls */}
           <div className="flex items-center gap-4">
@@ -403,6 +382,7 @@ export const AppLayout: React.FC = () => {
             {user?.hasLocalPassword && (
               <NavLink
                 to="/change-password"
+                state={{ from: location.pathname + location.search }}
                 className="text-xs font-medium text-gray-600 hover:text-[#79152E] hover:underline hidden md:inline"
               >
                 Change password
