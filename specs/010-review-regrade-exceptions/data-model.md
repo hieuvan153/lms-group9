@@ -81,7 +81,7 @@ A correction inserts one `results` row and one `result_item_marks` row per item 
 
 Guards (all from R12 and R0): `uq_results_version`; rule `results_attempt_finalized`; rules `results_review_same_attempt`, `results_regrade_same_assessment`; `ck_results_reason` (reason from version 2), `ck_results_actor`, `ck_results_regrade`, `ck_results_review`, `ck_results_total`; rule `result_item_marks_valid` (item of the assessment, mark ≤ `max_mark`, version of the item's question); rule `result_item_marks_marking_basis` (delivered version or the `to` version of a regrade decision of the item); rule `results_marks_consistent` at COMMIT (a mark for every item; total = sum); `results_immutable`, `results_no_delete`, `result_item_marks_append_only`.
 
-Not guarded by the database, checked by the service: no correction for a cancelled attempt. Rule `results_attempt_finalized` refuses only an attempt that is `in_progress`, so the database would accept a new version for a cancelled attempt; `decideReview` answers `attempt_cancelled` and `regrade` leaves cancelled attempts out (decided 14 Nov 2026, E1). The first publication time of an attempt is fixed: `published_at` is set once by the trigger `results_release_once`, rule `results_published_once` refuses any later change, and a correction only adds a row with a later time.
+Not guarded by the database, checked by the service: no correction for a cancelled attempt. Rule `results_attempt_finalized` refuses only an attempt that is `in_progress`, so the database would accept a new version for a cancelled attempt; `decideReview` answers `attempt_cancelled` and `regrade` leaves cancelled attempts out (decided 14 Nov 2026, E1). Both read the attempt row again `FOR SHARE` after the results lock of the assessment, so a cancellation that commits while they wait is seen (plan.md "Lock order"; plan review of 5 Dec 2026). An item of another assessment is refused by the service before any insert (plan.md D5 step 2); rule `result_item_marks_valid` stays the guard. The first publication time of an attempt is fixed: `published_at` is set once by the trigger `results_release_once`, rule `results_published_once` refuses any later change, and a correction only adds a row with a later time.
 
 ## 4. `regrade_decisions` (module `results`; inserts only)
 
@@ -93,7 +93,7 @@ Not guarded by the database, checked by the service: no correction for a cancell
 | `to_question_version_id` | uuid → `question_versions`, NOT NULL | the corrected version |
 | `reason` | text, NOT NULL | 1–2,000 characters |
 | `decided_by` | uuid → `users`, NOT NULL | the responsible lecturer |
-| `decided_at` | timestamptz, default `now()` | `DbClock.now()` |
+| `decided_at` | timestamptz, default `now()` | `statement_timestamp()` of the INSERT, written after the results lock and the item lock are held (plan.md D7 step 4): not `DbClock.now()` and not the default `now()`, the start of the transaction, so a decision that waited for another one sorts after it (plan review of 5 Dec 2026) |
 
 Guards: `ck_regrade_decisions_versions` (`from` ≠ `to`); rule `regrade_decisions_versions` (both versions of the item's question; `to` approved); rule `regrade_decisions_from_version` (`from` is the delivered version or the latest decision's `to`); `regrade_decisions_append_only`.
 
@@ -154,10 +154,10 @@ Guards and effects:
 
 | Table or view | For |
 |---|---|
-| `attempts`, `enrollments`, `student_profiles`, `users` | owner of an attempt; student of an exception by `student_code`; names |
+| `attempts`, `enrollments`, `student_profiles`, `users` | owner of an attempt; student of an exception by `student_code`; names. Locks (plan review of 5 Dec 2026): an acceptance and a regrading read `attempts` `FOR SHARE` after the results lock; an exception of any of the three types reads the enrollment `FOR NO KEY UPDATE` first, before the class and the assessment (plan.md D8 step 1; second round of the plan review), and a time extension reads the attempt in progress `FOR UPDATE` (D8 step 5) |
 | `classes`, `teaching_assignments` | class of an assessment; responsible lecturer (through `ClassPolicy`; `assigned_to`); `classes.status`, read `FOR SHARE` when an exception is recorded: a time extension and an extra attempt are refused in a closed class (decided 5 Dec 2026, G11) |
-| `assessments` | `status`, `kind`, `close_at`, `answers_released_at`, `title`; `status` is also read `FOR SHARE` when a review is requested: no request for an attempt of a cancelled assessment (decided 5 Dec 2026, G4) |
-| `assessment_items` | items of the assessment, `position`, `max_mark`, `question_version_id`, `question_id` |
+| `assessments` | `status`, `kind`, `close_at`, `answers_released_at`, `title`; `status` is also read `FOR SHARE` when a review is requested: no request for an attempt of a cancelled assessment (decided 5 Dec 2026, G4); the row is read `FOR SHARE` when an exception is recorded, before `answers_released_at` is checked (plan.md D8 step 1; plan review of 5 Dec 2026); a regrading reads the row `FOR SHARE` before the results lock and keeps it to the commit, so a cancellation saved while it waits is seen (plan.md D7 step 1; second round of the plan review) |
+| `assessment_items` | items of the assessment, `position`, `max_mark`, `question_version_id`, `question_id`; the regraded item is locked `FOR NO KEY UPDATE` (plan.md D7 step 2); the first grading reads the items `FOR SHARE` in the order of `id` (T031) |
 | `question_versions`, `question_options`, `question_accepted_answers` | key of the version in use and of the candidate versions; `case_sensitive`, `normalize_whitespace` |
 | `responses`, `response_options` | the answer that is marked again (`selected_option_id`, `text_answer`; the ticked options of a multiple-answer question), read through `loadGradingInput` of feature 008 |
 | `regrade_decisions` | the latest decision per item: the effective marking version (also read by the first grading, plan.md D6) |
@@ -165,6 +165,8 @@ Guards and effects:
 | `v_current_results` | the version a correction starts from; whether that version is published |
 | `v_published_results` | whether the student has a published result version (ownership check of a review request) |
 | `results` | `min(published_at)` of the attempt: the start of the 7-day period |
+
+No table holds the results lock of an assessment: it is a transaction advisory lock (`lockAssessmentResults` in `backend/src/results/result-locks.ts`), taken by every operation that creates a result version or publishes results, after the rows of the enrollment, the class and the assessment and before the rows of attempts, items and results (plan.md "Lock order", as rewritten by the second round of the plan review). Its key is `hashtext($1::uuid::text)` of the assessment id.
 
 ## 8. Seed row added (after the rows of feature 009, in the same transaction)
 
@@ -185,3 +187,7 @@ With this row the quickstart can regrade question 3 of AS3 "Week 2 test": S2 ans
 The question type `multiple_choice` (decision C3 of 14 Nov 2026) is in the schema since SCR-1 of `specs/005-question-bank/plan.md` was merged: `question_type` has the value `multiple_choice`, a version of that type may have several `question_options` rows with `is_correct` (rule `question_versions_answer_key` checks the key at approval), and the table `response_options (attempt_id, assessment_item_id, option_id)` holds the options a student ticked. This feature adds nothing to it.
 
 What this feature reads: the correct options of a `multiple_choice` version from `question_options`, and the ticked options from `response_options`, both through `loadGradingInput` of feature 008. Regrading compares them by `position` and marks all or nothing (plan.md D6). No table of this feature changes: `regrade_decisions`, `results` and `result_item_marks` hold a `multiple_choice` item like any other.
+
+## Changes of 5 Dec 2026
+
+- Plan review of 5 Dec 2026: `regrade_decisions.decided_at` is `statement_timestamp()` of the INSERT (section 4); the attempt read again under the results lock and an item of another assessment refused by the service (section 3); the locks of section 7 (`attempts`, `enrollments`, `assessments`, `assessment_items`) and the results lock of plan.md "Lock order". Second round: section 7 states the enrollment lock of every exception (before the class), the assessment row read `FOR SHARE` by a regrading, the order of the items read by the first grading, and where the results lock stands in the order, with its key `hashtext($1::uuid::text)`.

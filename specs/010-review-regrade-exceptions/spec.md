@@ -143,11 +143,15 @@ Closed class
 18. **AC-010-US4-18** **Given** class A is closed, **When** L1 records a time extension or an extra attempt for a student in one of its assessments, **Then** it is refused with the reason that the class is closed and read-only; nothing is recorded and nobody is notified. (Decided 5 Dec 2026, G11) **Rules:** BR16, BR18.
 19. **AC-010-US4-19** **Given** class A is closed, **When** L1 cancels an attempt of one of its assessments with a reason, **Then** the cancellation is recorded as in an active class: the attempt is cancelled, S1 is notified and an audit entry is written. (Decided 5 Dec 2026, G11) **Rules:** BR18, BR20.
 
+Time extension and the open exam screen
+
+20. **AC-010-US4-20** **Given** S1 has an attempt in progress and L1 records a time extension of 10 minutes for S1 shortly before its deadline, **When** S1 keeps the exam screen open without saving or reloading until the old deadline, **Then** the attempt is not submitted: the screen shows the new time left and S1 can still change answers; it is submitted automatically only at the new deadline. (Plan review 5 Dec 2026) **Rules:** BR5, BR18.
+
 ---
 
 ### Edge Cases
 
-- **Request and correction at the same moment**: if two decisions or a decision and a regrading reach the same result together, one is saved and the other is refused with "the result was changed, reload"; no version number is used twice.
+- **Decisions and a regrading at the same moment** (changed by the second round of the plan review of 5 Dec 2026): decisions and regradings of one assessment are applied one after the other. Two acceptances based on the same version of a result: the first is saved, the second is refused with "the result was changed, reload the page" and its request stays open. A regrading saved first: an acceptance based on the version before it is refused the same way and its request stays open. An acceptance saved first: the regrading then creates the next version from the corrected one. No version number is used twice.
 - **Review of an attempt that does not count** (not the selected one): allowed; any own attempt with a published result can be reviewed.
 - **Open requests when a regrading runs**: they stay open; the lecturer decides them against the new version.
 - **Accepted request whose correction lowers the total**: allowed; the lecturer decides the marks.
@@ -159,7 +163,7 @@ Closed class
 - **Several attempts of one student**: each attempt has its own review period, counted from the first publication of that attempt's result.
 - **Regrading in an assessment without attempts**: the decision is recorded; later attempts are marked with the corrected key (decided 5 Dec 2026, G12).
 - **Extension during the last minute**: if the attempt was already submitted (by the student or automatically) when the extension is saved, nothing changes for that attempt; the extension is kept for the student's next attempt of the assessment, if one is allowed. An attempt that is past its deadline but not yet submitted automatically gets the minutes and continues.
-- **Extension and the open exam screen**: the student sees the new deadline at the next save or when returning to the exam window; the server's deadline is what counts.
+- **Extension and the open exam screen**: the student sees the new deadline at the next save or when returning to the exam window; the server's deadline is what counts. A screen that has not seen the extension yet and reaches the old deadline does not close the attempt: the server refuses the automatic submission while the deadline is still ahead, and the screen then shows the new time left (AC-010-US4-20; plan review of 5 Dec 2026).
 - **Cancellation of an attempt in progress**: the student's next save is refused and the exam screen shows that the attempt was cancelled.
 - **Extra attempt, enrollment not active**: the exception is recorded, but only an active enrollment can start an attempt (BR2).
 - **Answers cannot be released while a make-up window is open** (feature 009, story 5).
@@ -306,3 +310,7 @@ Answered by the Product Owner and the Tech Lead (`Questions_Human.md`, part G):
 - G10, G12, G32: the assumptions on the review period per attempt, on an accepted review that may change any question, on later attempts marked with the corrected key, on exceptions for published assessments only, and on multiple answers regraded by the place of the options are decided as written.
 - G8: UC-49 of feature 009 is renamed "Release responses and answers"; this specification does not name it.
 - For the plan and the tasks, not for this text: G1 (no code before SRS version 3 is accepted), G2 (cut order: exceptions first, then regrading), G17 (the reason of an audit entry is stored and shown as typed), G29 (version 2 of Q3 in the seed), G31 (the lock of D7 step 2), G33 (`makeupUntil`), G34 (the default transaction limit, measured by T054), G35 (`NotificationsService` built with `(prisma, clock)` in unit tests).
+
+## Changes of 5 Dec 2026
+
+- Plan review of 5 Dec 2026: new criterion AC-010-US4-20 (an extension recorded while the exam screen is open is not lost when the screen reaches the old deadline: the automatic submission waits for the new deadline) and a sentence in the edge case "Extension and the open exam screen". No other criterion changed its text or number. Second round: the edge case "Request and correction at the same moment" is renamed "Decisions and a regrading at the same moment" and states the two orders of an acceptance and a regrading (an acceptance on the version before a regrading is refused and its request stays open; a regrading after an acceptance starts from the corrected version), as SRS UC-53 exception 6b says; no criterion changed.

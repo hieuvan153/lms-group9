@@ -54,3 +54,7 @@
   1. Decided as written: one review period per attempt (G10); an accepted review may change any question, later attempts are marked with the corrected key, exceptions only for published assessments (G12); a multiple-answer question is regraded by the place of its options (G32).
   2. Changed from the draft: in a closed class a time extension and an extra attempt are refused and a cancellation is still recorded (G11; AC-010-US4-18, AC-010-US4-19, FR-031); a student cannot send a review request for an attempt of a cancelled assessment (G4; AC-010-US1-12, FR-030). Decided the same day: a request sent before the cancellation is still decided (AC-010-US2-12).
   3. Criteria: 55 (12, 12, 12, 19); the four new ones are at the end of their stories, and no criterion changed its text or number. No assumption of this spec waits for an answer any more; no [NEEDS CLARIFICATION] marker was added. The checklist items above still hold.
+
+## Changes of 5 Dec 2026
+
+- Plan review of 5 Dec 2026: AC-010-US4-20 is new, at the end of story 4 under its own sub-heading (an extension recorded while the exam screen is open is not lost at the old deadline); criteria: 56 (12, 12, 12, 20); no criterion changed its text or number. The edge case "Extension and the open exam screen" gained one sentence. Checklist items re-checked: all still hold.

@@ -31,7 +31,7 @@ Seed rows used: AS3 "Week 2 test" (assessed, maximum 10, 30 minutes, one attempt
 | 1 | As `l2@lms.test`: class `SE101-A` → tab "Review requests" | Two open requests of Student Two with target, reason and time. No "Decide" button for L2 |
 | 2 | As `l1@lms.test`: the same tab → "Decide" on the request for Question 3 | The dialog shows the three questions of the attempt with answer, key and mark (0, 3, 0) |
 | 3 | Choose "Accept" without changing a mark | "Accept" cannot be sent ("change at least one mark") |
-| 4 | Set the mark of question 3 to 4 (maximum 3), note "Accepted.", send | Refused: "A mark must belong to a question of this assessment and cannot be higher than its maximum." |
+| 4 | Set the mark of question 3 to 4 (maximum 3), note "Accepted." | Under the field: "The mark must be between 0 and 3."; "Save decision" stays disabled, so nothing is sent. The refusal of the API for a mark above the maximum (409 `result_item_marks_valid`) is checked by `npm run test:api -- review-decisions -t "above maximum"` (T016) |
 | 5 | Set the mark of question 3 to 3, note "\"stand up\" is the same answer as \"stand-up\".", send | The request shows "Accepted" with the note. In "Results" → "Week 2 test", Student Two shows "6 / 10", "Published" |
 | 6 | Open Student Two's attempt | Two versions: 2 (Review, 6, the note, Lecturer One, published) and 1 (Automatic, 3) |
 | 7 | As `s2@lms.test`: "My results" → "Open" | Total 6 of 10, "Corrected", history: version 2 with the reason, version 1 with 3. The request shows "Accepted" and the note. The panel "Review" still shows the date of part A step 1: the correction did not move it. With feature 011: a notification "Your review request was accepted: Week 2 test" |
@@ -55,10 +55,11 @@ Reload the seed and publish the results of "Week 2 test" (prerequisites 2 and 3)
 | 5 | Open both attempts | Each has version 2 (Regrade, the reason). Student Two: question 3 now 3 / 3. Student One: marks unchanged. Question 3 shows the text that was delivered, and as accepted answers the four of version 2 |
 | 6 | As `s2@lms.test` | "My results": 6 of 10, "Corrected". The panel "Review" shows the same date as before the regrading. With feature 011: "Your result was corrected: Week 2 test". As `s1@lms.test`: 7 of 10, "Corrected" in the history, no notification |
 | 7 | As L1: regrade question 3 again with version 2 | Version 2 is no longer offered; a direct `POST` answers 409 `ck_regrade_decisions_versions` "This version is already used for marking." |
-| 8 | As L1: `POST /api/assessments/<id of AS3>/regrades` with question 1 and the id of Q3 version 2 | 409 `regrade_decisions_versions` "The corrected version must be an approved version of the same question." |
+| 8 | As L1: `POST /api/assessments/<id of AS3>/regrades` with question 1 and the id of Q3 version 2 | 409 `regrade_decisions_versions` "The corrected version must be an approved version of the same question." (checked before the question type, so not `regrade_version_mismatch`) |
 | 9 | As L2 and as A1: the `POST` of step 3 | 403 `not_allowed` |
 | 10 | `… psql … -c "select action, new_data, reason from audit_logs where action = 'regrade.decide'"` | One row with the item, the two version ids, `results_created` 2 and the reason; no mark |
 | 11 | `… psql … -c "delete from regrade_decisions"` | Error naming `regrade_decisions_append_only` |
+| 12 | Same question, another number of options (plan review of 5 Dec 2026): as `l2@lms.test`, "Question banks" → "SE101 question bank" → Q1 → "Edit (saves a new version)": add a fifth option "Spiral model" (not correct), Save; as L1 "Approve" on that version. Then as L1: "Regrade a question" → question 1, and `POST /api/assessments/<id of AS3>/regrades` with question 1 and the id of the new Q1 version | The new version is not offered as a candidate; the `POST` answers 409 `regrade_version_mismatch` and no decision is listed |
 
 ## D. Exceptions (story 4)
 
@@ -80,6 +81,7 @@ Reload the seed and publish the results of "Week 2 test" (prerequisites 2 and 3)
 | 14 | As L2 and as A1: `POST /api/assessments/<id of AS1>/exceptions` with a valid body | 403 `not_allowed`. As L2: `GET` of the same address lists the exceptions |
 | 15 | `… psql … -c "update assessment_exceptions set reason = 'x'"` | Error naming `assessment_exceptions_immutable` |
 | 16 | `… psql … -c "select action, new_data, reason from audit_logs where action = 'assessment_exception.record' order by occurred_at"` | Three rows (extension, cancellation, extra attempt) with type, enrollment, effect and reason |
+| 17 | Extension seen by an open exam screen (plan review of 5 Dec 2026; AC-010-US4-20): as S1 start AS1 "Week 3 quiz" again (attempt 2) and leave the exam open. When it shows about 2 minutes left, as L1 record a time extension of 5 minutes for `20260001`. Do not save, reload or click into S1's window | When S1's timer reaches zero the screen does not close the attempt: it shows about 5 minutes left and the answers can still be changed; no error is shown. On L1's "Results" → "Week 3 quiz" attempt 2 is still "In progress". At the new deadline the attempt is submitted automatically |
 
 ## E. A cancelled assessment (stories 1 and 2; decided 5 Dec 2026, G4)
 
@@ -105,3 +107,7 @@ Reload the seed (prerequisite 2).
 | 3 | As L1: `POST /api/assessments/<id of AS3>/exceptions` with `{ "type": "time_extension", "studentCode": "20260001", "extraMinutes": 10, "reason": "Quickstart." }`, then with `{ "type": "extra_attempt", "studentCode": "20260002", "scorePolicy": "latest", "effectiveFrom": <now>, "effectiveUntil": <in two hours>, "reason": "Quickstart." }`, from the browser tools | Both 409 `class_closed` "The class is closed. It is read-only."; the list of exceptions stays empty |
 | 4 | As L1: "Cancel attempt" on Student One's attempt, reason "Quickstart, closed class." | Recorded: the attempt shows "Cancelled" and the exception is listed. With feature 011, S1 has a notification |
 | 5 | Reload the seed before any other quickstart | |
+
+## Changes of 5 Dec 2026
+
+- Plan review of 5 Dec 2026: B4 now expects the message under the mark field and points to the API case; C8 says that the question is checked before the type; new C12 (a version of the same question with another number of options → `regrade_version_mismatch`); new D17 (an extension seen by an open exam screen, AC-010-US4-20).
