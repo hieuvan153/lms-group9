@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1980" height="1400" viewBox="0 0 1980 1400" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#111111">
-<title>ERD 1: users, organization and classes</title>
-<rect width="1980" height="1400" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1980" height="1468" viewBox="0 0 1980 1468" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#111111">
+<title>ERD 1: users, organization and classes — version 3</title>
+<rect width="1980" height="1468" fill="#ffffff"/>
 <polyline points="290,300 540,300" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="790,300 540,300" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="790,300 630,430" fill="none" stroke="#444444" stroke-width="1"/>
@@ -253,4 +253,6 @@
 <text x="1204" y="340" font-size="13">4. Class code is unique within a term; one Enrollment per (student, class)</text>
 <text x="1204" y="362" font-size="13">5. Every enrollment has at least one status-history row; a department may have no head</text>
 <text x="1204" y="384" font-size="13">6. password_hash is empty for Microsoft sign-in; must_change_password requires a password</text>
+<text x="30" y="1422" font-size="13" fill="#333333">Version 3 | Sprint 3 data review | 2026-12-05 | SRS v3 draft; SQL unchanged</text>
+<text x="30" y="1444" font-size="13" fill="#333333">The technical session table is outside the business ERD; see the data dictionary.</text>
 </svg>

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="690" viewBox="0 0 1340 690" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#111111">
-<title>Relational schema 6: notifications and audit</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="758" viewBox="0 0 1340 758" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#111111">
+<title>Relational schema 6: notifications and audit — version 3</title>
 <defs><marker id="fk" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444444"/></marker></defs>
-<rect width="1340" height="690" fill="#ffffff"/>
+<rect width="1340" height="758" fill="#ffffff"/>
 <rect x="30" y="60" width="240" height="270" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
 <rect x="30" y="60" width="240" height="30" fill="#f1f5f9" stroke="#222222" stroke-width="1.2"/>
 <text x="150" y="75" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="14">audit_logs</text>
@@ -128,4 +128,6 @@
 <text x="534" y="474" font-size="13">notifications: CHECK exactly one source</text>
 <text x="534" y="496" font-size="13">(announcement_id or event_id)</text>
 <text x="534" y="518" font-size="13">audit_logs: append-only, triggers block UPDATE, DELETE</text>
+<text x="30" y="712" font-size="13" fill="#333333">Version 3 | Sprint 3 data review | 2026-12-05 | SRS v3 draft; SQL unchanged</text>
+<text x="30" y="734" font-size="13" fill="#333333">Business tables only; session and view outputs are listed in the data dictionary.</text>
 </svg>

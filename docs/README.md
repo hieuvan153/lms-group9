@@ -16,6 +16,7 @@ Documents change through pull requests, like code. Create a folder when its firs
 | System architecture | [architecture/architecture.md](architecture/architecture.md) | 1.5 |
 | Use case, activity, state, class and sequence diagrams, architecture diagrams, UI sketches, ERD, relational schema | [design/](design/README.md) | 1.3, 1.4, 1.5, 1.6 |
 | Database scripts and design document | [`database/`](../database/README.md) | 1.6, 2.5, 3.5 |
+| ERD v3, relational schema, data dictionary and Sprint 3 database review | [design/erd-v3-review.md](design/erd-v3-review.md) | 3.5 |
 | Test plan and test cases, Sprint 1 | [testing/test-plan-sprint-1.md](testing/test-plan-sprint-1.md) | 1.8 |
 | API documentation | `docs/api/` | with each module |
 | User and installation guides, final report | `docs/reports/` | 4.x |

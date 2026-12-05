@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2060" height="1300" viewBox="0 0 2060 1300" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#111111">
-<title>ERD 2: learning materials and question banks</title>
-<rect width="2060" height="1300" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="2060" height="1368" viewBox="0 0 2060 1368" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#111111">
+<title>ERD 2: learning materials and question banks — version 3</title>
+<rect width="2060" height="1368" fill="#ffffff"/>
 <polyline points="1060,200 795,200" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="530,200 795,200" fill="none" stroke="#444444" stroke-width="1"/>
 <polyline points="530,200 530,350" fill="none" stroke="#444444" stroke-width="1"/>
@@ -281,4 +281,6 @@
 <text x="654" y="1235" font-size="13">4. Bank access is granted explicitly, not derived from class assignments</text>
 <text x="654" y="1257" font-size="13">5. A publication has at least one PublicationVersion row (append-only);</text>
 <text x="654" y="1279" font-size="13">   the latest row, by changed_at then id, is the version currently published</text>
+<text x="30" y="1322" font-size="13" fill="#333333">Version 3 | Sprint 3 data review | 2026-12-05 | SRS v3 draft; SQL unchanged</text>
+<text x="30" y="1344" font-size="13" fill="#333333">Sprint 3: retire a version or archive a question without deleting historical references.</text>
 </svg>

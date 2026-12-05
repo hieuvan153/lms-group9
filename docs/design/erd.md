@@ -1,4 +1,6 @@
-# ERD
+# ERD phiên bản 3
+
+Task 3.5 — Nguyễn Lê Minh Hoàng, cập nhật ngày 2026-12-05. Đã đối chiếu schema trên `main` tại `eb07994` với phạm vi bản nháp SRS v3; giữ nguyên cấu trúc SQL. Xem [đối chiếu Sprint 3 và kết quả kiểm chứng](erd-v3-review.md), [từ điển dữ liệu v3](data-dictionary.md). Chờ nhóm review và PO chấp nhận SRS v3; đây chưa phải baseline đã duyệt.
 
 Vẽ ngày 2026-11-03 từ tab Business Description (ER1–ER13), Doc "Pipeline và tech stack" và tab Notes (trưởng bộ môn duyệt đề). Ký hiệu Chen như slide *Entity Relationship Model* của môn Database, cùng cách vẽ với dự án Database Lab. Nhóm chưa duyệt. Bản để sửa bằng draw.io, mỗi sơ đồ một trang: [er-schema.drawio](drawio/er-schema.drawio). Mỗi sơ đồ có bản PNG cùng tên để chèn vào báo cáo. Mô hình quan hệ: [Lược đồ quan hệ](relational-schema.md).
 
@@ -18,7 +20,7 @@ Từ 2026-11-11 hình vẽ đúng ký hiệu trong slide *Entity Relationship Mo
 
 ## Tổng quan
 
-35 tập thực thể và 57 quan hệ, không vẽ thuộc tính. Màu nền cho biết thực thể được vẽ chi tiết ở ERD nào. Mô hình không phẳng nên có hai cặp đường phải cắt nhau.
+35 tập thực thể và 58 quan hệ, không vẽ thuộc tính. Màu nền cho biết thực thể được vẽ chi tiết ở ERD nào. Sau SCR-1, mô hình không phẳng có ba cặp đường phải cắt nhau. Bảng session là hạ tầng kỹ thuật nên không thuộc ERD nghiệp vụ.
 
 ![ER Schema 0 Tổng quan](images/er-schema-0-tong-quan.svg)
 
@@ -95,6 +97,8 @@ Từ 2026-11-11 hình vẽ đúng ký hiệu trong slide *Entity Relationship Mo
 - **AuditLog** chỉ ghi thêm; quan hệ `performs` là (0,1) vì có log do hệ thống ghi
 
 ## Đã kiểm tra
+
+Ngày 2026-12-05 (task 3.5): đối chiếu đủ sáu ERD, cập nhật chú thích Sprint 3, sinh PNG và đồng bộ SVG/draw.io. Schema giữ nguyên: 35 thực thể, 58 quan hệ, ánh xạ 38 bảng nghiệp vụ; có thêm một bảng session kỹ thuật ngoài ERD. Chi tiết kiểm chứng và các quyết định còn mở nằm trong [đối chiếu phiên bản 3](erd-v3-review.md). Các mốc dưới đây là lịch sử, không phải trạng thái hiện tại.
 
 - Hình sinh bằng `database/diagrams/gen_diagrams.py` trong thư mục code, không vẽ tay; sửa schema thì chạy lại script để ra lại SVG, PNG và `.drawio`
 - Script đối chiếu từng ERD với catalog của database thật (PostgreSQL 18.6 tạm): mọi cột trừ FK, `*_by`, `created_at`, `updated_at` đều có thuộc tính trên ERD; ngược lại, mọi thuộc tính đều có cột, trừ `max_total` (dẫn xuất). Cột `id` thay thế của thực thể yếu và của `user_roles` cố ý không vẽ
