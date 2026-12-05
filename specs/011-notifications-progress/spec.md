@@ -10,11 +10,11 @@
 
 **Plan task**: 3.8
 
-**Stories**: US-6.4 In-app notifications with read state (Should, 2 points), US-6.3 Class announcement (Could, 1 point), US-6.1 Own progress and deadlines (Could, 1 point), US-6.2 Participation statistics of a class (Could, 1 point). All four stories of business process BP6 in plan task 3.8 are in this feature; the plan task also carries two stories of feature 005 (retire a question version, archive a question), which stay in `specs/005-question-bank/`. Deadline reminders (story 6 of this spec) were added by the Product Owner's decision of 14 Nov 2026 (D17); the product backlog records them in the "Done when" of US-6.4, without a story, rank or points of their own. The statistics of marks of one assessment (count, average, highest, lowest) belong to the result review of feature 009; this feature counts participation only.
+**Stories**: US-6.4 In-app notifications with read state (Should, 2 points), US-6.3 Class announcement (Could, 1 point), US-6.1 Own progress and deadlines (Could, 1 point), US-6.2 Participation statistics of a class (Could, 1 point). All four stories of business process BP6 in plan task 3.8 are in this feature; the plan task also carries two stories of feature 005 (retire a question version, archive a question), which stay in `specs/005-question-bank/`. Deadline reminders (story 6 of this spec) were added by the Product Owner's decision of 14 Nov 2026 (D17); the product backlog records them in the "Done when" of US-6.4, without a story, rank or points of their own. If Sprint 3 falls behind, story 6 is the first part of this feature to be cut, and the clause about the reminder then leaves the "Done when" of US-6.4 (Decided 5 Dec 2026, G13). The statistics of marks of one assessment (count, average, highest, lowest) belong to the result review of feature 009; this feature counts participation only.
 
-**Use cases / function codes**: Use Case Diagram 3: UC-59 View notifications, UC-60 Mark notification as read (F6.4), UC-58 Post announcement (F6.3), UC-56 View own progress (F6.1), UC-57 View class statistics (F6.2), and the shared use case UC-61 Notify affected users (no actor of its own; included by the use cases that change something a user must learn of). The numbers are those of SRS version 3 ([`srs-v3.md`](../../docs/requirements/srs-v3.md), draft of 1 Dec 2026). SRS version 3 adds two use cases that Use Case Diagram 3 does not show yet: UC-62 Send deadline reminder (story 6; started by the Scheduler, like UC-41 of SRS version 2) and UC-63 View class announcements (the reading side of story 3).
+**Use cases / function codes**: Use Case Diagram 3: UC-59 View notifications, UC-60 Mark notification as read (F6.4), UC-58 Post announcement (F6.3), UC-56 View own progress (F6.1), UC-57 View class statistics (F6.2), and the shared use case UC-61 Notify affected users (no actor of its own; included by the use cases that change something a user must learn of). The numbers are those of SRS version 3 ([`srs-v3.md`](../../docs/requirements/srs-v3.md), accepted on 5 Dec 2026). SRS version 3 adds two use cases, drawn on Use Case Diagram 3 on 1 Dec 2026: UC-62 Send deadline reminder (story 6; started by the Scheduler, like UC-41 of SRS version 2) and UC-63 View class announcements (the reading side of story 3). (Decided 5 Dec 2026, G20: both codes and the changed diagram are accepted.)
 
-**Business rules**: BR20 (affected users are notified in the application of class announcements, material updates, assessment changes, submission confirmation, result publication, corrections and review decisions; read state is kept per recipient; the decision line of 14 Nov 2026 under BR20 adds the reminder before an assessment closes, answer D17), BR12 (a student cannot see another student's progress; staff see student work only in assigned classes; the Admin role alone sees none), BR2 (only an active enrollment gives access to current class content), BR10 (a student sees only published results); relationship ER12. Non-functional: NFR5, NFR6. Also checked by acceptance criteria of this feature: BR1 (role permissions). The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks. Also checked by acceptance criteria of this feature: BR16 (decision of 13 Nov 2026: a closed class is read-only for everything new).
+**Business rules**: BR20 (affected users are notified in the application of class announcements, material updates, assessment changes, submission confirmation, result publication, corrections and review decisions; read state is kept per recipient; the decision line of 14 Nov 2026 under BR20 adds the reminder before an assessment closes, answer D17; the decision line of 5 Dec 2026 fixes the details of the reminder and the page that a notification about an assessment opens, answers G13 and G15), BR12 (a student cannot see another student's progress; staff see student work only in assigned classes; the Admin role alone sees none), BR2 (only an active enrollment gives access to current class content), BR10 (a student sees only published results); relationship ER12. Non-functional: NFR5, NFR6. Also checked by acceptance criteria of this feature: BR1 (role permissions). The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks. Also checked by acceptance criteria of this feature: BR16 (decision of 13 Nov 2026: a closed class is read-only for everything new).
 
 **Input**: Product backlog (Sprint 3, ranks 4, 11, 12, 15), requirements outline (BP6), Business Description (BP6, ER12), Use Case Diagram 3, Class Diagram 3 (Announcement, NotificationEvent, Notification), System Architecture (sections 3.3 rule 4 and 8: `notifications` is a sink, the client polls), Database Design (tables `announcements`, `notification_events`, `notifications`, view `v_enrollment_progress`; polling every 60 seconds).
 
@@ -41,7 +41,7 @@ A signed-in user sees how many notifications are unread, opens the list, and mar
 7. **AC-011-US1-07** **Given** a notification that is already read, **When** S1 marks it as read again, **Then** nothing changes and no error is shown. **Rules:** none.
 8. **AC-011-US1-08** **Given** read and unread notifications, **When** S1 chooses "Unread only", **Then** only the unread ones are listed. **Rules:** none.
 9. **AC-011-US1-09** **Given** a user with no notification (a lecturer or an Admin, for example), **When** they open "Notifications", **Then** the text "No notifications." is shown and the count is not displayed. **Rules:** none.
-10. **AC-011-US1-10** **Given** a notification about a class the user can open, **When** the user selects it, **Then** it is marked as read and the page of that class is opened. **Rules:** none.
+10. **AC-011-US1-10** **Given** a notification about a class the user can open, **When** the user selects it, **Then** it is marked as read and the page it concerns is opened: a notification about an assessment of the class ("New assessment", also for a replacement, "Assessment cancelled", "Deadline reminder") opens the student's page "Assessments", and so does the notification of an exception recorded for the student; a notification about a material or an announcement opens that page of the class. (Decided 5 Dec 2026, G15) **Rules:** none.
 
 Notifications for lecturers (Decided 14 Nov 2026, D15): a lecturer receives no notification besides the record of BR23 (a student's enrollment stopped being active during an attempt), which feature 007 sends to the responsible lecturer. US-6.4 is written for "a student or lecturer" and F6.4 names Student, Lecturer and Admin: every user has the list and the count, and the notifications that this feature creates go to students only. A notification about a colleague's announcement or about a new review request (Sequence 6) is not part of the MVP.
 
@@ -64,6 +64,7 @@ The list shows every event of BR20. Material updates, which feature 004 left to 
 5. **AC-011-US2-05** **Given** S1 has an attempt in progress, **When** S1 submits it, or the system submits it at the deadline, **Then** S1 gets one notification "Submission received" with the title of the assessment and the time. (BR20 "submission confirmation") **Rules:** BR20.
 6. **AC-011-US2-06** **Given** a publication or a submission that is refused, **When** the request ends, **Then** nobody is notified. **Rules:** none.
 7. **AC-011-US2-07** **Given** the notifications created by other features (assessment published or cancelled; results published; result corrected; review decided; exception recorded; for the responsible lecturer, a student's enrollment changed during an attempt), **When** the recipient opens the list, **Then** each is shown with a sentence of its own that names the assessment. **Rules:** BR20.
+8. **AC-011-US2-08** **Given** the responsible lecturer publishes a replacement of a published assessment (feature 006), **When** a student of the class opens "Notifications", **Then** the student has one notification that names the replacement and says that the earlier version is cancelled, and no second notification "Assessment cancelled" for the original. (Decided 5 Dec 2026, G25) **Rules:** BR20.
 
 ---
 
@@ -91,18 +92,18 @@ A lecturer of a class posts an announcement; every enrolled student is notified 
 
 ### User Story 4 - See my progress and deadlines (Priority: P4)
 
-A student sees, for each of their classes, which assessments are submitted, missing and upcoming, with the dates. (US-6.1; F6.1)
+A student sees, for each of their classes, which assessments are submitted, missing, open and upcoming, with the dates. (US-6.1; F6.1)
 
 **Why this priority**: Rank 12 of the sprint ("Could"). It reads data that exists since Sprint 2 and creates nothing.
 
-**Independent Test**: As S1, open "My progress": the assessment S1 submitted is shown as submitted, a closed assessment S1 never took as missing, an open one as upcoming with its closing time.
+**Independent Test**: As S1, open "My progress": the assessment S1 submitted is shown as submitted, a closed assessment S1 never took as missing, an open one as open with its closing time, one that has not opened yet as upcoming.
 
 **Acceptance Scenarios**:
 
 1. **AC-011-US4-01** **Given** S1 has an active enrollment in class A with published assessments, **When** S1 opens "My progress", **Then** class A is shown with the number of published assessments, the number S1 has submitted, and the list of assessments with opening time, closing time and a state. (US-6.1) **Rules:** none.
 2. **AC-011-US4-02** **Given** an assessment for which S1 has at least one submitted attempt (by hand or by the system), **Then** its state is "Submitted". **Rules:** none.
 3. **AC-011-US4-03** **Given** an assessment whose closing time has passed and for which S1 has no submitted attempt, **Then** its state is "Missing". (Decided 14 Nov 2026, D19) **Rules:** none.
-4. **AC-011-US4-04** **Given** an assessment that has not closed yet and for which S1 has no submitted attempt, **Then** its state is "Upcoming" with its closing time as the deadline; if S1 has an attempt running, the state is "In progress". Upcoming assessments are listed first, the nearest deadline first. **Rules:** none.
+4. **AC-011-US4-04** **Given** an assessment that has not closed yet and for which S1 has no submitted attempt, **Then** its state is "In progress" if S1 has an attempt running, otherwise "Open" when its opening time has passed and "Upcoming" when it has not opened yet; its closing time is shown as the deadline. These assessments are listed first, the nearest deadline first. (Decided 5 Dec 2026, G14) **Rules:** none.
 5. **AC-011-US4-05** **Given** S1's result of an assessment is published, **Then** the page shows the published score beside the assessment; **Given** it is not published, **Then** no score is shown. When S1 has several attempts with a published result, the score shown is the one that counts: for a practice assessment the highest. (BR10; decision C7 of 14 Nov 2026) **Rules:** BR10.
 6. **AC-011-US4-06** **Given** an assessment that is a draft, waiting for approval or cancelled, **Then** it is not listed; an attempt that was cancelled together with its assessment is therefore never shown as "Missing". (Decision C9 of 14 Nov 2026) **Rules:** none.
 7. **AC-011-US4-07** **Given** S1, **When** S1 opens "My progress", **Then** only S1's own data is shown, and there is no way to ask for another student's progress. (BR12) **Rules:** BR12.
@@ -146,7 +147,7 @@ A student who has not submitted an assessment gets one reminder in the notificat
 6. **AC-011-US6-06** **Given** an assessment that is a draft, waiting for approval, approved but not published, or cancelled, or an assessment of a closed class, **When** the system checks, **Then** no reminder is created for it. **Rules:** BR16.
 7. **AC-011-US6-07** **Given** a student of class A whose enrollment is suspended, withdrawn or completed, **When** the reminder is created, **Then** that student gets none. (BR2) **Rules:** BR2.
 8. **AC-011-US6-08** **Given** an assessment that is published less than 24 hours before it closes, **When** it is published, **Then** the students get the notification "New assessment" at once and the reminder at the system's next check (at most 5 minutes later). **Rules:** BR20.
-9. **AC-011-US6-09** **Given** S1 received a reminder, **When** S1 opens "Notifications", **Then** the reminder is in the same list as every other notification, it is counted in the unread count, it can be marked as read, and selecting it opens the page of the class. **Rules:** BR20.
+9. **AC-011-US6-09** **Given** S1 received a reminder, **When** S1 opens "Notifications", **Then** the reminder is in the same list as every other notification, it is counted in the unread count, it can be marked as read, and selecting it opens the student's page "Assessments". (Decided 5 Dec 2026, G15) **Rules:** BR20.
 10. **AC-011-US6-10** **Given** the lecturers of class A and the Admin, **When** the reminder is created, **Then** none of them gets one. (D15) **Rules:** none.
 
 ---
@@ -173,7 +174,7 @@ A student who has not submitted an assessment gets one reminder in the notificat
 - **Reminder, later changes**: a student who submits after the reminder keeps it in the list; when the assessment is cancelled afterwards, the reminder stays and the student gets "Assessment cancelled". A student who is enrolled after the reminder was created gets none.
 - **Reminder, system not running**: when the system was stopped and starts again before the assessment closes, the reminder is created at the start; after the closing time none is created.
 - **Participation of a closed class** can still be read.
-- **Time**: "closed", "upcoming" and "missing" are decided with the server's time, never the browser's.
+- **Time**: "closed", "open", "upcoming" and "missing" are decided with the server's time, never the browser's.
 
 ## Requirements *(mandatory)*
 
@@ -191,7 +192,7 @@ Notifications (US-6.4, BR20)
 - **FR-008**: When an attempt is submitted, by the student or by the system at the deadline, the system MUST notify that student that the submission was received. The notification is created by feature 007; this feature checks it and shows it. (Story 2; BR20)
 - **FR-009**: A notification MUST be created together with the change that causes it: a refused or failed change creates none, and a saved change always has its notifications. (Story 2; Architecture 3.3 rule 4)
 - **FR-010**: One event MUST be stored once and give one notification per recipient; the read state MUST NOT be stored on the shared event or announcement. An event caused by the system has no acting user. (Stories 1 and 2; ER12)
-- **FR-011**: The list MUST show a sentence of its own for each kind of event: material update, assessment published or cancelled, deadline reminder, submission received, results published, result corrected, review decided, exception recorded, class announcement, and, for the responsible lecturer, a student's enrollment that changed during an attempt. (Stories 2 and 6; BR20; BR23)
+- **FR-011**: The list MUST show a sentence of its own for each kind of event: material update, assessment published, published as a replacement (Decided 5 Dec 2026, G25) or cancelled, deadline reminder, submission received, results published, result corrected, review decided, exception recorded, class announcement, and, for the responsible lecturer, a student's enrollment that changed during an attempt. (Stories 2 and 6; BR20; BR23)
 - **FR-012**: Only students with an active enrollment in the class MUST receive the notifications of class events (announcements, material updates, assessment changes, deadline reminders). (Stories 2, 3 and 6; BR2)
 
 Announcements (US-6.3)
@@ -203,7 +204,7 @@ Announcements (US-6.3)
 
 Progress (US-6.1)
 
-- **FR-017**: A student MUST see, for each class in which their enrollment is active, the number of published assessments, the number they have submitted, and each published assessment with opening time, closing time and one state: Submitted, In progress, Missing or Upcoming, as defined in story 4. (Story 4; US-6.1; F6.1)
+- **FR-017**: A student MUST see, for each class in which their enrollment is active, the number of published assessments, the number they have submitted, and each published assessment with opening time, closing time and one state: Submitted, In progress, Missing, Open or Upcoming, as defined in story 4. (Story 4; US-6.1; F6.1; decided 5 Dec 2026, G14)
 - **FR-018**: The progress page MUST show the student's published score of an assessment when there is one, and no score otherwise. With several attempts it is the score that counts under the score policy of the assessment (the highest for a practice assessment). (Story 4; BR10; Business Description BP6; decision C7 of 14 Nov 2026)
 - **FR-019**: The progress page MUST contain only the data of the signed-in student. (Story 4; BR12; NFR6)
 
@@ -215,7 +216,7 @@ Participation (US-6.2)
 
 General
 
-- **FR-023**: Every decision about time on these pages (closed, upcoming, missing) MUST use the server's time. (Constitution, Technical Constraints)
+- **FR-023**: Every decision about time on these pages (closed, open, upcoming, missing) MUST use the server's time. (Constitution, Technical Constraints)
 - **FR-024**: The system MUST NOT send notifications by e-mail or any channel outside the application. (SRS version 1, constraints: no e-mail sending; BR20 "in the application")
 
 Deadline reminders (decision D17 of 14 Nov 2026)
@@ -249,23 +250,23 @@ Deadline reminders (decision D17 of 14 Nov 2026)
 
 - **Recipients of this feature's notifications are students** (Decided 14 Nov 2026, D15). Every event of BR20 concerns the students of a class or one student. Lecturers and Admins have the list and the count; the responsible lecturer finds there the BR23 record that feature 007 sends, and nothing more.
 - **Material with a later release time** (Decided 14 Nov 2026, D16): nobody is notified when it is saved, and nobody is notified when the release time arrives. Students find the material on the class page. The timed check of story 6 looks at the closing times of assessments only.
-- **Deadline reminders are part of the MVP** (Decided 14 Nov 2026, D17; changed from the draft, which had none). The answer says only that reminders are needed. The details below are the simplest reading and are **assumptions to confirm**:
+- **Deadline reminders are part of the MVP** (Decided 14 Nov 2026, D17; changed from the draft, which had none). The answer of 14 Nov 2026 said only that reminders are needed. The details below were the simplest reading and are decided (Decided 5 Dec 2026, G13):
   - one reminder per assessment, 24 hours before it closes, and no second one closer to the closing time;
   - only students without a submitted attempt are reminded; a student with an attempt in progress is reminded;
   - every published assessment gets a reminder, practice or assessed, with no switch per assessment and no setting per student;
   - an assessment published less than 24 hours before it closes gets its reminder at the next check after publication;
   - there is no reminder before the opening time and none for a personal make-up window;
   - the system checks every 5 minutes, so a reminder can be up to 5 minutes late.
-- **Place of story 6 in the sprint**: the backlog gives it no rank and no points. Until the Product Owner ranks it, it is planned after the existing stories (assumption to confirm).
+- **Place of story 6 in the sprint** (Decided 5 Dec 2026, G13): the backlog gives it no rank and no points. It is planned after the existing stories, and it is the first part of this feature to be cut. The Product Owner's answer: "If Sprint 3 is late, the reminder may be cut, and the clause about the reminder is then removed from the 'Done when' of US-6.4." US-6.4 then counts as done without the reminder. The line of the product backlog is changed only when the story is really cut; what is dropped with it is listed in tasks.md, "Incremental Delivery".
 - **Announcements are posted at once** (Decided 14 Nov 2026, D18). There is no draft, no later editing and no removal; Class Diagram 3 has the single operation "publish".
 - **Any lecturer of the class may post**, not only the responsible lecturer (Decided 14 Nov 2026, D18): F6.3 names "Lecturer", and BR16 does not list announcements among the acts of the responsible lecturer.
 - **Announcement length** of 5,000 characters is chosen for this spec; the sources set none.
-- **"Missing"** means closed without a submitted attempt (Decided 14 Nov 2026, D19); **"Upcoming"** covers both not yet open and open but not yet submitted, because US-6.1 names three groups: submitted, missing and upcoming. "In progress" is added so that a running attempt is not shown as upcoming.
+- **"Missing"** means closed without a submitted attempt (Decided 14 Nov 2026, D19). An assessment that is open, with no submitted and no running attempt, is **"Open"**; **"Upcoming"** is used only before the opening time, as on the page "Assessments" (Decided 5 Dec 2026, G14; changed from the draft, in which "Upcoming" covered both not yet open and open). "In progress" is added so that a running attempt is not shown as open. US-6.1 names three groups (submitted, missing and upcoming); "Open" and "Upcoming" together are its third group.
 - **Classes on the progress page** are those with an active enrollment (Decided 14 Nov 2026, D19); deadlines of a class the student has left do not matter to them.
 - **Participation counts students with an active enrollment**, whatever the date of the assessment.
 - **The unread count is asked every 60 seconds** while the page is visible, as the Database Design assumes for its index.
 - **Not in this feature**: e-mail, push messages, a permanent connection, notification settings per user, reminder settings per assessment, "mark all as read", statistics of marks (feature 009), official attendance (outside the MVP).
-- **"My progress" and the page "Assessments" of feature 007** (stated 1 Dec 2026). Feature 007 built the student page "Assessments" (US-4.1): the published assessments of the student's classes, each marked "Upcoming" (not open yet), "Open" or "Closed" by the time, with the attempts allowed, used and left and the buttons "Start" and "Resume". It is the page on which a student acts. "My progress" is the page on which a student looks back: per class, what is submitted and what is missing, with the published score. Both pages list the same assessments, so "My progress" shows no number of attempts and no button to start or resume; the student uses "Assessments" for that. The word "Upcoming" has a wider meaning on "My progress" (not submitted and not closed yet, open or not) than on "Assessments" (not open yet); whether the label is kept is **to confirm** with the Product Owner (plan.md, open question 11).
+- **"My progress" and the page "Assessments" of feature 007** (stated 1 Dec 2026; two pages with two jobs: Decided 5 Dec 2026, G16). Feature 007 built the student page "Assessments" (US-4.1): the published assessments of the student's classes, each marked "Upcoming" (not open yet), "Open" or "Closed" by the time, with the attempts allowed, used and left and the buttons "Start" and "Resume". It is the page on which a student acts. "My progress" is the page on which a student looks back: per class, what is submitted and what is missing, with the published score. Both pages list the same assessments, so "My progress" shows no number of attempts and no button to start or resume; the student uses "Assessments" for that, and a notification about an assessment opens "Assessments" (Decided 5 Dec 2026, G15). "Upcoming" means "not open yet" on both pages, and an open assessment that is not handed in is "Open" on both (Decided 5 Dec 2026, G14).
 - **Depends on**: sign-in and class checks (feature 002), classes and enrollments (003), material publication (004), assessments and the creation of notifications at publication (006), attempts (007). The notifications of results, corrections, review decisions and exceptions are created by features 009 and 010 and shown by this one. Story 6 reads published assessments (006), enrollments (003) and attempts (007) and needs no change in those features.
 
 ## Decisions of 14 Nov 2026
@@ -274,7 +275,7 @@ Answered by the Product Owner and the Scrum Master (`Questions_Human.md`, D15 to
 
 - **D15**: lecturers receive no notification besides the BR23 record of feature 007; this feature notifies students only.
 - **D16**: a material published with a release time in the future notifies nobody, neither when it is saved nor when the release time arrives.
-- **D17**: deadline reminders are part of the MVP: one reminder per assessment, 24 hours before it closes, to the students of the class who have not submitted (changed from the draft; story 6, FR-025 to FR-028, SC-008). The details listed under Assumptions are to be confirmed.
+- **D17**: deadline reminders are part of the MVP: one reminder per assessment, 24 hours before it closes, to the students of the class who have not submitted (changed from the draft; story 6, FR-025 to FR-028, SC-008). The details listed under Assumptions were confirmed on 5 Dec 2026 (G13).
 - **D18**: every lecturer of the class, responsible or supporting, may post an announcement; a posted announcement cannot be edited or removed.
 - **D19**: "Missing" means that the assessment has closed and the student has no submitted attempt; "My progress" shows only the classes in which the enrollment is active.
 
@@ -288,4 +289,20 @@ The specification was read against the code of features 001 to 008 on `main` and
 - BR20 carries the reminder since the decision line of 14 Nov 2026; the header no longer says that the rule does not list it.
 - The notifications that story 2 displays are written by features 006 and 007 as their plans said: assessment published and cancelled, submission received (by hand and automatic), and the record of BR23 for the responsible lecturer. Material updates are not written by any code yet; story 2 adds them.
 - "My progress" is set beside the page "Assessments" that feature 007 built (Assumptions).
-- Still to confirm by the Product Owner: the details of the reminder and the rank of story 6 (Assumptions), the label "Upcoming", and the page a notification about an assessment opens for a student (plan.md, open questions 10 to 12).
+- Still to confirm by the Product Owner on 1 Dec 2026: the details of the reminder and the rank of story 6 (Assumptions), the label "Upcoming", and the page a notification about an assessment opens for a student (plan.md, open questions 10 to 12). Answered on 5 Dec 2026 (section below).
+
+## Decisions of 5 Dec 2026
+
+Answered by the Product Owner and the Tech Lead (`Questions_Human.md`, section G). Changed from what this specification assumed:
+
+- **G14**: on "My progress" an assessment that is open, with no submitted and no running attempt, is "Open"; "Upcoming" is used only before the opening time. The states are Submitted, In progress, Missing, Open and Upcoming (AC-011-US4-04, FR-017, FR-023, Assumptions). The server still decides with its own time whether an assessment has opened; the browser's clock decides nothing.
+- **G15**: a notification about an assessment ("New assessment", also for a replacement, "Assessment cancelled", "Deadline reminder") opens the student's page "Assessments", where the student can start the attempt, and not the page of the class (AC-011-US1-10, AC-011-US6-09). The notification of an exception (`exception_decision`) opens the same page, by the same reasoning: the extra attempt or the make-up sitting is started there.
+- **G13**: the details of the reminder stay as written (Assumptions). The Product Owner adds: if Sprint 3 is late, the reminder may be cut, and the clause about the reminder is then removed from the "Done when" of US-6.4. Story 6 is the first part of this feature to be cut (header, Assumptions; tasks.md, "Incremental Delivery").
+
+Kept as written, now decided:
+
+- **G16**: "My progress" and "Assessments" stay two pages with two jobs (Assumptions).
+- **G20**: the codes UC-62 Send deadline reminder and UC-63 View class announcements, and the changed Use Case Diagram 3, are accepted (header).
+- **G25**: the publication of a replacement gives the students one notification, which carries the original assessment and is worded as a replacement by this feature; the cancelled original gets no notification of its own. AC-011-US2-08 is added for it, and FR-011 names it.
+
+The decisions G1, G26, G27, G28 and G35 concern the plan and the tasks (plan.md, "Decisions of 5 Dec 2026").

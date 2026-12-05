@@ -86,7 +86,7 @@ Multiple-answer questions (the type exists since the schema change SCR-1 was mer
 | GET `/api/classes/:classId/results` | Lecturer of the class | none | 200 AssessmentResultsOverview[], one per assessment of the class that is published or was cancelled after its publication (an assessment that never was published is left out), ordered by `openAt` descending; not paginated | 403 `not_allowed` |
 | GET `/api/assessments/:assessmentId/results` | Lecturer of the class | Query: `page`, `limit` | 200 AttemptResultRow[], ordered by `studentCode` then `attemptNo`; `meta` | 403 `not_allowed` |
 | GET `/api/attempts/:attemptId/result` | Lecturer of the class | none | 200 AttemptResultDetail | 403 `not_allowed` |
-| POST `/api/assessments/:assessmentId/results/publish` | Responsible lecturer | no body | 200 PublishOutcome. Publishes the current, unpublished result of every submitted attempt of the assessment; `publishedCount` 0 when there was nothing to publish | 403 `not_allowed`; 409 `class_closed` ("The class is closed. It is read-only.") |
+| POST `/api/assessments/:assessmentId/results/publish` | Responsible lecturer | no body | 200 PublishOutcome. Publishes the current, unpublished result of every submitted attempt of the assessment; `publishedCount` 0 when there was nothing to publish | 403 `not_allowed`; 409 `assessment_not_published` ("Only the results of a published assessment can be published."); 409 `class_closed` ("The class is closed. It is read-only.") |
 | GET `/api/classes/:classId/results/export` | Responsible lecturer | none | 200 file, content type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, header `Content-Disposition: attachment; filename="results-<class code>-<YYYYMMDD>.xlsx"`; not wrapped in the envelope | 403 `not_allowed` (as an envelope) |
 
 Notes:
@@ -94,8 +94,9 @@ Notes:
 - A successful publication with `publishedCount` greater than 0 creates one notification `result_published` for each student with a newly published result and one audit entry `result.publish`.
 - There is no endpoint that withdraws a publication, publishes a single result, or marks a result as reviewed.
 - The result of a cancelled attempt is never published, also when it was graded before the cancellation.
-- The publication does not look at the status of the assessment: the results of an assessment that was cancelled after students had submitted can be published (to confirm; plan.md, open question 15).
-- `class_closed` is the code that the roster import and the materials already answer for a closed class (to confirm; plan.md, open question 17).
+- The publication takes only an assessment whose `status` is `published`. An assessment that was cancelled after students had submitted, by hand or because its replacement was published (US-3.8), answers 409 `assessment_not_published` and nothing is published, nobody is notified and no audit entry is written (decided 5 Dec 2026, G4; plan.md, open question 15). Its results stay readable for the lecturers of the class through the three GET endpoints above, and results published before the cancellation stay visible to their students through `GET /api/me/results` (a publication is never withdrawn). The overview carries `assessment.status`, so the page offers no publication or release for a cancelled assessment.
+- When the assessment is not published and the class is closed, `assessment_not_published` is answered.
+- `class_closed` is the code that the roster import and the materials already answer for a closed class (decided 5 Dec 2026, G26; plan.md, open question 17).
 
 Workbook of the export: sheet "Results"; row 1: "Student code", "Full name", "E-mail", "Enrollment status", then one column per assessment of the class with status `published`, ordered by `openAt` then title, headed "<title> (max <maxTotal>)"; one row per enrollment of the class ordered by student code; a score cell holds the student's published selected score as a number or is empty. The selected score is the one of `counts` above, taken over published results only: for a practice assessment the highest published score. A cancelled attempt gives no score; when it was the student's only attempt the cell is empty.
 
@@ -147,5 +148,5 @@ Notes:
 
 - Each first release writes one audit entry (`assessment.release_responses`, `assessment.release_answers`). No release creates a notification (decided 14 Nov 2026, D5).
 - There is no endpoint that takes a release back.
-- `assessment_not_published` ("Only a published assessment can release responses or answers.") is a new code of this feature; it is also the answer for a cancelled assessment (to confirm; plan.md, open question 15).
+- `assessment_not_published` ("Only a published assessment can release responses or answers.") is a new code of this feature; it is also the answer for a cancelled assessment (decided 5 Dec 2026, G4; plan.md, open question 15). The publication of results answers the same code with its own message (above).
 - After the answers of an assessed assessment are released, the database refuses the start of a new attempt of it (`attempts_answers_released`, an error of feature 007).

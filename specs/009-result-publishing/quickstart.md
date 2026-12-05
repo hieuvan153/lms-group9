@@ -87,3 +87,18 @@ The seed has no student with two attempts and no cancelled attempt, so this part
 ## G. Reset
 
 Reload the seed before the quickstarts of features 010 and 011: they start from unpublished results.
+
+## H. A cancelled assessment (decided 5 Dec 2026, G4)
+
+Nothing more of a cancelled assessment is published. Start from a freshly reloaded seed (part G): the results of "Week 2 test" are not published.
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | As `l1@lms.test`: class `SE101-A` → tab "Assessments" (feature 006) → "Week 2 test" → "Cancel assessment", reason "Quickstart." | The assessment is shown as cancelled |
+| 2 | As L1: "Results" | "Week 2 test" is still listed, as cancelled, with 2 submitted, 0 published, 2 not published and its figures. "Open": both lines with "7 / 10" and "3 / 10", "Not published"; the notice "This assessment was cancelled. Nothing more of it is published."; no "Publish results", "Release responses" or "Release answers". The attempts still open as in part A steps 3 and 4 |
+| 3 | As L1: `POST /api/assessments/<id of AS3>/results/publish` from the browser tools | 409 `assessment_not_published` "Only the results of a published assessment can be published." `docker compose exec db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select count(*) from results where published_at is not null"` answers 0; no notification and no audit entry `result.publish` |
+| 4 | As `s1@lms.test`: "My results" | "No published results yet." |
+| 5 | As L1: "Export to Excel" and open the file | No column "Week 2 test" |
+| 6 | Reload the seed. As L1: publish the results of "Week 2 test" (part B step 3), then cancel it as in step 1 | Both lines "Published", then the assessment is cancelled |
+| 7 | As S1: "My results" → "Open" | "Week 2 test" is still listed with "7 / 10" and opens as in part C step 2: a result published before the cancellation stays visible (AC-009-US3-10) |
+| 8 | Reload the seed before the quickstarts of features 010 and 011 | |

@@ -14,6 +14,8 @@ Rank is the order inside the sprint: the team takes rank 1 first. Must stories c
 
 The Should and Could stories are the scope contingency. When a sprint falls behind, the Product Owner removes Could stories first, then Should stories, starting from the lowest rank. If a dropped story leaves a gap in a Must story, the Product Owner writes the simpler rule in the SRS (for example, without US-6.4 students find changes on the class pages instead of in a notification list).
 
+Decided for Sprint 3 on 5 Dec 2026: if plan task 3.7 runs late, the exceptions of US-4.5 are cut first, then the regrading of US-5.9; the review request and its decision (US-5.7, US-5.8) stay together. If plan task 3.8 runs late, the deadline reminder is cut first, and the clause "a student who has not submitted gets a reminder before an assessment closes" is then removed from the "Done when" of US-6.4.
+
 | Sprint | Must | Should | Could | Total |
 |---|---|---|---|---|
 | 1 | 23 | 1 | 0 | 24 |
@@ -70,7 +72,7 @@ The Should and Could stories are the scope contingency. When a sprint falls behi
 | 9 | US-7.6 | BP7 | As an Admin, I want to back up and restore the data so that a failure does not lose it | A restore from backup gives a working system (the backup is started on the page; the restore is run with a script on the server machine, decided 14 Nov 2026) | Should | 2 | 3.9 |
 | 10 | US-5.5 | BP5 | As a responsible lecturer, I want to export class results to Excel so that I can hand them to the training office | The file opens in Excel with one row per student | Could | 1 | 3.6 |
 | 11 | US-6.3 | BP6 | As a lecturer, I want to post a class announcement so that all enrolled students get the same information | Enrolled students are notified | Could | 1 | 3.8 |
-| 12 | US-6.1 | BP6 | As a student, I want to see my progress and deadlines so that I do not miss an assessment | Submitted, missing and upcoming assessments are listed | Could | 1 | 3.8 |
+| 12 | US-6.1 | BP6 | As a student, I want to see my progress and deadlines so that I do not miss an assessment | Submitted, missing, open and upcoming assessments are listed | Could | 1 | 3.8 |
 | 13 | US-5.4 | BP5 | As a responsible lecturer, I want to release responses and answers separately from marks so that the answer key stays hidden while the exam can still be taken | Answers of an assessed exam cannot be released while an attempt is running | Could | 1 | 3.6 |
 | 14 | US-4.5 | BP4 | As a responsible lecturer, I want to record a time extension, extra attempt or cancellation so that an exceptional case is handled and can be traced | Each exception has a student, reason and effect; a cancelled attempt still counts as used | Could | 2 | 3.7 |
 | 15 | US-6.2 | BP6 | As a lecturer, I want basic participation statistics of my class so that I see who has not submitted | Counts of submitted and missing attempts per assessment | Could | 1 | 3.8 |

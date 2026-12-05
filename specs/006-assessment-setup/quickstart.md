@@ -6,7 +6,7 @@ For a developer or the tester. Contract: [contracts/api.md](contracts/api.md). S
 
 1. Features 001 to 003 and 005 are running (`docker compose up -d --build`), with `OIDC_STUB=true` and `ALLOW_TEST_ACCOUNTS=true`.
 2. Reset and reload the seed (quickstart of feature 001, part B step 7). Class `SE101-A`: L1 responsible, L2 supporting, S1 and S2 enrolled. L3 is the lead lecturer of the subject group and teaches no class. Bank QB1: L1 manage, L2 author; Q1 to Q3 approved. Assessments: AS1 "Week 3 quiz" (published), AS2 "Midterm exam" (draft with Q1 and Q2, no times, no window).
-3. Run the parts in order. Dates below are examples: choose dates after today. Part D steps 2 to 4 need story 5 ("Replace"), which is built in Sprint 3 (plan task 3.6); until then step 7 cancels the published "Week 4 quiz" itself and step 8 shows no row `assessment.replace` (state on 1 Dec 2026).
+3. Run the parts in order. Dates below are examples: choose dates after today. Part D steps 2 to 4 and 11 need story 5 ("Replace"), which is built in Sprint 3 (plan task 3.6); until then step 7 cancels the published "Week 4 quiz" itself and step 8 shows no row `assessment.replace` (state on 1 Dec 2026).
 
 ## A. Build a draft (US-3.4)
 
@@ -75,15 +75,16 @@ Sign in as `l2@lms.test`.
 | # | Step | Expected result |
 |---|---|---|
 | 1 | As L2 (supporting) open "Week 4 quiz" | No "Replace", no "Cancel" |
-| 2 | As L1 open "Week 4 quiz" → "Replace", confirm | A new draft "Week 4 quiz" opens with the line "Replaces: Week 4 quiz", the same settings and the same three questions; the original is still Published |
+| 2 | As L1 open "Week 4 quiz" → "Replace", confirm | A new draft "Week 4 quiz" opens with the line "Replaces: Week 4 quiz", the same settings and the same three questions; the original is still Published, shows the line "Replaced by: Week 4 quiz" and no longer offers "Replace" (decided 5 Dec 2026, G23) |
 | 3 | In the replacement change the marks of Q1 to 3; "Publish", confirm | The replacement is Published; in the list the original is now Cancelled with "Replaced by: Week 4 quiz" |
-| 4 | Developer tools as L1: `POST /api/assessments/<original id>/replacement` | 409 `assessment_not_published` (the original is cancelled) |
+| 4 | Developer tools as L1: `POST /api/assessments/<original id>/replacement` | 409 `assessment_not_published` with the message "Only a published assessment can be replaced." (the original is cancelled) |
 | 5 | As L1 open "Empty quiz" → "Cancel" with an empty reason | Refused: a reason is required |
 | 6 | "Cancel" with the reason "Created by mistake" | State Cancelled; no action left on the page |
 | 7 | As L1 cancel the published replacement with the reason "Withdrawn" | Cancelled |
 | 8 | Database check: `SELECT action, reason FROM audit_logs WHERE entity_type = 'assessment' ORDER BY occurred_at DESC LIMIT 6;` | Rows `assessment.cancel` ("Withdrawn", "Created by mistake", "Replaced by a corrected assessment"), `assessment.publish`, `assessment.replace` among them |
 | 9 | Database check as the owner: `DELETE FROM assessments WHERE status = 'cancelled';` | Refused with `assessments_no_delete` |
 | 10 | Only when feature 007 is running: as L1 publish a new practice quiz with one question; as `s1@lms.test` start an attempt and leave it open; as L1 cancel the quiz with a reason | The cancel dialog says that attempts in progress are cancelled. The quiz is Cancelled at once. On the screen of S1 the next save is refused and the screen shows "This assessment was cancelled"; within a minute `SELECT status FROM attempts WHERE assessment_id = '<id>';` gives `cancelled`. `SELECT count(*) FROM audit_logs WHERE entity_id = '<id>' AND action = 'assessment.cancel';` gives 1. (The checks on the attempt belong to the quickstart of feature 007.) |
+| 11 | Database check of step 3: `SELECT entity_id, payload->>'change' AS change FROM notification_events WHERE entity_id = '<original id>' OR payload->>'replacesAssessmentId' = '<original id>';` | Apart from the row `published` of the original's own publication, one row `published` whose `entity_id` is the replacement; no row `cancelled` for the original (decided 5 Dec 2026, G25) |
 
 ## E. Timing (SC-001)
 

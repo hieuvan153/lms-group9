@@ -15,6 +15,8 @@ Everyone else gets 403 `not_allowed`, also when the assessment, item or request 
 
 **AssessmentSummary**: `{ id, classId, title, kind: 'practice' | 'assessed', purpose: 'weekly_quiz' | 'midterm' | 'final' | 'other', status: 'draft' | 'pending_approval' | 'approved' | 'published' | 'cancelled', openAt: string | null, closeAt: string | null, durationMinutes: number | null, maxAttempts, scorePolicy: 'highest' | 'latest', itemCount, maxTotal, replacesAssessmentId: string | null, replacedByAssessmentId: string | null, publishedAt: string | null }`
 
+`replacesAssessmentId` and `replacedByAssessmentId` are ids only. The client shows the title of the linked assessment by reading it with `GET /api/assessments/:assessmentId` (decided 5 Dec 2026, G22).
+
 **AssessmentDetail**: AssessmentSummary plus
 
 | Field | Type |
@@ -69,7 +71,7 @@ The two rules on `maxAttempts` and `scorePolicy` are checked on the stored row m
 | Method and path | Who | Request | Success | Errors |
 |---|---|---|---|---|
 | POST `/api/assessments/:assessmentId/publish` | Responsible lecturer | none | 200 AssessmentDetail (`status` `published`, `publishedBy`, `publishedAt`). When the assessment is a replacement, its original is cancelled in the same step, with the same consequence for attempts in progress as a cancellation | 403; 409 `assessments_have_items`; 409 `ck_assessments_publish_ready`; 409 `ck_assessments_exam_window`; 409 `assessments_need_approval`; 409 `assessments_class_closed`; 409 `assessments_status_transition` (already published or cancelled) |
-| POST `/api/assessments/:assessmentId/replacement` | Responsible lecturer | none | 201 `{ assessment: AssessmentDetail, skippedItems: [{ position, topic, versionNo }] }`: a new draft with `replacesAssessmentId` set. Built in Sprint 3 (plan task 3.6); until then the route answers 404 | 403; 409 `assessments_class_closed` (the class is closed); 409 `assessment_not_published`; 409 `uq_assessments_replaces` |
+| POST `/api/assessments/:assessmentId/replacement` | Responsible lecturer | none | 201 `{ assessment: AssessmentDetail, skippedItems: [{ position, topic, versionNo }] }`: a new draft with `replacesAssessmentId` set. Built in Sprint 3 (plan task 3.6); until then the route answers 404 | 403; 409 `assessments_class_closed` (the class is closed; decided 5 Dec 2026, G21); 409 `assessment_not_published` "Only a published assessment can be replaced." (decided 5 Dec 2026, G24); 409 `uq_assessments_replaces` |
 | POST `/api/assessments/:assessmentId/cancel` | Responsible lecturer | Body: `reason` (1–500 characters after trimming) | 200 AssessmentDetail (`status` `cancelled`). Never refused because attempts are in progress; feature 007 cancels them | 403; 409 `assessments_status_transition` (pending approval: withdraw it first; or already cancelled) |
 
 ## Approval of midterm and final exams (`AssessmentApprovalsController`)
@@ -110,7 +112,7 @@ A refused publication:
 
 ## Side effects other features rely on
 
-- Publication and cancellation of a published assessment write one notification per student with an active enrollment (`event_type` `assessment_change`, `entity_type` `assessment`; `payload.change` = `published` or `cancelled`). Feature 011 shows them.
+- Publication and cancellation of a published assessment write one notification per student with an active enrollment (`event_type` `assessment_change`, `entity_type` `assessment`; `payload.change` = `published` or `cancelled`). Feature 011 shows them. The publication of a replacement writes one notification only, `published` with `payload.replacesAssessmentId` set; feature 011 words it as a replacement, and the original that it cancels gets no `cancelled` notification (decided 5 Dec 2026, G25).
 - A published assessment is what feature 007 lists to students and what attempts are started on; its items and their versions are what feature 008 grades against.
 - `assessments.status = 'cancelled'` on an assessment that was published, set by the cancel endpoint or by the publication of its replacement, is the signal feature 007 acts on: it refuses to save for the attempts of that assessment (409 `attempt_assessment_cancelled`), answers a submit with the confirmation of the cancelled attempt without submitting anything, and sets its attempts in progress to `cancelled` (C9; details in the plan of feature 007, D11). This feature offers no endpoint for attempts and writes none.
 - `assessment_items.position` is the lecturer's order (reorder endpoint above). Features 007 to 010 use it for lecturer views, reviews and exports; the shuffled order of an attempt is derived by feature 007.

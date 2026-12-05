@@ -155,8 +155,8 @@ Guards and effects:
 | Table or view | For |
 |---|---|
 | `attempts`, `enrollments`, `student_profiles`, `users` | owner of an attempt; student of an exception by `student_code`; names |
-| `classes`, `teaching_assignments` | class of an assessment; responsible lecturer (through `ClassPolicy`; `assigned_to`) |
-| `assessments` | `status`, `kind`, `close_at`, `answers_released_at`, `title` |
+| `classes`, `teaching_assignments` | class of an assessment; responsible lecturer (through `ClassPolicy`; `assigned_to`); `classes.status`, read `FOR SHARE` when an exception is recorded: a time extension and an extra attempt are refused in a closed class (decided 5 Dec 2026, G11) |
+| `assessments` | `status`, `kind`, `close_at`, `answers_released_at`, `title`; `status` is also read `FOR SHARE` when a review is requested: no request for an attempt of a cancelled assessment (decided 5 Dec 2026, G4) |
 | `assessment_items` | items of the assessment, `position`, `max_mark`, `question_version_id`, `question_id` |
 | `question_versions`, `question_options`, `question_accepted_answers` | key of the version in use and of the candidate versions; `case_sensitive`, `normalize_whitespace` |
 | `responses`, `response_options` | the answer that is marked again (`selected_option_id`, `text_answer`; the ticked options of a multiple-answer question), read through `loadGradingInput` of feature 008 |

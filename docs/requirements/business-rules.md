@@ -110,6 +110,7 @@ Decisions:
 - 14 Nov 2026: reviewing results before publication is reading; there is no step "mark as reviewed".
 - 14 Nov 2026: a lecturer of the class reads the answer keys of the class's assessments without a permission on the question bank.
 - In a closed class no result is published and nothing is released (see the decision under BR16).
+- 5 Dec 2026: nothing more of a cancelled assessment is published, also of an original that was cancelled because its replacement was published: its results are not published, its responses and answers are not released, and it has no column in the exported file. Results published before the cancellation stay readable; the lecturers of the class read all its results.
 
 ### BR11 Grade changes
 
@@ -136,6 +137,7 @@ A student may request a review of their own published result, for the whole resu
 Decisions:
 
 - 14 Nov 2026: the review period is exactly 7 × 24 hours from the first publication of the result; a corrected score does not restart it. The period limits when a student may send a request, not when the lecturer decides it.
+- 5 Dec 2026: each attempt has its own review period, counted from the first publication of a result of that attempt. No request is sent for an attempt of a cancelled assessment; a request sent before the assessment was cancelled is still decided.
 
 ### BR14 Integrity monitoring
 
@@ -154,6 +156,7 @@ Decisions:
 - 14 Nov 2026: the list of audited changes in `specs/012-audit-backup/spec.md` (story 2) is sufficient; announcements and changes of a class's status are not audited.
 - 14 Nov 2026: an audit entry about a result holds identifiers and version numbers only; old and new scores stay in the result history.
 - 14 Nov 2026: a restore is a written procedure run with a script on the server machine, not a function of the application. A backup is kept until a person removes it by hand; the copy to another machine is made by hand.
+- 5 Dec 2026: the retirement of a question version is audited, with identifiers only and no question content. The reason of an entry is stored and shown as it was typed. The audit log is filtered by the seven groups of changes of the list in story 2 of feature 012, not by the kind of record.
 
 ### BR16 Responsible lecturer
 
@@ -165,6 +168,7 @@ Decisions:
 
 - 13 Nov 2026: a closed class is read-only for everything new: no roster is imported, no material is published or switched to another version, no assessment or result is published and no answers are released in it. What was published before stays readable. Review requests within the review period, score corrections and regrading stay possible. The responsible lecturer therefore publishes before the class is closed.
 - 22 Nov 2026: the decision of 13 Nov 2026 is also the rule behind two refusals of feature 011: no class announcement is posted and no deadline reminder is created in a closed class.
+- 5 Dec 2026: in a closed class a time extension and an extra attempt are refused; the cancellation of an attempt is still recorded (see BR18).
 
 ### BR17 Question banks and versions
 
@@ -182,6 +186,10 @@ Decisions:
 **Status**: MVP
 
 Time extension, extra attempt and cancellation are distinct decisions recorded by the responsible lecturer with the affected student, the reason and the effective conditions. A make-up sitting is granted only as an extra attempt with its own time window; a time extension only adds minutes inside the normal window.
+
+Decisions:
+
+- 5 Dec 2026: an exception is recorded only for a published assessment. In a closed class only a cancellation is recorded; a time extension and an extra attempt are refused.
 
 ### BR19 Regrading
 
@@ -201,6 +209,7 @@ Decisions:
 - 14 Nov 2026: the lecturers of a class get no class notifications; the responsible lecturer gets only the record of BR23. A lecturer is not notified of a new review request, and nobody is notified when responses or answers are released.
 - 14 Nov 2026: a material published with a release time in the future notifies nobody, also when that time arrives.
 - 14 Nov 2026: any lecturer of the class posts announcements; an announcement is not edited and not removed.
+- 5 Dec 2026: one reminder per published assessment, practice or assessed, created when 24 hours or less remain before it closes, for the students with an active enrollment who have not submitted; no reminder for a make-up window or an extended deadline. A notification about an assessment (published, replaced, cancelled, the reminder, or an exception recorded for the student) opens the student's page "Assessments"; the publication of a replacement creates one notification, none for the cancelled original.
 
 ### BR21 Exam approval by the lead lecturer
 

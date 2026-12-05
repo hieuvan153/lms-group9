@@ -80,3 +80,28 @@ Reload the seed and publish the results of "Week 2 test" (prerequisites 2 and 3)
 | 14 | As L2 and as A1: `POST /api/assessments/<id of AS1>/exceptions` with a valid body | 403 `not_allowed`. As L2: `GET` of the same address lists the exceptions |
 | 15 | `… psql … -c "update assessment_exceptions set reason = 'x'"` | Error naming `assessment_exceptions_immutable` |
 | 16 | `… psql … -c "select action, new_data, reason from audit_logs where action = 'assessment_exception.record' order by occurred_at"` | Three rows (extension, cancellation, extra attempt) with type, enrollment, effect and reason |
+
+## E. A cancelled assessment (stories 1 and 2; decided 5 Dec 2026, G4)
+
+Reload the seed and publish the results of "Week 2 test" (prerequisites 2 and 3).
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | As `s2@lms.test`: "My results" → "Week 2 test" → "Open" → "Request a review": target "Question 3", reason "Sent before the cancellation." | The request is listed as "Open" |
+| 2 | As `l1@lms.test`: class `SE101-A` → tab "Assessments" → "Week 2 test" → "Cancel assessment", reason "Quickstart." | The assessment is shown as cancelled |
+| 3 | As S2: open the result again | Still 3 of 10: a result published before the cancellation stays visible. The panel "Review" says "This assessment was cancelled. A review cannot be requested.", offers no "Request a review" and still lists the open request |
+| 4 | As S2: `POST /api/attempts/<id of AT2>/review-requests` with target the whole result and a reason, from the browser tools | 409 `assessment_not_published` "This assessment was cancelled. A review cannot be requested."; no new request |
+| 5 | As L1: tab "Review requests" → "Decide" on the request of step 1 → "Accept", mark of question 3 set to 3, note "Decided after the cancellation." | Saved: the request shows "Accepted". S2 sees 6 of 10 and "Corrected": a request sent before the cancellation is still decided, as in a closed class |
+| 6 | As L1: `POST /api/assessments/<id of AS3>/regrades` with question 3 and the id of Q3 version 2 | 409 `assessment_not_published` (unchanged) |
+
+## F. Exceptions in a closed class (story 4; decided 5 Dec 2026, G11)
+
+Reload the seed (prerequisite 2).
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | As `admin@lms.test`: "Classes" → "Close" on `SE101-A` (quickstart of feature 003) | Status Closed |
+| 2 | As `l1@lms.test`: class `SE101-A` → "Results" → "Week 2 test" → "Exceptions" → "Record exception" | The type offers only "Cancellation" |
+| 3 | As L1: `POST /api/assessments/<id of AS3>/exceptions` with `{ "type": "time_extension", "studentCode": "20260001", "extraMinutes": 10, "reason": "Quickstart." }`, then with `{ "type": "extra_attempt", "studentCode": "20260002", "scorePolicy": "latest", "effectiveFrom": <now>, "effectiveUntil": <in two hours>, "reason": "Quickstart." }`, from the browser tools | Both 409 `class_closed` "The class is closed. It is read-only."; the list of exceptions stays empty |
+| 4 | As L1: "Cancel attempt" on Student One's attempt, reason "Quickstart, closed class." | Recorded: the attempt shows "Cancelled" and the exception is listed. With feature 011, S1 has a notification |
+| 5 | Reload the seed before any other quickstart | |

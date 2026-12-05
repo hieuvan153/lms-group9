@@ -116,7 +116,7 @@ Constraint: `uq_question_accepted_answers` UNIQUE (`question_version_id`, `answe
 
 ### `audit_logs`
 
-Three actions (plan D6): `question_bank.grant`, `question_bank.revoke`, `question.archive`.
+Four actions (plan D6): `question_bank.grant`, `question_bank.revoke`, `question.archive`, `question_version.retire` (decided 5 Dec 2026, G19: `entity_type` `question_version`, `entity_id` the version, old `{ status: 'approved' }`, new `{ status: 'retired', bank_id, question_id, version_no }`; no question content). `question_versions` keeps no retiring actor or time; the audit row is the record of both. No column or table is added.
 
 ## 3. Tables read
 

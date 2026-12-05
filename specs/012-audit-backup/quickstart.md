@@ -20,7 +20,7 @@ Sign in as `admin@lms.test`.
 | 3 | Open class `SE101-A` → "Roster" → "Change status" of Student Two to Suspended with reason "Quickstart" | Saved |
 | 4 | Menu "Audit log" | Three entries, newest first: `enrollment.status_change`, `account.suspend`, `account.create`; each with the time, "Admin One (admin@lms.test)", the action and the kind |
 | 5 | "Details" of `enrollment.status_change` | Old values `{ "status": "active" }`, new values `{ "status": "suspended" }`, reason "Quickstart", an identifier and a network address (the address is there after T043) |
-| 6 | "Kind of change": Enrollment | Only the enrollment entry |
+| 6 | "Kind of change": Enrollment and teaching (the list offers the seven areas Accounts and roles, Enrollment and teaching, Publication of materials, Question banks, Assessments, Results, Operations) | Only the enrollment entry |
 | 7 | "Kind of change": All; "Actor": `admin@` | All three entries. "Actor": `nobody` → "No entries match." |
 | 8 | "From" and "To": yesterday | "No entries match." "From" and "To": today → the three entries |
 | 9 | "Details" of `account.create` | New values with `email`, `full_name`, `roles` and `sign_in`; no password and no hash |
@@ -28,6 +28,7 @@ Sign in as `admin@lms.test`.
 | 11 | `docker compose exec db psql -U lms_app -d lms -c "delete from audit_logs"` (`lms_app` is the value of `APP_DB_USER`) | "permission denied for table audit_logs" |
 | 12 | `docker compose exec db psql -U lms -d lms -c "update audit_logs set action = 'x'"` (the owner) | Error naming `audit_logs_append_only` |
 | 13 | Put Student Two back to Active with reason "Quickstart end" | Saved; a fourth entry appears |
+| 14 | "Kind of change": Accounts and roles. Then, in the browser tools, `GET /api/audit-logs?action=account.create&action=account.suspend` and `GET /api/audit-logs?action=nothing.here` | The two account entries, not the enrollment entries. The first request answers the same two entries; the second answers 400 `validation_failed` |
 
 ## B. Coverage of the audited changes (story 2)
 
@@ -49,7 +50,7 @@ Sign in as `admin@lms.test`.
 | 4 | On the server machine: `ls backups/<name>` | `database.dump`, `files.tar.gz`, `manifest.json` |
 | 5 | `docker compose exec -T db pg_restore --list < backups/<name>/database.dump \| head` | A table of contents that names tables such as `users` and `audit_logs` |
 | 6 | `tar -tzf backups/<name>/files.tar.gz \| head` | The stored material files (`./materials/<material id>/…`); nothing under `./tmp` |
-| 7 | Menu "Audit log", "Kind of change": Backups | An entry `backup.create` by Admin One with the name and the two sizes |
+| 7 | Menu "Audit log", "Kind of change": Operations | An entry `backup.create` by Admin One with the name and the two sizes |
 | 8 | Make the folder unwritable (`chmod a-w backups` on Linux or macOS; on Windows rename `backups` to `backups-x` and restart the api container), then "Start backup" | "The backup failed. Earlier backups are unchanged." The list is unchanged; no `.partial` folder remains. Undo the change |
 | 9 | Second browser as `l1@lms.test`: `https://localhost/admin/backups` | "Not allowed" |
 
@@ -69,6 +70,7 @@ Write down the name of the backup of step 3: part D restores it.
 | 8 | As A1 open "Audit log" | First entry: `backup.restore`, actor "System", new values `{ "name": "<name>" }`. The entries of step 1 are gone |
 | 9 | Menu "Backups" | The backup `<name>` is still listed |
 | 10 | `ls backups` | The folder `pre-restore-<time>` with `database.dump` exists |
+| 11 | Only with feature 009 (prerequisite 4). As A1 open "Audit log", "Kind of change": Results; then "Kind of change": Assessments | Under "Results" the entry `result.publish` of prerequisite 4, although its kind is Assessment; under "Assessments" that entry is not listed (AC-012-US1-10) |
 
 ## E. Restore test on a second machine (NFR10, once before the demo)
 

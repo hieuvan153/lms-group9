@@ -592,335 +592,337 @@ Ghi chú: Văn chọn A ngày 22/11/2026; đã ghi vào business-rules.md và c�
 
 Các câu này sinh ra khi rà spec, plan và tasks của 009 đến 012 và ba story dời từ Sprint 2 (005 story 4 và 5, 006 story 5) sau khi Sprint 2 đã có code. G1 đến G3 cần trả lời ở buổi sprint planning của Sprint 3. G4 đến G20 cho Product Owner (Văn và Long). G21 đến G38 cho Tech Lead (Văn; G28, G29, G31 và G36 có thể hỏi thêm Minh Hoàng và Kiên). Phương án ★ là điều spec, plan hoặc bản nháp SRS v3 (`docs/requirements/srs-v3.md`) **đang ghi**; không tick nghĩa là giữ ★. Số task ghi ở cuối mỗi câu là task đầu tiên phụ thuộc vào câu trả lời.
 
+**Đã trả lời ngày 05/12/2026** (trong Doc câu trả lời, phương án được chọn đánh dấu bằng gạch ngang; G21 đến G23 không đánh dấu nên giữ ★). Tám câu đổi khỏi ★: G4 B, G8 C, G11 C, G14 B, G15 B, G18 B, G19 B, và G13 giữ A nhưng cho phép cắt phần nhắc hạn nếu Sprint 3 trễ. Spec, plan, tasks của 005, 006, 009 đến 012, SRS v3 và sơ đồ đã sửa theo các câu trả lời này trên nhánh `docs/sprint-3-decisions`.
+
 ### Trước buổi sprint planning
 
 **G1. Điều kiện bắt đầu code của Sprint 3 (009 đến 012).** F10 ngày 22/11 quyết định cho Sprint 2: chưa code feature nào trước khi SRS có số UC. tasks.md của 009 đến 012 đang lặp lại điều này với SRS v3 (task 3.3, 7 và 8/12), trong khi 3.6 và 3.7 bắt đầu ngày 9/12.
 
-- [ ] A ★ Giữ luật cũ: chưa code 009 đến 012 trước khi SRS v3 được Product Owner chấp nhận
+- [x] A ★ Giữ luật cũ: chưa code 009 đến 012 trước khi SRS v3 được Product Owner chấp nhận
 - [ ] B. Cho code từ 7/12 với số UC của bản nháp SRS v3
 
 Nếu chọn khác: sửa dòng "Format" trong bốn tasks.md và mục "Still open" của SRS v3.
 
-Ghi chú:
+Ghi chú: Long đề xuất A. Trả lời ngày 05/12/2026.
 
 **G2. Thứ tự cắt trong task 3.7 (010).** Sheet kế hoạch ghi phương án dự phòng của 3.7 là "exceptions become Should-have". Backlog xếp US-4.5 (ngoại lệ: thêm giờ, thêm lượt, hủy lượt) là Could và ba story phúc khảo là Should; tasks.md cắt story ngoại lệ trước, rồi tới chấm lại. Câu trong Sheet đọc như nâng ngoại lệ lên chứ không phải cắt.
 
-- [ ] A ★ Nếu trễ: cắt ngoại lệ (US-4.5) trước, rồi chấm lại (US-5.9); gửi và quyết định phúc khảo đi cùng nhau
+- [x] A ★ Nếu trễ: cắt ngoại lệ (US-4.5) trước, rồi chấm lại (US-5.9); gửi và quyết định phúc khảo đi cùng nhau
 - [ ] B. Giữ ngoại lệ, cắt chấm lại trước (vì thi bù là tình huống gặp nhiều hơn)
 
 Nếu chọn khác: đổi thứ tự phase 5 và 6 trong tasks.md của 010; T065 đi cùng story ngoại lệ. Dù chọn gì cũng nên sửa câu dự phòng của 3.7 trong Sheet cho rõ.
 
-Ghi chú:
+Ghi chú: Long đề xuất A. Trả lời ngày 05/12/2026.
 
 **G3. Ai làm hai trang và phần test của 012.** Sheet chỉ ghi một người cho task 3.9 (Kiên, backend; Kiên còn làm 3.6 tới 10/12). tasks.md của 012 có 9 task frontend, 1 task thiết kế và 9 task của tester.
 
-- [ ] A ★ Một bạn frontend và tester nhận phần của mình (bảng "Suggested split" đang giả định vậy)
+- [x] A ★ Một bạn frontend và tester nhận phần của mình (bảng "Suggested split" đang giả định vậy)
 - [ ] B. Kiên làm cả trang: khi đó áp dụng vạch cắt của 012 ngay từ đầu (bỏ các ca test trùng, bỏ nút "Copy command", rồi tới nút "Start backup")
 
-Ghi chú:
+Ghi chú: Long đề xuất A. Trả lời ngày 05/12/2026.
 
 ### Product Owner
 
 **G4. Kết quả của đề bị hủy sau khi sinh viên đã nộp (009, 010).** Đề đã công bố có thể bị hủy; từ Sprint 3 nó còn tự bị hủy khi đề thay thế được công bố (US-3.8). Sinh viên đã nộp vẫn giữ lượt làm và điểm ở đề cũ. Cần trả lời trước 009 T011, T021, T037, T044 và 010 T010, T033.
 
 - [ ] A ★ Vẫn công bố được điểm và sinh viên vẫn gửi phúc khảo được; không mở bài làm, không mở đáp án, không có cột trong file Excel, không chấm lại và không ghi ngoại lệ cho đề đó
-- [ ] B. Không công bố gì của đề đã hủy; kết quả chỉ giảng viên xem
+- [x] B. Không công bố gì của đề đã hủy; kết quả chỉ giảng viên xem
 - [ ] C. Đề đã hủy vẫn như đề đang công bố ở mọi chỗ (công bố, mở đáp án, cột Excel, chấm lại)
 
 Nếu chọn khác: B thêm một chỗ từ chối ở "Publish results" và ở yêu cầu phúc khảo, thêm một tiêu chí. C bỏ kiểm tra "đề đang công bố" ở phần mở đáp án, chấm lại, ngoại lệ và thêm cột Excel.
 
-Ghi chú:
+Ghi chú: B — sạch nghiệp vụ, nhất quán với Excel/regrade/release, tránh lộ câu hỏi sang đề thay thế và chi phí thêm chỉ là 2 dòng kiểm tra trạng thái. Trả lời ngày 05/12/2026.
 
 **G5. Giảng viên có còn đọc được lượt làm đã bị hủy không? (009)** Lượt bị hủy thì kết quả không tính và sinh viên thấy không có điểm. Cần trả lời trước 009 T008.
 
-- [ ] A ★ Giảng viên của lớp vẫn thấy bài làm và các phiên bản kết quả như một bản ghi, kèm dòng "This attempt was cancelled. Its result does not count."
+- [x] A ★ Giảng viên của lớp vẫn thấy bài làm và các phiên bản kết quả như một bản ghi, kèm dòng "This attempt was cancelled. Its result does not count."
 - [ ] B. Giảng viên chỉ thấy dòng thông báo
 
 Nếu chọn khác: `getAttemptResult` không trả câu nào cho lượt đã hủy; T008 và T016 đổi.
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G6. Luật tính điểm của lượt thi bù trong quiz luyện tập (009).** BR6 nói ngoại lệ "thêm lượt" ghi rõ luật tính điểm; quiz luyện tập thì lấy điểm cao nhất. Cần trả lời trước 009 T005.
 
-- [ ] A ★ Luật ghi trong ngoại lệ thắng cho riêng sinh viên đó ("latest" có thể thay "highest"); các view của database đang làm vậy
+- [x] A ★ Luật ghi trong ngoại lệ thắng cho riêng sinh viên đó ("latest" có thể thay "highest"); các view của database đang làm vậy
 - [ ] B. Quiz luyện tập luôn lấy điểm cao nhất
 
 Nếu chọn khác: gửi yêu cầu đổi hai view cho người giữ database.
 
-Ghi chú:
+Ghi chú: khớp sẵn database. Trả lời ngày 05/12/2026.
 
 **G7. Hai lượt làm cùng điểm cao nhất (009).** Cần trả lời trước 009 T005.
 
-- [ ] A ★ Lượt làm sau được đánh dấu "Counts" (điểm như nhau); database đang làm vậy
+- [x] A ★ Lượt làm sau được đánh dấu "Counts" (điểm như nhau); database đang làm vậy
 - [ ] B. Lượt làm trước
 
 Nếu chọn khác: cùng yêu cầu đổi view như G6.
 
-Ghi chú:
+Ghi chú: khớp sẵn database. Trả lời ngày 05/12/2026.
 
 **G8. Một hay hai use case cho việc mở bài làm và mở đáp án (009).** Sơ đồ có một use case UC-49 "Release correct answers". BR10 và US-5.4 có hai hành động riêng: mở bài làm của sinh viên, và mở đáp án đúng. Cần trả lời trước khi chấp nhận SRS v3.
 
 - [ ] A ★ UC-49 gồm cả hai; mở bài làm là luồng thay thế 1a (bản nháp SRS v3 đang viết vậy)
 - [ ] B. Thêm use case "Release student responses" bên cạnh UC-49
-- [ ] C. Đổi tên UC-49 thành "Release responses and answers"
+- [x] C. Đổi tên UC-49 thành "Release responses and answers"
 
 Nếu chọn khác: chỉ sửa tài liệu (SRS v3, Use Case Diagram 3, đầu spec 009); không đổi code.
 
-Ghi chú:
+Ghi chú: sửa rất nhẹ nhưng giúp sơ đồ Use Case & SRS v3 nhất quán, sạch sẽ khi nộp báo cáo/bảo vệ đồ án. Trả lời ngày 05/12/2026.
 
 **G9. Hai điểm xác nhận nhỏ của trang xem lại bài (009).** (a) Trang xem lại đánh số câu theo thứ tự của giảng viên, cả với sinh viên, dù lúc làm bài sinh viên thấy thứ tự xáo trộn. (b) Câu nhiều đáp án theo đúng ba mức như các dạng khác: ô đã tick hiện khi mở bài làm; đáp án đúng và điểm từng câu hiện khi mở đáp án. Cần trả lời trước 009 T008 và T061.
 
-- [ ] A ★ Đúng cả hai
+- [x] A ★ Đúng cả hai
 - [ ] B. Sinh viên thấy thứ tự như lúc làm bài (ghi vào Ghi chú nếu đổi điểm b)
 
 Nếu chọn khác: module `results` phải đọc khóa thứ tự của module `attempts`.
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G10. Hạn 7 ngày phúc khảo tính theo từng lượt làm (010).** Một sinh viên có thể có nhiều lượt làm của một đề (quiz luyện tập, hoặc đề thi có lượt thi bù), mỗi lượt có kết quả riêng. Cần trả lời trước 010 T010.
 
-- [ ] A ★ Tính riêng cho từng lượt, từ lần công bố đầu tiên của kết quả lượt đó (BR13 nói "kết quả đã công bố của chính mình")
+- [x] A ★ Tính riêng cho từng lượt, từ lần công bố đầu tiên của kết quả lượt đó (BR13 nói "kết quả đã công bố của chính mình")
 - [ ] B. Tính một lần cho cả đề, từ lần công bố đầu tiên của bất kỳ kết quả nào của sinh viên
 
 Nếu chọn khác: phép kiểm hạn đọc lần công bố sớm nhất trên mọi lượt của sinh viên; AC-010-US1-04, -09, -10, -11 đổi lời.
 
-Ghi chú:
+Ghi chú: bảo vệ quyền phúc khảo cho các lượt thi bù, khớp cấu trúc dữ liệu và 0 tốn công sửa. Trả lời ngày 05/12/2026.
 
 **G11. Ngoại lệ trong lớp đã đóng (010).** Quyết định 13/11 nói lớp đã đóng không công bố gì mới, nhưng phúc khảo, sửa điểm và chấm lại vẫn làm được. Quyết định không nhắc tới ngoại lệ. Cần trả lời trước 010 T044.
 
 - [ ] A ★ Không từ chối ngoại lệ trong lớp đã đóng: lượt thêm đằng nào cũng không bắt đầu được ở đó, thêm giờ chỉ có nghĩa với lượt đang chạy, còn hủy lượt là sửa bản ghi
 - [ ] B. Từ chối mọi ngoại lệ trong lớp đã đóng
-- [ ] C. Chỉ cho hủy lượt
+- [x] C. Chỉ cho hủy lượt
 
 Nếu chọn khác: thêm một phép kiểm và một câu từ chối trong service ngoại lệ, một hoặc hai tiêu chí mới ở story 4.
 
-Ghi chú:
+Ghi chú: cân bằng hoàn hảo giữa kỷ luật "lớp đóng chỉ đọc với cái mới" (chặn tạo ngoại lệ vô dụng) và nhu cầu hậu kiểm kết quả (vẫn cho hủy lượt), chi phí code gần như bằng 0. Trả lời ngày 05/12/2026.
 
 **G12. Ba giả định nhỏ từ 14/11 chưa được xác nhận (010).** (a) Khi chấp nhận phúc khảo, giảng viên được sửa điểm của bất kỳ câu nào trong lượt làm, kể cả khi yêu cầu chỉ nêu một câu. (b) Lượt nộp sau khi đã chấm lại được chấm bằng đáp án đã sửa ngay từ đầu. (c) Ngoại lệ chỉ ghi cho đề đang công bố. Cần trả lời trước 010 T019 (a), T031 (b), T044 (c).
 
-- [ ] A ★ Cả ba như đang viết
+- [x] A ★ Cả ba như đang viết
 - [ ] B. Đổi một điểm (ghi rõ điểm nào vào Ghi chú)
 
 Nếu chọn khác: đổi (a) thì hộp thoại quyết định chỉ có một ô điểm khi yêu cầu nêu một câu, AC-010-US2-02 đổi.
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G13. Chi tiết của nhắc hạn (011).** D17 chỉ trả lời "có, cần nhắc hạn". Spec chọn cách hiểu đơn giản nhất. Cần trả lời trước 011 T057.
 
-- [ ] A ★ Mỗi đề một lần nhắc, tạo khi còn 24 giờ hoặc ít hơn, cho mọi đề đã công bố (luyện tập và có tính điểm), gửi cho sinh viên đang ghi danh active và chưa nộp; hệ thống kiểm 5 phút một lần; không nhắc cho khung giờ riêng (thêm giờ, thi bù)
+- [x] A ★ Mỗi đề một lần nhắc, tạo khi còn 24 giờ hoặc ít hơn, cho mọi đề đã công bố (luyện tập và có tính điểm), gửi cho sinh viên đang ghi danh active và chưa nộp; hệ thống kiểm 5 phút một lần; không nhắc cho khung giờ riêng (thêm giờ, thi bù)
 - [ ] B. Như A nhưng chỉ cho đề có tính điểm
 - [ ] C. Thêm lần nhắc thứ hai gần giờ đóng (ví dụ còn 1 giờ)
 
 Nếu chọn khác: B đổi một điều kiện và AC-011-US6-01. C thêm sự kiện thứ hai cho mỗi đề và phá "đúng một lần" (AC-011-US6-04). Cần nói thêm: nếu trễ, có được cắt phần nhắc hạn mà US-6.4 vẫn tính là xong không? "Done when" của US-6.4 đang nêu nhắc hạn, nên cắt thì phải sửa dòng đó.
 
-Ghi chú:
+Ghi chú: Nếu Sprint 3 trễ, cho phép cắt phần nhắc hạn và bỏ mệnh đề nhắc hạn khỏi Done-when của US-6.4. Trả lời ngày 05/12/2026.
 
 **G14. Nhãn "Upcoming" trên trang "My progress" (011).** Trên trang "Assessments" (007, đã làm) "Upcoming" nghĩa là chưa mở. Trên "My progress" nó nghĩa là chưa nộp và chưa đóng, tức gồm cả đề đang mở. Cần trả lời trước 011 T055 và T038.
 
 - [ ] A ★ Giữ đúng chữ của US-6.1: Submitted, Missing, Upcoming, thêm In progress
-- [ ] B. Đề đã mở thì ghi "Open"; "Upcoming" chỉ dùng trước giờ mở
+- [x] B. Đề đã mở thì ghi "Open"; "Upcoming" chỉ dùng trước giờ mở
 
 Nếu chọn khác: AC-011-US4-04 đổi lời; `MyProgressPage` và unit test đổi; backend không đổi.
 
-Ghi chú:
+Ghi chú: tránh lỗi UX rất dễ bị bắt bẻ khi demo, chi phí sửa gần như bằng 0 và không đụng backend. Trả lời ngày 05/12/2026.
 
 **G15. Thông báo về đề mở ra trang nào cho sinh viên? (011)** "New assessment", "Assessment cancelled" và "Deadline reminder" đang mở trang lớp. Trang lớp của sinh viên chỉ có học liệu và (từ 011) announcement, không có danh sách đề. Cần trả lời trước 011 T052 và T013.
 
 - [ ] A ★ Trang lớp (AC-011-US1-10, AC-011-US6-09)
-- [ ] B. Trang "Assessments" (`/my-assessments`), nơi sinh viên bấm Start được
+- [x] B. Trang "Assessments" (`/my-assessments`), nơi sinh viên bấm Start được
 
 Nếu chọn khác: sửa mệnh đề cuối của hai tiêu chí trên, ba dòng trong data-model.md mục 3 và `notification-text.ts`. Nhỏ.
 
-Ghi chú:
+Ghi chú: Cải thiện User Experience, chi phí thay đổi không nhiều. Trả lời ngày 05/12/2026.
 
 **G16. Hai trang của sinh viên cho cùng các đề (011, 007).** "Assessments" (US-4.1) và "My progress" (US-6.1) cùng liệt kê các đề đã công bố. Cần trả lời trước 011 T034.
 
-- [ ] A ★ Hai trang, hai việc. "Assessments": tôi có làm được không (Upcoming, Open, Closed; số lượt; Start, Resume). "My progress": tôi đã làm chưa (Submitted, In progress, Missing, Upcoming; điểm đã công bố; "x of y submitted" theo lớp), không có số lượt và không có nút Start
+- [x] A ★ Hai trang, hai việc. "Assessments": tôi có làm được không (Upcoming, Open, Closed; số lượt; Start, Resume). "My progress": tôi đã làm chưa (Submitted, In progress, Missing, Upcoming; điểm đã công bố; "x of y submitted" theo lớp), không có số lượt và không có nút Start
 - [ ] B. Gộp một trang: "Assessments" thêm trạng thái tiến độ và điểm, bỏ "My progress"
 
 Nếu chọn khác: US-6.1 được làm bằng cách sửa một màn hình Must đã làm và đã test của 007; story 4 của 011 chỉ còn một thay đổi backend trong module `attempts`.
 
-Ghi chú:
+Ghi chú: tách bạch rõ ràng hai luồng nghiệp vụ. Trả lời ngày 05/12/2026.
 
 **G17. Admin có được đọc lý do của mọi dòng audit không? (012, 006, 009, 010)** Mỗi dòng audit có thể mang lý do: câu giảng viên gõ khi hủy đề, từ chối đề thi, sửa điểm, quyết định phúc khảo hoặc chấm lại. Một lý do như "đáp án câu 3 sai, B mới đúng" cho Admin biết về câu hỏi và đáp án, trong khi BR12 nói vai trò Admin không được xem đáp án, bài làm hay việc chấm. D20 mới quyết định là điểm không nằm trong audit. Cần trả lời trước 012 T011 và các task audit của 009, 010.
 
-- [ ] A ★ Lý do được lưu và hiện đúng như đã gõ (spec, plan và code 006 đang làm vậy)
+- [x] A ★ Lý do được lưu và hiện đúng như đã gõ (spec, plan và code 006 đang làm vậy)
 - [ ] B. Các dòng audit về duyệt đề, sửa điểm, quyết định phúc khảo và chấm lại không mang lý do; lý do nằm ở nơi giảng viên đọc (lịch sử duyệt, lịch sử kết quả)
 - [ ] C. Lý do vẫn lưu nhưng trang audit ẩn nó với các loại dòng đó
 
 Nếu chọn khác: B thì 010 bỏ `reason` khỏi ba hành động audit, 006 sửa code ở `assessment-approvals.service.ts`, AC-012-US1-09 đổi lời. C thì `AuditLogService` che theo hành động, thêm một tiêu chí.
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G18. Ô lọc "Kind of change" của trang audit có gì? (012)** UC-23 cho Admin lọc theo loại thay đổi. Tài liệu đang đưa 13 loại bản ghi. Danh sách Product Owner xác nhận (D21) lại chia thành 7 nhóm, và hai cách không khớp: "công bố kết quả", "mở bài làm", "mở đáp án" được lưu là dòng về đề, nên Admin chọn "Results" sẽ không thấy việc công bố kết quả. Cần trả lời trước 012 T005 và T042.
 
 - [ ] A ★ 13 loại bản ghi, đúng như đang lưu
-- [ ] B. 7 nhóm của bảng ở story 2 (Accounts and roles; Enrollment and teaching; Publication of materials; Question banks; Assessments; Results; Operations)
+- [x] B. 7 nhóm của bảng ở story 2 (Accounts and roles; Enrollment and teaching; Publication of materials; Question banks; Assessments; Results; Operations)
 
 Nếu chọn khác: client giữ danh sách hành động theo nhóm và `GET /api/audit-logs` nhận một danh sách hành động (đổi contract, DTO, T005, T006, T009, T011).
 
-Ghi chú:
+Ghi chú: 012 chưa code nên đổi lúc này rất rẻ, giúp giao diện Admin gọn (7 nhóm thay vì 13 tên bảng kỹ thuật) và tránh lỗi logic hiển thị "lọc Results nhưng mất dòng Publish results". Trả lời ngày 05/12/2026.
 
 **G19. Việc ngưng dùng (retire) một phiên bản câu hỏi có được ghi lại người làm và thời điểm không? (005)** Theo plan hiện tại, retire không ghi gì: bảng `question_versions` không có cột người retire hay thời điểm, và không có dòng audit. Cũng plan đó ghi audit cho việc lưu trữ câu hỏi. BR15 yêu cầu ghi lại thay đổi quan trọng kèm người làm và thời điểm. Cần trả lời trước 005 T041.
 
 - [ ] A ★ Không ghi lại việc retire (plan hiện tại)
-- [ ] B. Một dòng audit `question_version.retire` với mã ngân hàng và mã câu hỏi, không có nội dung câu hỏi (không đổi schema; thêm khoảng một giờ ở T041 và một ca ở T040). Đây là phương án được đề xuất: với A, sau này không ai nói được ai đã ngưng dùng một phiên bản.
+- [x] B. Một dòng audit `question_version.retire` với mã ngân hàng và mã câu hỏi, không có nội dung câu hỏi (không đổi schema; thêm khoảng một giờ ở T041 và một ca ở T040). Đây là phương án được đề xuất: với A, sau này không ai nói được ai đã ngưng dùng một phiên bản.
 
-Ghi chú:
+Ghi chú: Chi phí tương đối nhỏ, giải quyết vấn đề truy vết. Trả lời ngày 05/12/2026.
 
 **G20. Hai use case mới và sơ đồ use case (011, 012).** Bản nháp SRS v3 thêm UC-62 "Send deadline reminder" (Scheduler khởi động, giống UC-41) và UC-63 "View class announcements" (phần đọc của UC-58, có actor và chỗ từ chối khác). Ngày 01/12 hai use case này đã được vẽ thêm vào Use Case Diagram 3, và UC-25 "Restore data" ở Use Case Diagram 1 có ghi chú rằng khôi phục là quy trình chạy script trên máy chủ (D22). Cần trả lời trước khi chấp nhận SRS v3.
 
-- [ ] A ★ Nhận cả hai số và hai hình đã sửa
+- [x] A ★ Nhận cả hai số và hai hình đã sửa
 - [ ] B. Chỉ nhận UC-62; việc đọc announcement gộp vào UC-58 như một luồng thay thế và bỏ elip "View class announcements"
 
 Nếu chọn khác: sửa bảng 3.1, 3.2 và một bảng use case trong SRS v3, đầu spec 011 và Use Case Diagram 3.
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 ### Tech Lead
 
 **G21. Tạo đề thay thế trong lớp đã đóng (006).** Plan D8 trước đây không nói gì. Bản sửa 01/12 đã ghi từ chối 409 `assessments_class_closed` vào D8, contract, T047 và T048, vì FR-009 từ chối mọi đề mới trong lớp đã đóng và đề thay thế ở đó không bao giờ công bố được. Cần trả lời trước 006 T047.
 
-- [ ] A ★ Từ chối, giống `createDraft`
+- [x] A ★ Từ chối, giống `createDraft`
 - [ ] B. Cho tạo bản nháp; việc công bố đằng nào cũng bị database từ chối
 
 Nếu chọn khác: bỏ ca lớp đã đóng khỏi T047 và T048, bỏ câu trong D8 và dòng từ chối trong contract.
 
-Ghi chú:
+Ghi chú: Không tick nên giữ ★. Trả lời ngày 05/12/2026.
 
 **G22. Tiêu đề trong hai dòng "Replaces: …" và "Replaced by: …" (006).** API chỉ trả mã. Cần trả lời trước 006 T050.
 
-- [ ] A ★ Client đọc đề được liên kết bằng `GET /api/assessments/:assessmentId` sẵn có (không đổi contract; thêm một request cho mỗi dòng)
+- [x] A ★ Client đọc đề được liên kết bằng `GET /api/assessments/:assessmentId` sẵn có (không đổi contract; thêm một request cho mỗi dòng)
 - [ ] B. `AssessmentSummary` thêm `replaces: { id, title } | null` và `replacedBy: { id, title } | null` (đổi contract)
 
-Ghi chú:
+Ghi chú: Không tick nên giữ ★. Trả lời ngày 05/12/2026.
 
 **G23. Thay thế lần thứ hai trên màn hình (006, AC-006-US5-03).** Cần trả lời trước 006 T071.
 
-- [ ] A ★ Không hiện "Replace" khi đề đã có đề thay thế; dòng "Replaced by: …" mở đề thay thế. Server vẫn trả 409 `uq_assessments_replaces`
+- [x] A ★ Không hiện "Replace" khi đề đã có đề thay thế; dòng "Replaced by: …" mở đề thay thế. Server vẫn trả 409 `uq_assessments_replaces`
 - [ ] B. Vẫn hiện "Replace"; khi nhận 409 thì client mở đề thay thế đang có
 
-Ghi chú:
+Ghi chú: Không tick nên giữ ★. Trả lời ngày 05/12/2026.
 
 **G24. Hai câu thông báo lỗi mới (005, 006).** Plan có mã `question_archived` và `assessment_not_published` nhưng chưa có câu chữ. Bản sửa 01/12 ghi: "This question is archived. It takes no new version and no approval." và "Only a published assessment can be replaced." Cần trả lời trước 005 T057 và 006 T048.
 
-- [ ] A ★ Dùng hai câu này
+- [x] A ★ Dùng hai câu này
 - [ ] B. Câu khác (ghi vào Ghi chú)
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G25. Một thông báo khi công bố đề thay thế (006, 011).** Cần trả lời trước 006 T049.
 
-- [ ] A ★ Một thông báo "đã công bố" (mang `replacesAssessmentId`); 011 viết câu chữ là đề thay thế. Không có thông báo riêng cho đề gốc bị hủy
+- [x] A ★ Một thông báo "đã công bố" (mang `replacesAssessmentId`); 011 viết câu chữ là đề thay thế. Không có thông báo riêng cho đề gốc bị hủy
 - [ ] B. Thêm một thông báo "đã hủy" cho đề gốc
 
 Nếu chọn khác: T047 chờ hai sự kiện, T049 gọi `notify` hai lần, 011 phải biết nó nhận cái nào.
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G26. Mã lỗi cho lớp đã đóng (009, 011).** Hiện có ba mã: `class_closed` (nhập danh sách lớp, học liệu), `material_publications_class_closed`, và mã của database `assessments_class_closed` (module `assessments`). Contract của 009 ghi `class_closed` cho việc công bố kết quả và hai lần mở; 011 ghi `class_closed` cho announcement. Cần trả lời trước 009 T018, T042 và 011 T027.
 
-- [ ] A ★ `class_closed` cho tất cả, câu "The class is closed. It is read-only."
+- [x] A ★ `class_closed` cho tất cả, câu "The class is closed. It is read-only."
 - [ ] B. `class_closed` trong `results` và `notifications`; `assessments_class_closed` cho hai lần mở (mỗi module một mã)
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G27. Thêm bốn luật chỉ do ứng dụng giữ (009, 011).** "Mở một lần", "chỉ mở cho đề đang công bố", "lớp đã đóng từ chối công bố kết quả và mở đáp án" (009) và "lớp đã đóng từ chối announcement" (011) không có luật ở database. F13 đã chấp nhận loại khoảng trống này cho Sprint 2. Cần trả lời trước 009 T021, T044 và 011 T027.
 
-- [ ] A ★ Chấp nhận cho MVP; đã ghi trong Complexity Tracking của hai plan; ứng dụng đọc dòng lớp `FOR SHARE` trong transaction
+- [x] A ★ Chấp nhận cho MVP; đã ghi trong Complexity Tracking của hai plan; ứng dụng đọc dòng lớp `FOR SHARE` trong transaction
 - [ ] B. Nhờ người giữ database thêm chốt (trigger trên bốn cột release, trên `results`, và trên `announcements`)
 
 Nếu chọn khác: có thay đổi schema trước các task trên; mã 409 thành tên luật của trigger.
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G28. Thêm dữ liệu vào lớp seed `SE101-A` (009, 011).** 009 T003 thêm AS3 "Week 2 test" (đã công bố, đã đóng, hai lượt đã nộp có kết quả). 011 T002 thêm AS4 (đã công bố, đã đóng), announcement AN1 và hai thông báo. S1 và S2 có thêm thẻ trên "My assessments", L1 thêm dòng trong tab đề. Các journey của Sprint 2 chọn theo tiêu đề; chưa thấy journey nào đếm số đề của lớp. Cần trả lời trước 009 T003 và 011 T002.
 
-- [ ] A ★ Thêm vào `SE101-A`; hai task đó chạy lại API test và journey của Sprint 1 và 2. 009 T003 merge trước và merge riêng, vì 010 và 011 dựa trên AS3
+- [x] A ★ Thêm vào `SE101-A`; hai task đó chạy lại API test và journey của Sprint 1 và 2. 009 T003 merge trước và merge riêng, vì 010 và 011 dựa trên AS3
 - [ ] B. Một lớp seed riêng cho dữ liệu của Sprint 3
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G29. Phiên bản thứ hai đã duyệt của câu Q3 trong seed (010).** Quickstart và journey `regrade.spec.ts` cần một phiên bản đã duyệt, đã sửa đáp án của câu seed Q3. Cần trả lời trước 010 T003.
 
-- [ ] A ★ T003 thêm vào seed (file seed có thêm danh sách phiên bản tùy chọn) và chạy lại journey của 005, 006, vì Q3 khi đó có hai phiên bản đã duyệt
+- [x] A ★ T003 thêm vào seed (file seed có thêm danh sách phiên bản tùy chọn) và chạy lại journey của 005, 006, vì Q3 khi đó có hai phiên bản đã duyệt
 - [ ] B. Giữ nguyên seed; journey tự tạo và duyệt phiên bản 2 qua các trang của 005 (L2 lưu, L1 duyệt), qua đó cũng cho thấy cả đường sửa đáp án
 
 Nếu chọn khác: T003 gần như không còn gì; T037 và quickstart phần C thêm ba bước.
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G30. `ListPager` và `formatMarks` (009).** Cả hai nằm trong `features/assessments`; `features/attempts` có `formatMarks` riêng. Một thư mục feature không được import thư mục feature khác. Cần trả lời trước 009 T006.
 
-- [ ] A ★ 009 giữ bản sao nhỏ của riêng mình
+- [x] A ★ 009 giữ bản sao nhỏ của riêng mình
 - [ ] B. Thêm một task chuyển chúng sang `shared/ui` trước (đụng tới 006 và 007)
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G31. Chấm lần đầu và chấm lại xảy ra cùng lúc (010, 008).** Job chấm điểm chấm các lượt đã nộp 10 giây một lần, trong transaction riêng. Nếu nó đọc các quyết định chấm lại khi một lần chấm lại đang mở, nó ghi phiên bản 1 bằng đáp án cũ sau khi lần chấm lại đã tìm xong kết quả; lượt đó giữ đáp án sai và không gì sửa lại, vì không chọn được cùng một phiên bản hai lần. Đây là đề xuất của bản sửa 01/12, chưa phải điều đã duyệt. Cần trả lời trước 010 T031 (task này sửa một file của 008).
 
-- [ ] A ★ (đã ghi vào plan D7 bước 2 như một đề xuất) Lần chấm lại khóa dòng item `FOR UPDATE`; `loadGradingInput` đọc các item `FOR SHARE` trước khi đọc quyết định
+- [x] A ★ (đã ghi vào plan D7 bước 2 như một đề xuất) Lần chấm lại khóa dòng item `FOR UPDATE`; `loadGradingInput` đọc các item `FOR SHARE` trước khi đọc quyết định
 - [ ] B. Không khóa; trang chấm lại hiện số lượt chưa mang quyết định, và có thao tác sửa lại
 
 Nếu chọn khác: bỏ D7 bước 2 và ca "cùng lúc" của T029, thêm thao tác sửa.
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G32. Câu nhiều đáp án so theo vị trí khi chấm lại (010).** Phiên bản đã sửa có các dòng phương án riêng, nên ô đã tick được so theo vị trí trong danh sách, và phiên bản sửa có số phương án khác thì bị từ chối. Điều này đã đúng với câu một đáp án và đúng/sai (FR-016). Cần trả lời trước 010 T064.
 
-- [ ] A ★ Câu nhiều đáp án cũng vậy
+- [x] A ★ Câu nhiều đáp án cũng vậy
 - [ ] B. So theo nội dung phương án
 
 Nếu chọn khác: `translateAnswer` và câu từ chối đổi; sửa một lỗi chính tả trong phương án sẽ làm lệch phép so.
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G33. Thêm `makeupUntil` vào contract của 007 (010 T065).** Danh sách đề của sinh viên (007) chỉ hiện "Start" khi chính đề đang mở, nên sinh viên có khung thi bù sau giờ đóng không có cách nào bắt đầu. Cần trả lời trước 010 T065; thiếu nó thì journey T051 không qua được.
 
-- [ ] A ★ `StudentAssessment` thêm `makeupUntil` và `state` là `open` trong khung đó; hai hàm của module `attempts` và một trang đổi
+- [x] A ★ `StudentAssessment` thêm `makeupUntil` và `state` là `open` trong khung đó; hai hàm của module `attempts` và một trang đổi
 - [ ] B. Một mục riêng trên danh sách ("Make-up attempts") với endpoint riêng
 
 Nếu chọn khác: thêm một endpoint và một khối trên trang. Người giữ 007 cần đồng ý thay đổi.
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G34. Giới hạn thời gian của transaction chấm lại (010, 001).** `PrismaService.transaction` không truyền tùy chọn, nên Prisma kết thúc transaction tương tác sau 5 giây. Chấm lại 30 lượt khoảng 250 câu lệnh, có lẽ vừa; lớp 150 đến 200 (mục tiêu mở rộng) có thể không. Con số 250 là ước lượng từ plan, chưa đo. Cần trả lời trước 010 T033.
 
-- [ ] A ★ Giữ mặc định; T054 đo với 30 lượt
+- [x] A ★ Giữ mặc định; T054 đo với 30 lượt
 - [ ] B. Cho `PrismaService.transaction` một tham số timeout tùy chọn và dùng 30 giây cho chấm lại
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G35. Một hay hai class cho thông báo (011).** Phần đọc thông báo và job nhắc hạn cần `PrismaService` và `DbClock`. `NotificationsService` hiện không có constructor và được tạo bằng `new NotificationsService()` trong bốn file unit test của 006 và 007. Cần trả lời trước 011 T009.
 
-- [ ] A ★ Thêm constructor `(prisma, clock)`; sửa một dòng trong mỗi file test đó (và mọi test của 009, 010 tự tạo class này). T009 nên merge trong mấy ngày đầu, trước khi 009 và 010 bắt đầu gọi `notify`
+- [x] A ★ Thêm constructor `(prisma, clock)`; sửa một dòng trong mỗi file test đó (và mọi test của 009, 010 tự tạo class này). T009 nên merge trong mấy ngày đầu, trước khi 009 và 010 bắt đầu gọi `notify`
 - [ ] B. Giữ nguyên class; đưa phần đọc và nhắc hạn vào class thứ hai (ví dụ `NotificationInboxService`)
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G36. `pg_dump` chạy ở đâu? (012; liên quan UC-24)** Kiến trúc 6.1 ghi "từ container db". Trang Admin gọi API, mà API không chạy được chương trình trong container khác. Image `node:24.22.3-bookworm-slim` không có PostgreSQL client, và Debian 12 chỉ có bản 15, bản này từ chối server 18. Ngoài ra `DATABASE_URL` của service `api` không có tài khoản, và thư mục `./backups` chưa ghi được bởi user `node`. Kết quả của T022 chưa ai thấy; nên làm ngay ngày đầu của 3.9 hoặc trả lời câu này trước.
 
-- [ ] A ★ Cài `postgresql-client-18` vào image api từ `apt.postgresql.org` (T022). Cái giá: image lớn hơn, bản build cần kho đó trên mạng (cả ở CI), thêm một thứ phải giữ đúng bản chính của server
+- [x] A ★ Cài `postgresql-client-18` vào image api từ `apt.postgresql.org` (T022). Cái giá: image lớn hơn, bản build cần kho đó trên mạng (cả ở CI), thêm một thứ phải giữ đúng bản chính của server
 - [ ] B. Không đổi image: sao lưu là script thứ hai trên máy chủ (`scripts/backup.sh`), trang "Backups" chỉ liệt kê. Cách này đổi UC-24 ("Admin bắt đầu sao lưu trên trang") nên cần Product Owner đồng ý
 - [ ] C. Một service phụ dùng image `postgres:18` để API gọi (thành phần mới; Constitution III không cho)
 
 Nếu chọn khác: B bỏ T022, T023, T026; T027 chỉ còn `list`; `POST /api/backups` và AC-012-US3-01 đến -04 đổi lời; UC-24 thành quy trình như UC-25.
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G37. Một file test bao phủ audit, hay dùng các test đã có? (012)** Story 2 muốn một test thực hiện mọi thay đổi trong danh sách. Khoảng 25 dòng của danh sách đã được test của 002 đến 007 kiểm. Cần trả lời trước 012 T014.
 
-- [ ] A ★ Viết lại mọi ca trong `audit-coverage.api-spec.ts` (T014, T015, T019): một chỗ, cùng phép kiểm; khoảng hai ngày viết test mà chứng minh được ít điều mới
+- [x] A ★ Viết lại mọi ca trong `audit-coverage.api-spec.ts` (T014, T015, T019): một chỗ, cùng phép kiểm; khoảng hai ngày viết test mà chứng minh được ít điều mới
 - [ ] B. File đó chỉ giữ: phép quét khóa bị cấm trên mọi dòng, các ca thay đổi bị từ chối, phép kiểm địa chỉ mạng, và các dòng chưa test nào kiểm; bảng test ghi tên test đã có cho các dòng còn lại
 
 Nếu chọn khác: T014, T015 và T019 còn khoảng một phần ba.
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
 
 **G38. 17 task của Sprint 2 còn mở và không thuộc ba story dời (005 đến 008).** Đối chiếu với `main` ngày 01/12: 4 task có vẻ đã xong (005 T047, 006 T060, 007 T053, 007 T070; ba task sơ đồ chưa ghi ai đã review), 7 task xong một phần (005 T045, T070; 006 T057, T058, T073; 007 T034; 008 T020), 6 task chưa làm (007 T012, T023, T046, T051, T069; 008 T027). Bốn file journey của 007 (`attempt-start`, `exam-autosave`, `exam-submit`, `my-assessments`) không tồn tại; journey hệ thống `system-sprint-2.spec.ts` phủ một phần. 007 T069 và 008 T027 không còn bị SCR-1 chặn. Chưa task nào được tick thay. Cần trả lời trước task 3.10 (9 và 10/12).
 
-- [ ] A ★ Từng task một: tick các task đã xong sau khi người phụ trách xác nhận; đóng 007 T034 và phần đếm của T046 theo journey hệ thống; viết các ca chưa file nào có trong task 3.10 (T023 và T069 trước); hai task wireframe (005 T070, 006 T073) đóng là "không cần" hoặc làm cùng task 3.4
+- [x] A ★ Từng task một: tick các task đã xong sau khi người phụ trách xác nhận; đóng 007 T034 và phần đếm của T046 theo journey hệ thống; viết các ca chưa file nào có trong task 3.10 (T023 và T069 trước); hai task wireframe (005 T070, 006 T073) đóng là "không cần" hoặc làm cùng task 3.4
 - [ ] B. Viết đủ bốn file journey của 007 như tasks.md ghi
 - [ ] C. Đóng hết theo báo cáo test của Sprint 2
 
-Ghi chú:
+Ghi chú: Trả lời ngày 05/12/2026.
