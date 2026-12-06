@@ -49,19 +49,20 @@ Seed rows used: the announcement AN1 "Welcome to SE101-A" with one unread notifi
 | 4 | As `s3@lms.test`: open `https://localhost/classes/<id of SE101-A>/announcements` | "Not allowed" |
 | 5 | As `l3@lms.test`: the same address | "Not allowed" |
 | 6 | As `s1@lms.test`: class `SE101-A` → "Announcements" | No "Post announcement" button. A direct `POST /api/classes/<id>/announcements` from the browser tools answers 403 `not_allowed` |
-| 7 | As `admin@lms.test`: create a class `SE101-C`, assign L1 as responsible lecturer, activate it, then close it. As L1: open it → "Announcements" | No "Post announcement" button; a direct `POST` answers 409 `class_closed` "The class is closed. Nothing can be changed." |
+| 7 | As `admin@lms.test`: create a class `SE101-C`, assign L1 as responsible lecturer, activate it, then close it. As L1: open it → "Announcements" | No "Post announcement" button; a direct `POST` answers 409 `class_closed` "The class is closed. It is read-only." |
 
 ## D. My progress (story 4)
 
 | # | Step | Expected result |
 |---|---|---|
 | 1 | Reload the seed. As `s1@lms.test`: menu "My progress" (under "Assessments") | One card "SE101-A Software Engineering" with "x of y submitted". The page has no "Start" button and no number of attempts: those are on "Assessments" |
-| 2 | Look at the first line | "Week 3 quiz", state "Upcoming", with its opening and closing time: the nearest deadline is first (SC-005) |
+| 2 | Look at the first line | "Week 3 quiz", state "Open" (it opened yesterday), with its opening and closing time: the nearest deadline is first (SC-005) |
 | 3 | Look for "Week 1 quiz" | State "Missing" (it closed 7 days ago and S1 has no attempt) |
 | 4 | With feature 009 installed: look for "Week 2 test" | State "Submitted"; no score while the result is unpublished. After L1 publishes the results (quickstart of feature 009), the line shows "7 / 10" |
 | 5 | Start "Week 3 quiz" from "Assessments" in a second tab without submitting; reload "My progress" | "Week 3 quiz" shows "In progress" |
 | 6 | As `l1@lms.test`: request `GET /api/me/progress` from the browser tools | 403 `not_allowed` (L1 has no Student role) |
 | 7 | As `s3@lms.test`: "My progress" | "You are not enrolled in a class." |
+| 8 | As `l1@lms.test`: class `SE101-A` → "Assessments": create the practice assessment "Next week quiz" with one question, opening in 2 days and closing in 9 days, and publish it. As `s1@lms.test`: reload "My progress" | "Next week quiz" shows "Upcoming" (not open yet); "Week 3 quiz" still shows "In progress" from step 5 (G14) |
 
 ## E. Participation (story 5)
 
@@ -81,9 +82,9 @@ The reminder job runs when the API starts and then every 5 minutes. Where a step
 | # | Step | Expected result |
 |---|---|---|
 | 1 | Reload the seed. As `l1@lms.test`: class `SE101-A` → "Assessments": create the practice assessment "Far deadline" with one question, opening now and closing in 30 hours, and publish it. Wait for the job | As `s1@lms.test`: "New assessment: Far deadline" and no reminder (the assessment closes in more than 24 hours) |
-| 2 | As L1: create the practice assessment "Reminder check" with one question, opening now and closing in 2 hours, and publish it | As S1 and as `s2@lms.test`: "New assessment: Reminder check" at once |
+| 2 | As L1: create the practice assessment "Reminder check" with one question, opening now and closing in 2 hours, and publish it | As S1 and as `s2@lms.test`: "New assessment: Reminder check" at once. As S2: selecting it opens the page "Assessments" with "Reminder check" and its "Start" button (G15) |
 | 3 | Wait for the job | As S1 and as S2: one new line "Deadline reminder: Reminder check closes at <time>", unread and counted at the symbol; the time is the closing time of step 2 |
-| 4 | As S1: select the line | It is marked as read and the page of class `SE101-A` opens |
+| 4 | As S1: select the line | It is marked as read and the page "Assessments" opens, where "Reminder check" can be started (G15) |
 | 5 | Run `docker compose restart api` twice, one minute apart, and wait 5 more minutes | S1 and S2 still have exactly one reminder for "Reminder check" (SC-008) |
 | 6 | As `l1@lms.test`, `l2@lms.test` and `admin@lms.test`: "Notifications" | No reminder for any of them |
 | 7 | `docker compose exec db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select entity_type, actor_id, payload from notification_events where event_type = 'deadline_reminder'"` | One row: `assessment`, `actor_id` empty, `payload` with `title`, `classId`, `openAt`, `closeAt` |

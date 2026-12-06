@@ -35,7 +35,7 @@ Only decisions that had a real alternative.
 ## 6. Progress states
 
 - **Decision**: four states computed in the service from the student's attempts and the database time: `submitted`, `in_progress`, `missing`, `upcoming`.
-- **Rationale**: US-6.1 names submitted, missing and upcoming; a running attempt fits none of them, so it gets its own label. `v_enrollment_progress` gives the two totals of the card header and is used as it is.
+- **Rationale**: US-6.1 names submitted, missing and upcoming; a running attempt fits none of them, so it gets its own label. `v_enrollment_progress` gives the two totals of the card header and is used as it is. Decided 5 Dec 2026 (G14): the page shows an `upcoming` assessment that has opened as "Open" and keeps "Upcoming" for "not open yet", as on the page "Assessments". The server already returns `open` with the database time, so the four states of the answer stay and the client picks the label from `state` and `open`.
 - **Alternatives considered**: a new view for the per-assessment state: a schema change; deciding the state in the browser: the browser's clock must not decide (constitution).
 
 ## 7. How deadline reminders are created (decision D17 of 14 Nov 2026)
@@ -44,7 +44,7 @@ Only decisions that had a real alternative.
 - **Rationale**: it is the pattern the project already has for timed work (the auto-submit job of feature 007 and the grading job of feature 008, both built in Sprint 2 with an interval variable that is 0 in the Jest runs), needs no package and no schema change, and stays inside the dependency rules: `notifications` reads the other modules' tables through `prisma` (Architecture 3.3 rule 4) and writes only its own. A restart loses nothing, because the next run finds every assessment that is still due.
 - **Alternatives considered**: creating the reminder at publication with a "show from" time: `notifications` has no column for a later delivery, and the recipients must be those who have not submitted 24 hours before closing, which is not known at publication; a timer per assessment (`setTimeout` at `close_at` minus 24 hours): lost at a restart and wrong after a cancellation; the package `@nestjs/schedule` with a cron expression: a new dependency for one `setInterval`; a reminder per student with its own bookkeeping table: a schema change; calling `AssessmentsService` or `AttemptsService` for the data: `notifications` may not depend on feature modules.
 
-## 8. "My progress" beside "Assessments" (1 Dec 2026)
+## 8. "My progress" beside "Assessments" (1 Dec 2026; decided 5 Dec 2026, G16)
 
 - **Decision**: "My progress" keeps its own endpoint and page, shows state and published score per class, and carries no count of attempts and no button to start; the page "Assessments" of feature 007 stays the place where a student starts and resumes.
 - **Rationale**: feature 007 built `GET /api/me/assessments` for US-4.1 with the states `upcoming`, `open` and `closed` by time and with the attempts allowed, used and left. US-6.1 asks a different question (submitted, missing, upcoming) and needs the published score, which feature 007 does not read. Two answers that both carried attempt numbers would differ for a student with an extra attempt.

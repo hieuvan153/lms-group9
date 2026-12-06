@@ -4,7 +4,7 @@
 
 How to use this file when a rule changes or a test fails: [`README.md`](README.md), section "Traceability".
 
-23 business rules, 12 features, 55 stories, 533 acceptance criteria.
+23 business rules, 12 features, 55 stories, 543 acceptance criteria.
 
 ## 1. Business rule → features, stories, acceptance criteria
 
@@ -14,22 +14,22 @@ How to use this file when a rule changes or a test fails: [`README.md`](README.m
 | [BR2](#br2-enrollment) | Enrollment | MVP | 002, 003, 004, 007, 009, 010, 011 | 13 | 35 |
 | [BR3](#br3-material-release) | Material release | MVP | 002, 004 | 4 | 21 |
 | [BR4](#br4-assessment-configuration) | Assessment configuration | MVP | 005, 006, 007, 009 | 10 | 28 |
-| [BR5](#br5-assessment-timing) | Assessment timing | MVP | 007, 010 | 3 | 6 |
+| [BR5](#br5-assessment-timing) | Assessment timing | MVP | 007, 010 | 3 | 7 |
 | [BR6](#br6-attempt-limits) | Attempt limits | MVP | 006, 007, 009, 010 | 7 | 13 |
 | [BR7](#br7-interruption-and-submission) | Interruption and submission | MVP | 007 | 3 | 16 |
 | [BR8](#br8-objective-grading) | Objective grading | MVP | 005, 008, 009, 010 | 11 | 36 |
 | [BR9](#br9-human-approval-of-ai-output) | Human approval of AI output | Later | – | – | – |
-| [BR10](#br10-publishing-results) | Publishing results | MVP | 007, 009, 010, 011 | 8 | 18 |
-| [BR11](#br11-grade-changes) | Grade changes | MVP | 008, 009, 010 | 6 | 9 |
+| [BR10](#br10-publishing-results) | Publishing results | MVP | 007, 009, 010, 011 | 8 | 21 |
+| [BR11](#br11-grade-changes) | Grade changes | MVP | 008, 009, 010 | 6 | 10 |
 | [BR12](#br12-data-privacy) | Data privacy | MVP | 002, 005, 006, 007, 009, 010, 011, 012 | 15 | 16 |
-| [BR13](#br13-result-review-requests) | Result review requests | MVP | 010 | 2 | 13 |
+| [BR13](#br13-result-review-requests) | Result review requests | MVP | 010 | 2 | 15 |
 | [BR14](#br14-integrity-monitoring) | Integrity monitoring | Later | – | – | – |
-| [BR15](#br15-retention-and-audit) | Retention and audit | MVP (basic) | 002, 003, 004, 005, 006, 009, 010, 012 | 15 | 23 |
-| [BR16](#br16-responsible-lecturer) | Responsible lecturer | MVP | 002, 003, 004, 006, 009, 010, 011 | 21 | 39 |
+| [BR15](#br15-retention-and-audit) | Retention and audit | MVP (basic) | 002, 003, 004, 005, 006, 009, 010, 012 | 16 | 24 |
+| [BR16](#br16-responsible-lecturer) | Responsible lecturer | MVP | 002, 003, 004, 006, 009, 010, 011 | 21 | 40 |
 | [BR17](#br17-question-banks-and-versions) | Question banks and versions | MVP | 005, 006, 007 | 9 | 27 |
-| [BR18](#br18-assessment-exceptions) | Assessment exceptions | MVP | 010 | 1 | 11 |
+| [BR18](#br18-assessment-exceptions) | Assessment exceptions | MVP | 010 | 1 | 14 |
 | [BR19](#br19-regrading) | Regrading | MVP | 010 | 1 | 8 |
-| [BR20](#br20-notifications) | Notifications | MVP | 006, 007, 009, 010, 011 | 13 | 26 |
+| [BR20](#br20-notifications) | Notifications | MVP | 006, 007, 009, 010, 011 | 13 | 28 |
 | [BR21](#br21-exam-approval-by-the-lead-lecturer) | Exam approval by the lead lecturer | MVP | 006 | 4 | 16 |
 | [BR22](#br22-sign-in) | Sign-in | MVP | 002 | 3 | 20 |
 | [BR23](#br23-enrollment-change-during-an-attempt) | Enrollment change during an attempt | MVP | 007 | 3 | 4 |
@@ -124,7 +124,7 @@ Status: MVP. Definition: [business-rules.md](../docs/requirements/business-rules
 |---|---|---|
 | [007-exam-taking](007-exam-taking/spec.md) | US1 Start or resume an attempt | AC-007-US1-01, AC-007-US1-02, AC-007-US1-03, AC-007-US1-14 |
 | [007-exam-taking](007-exam-taking/spec.md) | US4 See my assessments and their rules | AC-007-US4-02 |
-| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US4 Record an exception for one student (US-4.5) | AC-010-US4-01 |
+| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US4 Record an exception for one student (US-4.5) | AC-010-US4-01, AC-010-US4-20 |
 
 Functional requirements that cite BR5: 007 FR-001, FR-002, FR-006, FR-009, FR-021; 010 FR-020.
 
@@ -189,15 +189,15 @@ Status: MVP. Definition: [business-rules.md](../docs/requirements/business-rules
 | Feature | Story | Acceptance criteria |
 |---|---|---|
 | [007-exam-taking](007-exam-taking/spec.md) | US3 Submit, and be submitted automatically at the deadline | AC-007-US3-08 |
-| [009-result-publishing](009-result-publishing/spec.md) | US2 Publish results (US-5.3) | AC-009-US2-01, AC-009-US2-05, AC-009-US2-08 |
-| [009-result-publishing](009-result-publishing/spec.md) | US3 See my own published results (US-5.6) | AC-009-US3-01, AC-009-US3-02, AC-009-US3-06 |
+| [009-result-publishing](009-result-publishing/spec.md) | US2 Publish results (US-5.3) | AC-009-US2-01, AC-009-US2-05, AC-009-US2-08, AC-009-US2-10 |
+| [009-result-publishing](009-result-publishing/spec.md) | US3 See my own published results (US-5.6) | AC-009-US3-01, AC-009-US3-02, AC-009-US3-06, AC-009-US3-10 |
 | [009-result-publishing](009-result-publishing/spec.md) | US5 Release responses and correct answers separately from marks (US-5.4) | AC-009-US5-01, AC-009-US5-02, AC-009-US5-03, AC-009-US5-04, AC-009-US5-05, AC-009-US5-09, AC-009-US5-10 |
-| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US1 Request a review of my result (US-5.7) | AC-010-US1-06 |
+| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US1 Request a review of my result (US-5.7) | AC-010-US1-06, AC-010-US1-12 |
 | [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US3 Regrade after an answer-key correction (US-5.9) | AC-010-US3-03 |
 | [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US4 Record an exception for one student (US-4.5) | AC-010-US4-08 |
 | [011-notifications-progress](011-notifications-progress/spec.md) | US4 See my progress and deadlines (US-6.1) | AC-011-US4-05 |
 
-Functional requirements that cite BR10: 007 FR-030; 008 FR-012, FR-019; 009 FR-007, FR-011, FR-018, FR-019, FR-020; 010 FR-004, FR-011, FR-022; 011 FR-018.
+Functional requirements that cite BR10: 007 FR-030; 008 FR-012, FR-019; 009 FR-007, FR-028, FR-011, FR-018, FR-019, FR-020; 010 FR-004, FR-030, FR-011, FR-022; 011 FR-018.
 
 ### BR11 Grade changes
 
@@ -209,7 +209,7 @@ Status: MVP. Definition: [business-rules.md](../docs/requirements/business-rules
 | [009-result-publishing](009-result-publishing/spec.md) | US1 Review the responses and results of my class (US-5.2) | AC-009-US1-07 |
 | [009-result-publishing](009-result-publishing/spec.md) | US3 See my own published results (US-5.6) | AC-009-US3-05 |
 | [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US1 Request a review of my result (US-5.7) | AC-010-US1-10 |
-| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US2 Decide a review request and correct the score (US-5.8) | AC-010-US2-02, AC-010-US2-04, AC-010-US2-09 |
+| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US2 Decide a review request and correct the score (US-5.8) | AC-010-US2-02, AC-010-US2-04, AC-010-US2-09, AC-010-US2-12 |
 | [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US3 Regrade after an answer-key correction (US-5.9) | AC-010-US3-02, AC-010-US3-09 |
 
 Functional requirements that cite BR11: 008 FR-015; 009 FR-005, FR-013; 010 FR-009; 012 FR-005.
@@ -244,10 +244,10 @@ Status: MVP. Definition: [business-rules.md](../docs/requirements/business-rules
 
 | Feature | Story | Acceptance criteria |
 |---|---|---|
-| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US1 Request a review of my result (US-5.7) | AC-010-US1-01, AC-010-US1-02, AC-010-US1-03, AC-010-US1-04, AC-010-US1-06, AC-010-US1-08, AC-010-US1-09, AC-010-US1-10, AC-010-US1-11 |
-| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US2 Decide a review request and correct the score (US-5.8) | AC-010-US2-02, AC-010-US2-03, AC-010-US2-06, AC-010-US2-11 |
+| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US1 Request a review of my result (US-5.7) | AC-010-US1-01, AC-010-US1-02, AC-010-US1-03, AC-010-US1-04, AC-010-US1-06, AC-010-US1-08, AC-010-US1-09, AC-010-US1-10, AC-010-US1-11, AC-010-US1-12 |
+| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US2 Decide a review request and correct the score (US-5.8) | AC-010-US2-02, AC-010-US2-03, AC-010-US2-06, AC-010-US2-11, AC-010-US2-12 |
 
-Functional requirements that cite BR13: 010 FR-001, FR-002, FR-003, FR-008, FR-009, FR-010.
+Functional requirements that cite BR13: 010 FR-001, FR-002, FR-003, FR-030, FR-008, FR-009, FR-010.
 
 ### BR14 Integrity monitoring
 
@@ -265,6 +265,7 @@ Status: MVP (basic). Definition: [business-rules.md](../docs/requirements/busine
 | [003-classes-enrollment](003-classes-enrollment/spec.md) | US1 Maintain courses and terms (US-1.1) | AC-003-US1-04, AC-003-US1-05, AC-003-US1-09 |
 | [003-classes-enrollment](003-classes-enrollment/spec.md) | US5 Change an enrollment's status and delegate roster management (US-1.5) | AC-003-US5-01, AC-003-US5-08, AC-003-US5-09 |
 | [004-learning-materials](004-learning-materials/spec.md) | US1 Create materials and upload versions (US-2.1) | AC-004-US1-10 |
+| [005-question-bank](005-question-bank/spec.md) | US4 Retire an approved version | AC-005-US4-05 |
 | [005-question-bank](005-question-bank/spec.md) | US5 Archive a question | AC-005-US5-01, AC-005-US5-07 |
 | [006-assessment-setup](006-assessment-setup/spec.md) | US2 Publish an assessment | AC-006-US2-09 |
 | [009-result-publishing](009-result-publishing/spec.md) | US2 Publish results (US-5.3) | AC-009-US2-03 |
@@ -277,7 +278,7 @@ Status: MVP (basic). Definition: [business-rules.md](../docs/requirements/busine
 | [012-audit-backup](012-audit-backup/spec.md) | US3 Back up the data (US-7.6) | AC-012-US3-02 |
 | [012-audit-backup](012-audit-backup/spec.md) | US4 Restore from a backup (US-7.6) | AC-012-US4-06 |
 
-Functional requirements that cite BR15: 002 FR-026, FR-029; 003 FR-030, FR-031; 004 FR-018; 005 FR-004, FR-005, FR-010, FR-030; 006 FR-022, FR-032, FR-033, FR-036; 009 FR-009, FR-021; 010 FR-012, FR-017, FR-025; 012 FR-006, FR-022.
+Functional requirements that cite BR15: 002 FR-026, FR-029; 003 FR-030, FR-031; 004 FR-018; 005 FR-004, FR-005, FR-010, FR-025, FR-030; 006 FR-022, FR-032, FR-033, FR-036; 009 FR-009, FR-021; 010 FR-012, FR-017, FR-025; 012 FR-006, FR-022.
 
 ### BR16 Responsible lecturer
 
@@ -303,11 +304,11 @@ Status: MVP. Definition: [business-rules.md](../docs/requirements/business-rules
 | [009-result-publishing](009-result-publishing/spec.md) | US5 Release responses and correct answers separately from marks (US-5.4) | AC-009-US5-06 |
 | [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US2 Decide a review request and correct the score (US-5.8) | AC-010-US2-02, AC-010-US2-06 |
 | [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US3 Regrade after an answer-key correction (US-5.9) | AC-010-US3-09 |
-| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US4 Record an exception for one student (US-4.5) | AC-010-US4-13 |
+| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US4 Record an exception for one student (US-4.5) | AC-010-US4-13, AC-010-US4-18 |
 | [011-notifications-progress](011-notifications-progress/spec.md) | US3 Post a class announcement (US-6.3) | AC-011-US3-07 |
 | [011-notifications-progress](011-notifications-progress/spec.md) | US6 Be reminded before an assessment closes | AC-011-US6-06 |
 
-Functional requirements that cite BR16: 002 FR-015; 003 FR-005, FR-011; 004 FR-008; 006 FR-011; 009 FR-007, FR-017, FR-018; 010 FR-008.
+Functional requirements that cite BR16: 002 FR-015; 003 FR-005, FR-011; 004 FR-008; 006 FR-011; 009 FR-007, FR-017, FR-018; 010 FR-008, FR-031.
 
 ### BR17 Question banks and versions
 
@@ -333,9 +334,9 @@ Status: MVP. Definition: [business-rules.md](../docs/requirements/business-rules
 
 | Feature | Story | Acceptance criteria |
 |---|---|---|
-| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US4 Record an exception for one student (US-4.5) | AC-010-US4-01, AC-010-US4-02, AC-010-US4-03, AC-010-US4-04, AC-010-US4-05, AC-010-US4-06, AC-010-US4-07, AC-010-US4-09, AC-010-US4-12, AC-010-US4-13, AC-010-US4-14 |
+| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US4 Record an exception for one student (US-4.5) | AC-010-US4-01, AC-010-US4-02, AC-010-US4-03, AC-010-US4-04, AC-010-US4-05, AC-010-US4-06, AC-010-US4-07, AC-010-US4-09, AC-010-US4-12, AC-010-US4-13, AC-010-US4-14, AC-010-US4-18, AC-010-US4-19, AC-010-US4-20 |
 
-Functional requirements that cite BR18: 010 FR-019, FR-020, FR-021, FR-023.
+Functional requirements that cite BR18: 010 FR-019, FR-031, FR-020, FR-021, FR-023.
 
 ### BR19 Regrading
 
@@ -361,9 +362,9 @@ Status: MVP. Definition: [business-rules.md](../docs/requirements/business-rules
 | [009-result-publishing](009-result-publishing/spec.md) | US2 Publish results (US-5.3) | AC-009-US2-02 |
 | [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US2 Decide a review request and correct the score (US-5.8) | AC-010-US2-03 |
 | [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US3 Regrade after an answer-key correction (US-5.9) | AC-010-US3-03 |
-| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US4 Record an exception for one student (US-4.5) | AC-010-US4-09 |
+| [010-review-regrade-exceptions](010-review-regrade-exceptions/spec.md) | US4 Record an exception for one student (US-4.5) | AC-010-US4-09, AC-010-US4-19 |
 | [011-notifications-progress](011-notifications-progress/spec.md) | US1 Read my notifications and mark them as read (US-6.4) | AC-011-US1-01, AC-011-US1-02, AC-011-US1-04, AC-011-US1-05 |
-| [011-notifications-progress](011-notifications-progress/spec.md) | US2 Be notified of material updates and of my submission (US-6.4) | AC-011-US2-01, AC-011-US2-02, AC-011-US2-04, AC-011-US2-05, AC-011-US2-07 |
+| [011-notifications-progress](011-notifications-progress/spec.md) | US2 Be notified of material updates and of my submission (US-6.4) | AC-011-US2-01, AC-011-US2-02, AC-011-US2-04, AC-011-US2-05, AC-011-US2-07, AC-011-US2-08 |
 | [011-notifications-progress](011-notifications-progress/spec.md) | US3 Post a class announcement (US-6.3) | AC-011-US3-01 |
 | [011-notifications-progress](011-notifications-progress/spec.md) | US6 Be reminded before an assessment closes | AC-011-US6-01, AC-011-US6-02, AC-011-US6-03, AC-011-US6-05, AC-011-US6-08, AC-011-US6-09 |
 
@@ -658,6 +659,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-005-US4-02 | US4 | – | retire a draft | `question-review.api-spec.ts` "retire draft" | – |
 | AC-005-US4-03 | US4 | – | retired is final | `question-review.api-spec.ts` "approve retired", "question_versions_immutable" | – |
 | AC-005-US4-04 | US4 | BR17 | author or use level | `question-review.api-spec.ts` "retire 403"; `QuestionPage.test.tsx` "Retire" | – |
+| AC-005-US4-05 | US4 | BR15 | retirement in the audit trail | `question-review.api-spec.ts` "retire audit" (T040); quickstart D4; feature 012 `audit-coverage.api-spec.ts` "question_version.retire" | – |
 | AC-005-US5-01 | US5 | BR15 | archive | `question-archive.api-spec.ts` "archive", "lists"; `question-archive.spec.ts` | – |
 | AC-005-US5-02 | US5 | BR4 | assessment unchanged | `question-archive.api-spec.ts` "assessment item unchanged" | – |
 | AC-005-US5-03 | US5 | – | no new version, no approval | `question-archive.api-spec.ts` "question_archived" | – |
@@ -847,7 +849,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-009-US1-08 | US1 | BR12 | who may review | `results-roles.api-spec.ts` "review" | – |
 | AC-009-US1-09 | US1 | BR16 | closed class readable | `class-results.api-spec.ts` "closed class" | – |
 | AC-009-US1-10 | US1 | BR8 | multiple answers | `attempt-result.api-spec.ts` "multiple answers" (T061); `ResultItemList.test.tsx` "multiple answers" (T064) | – |
-| AC-009-US2-01 | US2 | BR10, BR16 | publish current results | `publish-results.api-spec.ts` "publish"; `results.service.spec.ts`; `results-review-publish.spec.ts` | – |
+| AC-009-US2-01 | US2 | BR10, BR16 | publish current results | `publish-results.api-spec.ts` "publish", "cancelled at the same moment"; `results.service.spec.ts`; `results-review-publish.spec.ts` | – |
 | AC-009-US2-02 | US2 | BR20 | students notified once | `publish-results.api-spec.ts` "notifications" | – |
 | AC-009-US2-03 | US2 | BR15 | audit entry | `publish-results.api-spec.ts` "audit"; `audit-coverage.api-spec.ts` (feature 012) | – |
 | AC-009-US2-04 | US2 | BR16 | who may publish | `results-roles.api-spec.ts` "publish"; `ClassResultsPage.test.tsx` "Publish results by role"; `results-review-publish.spec.ts` "L2" | – |
@@ -856,6 +858,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-009-US2-07 | US2 | – | publication is permanent | `publish-results.api-spec.ts` "published once", "no unpublish route" | – |
 | AC-009-US2-08 | US2 | BR10 | nothing visible before publication | `result-visibility.api-spec.ts` "before publication" (T052); `results-review-publish.spec.ts` | – |
 | AC-009-US2-09 | US2 | BR16 | closed class | `publish-results.api-spec.ts` "closed class"; `ClassResultsPage.test.tsx` "closed class" | – |
+| AC-009-US2-10 | US2 | BR10 | cancelled assessment: publication refused, results still read by lecturers | `publish-results.api-spec.ts` "cancelled assessment"; `results.service.spec.ts`; `ClassResultsPage.test.tsx` "cancelled assessment"; quickstart H2, H3 | – |
 | AC-009-US3-01 | US3 | BR10 | list of own published results | `my-results.api-spec.ts` "list"; `my-results.spec.ts` | – |
 | AC-009-US3-02 | US3 | BR10 | unpublished attempt absent | `my-results.api-spec.ts` "unpublished absent"; `result-visibility.api-spec.ts` | – |
 | AC-009-US3-03 | US3 | BR12 | another student's result | `result-visibility.api-spec.ts` "identical 403"; `my-results.spec.ts` | – |
@@ -865,6 +868,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-009-US3-07 | US3 | BR2, BR16 | after enrollment ends or class closes | `my-results.api-spec.ts` "withdrawn", "closed" | – |
 | AC-009-US3-08 | US3 | BR8 | cancelled after publication | `my-results.api-spec.ts` "cancelled", "counts moves"; `result-views.spec.ts` "cancelled"; `MyResultsPage.test.tsx` and `MyResultPage.test.tsx` "cancelled" | – |
 | AC-009-US3-09 | US3 | BR1 | not a student | `my-results.api-spec.ts` "403" | – |
+| AC-009-US3-10 | US3 | BR10 | published before the assessment was cancelled: still visible | `my-results.api-spec.ts` "assessment cancelled after publication"; quickstart H7 | – |
 | AC-009-US4-01 | US4 | BR16 | file with one row per student | `results-export.api-spec.ts` "workbook"; `results-export.spec.ts`; quickstart D2 | – |
 | AC-009-US4-02 | US4 | BR8 | empty cell, not 0 | `results-export.api-spec.ts` "empty cell"; `results-export.service.spec.ts` | – |
 | AC-009-US4-03 | US4 | BR6 | selected score (highest; never a cancelled attempt) | `results-export.api-spec.ts` "highest", "higher attempt cancelled" | – |
@@ -898,8 +902,9 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-010-US1-09 | US1 | BR13 | period shown | `review-requests.api-spec.ts` "read: reviewDeadline"; `ReviewPanel.test.tsx`; quickstart A1 | – |
 | AC-010-US1-10 | US1 | BR11, BR13 | correction on day 6: same end of the period | `review-requests.api-spec.ts` "first publication: correction on day 6"; `review-decisions.api-spec.ts` "reviewDeadline unchanged"; quickstart B7, B12 | – |
 | AC-010-US1-11 | US1 | BR13 | correction on day 8: period stays ended | `review-requests.api-spec.ts` "first publication: correction on day 8"; `ReviewPanel.test.tsx` "period ended"; quickstart B13 | – |
+| AC-010-US1-12 | US1 | BR10, BR13 | cancelled assessment: request refused | `review-requests.api-spec.ts` "cancelled assessment", "read: assessmentCancelled"; `ReviewPanel.test.tsx` "assessment cancelled"; quickstart E3, E4 | – |
 | AC-010-US2-01 | US2 | – | lecturers list requests | `review-decisions.api-spec.ts` "class list" | – |
-| AC-010-US2-02 | US2 | BR11, BR13, BR16 | accept creates and publishes a version | `review-decisions.api-spec.ts` "accepted"; `result-correction.service.spec.ts`; `review-request.spec.ts` | – |
+| AC-010-US2-02 | US2 | BR11, BR13, BR16 | accept creates and publishes a version | `review-decisions.api-spec.ts` "accepted", "stale version"; `regrade-later-attempts.api-spec.ts` "regrading first", "acceptance first"; `result-correction.service.spec.ts`; `review-request.spec.ts` | – |
 | AC-010-US2-03 | US2 | BR13, BR20 | reject keeps the result | `review-decisions.api-spec.ts` "rejected"; `review-request.spec.ts` | – |
 | AC-010-US2-04 | US2 | BR11 | note and changed mark required | `review-decisions.api-spec.ts` "400", "no change"; `decide-review.dto.spec.ts` | – |
 | AC-010-US2-05 | US2 | – | mark out of range | `review-decisions.api-spec.ts` "above maximum", "negative" | – |
@@ -907,28 +912,29 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-010-US2-07 | US2 | – | decision is final | `review-decisions.api-spec.ts` "decided twice", "direct update" | – |
 | AC-010-US2-08 | US2 | BR12, BR15 | audit entries without marks | `review-decisions.api-spec.ts` "audit"; `audit-coverage.api-spec.ts` (feature 012) | – |
 | AC-010-US2-09 | US2 | BR11 | both versions readable | `result-correction.service.spec.ts` "version 1 unchanged"; T055 | – |
-| AC-010-US2-10 | US2 | BR8 | cancelled attempt | `review-decisions.api-spec.ts` "attempt cancelled" | – |
+| AC-010-US2-10 | US2 | BR8 | cancelled attempt | `review-decisions.api-spec.ts` "attempt cancelled", "cancelled while waiting" | – |
 | AC-010-US2-11 | US2 | BR13 | decision after the period has ended | `review-decisions.api-spec.ts` "decided after the period" | – |
-| AC-010-US3-01 | US3 | BR19 | decision recorded | `regrades.api-spec.ts` "decision row" | – |
-| AC-010-US3-02 | US3 | BR11, BR19 | every graded attempt gets a version | `regrades.api-spec.ts` "versions"; `regrade.service.spec.ts` | – |
-| AC-010-US3-03 | US3 | BR10, BR19, BR20 | published at once or not; who is notified | `regrades.api-spec.ts` "published", "notification" | – |
+| AC-010-US2-12 | US2 | BR11, BR13 | request sent before the cancellation is still decided | `review-decisions.api-spec.ts` "sent before the cancellation"; quickstart E5 | – |
+| AC-010-US3-01 | US3 | BR19 | decision recorded | `regrades.api-spec.ts` "decision row"; `result-locks.api-spec.ts` "cancelled while a regrading waits", "regrading holds first" (T070) | – |
+| AC-010-US3-02 | US3 | BR11, BR19 | every graded attempt gets a version | `regrades.api-spec.ts` "versions"; `regrade.service.spec.ts`; `regrade-later-attempts.api-spec.ts` "two regradings at once", "two regradings of 30 attempts at once", "regrading first", "acceptance first" | – |
+| AC-010-US3-03 | US3 | BR10, BR19, BR20 | published at once or not; who is notified | `regrades.api-spec.ts` "published", "notification"; `result-locks.api-spec.ts` "publish and regrade", "one key per assessment" (T070) | – |
 | AC-010-US3-04 | US3 | BR19 | later attempts use the corrected key | `regrade-later-attempts.api-spec.ts` "later attempt", "at the same moment" | – |
 | AC-010-US3-05 | US3 | BR8 | cancelled attempt not regraded | `regrades.api-spec.ts` "cancelled attempt" | – |
 | AC-010-US3-06 | US3 | BR19 | delivered content, corrected key shown | `regrades.api-spec.ts` "attempt view" | – |
-| AC-010-US3-07 | US3 | BR19 | wrong version refused | `regrades.api-spec.ts` "refusals" | – |
+| AC-010-US3-07 | US3 | BR19 | wrong version refused | `regrades.api-spec.ts` "refusals"; quickstart C8, C12 | – |
 | AC-010-US3-08 | US3 | BR19 | second regrading starts from the first | `regrades.api-spec.ts` "chain"; `marking-basis.spec.ts` | – |
 | AC-010-US3-09 | US3 | BR11, BR16 | who may regrade | `review-regrade-roles.api-spec.ts` "regrade" | – |
 | AC-010-US3-10 | US3 | BR15 | audit entry | `regrades.api-spec.ts` "audit"; `audit-coverage.api-spec.ts` (feature 012) | – |
 | AC-010-US3-11 | US3 | – | decision cannot change | `regrades.api-spec.ts` "append-only" | – |
 | AC-010-US3-12 | US3 | BR8, BR19 | multiple answers, all or nothing | `marking-basis.spec.ts` "multiple answers"; `regrades.api-spec.ts` "multiple answers" (T063) | – |
-| AC-010-US4-01 | US4 | BR5, BR18 | extension of a running attempt | `exceptions-extension.api-spec.ts` "running" | – |
-| AC-010-US4-02 | US4 | BR18 | extension waits for the next attempt | `exceptions-extension.api-spec.ts` "no attempt", "next attempt" | – |
+| AC-010-US4-01 | US4 | BR5, BR18 | extension of a running attempt | `exceptions-extension.api-spec.ts` "running", "enrollment status changed at the same moment" | – |
+| AC-010-US4-02 | US4 | BR18 | extension waits for the next attempt | `exceptions-extension.api-spec.ts` "no attempt", "next attempt", "start at the same moment", "submitted at the same moment" | – |
 | AC-010-US4-03 | US4 | BR18 | extension opens no sitting | `exceptions-extension.api-spec.ts` "closed window" | – |
 | AC-010-US4-04 | US4 | BR6, BR18 | extra attempt raises the limit | `exceptions-extra-attempt.api-spec.ts` "limit" | – |
 | AC-010-US4-05 | US4 | BR18 | make-up window | `exceptions-extra-attempt.api-spec.ts` "window"; `my-assessments.api-spec.ts` "make-up window" (T065); `exceptions.spec.ts` | – |
 | AC-010-US4-06 | US4 | BR18 | closed assessment needs a window | `exceptions-extra-attempt.api-spec.ts` "makeup_window_required"; `exceptions.service.spec.ts` | – |
 | AC-010-US4-07 | US4 | BR6, BR18 | replaced attempt and score rule | `exceptions-extra-attempt.api-spec.ts` "replaces" | – |
-| AC-010-US4-08 | US4 | BR10 | answers released | `exceptions-extra-attempt.api-spec.ts` "answers released" | – |
+| AC-010-US4-08 | US4 | BR10 | answers released | `exceptions-extra-attempt.api-spec.ts` "answers released", "answers released at the same moment" | – |
 | AC-010-US4-09 | US4 | BR8, BR18, BR20 | cancellation; nothing written to the result | `exceptions-cancellation.api-spec.ts` "submitted", "results unchanged", "in progress"; `exceptions.spec.ts` | – |
 | AC-010-US4-10 | US4 | BR6 | cancelled attempt counts as used | `exceptions-cancellation.api-spec.ts` "counts as used" | – |
 | AC-010-US4-11 | US4 | – | cancel twice | `exceptions-cancellation.api-spec.ts` "again" | – |
@@ -938,6 +944,9 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-010-US4-15 | US4 | – | exception cannot change | `exceptions-roles.api-spec.ts` "immutable", "no delete" | – |
 | AC-010-US4-16 | US4 | BR15 | audit entry | the three API files "audit"; `audit-coverage.api-spec.ts` (feature 012) | – |
 | AC-010-US4-17 | US4 | – | student not in the class | `exceptions-extension.api-spec.ts` "student_not_in_class" | – |
+| AC-010-US4-18 | US4 | BR16, BR18 | closed class: extension and extra attempt refused | `exceptions-extension.api-spec.ts` "closed class"; `exceptions-extra-attempt.api-spec.ts` "closed class"; `exceptions.service.spec.ts` "class_closed"; `RecordExceptionDialog.test.tsx` "closed class"; quickstart F2, F3 | – |
+| AC-010-US4-19 | US4 | BR18, BR20 | closed class: cancellation recorded | `exceptions-cancellation.api-spec.ts` "closed class"; `exceptions.service.spec.ts` "class_closed"; quickstart F4 | – |
+| AC-010-US4-20 | US4 | BR5, BR18 | extension seen by an open exam screen | `exceptions-extension.api-spec.ts` "automatic submission at the old deadline" (T067); `AttemptPage.test.tsx` "deadline_extended" (T067); quickstart D17 | – |
 
 ### 011 Notifications and progress
 
@@ -954,7 +963,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-011-US1-07 | US1 | – | mark twice | `notifications.api-spec.ts` "read again" | – |
 | AC-011-US1-08 | US1 | – | unread only | `notifications.api-spec.ts` "unread=true"; `notifications.spec.ts` | – |
 | AC-011-US1-09 | US1 | – | no notifications | `notifications.api-spec.ts` "lecturer, Admin"; quickstart A11 | – |
-| AC-011-US1-10 | US1 | – | select opens the class page | `notifications.spec.ts` "opens target"; quickstart A9 | – |
+| AC-011-US1-10 | US1 | – | select opens the page it concerns ("Assessments" for an assessment, G15) | `notifications.spec.ts` "opens target", "New assessment opens Assessments" (T015); `notification-text.test.ts` (T052); quickstart A9, F2, F4 | – |
 | AC-011-US2-01 | US2 | BR20 | material published | `notification-events.api-spec.ts` "publish"; `notifications.spec.ts` | – |
 | AC-011-US2-02 | US2 | BR20 | version switched | `notification-events.api-spec.ts` "switch" | – |
 | AC-011-US2-03 | US2 | BR2 | not active, not notified | `notification-events.api-spec.ts` "suspended"; `notifications.service.spec.ts` "classRecipients" | – |
@@ -962,6 +971,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-011-US2-05 | US2 | BR20 | submission received | `notification-events.api-spec.ts` "submit", "auto-submit", "submit twice" (events of feature 007) | – |
 | AC-011-US2-06 | US2 | – | refused change | `notification-events.api-spec.ts` "refused"; `notifications.service.spec.ts` "rollback" (the case of feature 006, T021) | – |
 | AC-011-US2-07 | US2 | BR20 | a sentence per kind | `notification-text.test.ts` (T052, T053); `notification-events.api-spec.ts` "enrollment changed"; quickstart B2–B4; kinds of 009 and 010 in their own journeys | – |
+| AC-011-US2-08 | US2 | BR20 | replacement published: one notification, worded as a replacement (G25) | `notification-text.test.ts` "replacement" (T053); the single event and the absence of a "cancelled" event are written and tested by feature 006 (006 T047, T049) | – |
 | AC-011-US3-01 | US3 | BR20 | post and notify | `announcements.api-spec.ts` "post"; `announcements.spec.ts` | – |
 | AC-011-US3-02 | US3 | – | student reads | `announcements.api-spec.ts` "GET as student"; `announcements.spec.ts` | – |
 | AC-011-US3-03 | US3 | BR1, BR2 | not a member | `announcements.api-spec.ts` "GET 403"; `announcements.spec.ts` "S3" | – |
@@ -974,7 +984,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-011-US4-01 | US4 | – | card with numbers and list | `progress.api-spec.ts` "progress"; `MyProgressPage.test.tsx` (T055) | – |
 | AC-011-US4-02 | US4 | – | Submitted | `progress.api-spec.ts` "states"; `MyProgressPage.test.tsx` "labels" (T055) | – |
 | AC-011-US4-03 | US4 | – | Missing | `progress.api-spec.ts` "states"; `progress.service.spec.ts` "at close_at"; `progress.spec.ts` | – |
-| AC-011-US4-04 | US4 | – | Upcoming, In progress, order | `progress.api-spec.ts` "states", "order"; `progress.spec.ts` | – |
+| AC-011-US4-04 | US4 | – | Open, Upcoming, In progress, order (G14) | `progress.api-spec.ts` "states", "order"; `progress.service.spec.ts` "at open_at" (T036); `MyProgressPage.test.tsx` "Open and Upcoming" (T055); `progress.spec.ts`; quickstart D2, D8 | – |
 | AC-011-US4-05 | US4 | BR10 | score only when published; the highest of several attempts | `progress.api-spec.ts` "score", "two attempts" (T035); `MyProgressPage.test.tsx` "score" (T055) | – |
 | AC-011-US4-06 | US4 | – | draft and cancelled not listed; cancelled attempt not missing | `progress.api-spec.ts` "absent" (T034) | – |
 | AC-011-US4-07 | US4 | BR12 | own data only | `progress.api-spec.ts` "other student's result" | – |
@@ -992,7 +1002,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-011-US6-06 | US6 | BR16 | not published, cancelled, closed class | `deadline-reminders.api-spec.ts` "draft, cancelled", "class closed" (T058) | – |
 | AC-011-US6-07 | US6 | BR2 | enrollment not active | `deadline-reminders.api-spec.ts` "e" (T057) | – |
 | AC-011-US6-08 | US6 | BR20 | published less than 24 hours before closing | `deadline-reminders.api-spec.ts` "published through the endpoint" (T058); quickstart F2, F3 | – |
-| AC-011-US6-09 | US6 | BR20 | same list, count, mark as read | `deadline-reminders.api-spec.ts` "GET, unread-count, read" (T057); `notification-text.test.ts` (T060); quickstart F3, F4 | – |
+| AC-011-US6-09 | US6 | BR20 | same list, count, mark as read, opens "Assessments" (G15) | `deadline-reminders.api-spec.ts` "GET, unread-count, read" (T057); `notification-text.test.ts` (T060); quickstart F3, F4 | – |
 | AC-011-US6-10 | US6 | – | no reminder for lecturers and Admin | `deadline-reminders.api-spec.ts` "lecturers" (T057); quickstart F6 | – |
 
 ### 012 Audit log and backup
@@ -1004,13 +1014,14 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-012-US1-01 | US1 | BR15 | list newest first with all fields | `audit-log.api-spec.ts` "default order"; `audit-log.service.spec.ts` | – |
 | AC-012-US1-02 | US1 | – | period filter | `audit-log.api-spec.ts` "from", "to"; `audit-log.service.spec.ts` "bounds"; `AuditLogPage.test.tsx` "dates" (T040) | – |
 | AC-012-US1-03 | US1 | – | actor filter | `audit-log.api-spec.ts` "actor" | – |
-| AC-012-US1-04 | US1 | – | kind-of-change filter | `audit-log.api-spec.ts` "entityType", "action"; `audit-log.spec.ts` | – |
+| AC-012-US1-04 | US1 | – | kind-of-change filter (seven areas) | `audit-log.api-spec.ts` "action"; `audit-log.service.spec.ts` "list of actions"; `AuditLogPage.test.tsx` "areas" (T040); `audit-coverage.api-spec.ts` "known actions" (T016 c); `audit-log.spec.ts` | – |
 | AC-012-US1-05 | US1 | – | no match | `audit-log.api-spec.ts` "empty"; `AuditLogPage.test.tsx` "empty states" (T040); quickstart A7 | – |
 | AC-012-US1-06 | US1 | BR1 | lecturer or student refused | `audit-log.api-spec.ts` "403"; `audit-log.spec.ts` "Not allowed" | – |
 | AC-012-US1-07 | US1 | – | system entry | `audit-log.api-spec.ts` "actor null"; `AuditLogPage.test.tsx` "System" (T040); quickstart D8 | – |
 | AC-012-US1-08 | US1 | BR15 | cannot be changed or deleted | `audit-append-only.api-spec.ts`; quickstart A11, A12 (already on `main`: `backend/test/materials/app-role.api-spec.ts` for one statement as `lms_app`, `database/tests/smoke_test.sql` for the three statements as the owner) | – |
 | AC-012-US1-09 | US1 | BR12 | no mark, key or response content | `audit-coverage.api-spec.ts` "forbidden keys" (T016 b, T020) | – |
-| AC-012-US2-01 | US2 | BR15 | one entry per listed change | `audit-coverage.api-spec.ts` cases of T014, T015, T019 (with the withdrawal from approval), T020; network address: the same cases (T043) | – |
+| AC-012-US1-10 | US1 | – | an entry is found under the area of its change | `audit-log.api-spec.ts` "result.publish" (T006); `AuditLogPage.test.tsx` "Results" (T040); quickstart D11 | – |
+| AC-012-US2-01 | US2 | BR15 | one entry per listed change | `audit-coverage.api-spec.ts` cases of T014, T015 (with the retirement of a question version), T019 (with the withdrawal from approval), T020; network address: the same cases (T043) | – |
 | AC-012-US2-02 | US2 | – | refused change leaves no entry | `audit-coverage.api-spec.ts` "refused" (T016 a) | – |
 | AC-012-US2-03 | US2 | BR15 | no change without its entry | `audit-rollback.spec.ts` (T017) | – |
 | AC-012-US2-04 | US2 | BR12 | nothing forbidden in an entry | `audit-coverage.api-spec.ts` "forbidden keys"; quickstart B3 | – |

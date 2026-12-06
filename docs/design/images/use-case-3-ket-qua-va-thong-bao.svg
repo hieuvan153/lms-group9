@@ -62,7 +62,7 @@
 <text x="608" y="1006" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Regrade after answer-key correction</text>
 <text x="608" y="1020.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F5.9</text>
 <ellipse cx="608" cy="1078" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
-<text x="608" y="1072" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Release correct answers</text>
+<text x="608" y="1072" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Release responses and answers</text>
 <text x="608" y="1086.5" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534ab7">F5.4</text>
 <ellipse cx="608" cy="1144" rx="148" ry="27" fill="#eeedfe" stroke="#534ab7" stroke-width="1.0"/>
 <text x="608" y="1138" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#3c3489">Export class results</text>

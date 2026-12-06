@@ -66,6 +66,7 @@ Sign in as `l2@lms.test` (author on QB1).
 | 1 | As L1 open Q4 → "Retire" on version 2, confirm | Version 2: Retired. With the filter "Available for assessments" Q4 is no longer listed |
 | 2 | As L1 look at Q4 version 1 (draft) | No "Retire" on a draft |
 | 3 | Send `POST /api/question-versions/<Q4 version 2 id>/approve` as L1 | 409 `question_versions_status_transition` |
+| 4 | Database check: `SELECT actor_id, entity_type, entity_id, old_data, new_data FROM audit_logs WHERE action = 'question_version.retire';` | One row (step 1): actor L1, `entity_type` `question_version`, `entity_id` the id of Q4 version 2, old `{"status": "approved"}`, new `{"status": "retired", "bank_id": …, "question_id": …, "version_no": 2}`; no prompt, option or feedback |
 
 ## E. Timing (SC-001, SC-002)
 

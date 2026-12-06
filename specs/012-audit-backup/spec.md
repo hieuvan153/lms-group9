@@ -12,7 +12,7 @@
 
 **Stories**: US-7.5 Read the audit log (Should, 3 points), US-7.6 Back up and restore the data (Should, 2 points). Split inside this feature: stories 1 and 2 below are US-7.5; stories 3 and 4 are US-7.6.
 
-**Use cases / function codes**: Use Case Diagram 3: UC-23 View audit log (F7.5), UC-24 Back up data, UC-25 Restore data (F7.6). The numbers are those of SRS version 1, which gives the three use cases as outlines; their full specifications are in SRS version 3 ([`srs-v3.md`](../../docs/requirements/srs-v3.md), draft of 1 Dec 2026, section 3).
+**Use cases / function codes**: Use Case Diagram 3: UC-23 View audit log (F7.5), UC-24 Back up data, UC-25 Restore data (F7.6). The numbers are those of SRS version 1, which gives the three use cases as outlines; their full specifications are in SRS version 3 ([`srs-v3.md`](../../docs/requirements/srs-v3.md), accepted on 5 Dec 2026, section 3).
 
 **Business rules**: BR15 (significant permission, publication, enrollment, assessment and result changes are logged with actor and time; nothing is deleted automatically), BR12 (the Admin role alone gives no access to answer keys, student responses or grading). Non-functional: NFR7 (auditability), NFR10 (a backup can be restored to a working system). BR14 (integrity monitoring) was named with this feature but has status "Later" in the business rules: this feature contains nothing for it. Also checked by acceptance criteria of this feature: BR1 (role permissions). The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks.
 
@@ -35,12 +35,13 @@ An Admin opens the audit log and finds who changed what and when. (US-7.5; UC-23
 1. **AC-012-US1-01** **Given** entries exist, **When** A1 opens the audit log, **Then** the entries are listed newest first, and each shows the time, the actor (name and e-mail), the action, the kind and identifier of the changed record, the old and new values, and the reason when one was recorded. **Rules:** BR15.
 2. **AC-012-US1-02** **Given** entries from several days, **When** A1 sets a start and an end date, **Then** only the entries of that period are listed. **Rules:** none.
 3. **AC-012-US1-03** **Given** entries by several users, **When** A1 filters by an actor's name or e-mail, **Then** only that actor's entries are listed. **Rules:** none.
-4. **AC-012-US1-04** **Given** entries of several kinds, **When** A1 filters by the kind of change (for example enrollment changes), **Then** only entries of that kind are listed. **Rules:** none.
+4. **AC-012-US1-04** **Given** entries of several kinds, **When** A1 filters by a kind of change, one of the seven areas of the list of story 2 (for example "Enrollment and teaching"), **Then** only the entries of the changes of that area are listed. (Decided 5 Dec 2026, G18) **Rules:** none.
 5. **AC-012-US1-05** **Given** a filter that matches nothing, **When** A1 applies it, **Then** an empty list with the text "No entries match." is shown. (UC-23 3a) **Rules:** none.
 6. **AC-012-US1-06** **Given** a lecturer or a student, **When** they open the audit log page or request its data directly, **Then** they get "Not allowed" and see no entry. (UC-23 1a) **Rules:** BR1.
 7. **AC-012-US1-07** **Given** an entry written by the system without a signed-in user (for example a restore), **When** A1 reads it, **Then** the actor is shown as "System". **Rules:** none.
 8. **AC-012-US1-08** **Given** any entry, **When** anyone tries to change or delete it, **Then** it is refused: the application offers no such function, and a direct change with the application's own database account is refused by the database. (US-7.5 "they cannot be edited") **Rules:** BR15.
 9. **AC-012-US1-09** **Given** an entry about a result (publication, correction, regrading) or about a question bank, **When** A1 reads it, **Then** it identifies the record, the actor, the time and the reason, and it contains no mark, no answer key and no response content. (BR12) **Rules:** BR12.
+10. **AC-012-US1-10** **Given** an entry "results published" and an entry "assessment published", both about the same assessment, **When** A1 filters by the kind of change "Results", **Then** the entry "results published" is listed and the entry "assessment published" is not; with "Assessments" it is the other way round: an entry is found under the area of its change in the list of story 2, not under the kind of record it names. (Decided 5 Dec 2026, G18) **Rules:** none.
 
 ---
 
@@ -59,7 +60,7 @@ The list (NFR7: roles, enrollment, publication, assessments, results; Architectu
 | Accounts and roles | account created, suspended, reactivated, local password reset; role granted, role revoked |
 | Enrollment and teaching | enrollment created, enrollment status changed; teaching assignment started, ended, responsible lecturer replaced; roster delegation granted, removed |
 | Publication of materials | material published, hidden, shown again, published version switched, release conditions changed |
-| Question banks | bank permission granted, revoked |
+| Question banks | bank permission granted, revoked; question version retired |
 | Assessments | assessment published, cancelled, replaced; exam submitted for approval, withdrawn from approval, approved, rejected, returned to draft; exam window recorded; exception recorded (time extension, extra attempt, cancellation of an attempt); an attempt finished after the student's enrollment stopped being active (BR23); responses released; correct answers released |
 | Results | results published; score corrected; review request decided; regrading decided |
 | Operations | backup created; restore performed |
@@ -69,7 +70,9 @@ The Product Owner confirmed this list as sufficient: no area is added (Decided 1
 - **Withdrawal from approval** (a lecturer takes an exam back while it waits for approval) is added to the Assessments line: it is one more step of the approval of an exam, and every other step of it is already in the list.
 - **Cancelling an assessment** stays one entry, with who, when and why. The attempts in progress that are cancelled as its consequence get no entry of their own: the system cancels them, and they are found through the assessment that the entry names.
 - **Not added**: archiving a question (like an edit of a question, it changes no permission), deadline reminders (notifications that the system creates, not a change of roles, enrollment, publication, assessments or results), announcements and changes of a class's status.
-- **The list says what must have an entry; it does not forbid a further entry.** Feature 005 records who archived a question as an entry of its own (its FR-030), because the question stores the time of archiving but not the person. The Admin reads that entry on the page of story 1 like any other; it holds no question content (AC-012-US1-09, AC-012-US2-04).
+- **The list says what must have an entry; it does not forbid a further entry.** Feature 005 records who archived a question as an entry of its own (its FR-030), because the question stores the time of archiving but not the person. The Admin reads that entry on the page of story 1 like any other, under the area "Question banks"; it holds no question content (AC-012-US1-09, AC-012-US2-04).
+- **Retirement of a question version** is added to the Question banks line (Decided 5 Dec 2026, G19). A version stores who approved it and when, but not who retired it or when; the entry names the bank, the question and the version and holds no question content. Feature 005 writes it (its story 4, Sprint 3).
+- **The seven areas are also the values of the filter "Kind of change" of story 1** (Decided 5 Dec 2026, G18). An area is a set of changes, so an entry is found under the area of its change: "results published" is an entry about an assessment and is found under "Results"; "responses released" and "correct answers released" are found under "Assessments", where the table puts them. The archiving of a question, written outside the list, is found under "Question banks".
 
 **Acceptance Scenarios**:
 
@@ -141,7 +144,7 @@ A restore is a written procedure that the person who operates the server machine
 Audit log (US-7.5)
 
 - **FR-001**: The system MUST show an Admin the audit entries, newest first, in pages, each with time, actor name and e-mail (or "System"), action, kind and identifier of the changed record, old values, new values and reason. (Story 1; UC-23)
-- **FR-002**: An Admin MUST be able to filter the entries by period (start and end date), by actor (part of the name or e-mail) and by kind of change (the kind of record, or the action). Filters combine. (Story 1; UC-23 step 3)
+- **FR-002**: An Admin MUST be able to filter the entries by period (start and end date), by actor (part of the name or e-mail) and by kind of change. A kind of change is one of the seven areas of the list of story 2 (Accounts and roles; Enrollment and teaching; Publication of materials; Question banks; Assessments; Results; Operations); an entry belongs to the area of its change, not to the kind of record it names. Filters combine. (Story 1; UC-23 step 3; Decided 5 Dec 2026, G18)
 - **FR-003**: Only a user who holds the Admin role may read audit entries; everyone else MUST be refused with "Not allowed", on the page and on a direct request. (Story 1; UC-23 1a; BR1)
 - **FR-004**: The system MUST offer no way to change or delete an audit entry, and the database MUST refuse such a change from the application's account. (Story 1; US-7.5; Architecture 6.2)
 - **FR-005**: An audit entry MUST NOT contain a password in any form, an answer key, the content of a response or a mark. Entries about results identify the result, its version numbers, the actor and the reason. (Stories 1 and 2; BR12; Architecture 6.3) The old and new scores of a correction (BR11) are kept in the result history, which the lecturers of the class and the student read; the audit entry that the Admin reads holds identifiers and version numbers only. (Decided 14 Nov 2026)
@@ -172,6 +175,7 @@ Restore (US-7.6)
 ### Key Entities
 
 - **Audit entry**: one recorded change: actor (none for the system), action, kind and identifier of the changed record, old values, new values, reason, network address, time. Entries are only added, never changed or removed.
+- **Kind of change**: one of the seven areas of the list of story 2. Each action belongs to exactly one area; the filter of story 1 offers the areas. (Decided 5 Dec 2026, G18)
 - **Backup**: a copy of the whole database and of all material files taken at one time, with a name made of that time, the person who started it and the sizes. It lives in a folder on the server machine, outside the storage the system manages; a copy off the machine is made by hand.
 - **Safety copy**: the database as it was just before a restore, kept beside the backups.
 
@@ -189,12 +193,12 @@ Restore (US-7.6)
 
 ## Assumptions
 
-- **Entries are written by each feature.** Features 002 to 007, 009 and 010 specify the audit entries of their own changes, written together with the change. After Sprint 2 the entries of features 002 to 007 are written; those of the replacement of an assessment (feature 006, story 5), of features 009 and 010 and of this feature are written in Sprint 3. This feature adds the page, checks the whole list with one test, and adds the entry wherever a listed change turns out to have none. That every part of the system writes into the audit log is an accepted exception to the architecture and is recorded there. (Decided 14 Nov 2026)
-- **List of audited changes.** NFR7 names roles, enrollment, publication, assessments and results; Architecture 6.2 adds backups; BR15 adds permission changes. The list in story 2 is this spec's reading of those words, and the Product Owner confirmed it as sufficient (Decided 14 Nov 2026). Sign-in and sign-out, reading of data, saving of answers, automatic submission and grading, uploads of material versions, edits and archiving of questions, announcements, changes of a class's status and deadline reminders are not in it.
+- **Entries are written by each feature.** Features 002 to 007, 009 and 010 specify the audit entries of their own changes, written together with the change. After Sprint 2 the entries of features 002 to 007 are written; those of the retirement of a question version (feature 005, story 4), of the replacement of an assessment (feature 006, story 5), of features 009 and 010 and of this feature are written in Sprint 3. This feature adds the page, checks the whole list with one test, and adds the entry wherever a listed change turns out to have none. That every part of the system writes into the audit log is an accepted exception to the architecture and is recorded there. (Decided 14 Nov 2026)
+- **List of audited changes.** NFR7 names roles, enrollment, publication, assessments and results; Architecture 6.2 adds backups; BR15 adds permission changes. The list in story 2 is this spec's reading of those words, and the Product Owner confirmed it as sufficient (Decided 14 Nov 2026); the retirement of a question version was added to it (Decided 5 Dec 2026, G19). Sign-in and sign-out, reading of data, saving of answers, automatic submission and grading, uploads of material versions, edits and archiving of questions, announcements, changes of a class's status and deadline reminders are not in it.
 - **Attempts cancelled together with their assessment** get no audit entry of their own; the entry of the cancelled assessment is their record (story 2). Feature 007 is built this way (its plan, approved on 24 Nov 2026), so this is no longer an assumption.
-- **Kind-of-change filter.** "Kind of change" (UC-23) is the kind of record (account, enrollment, assessment, result, …) or the start of the action name. The entries "results published", "responses released" and "correct answers released" are entries about an assessment and are found under that kind, not under "Results"; to confirm.
+- **Kind-of-change filter.** "Kind of change" (UC-23) is one of the seven areas of the list of story 2, not the kind of record. An entry is found under the area of its change: "results published" names an assessment and is found under "Results" (AC-012-US1-10). The list of the entries still shows the kind of record of each entry. (Decided 5 Dec 2026, G18)
 - **Network address.** Recorded for every entry made by a signed-in user (FR-009); not shown as a filter. After Sprint 2 the entries about enrollment and teaching assignments do not have it yet; this feature adds it.
-- **Reason of an entry.** The reason is the text the user typed, and the Admin reads it as typed. For a rejected exam, a corrected score, a decided review request and a regrading, that text may speak about a question or an answer. The decision of 14 Nov 2026 on scores (D20) does not cover it, so this is an assumption to confirm.
+- **Reason of an entry.** The reason is the text the user typed, and the Admin reads it as typed. For a rejected exam, a corrected score, a decided review request and a regrading, that text may speak about a question or an answer; it is stored and shown as typed all the same. (Decided 5 Dec 2026, G17)
 - **Backup location.** One folder on the server machine. The copy "off the server machine" of Architecture 6.1 is made by hand by the person who operates the machine; the system does not send backups anywhere. (Decided 14 Nov 2026) That the backup reads the folder of the material files directly is an accepted exception to the architecture and is recorded there. (Decided 14 Nov 2026)
 - **Backups are not removed** by the system; the operator removes old ones by hand when space is needed. (Decided 14 Nov 2026)
 - **Restore is rare and is done by the person who operates the server machine**, who also holds the Admin role in the team's setup. The restore is a written procedure with a script, not a button in the application (Decided 14 Nov 2026; story 4).
@@ -219,4 +223,13 @@ The specification was read against the code of Sprints 1 and 2 and against the d
 - The header names SRS version 3 for the use cases UC-23 to UC-25.
 - The entries of features 002 to 007 exist; story 2 and the Assumptions say which entries are still to be written in Sprint 3.
 - Story 2 says that the list does not forbid a further entry, because feature 005 records the archiving of a question.
-- One assumption is settled (attempts cancelled with their assessment). Two are new and to confirm with the Product Owner: the reason of an entry is shown to the Admin as typed, and the "Kind of change" filter offers the kinds of record.
+- One assumption is settled (attempts cancelled with their assessment). Two are new and to confirm with the Product Owner: the reason of an entry is shown to the Admin as typed, and the "Kind of change" filter offers the kinds of record. Both were answered on 5 Dec 2026 (next section).
+
+## Decisions of 5 Dec 2026
+
+Answered by the Product Owner and the Tech Lead (`Questions_Human.md`, section G).
+
+- **G17** (kept as written): the reason of an entry is stored and shown to the Admin as typed (Assumptions). AC-012-US1-09 is unchanged.
+- **G18** (changed): the filter "Kind of change" offers the seven areas of the list of story 2, not the thirteen kinds of record. An entry is found under the area of its change, so "results published" is found under "Results". AC-012-US1-04 names the areas; AC-012-US1-10 is new; FR-002, Key Entities and Assumptions say the same.
+- **G19** (changed): the retirement of a question version is added to the Question banks line of the list of story 2. Feature 005 writes the entry; this feature checks it with the other listed changes (AC-012-US2-01).
+- **G1, G3, G36, G37** (kept as written) concern the plan and the tasks only: no code before SRS version 3 is accepted; a frontend developer and a tester take their parts of this feature; the PostgreSQL 18 client is installed in the api image; the coverage test performs every listed change itself.

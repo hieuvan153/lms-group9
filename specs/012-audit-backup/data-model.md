@@ -33,7 +33,7 @@ Read only: `users` (`id`, `full_name`, `email`) for the actor.
 
 ## 2. Audited changes and their rows
 
-One row per change. "Written by" is the feature whose service inserts the row in its own transaction. The rows of features 002 to 007 are those the code on `main` writes (read on 1 Dec 2026; the files are in plan.md D3). The rows marked "Sprint 3" have no writer yet; they are copied from the plans of their features, and if a plan changes, the plan wins. Feature 007 writes one row (the BR23 record); feature 008 writes none: saving answers, submission and automatic grading are not in the list of audited changes. The list was confirmed as sufficient on 14 Nov 2026; of the changes decided that day, only the withdrawal from approval adds a line. The job of feature 007 that cancels the attempts in progress of a cancelled assessment writes no row: `assessment.cancel` is the record. `deadline_reminder` events, announcements and changes of a class's status write no row.
+One row per change. "Written by" is the feature whose service inserts the row in its own transaction. The rows of features 002 to 007 are those the code on `main` writes (read on 1 Dec 2026; the files are in plan.md D3). The rows marked "Sprint 3" have no writer yet; they are copied from the plans of their features, and if a plan changes, the plan wins. Feature 007 writes one row (the BR23 record); feature 008 writes none: saving answers, submission and automatic grading are not in the list of audited changes. The list was confirmed as sufficient on 14 Nov 2026; of the changes decided that day, only the withdrawal from approval adds a line. On 5 Dec 2026 the retirement of a question version was added (G19). The job of feature 007 that cancels the attempts in progress of a cancelled assessment writes no row: `assessment.cancel` is the record. `deadline_reminder` events, announcements and changes of a class's status write no row.
 
 | `action` | `entity_type` | `entity_id` | `old_data` → `new_data` | Written by |
 |---|---|---|---|---|
@@ -54,6 +54,7 @@ One row per change. "Written by" is the feature whose service inserts the row in
 | `publication.hide`, `publication.show` | `material_publication` | publication | `{ status }` → `{ status }` | 004 |
 | `question_bank.grant` | `question_bank_grant` | grant | – → `{ bank_id, lecturer_id, permission }` | 005 |
 | `question_bank.revoke` | `question_bank_grant` | grant | `{ bank_id, lecturer_id, permission }` → – | 005 |
+| `question_version.retire` (decided 5 Dec 2026, G19) | `question_version` | version | `{ status: 'approved' }` → `{ status: 'retired', bank_id, question_id, version_no }`; no question content | 005 story 4 (Sprint 3) |
 | `assessment.publish` | `assessment` | assessment | `{ status }` → `{ status: 'published' }` | 006 |
 | `assessment.cancel` | `assessment` | assessment | `{ status }` → `{ status: 'cancelled' }`, `reason`; one row per cancelled assessment, whatever happens to its attempts | 006 |
 | `assessment.replace` | `assessment` | the original | – → `{ replacement_id }`; publishing the replacement also writes `assessment.publish` on the replacement and `assessment.cancel` on the original (reason "Replaced by a corrected assessment") | 006 story 5 (Sprint 3) |
@@ -79,7 +80,21 @@ Written outside the list (plan.md D3): the list above is the list of changes tha
 |---|---|---|---|---|
 | `question.archive` | `question` | question | – → `{ bank_id }`; no question content | 005 story 5 (Sprint 3) |
 
-Values of `entity_type` offered in the "Kind of change" filter, with their labels (thirteen; to confirm, plan.md open question 10): `user` Accounts and roles; `enrollment` Enrollment; `teaching_assignment` Teaching assignments; `material_publication` Material publication; `question_bank_grant` Question bank permissions; `question` Questions; `assessment` Assessments; `attempt` Attempts; `assessment_exception` Assessment exceptions; `result` Results; `review_request` Review requests; `regrade_decision` Regrading; `backup` Backups. The first five and `assessment` and `attempt` have rows on `main`; the others get rows in Sprint 3. The entries of feature 009 about released responses, released answers and published results have the kind `assessment`.
+Values offered in the "Kind of change" filter (decided 5 Dec 2026, G18): the seven areas of the list of the spec (story 2). An area is a set of actions, not a kind of record. The client holds this table as `AUDIT_AREAS` (plan.md D2); the server holds every action of the table in `AUDIT_ACTIONS` and refuses any other value of the query parameter `action`. Each action is in exactly one area.
+
+| Kind of change (area) | Actions |
+|---|---|
+| Accounts and roles | `account.create`, `account.suspend`, `account.reactivate`, `account.reset_password`, `role.grant`, `role.revoke` |
+| Enrollment and teaching | `enrollment.create`, `enrollment.status_change`, `teaching_assignment.assign`, `teaching_assignment.replace_responsible`, `teaching_assignment.end`, `roster_delegation.grant`, `roster_delegation.remove` |
+| Publication of materials | `publication.publish`, `publication.update`, `publication.switch_version`, `publication.hide`, `publication.show` |
+| Question banks | `question_bank.grant`, `question_bank.revoke`, `question_version.retire`, `question.archive` (written outside the list) |
+| Assessments | `assessment.publish`, `assessment.cancel`, `assessment.replace`, `assessment.submit_for_approval`, `assessment.withdraw_from_approval`, `assessment.approve`, `assessment.reject`, `assessment.return_to_draft`, `assessment.exam_window`, `assessment_exception.record`, `attempt.finalized_enrollment_inactive`, `assessment.release_responses`, `assessment.release_answers` |
+| Results | `result.publish`, `result.correct`, `review_request.decide`, `regrade.decide` |
+| Operations | `backup.create`, `backup.restore` |
+
+Forty-one actions. `result.publish` is a row about an assessment (`entity_type` `assessment`) and is found under "Results"; the two releases of feature 009 are also rows about an assessment and are found under "Assessments", where the list of the spec puts them.
+
+Labels of `entity_type` for the column "Kind" of the list (display only, not a filter; the constant `ENTITY_TYPE_LABELS` of the client): `user` Account; `enrollment` Enrollment; `teaching_assignment` Teaching assignment; `material_publication` Material publication; `question_bank_grant` Question bank permission; `question` Question; `question_version` Question version; `assessment` Assessment; `attempt` Attempt; `assessment_exception` Assessment exception; `result` Result; `review_request` Review request; `regrade_decision` Regrading; `backup` Backup. The first five and `assessment` and `attempt` have rows on `main`; the others get rows in Sprint 3. A value without a label is shown as stored.
 
 Keys that must never appear in `old_data` or `new_data`, at any depth (plan.md D4; scores stay out of the audit log, decided 14 Nov 2026): `password`, `password_hash`, `temporaryPassword`, `is_correct`, `answer_text`, `text_answer`, `selected_option_id`, `awarded_mark`, `total_marks`, `prompt`, `feedback`. A key is compared as a whole name: `must_change_password` (row `account.reset_password`) is not one of them. The names are those of the columns `question_options.is_correct`, `question_accepted_answers.answer_text`, `responses.text_answer` and `selected_option_id`, `result_item_marks.awarded_mark`, `results.total_marks`, `question_versions.prompt` and `feedback`.
 

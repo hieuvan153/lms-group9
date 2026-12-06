@@ -315,3 +315,13 @@ Answers of the sprint planning (`Questions_Human.md`, section F).
 - **F7**: three assumptions are confirmed: a draft that holds a version retired after it was added can still be submitted and published; a replacement copies a question that was archived since; the lead lecturer is not notified of a withdrawal.
 - **F12**: the review page is addressed by the exam (plan.md, "Changes of 22 Nov 2026").
 - **F13**: that nothing of a published assessment is edited is kept by the application (plan.md, "Complexity Tracking").
+
+## Decisions of 5 Dec 2026
+
+Answers to section G of `Questions_Human.md` that concern story 5 (Sprint 3). All five keep what plan.md wrote on 1 Dec 2026; no criterion changes.
+
+- **G21**: a replacement is refused in a closed class, as any new assessment there (FR-009, AC-006-US1-10).
+- **G22**: the lines "Replaces: …" and "Replaced by: …" show the title of the linked assessment.
+- **G23**: an assessment that already has a replacement does not offer "Replace"; the line "Replaced by: …" opens the existing replacement (AC-006-US5-03).
+- **G24**: replacing an assessment that is not published is refused with "Only a published assessment can be replaced." (AC-006-US5-04)
+- **G25**: the students get one notification when a replacement is published, about the replacement; the original that it cancels gets no notification of its own (AC-006-US5-02).

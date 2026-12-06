@@ -27,13 +27,13 @@ Who may call: **Admin** = the user holds the role ADMIN (`@Roles('ADMIN')`). Eve
 
 | Method and path | Who | Request | Success | Errors |
 |---|---|---|---|---|
-| GET `/api/audit-logs` | Admin | Query, all optional: `from` (ISO instant, inclusive), `to` (ISO instant, exclusive; must be later than `from`), `actor` (1–100 characters; part of the actor's full name or e-mail, case-insensitive), `entityType` (1–50 characters, exact), `action` (1–100 characters; the action starts with this text), `entityId` (UUID), `page`, `limit` | 200 AuditEntry[], ordered by `occurredAt` descending then `id` descending; `meta` | 400 `validation_failed`; 403 `not_allowed` |
+| GET `/api/audit-logs` | Admin | Query, all optional: `from` (ISO instant, inclusive), `to` (ISO instant, exclusive; must be later than `from`), `actor` (1–100 characters; part of the actor's full name or e-mail, case-insensitive), `action` (may be repeated, at most 50 values; each value is an action name of data-model.md section 2; the entry's action equals one of the values), `entityId` (UUID), `page`, `limit` | 200 AuditEntry[], ordered by `occurredAt` descending then `id` descending; `meta` | 400 `validation_failed`; 403 `not_allowed` |
 
 Notes:
 
 - Filters combine with AND. An `actor` filter never matches entries without actor.
-- `entityType` is compared with the stored value as it is. The known values are the thirteen kinds of data-model.md section 2; a value that no entry has gives an empty list, not an error.
-- `oldData`, `newData` and `reason` are returned as stored. What an entry may hold is decided where it is written (plan.md D4); whether the Admin reads the reason of every entry is to confirm (plan.md open question 9).
+- `action` is how the client filters by kind of change (decided 5 Dec 2026, G18): the page offers the seven areas of data-model.md section 2 and sends the actions of the chosen area, one `action` parameter per action, for example `?action=result.publish&action=result.correct&action=review_request.decide&action=regrade.decide` for "Results". One value alone is accepted too. A value that is not a known action name (`AUDIT_ACTIONS`) is answered 400 `validation_failed`; a known action that no entry has gives an empty list, not an error. There is no filter by `entityType`.
+- `oldData`, `newData` and `reason` are returned as stored. What an entry may hold is decided where it is written (plan.md D4); the Admin reads the reason of every entry as typed (decided 5 Dec 2026, G17).
 - `ipAddress` is `null` for an entry without actor. The entries of module `classes` have it after T043.
 - There is no endpoint that creates, changes or deletes an entry.
 

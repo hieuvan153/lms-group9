@@ -14,7 +14,7 @@
 
 **Use cases / function codes**: Use Case Diagram 2: UC-26 Create question bank, UC-27 Grant bank permission (F3.1); UC-28 Create question, UC-29 Edit question (F3.2); UC-30 Review question version (F3.3); built in Sprint 3: UC-44 Retire question version, UC-45 Archive question. The numbers are those of SRS version 2 ([`srs-v2.md`](../../docs/requirements/srs-v2.md), section 3).
 
-**Business rules**: BR17 (a bank belongs to one course; access is an explicit grant; an edit creates a new version; only a reviewed version can be used; a version is approved by a lecturer other than its author; a user who takes an assessment has no authoring or answer-key access to it), BR1 (lecturers work only in the banks they have been granted), BR12 (the Admin role alone gives no access to answer keys), BR15 (permission changes are recorded); relationship ER5. Database rules R0 and R4 of `database/02_business_rules.sql`. Non-functional: NFR5, NFR6, NFR7. Also checked by acceptance criteria of this feature: BR4 (assessment configuration), BR8 (objective grading). The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks.
+**Business rules**: BR17 (a bank belongs to one course; access is an explicit grant; an edit creates a new version; only a reviewed version can be used; a version is approved by a lecturer other than its author; a user who takes an assessment has no authoring or answer-key access to it), BR1 (lecturers work only in the banks they have been granted), BR12 (the Admin role alone gives no access to answer keys), BR15 (permission changes, the archiving of a question and the retirement of a version are recorded); relationship ER5. Database rules R0 and R4 of `database/02_business_rules.sql`. Non-functional: NFR5, NFR6, NFR7. Also checked by acceptance criteria of this feature: BR4 (assessment configuration), BR8 (objective grading). The rules are defined in [`docs/requirements/business-rules.md`](../../docs/requirements/business-rules.md); each acceptance criterion below names the rules it checks.
 
 **Input**: Product backlog (US-3.1 to US-3.3), requirements outline (BP3), Business Rules and decision 5 of 12 Nov 2026 ("Admin creates a bank and grants manage permission; the author of a question version cannot approve it"), Use Case Diagram 2, Class Diagram 2 (QuestionBank, BankGrant, Question, QuestionVersion, QuestionOption, AcceptedAnswer), the database scripts, and the answers of the Product Owner of 13 and 14 Nov 2026 (`Questions_Human.md` A6 and C1 to C6; listed at the end of this file).
 
@@ -107,6 +107,7 @@ A lecturer with the manage permission retires an approved version that should no
 2. **AC-005-US4-02** **Given** a draft version, **When** a lecturer with the manage permission tries to retire it, **Then** the request is refused. **Rules:** none.
 3. **AC-005-US4-03** **Given** a retired version, **When** anyone tries to approve it again or to change it, **Then** the request is refused. **Rules:** none.
 4. **AC-005-US4-04** **Given** a lecturer with the author or use permission, **When** the lecturer tries to retire a version, **Then** the request is refused. **Rules:** BR17.
+5. **AC-005-US4-05** **Given** an approved version, **When** a lecturer with the manage permission retires it, **Then** the audit trail has one new entry "question version retired" with the lecturer, the time, the bank, the question and the version, and without any text, option or answer key of the question; a refused retirement leaves no entry. (Decided 5 Dec 2026, G19) **Rules:** BR15.
 
 ---
 
@@ -182,7 +183,7 @@ Review, approval and retirement
 - **FR-022**: System MUST refuse the approval of a version by its author, whatever permission the author holds. (US-3.3, BR17, decision 5)
 - **FR-023**: An approved version MUST be immutable: prompt, feedback, matching rules, options, accepted answers, author and reviewer can never change. (US-3.2 "an approved version cannot be changed", BR17, rule R4)
 - **FR-024**: Only approved versions MUST be offered for selection into an assessment; draft and retired versions MUST NOT be offered. (US-3.3 "only approved versions can be used", BR17)
-- **FR-025**: System MUST let a lecturer with the manage permission retire an approved version. The only state changes of a version are draft to approved and approved to retired. (Class Diagram 2 `retire()`, rule R4)
+- **FR-025**: System MUST let a lecturer with the manage permission retire an approved version, and MUST record the actor and the time in the audit trail with the bank, the question and the version, without question content. The only state changes of a version are draft to approved and approved to retired. (Class Diagram 2 `retire()`, rule R4; BR15; Decided 5 Dec 2026, G19)
 - **FR-026**: Retiring a version MUST NOT change any assessment that already contains it. (ER6, ER7)
 
 Access
@@ -271,3 +272,10 @@ Answers of the sprint planning (`Questions_Human.md`, section F).
 - **F4**: a multiple-answers question has 2 to 5 options (AC-005-US2-13 reworded; recorded under BR8).
 - **F11**: the lecturers offered in the grant dialog come from an endpoint of this feature (plan.md, "Changes of 22 Nov 2026").
 - **F13**: an accepted answer of a fill-in-the-blank question that consists only of white space is refused when the version is saved (AC-005-US2-05 reworded), because it would match an empty answer when marked.
+
+## Decisions of 5 Dec 2026
+
+Answers to section G of `Questions_Human.md` that concern stories 4 and 5 (Sprint 3).
+
+- **G19** (changed): the retirement of a version is recorded in the audit trail, with the actor, the time, the bank, the question and the version, and without question content, as the archiving of a question is (FR-030). The version stores who approved it and when, but not who retired it. New criterion AC-005-US4-05; FR-025 and the header line of the rules say so. No schema change.
+- **G24** (kept as written): the message of a request that an archived question refuses (AC-005-US5-03, AC-005-US5-06) is "This question is archived. It takes no new version and no approval." (plan.md, "Errors raised by the application").

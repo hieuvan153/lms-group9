@@ -135,27 +135,27 @@ Trình duyệt một đề thi tạo một yêu cầu ở trạng thái Pending.
 
 Lượt làm bài bắt đầu ở In progress khi sinh viên bấm Start trong thời gian mở và còn lượt. Mỗi sinh viên chỉ có một lượt đang làm cho một đề; tải lại trang thì quay lại đúng lượt đó, và máy chủ giữ deadline. Lưu câu trả lời chỉ được nhận trước deadline. Lượt được chốt đúng một lần: Submitted khi sinh viên nộp trước deadline, Submitted automatically khi hết giờ (job chạy định kỳ, hoặc bản nộp tới muộn). Khi đề bị hủy, lượt đang làm chuyển sang Cancelled: câu trả lời đã lưu được giữ và không có kết quả nào được tạo. Đề bị hủy trực tiếp (UC-43) hoặc khi đề thay thế của nó được công bố (UC-34).
 
-Vẽ lại ngày 2026-12-01 theo kế hoạch Sprint 3: giảng viên phụ trách hủy được một lượt bằng ngoại lệ hủy (cancellation exception, UC-46), kèm lý do, khi đề đang published. Ngoại lệ áp được cho lượt In progress, Submitted và Submitted automatically, nên hình có thêm hai mũi tên từ hai trạng thái đã chốt sang Cancelled; mũi tên từ In progress dùng chung cho cả hai cách hủy. Lượt đã bị hủy không hủy lại được, và không có chuyển trạng thái nào ra khỏi Cancelled. Lượt bị hủy vẫn tính là một lượt đã dùng; các phiên bản kết quả của nó được giữ nguyên nhưng không còn tính điểm (xem State 9). Gia hạn thời gian (cũng là UC-46) chỉ dời deadline của lượt đang làm, không đổi trạng thái; cho thêm lượt (extra attempt) không đổi trạng thái của lượt nào. Ba chuyển trạng thái sang Cancelled đã có sẵn trong CSDL (luật `attempts_status_transition`, trigger `exception_attempts_apply`); phần Sprint 3 thêm là `ExceptionsService` và màn hình.
+Vẽ lại ngày 2026-12-01 theo kế hoạch Sprint 3: giảng viên phụ trách hủy được một lượt bằng ngoại lệ hủy (cancellation exception, UC-46), kèm lý do, khi đề đang published. Ngoại lệ áp được cho lượt In progress, Submitted và Submitted automatically, nên hình có thêm hai mũi tên từ hai trạng thái đã chốt sang Cancelled; mũi tên từ In progress dùng chung cho cả hai cách hủy. Lượt đã bị hủy không hủy lại được, và không có chuyển trạng thái nào ra khỏi Cancelled. Lượt bị hủy vẫn tính là một lượt đã dùng; các phiên bản kết quả của nó được giữ nguyên nhưng không còn tính điểm (xem State 9). Gia hạn thời gian (cũng là UC-46) chỉ dời deadline của lượt đang làm, không đổi trạng thái; cho thêm lượt (extra attempt) không đổi trạng thái của lượt nào. Trong lớp đã đóng, hai ngoại lệ này bị từ chối, còn ngoại lệ hủy lượt vẫn ghi được (câu G11, 2026-12-05). Ba chuyển trạng thái sang Cancelled đã có sẵn trong CSDL (luật `attempts_status_transition`, trigger `exception_attempts_apply`); phần Sprint 3 thêm là `ExceptionsService` và màn hình.
 
-Đặc tả: SRS v3 (nháp) mục 5, hai bảng "Attempt"; UC-46 (luồng 3d, ngoại lệ 5b); `specs/010-review-regrade-exceptions/plan.md` D8 và `data-model.md` mục 5, 6.
+Đặc tả: SRS v3 mục 5, hai bảng "Attempt"; UC-46 (luồng 3d, ngoại lệ 5b); `specs/010-review-regrade-exceptions/plan.md` D8 và `data-model.md` mục 5, 6.
 
 ## State 8 Yêu cầu phúc khảo
 
 ![State 8 Yêu cầu phúc khảo](images/state-8-yeu-cau-phuc-khao.svg)
 
-Vẽ theo kế hoạch Sprint 3. Sinh viên gửi yêu cầu phúc khảo cho một lượt làm của chính mình đã có kết quả công bố, cho cả bài hoặc cho một câu, kèm lý do; yêu cầu sinh ra ở trạng thái Open. Ba điều kiện: lượt ở trạng thái submitted hoặc auto_submitted (lượt bị hủy bị từ chối); còn trong hạn phúc khảo, đúng 7 × 24 giờ kể từ lần công bố đầu tiên của một kết quả của lượt đó, điểm được sửa sau này không tính lại hạn; và chưa có yêu cầu nào đang mở cho cùng mục tiêu (cả bài, hoặc câu đó). Hạn 7 ngày do service kiểm; hai điều kiện kia do CSDL kiểm (`review_requests_published_result`, `uq_review_requests_open`).
+Vẽ theo kế hoạch Sprint 3. Sinh viên gửi yêu cầu phúc khảo cho một lượt làm của chính mình đã có kết quả công bố, cho cả bài hoặc cho một câu, kèm lý do; yêu cầu sinh ra ở trạng thái Open. Ba điều kiện: lượt ở trạng thái submitted hoặc auto_submitted (lượt bị hủy bị từ chối, và từ 2026-12-05 lượt của một đề đã bị hủy cũng bị từ chối, câu G4); còn trong hạn phúc khảo, đúng 7 × 24 giờ kể từ lần công bố đầu tiên của một kết quả của lượt đó, điểm được sửa sau này không tính lại hạn; và chưa có yêu cầu nào đang mở cho cùng mục tiêu (cả bài, hoặc câu đó). Hạn 7 ngày do service kiểm; hai điều kiện kia do CSDL kiểm (`review_requests_published_result`, `uq_review_requests_open`).
 
 Giảng viên phụ trách chuyển yêu cầu sang Accepted hoặc Rejected, luôn kèm ghi chú. Accepted cần ít nhất một câu đổi điểm và lượt chưa bị hủy, và tạo một phiên bản kết quả mới (UC-54, xem State 9). Rejected giữ nguyên kết quả. Yêu cầu đã quyết định thì không đổi nữa (`review_requests_final`); sinh viên được thông báo. Hạn 7 ngày chỉ giới hạn sinh viên: yêu cầu gửi đúng hạn vẫn được quyết định sau khi hết hạn. Giảng viên hỗ trợ chỉ xem danh sách.
 
 Enum `review_status` còn giá trị `withdrawn`, và trigger của CSDL cho phép open → withdrawn, nhưng không thao tác nào của hệ thống ghi giá trị này: sinh viên không rút được yêu cầu (quyết định D10 ngày 2026-11-14). Vì vậy `withdrawn` chỉ là một ghi chú trên hình, không phải một trạng thái hay một mũi tên.
 
-Đặc tả: SRS v3 (nháp) mục 5, bảng "Review request"; UC-52, UC-53; `specs/010-review-regrade-exceptions/data-model.md` mục 2 và `plan.md` D3, D4.
+Đặc tả: SRS v3 mục 5, bảng "Review request"; UC-52, UC-53; `specs/010-review-regrade-exceptions/data-model.md` mục 2 và `plan.md` D3, D4.
 
 ## State 9 Phiên bản kết quả
 
 ![State 9 Phiên bản kết quả](images/state-9-ket-qua.svg)
 
-Vẽ theo kế hoạch Sprint 3; riêng việc chấm tự động ra phiên bản 1 đã có từ Sprint 2 (feature 008). Đối tượng trên hình là một phiên bản kết quả, tức một dòng của bảng `results`. Nó có hai trạng thái lưu được: Graded, not published (`published_at` còn trống) và Graded, published. Phiên bản 1 do hệ thống chấm (UC-42) và chưa công bố. Giảng viên phụ trách công bố kết quả của một đề (UC-48): mỗi lượt đã nộp được công bố phiên bản hiện tại của nó, khi lớp chưa đóng; người công bố và giờ máy chủ được ghi một lần, không gỡ và không sửa (`results_published_once`).
+Vẽ theo kế hoạch Sprint 3; riêng việc chấm tự động ra phiên bản 1 đã có từ Sprint 2 (feature 008). Đối tượng trên hình là một phiên bản kết quả, tức một dòng của bảng `results`. Nó có hai trạng thái lưu được: Graded, not published (`published_at` còn trống) và Graded, published. Phiên bản 1 do hệ thống chấm (UC-42) và chưa công bố. Giảng viên phụ trách công bố kết quả của một đề (UC-48): mỗi lượt đã nộp được công bố phiên bản hiện tại của nó, khi lớp chưa đóng và đề chưa bị hủy (câu G4, 2026-12-05: đề đã bị hủy, kể cả đề gốc bị hủy vì đề thay thế được công bố, không công bố gì nữa; kết quả đã công bố trước đó vẫn để sinh viên xem); người công bố và giờ máy chủ được ghi một lần, không gỡ và không sửa (`results_published_once`).
 
 Sửa điểm (UC-54) không đổi phiên bản nào: nó thêm phiên bản n + 1, do một yêu cầu phúc khảo được chấp nhận (UC-53) hoặc một quyết định chấm lại (UC-55), kèm lý do. Phiên bản mới được công bố ngay trong cùng bước khi phiên bản nó thay đã công bố, nên trên hình có một mũi tên từ điểm bắt đầu vào thẳng Graded, published; ngược lại nó chờ lần công bố kết quả tiếp theo. Lần công bố đầu tiên của một lượt là mốc bắt đầu hạn phúc khảo 7 ngày (State 8).
 
@@ -163,7 +163,7 @@ Sửa điểm (UC-54) không đổi phiên bản nào: nó thêm phiên bản n 
 
 Mục 5 của SRS v3 còn một bảng thứ hai về kết quả: mức sinh viên được xem của một kết quả đã công bố (chỉ điểm, thêm bài làm, thêm đáp án; UC-49, UC-51). Mức này thuộc về đề, không thuộc về từng kết quả: đó là hai lần mở độc lập của giảng viên phụ trách, lưu ở `assessments.responses_released_at` và `assessments.answers_released_at`, mỗi lần chỉ làm một lần và không đổi trạng thái của đề hay của kết quả. Nó không có máy trạng thái riêng nên không vẽ; đặc tả ở SRS v3 mục 5, bảng "Visibility of a published result for its student", và `specs/009-result-publishing/data-model.md` mục 5.
 
-Đặc tả: SRS v3 (nháp) mục 5, bảng "Result" và "Result version"; UC-42, UC-48, UC-54; `specs/009-result-publishing/data-model.md` mục 5, 6 và `plan.md` D4, D11; `specs/010-review-regrade-exceptions/data-model.md` mục 3.
+Đặc tả: SRS v3 mục 5, bảng "Result" và "Result version"; UC-42, UC-48, UC-54; `specs/009-result-publishing/data-model.md` mục 5, 6 và `plan.md` D4, D11; `specs/010-review-regrade-exceptions/data-model.md` mục 3.
 
 ## State 10 Thông báo
 
@@ -173,7 +173,7 @@ Vẽ theo kế hoạch Sprint 3; việc ghi thông báo đã có từ Sprint 2 (
 
 Hai đối tượng khác của BP6 trong mục 5 của SRS v3 không có hình: thông báo lớp (announcement) chỉ có một trạng thái "posted", và nhắc hạn (deadline reminder) chỉ được suy ra từ việc đã có sự kiện `deadline_reminder` của đề hay chưa, không lưu thành trạng thái.
 
-Đặc tả: SRS v3 (nháp) mục 5, bảng "Notification"; UC-59 tới UC-61; `specs/011-notifications-progress/data-model.md` mục 2, 5 và `plan.md` D5.
+Đặc tả: SRS v3 mục 5, bảng "Notification"; UC-59 tới UC-61; `specs/011-notifications-progress/data-model.md` mục 2, 5 và `plan.md` D5.
 
 ## State 11 Bản sao lưu
 
@@ -183,14 +183,14 @@ Vẽ theo kế hoạch Sprint 3. Bản sao lưu không có dòng nào và không
 
 Dòng audit (audit entry) trong cùng bảng của SRS v3 chỉ có một trạng thái, đã ghi, nên không có hình.
 
-Đặc tả: SRS v3 (nháp) mục 5, bảng "Audit entry and backup"; UC-24 (ngoại lệ 2a, 2b), UC-25; `specs/012-audit-backup/data-model.md` mục 3, 5 và `plan.md` D5.
+Đặc tả: SRS v3 mục 5, bảng "Audit entry and backup"; UC-24 (ngoại lệ 2a, 2b), UC-25; `specs/012-audit-backup/data-model.md` mục 3, 5 và `plan.md` D5.
 
 ## Chỗ cần nhóm xác nhận
 
 - CSDL chỉ giới hạn tập trạng thái (enum) và các điều kiện ghi trên hình; nó không cấm chuyển ngược, ví dụ từ closed về active. Sơ đồ chỉ vẽ các chuyển trạng thái mà SRS v1 mô tả
 - SRS v1 chưa nói khi nào ghi danh chuyển sang Completed; trên hình sự kiện này chỉ ghi là "complete"
 - Ai tạo publication ở trạng thái Draft (giảng viên bất kỳ của lớp hay chỉ giảng viên phụ trách) chưa được chốt; sơ đồ use case 1 đang để use case "Organize content by chapter or week" cho Lecturer
-- State 7 tới State 11 (phần Sprint 3) vẽ theo kế hoạch ngày 2026-12-01; SRS v3 còn là bản nháp và code chưa viết. Bốn câu hỏi đang mở ở phần G của `Questions_Human.md` có thể đổi hình: G4 (kết quả của đề bị hủy sau khi sinh viên đã nộp có còn được công bố, phúc khảo, chấm lại không: State 8, State 9), G10 (mỗi lượt làm có hạn phúc khảo riêng: State 8), G11 (ngoại lệ trong lớp đã đóng: State 7) và G36 (Admin bắt đầu sao lưu trên trang, hay UC-24 thành một quy trình trên máy chủ: State 11)
+- State 7 tới State 11 (phần Sprint 3) vẽ theo kế hoạch ngày 2026-12-01; code chưa viết. Bốn câu hỏi của phần G trong `Questions_Human.md` liên quan tới các hình này đã được trả lời ngày 2026-12-05: G4 = B (đề đã bị hủy thì không công bố kết quả nữa và sinh viên không gửi được yêu cầu phúc khảo cho lượt làm của nó; State 8 và State 9 đã thêm điều kiện này), G10 = A (mỗi lượt làm có hạn phúc khảo riêng, như State 8 đang vẽ), G11 = C (trong lớp đã đóng chỉ ghi được ngoại lệ hủy lượt; thêm giờ và thêm lượt bị từ chối; State 7 không đổi vì hai ngoại lệ này không đổi trạng thái lượt làm) và G36 = A (Admin bắt đầu sao lưu trên trang, như State 11 đang vẽ)
 - CSDL cho phép yêu cầu phúc khảo đi từ open sang `withdrawn` (chú thích của luật R11), nhưng theo quyết định D10 không thao tác nào ghi giá trị này. State 8 vẽ theo quyết định; giá trị enum vẫn nằm trong schema
 - Điểm đã có câu trả lời: việc hủy một lượt đã chốt bằng ngoại lệ, để ngỏ ở State 7 từ ngày 2026-11-24, nay đã vẽ theo UC-46
 - State 11: bảng trạng thái của SRS v3 và plan của feature 012 chỉ nói hệ thống gỡ thư mục `.partial` khi bản sao lưu lỗi. Chưa nơi nào nói điều gì xảy ra với thư mục `.partial` còn lại khi tiến trình API dừng giữa chừng (cờ "đang sao lưu" chỉ nằm trong bộ nhớ của tiến trình): theo plan nó không được liệt kê và không ai gỡ
