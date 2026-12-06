@@ -1,21 +1,38 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { http } from '../../shared/api/http';
 import { queryClient } from '../../shared/api/query-client';
 import { signOut, useSession } from '../../shared/api/session';
 import { getErrorMessage } from '../../shared/ui/format';
 import { Shield, Info, Check, AlertCircle } from 'lucide-react';
 
+/** The in-app target of `state.from` (path, query and hash), or null when it is not safe to use. */
+function safeFromTarget(from: unknown): string | null {
+  if (typeof from !== 'string' || !from.startsWith('/')) return null;
+  const url = new URL(from, window.location.origin);
+  if (url.origin !== window.location.origin) return null;
+  if (matchPath({ path: '/change-password', caseSensitive: false, end: true }, url.pathname)) {
+    return null;
+  }
+  return url.pathname + url.search + url.hash;
+}
+
 /**
  * UI 1 (State B) & UC-20: Change password page (/change-password)
- * - No menu and no other page opens while the password is temporary.
- * - Only the form and "Sign out".
+ * - Forced change (`mustChangePassword`): no menu and no other page opens while the password is
+ *   temporary; only the form and "Sign out".
+ * - Voluntary change (opened from the header link "Change password"): the same form plus "Cancel",
+ *   which changes nothing on the server and goes back to the page the header link came from
+ *   (`location.state.from`), or to the home page of the role when there is none.
  * - Rule hint right below the input: at least 10 characters and different from the temporary password;
  *   inline error shown right next to the input.
  */
 export const ChangePasswordPage: React.FC = () => {
   const { data: user } = useSession();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Until the session is known the page shows the gate texts (the safe default).
+  const isForced = user?.mustChangePassword ?? true;
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -51,7 +68,9 @@ export const ChangePasswordPage: React.FC = () => {
       : null;
   const sameError =
     newPassword.length >= 10 && currentPassword && newPassword === currentPassword
-      ? 'New password must be different from the current/temporary password.'
+      ? isForced
+        ? 'New password must be different from the current/temporary password.'
+        : 'New password must be different from the current password.'
       : null;
   const mismatchError =
     confirmPassword.length > 0 && newPassword !== confirmPassword
@@ -75,7 +94,11 @@ export const ChangePasswordPage: React.FC = () => {
       return;
     }
     if (newPassword === currentPassword) {
-      setError('New password must be different from the temporary password.');
+      setError(
+        isForced
+          ? 'New password must be different from the temporary password.'
+          : 'New password must be different from the current password.',
+      );
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -98,6 +121,17 @@ export const ChangePasswordPage: React.FC = () => {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleCancel = () => {
+    // Back to the page the header link came from; the browser history is not used (it may hold
+    // nothing but redirects). Only an in-app target is trusted: same origin (so not `//host`),
+    // and not this page again, however it is spelled (`/CHANGE-PASSWORD`, `/a/../change-password/`).
+    const from = (location.state as { from?: unknown } | null)?.from;
+    const target = safeFromTarget(from);
+    navigate(target ?? (user?.roles.includes('ADMIN') ? '/accounts' : '/classes'), {
+      replace: true,
+    });
   };
 
   const handleSignOut = async () => {
@@ -152,7 +186,9 @@ export const ChangePasswordPage: React.FC = () => {
             Set a new password
           </h1>
           <p className="text-xs sm:text-sm text-gray-500 mb-6 leading-relaxed">
-            Your password is temporary. Set a new one before you continue.
+            {isForced
+              ? 'Your password is temporary. Set a new one before you continue.'
+              : 'Choose a new password for your account.'}
           </p>
 
           {error && (
@@ -172,7 +208,7 @@ export const ChangePasswordPage: React.FC = () => {
                 htmlFor="current-password"
                 className="block text-xs font-semibold text-gray-700 mb-1.5"
               >
-                Current (temporary) password
+                {isForced ? 'Current (temporary) password' : 'Current password'}
               </label>
               <input
                 id="current-password"
@@ -183,7 +219,7 @@ export const ChangePasswordPage: React.FC = () => {
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Enter your temporary password"
+                placeholder={isForced ? 'Enter your temporary password' : 'Enter your current password'}
                 className="w-full px-3.5 py-2.5 text-xs bg-white border border-gray-200 rounded-xl focus:border-[#79152E] focus:outline-none"
               />
             </div>
@@ -214,7 +250,9 @@ export const ChangePasswordPage: React.FC = () => {
                 }`}
               />
               <div className="text-[11px] text-gray-500 mt-1">
-                At least 10 characters, different from the temporary one
+                {isForced
+                  ? 'At least 10 characters, different from the temporary one'
+                  : 'At least 10 characters, different from the current one'}
               </div>
               {(lengthError || sameError) && (
                 <div className="text-[11px] font-semibold text-[#D02145] mt-1 flex items-center gap-1">
@@ -280,7 +318,9 @@ export const ChangePasswordPage: React.FC = () => {
                 >
                   {isDifferentOk && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                 </span>
-                <span>Different from the temporary password</span>
+                <span>
+                  {isForced ? 'Different from the temporary password' : 'Different from the current password'}
+                </span>
               </li>
 
               <li
@@ -341,6 +381,17 @@ export const ChangePasswordPage: React.FC = () => {
             >
               {submitting ? 'Saving...' : 'Save and continue'}
             </button>
+
+            {user && !user.mustChangePassword && (
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={handleCancel}
+                className="w-full py-3 px-5 bg-white hover:bg-[#FAEDEF] text-[#79152E] border border-[#79152E] font-bold text-xs rounded-xl transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+            )}
           </form>
 
           {/* Bottom Sign out & Gate notice (UI 1 note 5) */}
@@ -354,12 +405,14 @@ export const ChangePasswordPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="mt-5 p-3 rounded-xl bg-[#FAF9F7] border border-[#EBE8E3] flex items-start gap-2.5 text-xs text-gray-500">
-            <Info className="w-4 h-4 text-gray-400 flex-shrink-0 mt-0.5" />
-            <span>
-              No menu and no other page opens until the new password is saved.
-            </span>
-          </div>
+          {isForced && (
+            <div className="mt-5 p-3 rounded-xl bg-[#FAF9F7] border border-[#EBE8E3] flex items-start gap-2.5 text-xs text-gray-500">
+              <Info className="w-4 h-4 text-gray-400 flex-shrink-0 mt-0.5" />
+              <span>
+                No menu and no other page opens until the new password is saved.
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>

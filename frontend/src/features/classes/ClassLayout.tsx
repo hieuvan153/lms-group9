@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, Outlet, useParams } from 'react-router-dom';
+import { Link, NavLink, Outlet, useParams } from 'react-router-dom';
 import { ClassDetail, ClassTabRoute, useClass } from './api';
 import { ApiError } from '../../shared/api/http';
 import { useSession } from '../../shared/api/session';
@@ -51,6 +51,17 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
       {/* Hero Banner Card for UI 4 */}
       <div className="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-6 sm:p-7 relative overflow-hidden mb-6 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xs">
         <div className="max-w-xl z-10">
+          {/* Breadcrumb back to the list the class is reached from (Admin: Administration / Classes) */}
+          <nav aria-label="Class breadcrumb" className="text-xs font-semibold text-[#79152E] mb-1">
+            <Link
+              to={isAdmin ? '/admin/classes' : '/classes'}
+              className="hover:underline"
+            >
+              {isAdmin ? 'Classes' : 'My classes'}
+            </Link>
+            <span className="text-gray-400"> / </span>
+            <span aria-current="page">{classDetail.classCode}</span>
+          </nav>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight leading-tight">
             {classDetail.course.code} {classDetail.course.title}
           </h1>

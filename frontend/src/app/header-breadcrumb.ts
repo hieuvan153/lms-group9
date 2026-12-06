@@ -1,0 +1,83 @@
+import type { RoleType } from '../shared/api/session';
+
+/** One segment of the header breadcrumb; `to` is missing when there is no page to go to. */
+export interface BreadcrumbSegment {
+  label: string;
+  to?: string;
+}
+
+/** The class when its page is open and it is loaded. */
+export interface BreadcrumbClass {
+  id: string;
+  code: string;
+}
+
+const seg = (label: string, to?: string): BreadcrumbSegment => (to ? { label, to } : { label });
+
+/** Breadcrumbs of the Admin pages of features 003 and 004 (/admin/...). */
+function adminSegments(path: string): BreadcrumbSegment[] | null {
+  const admin = seg('Administration');
+  if (path.startsWith('/admin/courses/')) {
+    return [admin, seg('Courses', '/admin/courses'), seg('Syllabus')];
+  }
+  if (path.startsWith('/admin/courses')) return [admin, seg('Courses', '/admin/courses')];
+  if (path.startsWith('/admin/terms')) return [admin, seg('Terms', '/admin/terms')];
+  if (path.startsWith('/admin/classes/')) {
+    return [admin, seg('Classes', '/admin/classes'), seg('Lecturers')];
+  }
+  if (path.startsWith('/admin/classes')) return [admin, seg('Classes', '/admin/classes')];
+  if (path.startsWith('/admin/question-banks')) {
+    return [admin, seg('Question banks', '/admin/question-banks')];
+  }
+  if (path.startsWith('/admin/exam-windows')) {
+    return [admin, seg('Exam windows', '/admin/exam-windows')];
+  }
+  return null;
+}
+
+/**
+ * The header breadcrumb for a path and role view: the labels of the old text, with the page each
+ * one goes to. The class segment shows the class code once the class is known.
+ */
+export function headerBreadcrumb(
+  pathname: string,
+  roleView: RoleType | null,
+  cls?: { id: string; code: string } | null,
+): BreadcrumbSegment[] {
+  const path = pathname;
+  // The class id comes from the path (/classes/<id>/...); the code needs the loaded class.
+  const pathClassId = /^\/classes\/([^/]+)/.exec(path)?.[1] ?? null;
+  const isClassPath = pathClassId !== null;
+  const classSegment =
+    pathClassId && cls ? seg(cls.code, `/classes/${pathClassId}`) : seg('Class');
+  const tab = (label: string, tabPath: string): BreadcrumbSegment =>
+    seg(label, pathClassId ? `/classes/${pathClassId}/${tabPath}` : undefined);
+
+  const isMaterialsRoute = path.includes('/materials');
+  const isRosterRoute = path.includes('/roster') || isClassPath;
+  const isAssessmentsRoute = path.startsWith('/my-assessments');
+  const isAccountsRoute = path.startsWith('/accounts') || path.startsWith('/admin/users');
+  const isQuestionBankRoute = path.startsWith('/question-banks') || path.startsWith('/questions/');
+  const isAssessmentRoute = path.includes('/assessments');
+  const isExamApprovalRoute = path.startsWith('/exam-approvals');
+
+  if (roleView === 'ADMIN') {
+    if (isAccountsRoute) return [seg('Administration'), seg('Accounts', '/accounts')];
+    const admin = adminSegments(path);
+    if (admin) return admin;
+    if (isRosterRoute) {
+      return [seg('Classes', '/admin/classes'), classSegment, tab('Roster', 'roster')];
+    }
+    return [seg('Administration'), seg('Classes', '/admin/classes')];
+  }
+
+  const home = seg('Home', '/classes');
+  const myClasses = seg('My classes', '/classes');
+  if (isAssessmentsRoute) return [home, seg('Assessments', '/my-assessments')];
+  if (isQuestionBankRoute) return [home, seg('Question banks', '/question-banks')];
+  if (isExamApprovalRoute) return [home, seg('Exam approvals', '/exam-approvals')];
+  if (isAssessmentRoute) return [myClasses, classSegment, tab('Assessments', 'assessments')];
+  if (isMaterialsRoute) return [myClasses, classSegment, tab('Materials', 'materials')];
+  if (isRosterRoute) return [myClasses, classSegment, tab('Roster', 'roster')];
+  return [home, myClasses];
+}
