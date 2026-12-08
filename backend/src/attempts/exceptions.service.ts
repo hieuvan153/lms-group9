@@ -176,7 +176,7 @@ export class ExceptionsService {
     const [klass] = await tx.$queryRaw<{ status: string }[]>`
       SELECT status::text AS status FROM classes WHERE id = ${target.classId}::uuid FOR SHARE`;
     // The check that decides: a change of the responsible lecturer holds the class row.
-    if (!(await this.classes.isResponsibleLecturer(actor, target.classId))) throw notAllowed();
+    if (!(await this.classes.isResponsibleLecturer(actor, target.classId, tx))) throw notAllowed();
     const [assessment] = await tx.$queryRaw<
       { status: string; kind: string; close_at: Date | null; answers_released_at: Date | null }[]
     >`
@@ -191,7 +191,7 @@ export class ExceptionsService {
     }
     if (!target.enrollmentId) throw ruleRefused('student_not_in_class', NOT_IN_CLASS);
 
-    const now = await this.clock.now();
+    const now = await this.clock.now(tx);
     if (dto.type === 'extra_attempt') this.checkExtraAttempt(assessment, dto, now);
 
     const exception = await tx.assessment_exceptions.create({

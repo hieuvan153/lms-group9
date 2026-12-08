@@ -73,7 +73,7 @@ export class ReviewRequestsService {
       }
 
       const firstPublishedAt = await this.firstPublishedAt(tx, attemptId);
-      if (!firstPublishedAt || (await this.clock.now()) >= reviewDeadline(firstPublishedAt)) {
+      if (!firstPublishedAt || (await this.clock.now(tx)) >= reviewDeadline(firstPublishedAt)) {
         throw ruleRefused('review_window_closed', WINDOW_CLOSED);
       }
 
@@ -189,7 +189,7 @@ export class ReviewRequestsService {
     // The class row first ("Lock order", step 1): a change of the responsible lecturer holds it,
     // so the check below sees the new lecturer or waits for this transaction.
     await tx.$queryRaw`SELECT id FROM classes WHERE id = ${classId}::uuid FOR SHARE`;
-    if (!(await this.classes.isResponsibleLecturer(actor, classId))) throw notAllowed();
+    if (!(await this.classes.isResponsibleLecturer(actor, classId, tx))) throw notAllowed();
 
     if (dto.decision === 'accepted') {
       await lockAssessmentResults(tx, assessment.id);

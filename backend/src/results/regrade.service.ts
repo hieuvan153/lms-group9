@@ -210,7 +210,7 @@ export class RegradeService {
     // A change of the responsible lecturer or a cancellation either commits before and is seen
     // here, or waits for this transaction.
     await tx.$queryRaw`SELECT id FROM classes WHERE id = ${classId}::uuid FOR SHARE`;
-    if (!(await this.classes.isResponsibleLecturer(actor, classId))) throw notAllowed();
+    if (!(await this.classes.isResponsibleLecturer(actor, classId, tx))) throw notAllowed();
     const [assessment] = await tx.$queryRaw<{ status: string; title: string }[]>`
       SELECT status::text AS status, title FROM assessments
        WHERE id = ${assessmentId}::uuid FOR SHARE`;
