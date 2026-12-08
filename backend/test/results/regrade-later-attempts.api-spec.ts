@@ -253,6 +253,44 @@ describe('regrading and the operations that run at the same moment (US-5.9, feat
 
       expect(outcome).toBe(200);
     }, 60_000);
+
+    it('AC-010-US3-04 the first save of an answer to the regraded item is not held up by a regrading that took its item lock and waits for an attempt row (save not held up by a regrading)', async () => {
+      const f = await build();
+      const graded = await gradedAttempt(prisma, cls, f.assessment, {
+        marks: [0, 0, 0],
+        answers: [{ position: 3, text: 'stand up' }],
+      });
+      const student = await cls.student();
+      const started = await student.session
+        .post(`/api/assessments/${f.assessment.id}/attempts`)
+        .expect(201);
+      const attemptId = started.body.data.attempt.id as string;
+      // The regrading takes the lock of the item (step 2) and then waits for the graded attempt.
+      const held = await holdTransaction(prisma, async (tx) => {
+        await tx.$queryRaw`SELECT id FROM attempts WHERE id = ${graded.attemptId}::uuid FOR UPDATE`;
+      });
+      const regrading = regrade(f.assessment.id, regradeBody(f.items[2].id, f.fillV2.id)).then(
+        (response) => response.status,
+      );
+      let outcome: unknown;
+      try {
+        await waitForLockWaitersWhile(prisma, 1, [regrading], WAIT_MS);
+        outcome = await Promise.race([
+          student.session
+            .put(`/api/attempts/${attemptId}/responses/${f.items[2].id}`, {
+              revision: 1,
+              textAnswer: 'stand up',
+            })
+            .then((response) => response.status),
+          pause(4000).then(() => 'held up'),
+        ]);
+      } finally {
+        await held.commit();
+      }
+
+      expect(outcome).toBe(200);
+      await expect(regrading).resolves.toBe(201);
+    }, 60_000);
   });
 
   describe('operations of the same assessment run one after the other (Lock order)', () => {

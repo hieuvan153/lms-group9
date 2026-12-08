@@ -519,6 +519,28 @@ describe('regrading after an answer-key correction (US-5.9, feature 010)', () =>
       await expect(decisionsOf(assessment.id)).resolves.toEqual([]);
     });
 
+    it('AC-010-US3-02 an attempt that was submitted automatically and graded gets its version 2 with the corrected mark, as a submitted one does (auto_submitted)', async () => {
+      const assessment = await cls.exam.publish({ closeInSeconds: 6 });
+      const [, , fill] = assessment.assessment_items;
+      const v2 = await furtherVersion(prisma, cls, assessment, 3, {
+        accepted: ['answer', 'stand up'],
+      });
+      const answers = [{ position: 3, text: 'stand up' }];
+      const manual = await gradedAttempt(prisma, cls, assessment, { marks: [0, 0, 0], answers });
+      const automatic = await gradedAttempt(prisma, cls, assessment, {
+        marks: [0, 0, 0],
+        answers,
+        status: 'auto_submitted',
+      });
+
+      const answer = await regrade(assessment.id, regradeBody(fill.id, v2.id)).expect(201);
+
+      expect(answer.body.data.resultsCreated).toBe(2);
+      expect(await marksOf(prisma, manual.attemptId, 2)).toEqual([0, 0, 2]);
+      expect(await versionsOf(prisma, automatic.attemptId)).toHaveLength(2);
+      expect(await marksOf(prisma, automatic.attemptId, 2)).toEqual([0, 0, 2]);
+    });
+
     it('AC-010-US3-08 a second regrading starts from version 2 and gives every graded attempt version 3 (chain)', async () => {
       const assessment = await cls.exam.publish();
       const [, , fill] = assessment.assessment_items;
