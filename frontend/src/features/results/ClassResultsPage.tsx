@@ -102,6 +102,8 @@ export function ClassResultsPage() {
   const cancelled = overview.assessment.status === 'cancelled';
   const closed = classDetail.readOnly;
   const canAct = classDetail.myRole === 'responsible' && !closed && !cancelled;
+  // The links of feature 010 stay shown in a closed class (G11); a cancelled assessment hides them (G4).
+  const canCorrect = classDetail.myRole === 'responsible' && !cancelled;
 
   return (
     <div data-testid="class-results-page" className="w-full">
@@ -145,6 +147,17 @@ export function ClassResultsPage() {
       />
 
       <Figures overview={overview} />
+
+      {canCorrect && (
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <Link
+            to={`/classes/${classDetail.id}/results/${assessmentId}/regrade`}
+            className={BTN_OUTLINE}
+          >
+            Regrade a question
+          </Link>
+        </div>
+      )}
 
       {cancelled && (
         <div role="note" className={NOTICE_AMBER}>

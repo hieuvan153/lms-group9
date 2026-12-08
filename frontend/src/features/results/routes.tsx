@@ -7,11 +7,13 @@ import { ClassResultsPage } from './ClassResultsPage';
 import { ClassResultsTab } from './ClassResultsTab';
 import { MyResultPage } from './MyResultPage';
 import { MyResultsPage } from './MyResultsPage';
+import { RegradePage } from './RegradePage';
 import { ReviewRequestsTab } from './ReviewRequestsTab';
 
 /**
- * The tabs "Results" and "Review requests" of the class page and two pages inside it that are not tabs
- * (`visible: () => false`, like `materials/:publicationId` of feature 004), plan 009 D9.
+ * The tabs "Results" and "Review requests" of the class page and three pages inside it that
+ * are not tabs (`visible: () => false`, like `materials/:publicationId` of feature 004), plan 009
+ * D9 and 010 D9.
  * The API refuses everyone who is not a lecturer of the class.
  */
 export const classRoutes: ClassTabRoute[] = [
@@ -33,6 +35,12 @@ export const classRoutes: ClassTabRoute[] = [
     path: 'results/:assessmentId',
     label: 'Results of an assessment',
     element: <ClassResultsPage />,
+    visible: () => false,
+  },
+  {
+    path: 'results/:assessmentId/regrade',
+    label: 'Regrade a question',
+    element: <RegradePage />,
     visible: () => false,
   },
   {
