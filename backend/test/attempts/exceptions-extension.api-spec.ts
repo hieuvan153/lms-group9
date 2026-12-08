@@ -547,6 +547,23 @@ describe('time extension (US-4.1, feature 010)', () => {
       expect((await attemptOf(attempt.id)).status).toBe('in_progress');
     });
 
+    it('AC-010-US4-20 automatic null answers 400 validation_failed and the attempt before its deadline stays in progress (null)', async () => {
+      const assessment = await publish();
+      const a = await cls.student('A');
+      const attempt = await createAttempt(prisma, {
+        enrollmentId: a.enrollment.id,
+        assessmentId: assessment.id,
+      });
+
+      const answer = await a.session.post(`/api/attempts/${attempt.id}/submit`, {
+        automatic: null,
+      });
+
+      expect(answer.status).toBe(400);
+      expect(answer.body.error.code).toBe('validation_failed');
+      expect((await attemptOf(attempt.id)).status).toBe('in_progress');
+    });
+
     it('AC-010-US4-20 at the old deadline the automatic submission answers 409 deadline_extended and the attempt stays open; at the new deadline it answers 200 auto_submitted (automatic submission at the old deadline)', async () => {
       const assessment = await publish({ closeInSeconds: 5, durationMinutes: 30 });
       const a = await cls.student('A');
