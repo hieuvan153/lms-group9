@@ -7,9 +7,10 @@ import { ClassResultsPage } from './ClassResultsPage';
 import { ClassResultsTab } from './ClassResultsTab';
 import { MyResultPage } from './MyResultPage';
 import { MyResultsPage } from './MyResultsPage';
+import { ReviewRequestsTab } from './ReviewRequestsTab';
 
 /**
- * The tab "Results" of the class page and two pages inside it that are not tabs
+ * The tabs "Results" and "Review requests" of the class page and two pages inside it that are not tabs
  * (`visible: () => false`, like `materials/:publicationId` of feature 004), plan 009 D9.
  * The API refuses everyone who is not a lecturer of the class.
  */
@@ -18,6 +19,13 @@ export const classRoutes: ClassTabRoute[] = [
     path: 'results',
     label: 'Results',
     element: <ClassResultsTab />,
+    visible: (classDetail) =>
+      classDetail.myRole === 'responsible' || classDetail.myRole === 'supporting',
+  },
+  {
+    path: 'review-requests',
+    label: 'Review requests',
+    element: <ReviewRequestsTab />,
     visible: (classDetail) =>
       classDetail.myRole === 'responsible' || classDetail.myRole === 'supporting',
   },

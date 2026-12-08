@@ -24,8 +24,10 @@ const NOTICE_ENDED =
 const NOTICE_REFUSED =
   'bg-[#FFE4E8] border border-[#F4B4C2] text-[#BE123C] text-xs font-semibold px-3.5 py-2.5 rounded-xl mb-3';
 
-const STATUS_PILL: Record<ReviewRequest['status'], 'active' | 'suspended' | 'withdrawn' | 'closed'> =
-  { open: 'suspended', accepted: 'active', rejected: 'withdrawn', withdrawn: 'closed' };
+const STATUS_PILL: Record<
+  ReviewRequest['status'],
+  'active' | 'suspended' | 'withdrawn' | 'closed'
+> = { open: 'suspended', accepted: 'active', rejected: 'withdrawn', withdrawn: 'closed' };
 
 /**
  * The panel "Review" of a published result (spec 010 story 1, plan D9): until when a review can be
