@@ -25,8 +25,17 @@ import {
   attemptAppLayoutRoutes,
   attemptStandaloneRoutes,
 } from '../features/attempts/routes';
+import {
+  classRoutes as classRoutesNotifications,
+  notificationRoutes,
+} from '../features/notifications/routes';
 
-const classRoutes = [...classRoutesClasses, ...classRoutesMaterials, ...classRoutesAssessments];
+const classRoutes = [
+  ...classRoutesClasses,
+  ...classRoutesMaterials,
+  ...classRoutesAssessments,
+  ...classRoutesNotifications,
+];
 
 export const router = createBrowserRouter([
   {
@@ -53,6 +62,7 @@ export const router = createBrowserRouter([
                 element: <Navigate to="/classes" replace />,
               },
               ...attemptAppLayoutRoutes,
+              ...notificationRoutes,
               {
                 path: 'classes',
                 element: <MyClassesPage />,
