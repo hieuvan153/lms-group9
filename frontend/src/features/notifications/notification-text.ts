@@ -15,13 +15,19 @@ function resolveClassId(notification: Notification): string | null {
   return notification.classId ?? readString(notification.payload, 'classId');
 }
 
+/** The result of one attempt, from `payload.attemptId`; no target without it. */
+function myResultTarget(payload: Record<string, unknown>): string | null {
+  const attemptId = readString(payload, 'attemptId');
+  return attemptId ? `/my-results/${attemptId}` : null;
+}
+
 /**
  * Formats a notification into its user-facing sentence and destination route
  * (specs/011-notifications-progress/data-model.md section 3).
  *
- * Kinds whose target route is not yet installed in `router.tsx` (such as
- * `/my-results` and `/my-results/:attemptId` from feature 009) return `to: null`
- * until those routes are added (plan 011 D9, T022).
+ * `result_published` goes to `/my-results`; `result_corrected` and `review_decision` go to
+ * `/my-results/<attemptId>` when the payload carries an `attemptId`, else they have no target
+ * (feature 009 plan D9, T033).
  */
 export function describe(notification: Notification): DescribedNotification {
   const { kind, eventType, title, payload } = notification;
@@ -88,34 +94,32 @@ export function describe(notification: Notification): DescribedNotification {
     }
 
     case 'result_published': {
-      // Route /my-results is installed by feature 009; keep null until installed (T022).
       return {
         text: `Results published: ${title}`,
-        to: null,
+        to: '/my-results',
       };
     }
 
     case 'result_corrected': {
-      // Route /my-results/:attemptId is installed by feature 009; keep null until installed (T022).
       return {
         text: `Your result was corrected: ${title}`,
-        to: null,
+        to: myResultTarget(payload),
       };
     }
 
     case 'review_decision': {
-      // Route /my-results/:attemptId is installed by feature 009; keep null until installed (T022).
       const decision = readString(payload, 'decision');
+      const to = myResultTarget(payload);
       if (decision === 'accepted') {
         return {
           text: `Your review request was accepted: ${title}`,
-          to: null,
+          to,
         };
       }
       if (decision === 'rejected') {
         return {
           text: `Your review request was rejected: ${title}`,
-          to: null,
+          to,
         };
       }
       return { text: title, to: null };

@@ -21,6 +21,7 @@ export const AppLayout: React.FC = () => {
   const isRosterRoute = location.pathname.includes('/roster') || Boolean(classId);
   const isAssessmentsRoute = location.pathname.startsWith('/my-assessments');
   const isProgressRoute = location.pathname.startsWith('/my-progress');
+  const isMyResultsRoute = location.pathname.startsWith('/my-results');
   const isAccountsRoute =
     location.pathname.startsWith('/accounts') || location.pathname.startsWith('/admin/users');
 
@@ -42,7 +43,10 @@ export const AppLayout: React.FC = () => {
     setRoleView(nextRole);
     if (nextRole !== 'ADMIN' && isAccountsRoute) {
       navigate('/classes');
-    } else if (nextRole !== 'STUDENT' && (isAssessmentsRoute || isProgressRoute)) {
+    } else if (
+      nextRole !== 'STUDENT' &&
+      (isAssessmentsRoute || isProgressRoute || isMyResultsRoute)
+    ) {
       navigate('/classes');
     } else if (
       nextRole === 'STUDENT' &&
@@ -164,6 +168,25 @@ export const AppLayout: React.FC = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                     </svg>
                     <span>Assessments</span>
+                  </NavLink>
+                )}
+
+                {/* Published results of the student (feature 009, T006) */}
+                {isStudent && (
+                  <NavLink
+                    to="/my-results"
+                    className={({ isActive }) =>
+                      `mt-0.5 flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                        isActive
+                          ? 'bg-[#912240] text-white shadow-xs'
+                          : 'text-white/80 hover:text-white hover:bg-white/10'
+                      }`
+                    }
+                  >
+                    <svg className="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>My results</span>
                   </NavLink>
                 )}
 

@@ -64,6 +64,10 @@ export function headerBreadcrumb(
   const isQuestionBankRoute = path.startsWith('/question-banks') || path.startsWith('/questions/');
   const isAssessmentRoute = path.includes('/assessments');
   const isExamApprovalRoute = path.startsWith('/exam-approvals');
+  const isMyResultsRoute = path.startsWith('/my-results');
+  // The tab "Results" and the pages inside it (feature 009): the assessment and an attempt.
+  const isClassResultsRoute =
+    isClassPath && (/\/results(\/|$)/.test(path) || /\/attempts\/[^/]+\/result$/.test(path));
 
   if (roleView === 'ADMIN') {
     if (isAccountsRoute) return [seg('Administration'), seg('Accounts', '/accounts')];
@@ -85,6 +89,8 @@ export function headerBreadcrumb(
   if (isNotificationsRoute) return [home, seg('Notifications', '/notifications')];
   if (isQuestionBankRoute) return [home, seg('Question banks', '/question-banks')];
   if (isExamApprovalRoute) return [home, seg('Exam approvals', '/exam-approvals')];
+  if (isMyResultsRoute) return [home, seg('My results', '/my-results')];
+  if (isClassResultsRoute) return [myClasses, classSegment, tab('Results', 'results')];
   if (isAssessmentRoute) return [myClasses, classSegment, tab('Assessments', 'assessments')];
   if (isAnnouncementsRoute) return [myClasses, classSegment, tab('Announcements', 'announcements')];
   if (isParticipationRoute) return [myClasses, classSegment, tab('Participation', 'participation')];

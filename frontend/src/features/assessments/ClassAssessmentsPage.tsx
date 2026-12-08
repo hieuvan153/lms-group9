@@ -10,6 +10,7 @@ import {
 } from './api';
 import { AssessmentSettingsForm } from './AssessmentSettingsForm';
 import { AssessmentStatusBadge } from './badges';
+import { LinkedAssessmentLine } from './LinkedAssessmentLine';
 import { ListPager } from './ListPager';
 import { formatMarks } from './marks';
 import type { ClassDetail } from '../classes/api';
@@ -93,8 +94,24 @@ export function ClassAssessmentsPage() {
               <tbody className="divide-y divide-[#F6F4F0] text-xs">
                 {assessments.map((a) => (
                   <tr key={a.id} className="hover:bg-[#FCFBF9] transition-colors">
-                    <td className="py-3 px-5 min-w-[180px] max-w-[360px] font-semibold text-gray-900 break-words">
-                      {a.title}
+                    <td className="py-3 px-5 min-w-[180px] max-w-[360px] break-words">
+                      <div className="font-semibold text-gray-900">{a.title}</div>
+                      {a.replacesAssessmentId && (
+                        <LinkedAssessmentLine
+                          label="Replaces"
+                          assessmentId={a.replacesAssessmentId}
+                          knownTitle={titleIn(assessments, a.replacesAssessmentId)}
+                          className="m-0 mt-0.5 text-[11px] text-gray-600"
+                        />
+                      )}
+                      {a.replacedByAssessmentId && (
+                        <LinkedAssessmentLine
+                          label="Replaced by"
+                          assessmentId={a.replacedByAssessmentId}
+                          knownTitle={titleIn(assessments, a.replacedByAssessmentId)}
+                          className="m-0 mt-0.5 text-[11px] text-gray-600"
+                        />
+                      )}
                     </td>
                     <td className="py-3 px-3 text-gray-700">{ASSESSMENT_KIND_LABELS[a.kind]}</td>
                     <td className="py-3 px-3 text-gray-700 whitespace-nowrap">
@@ -184,6 +201,14 @@ function NewAssessmentDialog({ classId, onClose }: NewAssessmentDialogProps) {
       />
     </Dialog>
   );
+}
+
+/** The title of an assessment of the loaded page, so a row needs no request for its link. */
+function titleIn(
+  assessments: Array<{ id: string; title: string }>,
+  id: string,
+): string | undefined {
+  return assessments.find((candidate) => candidate.id === id)?.title;
 }
 
 /** Date on the first line, time under it, so the eight columns fit beside the sidebar. */

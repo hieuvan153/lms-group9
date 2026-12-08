@@ -140,7 +140,9 @@ describe('headerBreadcrumb', () => {
     });
 
     it('R3-2 the class link and the tab use the id of the path; cls only gives the code', () => {
-      expect(headerBreadcrumb('/classes/c2/materials', 'LECTURER', { id: 'c1', code: 'X' })).toEqual([
+      expect(
+        headerBreadcrumb('/classes/c2/materials', 'LECTURER', { id: 'c1', code: 'X' }),
+      ).toEqual([
         { label: 'My classes', to: '/classes' },
         { label: 'X', to: '/classes/c2' },
         { label: 'Materials', to: '/classes/c2/materials' },
@@ -154,6 +156,43 @@ describe('headerBreadcrumb', () => {
         { label: 'Materials', to: '/classes/c1/materials' },
       ]);
     });
+
+    it.each([
+      '/classes/c1/results',
+      '/classes/c1/results/as3',
+      '/classes/c1/attempts/att-1/result',
+    ])('AC-009-US1-01 class result page %s: My classes / <code> / Results', (path) => {
+      expect(headerBreadcrumb(path, 'LECTURER', cls)).toEqual([
+        { label: 'My classes', to: '/classes' },
+        { label: 'CS101-01', to: '/classes/c1' },
+        { label: 'Results', to: '/classes/c1/results' },
+      ]);
+    });
+
+    it.each([
+      '/classes/c1/results',
+      '/classes/c1/results/as3',
+      '/classes/c1/attempts/att-1/result',
+    ])(
+      'AC-009-US1-01 class result page %s while the class is not loaded: "Class" has no target',
+      (path) => {
+        expect(headerBreadcrumb(path, 'LECTURER')).toEqual([
+          { label: 'My classes', to: '/classes' },
+          { label: 'Class' },
+          { label: 'Results', to: '/classes/c1/results' },
+        ]);
+      },
+    );
+
+    it.each(['/my-results', '/my-results/att-1'])(
+      'AC-009-US3-01 student %s: Home / My results goes to /my-results',
+      (path) => {
+        expect(headerBreadcrumb(path, 'STUDENT')).toEqual([
+          { label: 'Home', to: '/classes' },
+          { label: 'My results', to: '/my-results' },
+        ]);
+      },
+    );
 
     it('AC-2.1 assessment editor path has no class id: "Class" and the tab have no target', () => {
       expect(headerBreadcrumb('/assessments/x/edit', 'LECTURER')).toEqual([
@@ -176,12 +215,15 @@ describe('headerBreadcrumb', () => {
   });
 
   describe('Admin view', () => {
-    it.each(['/accounts', '/admin/users'])('AC-2.1 %s: Administration has no target, Accounts goes to /accounts', (path) => {
-      expect(headerBreadcrumb(path, 'ADMIN')).toEqual([
-        { label: 'Administration' },
-        { label: 'Accounts', to: '/accounts' },
-      ]);
-    });
+    it.each(['/accounts', '/admin/users'])(
+      'AC-2.1 %s: Administration has no target, Accounts goes to /accounts',
+      (path) => {
+        expect(headerBreadcrumb(path, 'ADMIN')).toEqual([
+          { label: 'Administration' },
+          { label: 'Accounts', to: '/accounts' },
+        ]);
+      },
+    );
 
     it('AC-2.1 /admin/courses: Courses goes to /admin/courses', () => {
       expect(headerBreadcrumb('/admin/courses', 'ADMIN')).toEqual([
