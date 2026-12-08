@@ -5,8 +5,10 @@ import { GradingService } from '../../src/results/grading.service.js';
 import { createTestApp } from '../helpers/app.js';
 import { loginAs, type SignedIn } from '../helpers/auth.js';
 import {
+  addAssessmentItem,
   createAssessment,
   createQuestionBank,
+  createQuestionVersion,
   createResult,
   createSubmittedAttempt,
   publishAssessment,
@@ -71,6 +73,40 @@ describe('the result of one attempt for a lecturer (US-5.2, feature 009)', () =>
     { position: 2, optionPosition: 1 },
     { position: 3, text: 'answer' },
   ];
+
+  it('AC-009-US1-06 the maximum of items of 0.10 and 0.20 marks is 0.3, not a float sum', async () => {
+    const authorId = cls.responsible.user.id;
+    const bank = await createQuestionBank(prisma, {
+      courseId: cls.klass.course_id,
+      createdBy: authorId,
+    });
+    const assessment = await createAssessment(prisma, {
+      classId: cls.klass.id,
+      createdBy: authorId,
+    });
+    for (const maxMark of [0.1, 0.2]) {
+      const version = await createQuestionVersion(prisma, {
+        bankId: bank.id,
+        authorId,
+        type: 'single_choice',
+        approvedBy: cls.supporting.user.id,
+      });
+      await addAssessmentItem(prisma, {
+        assessmentId: assessment.id,
+        questionVersionId: version.id,
+        maxMark,
+      });
+    }
+    await publishAssessment(prisma, { assessmentId: assessment.id, publishedBy: authorId });
+    const student = await cls.student();
+    const { attempt } = await submittedWithResult(prisma, {
+      assessmentId: assessment.id,
+      enrollmentId: student.enrollment.id,
+      marks: [0.1, 0.1],
+    });
+
+    expect((await detail(attempt.id)).maxTotal).toBe(0.3);
+  });
 
   describe('items, versions and the attempt that counts', () => {
     let assessment: Awaited<ReturnType<typeof threeItems>>;

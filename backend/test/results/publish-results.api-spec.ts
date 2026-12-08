@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import type { INestApplication } from '@nestjs/common';
 import { ruleIdOf } from '../../src/prisma/db-error.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
+import { lockAssessmentResults } from '../../src/results/result-locks.js';
 import { createTestApp } from '../helpers/app.js';
 import { loginAs, type SignedIn } from '../helpers/auth.js';
 import { createResult, createSubmittedAttempt, finalizeAttemptRow } from '../helpers/factories.js';
@@ -454,6 +455,33 @@ describe('publishing the results of an assessment (US-5.3, feature 009)', () => 
       expect(answer.status).toBe(403);
       expect(codeOf(answer)).toBe('not_allowed');
       await nothingPublished(f.assessment.id, f.attemptId);
+    });
+
+    it('AC-009-US2-01 the results lock of the assessment (the one of the regrading of feature 010) makes the publication wait, and it completes when the lock is released', async () => {
+      const f = await ownClassWithAttempt();
+      const held = await holdTransaction(prisma, (tx) =>
+        lockAssessmentResults(tx, f.assessment.id),
+      );
+      let answered = false;
+      const publishing = publish(f.assessment.id, f.own.responsible.session).then((r) => {
+        answered = true;
+        return r;
+      });
+      const outcome = await waitForLockWaiters(prisma, 1, 3000)
+        .then(
+          () => 'waiting' as const,
+          () => 'not waiting' as const,
+        )
+        .finally(() => held.commit());
+      const stillWaiting = !answered;
+      const answer = await publishing;
+
+      expect(outcome).toBe('waiting');
+      expect(stillWaiting).toBe(true);
+      expect(answer.status).toBe(200);
+      expect(answer.body.data.publishedCount).toBe(1);
+      const [row] = await resultsOf(f.attemptId);
+      expect(row.published_at).not.toBeNull();
     });
 
     it('AC-009-US2-10 a cancellation of the assessment that holds its row first: nothing is published, with the refusal assessment_not_published', async () => {
