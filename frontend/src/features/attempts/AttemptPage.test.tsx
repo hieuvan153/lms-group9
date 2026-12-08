@@ -274,8 +274,122 @@ describe('AttemptPage', () => {
     expect(screen.getByRole('textbox')).toBeDisabled();
 
     await waitFor(() => {
-      expect(mutateAsync).toHaveBeenCalledWith('att-exp');
+      expect(mutateAsync).toHaveBeenCalledWith({ attemptId: 'att-exp', automatic: true });
     });
+  });
+
+  it('AC-007-US3-01 the button "Submit" and the dialog submit without `automatic`', async () => {
+    const mutateAsync = vi.fn().mockResolvedValue({});
+    mockedUseSubmitAttempt.mockReturnValue({
+      mutateAsync,
+      isPending: false,
+    } as unknown as ReturnType<typeof api.useSubmitAttempt>);
+    mockedUseAttempt.mockReturnValue({
+      data: makeAttemptView(),
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof api.useAttempt>);
+
+    renderAttemptRoute('att-1');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    fireEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Submit attempt' }),
+    );
+
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+    const argument = mutateAsync.mock.calls[0][0] as { attemptId: string; automatic?: boolean };
+    expect(argument.attemptId).toBe('att-1');
+    expect(argument.automatic).toBeUndefined();
+  });
+
+  it('AC-010-US4-20 deadline_extended: the screen stays open with the new time, no error, no retry, and submits again at the new deadline', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const deadlineExtended = new ApiError(
+        409,
+        'deadline_extended',
+        'The deadline of this attempt was extended. Keep working.',
+      );
+      const mutateAsync = vi
+        .fn()
+        .mockRejectedValueOnce(deadlineExtended)
+        .mockResolvedValue({});
+      mockedUseSubmitAttempt.mockReturnValue({
+        mutateAsync,
+        isPending: false,
+      } as unknown as ReturnType<typeof api.useSubmitAttempt>);
+
+      const expiredView = makeAttemptView({
+        attempt: {
+          id: 'att-1',
+          attemptNo: 1,
+          status: 'in_progress',
+          startedAt: '2026-11-28T10:00:00.000Z',
+          deadlineAt: '2026-11-28T10:10:00.000Z',
+        },
+        serverNow: '2026-11-28T10:10:00.000Z', // the old deadline has been reached
+      });
+      // A time extension of ten minutes was recorded after the screen last read the attempt.
+      const extendedView = makeAttemptView({
+        attempt: { ...expiredView.attempt, deadlineAt: '2026-11-28T10:20:00.000Z' },
+        serverNow: '2026-11-28T10:10:00.000Z',
+      });
+      const refetch = vi.fn().mockImplementation(async () => {
+        mockedUseAttempt.mockReturnValue({
+          data: extendedView,
+          isLoading: false,
+          isError: false,
+          error: null,
+          refetch,
+        } as unknown as ReturnType<typeof api.useAttempt>);
+        return { data: extendedView };
+      });
+      mockedUseAttempt.mockReturnValue({
+        data: expiredView,
+        isLoading: false,
+        isError: false,
+        error: null,
+        refetch,
+      } as unknown as ReturnType<typeof api.useAttempt>);
+
+      const { rerender } = renderAttemptRoute('att-1');
+
+      // The timer sends the automatic submission; the answer 409 reads the attempt again.
+      await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+      expect(mutateAsync).toHaveBeenNthCalledWith(1, { attemptId: 'att-1', automatic: true });
+      await waitFor(() => expect(refetch).toHaveBeenCalled());
+      rerender(
+        <Routes>
+          <Route path="/attempts/:attemptId" element={<AttemptPage />} />
+        </Routes>,
+      );
+
+      // The screen stays open: the new time left, the answers unlocked, no error and no banner.
+      await waitFor(() => expect(screen.getByRole('timer')).toHaveTextContent(/^(10:00|09:59)/));
+      expect(screen.getByDisplayValue('opt-3')).toBeEnabled();
+      expect(screen.getByRole('textbox')).toBeEnabled();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.queryByText(/Time is up/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/deadline of this attempt was extended/i)).not.toBeInTheDocument();
+
+      // Nothing is retried after the old retry interval (5 seconds) has passed.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(12_000);
+      });
+      expect(mutateAsync).toHaveBeenCalledTimes(1);
+
+      // At the new deadline the automatic submission is sent again.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10 * 60_000);
+      });
+      await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(2));
+      expect(mutateAsync).toHaveBeenNthCalledWith(2, { attemptId: 'att-1', automatic: true });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('AC-007-US2-03 keeps the exam workspace mounted with local answers intact when a background refetch fails', async () => {

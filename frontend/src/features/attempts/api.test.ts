@@ -1,6 +1,9 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { http } from '../../shared/api/http';
-import { answersEqual, fetchMyAssessments, type StudentAssessment } from './api';
+import { answersEqual, fetchMyAssessments, useSubmitAttempt, type StudentAssessment } from './api';
 
 function makeAssessment(id: string): StudentAssessment {
   return {
@@ -64,5 +67,63 @@ describe('attempts api helpers', () => {
         { selectedOptionIds: ['opt-2', 'opt-1'] },
       ),
     ).toBe(true);
+  });
+
+  describe('useSubmitAttempt (T069)', () => {
+    const confirmation = {
+      attempt: {
+        id: 'att-1',
+        attemptNo: 1,
+        status: 'auto_submitted',
+        startedAt: '2026-11-28T10:00:00.000Z',
+        deadlineAt: '2026-11-28T10:20:00.000Z',
+        finalizedAt: '2026-11-28T10:20:00.000Z',
+      },
+      serverNow: '2026-11-28T10:20:01.000Z',
+      assessment: { id: 'asm-1', title: 'Quiz 1', status: 'published' },
+      answeredCount: 1,
+      itemCount: 2,
+    };
+
+    function renderSubmitHook() {
+      const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      });
+      const wrapper = ({ children }: { children: ReactNode }) =>
+        createElement(QueryClientProvider, { client: queryClient }, children);
+      return renderHook(() => useSubmitAttempt(), { wrapper });
+    }
+
+    it('AC-010-US4-20 posts { automatic: true } for an automatic submission', async () => {
+      const postSpy = vi.spyOn(http, 'post').mockResolvedValue({ data: confirmation });
+      const { result } = renderSubmitHook();
+
+      await result.current.mutateAsync({ attemptId: 'att-1', automatic: true });
+
+      expect(postSpy).toHaveBeenCalledTimes(1);
+      expect(postSpy).toHaveBeenCalledWith('/attempts/att-1/submit', { automatic: true });
+    });
+
+    it('AC-007-US3-01 posts no `automatic` for the button "Submit"', async () => {
+      const postSpy = vi.spyOn(http, 'post').mockResolvedValue({ data: confirmation });
+      const { result } = renderSubmitHook();
+
+      await result.current.mutateAsync({ attemptId: 'att-1' });
+
+      expect(postSpy).toHaveBeenCalledTimes(1);
+      const [path, body] = postSpy.mock.calls[0] as [string, { automatic?: boolean } | undefined];
+      expect(path).toBe('/attempts/att-1/submit');
+      expect(body?.automatic).toBeUndefined();
+    });
+
+    it('AC-007-US3-01 `automatic: false` is not sent as true', async () => {
+      const postSpy = vi.spyOn(http, 'post').mockResolvedValue({ data: confirmation });
+      const { result } = renderSubmitHook();
+
+      await result.current.mutateAsync({ attemptId: 'att-1', automatic: false });
+
+      const [, body] = postSpy.mock.calls[0] as [string, { automatic?: boolean } | undefined];
+      expect(body?.automatic).not.toBe(true);
+    });
   });
 });

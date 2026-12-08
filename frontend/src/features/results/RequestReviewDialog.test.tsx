@@ -27,7 +27,9 @@ const QUESTIONS = [
 ];
 
 function renderDialog(): void {
-  renderWithProviders(<RequestReviewDialog attemptId="att-1" questions={QUESTIONS} onClose={onClose} />);
+  renderWithProviders(
+    <RequestReviewDialog attemptId="att-1" questions={QUESTIONS} onClose={onClose} />,
+  );
 }
 
 function sendButton(): HTMLElement {
@@ -134,7 +136,9 @@ describe('RequestReviewDialog', () => {
     renderDialog();
 
     const cancel = screen.getByRole('button', { name: 'Cancel' });
-    expect(cancel.compareDocumentPosition(sendButton()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      cancel.compareDocumentPosition(sendButton()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     fireEvent.click(cancel);
 
     expect(onClose).toHaveBeenCalledTimes(1);

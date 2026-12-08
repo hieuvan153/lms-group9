@@ -25,10 +25,7 @@ const QUESTIONS = [
   { assessmentItemId: 'item-3', position: 3 },
 ];
 
-function renderPanel(
-  state: api.AttemptReviewState,
-  options: { cancelled?: boolean } = {},
-): void {
+function renderPanel(state: api.AttemptReviewState, options: { cancelled?: boolean } = {}): void {
   mockedUseAttemptReviewState.mockReturnValue({
     data: state,
     isLoading: false,
