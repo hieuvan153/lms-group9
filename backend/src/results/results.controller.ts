@@ -1,8 +1,21 @@
-import { Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  StreamableFile,
+} from '@nestjs/common';
 import { CurrentUser, Roles } from '../auth/decorators.js';
 import { notAllowed } from '../common/api-error.js';
+import { ListOwnResultsDto } from './dto/list-own-results.dto.js';
 import { ListResultsDto } from './dto/list-results.dto.js';
+import { ResultsExportService } from './results-export.service.js';
 import { ResultsService } from './results.service.js';
+
+const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 /**
  * An id that is not a UUID answers 403, as an unknown id does. Declared here because a module
@@ -17,7 +30,10 @@ const Id = (name: string) =>
  */
 @Controller()
 export class ResultsController {
-  constructor(private readonly results: ResultsService) {}
+  constructor(
+    private readonly results: ResultsService,
+    private readonly exports: ResultsExportService,
+  ) {}
 
   @Roles('LECTURER')
   @Get('classes/:classId/results')
@@ -46,5 +62,28 @@ export class ResultsController {
   @HttpCode(200)
   publish(@Id('assessmentId') assessmentId: string, @CurrentUser() user: CurrentUser) {
     return this.results.publish(assessmentId, user);
+  }
+
+  @Roles('STUDENT')
+  @Get('me/results')
+  listOwnResults(@Query() query: ListOwnResultsDto, @CurrentUser() user: CurrentUser) {
+    return this.results.listOwnResults(user, query);
+  }
+
+  @Roles('STUDENT')
+  @Get('me/results/:attemptId')
+  getOwnResult(@Id('attemptId') attemptId: string, @CurrentUser() user: CurrentUser) {
+    return this.results.getOwnResult(attemptId, user);
+  }
+
+  /** The workbook is not wrapped in the envelope: the interceptor passes a StreamableFile on. */
+  @Roles('LECTURER')
+  @Get('classes/:classId/results/export')
+  async exportClassResults(@Id('classId') classId: string, @CurrentUser() user: CurrentUser) {
+    const { fileName, buffer } = await this.exports.exportClassResults(classId, user);
+    return new StreamableFile(buffer, {
+      type: XLSX_TYPE,
+      disposition: `attachment; filename="${fileName}"`,
+    });
   }
 }

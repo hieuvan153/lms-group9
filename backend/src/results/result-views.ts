@@ -7,7 +7,7 @@
  * nothing stores `results.status = 'cancelled'` (D11).
  */
 import type { Prisma, attempt_status, result_status } from '../generated/prisma/client.js';
-import type { AttemptRow, Figures, OverviewRow } from './result-queries.js';
+import type { AttemptRow, Figures, OverviewRow, OwnResultRow } from './result-queries.js';
 
 /** Marks have at most two decimals, so a JavaScript number holds them exactly at this size. */
 export const toNumber = (value: Prisma.Decimal | null): number | null =>
@@ -187,5 +187,104 @@ export function toLecturerItem({
     acceptedAnswers: marking.question_accepted_answers.map((answer) => answer.answer_text),
     feedback: marking.feedback,
     markingVersionNo: marking.version_no,
+  };
+}
+
+/** The fields of MyResultSummary: the line of the student's list and the head of the detail. */
+export function toMyResultSummary(row: OwnResultRow) {
+  const cancelled = isCancelled(row.attempt_status);
+  return {
+    attemptId: row.attempt_id,
+    attemptNo: row.attempt_no,
+    cancelled,
+    class: { id: row.class_id, classCode: row.class_code },
+    assessment: { id: row.assessment_id, title: row.assessment_title, kind: row.assessment_kind },
+    versionNo: row.version_no,
+    totalMarks: cancelled ? null : toNumber(row.total_marks),
+    maxTotal: toNumber(row.max_total) ?? 0,
+    publishedAt: row.published_at,
+    corrected: row.version_no > 1,
+    counts: !cancelled && row.counts,
+  };
+}
+
+/** One published version of an attempt, as `history` lists it. */
+export interface PublishedVersionInput {
+  version_no: number;
+  total_marks: Prisma.Decimal | null;
+  published_at: Date;
+  change_reason: string | null;
+}
+
+type LecturerItem = ReturnType<typeof toLecturerItem>;
+
+/** The level Responses: the question and the student's own answer, nothing of the key. */
+function toResponsesItem(item: LecturerItem) {
+  return {
+    assessmentItemId: item.assessmentItemId,
+    position: item.position,
+    maxMark: item.maxMark,
+    questionType: item.questionType,
+    prompt: item.prompt,
+    options: item.options,
+    response: item.response,
+  };
+}
+
+/** The level Answers: the level Responses plus the mark, the key and the explanation. */
+function toAnswersItem(item: LecturerItem) {
+  return {
+    ...toResponsesItem(item),
+    awardedMark: item.awardedMark,
+    correctPosition: item.correctPosition,
+    ...('correctPositions' in item ? { correctPositions: item.correctPositions } : {}),
+    acceptedAnswers: item.acceptedAnswers,
+    feedback: item.feedback,
+  };
+}
+
+/**
+ * The student's view of one published result (plan.md D6): the level comes from the two release
+ * columns of the assessment, and a field above the level is not added at all. `items` are the
+ * lecturer's items built from the published version; `published` are the published versions of
+ * the attempt for `history`, newest first.
+ */
+export function toStudentDetail(
+  row: OwnResultRow,
+  items: readonly LecturerItemInput[],
+  published: readonly PublishedVersionInput[],
+) {
+  const summary = toMyResultSummary(row);
+  const level: 'marks' | 'responses' | 'answers' = row.answers_released_at
+    ? 'answers'
+    : row.responses_released_at
+      ? 'responses'
+      : 'marks';
+  const head = {
+    ...summary,
+    level,
+    responsesReleasedAt: row.responses_released_at,
+    answersReleasedAt: row.answers_released_at,
+  };
+  if (summary.cancelled) return { ...head, history: [], items: [] };
+  const shape = (item: LecturerItemInput) => {
+    const full = toLecturerItem(item);
+    if (level === 'answers') return toAnswersItem(full);
+    if (level === 'responses') return toResponsesItem(full);
+    return {
+      assessmentItemId: full.assessmentItemId,
+      position: full.position,
+      maxMark: full.maxMark,
+    };
+  };
+  return {
+    ...head,
+    history: published.map((version) => ({
+      versionNo: version.version_no,
+      totalMarks: toNumber(version.total_marks),
+      publishedAt: version.published_at,
+      changeReason: version.change_reason,
+    })),
+    items: items.map(shape),
   };
 }
