@@ -208,6 +208,46 @@ describe('ResultItemList', () => {
     });
   });
 
+  describe('student mode guard: nothing beyond the level is shown, even if the API sends it', () => {
+    // `lecturerItems` carries every field, as an API that forgot to cut them would send.
+    it('AC-009-US3-06 level marks: the numbers and maxima only, no text, option, answer, key, mark or explanation', () => {
+      renderWithProviders(<ResultItemList items={lecturerItems} mode="student" level="marks" />);
+
+      expect(screen.getAllByText(/^Question \d/)).toHaveLength(4);
+      expect(screen.queryByText(/small steps/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/daily/)).not.toBeInTheDocument();
+      expect(screen.queryAllByRole('radio')).toHaveLength(0);
+      expect(screen.queryByText('No answer')).not.toBeInTheDocument();
+      expect(screen.queryByText(/Correct answer/)).not.toBeInTheDocument();
+      expect(screen.queryByText('Correct')).not.toBeInTheDocument();
+      expect(screen.queryByText(/\d \/ \d/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/The backlog keeps changing/)).not.toBeInTheDocument();
+    });
+
+    it('AC-009-US5-01 level responses: the text and the answer, but no key, mark per question or explanation', () => {
+      renderWithProviders(
+        <ResultItemList items={lecturerItems} mode="student" level="responses" />,
+      );
+
+      expect(
+        screen.getByText('Which model delivers the product in small steps?'),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('radio', { name: 'Incremental development' })).toBeChecked();
+      expect(screen.queryByText(/Correct answer/)).not.toBeInTheDocument();
+      expect(screen.queryByText('Correct')).not.toBeInTheDocument();
+      expect(screen.queryByText(/\d \/ \d/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/The backlog keeps changing/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/stand-up/)).not.toBeInTheDocument();
+    });
+
+    it('AC-009-US5-01 without a level the student sees the level marks', () => {
+      renderWithProviders(<ResultItemList items={lecturerItems} mode="student" />);
+
+      expect(screen.queryByText(/small steps/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Correct answer/)).not.toBeInTheDocument();
+    });
+  });
+
   describe('multiple answers', () => {
     // Four options, the 2nd and 3rd are correct; the student ticked the 1st and the 2nd.
     const multipleItem: ResultItem = {

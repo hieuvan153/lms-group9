@@ -186,6 +186,31 @@ describe('ClassResultsPage', () => {
     });
   });
 
+  describe('links', () => {
+    it('AC-009-US1-06 "Open" of an attempt goes to that attempt of this class, the eyebrow back to the results of the class', () => {
+      renderPage({
+        cls: classDetail({ id: 'c1', classCode: 'SE101-A' }),
+        rows: [
+          attemptRow({ attemptId: 'a1', student: student('20260001') }),
+          attemptRow({ attemptId: 'a2', student: student('20260002') }),
+        ],
+      });
+
+      expect(within(rowOf('20260001')).getByRole('link', { name: /Open/ })).toHaveAttribute(
+        'href',
+        '/classes/c1/attempts/a1/result',
+      );
+      expect(within(rowOf('20260002')).getByRole('link', { name: /Open/ })).toHaveAttribute(
+        'href',
+        '/classes/c1/attempts/a2/result',
+      );
+      expect(screen.getByRole('link', { name: 'SE101-A · Results' })).toHaveAttribute(
+        'href',
+        '/classes/c1/results',
+      );
+    });
+  });
+
   describe('publish (story 2)', () => {
     it.each([
       ['the responsible lecturer of an open class', classDetail(), 'published', true],

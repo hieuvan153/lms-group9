@@ -66,6 +66,22 @@ describe('ClassResultsTab', () => {
     expect(screen.getByText('Week 2 test')).toBeInTheDocument();
   });
 
+  it('AC-009-US1-01 "Open" of a line goes to the results of that assessment in this class', () => {
+    renderTab([
+      overview({ assessment: { id: 'as3', title: 'Week 2 test' } }),
+      overview({ assessment: { id: 'as4', title: 'Week 3 quiz' } }),
+    ]);
+
+    expect(within(lineOf('Week 2 test')).getByRole('link', { name: /Open/ })).toHaveAttribute(
+      'href',
+      '/classes/c1/results/as3',
+    );
+    expect(within(lineOf('Week 3 quiz')).getByRole('link', { name: /Open/ })).toHaveAttribute(
+      'href',
+      '/classes/c1/results/as4',
+    );
+  });
+
   it('AC-009-US1-01 shows "No assessment with attempts yet." for an overview without assessments', () => {
     renderTab([]);
 

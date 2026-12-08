@@ -98,6 +98,26 @@ describe('AttemptResultPage', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('AC-009-US1-07 the current version (the newest) is marked, the earlier ones are not', () => {
+    renderPage(detail());
+
+    const rows = within(screen.getByRole('table')).getAllByRole('row');
+    expect(within(rows[1]).getByText('Current')).toBeInTheDocument();
+    expect(rows[1]).toHaveAttribute('aria-current', 'true');
+    expect(within(rows[2]).queryByText('Current')).not.toBeInTheDocument();
+    expect(rows[2]).not.toHaveAttribute('aria-current');
+    expect(screen.getAllByText('Current')).toHaveLength(1);
+  });
+
+  it('AC-009-US1-06 the eyebrow leads back to the results of the assessment', () => {
+    renderPage(detail());
+
+    expect(screen.getByRole('link', { name: 'Week 2 test · Results' })).toHaveAttribute(
+      'href',
+      '/classes/c1/results/as3',
+    );
+  });
+
   it('AC-009-US1-04 a cancelled attempt: the notice stands above the versions table, the record stays', () => {
     renderPage(detail({ attemptStatus: 'cancelled', counts: false }));
 

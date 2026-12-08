@@ -51,6 +51,12 @@ describe('MyResultPage', () => {
     expect(screen.queryByText(/Corrected/)).not.toBeInTheDocument();
   });
 
+  it('AC-009-US3-01 the eyebrow leads back to the list "My results"', () => {
+    renderPage(myResultDetail());
+
+    expect(screen.getByRole('link', { name: 'My results' })).toHaveAttribute('href', '/my-results');
+  });
+
   it('AC-009-US5-01 AC-009-US5-02 the notices follow the level of the release', () => {
     const { unmount } = renderPage(
       myResultDetail({

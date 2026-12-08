@@ -68,6 +68,29 @@ describe('MyResultsPage', () => {
     expect(within(other).queryByText('Counts')).not.toBeInTheDocument();
   });
 
+  it('AC-009-US3-01 "Open" goes to the attempt of that line, not to the assessment', () => {
+    renderPage([
+      myResultSummary({
+        attemptId: 'att-9',
+        assessment: { id: 'as3', title: 'Week 2 test', kind: 'assessed' },
+      }),
+      myResultSummary({
+        attemptId: 'att-8',
+        attemptNo: 2,
+        assessment: { id: 'as3', title: 'Week 3 quiz', kind: 'practice' },
+      }),
+    ]);
+
+    expect(within(lineOf('Week 2 test')).getByRole('link', { name: /Open/ })).toHaveAttribute(
+      'href',
+      '/my-results/att-9',
+    );
+    expect(within(lineOf('Week 3 quiz')).getByRole('link', { name: /Open/ })).toHaveAttribute(
+      'href',
+      '/my-results/att-8',
+    );
+  });
+
   it('AC-009-US3-08 a cancelled attempt prints "Cancelled" and no marks', () => {
     renderPage([
       myResultSummary({

@@ -97,8 +97,13 @@ function Detail({ detail, classId }: { detail: AttemptResultDetail; classId: str
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F6F4F0] text-xs">
-                  {detail.versions.map((version) => (
-                    <VersionRow key={version.id} version={version} maxTotal={detail.maxTotal} />
+                  {detail.versions.map((version, index) => (
+                    <VersionRow
+                      key={version.id}
+                      version={version}
+                      maxTotal={detail.maxTotal}
+                      isCurrent={index === 0}
+                    />
                   ))}
                 </tbody>
               </table>
@@ -117,10 +122,27 @@ function Detail({ detail, classId }: { detail: AttemptResultDetail; classId: str
   );
 }
 
-function VersionRow({ version, maxTotal }: { version: ResultSummary; maxTotal: number }) {
+interface VersionRowProps {
+  version: ResultSummary;
+  maxTotal: number;
+  /** The newest version is the one that counts (spec 009 AC-009-US1-07): it is marked. */
+  isCurrent: boolean;
+}
+
+function VersionRow({ version, maxTotal, isCurrent }: VersionRowProps) {
   return (
-    <tr className="align-top">
-      <td className="py-3 px-5 font-semibold text-gray-900">{`Version ${version.versionNo}`}</td>
+    <tr
+      className={`align-top ${isCurrent ? 'bg-[#FDF6F7]' : ''}`}
+      aria-current={isCurrent ? 'true' : undefined}
+    >
+      <td className="py-3 px-5 font-semibold text-gray-900">
+        <span>{`Version ${version.versionNo}`}</span>
+        {isCurrent && (
+          <span className="ml-2">
+            <Pill label="Current" kind="active" />
+          </span>
+        )}
+      </td>
       <td className="py-3 px-4 text-gray-700">{RESULT_BASIS_LABELS[version.basis]}</td>
       <td className="py-3 px-4 text-gray-900 tabular-nums">
         {version.totalMarks === null ? '—' : marksOf(version.totalMarks, maxTotal)}
