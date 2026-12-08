@@ -16,6 +16,7 @@ import { notAllowed } from '../common/api-error.js';
 import { AttemptsService } from './attempts.service.js';
 import { ListMyAssessmentsDto } from './dto/list-my-assessments.dto.js';
 import { SaveResponseDto } from './dto/save-response.dto.js';
+import { SubmitAttemptDto } from './dto/submit-attempt.dto.js';
 
 /** An id that is not a UUID answers 403, as an unknown assessment or attempt does. */
 const Id = (name: string) =>
@@ -70,7 +71,11 @@ export class AttemptsController {
 
   @Post('attempts/:attemptId/submit')
   @HttpCode(200)
-  submit(@Id('attemptId') attemptId: string, @CurrentUser() user: CurrentUser) {
-    return this.attempts.submit(attemptId, user);
+  submit(
+    @Id('attemptId') attemptId: string,
+    @Body() body: SubmitAttemptDto,
+    @CurrentUser() user: CurrentUser,
+  ) {
+    return this.attempts.submit(attemptId, user, body);
   }
 }

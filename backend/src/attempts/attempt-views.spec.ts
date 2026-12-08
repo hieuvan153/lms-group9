@@ -13,6 +13,7 @@ import { orderItems, orderOptions } from './attempt-order.js';
 import {
   buildAttemptView,
   buildConfirmation,
+  makeupUntil,
   toStudentAssessment,
   type MyAttempt,
 } from './attempt-views.js';
@@ -232,6 +233,7 @@ describe('attempt views', () => {
         attemptsUsed: 0,
         attemptsLeft: 3,
         state: 'open',
+        makeupUntil: null,
         inProgressAttempt: null,
         lastAttempt: null,
       });
@@ -267,6 +269,29 @@ describe('attempt views', () => {
       expect(toStudentAssessment({ ...row, max_attempts: 1 }, attempts, 0, now).attemptsLeft).toBe(
         0,
       );
+    });
+
+    it('AC-010-US4-05 makeupUntil is the end of the window that contains now, the state is then open, and no other window counts', () => {
+      const now = new Date('2026-12-05T12:00:00Z');
+      const window = (from: string, until: string) => ({
+        effective_from: new Date(from),
+        effective_until: new Date(until),
+      });
+      const inside = window('2026-12-05T11:00:00Z', '2026-12-05T13:00:00Z');
+      const later = window('2026-12-05T11:30:00Z', '2026-12-05T14:00:00Z');
+      const ended = window('2026-12-05T10:00:00Z', '2026-12-05T12:00:00Z');
+      const future = window('2026-12-05T12:00:01Z', '2026-12-05T15:00:00Z');
+
+      expect(makeupUntil([ended, future], now)).toBeNull();
+      expect(makeupUntil([], now)).toBeNull();
+      expect(makeupUntil([inside, later], now)).toEqual(new Date('2026-12-05T14:00:00Z'));
+      expect(makeupUntil([{ effective_from: null, effective_until: null }], now)).toBeNull();
+      const closed = { ...row, close_at: new Date('2026-12-01T00:00:00Z') };
+      expect(toStudentAssessment(closed, [], 1, now, null).state).toBe('closed');
+      expect(toStudentAssessment(closed, [], 1, now, later.effective_until)).toMatchObject({
+        state: 'open',
+        makeupUntil: later.effective_until,
+      });
     });
   });
 });

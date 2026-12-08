@@ -486,6 +486,37 @@ describe('time extension (US-4.1, feature 010)', () => {
     });
   });
 
+  describe('speed of an extension (T047, SC-005)', () => {
+    it(
+      'AC-010-US4-01 the extension of a running attempt answers within 5 seconds and the attempt is not due for the auto-submit job until the new deadline (SC-005)',
+      async () => {
+        const assessment = await publish({ closeInSeconds: 5, durationMinutes: 30 });
+        const a = await cls.student('A');
+        const attempt = await createAttempt(prisma, {
+          enrollmentId: a.enrollment.id,
+          assessmentId: assessment.id,
+        });
+        // The due condition of `finalizeOverdue` (S4 of feature 007), for this attempt only.
+        const due = () =>
+          prisma.$queryRaw<{ id: string }[]>`
+            SELECT id FROM attempts
+             WHERE id = ${attempt.id}::uuid AND status = 'in_progress'
+               AND deadline_at < statement_timestamp()`;
+
+        const sentAt = Date.now();
+        const answer = await extend(assessment.id, a, 1);
+
+        expect(answer.status).toBe(201);
+        expect(Date.now() - sentAt).toBeLessThan(5000);
+        await pause(Math.max(0, attempt.deadline_at.getTime() - Date.now()) + 100);
+        expect(Date.now()).toBeGreaterThan(attempt.deadline_at.getTime());
+        await expect(due()).resolves.toEqual([]);
+        expect((await attemptOf(attempt.id)).status).toBe('in_progress');
+      },
+      LIMIT,
+    );
+  });
+
   describe('automatic submission at the old deadline (T067, AC-010-US4-20)', () => {
     it('AC-010-US4-20 without automatic, a submission before the deadline is unchanged and answers 200 submitted (manual submit)', async () => {
       const assessment = await publish();

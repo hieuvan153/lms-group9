@@ -149,6 +149,7 @@ describe('my assessments (US-4.1)', () => {
         attemptsUsed: 0,
         attemptsLeft: 3,
         state: 'open',
+        makeupUntil: null,
         inProgressAttempt: null,
         lastAttempt: null,
       });
