@@ -290,6 +290,29 @@ describe('replacing a published assessment (US-3.8, feature 006)', () => {
       expect(cancelRows[0]).toMatchObject({ entity_id: original.id, reason: 'Wrong key' });
     });
 
+    it('AC-006-US5-01 the replacement of a midterm copies the exam window: both times and the person who recorded it', async () => {
+      const approved = await scenario.assessmentIn('approved', {
+        window: { recordedBy: admin.user.id },
+      });
+      const original = await publishAssessment(prisma, {
+        assessmentId: approved.id,
+        publishedBy: scenario.responsible.user.id,
+      });
+      const before = await stored(original.id);
+      expect(before.window_starts_at).not.toBeNull();
+      expect(before.window_ends_at).not.toBeNull();
+      expect(before.window_recorded_by).toBe(admin.user.id);
+
+      const created = (await replace(original.id).expect(201)).body.data.assessment as {
+        id: string;
+      };
+
+      const copy = await stored(created.id);
+      expect(copy.window_starts_at).toEqual(before.window_starts_at);
+      expect(copy.window_ends_at).toEqual(before.window_ends_at);
+      expect(copy.window_recorded_by).toBe(admin.user.id);
+    });
+
     it('AC-006-US5-07 the replacement of a midterm cannot be published before its own approval (assessments_need_approval), and the original stays published', async () => {
       const approved = await scenario.assessmentIn('approved', {
         window: { recordedBy: admin.user.id },
