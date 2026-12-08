@@ -305,8 +305,10 @@ describe('ResultCorrectionService.correct (feature 010, T015)', () => {
     const foreignItem = { assessmentItemId: other.items[0].id, awardedMark: 1 };
     const ownChange = { assessmentItemId: s.assessment.items[2].id, awardedMark: 3 };
 
+    // One open request per attempt (uq_review_requests_open): both refusals use the same one.
+    const input = await reviewInput(s);
     for (const changes of [[foreignItem], [ownChange, foreignItem]]) {
-      const error = await refusal(correct(await reviewInput(s, { changes })));
+      const error = await refusal(correct({ ...input, changes }));
       expect(error).toBeInstanceOf(ApiError);
       expect(error).toMatchObject({ code: 'result_item_marks_valid' });
       expect((error as ApiError).getStatus()).toBe(409);
