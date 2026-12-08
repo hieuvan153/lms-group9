@@ -96,6 +96,35 @@ export async function openAssessment(page: Page, title: string): Promise<void> {
   await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
 }
 
+/**
+ * From the tab "Assessments": "Open" on the row with this title and this state (the badge text:
+ * Draft, Published, Cancelled, …). Two assessments can have one title, for example an original
+ * and its replacement, so `openAssessment` by the title alone would be ambiguous.
+ */
+export async function openAssessmentInState(
+  page: Page,
+  title: string,
+  state: string,
+): Promise<void> {
+  await page
+    .getByTestId('class-assessments-page')
+    .getByRole('row')
+    .filter({ has: page.getByText(title, { exact: true }) })
+    .filter({ has: page.getByText(state, { exact: true }) })
+    .getByRole('link', { name: `Open ${title}`, exact: true })
+    .click();
+  await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+}
+
+/** The id of the assessment of the open editor, from its address `/assessments/<id>/edit`. */
+export function editedAssessmentId(page: Page): string {
+  const match = /\/assessments\/([0-9a-f-]{36})\/edit$/.exec(new URL(page.url()).pathname);
+  if (!match) {
+    throw new Error(`Not on the editor of an assessment: ${page.url()}`);
+  }
+  return match[1];
+}
+
 /** From the tab "Assessments": "New assessment" with these settings, then "Create draft". */
 export async function createAssessment(page: Page, s: Settings): Promise<void> {
   await page.getByRole('button', { name: 'New assessment' }).click();
