@@ -207,4 +207,87 @@ describe('ResultItemList', () => {
       ).toBeInTheDocument();
     });
   });
+
+  describe('multiple answers', () => {
+    // Four options, the 2nd and 3rd are correct; the student ticked the 1st and the 2nd.
+    const multipleItem: ResultItem = {
+      assessmentItemId: 'item-5',
+      position: 1,
+      maxMark: 3,
+      questionType: 'multiple_choice',
+      prompt: 'Which of these are Scrum events?',
+      options: [
+        { position: 1, content: 'Gantt review' },
+        { position: 2, content: 'Sprint planning' },
+        { position: 3, content: 'Daily scrum' },
+        { position: 4, content: 'Change board' },
+      ],
+      response: { selectedPosition: null, textAnswer: null, selectedPositions: [1, 2] },
+      awardedMark: 0,
+      correctPosition: null,
+      correctPositions: [2, 3],
+      acceptedAnswers: [],
+      feedback: null,
+      markingVersionNo: 1,
+    };
+
+    it('AC-009-US1-10 lecturer: check boxes, every ticked option checked, every correct option marked', () => {
+      renderWithProviders(<ResultItemList items={[multipleItem]} mode="lecturer" />);
+
+      expect(screen.queryAllByRole('radio')).toHaveLength(0);
+      expect(screen.getAllByRole('checkbox')).toHaveLength(4);
+      expect(screen.getByRole('checkbox', { name: 'Gantt review' })).toBeChecked();
+      expect(screen.getByRole('checkbox', { name: 'Sprint planning' })).toBeChecked();
+      expect(screen.getByRole('checkbox', { name: 'Daily scrum' })).not.toBeChecked();
+      expect(screen.getByRole('checkbox', { name: 'Change board' })).not.toBeChecked();
+      expect(screen.getAllByText('Correct')).toHaveLength(2);
+      const lines = keyLines();
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toMatch(/Sprint planning/);
+      expect(lines[0]).toMatch(/Daily scrum/);
+      expect(screen.getByText(/0 \/ 3/)).toBeInTheDocument();
+    });
+
+    it('AC-009-US1-10 an empty selection prints "No answer" and checks nothing', () => {
+      const none: ResultItem = {
+        ...multipleItem,
+        response: { selectedPosition: null, textAnswer: null, selectedPositions: [] },
+      };
+      renderWithProviders(<ResultItemList items={[none]} mode="lecturer" />);
+
+      expect(screen.getByText('No answer')).toBeInTheDocument();
+      for (const box of screen.getAllByRole('checkbox')) {
+        expect(box).not.toBeChecked();
+      }
+    });
+
+    it('AC-009-US5-10 student at level responses: check boxes with the ticked options, no key', () => {
+      const responses: ResultItem = {
+        assessmentItemId: multipleItem.assessmentItemId,
+        position: multipleItem.position,
+        maxMark: multipleItem.maxMark,
+        questionType: multipleItem.questionType,
+        prompt: multipleItem.prompt,
+        options: multipleItem.options,
+        response: multipleItem.response,
+      };
+      renderWithProviders(<ResultItemList items={[responses]} mode="student" level="responses" />);
+
+      expect(screen.getByRole('checkbox', { name: 'Gantt review' })).toBeChecked();
+      expect(screen.getByRole('checkbox', { name: 'Sprint planning' })).toBeChecked();
+      expect(screen.getByRole('checkbox', { name: 'Daily scrum' })).not.toBeChecked();
+      expect(screen.queryByText('Correct')).not.toBeInTheDocument();
+      expect(screen.queryByText(/Correct answer/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/\d \/ \d/)).not.toBeInTheDocument();
+    });
+
+    it('AC-009-US5-10 student at level answers: the correct options are marked', () => {
+      const answers: ResultItem = { ...multipleItem };
+      delete answers.markingVersionNo;
+      renderWithProviders(<ResultItemList items={[answers]} mode="student" level="answers" />);
+
+      expect(screen.getAllByText('Correct')).toHaveLength(2);
+      expect(keyLines()[0]).toMatch(/Sprint planning, Daily scrum/);
+    });
+  });
 });
