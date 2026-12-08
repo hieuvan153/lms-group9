@@ -134,14 +134,18 @@ describe('question banks (US-3.1, feature 005)', () => {
       const listed = await admin.get(`/api/question-banks?courseId=${course.id}`).expect(200);
       expect((listed.body.data as BankBody[]).map(({ name }) => name)).toEqual(['A', 'B']);
 
-      const all = await admin.get('/api/question-banks?limit=100').expect(200);
+      // The seeded bank, found by its course: the whole API run creates many courses, so a
+      // first page of all banks ordered by course code need not reach SE101.
+      const se101 = await prisma.courses.findFirstOrThrow({ where: { code: 'SE101' } });
+      const all = await admin.get(`/api/question-banks?courseId=${se101.id}`).expect(200);
       expect(all.body.data).toContainEqual(
         expect.objectContaining({
           name: 'SE101 question bank',
           course: expect.objectContaining({ code: 'SE101' }),
         }),
       );
-      expect(all.body.meta.total).toBeGreaterThanOrEqual(3);
+      const every = await admin.get('/api/question-banks?limit=100').expect(200);
+      expect(every.body.meta.total).toBeGreaterThanOrEqual(3);
     });
   });
 
