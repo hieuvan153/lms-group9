@@ -223,7 +223,7 @@ General
 - **SC-004**: A lecturer finds the mark and the answers of a given student for a given assessment in under 1 minute.
 - **SC-005**: The export of a class of 30 students and 5 assessments is downloaded in under 5 seconds, opens in Excel without a warning, and has exactly 30 data rows.
 - **SC-006**: For the seeded class, average, highest and lowest score on the page equal a hand calculation.
-- **SC-007**: In every tested case, a student sees a correct answer or a mark per question only after the answers were released, and their own responses only after the responses were released.
+- **SC-007**: In every tested case, a student sees a correct answer or a mark per question only after the answers were released, and their own responses only after the responses or the answers were released (a key without its question means nothing; data-model.md section 5) (plan review of 9 Dec 2026).
 
 ## Assumptions
 
