@@ -1,0 +1,264 @@
+import { Injectable } from '@nestjs/common';
+import { notAllowed, ruleRefused } from '../common/api-error.js';
+import type { Page } from '../common/pagination.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
+import { ClassPolicy, type PolicyUser } from '../policy/class-policy.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import type { ListResultsDto } from './dto/list-results.dto.js';
+import { attemptRows, figures, overview, selectedAttemptIds } from './result-queries.js';
+import { lockAssessmentResults } from './result-locks.js';
+import {
+  toAttemptRow,
+  toLecturerItem,
+  toNumber,
+  toOverview,
+  toResultSummary,
+  type VersionInput,
+} from './result-views.js';
+
+/** The policy user plus the address of the request, for the audit row. */
+export interface ResultsActor extends PolicyUser {
+  ip?: string | null;
+}
+
+export interface PublishOutcome {
+  publishedCount: number;
+  publishedAt: string | null;
+}
+
+/** Transaction limit of a publication: it may wait for the results lock behind a regrading. */
+const PUBLISH_TRANSACTION_MS = 30_000;
+
+const questionVersionInclude = {
+  question_options: { orderBy: { position: 'asc' as const } },
+  question_accepted_answers: true,
+};
+
+/** Reading and publishing results (feature 009, plan.md D2 to D5). */
+@Injectable()
+export class ResultsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly classes: ClassPolicy,
+    private readonly notifications: NotificationsService,
+  ) {}
+
+  /** A lecturer of the class, responsible or supporting; everyone else is not allowed. */
+  private async requireLecturer(classId: string | undefined, actor: PolicyUser) {
+    const role = classId ? await this.classes.classRoleOf(actor, classId) : null;
+    if (role !== 'responsible' && role !== 'supporting') throw notAllowed();
+  }
+
+  private async classOfAssessment(assessmentId: string): Promise<string | undefined> {
+    const row = await this.prisma.assessments.findUnique({
+      where: { id: assessmentId },
+      select: { class_id: true },
+    });
+    return row?.class_id;
+  }
+
+  /** One entry per published (or later cancelled) assessment of the class, newest first. */
+  async listForClass(classId: string, actor: PolicyUser) {
+    await this.requireLecturer(classId, actor);
+    const rows = await overview(this.prisma, classId);
+    const withFigures = await Promise.all(
+      rows.map(async (row) => toOverview(row, await figures(this.prisma, row.assessment_id))),
+    );
+    return withFigures;
+  }
+
+  /** The attempts of one assessment, a page at a time, with the attempt that counts marked. */
+  async listForAssessment(
+    assessmentId: string,
+    actor: PolicyUser,
+    query: Pick<ListResultsDto, 'page' | 'limit'>,
+  ): Promise<Page<ReturnType<typeof toAttemptRow>>> {
+    await this.requireLecturer(await this.classOfAssessment(assessmentId), actor);
+    const [{ rows, total }, selected] = await Promise.all([
+      attemptRows(this.prisma, assessmentId, query),
+      selectedAttemptIds(this.prisma, assessmentId),
+    ]);
+    const counting = new Set(selected);
+    return {
+      items: rows.map((row) => toAttemptRow(row, counting)),
+      total,
+      page: query.page,
+      limit: query.limit,
+    };
+  }
+
+  /** One attempt with its versions and, for the current version, every question (plan.md D5). */
+  async getAttemptResult(attemptId: string, actor: PolicyUser) {
+    const attempt = await this.prisma.attempts.findUnique({
+      where: { id: attemptId },
+      include: {
+        assessments: { select: { id: true, title: true, class_id: true } },
+        enrollments: { include: { student_profiles: { include: { users: true } } } },
+      },
+    });
+    await this.requireLecturer(attempt?.assessments.class_id, actor);
+    if (!attempt) throw notAllowed();
+
+    const [versions, items, responses, selected, replacing] = await Promise.all([
+      this.prisma.results.findMany({
+        where: { attempt_id: attemptId },
+        orderBy: { version_no: 'desc' },
+        include: { users_results_created_byTousers: { select: { full_name: true } } },
+      }),
+      this.prisma.assessment_items.findMany({
+        where: { assessment_id: attempt.assessment_id },
+        orderBy: { position: 'asc' },
+        include: { question_versions: { include: questionVersionInclude } },
+      }),
+      this.prisma.responses.findMany({
+        where: { attempt_id: attemptId },
+        include: { response_options: true },
+      }),
+      selectedAttemptIds(this.prisma, attempt.assessment_id),
+      this.prisma.exception_attempts.count({
+        where: {
+          attempt_id: attemptId,
+          assessment_exceptions: { exception_type: 'extra_attempt' },
+        },
+      }),
+    ]);
+    const current = versions[0];
+    const marks = current
+      ? await this.prisma.result_item_marks.findMany({
+          where: { result_id: current.id },
+          include: { question_versions: { include: questionVersionInclude } },
+        })
+      : [];
+    const markOf = new Map(marks.map((mark) => [mark.assessment_item_id, mark]));
+    const responseOf = new Map(responses.map((row) => [row.assessment_item_id, row]));
+    const student = attempt.enrollments.student_profiles;
+    const replaced = replacing > 0;
+    const cancelled = attempt.status === 'cancelled';
+
+    return {
+      attemptId: attempt.id,
+      attemptNo: attempt.attempt_no,
+      attemptStatus: attempt.status,
+      startedAt: attempt.started_at,
+      finalizedAt: attempt.finalized_at,
+      student: {
+        id: student.user_id,
+        studentCode: student.student_code,
+        fullName: student.users.full_name,
+      },
+      assessment: {
+        id: attempt.assessments.id,
+        title: attempt.assessments.title,
+        classId: attempt.assessments.class_id,
+      },
+      maxTotal: items.reduce((sum, item) => sum + (toNumber(item.max_mark) ?? 0), 0),
+      counts: !cancelled && !replaced && selected.includes(attempt.id),
+      replaced,
+      versions: versions.map((version) =>
+        toResultSummary({
+          ...version,
+          created_by_name: version.users_results_created_byTousers?.full_name ?? null,
+        }),
+      ),
+      items: items.map((item) => {
+        const mark = markOf.get(item.id);
+        return toLecturerItem({
+          item,
+          delivered: item.question_versions as VersionInput,
+          // Without a result there is no marking version: the key of the delivered one is shown.
+          marking: (mark?.question_versions ?? item.question_versions) as VersionInput,
+          response: responseOf.get(item.id),
+          awardedMark: mark?.awarded_mark ?? null,
+        });
+      }),
+    };
+  }
+
+  /**
+   * Publishes the current, unpublished result of every submitted attempt of the assessment, in
+   * one transaction with its notification and its audit row (plan.md D4). The lock order is the
+   * one of specs/010 "Lock order": class row, assessment row, the results lock, the attempts.
+   */
+  async publish(assessmentId: string, actor: ResultsActor): Promise<PublishOutcome> {
+    const classId = await this.classOfAssessment(assessmentId);
+    // The early answer; the check that decides is repeated inside the transaction.
+    if (!classId || !(await this.classes.isResponsibleLecturer(actor, classId))) {
+      throw notAllowed();
+    }
+    return this.prisma.$transaction((tx) => this.publishIn(tx, assessmentId, classId, actor), {
+      timeout: PUBLISH_TRANSACTION_MS,
+    });
+  }
+
+  private async publishIn(
+    tx: Prisma.TransactionClient,
+    assessmentId: string,
+    classId: string,
+    actor: ResultsActor,
+  ): Promise<PublishOutcome> {
+    const [klass] = await tx.$queryRaw<{ status: string }[]>`
+      SELECT status::text AS status FROM classes WHERE id = ${classId}::uuid FOR SHARE`;
+    if (!(await this.classes.isResponsibleLecturer(actor, classId))) throw notAllowed();
+    const [assessment] = await tx.$queryRaw<{ id: string; title: string; status: string }[]>`
+      SELECT id, title, status::text AS status FROM assessments
+       WHERE id = ${assessmentId}::uuid FOR SHARE`;
+    if (assessment.status !== 'published') {
+      throw ruleRefused(
+        'assessment_not_published',
+        'Only the results of a published assessment can be published.',
+      );
+    }
+    if (klass.status === 'closed') {
+      throw ruleRefused('class_closed', 'The class is closed. It is read-only.');
+    }
+    await lockAssessmentResults(tx, assessment.id);
+
+    // A cancellation of an attempt that commits first leaves it out; one that comes later waits.
+    const locked = await tx.$queryRaw<{ id: string }[]>`
+      SELECT t.id FROM attempts t
+       WHERE t.assessment_id = ${assessment.id}::uuid AND t.status IN ('submitted', 'auto_submitted')
+       ORDER BY t.id
+         FOR SHARE`;
+    const published = locked.length
+      ? await tx.$queryRaw<{ id: string; attempt_id: string; published_at: Date }[]>`
+          UPDATE results r SET published_by = ${actor.id}::uuid
+           WHERE r.published_at IS NULL
+             AND r.attempt_id = ANY(${locked.map((row) => row.id)}::uuid[])
+             AND NOT EXISTS (SELECT 1 FROM results n
+                              WHERE n.attempt_id = r.attempt_id AND n.version_no > r.version_no)
+          RETURNING r.id, r.attempt_id, r.published_at`
+      : [];
+    if (!published.length) return { publishedCount: 0, publishedAt: null };
+
+    const owners = await tx.attempts.findMany({
+      where: { id: { in: published.map((row) => row.attempt_id) } },
+      select: { enrollments: { select: { student_id: true } } },
+    });
+    await this.notifications.notify(
+      tx,
+      {
+        eventType: 'result_published',
+        entityType: 'assessment',
+        entityId: assessment.id,
+        payload: { title: assessment.title, classId },
+        actorId: actor.id,
+      },
+      owners.map((owner) => owner.enrollments.student_id),
+    );
+    await tx.audit_logs.create({
+      data: {
+        actor_id: actor.id,
+        action: 'result.publish',
+        entity_type: 'assessment',
+        entity_id: assessment.id,
+        new_data: { results_published: published.length },
+        ip_address: actor.ip ?? null,
+      },
+    });
+    return {
+      publishedCount: published.length,
+      publishedAt: published[0].published_at.toISOString(),
+    };
+  }
+}

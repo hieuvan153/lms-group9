@@ -71,4 +71,48 @@ describe('ResultsService.publish', () => {
       }),
     ).resolves.toBe(30);
   }, 120_000);
+
+  it('AC-009-US2-01 AC-009-US2-03 a failure of the audit insert leaves nothing published and nobody notified', async () => {
+    const admin = await createUser(prisma, { roles: ['ADMIN'] });
+    const lecturer = await createUser(prisma, { roles: ['LECTURER'], grantedBy: admin.id });
+    const klass = await createClass(prisma, {
+      status: 'active',
+      createdBy: admin.id,
+      responsibleLecturerId: lecturer.id,
+    });
+    const assessment = await createPublishedAssessment(prisma, { classId: klass.id });
+    const student = await createUser(prisma, { roles: ['STUDENT'], grantedBy: admin.id });
+    const enrollment = await createEnrollment(prisma, {
+      classId: klass.id,
+      studentId: student.id,
+      approvedBy: admin.id,
+    });
+    const attempt = await createSubmittedAttempt(prisma, {
+      assessmentId: assessment.id,
+      enrollmentId: enrollment.id,
+    });
+    await createResult(prisma, { attemptId: attempt.id, marksByPosition: [2, 1, 0] });
+
+    // The column `ip_address` is an inet: this address makes the audit insert fail, after the
+    // update and the notification have been written inside the transaction.
+    await expect(
+      service.publish(assessment.id, {
+        id: lecturer.id,
+        roles: ['LECTURER'],
+        ip: 'not an address',
+      }),
+    ).rejects.toThrow();
+
+    await expect(
+      prisma.results.count({ where: { attempt_id: attempt.id, published_at: { not: null } } }),
+    ).resolves.toBe(0);
+    await expect(
+      prisma.notification_events.count({
+        where: { entity_id: assessment.id, event_type: 'result_published' },
+      }),
+    ).resolves.toBe(0);
+    await expect(
+      prisma.audit_logs.count({ where: { entity_id: assessment.id, action: 'result.publish' } }),
+    ).resolves.toBe(0);
+  });
 });
