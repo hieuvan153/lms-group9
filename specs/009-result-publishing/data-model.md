@@ -98,7 +98,7 @@ One event per publication that published at least one result: `event_type` `resu
 | View | Columns | Used by |
 |---|---|---|
 | `v_current_results` | all of `results`, latest version per attempt | lecturer's list and figures |
-| `v_published_results` | all of `results`, latest published version per attempt | everything a student sees; "published: version n" for the lecturer |
+| `v_published_results` | all of `results`, latest published version per attempt | everything a student sees, except the history of the published versions, which is read from `results` with `published_at IS NOT NULL` (plan.md D3) (plan review of 9 Dec 2026, second round); "published: version n" for the lecturer |
 | `v_assessment_totals` | `assessment_id`, `item_count`, `max_total` | maximum of an assessment |
 | `v_assessment_scores` | `enrollment_id`, `assessment_id`, `attempt_id`, `selected_marks`, `policy` | lecturer: which attempt counts; figures (current versions) |
 | `v_published_assessment_scores` | same columns | student: which attempt counts; the export (published versions only) |
