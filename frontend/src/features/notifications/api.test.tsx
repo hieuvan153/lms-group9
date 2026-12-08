@@ -110,6 +110,31 @@ describe('notifications api hooks', () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: notificationKeys.all });
   });
 
+  it('AC-011-US1-04 marking a notification as read also reloads the unread count of the bell', async () => {
+    let count = 3;
+    vi.mocked(http.get).mockImplementation(((url: string) =>
+      url === '/notifications/unread-count'
+        ? Promise.resolve({ data: { count } })
+        : Promise.resolve({ data: [], meta: { total: 0, page: 1, limit: 20 } })) as never);
+    vi.mocked(http.post).mockImplementation((() => {
+      count -= 1;
+      return Promise.resolve({ data: { id: 'n-1', readAt: '2026-12-10T10:00:00.000Z' } });
+    }) as never);
+
+    const { result } = renderHook(
+      () => ({ unread: useUnreadCount(), list: useNotifications(1, false), mark: useMarkRead() }),
+      { wrapper: createWrapper(client) },
+    );
+    await waitFor(() => expect(result.current.unread.data).toEqual({ count: 3 }));
+    await waitFor(() => expect(result.current.list.data).toBeDefined());
+
+    await act(async () => {
+      await result.current.mark.mutateAsync('n-1');
+    });
+
+    await waitFor(() => expect(result.current.unread.data).toEqual({ count: 2 }));
+  });
+
   it('AC-011-US3-01 AC-011-US3-02 announcements hooks call class endpoints and invalidate after posting', async () => {
     vi.mocked(http.get).mockResolvedValue({
       data: [],

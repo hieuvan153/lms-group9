@@ -101,4 +101,13 @@ describe('PostAnnouncementDialog', () => {
     expect(postButton).toBeDisabled();
     expect(mutateAsync).not.toHaveBeenCalled();
   });
+
+  it('AC-011-US3-05 title and message inputs have no maxLength, so pasted text is kept and the reason is shown', () => {
+    renderWithProviders(
+      <PostAnnouncementDialog open classId="class-1" onClose={vi.fn()} />,
+    );
+
+    expect(screen.getByLabelText('Title')).not.toHaveAttribute('maxlength');
+    expect(screen.getByLabelText('Message')).not.toHaveAttribute('maxlength');
+  });
 });
