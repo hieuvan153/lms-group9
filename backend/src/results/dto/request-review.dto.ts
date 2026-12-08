@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsString, IsUUID, Length, ValidateIf } from 'class-validator';
+import { lowerCase } from '../../common/lower-case.js';
 import { trim } from './trim.js';
 
 const present = (_object: unknown, value: unknown) => value !== undefined;
@@ -12,6 +13,7 @@ export class RequestReviewDto {
   reason!: string;
 
   @ValidateIf(present)
+  @Transform(lowerCase)
   @IsUUID()
   assessmentItemId?: string;
 }

@@ -15,6 +15,7 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
+import { lowerCase } from '../../common/lower-case.js';
 import { trim } from './trim.js';
 
 export const REVIEW_DECISIONS = ['accepted', 'rejected'] as const;
@@ -25,6 +26,7 @@ const MAX_MARK = 9999.99;
 const MAX_VERSION_NO = 32_767;
 
 export class ItemMarkDto {
+  @Transform(lowerCase)
   @IsUUID()
   assessmentItemId!: string;
 

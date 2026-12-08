@@ -13,6 +13,7 @@ import {
   ValidateBy,
   ValidateIf,
 } from 'class-validator';
+import { lowerCase } from '../../common/lower-case.js';
 import { RULE_MESSAGES } from '../../prisma/rule-messages.js';
 
 export const EXCEPTION_TYPES = ['time_extension', 'extra_attempt', 'cancellation'] as const;
@@ -115,6 +116,7 @@ export class RecordExceptionDto {
   effectiveUntil?: string;
 
   @Field(['cancellation'], ['extra_attempt', 'cancellation'], 'attemptId')
+  @Transform(lowerCase)
   @IsUUID()
   attemptId?: string;
 }

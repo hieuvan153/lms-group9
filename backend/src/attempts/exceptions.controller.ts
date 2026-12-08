@@ -1,13 +1,14 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { CurrentUser, Roles } from '../auth/decorators.js';
 import { notAllowed } from '../common/api-error.js';
+import { lowerCasePipe } from '../common/lower-case.js';
 import { ListExceptionsDto } from './dto/list-exceptions.dto.js';
 import { RecordExceptionDto } from './dto/record-exception.dto.js';
 import { ExceptionsService } from './exceptions.service.js';
 
-/** An id that is not a UUID answers 403, as an unknown assessment does. */
+/** An id that is not a UUID answers 403, as an unknown assessment does; upper case enters as lower. */
 const Id = (name: string) =>
-  Param(name, new ParseUUIDPipe({ exceptionFactory: () => notAllowed() }));
+  Param(name, new ParseUUIDPipe({ exceptionFactory: () => notAllowed() }), lowerCasePipe);
 
 /**
  * `ExceptionsController` of contracts/api.md. The role is checked here; whether the caller is a
