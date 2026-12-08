@@ -199,6 +199,31 @@ describe('regrading and the operations that run at the same moment (US-5.9, feat
       ]);
     }, 60_000);
 
+    it('AC-010-US3-02 a regrading while a submitted attempt has no result yet: 201, the graded attempt gets version 2 and the ungraded one is left to the grading, which uses the corrected key (attempt not graded yet)', async () => {
+      const f = await build();
+      const graded = await gradedAttempt(prisma, cls, f.assessment, {
+        marks: [2, 0, 0],
+        answers: [{ position: 3, text: 'stand up' }],
+      });
+      const waiting = await ungraded(f.assessment.id);
+
+      const response = await regrade(f.assessment.id, regradeBody(f.items[2].id, f.fillV2.id));
+
+      expect(response.status).toBe(201);
+      expect(response.body.data).toMatchObject({ resultsCreated: 1, totalsChanged: 1 });
+      const gradedRows = await versionsOf(prisma, graded.attemptId);
+      expect(gradedRows.map((row) => row.version_no)).toEqual([1, 2]);
+      expect(gradedRows[1]).toMatchObject({ basis: 'regrade' });
+      await expect(decisionCount(f.assessment.id)).resolves.toBe(1);
+      await expect(versionsOf(prisma, waiting.attemptId)).resolves.toEqual([]);
+
+      await expect(grading.grade(waiting.attemptId)).resolves.toBe('graded');
+      const [first] = await versionsOf(prisma, waiting.attemptId);
+      expect(first).toMatchObject({ version_no: 1, basis: 'auto' });
+      expect(first.result_item_marks[2]).toMatchObject({ marking_version_id: f.fillV2.id });
+      expect(first.result_item_marks[2].awarded_mark.toNumber()).toBe(2);
+    }, 60_000);
+
     it('AC-010-US3-04 the save of an answer to the regraded item in an attempt in progress is not held up by the locks of a regrading (save not held up)', async () => {
       const f = await build();
       const student = await cls.student();
