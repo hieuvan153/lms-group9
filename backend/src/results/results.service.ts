@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { notAllowed, ruleRefused } from '../common/api-error.js';
 import type { Page } from '../common/pagination.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import { Prisma } from '../generated/prisma/client.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { ClassPolicy, type PolicyUser } from '../policy/class-policy.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -20,7 +20,6 @@ import {
   toAttemptRow,
   toLecturerItem,
   toMyResultSummary,
-  toNumber,
   toOverview,
   toResultSummary,
   toStudentDetail,
@@ -193,7 +192,9 @@ export class ResultsService {
         title: attempt.assessments.title,
         classId: attempt.assessments.class_id,
       },
-      maxTotal: items.reduce((sum, item) => sum + (toNumber(item.max_mark) ?? 0), 0),
+      maxTotal: items
+        .reduce((sum, item) => sum.add(item.max_mark), new Prisma.Decimal(0))
+        .toNumber(),
       counts: !cancelled && !replaced && selected.includes(attempt.id),
       replaced,
       versions: versions.map((version) =>
@@ -282,7 +283,7 @@ export class ResultsService {
   ): Promise<PublishOutcome> {
     const [klass] = await tx.$queryRaw<{ status: string }[]>`
       SELECT status::text AS status FROM classes WHERE id = ${classId}::uuid FOR SHARE`;
-    if (!(await this.classes.isResponsibleLecturer(actor, classId))) throw notAllowed();
+    if (!(await this.classes.isResponsibleLecturer(actor, classId, tx))) throw notAllowed();
     const [assessment] = await tx.$queryRaw<{ id: string; title: string; status: string }[]>`
       SELECT id, title, status::text AS status FROM assessments
        WHERE id = ${assessmentId}::uuid FOR SHARE`;

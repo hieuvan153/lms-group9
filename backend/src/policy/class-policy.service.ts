@@ -10,9 +10,15 @@
  * 3. Answer 404 only to a caller who would be allowed to see the resource.
  */
 import { Injectable } from '@nestjs/common';
-import type { publication_status, teaching_role } from '../generated/prisma/client.js';
+import type { Prisma, publication_status, teaching_role } from '../generated/prisma/client.js';
 import { DbClock } from '../prisma/db-clock.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+
+/**
+ * The client of a read: the root client by default, the transaction client inside a
+ * transaction, so that the read does not borrow a second connection from the pool.
+ */
+export type PolicyClient = Pick<Prisma.TransactionClient, 'teaching_assignments' | 'enrollments'>;
 
 export interface PolicyUser {
   id: string;
@@ -44,30 +50,45 @@ export class ClassPolicy {
     return row !== null;
   }
 
-  async hasActiveEnrollment(userId: string, classId: string): Promise<boolean> {
-    const row = await this.prisma.enrollments.findFirst({
+  async hasActiveEnrollment(
+    userId: string,
+    classId: string,
+    client: PolicyClient = this.prisma,
+  ): Promise<boolean> {
+    const row = await client.enrollments.findFirst({
       where: { student_id: userId, class_id: classId, status: 'active' },
       select: { id: true },
     });
     return row !== null;
   }
 
-  async classRoleOf(user: PolicyUser, classId: string): Promise<ClassRole | null> {
+  async classRoleOf(
+    user: PolicyUser,
+    classId: string,
+    client: PolicyClient = this.prisma,
+  ): Promise<ClassRole | null> {
     if (user.roles.includes('LECTURER')) {
-      const assignment = await this.prisma.teaching_assignments.findFirst({
+      const assignment = await client.teaching_assignments.findFirst({
         where: { lecturer_id: user.id, class_id: classId, valid_to: null },
         select: { teaching_role: true },
       });
       if (assignment) return assignment.teaching_role;
     }
-    if (user.roles.includes('STUDENT') && (await this.hasActiveEnrollment(user.id, classId))) {
+    if (
+      user.roles.includes('STUDENT') &&
+      (await this.hasActiveEnrollment(user.id, classId, client))
+    ) {
       return 'student';
     }
     return null;
   }
 
-  async isResponsibleLecturer(user: PolicyUser, classId: string): Promise<boolean> {
-    return (await this.classRoleOf(user, classId)) === 'responsible';
+  async isResponsibleLecturer(
+    user: PolicyUser,
+    classId: string,
+    client: PolicyClient = this.prisma,
+  ): Promise<boolean> {
+    return (await this.classRoleOf(user, classId, client)) === 'responsible';
   }
 
   async canManageRoster(user: PolicyUser, classId: string): Promise<boolean> {

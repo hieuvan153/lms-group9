@@ -83,7 +83,7 @@ export class AssessmentReleaseService {
   ): Promise<ReleaseState> {
     const [klass] = await tx.$queryRaw<{ status: string }[]>`
       SELECT status::text AS status FROM classes WHERE id = ${classId}::uuid FOR SHARE`;
-    if (!(await this.classes.isResponsibleLecturer(actor, classId))) throw notAllowed();
+    if (!(await this.classes.isResponsibleLecturer(actor, classId, tx))) throw notAllowed();
     const [row] = await tx.$queryRaw<LockedAssessment[]>`
       SELECT status::text AS status, responses_released_at, answers_released_at
         FROM assessments WHERE id = ${assessmentId}::uuid FOR NO KEY UPDATE`;
