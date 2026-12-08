@@ -188,7 +188,7 @@ With two backend developers: one takes stories 1 to 3 (module `results`), the ot
 - [x] T055 [P] SC-003 check in `backend/test/results/review-decisions.api-spec.ts` and `regrades.api-spec.ts`: after a review correction followed by a regrading, versions 1, 2 and 3 of the attempt are all readable through the lecturer's attempt view with their totals and reasons, and versions 1 and 2 are byte-for-byte what they were (compared with a snapshot taken before) → verify: passes
 - [ ] T056 [P] Check the new pages and dialogs in Chrome, Edge and Firefox on a laptop screen (NFR8): long reasons wrap; date-time fields of the make-up window work in all three → verify: no layout defect; findings filed as bugs
 - [ ] T057 Run quickstart.md parts A to F on a freshly seeded system (seed reloaded before A, C, E and F), with features 011 and 012 installed when they exist → verify: results as written; deviations filed as bugs
-- [ ] T058 Run `npm run lint && npm run typecheck && npm test && npm run test:api` in `backend/` and `npm run lint && npm run typecheck && npm test && npm run build` in `frontend/` (`npm test` is the Vitest script that feature 001 adds) → verify: all green; coverage of the new `*.service.ts` files in `src/results/` and `src/attempts/` is at least 80% of statements
+- [x] T058 Run `npm run lint && npm run typecheck && npm test && npm run test:api` in `backend/` and `npm run lint && npm run typecheck && npm test && npm run build` in `frontend/` (`npm test` is the Vitest script that feature 001 adds) → verify: all green; coverage of the new `*.service.ts` files in `src/results/` and `src/attempts/` is at least 80% of statements
 
 ---
 
