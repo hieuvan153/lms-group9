@@ -471,6 +471,50 @@ describe('what a student sees of a published result (US-5.6, US-5.4, feature 009
     });
   });
 
+  describe('a correction that is not published, at the level answers (AC-009-US3-05, plan.md D6)', () => {
+    let target: Fixture;
+    let correction: { id: string };
+
+    beforeAll(async () => {
+      target = await fixture({ responses: true, answers: true });
+      // Version 2 marks the items differently from version 1 (0, 0, 2, 2) and is not published.
+      correction = await createResult(prisma, {
+        attemptId: target.attemptId,
+        marksByPosition: [2, 2, 2, 0],
+        createdBy: cls.responsible.user.id,
+        changeReason: 'Answer key corrected',
+      });
+    }, 120_000);
+
+    const marksOf = (data: Detail) => data.items.map((item) => item.awardedMark);
+
+    it('AC-009-US3-05 the mark of every item and the key come from the published version 1, with the total and the history', async () => {
+      const data = await detailOf(target.student.session, target.attemptId);
+
+      expect(data).toMatchObject({
+        level: 'answers',
+        versionNo: 1,
+        totalMarks: 4,
+        corrected: false,
+      });
+      expect(marksOf(data)).toEqual([0, 0, 2, 2]);
+      expect(data.items[0]).toMatchObject({ correctPosition: 2 });
+      expect(data.history).toHaveLength(1);
+      expect(JSON.stringify(data)).not.toContain('Answer key corrected');
+    });
+
+    it('AC-009-US3-05 once version 2 is published the marks of the items are those of version 2', async () => {
+      await prisma.results.update({
+        where: { id: correction.id },
+        data: { published_by: cls.responsible.user.id },
+      });
+      const data = await detailOf(target.student.session, target.attemptId);
+
+      expect(data).toMatchObject({ versionNo: 2, totalMarks: 6, corrected: true });
+      expect(marksOf(data)).toEqual([2, 2, 2, 0]);
+    });
+  });
+
   describe('multiple answers (plan.md D12)', () => {
     it('AC-009-US5-10 level marks: the item has only the id, the position and the maximum', async () => {
       const data = await detailOf(none.student.session, none.attemptId);

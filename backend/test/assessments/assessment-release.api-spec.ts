@@ -324,4 +324,55 @@ describe('releasing the responses and the answers of an assessment (US-5.4, feat
     await expect(auditOf(assessment.id, 'responses')).resolves.toHaveLength(1);
     await expect(auditOf(assessment.id, 'answers')).resolves.toHaveLength(1);
   }, 30_000);
+  describe('the check inside the transaction decides (plan.md D8 step 2)', () => {
+    for (const which of ['responses', 'answers'] as const) {
+      it(`AC-009-US5-06 a change of the responsible lecturer that holds the class row first: the former lecturer cannot release the ${which}, and nothing is written`, async () => {
+        const own = await createResultsClass(app, prisma, admin);
+        const assessment = await practice(own);
+        // The change of the responsible lecturer of ClassesService locks the class row (FOR NO KEY UPDATE).
+        const held = await holdTransaction(prisma, async (tx) => {
+          await tx.$queryRaw`
+            SELECT id FROM classes WHERE id = ${own.klass.id}::uuid FOR NO KEY UPDATE`;
+          const at = new Date();
+          await tx.teaching_assignments.updateMany({
+            where: {
+              class_id: own.klass.id,
+              lecturer_id: { in: [own.responsible.user.id, own.supporting.user.id] },
+              valid_to: null,
+            },
+            data: { valid_to: at, end_reason: 'Replaced as responsible lecturer' },
+          });
+          await tx.teaching_assignments.create({
+            data: {
+              class_id: own.klass.id,
+              lecturer_id: own.supporting.user.id,
+              teaching_role: 'responsible',
+              assigned_by: admin.user.id,
+              valid_from: at,
+            },
+          });
+        });
+        // The early check, before the transaction, still sees the former lecturer as responsible.
+        const releasing = release(assessment.id, which, own.responsible.session).then((r) => r);
+        const outcome = await waitForLockWaiters(prisma, 1, 3000)
+          .then(
+            () => 'waiting' as const,
+            () => 'not waiting' as const,
+          )
+          .finally(() => held.commit());
+        const answer = await releasing;
+
+        expect(outcome).toBe('waiting');
+        expect(answer.status).toBe(403);
+        expect(codeOf(answer)).toBe('not_allowed');
+        await expect(stored(assessment.id)).resolves.toMatchObject({
+          responses_released_at: null,
+          responses_released_by: null,
+          answers_released_at: null,
+          answers_released_by: null,
+        });
+        await expect(auditOf(assessment.id)).resolves.toEqual([]);
+      }, 30_000);
+    }
+  });
 });

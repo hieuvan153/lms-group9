@@ -132,6 +132,42 @@ describe('publishing the results of an assessment (US-5.3, feature 009)', () => 
       expect(versionOf(f.d.attemptId)).toBeNull();
     });
 
+    it('AC-009-US2-01 AC-009-US2-02 an attempt submitted by the clock (auto_submitted) is published, notified and read by its student like a submitted one', async () => {
+      const [byHand, byClock] = [await cls.student(), await cls.student()];
+      // The assessment closes seconds after the start, so that the attempt can be auto-submitted.
+      const assessment = await cls.exam.publish({ closeInSeconds: 4 });
+      const manual = await submittedWithResult(prisma, {
+        assessmentId: assessment.id,
+        enrollmentId: byHand.enrollment.id,
+        marks: [2, 0, 0],
+      });
+      const automatic = await submittedWithResult(prisma, {
+        assessmentId: assessment.id,
+        enrollmentId: byClock.enrollment.id,
+        marks: [2, 2, 0],
+        status: 'auto_submitted',
+      });
+      expect(automatic.attempt.status).toBe('auto_submitted');
+
+      const response = await publish(assessment.id).expect(200);
+
+      expect(response.body.data).toMatchObject({ publishedCount: 2 });
+      for (const { attempt } of [manual, automatic]) {
+        const [row] = await resultsOf(attempt.id);
+        expect(row.published_at).not.toBeNull();
+      }
+      const notified = (await eventsOf(assessment.id)).flatMap((event) =>
+        event.notifications.map((n) => n.recipient_id),
+      );
+      expect(notified.sort()).toEqual([byHand.user.id, byClock.user.id].sort());
+      const own = await byClock.session.get('/api/me/results').expect(200);
+      expect(own.body.data).toHaveLength(1);
+      expect(own.body.data[0]).toMatchObject({
+        attemptId: automatic.attempt.id,
+        totalMarks: 4,
+      });
+    });
+
     it('AC-009-US2-02 writes one event result_published and one notification each for the students of a and b, with no mark', async () => {
       const f = await fourAttempts();
       await publish(f.assessment.id).expect(200);
@@ -356,6 +392,92 @@ describe('publishing the results of an assessment (US-5.3, feature 009)', () => 
       expect(events.flatMap((event) => event.notifications.map((n) => n.recipient_id))).toEqual([
         b.user.id,
       ]);
+    });
+  });
+  describe('the checks inside the transaction decide (plan.md D4 step 1, "Lock order" of feature 010)', () => {
+    /** A class of its own, with one published assessment and one submitted attempt with a result. */
+    const ownClassWithAttempt = async () => {
+      const own = await createResultsClass(app, prisma, admin);
+      const assessment = await own.exam.publish();
+      const student = await own.student();
+      const { attempt } = await submittedWithResult(prisma, {
+        assessmentId: assessment.id,
+        enrollmentId: student.enrollment.id,
+        marks: [2, 0, 0],
+      });
+      return { own, assessment, student, attemptId: attempt.id };
+    };
+    const nothingPublished = async (assessmentId: string, attemptId: string) => {
+      const [row] = await resultsOf(attemptId);
+      expect(row.published_at).toBeNull();
+      expect(row.published_by).toBeNull();
+      await expect(eventsOf(assessmentId)).resolves.toEqual([]);
+      await expect(auditOf(assessmentId)).resolves.toEqual([]);
+    };
+
+    it('AC-009-US2-01 a change of the responsible lecturer that holds the class row first: the former lecturer is refused, and nothing is published', async () => {
+      const f = await ownClassWithAttempt();
+      // The change of the responsible lecturer of ClassesService locks the class row (FOR NO KEY UPDATE).
+      const held = await holdTransaction(prisma, async (tx) => {
+        await tx.$queryRaw`
+          SELECT id FROM classes WHERE id = ${f.own.klass.id}::uuid FOR NO KEY UPDATE`;
+        const at = new Date();
+        await tx.teaching_assignments.updateMany({
+          where: {
+            class_id: f.own.klass.id,
+            lecturer_id: { in: [f.own.responsible.user.id, f.own.supporting.user.id] },
+            valid_to: null,
+          },
+          data: { valid_to: at, end_reason: 'Replaced as responsible lecturer' },
+        });
+        await tx.teaching_assignments.create({
+          data: {
+            class_id: f.own.klass.id,
+            lecturer_id: f.own.supporting.user.id,
+            teaching_role: 'responsible',
+            assigned_by: admin.user.id,
+            valid_from: at,
+          },
+        });
+      });
+      // The early check, before the transaction, still sees the former lecturer as responsible.
+      const publishing = publish(f.assessment.id, f.own.responsible.session).then((r) => r);
+      const outcome = await waitForLockWaiters(prisma, 1, 3000)
+        .then(
+          () => 'waiting' as const,
+          () => 'not waiting' as const,
+        )
+        .finally(() => held.commit());
+      const answer = await publishing;
+
+      expect(outcome).toBe('waiting');
+      expect(answer.status).toBe(403);
+      expect(codeOf(answer)).toBe('not_allowed');
+      await nothingPublished(f.assessment.id, f.attemptId);
+    });
+
+    it('AC-009-US2-10 a cancellation of the assessment that holds its row first: nothing is published, with the refusal assessment_not_published', async () => {
+      const f = await ownClassWithAttempt();
+      const held = await holdTransaction(
+        prisma,
+        (tx) =>
+          tx.$executeRaw`
+            UPDATE assessments SET status = 'cancelled' WHERE id = ${f.assessment.id}::uuid`,
+      );
+      const publishing = publish(f.assessment.id, f.own.responsible.session).then((r) => r);
+      const outcome = await waitForLockWaiters(prisma, 1, 3000)
+        .then(
+          () => 'waiting' as const,
+          () => 'not waiting' as const,
+        )
+        .finally(() => held.commit());
+      const answer = await publishing;
+
+      expect(outcome).toBe('waiting');
+      expect(answer.status).toBe(409);
+      expect(codeOf(answer)).toBe('assessment_not_published');
+      expect(answer.body.error.message).toBe(PUBLISH_MESSAGE);
+      await nothingPublished(f.assessment.id, f.attemptId);
     });
   });
 });

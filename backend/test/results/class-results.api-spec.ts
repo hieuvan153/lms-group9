@@ -3,7 +3,13 @@ import type { INestApplication } from '@nestjs/common';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { createTestApp } from '../helpers/app.js';
 import { loginAs, type SignedIn } from '../helpers/auth.js';
-import { createAssessment, createSubmittedAttempt } from '../helpers/factories.js';
+import {
+  createAssessment,
+  createAttempt,
+  createResult,
+  createSubmittedAttempt,
+  finalizeAttemptRow,
+} from '../helpers/factories.js';
 import {
   createResultsClass,
   submittedWithResult,
@@ -132,6 +138,36 @@ describe('class results and the results of one assessment (US-5.2, feature 009)'
           answersReleasedAt: null,
         });
       }
+    });
+
+    it('AC-009-US1-01 an attempt submitted by the clock (auto_submitted) is counted as submitted and by its result, like a submitted one', async () => {
+      const [byHand, byClock, ungraded] = [
+        await cls.student('D'),
+        await cls.student('E'),
+        await cls.student('F'),
+      ];
+      // The assessment closes seconds after the starts, so that attempts can be auto-submitted.
+      const assessment = await cls.exam.publish({ closeInSeconds: 4 });
+      await submittedWithResult(prisma, {
+        assessmentId: assessment.id,
+        enrollmentId: byHand.enrollment.id,
+        marks: [2, 2, 2],
+        publishedBy: cls.responsible.user.id,
+      });
+      const started = [byClock, ungraded].map((student) =>
+        createAttempt(prisma, { enrollmentId: student.enrollment.id, assessmentId: assessment.id }),
+      );
+      const [clockAttempt, ungradedAttempt] = await Promise.all(started);
+      await finalizeAttemptRow(prisma, { attemptId: clockAttempt.id, status: 'auto_submitted' });
+      await finalizeAttemptRow(prisma, { attemptId: ungradedAttempt.id, status: 'auto_submitted' });
+      await createResult(prisma, { attemptId: clockAttempt.id, marksByPosition: [2, 0, 0] });
+
+      const entries = await overview();
+
+      expect(entryOf(entries, assessment.id)).toMatchObject({
+        attempts: { submitted: 3, inProgress: 0, cancelled: 0 },
+        results: { published: 1, unpublished: 1, notGraded: 1 },
+      });
     });
 
     it('AC-009-US1-01 leaves a draft and an assessment cancelled as a draft out, and lists one cancelled after its publication with status cancelled', async () => {
