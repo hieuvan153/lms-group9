@@ -848,6 +848,161 @@ export async function createFinalizedAttempt(
   return { attempt, assessment };
 }
 
+/*
+ * Feature 009: submitted attempts with answers and results, built by direct inserts in the
+ * order the triggers need, so that a test does not depend on the endpoints of 007 and 008.
+ */
+
+/**
+ * One answer by item position (1-based) and, for the options, by option position (1-based) of
+ * the version delivered in the item: `optionPosition` (single choice, true/false),
+ * `optionPositions` (multiple answers) or `text` (fill in the blank).
+ */
+export type SubmittedAnswer =
+  | { position: number; optionPosition: number }
+  | { position: number; optionPositions: number[] }
+  | { position: number; text: string };
+
+/**
+ * Starts an attempt of the enrollment while the assessment window contains the database time,
+ * stores one response per given answer, then sets `status`: `submitted` (default),
+ * `auto_submitted` (waits for the deadline of the attempt) or `cancelled`; with `in_progress`
+ * it stops before that. A second attempt of the same enrollment needs the first one finalized
+ * and `max_attempts` of 2 or more.
+ */
+export async function createSubmittedAttempt(
+  db: Db,
+  options: {
+    assessmentId: string;
+    enrollmentId: string;
+    answers?: SubmittedAnswer[];
+    status?: 'in_progress' | 'submitted' | 'auto_submitted' | 'cancelled';
+  },
+) {
+  const attempt = await createAttempt(db, {
+    enrollmentId: options.enrollmentId,
+    assessmentId: options.assessmentId,
+  });
+  if (options.answers?.length) {
+    const items = await db.assessment_items.findMany({
+      where: { assessment_id: options.assessmentId },
+      include: {
+        question_versions: { include: { question_options: { orderBy: { position: 'asc' } } } },
+      },
+    });
+    for (const answer of options.answers) {
+      const item = items.find(({ position }) => position === answer.position);
+      if (!item) throw new Error(`The assessment has no item at position ${answer.position}.`);
+      const optionAt = (position: number) => {
+        const option = item.question_versions.question_options.find((o) => o.position === position);
+        if (!option)
+          throw new Error(`Item ${answer.position} has no option at position ${position}.`);
+        return option.id;
+      };
+      await createResponse(db, {
+        attemptId: attempt.id,
+        itemId: item.id,
+        answer:
+          'text' in answer
+            ? { textAnswer: answer.text }
+            : 'optionPositions' in answer
+              ? { selectedOptionIds: answer.optionPositions.map(optionAt) }
+              : { selectedOptionId: optionAt(answer.optionPosition) },
+      });
+    }
+  }
+  const status = options.status ?? 'submitted';
+  return status === 'in_progress'
+    ? attempt
+    : finalizeAttemptRow(db, { attemptId: attempt.id, status });
+}
+
+/** Runs `work` in a transaction when `db` is a client, or directly when it already is one. */
+function inTransaction<T>(db: Db, work: (tx: Db) => Promise<T>): Promise<T> {
+  const client = db as { $transaction?: (run: (tx: Db) => Promise<T>) => Promise<T> };
+  return client.$transaction ? client.$transaction(work) : work(db);
+}
+
+/**
+ * Inserts the next result version of an attempt with one `result_item_marks` row per item
+ * (`marking_version_id` = the delivered version of the item) and `total_marks` = their sum, in
+ * one transaction (the database checks them at COMMIT). `marksByPosition[0]` is the mark of the
+ * item at position 1. Version 1 has `basis` `auto` and no author; a later version defaults to
+ * `basis: 'manual'` and needs `createdBy` and `changeReason` (the bases `regrade` and `review`
+ * need rows of feature 010). With `publishedBy` the row is published afterwards (the trigger
+ * sets `published_at`).
+ */
+export async function createResult(
+  db: Db,
+  options: {
+    attemptId: string;
+    marksByPosition: number[];
+    basis?: 'auto' | 'manual';
+    changeReason?: string;
+    createdBy?: string;
+    publishedBy?: string;
+  },
+) {
+  const created = await inTransaction(db, async (tx) => {
+    const attempt = await tx.attempts.findUniqueOrThrow({
+      where: { id: options.attemptId },
+      select: { assessment_id: true },
+    });
+    const items = await tx.assessment_items.findMany({
+      where: { assessment_id: attempt.assessment_id },
+      orderBy: { position: 'asc' },
+    });
+    if (items.length !== options.marksByPosition.length) {
+      throw new Error(
+        `The assessment has ${items.length} items, not ${options.marksByPosition.length}.`,
+      );
+    }
+    const { _max } = await tx.results.aggregate({
+      where: { attempt_id: options.attemptId },
+      _max: { version_no: true },
+    });
+    const versionNo = (_max.version_no ?? 0) + 1;
+    if (versionNo > 1 && (!options.createdBy || !options.changeReason)) {
+      throw new Error('A result version after the first needs createdBy and changeReason.');
+    }
+    const total = options.marksByPosition.reduce((sum, mark) => sum + mark, 0);
+    const result = await tx.results.create({
+      data: {
+        attempt_id: options.attemptId,
+        version_no: versionNo,
+        status: 'graded',
+        total_marks: total,
+        basis: options.basis ?? (versionNo === 1 ? 'auto' : 'manual'),
+        change_reason: versionNo === 1 ? null : options.changeReason,
+        created_by: versionNo === 1 ? null : options.createdBy,
+      },
+    });
+    await tx.result_item_marks.createMany({
+      data: items.map((item, index) => ({
+        result_id: result.id,
+        assessment_item_id: item.id,
+        awarded_mark: options.marksByPosition[index],
+        marking_version_id: item.question_version_id,
+      })),
+    });
+    return result;
+  });
+  if (!options.publishedBy) return created;
+  return db.results.update({
+    where: { id: created.id },
+    data: { published_by: options.publishedBy },
+  });
+}
+
+/** Moves `open_at` and `close_at` of an assessment two days into the past (after its attempts exist). */
+export async function closeAssessmentWindow(db: Db, options: { assessmentId: string }) {
+  await db.$executeRaw`
+    UPDATE assessments
+       SET open_at = now() - interval '3 days', close_at = now() - interval '2 days'
+     WHERE id = ${options.assessmentId}::uuid`;
+  return db.assessments.findUniqueOrThrow({ where: { id: options.assessmentId } });
+}
+
 /** Feature 011: an announcement of a class, already published (`published_at` is the database's now). */
 export function createAnnouncement(
   db: Db,
