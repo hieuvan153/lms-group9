@@ -28,10 +28,11 @@ export interface MockClassInfo {
   myRole: 'responsible' | 'supporting' | 'student' | null;
 }
 
+/** One row per recipient, with its own id and its own read state (contract: read state is per user). */
 interface StoredMockNotification {
   base: Omit<Notification, 'readAt'>;
-  recipients: string[];
-  readAtByRecipient: Record<string, string | null>;
+  recipientId: string;
+  readAt: string | null;
 }
 
 const nowMs = Date.now();
@@ -41,6 +42,9 @@ const hoursOffset = (hours: number) => new Date(nowMs + hours * 3_600_000).toISO
 const SEED_CLASS_ID = 'class-se101-a';
 const SEED_CLASS_CODE = 'SE101-A';
 const ACTIVE_STUDENT_IDS = ['user-s1', 'user-s2'];
+// Events about one student's own attempt, review or exception reach that student only (S1 in the seed).
+const ENROLLMENT_ID_BY_STUDENT: Record<string, string> = { 'user-s1': 'enr-1', 'user-s2': 'enr-2' };
+const PERSONAL_TO_S1 = ['user-s1'] as const;
 
 function buildInitialAnnouncements(): Announcement[] {
   return [
@@ -55,16 +59,31 @@ function buildInitialAnnouncements(): Announcement[] {
   ];
 }
 
+/** S1 keeps the id of the event; every other recipient gets a row with an id of its own. */
+function recipientRowId(baseId: string, recipientId: string): string {
+  return recipientId === 'user-s1' ? baseId : `${baseId}--${recipientId}`;
+}
+
+function makeNotifRows(
+  base: Omit<Notification, 'readAt'>,
+  recipients: readonly string[],
+  unread: boolean,
+  readAtWhenRead: string,
+): StoredMockNotification[] {
+  return recipients.map((recipientId) => ({
+    base: { ...base, id: recipientRowId(base.id, recipientId) },
+    recipientId,
+    readAt: unread ? null : readAtWhenRead,
+  }));
+}
+
 function makeStudentNotif(
   base: Omit<Notification, 'readAt'>,
   unread: boolean,
   readAtWhenRead: string,
-): StoredMockNotification {
-  const readAtByRecipient: Record<string, string | null> = {};
-  for (const id of ACTIVE_STUDENT_IDS) {
-    readAtByRecipient[id] = unread ? null : readAtWhenRead;
-  }
-  return { base, recipients: [...ACTIVE_STUDENT_IDS], readAtByRecipient };
+  recipients: readonly string[] = ACTIVE_STUDENT_IDS,
+): StoredMockNotification[] {
+  return makeNotifRows(base, recipients, unread, readAtWhenRead);
 }
 
 function buildInitialNotifications(): StoredMockNotification[] {
@@ -72,7 +91,7 @@ function buildInitialNotifications(): StoredMockNotification[] {
   // GET /api/notifications/unread-count returns { count: 1 } for S1 (T067).
   // Every other kind of data-model.md section 3 starts read so all templates
   // can be previewed in dev:mock without changing the seed unread count.
-  return [
+  const rows: StoredMockNotification[][] = [
     makeStudentNotif(
       {
         id: 'notif-seed-ann-1',
@@ -181,8 +200,8 @@ function buildInitialNotifications(): StoredMockNotification[] {
       false,
       hoursOffset(-11),
     ),
-    {
-      base: {
+    makeNotifRows(
+      {
         id: 'notif-seed-enr-chg',
         kind: 'event',
         eventType: 'assessment_change',
@@ -202,9 +221,10 @@ function buildInitialNotifications(): StoredMockNotification[] {
         },
         createdAt: hoursOffset(-14),
       },
-      recipients: ['user-l1'],
-      readAtByRecipient: { 'user-l1': hoursOffset(-13) },
-    },
+      ['user-l1'],
+      false,
+      hoursOffset(-13),
+    ),
     makeStudentNotif(
       {
         id: 'notif-seed-sub-man',
@@ -226,6 +246,7 @@ function buildInitialNotifications(): StoredMockNotification[] {
       },
       false,
       hoursOffset(-15),
+      PERSONAL_TO_S1,
     ),
     makeStudentNotif(
       {
@@ -264,6 +285,7 @@ function buildInitialNotifications(): StoredMockNotification[] {
       },
       false,
       hoursOffset(-19),
+      PERSONAL_TO_S1,
     ),
     makeStudentNotif(
       {
@@ -285,6 +307,7 @@ function buildInitialNotifications(): StoredMockNotification[] {
       },
       false,
       hoursOffset(-21),
+      PERSONAL_TO_S1,
     ),
     makeStudentNotif(
       {
@@ -307,6 +330,7 @@ function buildInitialNotifications(): StoredMockNotification[] {
       },
       false,
       hoursOffset(-23),
+      PERSONAL_TO_S1,
     ),
     makeStudentNotif(
       {
@@ -330,6 +354,7 @@ function buildInitialNotifications(): StoredMockNotification[] {
       hoursOffset(-25),
     ),
   ];
+  return rows.flat();
 }
 
 let mockAnnouncements: Announcement[] = buildInitialAnnouncements();
@@ -343,7 +368,7 @@ export function resetMockNotificationsState(): void {
 // Published assessments only (no draft Midterm exam per AC-011-US4-06).
 // Ordered per D7 step 5 & AC-011-US4-04: active/upcoming by closeAt ascending
 // (Week 3 quiz closes in 7 days before Week 4 quiz in 14 days), then missing, then submitted.
-// Consistent with Participation below: on Week 3 quiz S1 is not_started ("Open") and S2 is in_progress.
+// Per student through progressFor(): on Week 3 quiz S1 is not_started ("Open") and S2 is in_progress, as in Participation below.
 const mockProgress: ClassProgress[] = [
   {
     class: {
@@ -476,6 +501,23 @@ const mockNotSubmittedByAssessment: Record<string, NotSubmittedStudent[]> = {
   ],
 };
 
+/**
+ * My progress of one student. The state of an assessment the student has not submitted comes from the
+ * "Not submitted" list of Participation, so both screens always agree (AC-011-US4-04, AC-011-US5-02).
+ */
+function progressFor(recipientId: string): ClassProgress[] {
+  const enrollmentId = ENROLLMENT_ID_BY_STUDENT[recipientId];
+  return mockProgress.map((entry) => ({
+    ...entry,
+    assessments: entry.assessments.map((assessment) => {
+      const listed = mockNotSubmittedByAssessment[assessment.id]?.find(
+        (student) => student.enrollmentId === enrollmentId,
+      );
+      return listed?.state === 'in_progress' ? { ...assessment, state: 'in_progress' as const } : assessment;
+    }),
+  }));
+}
+
 function paginate<T>(items: T[], searchParams: URLSearchParams): { data: T[]; meta: ApiMeta } {
   const page = Math.max(1, Number(searchParams.get('page') ?? '1') || 1);
   const limit = Math.max(1, Math.min(100, Number(searchParams.get('limit') ?? '20') || 20));
@@ -498,11 +540,8 @@ function effectiveRecipientId(actorId: string, roleView: MockRoleView): string {
 
 function notificationsForRecipient(recipientId: string): Notification[] {
   return mockNotifications
-    .filter((entry) => entry.recipients.includes(recipientId))
-    .map((entry) => ({
-      ...entry.base,
-      readAt: entry.readAtByRecipient[recipientId] ?? null,
-    }));
+    .filter((entry) => entry.recipientId === recipientId)
+    .map((entry) => ({ ...entry.base, readAt: entry.readAt }));
 }
 
 export function handleMockNotificationsRequest(
@@ -513,6 +552,7 @@ export function handleMockNotificationsRequest(
   getClassInfo: (classId: string) => MockClassInfo | undefined,
   actor: { id: string; fullName: string },
   roleView: MockRoleView = 'STUDENT',
+  getActiveStudentIds: (classId: string) => readonly string[] = () => ACTIVE_STUDENT_IDS,
 ): MockNotificationsResult {
   const upperMethod = method.toUpperCase();
   const recipientId = effectiveRecipientId(actor.id, roleView);
@@ -536,15 +576,13 @@ export function handleMockNotificationsRequest(
   const readMatch = pathname.match(/^\/notifications\/([^/]+)\/read$/);
   if (readMatch && upperMethod === 'POST') {
     const id = readMatch[1];
-    const entry = mockNotifications.find(
-      (n) => n.base.id === id && n.recipients.includes(recipientId),
-    );
+    // Contract: a foreign id and an unknown id both give 403 not_allowed.
+    const entry = mockNotifications.find((n) => n.base.id === id && n.recipientId === recipientId);
     if (!entry) {
       throw new ApiError(403, 'not_allowed', 'Not allowed.');
     }
-    const existingReadAt = entry.readAtByRecipient[recipientId] ?? null;
-    const nextReadAt = existingReadAt ?? new Date().toISOString();
-    entry.readAtByRecipient[recipientId] = nextReadAt;
+    const nextReadAt = entry.readAt ?? new Date().toISOString();
+    entry.readAt = nextReadAt;
     return { matched: true, data: { ...entry.base, readAt: nextReadAt } };
   }
 
@@ -585,8 +623,9 @@ export function handleMockNotificationsRequest(
         publishedAt: new Date().toISOString(),
       };
       mockAnnouncements = [created, ...mockAnnouncements];
+      // AC-011-US3-04: only students with an active enrollment in the class are notified.
       mockNotifications = [
-        makeStudentNotif(
+        ...makeStudentNotif(
           {
             id: `notif-ann-${Date.now()}`,
             kind: 'announcement',
@@ -601,6 +640,7 @@ export function handleMockNotificationsRequest(
           },
           true,
           created.publishedAt,
+          getActiveStudentIds(classId),
         ),
         ...mockNotifications,
       ];
@@ -613,7 +653,7 @@ export function handleMockNotificationsRequest(
     if (roleView !== 'STUDENT') {
       throw new ApiError(403, 'not_allowed', 'Not allowed.');
     }
-    return { matched: true, data: mockProgress };
+    return { matched: true, data: progressFor(recipientId) };
   }
 
   // 7. GET /classes/:classId/participation

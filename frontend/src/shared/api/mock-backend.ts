@@ -819,6 +819,8 @@ export function handleMockRequest<T>(
       ? { id: currentSessionUser.id, fullName: currentSessionUser.fullName }
       : { id: 'user-s1', fullName: 'Student One' },
     activeRoleView,
+    (classId) =>
+      enrollments.filter((e) => e.classId === classId && e.status === 'active').map((e) => e.student.id),
   );
   if (notificationsResult.matched) {
     return {
