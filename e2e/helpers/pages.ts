@@ -37,3 +37,18 @@ export async function expectNotAllowed(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Access Denied (403)' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Back to My classes' })).toBeVisible();
 }
+
+/** A POST of the signed-in person with the CSRF token of the session, as the client sends it. */
+export async function postJson(
+  page: Page,
+  path: string,
+): Promise<{
+  status: number;
+  body: { success: boolean; error?: { code: string; message: string } };
+}> {
+  const me = await page.request.get('/api/auth/me');
+  expect(me.ok()).toBe(true);
+  const { data } = (await me.json()) as { data: { csrfToken: string } };
+  const answer = await page.request.post(path, { headers: { 'X-CSRF-Token': data.csrfToken } });
+  return { status: answer.status(), body: await answer.json() };
+}
