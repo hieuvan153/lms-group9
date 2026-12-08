@@ -388,11 +388,13 @@ describe('my assessments (US-4.1)', () => {
         .get(`/api/me/assessments/${assessment.id}`)
         .expect(200);
 
+      // No attempt used: max_attempts 1 plus one extra_attempt leaves 2 (007 plan, attemptsAllowed).
       expect(body.data).toMatchObject({
         state: 'open',
         makeupUntil: window.effective_until!.toISOString(),
-        attemptsLeft: 1,
+        attemptsLeft: 2,
       });
+      expect(body.data).toMatchObject(await entryOf(student, assessment.id));
     });
 
     it('AC-010-US4-05 an open assessment without a window has makeupUntil null (no window)', async () => {
