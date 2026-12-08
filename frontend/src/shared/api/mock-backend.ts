@@ -2,6 +2,7 @@ import { ApiError, type ApiResult } from './http';
 import { handleMockAttemptsRequest } from './mock-attempts';
 import { handleMockMaterialsRequest } from './mock-materials';
 import { handleMockAssessmentsRequest } from './mock-assessments';
+import { handleMockNotificationsRequest } from './mock-notifications';
 
 /**
  * Interactive in-memory fallback used ONLY when the backend server (:3000) is not running,
@@ -789,6 +790,43 @@ export function handleMockRequest<T>(
   );
   if (assessmentsResult.matched) {
     return { data: assessmentsResult.data as T, meta: assessmentsResult.meta };
+  }
+
+  // Delegate the notification, announcement and progress routes of feature 011
+  const storedRoleView =
+    typeof window !== 'undefined' ? window.localStorage?.getItem('lms.roleView') : null;
+  const activeRoleView: 'ADMIN' | 'LECTURER' | 'STUDENT' =
+    storedRoleView === 'ADMIN' || storedRoleView === 'LECTURER' || storedRoleView === 'STUDENT'
+      ? storedRoleView
+      : (currentSessionUser?.roles[0] ?? 'STUDENT');
+  const notificationsResult = handleMockNotificationsRequest(
+    upperMethod,
+    pathname,
+    searchParams,
+    body,
+    (classId) => {
+      const cls = classes.find((c) => c.id === classId);
+      if (!cls) return undefined;
+      const detail = buildClassDetail(cls);
+      return {
+        id: detail.id,
+        classCode: detail.classCode,
+        status: detail.status,
+        myRole: detail.myRole,
+      };
+    },
+    currentSessionUser
+      ? { id: currentSessionUser.id, fullName: currentSessionUser.fullName }
+      : { id: 'user-s1', fullName: 'Student One' },
+    activeRoleView,
+    (classId) =>
+      enrollments.filter((e) => e.classId === classId && e.status === 'active').map((e) => e.student.id),
+  );
+  if (notificationsResult.matched) {
+    return {
+      data: notificationsResult.data as T,
+      ...(notificationsResult.meta ? { meta: notificationsResult.meta } : {}),
+    };
   }
 
   return { data: [] as unknown as T };

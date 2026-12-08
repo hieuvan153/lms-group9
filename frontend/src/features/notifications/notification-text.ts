@@ -1,0 +1,159 @@
+import { formatDateTime } from '../../shared/ui/format';
+import type { Notification } from './api';
+
+export interface DescribedNotification {
+  text: string;
+  to: string | null;
+}
+
+function readString(payload: Record<string, unknown>, key: string): string | null {
+  const value = payload[key];
+  return typeof value === 'string' && value.trim().length > 0 ? value : null;
+}
+
+function resolveClassId(notification: Notification): string | null {
+  return notification.classId ?? readString(notification.payload, 'classId');
+}
+
+/**
+ * Formats a notification into its user-facing sentence and destination route
+ * (specs/011-notifications-progress/data-model.md section 3).
+ *
+ * Kinds whose target route is not yet installed in `router.tsx` (such as
+ * `/my-results` and `/my-results/:attemptId` from feature 009) return `to: null`
+ * until those routes are added (plan 011 D9, T022).
+ */
+export function describe(notification: Notification): DescribedNotification {
+  const { kind, eventType, title, payload } = notification;
+  const classId = resolveClassId(notification);
+
+  if (kind === 'announcement') {
+    return {
+      text: `Announcement: ${title}`,
+      to: classId ? `/classes/${classId}/announcements` : null,
+    };
+  }
+
+  switch (eventType) {
+    case 'material_update': {
+      const change = readString(payload, 'change');
+      const to = classId ? `/classes/${classId}/materials` : null;
+      if (change === 'published') {
+        return { text: `New material: ${title}`, to };
+      }
+      if (change === 'version_switched') {
+        return { text: `Material updated: ${title}`, to };
+      }
+      return { text: title, to: null };
+    }
+
+    case 'assessment_change': {
+      const change = readString(payload, 'change');
+      if (change === 'published') {
+        const replacesAssessmentId = readString(payload, 'replacesAssessmentId');
+        if (replacesAssessmentId) {
+          return {
+            text: `Assessment replaced: ${title}. The earlier version is cancelled.`,
+            to: '/my-assessments',
+          };
+        }
+        return {
+          text: `New assessment: ${title}`,
+          to: '/my-assessments',
+        };
+      }
+      if (change === 'cancelled') {
+        return {
+          text: `Assessment cancelled: ${title}`,
+          to: '/my-assessments',
+        };
+      }
+      if (change === 'enrollment_changed_during_attempt') {
+        return {
+          text: `A student's enrollment changed during an attempt: ${title}`,
+          to: classId ? `/classes/${classId}` : null,
+        };
+      }
+      return { text: title, to: null };
+    }
+
+    case 'submission_confirmed': {
+      const automatic = payload.automatic === true;
+      return {
+        text: automatic
+          ? `Submission received: ${title} (submitted automatically at the deadline)`
+          : `Submission received: ${title}`,
+        to: '/my-progress',
+      };
+    }
+
+    case 'result_published': {
+      // Route /my-results is installed by feature 009; keep null until installed (T022).
+      return {
+        text: `Results published: ${title}`,
+        to: null,
+      };
+    }
+
+    case 'result_corrected': {
+      // Route /my-results/:attemptId is installed by feature 009; keep null until installed (T022).
+      return {
+        text: `Your result was corrected: ${title}`,
+        to: null,
+      };
+    }
+
+    case 'review_decision': {
+      // Route /my-results/:attemptId is installed by feature 009; keep null until installed (T022).
+      const decision = readString(payload, 'decision');
+      if (decision === 'accepted') {
+        return {
+          text: `Your review request was accepted: ${title}`,
+          to: null,
+        };
+      }
+      if (decision === 'rejected') {
+        return {
+          text: `Your review request was rejected: ${title}`,
+          to: null,
+        };
+      }
+      return { text: title, to: null };
+    }
+
+    case 'exception_decision': {
+      const exceptionType = readString(payload, 'exceptionType');
+      if (exceptionType === 'time_extension') {
+        return {
+          text: `A time extension was recorded for you: ${title}`,
+          to: '/my-assessments',
+        };
+      }
+      if (exceptionType === 'extra_attempt') {
+        return {
+          text: `An extra attempt was granted to you: ${title}`,
+          to: '/my-assessments',
+        };
+      }
+      if (exceptionType === 'cancellation') {
+        return {
+          text: `Your attempt was cancelled: ${title}`,
+          to: '/my-assessments',
+        };
+      }
+      return { text: title, to: null };
+    }
+
+    case 'deadline_reminder': {
+      const closeAt = readString(payload, 'closeAt');
+      const formattedCloseAt = closeAt ? formatDateTime(closeAt) : '—';
+      return {
+        text: `Deadline reminder: ${title} closes at ${formattedCloseAt}`,
+        to: '/my-assessments',
+      };
+    }
+
+    default:
+      return { text: title, to: null };
+  }
+}

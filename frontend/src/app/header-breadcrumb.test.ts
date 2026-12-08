@@ -19,6 +19,33 @@ describe('headerBreadcrumb', () => {
       ]);
     });
 
+    it('AC-011-US4-01 student progress page: My progress goes to /my-progress', () => {
+      expect(headerBreadcrumb('/my-progress', 'STUDENT')).toEqual([
+        { label: 'Home', to: '/classes' },
+        { label: 'My progress', to: '/my-progress' },
+      ]);
+    });
+
+    it('AC-011-US1-01 workspace notifications page: Notifications goes to /notifications', () => {
+      expect(headerBreadcrumb('/notifications', 'STUDENT')).toEqual([
+        { label: 'Home', to: '/classes' },
+        { label: 'Notifications', to: '/notifications' },
+      ]);
+    });
+
+    it('AC-011-US3-02 AC-011-US5-01 class Announcements and Participation tabs', () => {
+      expect(headerBreadcrumb('/classes/c1/announcements', 'STUDENT', cls)).toEqual([
+        { label: 'My classes', to: '/classes' },
+        { label: 'CS101-01', to: '/classes/c1' },
+        { label: 'Announcements', to: '/classes/c1/announcements' },
+      ]);
+      expect(headerBreadcrumb('/classes/c1/participation', 'LECTURER', cls)).toEqual([
+        { label: 'My classes', to: '/classes' },
+        { label: 'CS101-01', to: '/classes/c1' },
+        { label: 'Participation', to: '/classes/c1/participation' },
+      ]);
+    });
+
     it.each(['/question-banks', '/question-banks/qb1', '/questions/q1/edit'])(
       'AC-2.1 lecturer %s: Question banks goes to /question-banks',
       (path) => {
@@ -204,6 +231,13 @@ describe('headerBreadcrumb', () => {
       expect(headerBreadcrumb('/admin/exam-windows', 'ADMIN')).toEqual([
         { label: 'Administration' },
         { label: 'Exam windows', to: '/admin/exam-windows' },
+      ]);
+    });
+
+    it('AC-011-US1-01 Admin on /notifications: Administration / Notifications', () => {
+      expect(headerBreadcrumb('/notifications', 'ADMIN')).toEqual([
+        { label: 'Administration' },
+        { label: 'Notifications', to: '/notifications' },
       ]);
     });
 

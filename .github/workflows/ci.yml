@@ -61,7 +61,7 @@ jobs:
           # A change to the workflows or to the Node version runs every check.
           shared='^(\.github/workflows/|\.nvmrc$)'
           check backend "^(backend/|database/)|$shared"
-          check database "^database/|$shared"
+          check database "^(database/|scripts/data-dictionary(\.test)?\.mjs$|docs/design/data-dictionary\.md$)|$shared"
           check frontend "^frontend/|$shared"
           # Test files too: a criterion id written in a test title must exist in a spec.
           check specs "^(specs/|docs/requirements/business-rules\.md$|scripts/spec_trace\.py$|backend/(src|test)/|frontend/src/|e2e/|database/tests/)|$shared"

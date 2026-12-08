@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2152" height="1408" viewBox="0 0 2152 1408" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#111111">
-<title>Relational schema 0: overview of all tables</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="2152" height="1476" viewBox="0 0 2152 1476" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#111111">
+<title>Relational schema 0: overview of all tables — version 3</title>
 <defs><marker id="fk" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444444"/></marker></defs>
-<rect width="2152" height="1408" fill="#ffffff"/>
+<rect width="2152" height="1476" fill="#ffffff"/>
 <rect x="32" y="42" width="944" height="506" rx="6" fill="#fef3c7" fill-opacity="0.45" stroke="#94a3b8" stroke-width="1"/>
 <text x="44" y="60" dominant-baseline="central" font-weight="bold" font-size="14">Schema 1: users, organization and classes</text>
 <rect x="1040" y="42" width="1080" height="410" rx="6" fill="#dcfce7" fill-opacity="0.45" stroke="#94a3b8" stroke-width="1"/>
@@ -416,7 +416,7 @@
 <circle cx="2056" cy="776" r="2.6" fill="#444444"/>
 <rect x="352" y="1140" width="460" height="236" fill="#fafafa" stroke="#bbbbbb"/>
 <text x="366" y="1162" font-weight="bold">How to read</text>
-<text x="366" y="1184" font-size="13">All 37 business tables, key columns only</text>
+<text x="366" y="1184" font-size="13">All 38 business tables, key columns only</text>
 <text x="366" y="1206" font-size="13">Underlined PK: primary key. Blue FK: foreign key column</text>
 <text x="366" y="1228" font-size="13">Arrow: from the FK column to the referenced column</text>
 <text x="366" y="1250" font-size="13">Dot: arrows to the same column join and share one line</text>
@@ -425,4 +425,6 @@
 <text x="366" y="1316" font-size="13">Blue header: table from an associative entity or N:M relationship</text>
 <text x="366" y="1338" font-size="13">Frame: schema 1 - 6, where the full table is drawn</text>
 <text x="366" y="1360" font-size="13">*_by → users.id columns: FK exists, not drawn here</text>
+<text x="30" y="1430" font-size="13" fill="#333333">Version 3 | Sprint 3 data review | 2026-12-08 | SRS v3 accepted 2026-12-05; SQL unchanged</text>
+<text x="30" y="1452" font-size="13" fill="#333333">Business tables only; session and view outputs are listed in the data dictionary.</text>
 </svg>
