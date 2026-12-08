@@ -213,8 +213,13 @@ test.describe('part B. Questions and versions', () => {
     l3 = await newSignedInPage(browser, accounts.l3.email);
     await openBank(l3, banks.qb1);
     await expect(l3.getByText('3 questions', { exact: true })).toBeVisible();
-    for (const q of [questions.q1, questions.q2, questions.q3]) {
-      await expect(questionRow(l3, q.prompt)).toContainText('Version 1');
+    // Q3 has an approved version 2 in the seed of feature 010 (its data-model.md, section 8).
+    for (const [q, version] of [
+      [questions.q1, 'Version 1'],
+      [questions.q2, 'Version 1'],
+      [questions.q3, 'Version 2'],
+    ] as const) {
+      await expect(questionRow(l3, q.prompt)).toContainText(version);
       await expect(questionRow(l3, q.prompt)).toContainText('Approved');
     }
     for (const prompt of [questions.q4.prompt, questions.q5.prompt, Q1_SMALL]) {
