@@ -210,7 +210,7 @@ const meanings = {
   bank_id: 'Ngân hàng chứa câu hỏi hoặc quyền truy cập.',
   question_id: 'Danh tính câu hỏi.',
   question_version_id: 'Phiên bản câu hỏi được tham chiếu.',
-  assessment_item_id: 'Câu của đề; NULL trong phúc khảo nghĩa là xem xét toàn lượt.',
+  assessment_item_id: 'Câu của đề.',
   selected_option_id:
     'Phương án chọn của câu một đáp án hoặc đúng/sai; không dùng cho nhiều đáp án.',
   option_id: 'Phương án được tick trong câu nhiều đáp án.',
@@ -235,6 +235,9 @@ const columnMeanings = {
     created_by: 'Tài khoản tạo phiên bản kết quả; NULL khi hệ thống chấm tự động.',
     reviewed_by: 'Tài khoản rà soát kết quả nếu có; feature 009 không ghi cột này.',
     reviewed_at: 'Thời điểm rà soát kết quả nếu có; feature 009 không ghi cột này.',
+  },
+  review_requests: {
+    assessment_item_id: 'Câu của đề; NULL nghĩa là yêu cầu phúc khảo xem xét toàn lượt.',
   },
   enrollments: { approved_by: 'Tài khoản phê duyệt ghi danh sinh viên vào lớp.' },
   question_versions: {

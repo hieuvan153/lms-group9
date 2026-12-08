@@ -879,7 +879,7 @@ Câu trả lời hiện hành của một lượt cho một câu trong đề; kh
 | Cột | Kiểu PostgreSQL | NULL | Mặc định | Khóa | Ý nghĩa |
 |---|---|---|---|---|---|
 | `attempt_id` | `uuid` | Không | — | PK, FK | Lượt làm bài liên quan. |
-| `assessment_item_id` | `uuid` | Không | — | PK, FK | Câu của đề; NULL trong phúc khảo nghĩa là xem xét toàn lượt. |
+| `assessment_item_id` | `uuid` | Không | — | PK, FK | Câu của đề. |
 | `selected_option_id` | `uuid` | Có | — | FK | Phương án chọn của câu một đáp án hoặc đúng/sai; không dùng cho nhiều đáp án. |
 | `text_answer` | `character varying(1000)` | Có | — | — | Câu trả lời văn bản. |
 | `revision` | `integer` | Không | `1` | — | Số revision tăng dần, chống ghi đè bởi yêu cầu cũ. |
@@ -909,7 +909,7 @@ Các phương án được tick của câu nhiều đáp án, ánh xạ quan h�
 | Cột | Kiểu PostgreSQL | NULL | Mặc định | Khóa | Ý nghĩa |
 |---|---|---|---|---|---|
 | `attempt_id` | `uuid` | Không | — | PK, FK | Lượt làm bài liên quan. |
-| `assessment_item_id` | `uuid` | Không | — | PK, FK | Câu của đề; NULL trong phúc khảo nghĩa là xem xét toàn lượt. |
+| `assessment_item_id` | `uuid` | Không | — | PK, FK | Câu của đề. |
 | `option_id` | `uuid` | Không | — | PK, FK | Phương án được tick trong câu nhiều đáp án. |
 
 Ràng buộc:
@@ -994,7 +994,7 @@ Chuỗi quyết định đổi phiên bản đáp án chấm cho một câu củ
 | Cột | Kiểu PostgreSQL | NULL | Mặc định | Khóa | Ý nghĩa |
 |---|---|---|---|---|---|
 | `id` | `uuid` | Không | `uuidv7()` | PK | Định danh bản ghi. |
-| `assessment_item_id` | `uuid` | Không | — | FK | Câu của đề; NULL trong phúc khảo nghĩa là xem xét toàn lượt. |
+| `assessment_item_id` | `uuid` | Không | — | FK | Câu của đề. |
 | `from_question_version_id` | `uuid` | Không | — | FK | Phiên bản đáp án đang có hiệu lực trước quyết định chấm lại. |
 | `to_question_version_id` | `uuid` | Không | — | FK | Phiên bản đáp án đã duyệt được chọn thay thế khi chấm lại. |
 | `reason` | `text` | Không | — | — | Lý do nghiệp vụ. |
@@ -1027,7 +1027,7 @@ Yêu cầu phúc khảo toàn lượt hoặc một câu, cùng quyết định x
 |---|---|---|---|---|---|
 | `id` | `uuid` | Không | `uuidv7()` | PK | Định danh bản ghi. |
 | `attempt_id` | `uuid` | Không | — | FK | Lượt làm bài liên quan. |
-| `assessment_item_id` | `uuid` | Có | — | FK | Câu của đề; NULL trong phúc khảo nghĩa là xem xét toàn lượt. |
+| `assessment_item_id` | `uuid` | Có | — | FK | Câu của đề; NULL nghĩa là yêu cầu phúc khảo xem xét toàn lượt. |
 | `reason` | `text` | Không | — | — | Lý do nghiệp vụ. |
 | `status` | `review_status` | Không | `'open'::review_status` | — | Trạng thái; xem ENUM và CHECK của bảng. |
 | `assigned_to` | `uuid` | Có | — | FK | Giảng viên được giao xử lý phúc khảo. |
@@ -1121,7 +1121,7 @@ Trigger nghiệp vụ:
 | Cột | Kiểu PostgreSQL | NULL | Mặc định | Khóa | Ý nghĩa |
 |---|---|---|---|---|---|
 | `result_id` | `uuid` | Không | — | PK, FK | Phiên bản kết quả chứa điểm từng câu. |
-| `assessment_item_id` | `uuid` | Không | — | PK, FK | Câu của đề; NULL trong phúc khảo nghĩa là xem xét toàn lượt. |
+| `assessment_item_id` | `uuid` | Không | — | PK, FK | Câu của đề. |
 | `awarded_mark` | `numeric(6,2)` | Không | — | — | Điểm được cho ở câu này. |
 | `marking_version_id` | `uuid` | Không | — | FK | Phiên bản đáp án thực tế dùng để chấm câu. |
 

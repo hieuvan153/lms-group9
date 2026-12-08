@@ -150,6 +150,18 @@ test('data dictionary detects structural and rule drift', { timeout: 120_000 }, 
             document.split('### classes')[1].split('### enrollments')[0],
             /NULL khi hệ thống/,
           );
+          const section = (table, next) =>
+            document.split(`### ${table}`)[1].split(`### ${next}`)[0];
+          assert.match(
+            section('review_requests', 'results'),
+            /NULL nghĩa là yêu cầu phúc khảo xem xét toàn lượt/,
+          );
+          for (const [table, next] of [
+            ['responses', 'response_options'],
+            ['regrade_decisions', 'review_requests'],
+            ['result_item_marks', 'announcements'],
+          ])
+            assert.doesNotMatch(section(table, next), /xem xét toàn lượt/);
           assert.doesNotMatch(
             document,
             /7512218|Nguyễn Lê Minh Hoàng|Không thay đổi schema trong task này/,
