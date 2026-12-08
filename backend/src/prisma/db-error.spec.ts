@@ -80,6 +80,44 @@ describe('ruleIdOf', () => {
   });
 });
 
+describe('ruleIdOf: concurrent_change (feature 010, T002)', () => {
+  it.each([
+    [
+      'a deadlock (40P01)',
+      wrapped({ originalCode: '40P01', originalMessage: 'deadlock detected' }),
+    ],
+    [
+      'a serialization failure (40001)',
+      wrapped({ originalCode: '40001', originalMessage: 'could not serialize access' }),
+    ],
+    [
+      'a deadlock reported by a raw query',
+      { code: 'P2010', meta: { code: '40P01', message: 'deadlock detected' } },
+    ],
+    [
+      'an interactive transaction that ran past its limit (P2028)',
+      { code: 'P2028', message: 'Transaction API error: Transaction already closed.' },
+    ],
+  ])('maps %s to concurrent_change, never to result_changed', (_name, error) => {
+    expect(ruleIdOf(error)).toBe('concurrent_change');
+    expect(ruleIdOf(error)).not.toBe('result_changed');
+  });
+
+  it('answers a deadlock with 409 concurrent_change and the message of plan.md', () => {
+    const result = toApiError(wrapped({ originalCode: '40P01', originalMessage: 'deadlock' }));
+    expect(result?.getStatus()).toBe(409);
+    expect(result?.code).toBe('concurrent_change');
+    expect(result?.message).toBe(
+      'Another change was saved at the same moment. Reload the page and try again.',
+    );
+  });
+
+  it('leaves other SQLSTATE classes and other Prisma codes unmapped', () => {
+    expect(ruleIdOf(wrapped({ originalCode: '40002', originalMessage: 'other' }))).toBeUndefined();
+    expect(ruleIdOf({ code: 'P2025', message: 'Record not found' })).toBeUndefined();
+  });
+});
+
 describe('toApiError', () => {
   it('returns an English 409 message for a known rule', () => {
     const result = toApiError({ code: '23505', constraint: 'uq_users_email' });
