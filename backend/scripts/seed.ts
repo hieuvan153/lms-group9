@@ -62,6 +62,16 @@ interface SeedData {
     caseSensitive?: boolean;
     normalizeWhitespace?: boolean;
     reviewer?: string;
+    // Later versions of the same question (feature 010): inserted as drafts with their key after
+    // version 1, then approved. `assessment_items` keep delivering the version they were given.
+    furtherVersions?: {
+      author: string;
+      acceptedAnswers?: string[];
+      options?: { content: string; isCorrect: boolean }[];
+      caseSensitive?: boolean;
+      normalizeWhitespace?: boolean;
+      reviewer: string;
+    }[];
   }[];
   assessments: {
     title: string;
@@ -353,6 +363,37 @@ export async function seed(prisma: PrismaClient, options: SeedOptions) {
           approvals.push({
             versionId: created.question_versions[0].id,
             reviewerId: seedReference(userIds, question.reviewer),
+          });
+        }
+        let versionNo = 1;
+        for (const further of question.furtherVersions ?? []) {
+          versionNo += 1;
+          const authorOfVersion = seedReference(userIds, further.author);
+          const { id: furtherId } = await tx.question_versions.create({
+            data: {
+              question_id: created.id,
+              version_no: versionNo,
+              question_type: question.type,
+              prompt: question.prompt,
+              case_sensitive: further.caseSensitive ?? question.caseSensitive,
+              normalize_whitespace: further.normalizeWhitespace ?? question.normalizeWhitespace,
+              created_by: authorOfVersion,
+              question_options: {
+                create: (further.options ?? []).map((option, index) => ({
+                  position: index + 1,
+                  content: option.content,
+                  is_correct: option.isCorrect,
+                })),
+              },
+              question_accepted_answers: {
+                create: (further.acceptedAnswers ?? []).map((answer_text) => ({ answer_text })),
+              },
+            },
+            select: { id: true },
+          });
+          approvals.push({
+            versionId: furtherId,
+            reviewerId: seedReference(userIds, further.reviewer),
           });
         }
       }
