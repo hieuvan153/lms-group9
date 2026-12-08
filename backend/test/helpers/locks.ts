@@ -53,3 +53,35 @@ export async function waitForLockWaiters(
     await pause(20);
   }
 }
+
+/**
+ * Feature 010: like `waitForLockWaiters`, but gives up at once when one of the `pending`
+ * requests is answered first: a request that did not wait for the lock it should wait for
+ * fails the test with that message, not after `timeoutMs`.
+ */
+export async function waitForLockWaitersWhile(
+  db: Pick<Prisma.TransactionClient, '$queryRaw'>,
+  count: number,
+  pending: Promise<unknown>[],
+  timeoutMs = 15_000,
+): Promise<void> {
+  let answered = false;
+  for (const request of pending) {
+    request.then(
+      () => (answered = true),
+      () => (answered = true),
+    );
+  }
+  const until = Date.now() + timeoutMs;
+  for (;;) {
+    const [{ waiting }] = await db.$queryRaw<{ waiting: number }[]>`
+      SELECT count(*)::int AS waiting FROM pg_stat_activity
+       WHERE datname = current_database() AND wait_event_type = 'Lock'`;
+    if (waiting >= count) return;
+    if (answered) throw new Error('A request was answered without waiting for a lock.');
+    if (Date.now() > until) {
+      throw new Error(`Fewer than ${count} statements wait for a lock after ${timeoutMs} ms.`);
+    }
+    await pause(20);
+  }
+}

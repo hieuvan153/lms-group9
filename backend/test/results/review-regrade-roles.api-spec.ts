@@ -8,6 +8,7 @@ import { loginAs, type SignedIn } from '../helpers/auth.js';
 import { createReviewRequest } from '../helpers/factories.js';
 import { codeOf, createResultsClass, type ResultsClass } from './helpers.js';
 import { publishedAttemptOf } from './review-helpers.js';
+import { furtherVersion, regradeBody } from './regrade-helpers.js';
 
 describe('who may decide on review requests and regrade (BR13, BR16, feature 010)', () => {
   let app: INestApplication;
@@ -132,6 +133,97 @@ describe('who may decide on review requests and regrade (BR13, BR16, feature 010
           expect(codeOf(response)).toBe('not_allowed');
         }
       }
+    });
+  });
+  describe('regrading (US3)', () => {
+    /** An assessment with a regrading that every refused call below tries to make. */
+    const prepared = async () => {
+      const assessment = await cls.exam.publish();
+      const item = assessment.assessment_items[2];
+      const version = await furtherVersion(prisma, cls, assessment, 3, {
+        accepted: ['answer', 'stand up'],
+      });
+      const student = await cls.student();
+      return { assessment, item, version, student };
+    };
+    const decisionsOf = (assessmentId: string) =>
+      prisma.regrade_decisions.count({
+        where: { assessment_items: { assessment_id: assessmentId } },
+      });
+
+    it('AC-010-US3-09 the supporting lecturer, a lecturer of another class, an ended assignment, a student and an Admin get 403 not_allowed on the regrading and nothing is written (regrade: POST)', async () => {
+      const f = await prepared();
+      const path = `/api/assessments/${f.assessment.id}/regrades`;
+      const callers: [string, SignedIn][] = [
+        ['supporting', cls.supporting.session],
+        ['lecturer of another class', cls.other.lecturer.session],
+        ['ended assignment', cls.ended.session],
+        ['student', f.student.session],
+        ['admin', admin],
+      ];
+      for (const [name, session] of callers) {
+        const response = await session.post(path, regradeBody(f.item.id, f.version.id));
+        expect({ name, status: response.status }).toEqual({ name, status: 403 });
+        expect(codeOf(response)).toBe('not_allowed');
+      }
+      await expect(decisionsOf(f.assessment.id)).resolves.toBe(0);
+    });
+
+    it('AC-010-US3-09 the supporting lecturer may read the regrades and may not read the options of an item; the others get 403 on both (regrade: GET)', async () => {
+      const f = await prepared();
+      const list = `/api/assessments/${f.assessment.id}/regrades`;
+      const options = `/api/assessment-items/${f.item.id}/regrade-options`;
+      for (const lecturer of [cls.responsible.session, cls.supporting.session]) {
+        await lecturer.get(list).expect(200);
+      }
+      await cls.responsible.session.get(options).expect(200);
+      const supporting = await cls.supporting.session.get(options).expect(403);
+      expect(codeOf(supporting)).toBe('not_allowed');
+      for (const session of [
+        cls.other.lecturer.session,
+        cls.ended.session,
+        f.student.session,
+        admin,
+      ]) {
+        for (const path of [list, options]) {
+          const response = await session.get(path).expect(403);
+          expect(codeOf(response)).toBe('not_allowed');
+        }
+      }
+    });
+
+    it('AC-010-US3-09 an unknown assessment, an unknown item and an id that is not a UUID get 403 not_allowed, also for the responsible lecturer (regrade: unknown id)', async () => {
+      const f = await prepared();
+      for (const id of [randomUUID(), 'not-a-uuid']) {
+        const responses = [
+          await cls.responsible.session.get(`/api/assessments/${id}/regrades`),
+          await cls.responsible.session.get(`/api/assessment-items/${id}/regrade-options`),
+          await cls.responsible.session.post(
+            `/api/assessments/${id}/regrades`,
+            regradeBody(f.item.id, f.version.id),
+          ),
+        ];
+        for (const response of responses) {
+          expect(response.status).toBe(403);
+          expect(codeOf(response)).toBe('not_allowed');
+        }
+      }
+    });
+
+    it('AC-010-US3-09 a request without a session gets 401 and a regrading without the CSRF token gets 403 csrf_token_invalid (regrade: session and csrf)', async () => {
+      const f = await prepared();
+      const path = `/api/assessments/${f.assessment.id}/regrades`;
+      await request(app.getHttpServer()).get(path).expect(401);
+      await request(app.getHttpServer())
+        .post(path)
+        .send(regradeBody(f.item.id, f.version.id))
+        .expect(401);
+      const withoutToken = await cls.responsible.session.agent
+        .post(path)
+        .send(regradeBody(f.item.id, f.version.id))
+        .expect(403);
+      expect(codeOf(withoutToken)).toBe('csrf_token_invalid');
+      await expect(decisionsOf(f.assessment.id)).resolves.toBe(0);
     });
   });
 });

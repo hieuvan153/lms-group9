@@ -332,6 +332,35 @@ describe('deciding a review request and correcting the score (US-5.8, feature 01
     });
   });
 
+  describe('earlier versions stay readable (SC-003)', () => {
+    it('AC-010-US2-09 after an acceptance versions 1 and 2 are readable through the lecturer view with their totals and reasons, and version 1 is what it was (versions)', async () => {
+      const f = await openRequest({ target: 3 });
+      const snapshot = await versionsOf(f.attemptId);
+
+      await accept(f, 2).expect(200);
+
+      const after = await versionsOf(f.attemptId);
+      expect(after).toHaveLength(2);
+      expect(after[0]).toEqual(snapshot[0]);
+      const { body } = await cls.responsible.session
+        .get(`/api/attempts/${f.attemptId}/result`)
+        .expect(200);
+      expect(
+        body.data.versions.map(
+          (v: {
+            versionNo: number;
+            totalMarks: number;
+            basis: string;
+            changeReason: string | null;
+          }) => [v.versionNo, v.totalMarks, v.basis, v.changeReason],
+        ),
+      ).toEqual([
+        [2, 3, 'review', 'The answer is accepted.'],
+        [1, 1, 'auto', null],
+      ]);
+    });
+  });
+
   describe('refusals', () => {
     it('AC-010-US2-04 a body that does not fit the decision answers 400 and writes nothing (400)', async () => {
       const f = await openRequest({ target: 3 });
