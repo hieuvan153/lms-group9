@@ -84,4 +84,9 @@ export const RULE_MESSAGES: Readonly<Record<string, string>> = {
   response_options_attempt_open: 'Not saved: the attempt is closed or its time is over.',
   response_options_multiple_choice_only: 'Only a multiple-answers question takes several options.',
   response_options_option_in_version: 'This option does not belong to the question.',
+  // Feature 009 (plan.md "Database rules and API errors").
+  ck_assessments_answers_after_close:
+    'The correct answers of an assessed assessment can be released only after its closing time.',
+  assessments_answers_sittings_open:
+    'The answers cannot be released yet: an attempt is still in progress or a make-up sitting has not ended.',
 };

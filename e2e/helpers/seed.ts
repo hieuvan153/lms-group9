@@ -43,10 +43,13 @@ export const questions = {
 /**
  * Seed assessments of class SE101-A (feature 006, data-model.md section 6): AS1 published
  * (Q1 2 marks, Q2 1, Q3 2), AS2 a draft midterm (Q1 5 marks, Q2 5; no times, no window).
+ * AS3 (feature 009, data-model.md section 7) is published and closed, with Q1 4 marks, Q2 3 and
+ * Q3 3, and two submitted attempts: S1 (7 of 10) and S2 (3 of 10), neither result published.
  */
 export const assessments = {
   as1: 'Week 3 quiz',
   as2: 'Midterm exam',
+  as3: 'Week 2 test',
 } as const;
 
 /** The roster workbooks of the test plan, written by `npm run fixtures:rosters` in backend/. */
