@@ -8,7 +8,7 @@ File bản mẫu: [`sprint3-prototype.html`](sprint3-prototype.html).
 
 - Mở trực tiếp `docs/design/prototype/sprint3-prototype.html` trên Chrome, Edge hoặc Firefox (tải Inter + Tailwind CDN).
 - Hoặc chạy từ gốc repo: `python3 -m http.server 8766` rồi mở `http://127.0.0.1:8766/docs/design/prototype/sprint3-prototype.html`.
-- Bấm nút **Prototype** ở góc dưới bên phải để chuyển nhanh giữa 15 màn hình của 4 feature và bật/tắt đầy đủ 19 công tắc trạng thái biên (bell `0 / 3 / 99+`, supporting lecturer, lớp đóng, bài huỷ, `"There was nothing new to publish."`, 3 mức công bố điểm, lượt bị huỷ phía sinh viên, 5 trạng thái panel Review, các trạng thái rỗng, lỗi 409/500…).
+- Bấm nút **Prototype** ở góc dưới bên phải để chuyển nhanh giữa 15 màn hình của 4 feature và bật/tắt đầy đủ 18 công tắc trạng thái biên (bell `0 / 3 / 99+`, supporting lecturer, một công tắc lớp đóng `Class closed` tác động cả trang Results của bài, Exceptions và Announcements, bài huỷ, `"There was nothing new to publish."`, 3 mức công bố điểm, lượt bị huỷ phía sinh viên, 5 trạng thái panel Review, các trạng thái rỗng, lỗi 409/500…).
 - Hỗ trợ mở thẳng màn/trạng thái qua query string `?screen=<id>&demo=<state>`:
   - `publish-dialog`, `release-dialog`, `cancelled-assessment`, `nothing-to-publish`, `marks-only`, `responses-only`, `student-attempt-cancelled`, `review-ended`, `review-decided`, `request-review`, `decide-dialog`, `confirm-regrade`, `record-exception`, `record-exception-closed`, `post-announcement`, `audit-details`, `backup-running`, `backup-error-409`, `backup-error-500`, `bell-99plus`.
 
@@ -24,7 +24,7 @@ File bản mẫu: [`sprint3-prototype.html`](sprint3-prototype.html).
 | **010 · Review, regrade & exceptions** | Panel `Review` (5 trạng thái) + dialog `Request a review` | `009-my-result` | `/my-results/:attemptId` | Student |
 | **010 · Review, regrade & exceptions** | Review requests (Class tab, `Open attempt` + dialog `Decide`) | `010-review-requests` | `/classes/:classId/review-requests` | Lecturer |
 | **010 · Review, regrade & exceptions** | Regrade a question + dialog `Confirm regrade` | `010-regrade` | `/classes/:classId/results/:assessmentId/regrade` | Lecturer |
-| **010 · Review, regrade & exceptions** | Exceptions + dialog `Record exception` (active & closed class) | `010-exceptions` | `/classes/:classId/assessments/:assessmentId/exceptions` | Lecturer |
+| **010 · Review, regrade & exceptions** | Exceptions (responsible và supporting đều xem; chỉ responsible thấy nút `Record exception`) + dialog `Record exception` (active & closed class) | `010-exceptions` | `/classes/:classId/assessments/:assessmentId/exceptions` | Lecturer |
 | **010 · Review, regrade & exceptions** | Student `Assessments` row `"Make-up attempt until …"` | `010-makeup-row` | `/my-assessments` | Student |
 | **011 · Notifications & progress** | Header `NotificationBell` (`0`, `1–99`, `99+`) + `Notifications` (có phân trang) | `011-notifications` | `/notifications` | All roles |
 | **011 · Notifications & progress** | Announcements (Class tab) + dialog `Post announcement` | `011-announcements` | `/classes/:classId/announcements` | Lecturer & Student |

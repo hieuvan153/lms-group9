@@ -341,7 +341,7 @@ const state = {
   reviewFilter: 'open',
   regradeReason: 'Add standard abbreviation 3NF to accepted answers.',
   regradeOutcome: null,
-  exceptionsClassClosed: false,
+  classClosed: false,
   exceptionType: 'time_extension', // 'time_extension' | 'extra_attempt' | 'cancellation'
   exceptionAttemptLabel: 'Attempt #2 · Student One (20260001) · Submitted',
   // 011 states (ordered strictly newest first!)
@@ -358,7 +358,6 @@ const state = {
     { id: 'n7', read: true,  text: 'Results published: Week 2 test', classCode: 'SE101-A', time: '2026-12-10 18:00:00', target: '009-my-results', targetPath: '/my-results' },
     { id: 'n8', read: true,  text: 'Submission received: Week 2 test', classCode: 'SE101-A', time: '2026-12-10 15:42:00', target: '011-my-progress', targetPath: '/my-progress' },
   ],
-  announcementsClosed: false,
   announcementsEmpty: false,
   announcementsList: [
     { id: 'a1', title: 'Welcome to SE101-A', body: 'Materials are published every Monday.\nQuizzes close on Sunday evening.', author: 'Lecturer One', time: '2026-12-12 09:00:00' },
@@ -371,6 +370,8 @@ const state = {
   // 012 states
   auditArea: '',
   auditActor: '',
+  auditFrom: '', // empty by default: "No entries yet." only without a filter (012 D7)
+  auditTo: '',
   auditEmptyMode: 'none', // 'none' | 'no_entries' | 'no_match'
   backupRunning: false,
   backupError: 'none', // 'none' | '409' | '500'
@@ -384,9 +385,9 @@ const state = {
   annError409: false,
   reviewScope: 'whole',
   reviewReason: '',
-  decideAction: 'accept',
-  decideMarks: { 1: '2', 2: '2', 3: '2', 4: '2' },
-  decideNote: 'Accepted alternative spelling after reviewing rubric.',
+  decideAction: null, // null | 'accept' | 'reject'
+  decideMarks: { 1: '2', 2: '2', 3: '2', 4: '2' }, // prefilled with the current marks
+  decideNote: '',
   toast: null,
 };
 
@@ -413,7 +414,7 @@ function applyUrlParams() {
   if (demo === 'decide-dialog') state.dialog = 'decide-review';
   if (demo === 'confirm-regrade') state.dialog = 'confirm-regrade';
   if (demo === 'record-exception') state.dialog = 'record-exception';
-  if (demo === 'record-exception-closed') { state.exceptionsClassClosed = true; state.exceptionType = 'cancellation'; state.dialog = 'record-exception'; }
+  if (demo === 'record-exception-closed') { state.classClosed = true; state.exceptionType = 'cancellation'; state.dialog = 'record-exception'; }
   if (demo === 'post-announcement') state.dialog = 'post-announcement';
   if (demo === 'audit-details') { state.dialog = 'audit-details'; state.dialogPayload = AUDIT_ENTRIES[1]; }
   if (demo === 'backup-running') state.backupRunning = true;
@@ -590,7 +591,7 @@ function switchRole(nextRole) {
 }
 
 function renderClassBanner(activeTab) {
-  const isClosed = (activeTab === 'announcements' && state.announcementsClosed);
+  const isClosed = state.classClosed;
   const tabs = [
     { key: 'announcements', label: 'Announcements', screen: '011-announcements', show: true },
     { key: 'results', label: 'Results', screen: '009-class-results', show: state.role === 'LECTURER' },
@@ -609,7 +610,7 @@ function renderClassBanner(activeTab) {
     </div>
     ${isClosed ? `
       <div class="bg-[#FCEBD3] border border-[#D9A441] text-[#8A4B0B] text-xs font-semibold px-4 py-3 rounded-xl mb-5">
-        This class is closed (read-only). Existing records stay visible; nothing new can be posted.
+        This class is closed. It is read-only.
       </div>
     ` : ''}
     <div class="flex items-center gap-5 border-b border-[#EBE8E3] mb-6 overflow-x-auto">
@@ -710,9 +711,22 @@ function screen009ClassResults() {
   `;
 }
 
+function closedClassNotice() {
+  return state.classClosed ? `
+    <div class="bg-[#FCEBD3] border border-[#D9A441] text-[#8A4B0B] text-xs font-semibold px-4 py-3 rounded-xl mb-5">
+      This class is closed. It is read-only.
+    </div>
+  ` : '';
+}
+
 function screen009AssessmentResults() {
   const isResponsible = !state.supportingLecturer;
-  const showActions = isResponsible && !state.assessmentCancelled;
+  // 009 D9: the three actions of 009 are hidden for a cancelled assessment (G4) and in a closed class (readOnly).
+  const showPublishActions = isResponsible && !state.assessmentCancelled && !state.classClosed;
+  // 010 D9: Regrade and Cancel attempt (responsible only) stay shown in a closed class (G11), hidden for a cancelled assessment (G4).
+  const showLecturerActions = isResponsible && !state.assessmentCancelled;
+  // 010 D2: the supporting lecturer may read Exceptions (listForAssessment); hidden only for a cancelled assessment (G4).
+  const showExceptionsLink = !state.assessmentCancelled;
   return `
     <div class="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-5 sm:p-6 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div>
@@ -720,9 +734,13 @@ function screen009AssessmentResults() {
           <button type="button" onclick="navTo('009-class-results')" class="hover:underline cursor-pointer">SE101-A · Results</button> / Week 2 test
         </div>
         <h1 class="text-2xl font-extrabold text-[#1F2937] m-0">Week 2 test — Results</h1>
+        <div class="mt-2 flex flex-wrap items-center gap-2.5 text-xs text-[#4B5563] font-medium">
+          ${state.classClosed ? badgeHtml('badge-closed', 'Closed') : badgeHtml('badge-active', 'Active')}
+          <span>Class SE101-A · Term 2026.1</span>
+        </div>
         <p class="text-xs text-[#4B5563] mt-1 mb-0">Assessed · Highest attempt counts · Total 10 marks · Closes 2026-12-10 18:00:00</p>
       </div>
-      ${showActions ? `
+      ${showPublishActions ? `
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="state.dialog='publish'; render();" class="btn-primary">
             Publish results
@@ -738,6 +756,8 @@ function screen009AssessmentResults() {
         </div>
       ` : ''}
     </div>
+
+    ${closedClassNotice()}
 
     ${state.assessmentCancelled ? `
       <div class="bg-[#FFE4E8] border border-[#F4B4C2] text-[#BE123C] text-xs font-semibold px-4 py-3 rounded-xl mb-5">
@@ -770,10 +790,10 @@ function screen009AssessmentResults() {
           <div class="text-lg font-extrabold text-[#8A4B0B]">6 / 10</div>
         </div>
       </div>
-      ${showActions ? `
+      ${showExceptionsLink || showLecturerActions ? `
         <div class="flex items-center gap-2">
-          <button type="button" onclick="navTo('010-regrade')" class="btn-secondary">Regrade a question</button>
-          <button type="button" onclick="navTo('010-exceptions')" class="btn-secondary">Exceptions</button>
+          ${showLecturerActions ? `<button type="button" onclick="navTo('010-regrade')" class="btn-secondary">Regrade a question</button>` : ''}
+          ${showExceptionsLink ? `<button type="button" onclick="navTo('010-exceptions')" class="btn-secondary">Exceptions</button>` : ''}
         </div>
       ` : ''}
     </div>
@@ -805,7 +825,7 @@ function screen009AssessmentResults() {
               </td>
               <td class="px-5 py-3.5 text-right whitespace-nowrap">
                 <button type="button" onclick="state.attemptCancelled=false; navTo('009-attempt-result')" class="btn-secondary !py-1.5 !px-3 !text-xs">Open</button>
-                ${showActions ? `<button type="button" onclick="openCancelAttempt('Attempt #2 · Student One (20260001)')" class="btn-danger-outline !py-1.5 !px-3 !text-xs ml-1.5">Cancel attempt</button>` : ''}
+                ${showLecturerActions ? `<button type="button" onclick="openCancelAttempt('Attempt #2 · Student One (20260001)')" class="btn-danger-outline !py-1.5 !px-3 !text-xs ml-1.5">Cancel attempt</button>` : ''}
               </td>
             </tr>
             <tr class="hover:bg-[#FDF6F7]/60">
@@ -816,7 +836,7 @@ function screen009AssessmentResults() {
               <td class="px-4 py-3.5">${badgeHtml('badge-active', 'Published')} <span class="text-[#4B5563] ml-1">2026-12-10 18:00:00</span></td>
               <td class="px-5 py-3.5 text-right whitespace-nowrap">
                 <button type="button" onclick="state.attemptCancelled=false; navTo('009-attempt-result')" class="btn-secondary !py-1.5 !px-3 !text-xs">Open</button>
-                ${showActions ? `<button type="button" onclick="openCancelAttempt('Attempt #1 · Student One (20260001)')" class="btn-danger-outline !py-1.5 !px-3 !text-xs ml-1.5">Cancel attempt</button>` : ''}
+                ${showLecturerActions ? `<button type="button" onclick="openCancelAttempt('Attempt #1 · Student One (20260001)')" class="btn-danger-outline !py-1.5 !px-3 !text-xs ml-1.5">Cancel attempt</button>` : ''}
               </td>
             </tr>
             <tr class="hover:bg-[#FDF6F7]/60">
@@ -827,7 +847,7 @@ function screen009AssessmentResults() {
               <td class="px-4 py-3.5">${badgeHtml('badge-closed', 'Not published')}</td>
               <td class="px-5 py-3.5 text-right whitespace-nowrap">
                 <button type="button" onclick="state.attemptCancelled=false; navTo('009-attempt-result')" class="btn-secondary !py-1.5 !px-3 !text-xs">Open</button>
-                ${showActions ? `<button type="button" onclick="openCancelAttempt('Attempt #1 · Student Two (20260002)')" class="btn-danger-outline !py-1.5 !px-3 !text-xs ml-1.5">Cancel attempt</button>` : ''}
+                ${showLecturerActions ? `<button type="button" onclick="openCancelAttempt('Attempt #1 · Student Two (20260002)')" class="btn-danger-outline !py-1.5 !px-3 !text-xs ml-1.5">Cancel attempt</button>` : ''}
               </td>
             </tr>
             <tr class="hover:bg-[#FDF6F7]/60">
@@ -1070,7 +1090,7 @@ function renderReviewPanel010() {
           </div>
           <div class="text-[#4B5563]"><strong>Your reason:</strong> Please check whether "3NF" should earn full marks.</div>
         </div>
-      ` : `<div class="text-xs text-[#4B5563]">No review requests for this attempt.</div>`}
+      ` : ''}
     </section>
   `;
 }
@@ -1112,7 +1132,6 @@ function screen009MyResult() {
       </div>
       <div class="flex flex-wrap items-center gap-2">
         ${badgeHtml('badge-active', 'Counts')}
-        <span class="badge badge-info">Level: ${level === 'marks' ? 'Marks only' : level === 'responses' ? 'Responses released' : 'Answers released'}</span>
       </div>
     </div>
 
@@ -1163,7 +1182,6 @@ function screen010ReviewRequests() {
           <option value="all" ${state.reviewFilter==='all'?'selected':''}>All</option>
         </select>
       </div>
-      <div class="text-xs text-[#4B5563]">Deciding a request is restricted to the responsible lecturer.</div>
     </div>
     <div class="bg-white rounded-2xl border border-[#EBE8E3] overflow-hidden">
       <div class="overflow-x-auto">
@@ -1308,11 +1326,15 @@ function screen010Exceptions() {
           <button type="button" onclick="navTo('009-assessment-results')" class="hover:underline cursor-pointer">Week 2 test · Results</button> / Exceptions
         </div>
         <h1 class="text-2xl font-extrabold text-[#1F2937] m-0">Assessment exceptions</h1>
+        <div class="mt-2 flex flex-wrap items-center gap-2.5 text-xs text-[#4B5563] font-medium">
+          ${state.classClosed ? badgeHtml('badge-closed', 'Closed') : badgeHtml('badge-active', 'Active')}
+          <span>Class SE101-A · Term 2026.1</span>
+        </div>
         <p class="text-xs text-[#4B5563] mt-1 mb-0">Record time extensions, extra make-up attempts, or attempt cancellations for individual students.</p>
       </div>
       <div class="flex items-center gap-2">
         ${!state.supportingLecturer ? `
-          <button type="button" onclick="state.dialog='record-exception'; if(state.exceptionsClassClosed) state.exceptionType='cancellation'; render();" class="btn-primary">
+          <button type="button" onclick="state.dialog='record-exception'; if(state.classClosed) state.exceptionType='cancellation'; render();" class="btn-primary">
             Record exception
           </button>
         ` : ''}
@@ -1320,11 +1342,7 @@ function screen010Exceptions() {
       </div>
     </div>
 
-    ${state.exceptionsClassClosed ? `
-      <div class="bg-[#FCEBD3] border border-[#D9A441] text-[#8A4B0B] text-xs font-semibold px-4 py-3 rounded-xl mb-5">
-        This class is closed. Only Cancellation can be recorded.
-      </div>
-    ` : ''}
+    ${closedClassNotice()}
 
     <div class="bg-white rounded-2xl border border-[#EBE8E3] overflow-hidden">
       <div class="overflow-x-auto">
@@ -1474,7 +1492,7 @@ function openNotification(id) {
 }
 
 function screen011Announcements() {
-  const canPost = state.role === 'LECTURER' && !state.announcementsClosed;
+  const canPost = state.role === 'LECTURER' && !state.classClosed;
   const list = state.announcementsEmpty ? [] : state.announcementsList;
   return `
     ${renderClassBanner('announcements')}
@@ -1684,8 +1702,10 @@ function screen012AuditLog() {
       const q = state.auditActor.trim().toLowerCase();
       rows = rows.filter(r => (r.actor || 'System').toLowerCase().includes(q));
     }
+    if (state.auditFrom) rows = rows.filter(r => r.time.slice(0, 10) >= state.auditFrom);
+    if (state.auditTo) rows = rows.filter(r => r.time.slice(0, 10) <= state.auditTo);
   }
-  const hasFilter = Boolean(state.auditArea || state.auditActor.trim() || state.auditEmptyMode === 'no_match');
+  const hasFilter = Boolean(state.auditArea || state.auditActor.trim() || state.auditFrom || state.auditTo || state.auditEmptyMode === 'no_match');
 
   return `
     <div class="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-5 sm:p-6 mb-5">
@@ -1697,15 +1717,15 @@ function screen012AuditLog() {
     <div class="bg-white rounded-2xl border border-[#EBE8E3] p-4 mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
       <div>
         <label for="audit-from" class="block text-xs font-semibold text-[#4B5563] mb-1">From</label>
-        <input id="audit-from" type="date" class="w-full" value="2026-12-01" />
+        <input id="audit-from" type="date" class="w-full" value="${esc(state.auditFrom)}" onchange="state.auditFrom=this.value; state.auditEmptyMode='none'; render();" />
       </div>
       <div>
         <label for="audit-to" class="block text-xs font-semibold text-[#4B5563] mb-1">To</label>
-        <input id="audit-to" type="date" class="w-full" value="2026-12-14" />
+        <input id="audit-to" type="date" class="w-full" value="${esc(state.auditTo)}" onchange="state.auditTo=this.value; state.auditEmptyMode='none'; render();" />
       </div>
       <div>
         <label for="audit-actor" class="block text-xs font-semibold text-[#4B5563] mb-1">Actor</label>
-        <input id="audit-actor" type="text" class="w-full" placeholder="Name, e-mail or System" value="${esc(state.auditActor)}" oninput="state.auditActor=this.value; state.auditEmptyMode='none'; render();" />
+        <input id="audit-actor" type="text" class="w-full" placeholder="Name, e-mail or System" value="${esc(state.auditActor)}" oninput="state.auditActor=this.value; state.auditEmptyMode='none'; renderKeepFocus('audit-actor');" />
       </div>
       <div>
         <label for="audit-area" class="block text-xs font-semibold text-[#4B5563] mb-1">Kind of change</label>
@@ -1822,7 +1842,6 @@ function screen012Backups() {
     <section class="bg-white rounded-2xl border border-[#EBE8E3] p-5" aria-label="Restore instructions">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
         <h2 class="text-base font-bold text-[#1F2937] m-0">Restore</h2>
-        ${badgeHtml('badge-suspended', 'Server machine only')}
       </div>
       <p class="text-xs text-[#1F2937] m-0">
         A restore replaces all current data. It is run on the server machine: <code class="bg-[#F8F7F5] border border-[#EBE8E3] rounded-md px-1.5 py-0.5 font-mono">./scripts/restore.sh &lt;backup name&gt;</code>.
@@ -1850,7 +1869,8 @@ function copyRestoreCmd(name) {
 
 function openDecideReview() {
   state.decideMarks = { 1: '2', 2: '2', 3: '2', 4: '2' };
-  state.decideAction = 'accept';
+  state.decideAction = null;
+  state.decideNote = '';
   state.dialog = 'decide-review';
   render();
 }
@@ -1886,11 +1906,10 @@ function renderDialog() {
           <div class="dialog-head"><span>${isAns ? 'Release answers' : 'Release responses'}</span><button type="button" onclick="${close}" class="bg-transparent border-0 text-white text-xl cursor-pointer">&times;</button></div>
           <div class="dialog-body text-xs text-[#1F2937] space-y-2">
             <p class="m-0">${isAns
-              ? 'Students with published results will see the correct answers, per-question marks, and feedback for <strong>Week 2 test</strong>.'
-              : 'Students with published results will see the questions and their own recorded responses for <strong>Week 2 test</strong>.'
+              ? 'Students will see the correct answers, the marks per question and the explanations. This cannot be undone.'
+              : 'Students will see the questions and their own answers in their published results. This cannot be undone.'
             }</p>
             ${isAns ? `<p class="m-0 text-[#BE123C] font-semibold">No new attempt can be started afterwards.</p>` : ''}
-            <p class="m-0 text-[#8A4B0B] font-semibold">This cannot be undone.</p>
           </div>
           <div class="dialog-foot">
             <button type="button" onclick="${close}" class="btn-secondary">Cancel</button>
@@ -1946,9 +1965,10 @@ function renderDialog() {
         anyMarkChanged = true;
       }
     }
-    const canSave = state.decideNote.trim().length > 0 && (
-      state.decideAction === 'reject' || (anyMarkChanged && !anyInvalid)
-    );
+    // 010 D9: "Accept" is disabled until a mark differs from the current mark.
+    const acceptDisabled = !anyMarkChanged;
+    if (state.decideAction === 'accept' && acceptDisabled) state.decideAction = null;
+    const canSave = state.decideNote.trim().length > 0 && !anyInvalid && state.decideAction !== null;
     return `
       <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-label="Decide review request">
         <div class="dialog-box max-w-[660px]">
@@ -1959,15 +1979,15 @@ function renderDialog() {
               <span class="text-[#4B5563]">Reason: Please check whether "3NF" should earn full marks.</span>
             </div>
             <div class="flex items-center gap-4">
-              <label class="flex items-center gap-1.5 font-semibold cursor-pointer">
-                <input type="radio" name="dec" ${state.decideAction==='accept'?'checked':''} onchange="state.decideAction='accept'; render();" /> Accept
+              <label class="flex items-center gap-1.5 font-semibold ${acceptDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}">
+                <input type="radio" name="dec" ${state.decideAction==='accept'?'checked':''} ${acceptDisabled ? 'disabled' : ''} onchange="state.decideAction='accept'; render();" /> Accept
               </label>
               <label class="flex items-center gap-1.5 font-semibold cursor-pointer">
                 <input type="radio" name="dec" ${state.decideAction==='reject'?'checked':''} onchange="state.decideAction='reject'; render();" /> Reject
               </label>
             </div>
             <div class="space-y-2.5">
-              <div class="font-semibold text-[#79152E]">Attempt questions (current version 2 · adjust at least one mark to accept)</div>
+              <div class="font-semibold text-[#79152E]">Questions of the attempt</div>
               ${RESULT_ITEMS.map(it => `
                 <div class="p-3 rounded-xl border ${itemErrors[it.no] ? 'border-[#BE123C] bg-[#FFF5F7]' : 'border-[#EBE8E3] bg-white'}">
                   <div class="flex flex-wrap items-start justify-between gap-3">
@@ -1976,26 +1996,21 @@ function renderDialog() {
                       <div class="text-[#4B5563] mt-0.5"><strong>Answer:</strong> ${esc(it.responseText)}</div>
                       <div class="text-[#1F6B3B] mt-0.5"><strong>Key:</strong> ${esc(it.answerKey)}</div>
                     </div>
-                    ${state.decideAction === 'accept' ? `
-                      <div class="flex items-center gap-1.5 shrink-0">
-                        <input type="number" step="0.5" value="${esc(state.decideMarks[it.no])}" aria-label="Question ${it.no} mark"
-                          oninput="state.decideMarks[${it.no}]=this.value; render();" class="w-20" />
-                        <span class="text-[#4B5563]">/ ${it.maxMark}</span>
-                      </div>
-                    ` : ''}
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <input type="number" step="0.01" id="dec-mark-${it.no}" value="${esc(state.decideMarks[it.no])}" aria-label="Question ${it.no} mark"
+                        oninput="state.decideMarks[${it.no}]=this.value; renderKeepFocus('dec-mark-${it.no}');" class="w-20" />
+                      <span class="text-[#4B5563]">/ ${it.maxMark}</span>
+                    </div>
                   </div>
-                  ${state.decideAction === 'accept' && itemErrors[it.no] ? `
+                  ${itemErrors[it.no] ? `
                     <div class="text-[#BE123C] font-semibold mt-1.5">${esc(itemErrors[it.no])}</div>
                   ` : ''}
                 </div>
               `).join('')}
-              ${state.decideAction === 'accept' && !anyMarkChanged && !anyInvalid ? `
-                <div class="text-[#8A4B0B] font-medium">Change at least one mark to enable Accept.</div>
-              ` : ''}
             </div>
             <div>
               <label for="dec-note" class="block font-semibold text-[#79152E] mb-1">Decision note (required)</label>
-              <textarea id="dec-note" rows="3" class="w-full" oninput="state.decideNote=this.value; render();">${esc(state.decideNote)}</textarea>
+              <textarea id="dec-note" rows="3" class="w-full" oninput="state.decideNote=this.value; renderKeepFocus('dec-note');">${esc(state.decideNote)}</textarea>
             </div>
           </div>
           <div class="dialog-foot">
@@ -2028,14 +2043,13 @@ function renderDialog() {
   }
 
   if (state.dialog === 'record-exception') {
-    const closed = state.exceptionsClassClosed;
+    const closed = state.classClosed;
     const type = closed ? 'cancellation' : state.exceptionType;
     return `
       <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-label="Record exception">
         <div class="dialog-box max-w-[540px]">
           <div class="dialog-head"><span>Record exception</span><button type="button" onclick="${close}" class="bg-transparent border-0 text-white text-xl cursor-pointer">&times;</button></div>
           <div class="dialog-body space-y-4 text-xs">
-            ${closed ? `<div class="bg-[#FCEBD3] border border-[#D9A441] text-[#8A4B0B] font-semibold px-3 py-2 rounded-xl">This class is closed. Only Cancellation can be recorded.</div>` : ''}
             <div>
               <label for="exc-type" class="block font-semibold text-[#79152E] mb-1">Exception type</label>
               <select id="exc-type" class="w-full" onchange="state.exceptionType=this.value; render();">
@@ -2243,14 +2257,13 @@ function renderProtoDrawer() {
               ${toggle(`009 Level: ${state.studentReleaseLevel}`, `const lv=['marks','responses','answers']; state.studentReleaseLevel=lv[(lv.indexOf(state.studentReleaseLevel)+1)%lv.length]; render();`)}
               ${toggle(`009 Student att. cancelled: ${state.studentAttemptCancelled?'ON':'OFF'}`, `state.studentAttemptCancelled=!state.studentAttemptCancelled; render();`)}
               ${toggle(`010 Review: ${state.reviewPanelState}`, `const rv=['open','ended','attempt_cancelled','assessment_cancelled','decided']; state.reviewPanelState=rv[(rv.indexOf(state.reviewPanelState)+1)%rv.length]; render();`)}
-              ${toggle(`010 Closed class: ${state.exceptionsClassClosed?'ON':'OFF'}`, `state.exceptionsClassClosed=!state.exceptionsClassClosed; render();`)}
+              ${toggle(`Class closed: ${state.classClosed?'ON':'OFF'}`, `state.classClosed=!state.classClosed; render();`)}
               ${toggle(`011 Notif empty: ${state.notificationsEmpty?'ON':'OFF'}`, `state.notificationsEmpty=!state.notificationsEmpty; render();`)}
-              ${toggle(`011 Ann closed: ${state.announcementsClosed?'ON':'OFF'}`, `state.announcementsClosed=!state.announcementsClosed; render();`)}
               ${toggle(`011 Ann empty: ${state.announcementsEmpty?'ON':'OFF'}`, `state.announcementsEmpty=!state.announcementsEmpty; render();`)}
               ${toggle(`011 Ann 409: ${state.annError409?'ON':'OFF'}`, `state.annError409=!state.annError409; render();`)}
               ${toggle(`011 Progress empty: ${state.progressEmpty?'ON':'OFF'}`, `state.progressEmpty=!state.progressEmpty; render();`)}
               ${toggle(`011 Participation empty: ${state.participationEmpty?'ON':'OFF'}`, `state.participationEmpty=!state.participationEmpty; render();`)}
-              ${toggle(`012 Audit empty: ${state.auditEmptyMode}`, `const am=['none','no_entries','no_match']; state.auditEmptyMode=am[(am.indexOf(state.auditEmptyMode)+1)%am.length]; render();`)}
+              ${toggle(`012 Audit empty: ${state.auditEmptyMode}`, `const am=['none','no_entries','no_match']; state.auditEmptyMode=am[(am.indexOf(state.auditEmptyMode)+1)%am.length]; if(state.auditEmptyMode==='no_entries'){state.auditArea='';state.auditActor='';state.auditFrom='';state.auditTo='';} render();`)}
               ${toggle(`012 Backup running: ${state.backupRunning?'ON':'OFF'}`, `state.backupRunning=!state.backupRunning; render();`)}
               ${toggle(`012 Backup err: ${state.backupError}`, `const be=['none','409','500']; state.backupError=be[(be.indexOf(state.backupError)+1)%be.length]; render();`)}
             </div>
@@ -2308,6 +2321,20 @@ function render() {
     ${renderDialog()}
     ${renderProtoDrawer()}
   `;
+}
+
+// Re-render after a keystroke without losing focus (dialog fields).
+function renderKeepFocus(id) {
+  const el = document.getElementById(id);
+  const pos = el && typeof el.selectionStart === 'number' ? el.selectionStart : null;
+  render();
+  const next = document.getElementById(id);
+  if (next) {
+    next.focus();
+    if (pos !== null && typeof next.setSelectionRange === 'function') {
+      try { next.setSelectionRange(pos, pos); } catch (e) { /* number inputs have no selection */ }
+    }
+  }
 }
 
 applyUrlParams();
