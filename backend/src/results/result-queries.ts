@@ -202,6 +202,7 @@ async function ownRows(
       FROM v_published_results pr
       JOIN attempts t ON t.id = pr.attempt_id
       JOIN enrollments e ON e.id = t.enrollment_id
+      JOIN assessments a ON a.id = t.assessment_id
      WHERE e.student_id = ${studentId}::uuid ${filter}`;
   const enrollments = await db.$queryRaw<{ id: string }[]>`
     SELECT id FROM enrollments WHERE student_id = ${studentId}::uuid`;
