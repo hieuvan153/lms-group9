@@ -145,7 +145,7 @@
 <text x="44" y="1265" font-size="13">5. Optional ends: an exception may apply to no attempt yet; a response may select no option (text answer)</text>
 <text x="44" y="1287" font-size="13">6. A make-up sitting needs an extra-attempt exception with its own time window; an extension only adds minutes</text>
 <text x="44" y="1309" font-size="13">7. Multiple-answers question: the response ticks several options (m:n, table response_options); other types select one</text>
-<text x="30" y="1372" font-size="13" fill="#333333">Version 3 | Sprint 3 data review | 2026-12-05 | SRS v3 draft; SQL unchanged</text>
+<text x="30" y="1372" font-size="13" fill="#333333">Version 3 | Sprint 3 data review | 2026-12-08 | SRS v3 accepted 2026-12-05; SQL unchanged</text>
 <text x="30" y="1394" font-size="13" fill="#333333">Sprint 3: an exception applies to at most one attempt; an attempt may have several exceptions.</text>
 <text x="30" y="1416" font-size="13" fill="#333333">Make-up windows belong to extra_attempt; time_extension adds minutes, without a new entity.</text>
 </svg>

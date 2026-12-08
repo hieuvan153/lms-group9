@@ -52,7 +52,8 @@ const tableMeaning = {
   notification_events:
     'Sự kiện nghiệp vụ dùng chung cho nhiều người nhận; actor có thể là hệ thống.',
   notifications: 'Một thông báo cho một người nhận và đúng một nguồn; lưu trạng thái đọc riêng.',
-  audit_logs: 'Nhật ký kiểm toán chỉ ghi thêm; không chứa điểm, nội dung bài làm hoặc đáp án.',
+  audit_logs:
+    'Nhật ký kiểm toán chỉ ghi thêm. Payload có cấu trúc không chứa điểm, bài làm hoặc đáp án; reason được lưu nguyên văn theo G17.',
   session: 'Bảng kỹ thuật của connect-pg-simple, nằm ngoài 35 thực thể nghiệp vụ của ERD Chen.',
 };
 const meanings = {
@@ -284,7 +285,7 @@ try {
   const lines = [
     '# Từ điển dữ liệu phiên bản 3',
     '',
-    'Task 3.5 — Nguyễn Lê Minh Hoàng. Đối chiếu ngày 2026-12-05 với SQL trên `main` tại `eb07994` và phạm vi [SRS v3, mục 8](../requirements/srs-v3.md#8-data). SRS v3 còn là bản nháp; tài liệu này không thay việc Product Owner chấp nhận yêu cầu.',
+    'Task 3.5 — Nguyễn Lê Minh Hoàng. Kiểm chứng SQL ngày 2026-12-05; cập nhật ngày 2026-12-08 theo `main` tại `7512218` và [SRS v3, mục 8](../requirements/srs-v3.md#8-data), được Product Owner chấp nhận ngày 05/12/2026 và đã merge trong PR #44. SQL giữ nguyên; ERD v3 và từ điển này được gửi nhóm review.',
     '',
     'Nguồn cấu trúc: [01_schema.sql](../../database/01_schema.sql), [02_business_rules.sql](../../database/02_business_rules.sql), [03_views.sql](../../database/03_views.sql). Xem [ERD v3](erd.md) và [đối chiếu Sprint 3](erd-v3-review.md) cho ý nghĩa quan hệ và phần service chịu trách nhiệm.',
     '',

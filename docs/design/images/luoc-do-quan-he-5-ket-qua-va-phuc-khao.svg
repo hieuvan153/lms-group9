@@ -157,6 +157,6 @@
 <text x="534" y="654" font-size="13">results: each grading is a version, UQ (attempt_id, version_no)</text>
 <text x="534" y="676" font-size="13">Recorded marks are never edited or deleted; regrade = new version</text>
 <text x="534" y="698" font-size="13">result_item_marks: composite PK (result_id, assessment_item_id)</text>
-<text x="30" y="882" font-size="13" fill="#333333">Version 3 | Sprint 3 data review | 2026-12-05 | SRS v3 draft; SQL unchanged</text>
+<text x="30" y="882" font-size="13" fill="#333333">Version 3 | Sprint 3 data review | 2026-12-08 | SRS v3 accepted 2026-12-05; SQL unchanged</text>
 <text x="30" y="904" font-size="13" fill="#333333">Business tables only; session and view outputs are listed in the data dictionary.</text>
 </svg>

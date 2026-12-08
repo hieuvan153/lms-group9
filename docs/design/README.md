@@ -1,6 +1,6 @@
 # Design
 
-Task 3.5 was checked on 5 Dec 2026: ERD v3, relational schemas and the data dictionary describe the existing SQL against the draft Sprint 3 scope. See [the data review](erd-v3-review.md) for evidence and open decisions; team review and SRS acceptance are still pending.
+Task 3.5 was checked on 5 Dec 2026 and refreshed on 8 Dec against main at `7512218`: ERD v3, relational schemas and the data dictionary describe the unchanged SQL against SRS v3, accepted by the Product Owner on 5 Dec and merged in PR #44. See [the data review](erd-v3-review.md) for evidence and the applied decisions; this design package is ready for team review.
 
 Version 1 of the design (Sprint 1), updated on 12 Nov 2026 for the decided business rules and for the notation taught in the course. Draft until the team review. On 29 Nov 2026 the Sprint 2 diagrams were completed from the code of features 005 to 008 ("as built"): the design classes of Sprint 2, the activity diagrams of its three flows, and the sequence diagrams of question review, assessment setup, exam approval, exam taking and the timer jobs, so that Sprint 2 has the same set of diagrams as Sprint 1. Notes are in Vietnamese; text inside the diagrams is English. Order of work: use cases, class diagram, sequence diagrams, then the ERD and the relational schema.
 
@@ -16,9 +16,9 @@ Version 1 of the design (Sprint 1), updated on 12 Nov 2026 for the decided busin
 | [erd.md](erd.md) | ERD v3 (task 3.5): overview and 6 detailed ERDs, 35 entity sets and 58 relationships, in the notation of the Database course slides |
 | [relational-schema.md](relational-schema.md) | Relational schema v3: overview of 38 business tables and 6 detailed schemas, with the mapping rules |
 | [data-dictionary.md](data-dictionary.md) | Data dictionary v3 (task 3.5): every column, key, constraint, index, trigger and view output; technical session table listed separately |
-| [erd-v3-review.md](erd-v3-review.md) | Sprint 3 scope-to-schema mapping, database/service responsibilities, open decisions and validation of task 3.5 |
+| [erd-v3-review.md](erd-v3-review.md) | Sprint 3 scope-to-schema mapping, database/service responsibilities, decisions of 5 Dec and validation of task 3.5 |
 | [flows.md](flows.md) | Business flow and the exam-attempt sequence from the first draft |
 
-`images/` holds the SVG files shown in the notes and PNG exports of the ERDs and relational schemas for the report. `drawio/` holds editable copies, one page per diagram; open them at app.diagrams.net. The ERD v3 and data dictionary were checked on 5 Dec 2026 against the existing SQL and the draft SRS v3; this does not mark that SRS as accepted.
+`images/` holds the SVG files shown in the notes and PNG exports of the ERDs and relational schemas for the report. `drawio/` holds editable copies, one page per diagram; open them at app.diagrams.net. The ERD v3 and data dictionary follow the SRS v3 decisions accepted on 5 Dec 2026; the review records the SQL checks separately from this documentation refresh.
 
 The use case specifications are in the [SRS](../requirements/srs-v1.md); the architecture description is in [architecture.md](../architecture/architecture.md). The SQL that the ERD and the schema describe is in [`database/`](../../database/README.md). Business rules (BR1–BR23) and system functions (F codes) are in the team's working document (Google Doc).

@@ -425,6 +425,6 @@
 <text x="366" y="1316" font-size="13">Blue header: table from an associative entity or N:M relationship</text>
 <text x="366" y="1338" font-size="13">Frame: schema 1 - 6, where the full table is drawn</text>
 <text x="366" y="1360" font-size="13">*_by → users.id columns: FK exists, not drawn here</text>
-<text x="30" y="1430" font-size="13" fill="#333333">Version 3 | Sprint 3 data review | 2026-12-05 | SRS v3 draft; SQL unchanged</text>
+<text x="30" y="1430" font-size="13" fill="#333333">Version 3 | Sprint 3 data review | 2026-12-08 | SRS v3 accepted 2026-12-05; SQL unchanged</text>
 <text x="30" y="1452" font-size="13" fill="#333333">Business tables only; session and view outputs are listed in the data dictionary.</text>
 </svg>

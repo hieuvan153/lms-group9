@@ -12,7 +12,7 @@ Documents change through pull requests, like code. Create a folder when its firs
 | Definition of Done and sprint calendar | [process/definition-of-done.md](process/definition-of-done.md) | 0.8 |
 | SRS version 1 (Sprint 1 scope) | [requirements/srs-v1.md](requirements/srs-v1.md) | 1.3 |
 | SRS version 2 (adds the Sprint 2 scope: assessments, attempts, automatic grading; accepted 24 Nov 2026) | [requirements/srs-v2.md](requirements/srs-v2.md) | 2.3 |
-| SRS version 3 (adds the Sprint 3 scope: results, reviews, regrading, exceptions, notifications, progress, audit log, backup; draft of 1 Dec 2026, not yet accepted) | [requirements/srs-v3.md](requirements/srs-v3.md) | 3.3 |
+| SRS version 3 (adds the Sprint 3 scope: results, reviews, regrading, exceptions, notifications, progress, audit log, backup; accepted by the Product Owner on 5 Dec 2026, merged in PR #44) | [requirements/srs-v3.md](requirements/srs-v3.md) | 3.3 |
 | System architecture | [architecture/architecture.md](architecture/architecture.md) | 1.5 |
 | Use case, activity, state, class and sequence diagrams, architecture diagrams, UI sketches, ERD, relational schema | [design/](design/README.md) | 1.3, 1.4, 1.5, 1.6 |
 | Database scripts and design document | [`database/`](../database/README.md) | 1.6, 2.5, 3.5 |

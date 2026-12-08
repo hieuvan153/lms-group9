@@ -1,6 +1,6 @@
 # Lược đồ quan hệ phiên bản 3
 
-Task 3.5 — Nguyễn Lê Minh Hoàng, đối chiếu ngày 2026-12-05 với SQL trên `main` tại `eb07994`. Xem [từ điển dữ liệu v3](data-dictionary.md) để tra đầy đủ kiểu, NULL, DEFAULT, khóa, CHECK, index và trigger; [đối chiếu Sprint 3](erd-v3-review.md) ghi phạm vi và kết quả kiểm tra. Thiết kế chờ nhóm review, SRS v3 còn là bản nháp.
+Task 3.5 — Nguyễn Lê Minh Hoàng, cập nhật ngày 2026-12-08 theo `main` tại `7512218`; SQL không đổi từ lần kiểm chứng 05/12. Xem [từ điển dữ liệu v3](data-dictionary.md) để tra đầy đủ kiểu, NULL, DEFAULT, khóa, CHECK, index và trigger; [đối chiếu Sprint 3](erd-v3-review.md) ghi phạm vi và kết quả kiểm tra. SRS v3 đã được PO chấp nhận ngày 05/12/2026; bộ thiết kế này được gửi nhóm review.
 
 Map từ [ERD](erd.md) ngày 2026-11-03; nhóm chưa duyệt. Dùng được cho phần thiết kế CSDL trong SRS (1.3), kiến trúc (1.5) và các task ERD (1.6, 2.5, 3.5). Bản để sửa bằng draw.io, mỗi lược đồ một trang: [luoc-do-quan-he.drawio](drawio/luoc-do-quan-he.drawio). Mỗi lược đồ có bản PNG cùng tên để chèn vào báo cáo. Chữ trên hình viết bằng tiếng Anh, giải thích trong note viết bằng tiếng Việt.
 

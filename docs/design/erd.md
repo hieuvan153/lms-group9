@@ -1,6 +1,6 @@
 # ERD phiên bản 3
 
-Task 3.5 — Nguyễn Lê Minh Hoàng, cập nhật ngày 2026-12-05. Đã đối chiếu schema trên `main` tại `eb07994` với phạm vi bản nháp SRS v3; giữ nguyên cấu trúc SQL. Xem [đối chiếu Sprint 3 và kết quả kiểm chứng](erd-v3-review.md), [từ điển dữ liệu v3](data-dictionary.md). Chờ nhóm review và PO chấp nhận SRS v3; đây chưa phải baseline đã duyệt.
+Task 3.5 — Nguyễn Lê Minh Hoàng, cập nhật ngày 2026-12-08 theo `main` tại `7512218`. SRS v3 được PO chấp nhận ngày 05/12/2026 và đã merge trong PR #44; ERD áp dụng các quyết định đó, giữ nguyên cấu trúc SQL. Xem [đối chiếu Sprint 3 và kết quả kiểm chứng](erd-v3-review.md), [từ điển dữ liệu v3](data-dictionary.md). Bộ ERD này được gửi nhóm review; không tự đặt tag baseline.
 
 Vẽ ngày 2026-11-03 từ tab Business Description (ER1–ER13), Doc "Pipeline và tech stack" và tab Notes (trưởng bộ môn duyệt đề). Ký hiệu Chen như slide *Entity Relationship Model* của môn Database, cùng cách vẽ với dự án Database Lab. Nhóm chưa duyệt. Bản để sửa bằng draw.io, mỗi sơ đồ một trang: [er-schema.drawio](drawio/er-schema.drawio). Mỗi sơ đồ có bản PNG cùng tên để chèn vào báo cáo. Mô hình quan hệ: [Lược đồ quan hệ](relational-schema.md).
 
