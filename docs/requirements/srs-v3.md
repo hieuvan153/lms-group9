@@ -863,7 +863,7 @@ This version adds no entity that the Database Design does not already have, and 
 - **Audit and backup (UC-23 to UC-25).** The audit entry, which every part of the system writes (Database Design, operations notes); this version adds the entries "backup created" and "restore performed". A backup is not a record of the database: it is a folder in the backup folder of the server machine, with the copy of the database, the copy of the material files and a note of who started it, when, and how large the two copies are. The safety copy of a restore lies in the same place.
 - **Question bank and assessment (UC-34, UC-44, UC-45).** No new attribute. The state "retired" of a question version and the time of archiving of a question exist since version 2 of the database; UC-44 and UC-45 are the first use cases that set them. The assessment has the optional link to the assessment it replaces, with the three rules "at most one replacement per original", "same class" and "no chain that returns to an earlier assessment".
 
-See ERD 2, ERD 4, ERD 5 and ERD 6 and the matching schemas of the Database Design (relationships ER7, ER9, ER10 and ER11 for review, regrading and exceptions). Plan task 3.5 (ERD version 3 and data dictionary) describes the same tables; it adds none.
+See [ERD version 3](../design/erd.md) (diagrams 2, 4, 5 and 6) and the matching [relational schemas](../design/relational-schema.md) of the Database Design (relationships ER7, ER9, ER10 and ER11 for review, regrading and exceptions). Plan task 3.5 is documented in the [data dictionary](../design/data-dictionary.md) and the [Sprint 3 data review](../design/erd-v3-review.md); it describes the same tables and adds none. The data review records the scope-to-schema mapping and distinguishes database guarantees from application responsibilities under the accepted decisions of 5 Dec 2026.
 
 ## 9. Decisions and remaining assumptions
 
@@ -947,7 +947,9 @@ Changes to version 2. This version changes or extends these statements of versio
 
 Still open:
 
-1. The diagrams of this version were drawn on 1 Dec 2026 from the plans ("as planned"; the code does not exist yet): Sequence 6 (publication of results) and the new Sequence 10 (review request and its decision), State 7 with the cancellation exception, and the new State 8 to State 11 (review request, result version, notification, backup); `ReviewRequest.withdraw()` left Class Diagram 3. On 5 Dec 2026 State 8 and State 9 got the condition of decision 44, and UC-49 was renamed on Use Case Diagram 3. They are checked again against the code with plan task 3.5 and the design tasks of features 009 to 012. Still to draw: the design class diagram of Sprint 3, from the code, as diagrams 4c to 4e were; regrading and exceptions have no sequence diagram.
+Task 3.5 checked the notes of Sequence 6/10 and State 7–11 against SQL tables, enums, version history, notification sources and the absence of a database backup entity; the [data review](../design/erd-v3-review.md#kiểm-chứng) records that scope and the service-only rules under G27, while validation against future feature code remains separate.
+
+1. The diagrams of this version were drawn on 1 Dec 2026 from the plans ("as planned"; the code does not exist yet): Sequence 6 (publication of results) and the new Sequence 10 (review request and its decision), State 7 with the cancellation exception, and the new State 8 to State 11 (review request, result version, notification, backup); `ReviewRequest.withdraw()` left Class Diagram 3. On 5 Dec 2026 State 8 and State 9 got the condition of decision 44, and UC-49 was renamed on Use Case Diagram 3. They are checked against the code with the design tasks of features 009 to 012. Still to draw: the design class diagram of Sprint 3, from the code, as diagrams 4c to 4e were; regrading and exceptions have no sequence diagram.
 2. The designs of the screens of section 6 belong to plan task 3.4.
 
 Still an assumption:

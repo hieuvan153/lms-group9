@@ -31,8 +31,16 @@ jobs:
       PGUSER: lms
       PGPASSWORD: ci-only
       PGDATABASE: lms
+      DATABASE_URL: postgresql://lms:ci-only@127.0.0.1:5432/lms
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install catalog tooling dependency
+        run: npm ci --prefix backend --omit=dev --ignore-scripts
       - name: Load schema, business rules and views
         run: |
           psql -v ON_ERROR_STOP=1 -f database/01_schema.sql
@@ -40,3 +48,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f database/03_views.sql
       - name: Run smoke test
         run: psql -v ON_ERROR_STOP=1 -f database/tests/smoke_test.sql
+      - name: Data dictionary matches the catalog and rule definitions
+        run: node scripts/data-dictionary.mjs --check
+      - name: Catalog drift regression checks
+        run: node --test scripts/data-dictionary.test.mjs

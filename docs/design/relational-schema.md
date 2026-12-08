@@ -1,4 +1,6 @@
-# Lược đồ quan hệ
+# Lược đồ quan hệ phiên bản 3
+
+Task 3.5 — Nguyễn Lê Minh Hoàng, cập nhật ngày 2026-12-08 theo `main` tại `7512218`; SQL không đổi từ lần kiểm chứng 05/12. Xem [từ điển dữ liệu](data-dictionary.md) để tra đầy đủ kiểu, NULL, DEFAULT, khóa, CHECK, index và trigger; [đối chiếu Sprint 3](erd-v3-review.md) ghi phạm vi và kết quả kiểm tra theo SRS v3 đã được PO chấp nhận ngày 05/12/2026.
 
 Map từ [ERD](erd.md) ngày 2026-11-03; nhóm chưa duyệt. Dùng được cho phần thiết kế CSDL trong SRS (1.3), kiến trúc (1.5) và các task ERD (1.6, 2.5, 3.5). Bản để sửa bằng draw.io, mỗi lược đồ một trang: [luoc-do-quan-he.drawio](drawio/luoc-do-quan-he.drawio). Mỗi lược đồ có bản PNG cùng tên để chèn vào báo cáo. Chữ trên hình viết bằng tiếng Anh, giải thích trong note viết bằng tiếng Việt.
 
@@ -24,7 +26,7 @@ Tổng cộng 38 bảng, 291 cột (86 cột được NULL), 21 kiểu ENUM và 
 
 ## Tổng quan
 
-Cả 38 bảng trên một trang, chỉ có khóa chính và cột FK nghiệp vụ, chia 6 khung theo 6 lược đồ chi tiết bên dưới. Mũi tên đi từ cột FK tới cột được tham chiếu; các mũi tên tới cùng một cột nhập chung một đường ở chấm tròn. Có 13 chỗ đường cắt nhau, không tránh hết được với 59 khóa ngoại.
+Cả 38 bảng nghiệp vụ trên một trang, chỉ có khóa chính và cột FK nghiệp vụ, chia 6 khung theo 6 lược đồ chi tiết bên dưới. Mũi tên đi từ cột FK tới cột được tham chiếu; các mũi tên tới cùng một cột nhập chung một đường ở chấm tròn. Có 61 FK nghiệp vụ; 30 FK người thực hiện không vẽ mũi tên. Đường cắt nhau không có chấm không biểu thị liên kết. Bảng `session` ghi riêng trong từ điển dữ liệu, không thêm vào sáu khung nghiệp vụ.
 
 ![Lược đồ quan hệ 0 Tổng quan](images/luoc-do-quan-he-0-tong-quan.svg)
 
@@ -53,7 +55,7 @@ Cột "Khóa ngoại" chỉ liệt kê FK nghiệp vụ, kèm số cột `*_by` 
 | `enrollment_status_history` | EnrollmentStatusHistory | `id` | `enrollment_id` → `enrollments.id`; 1 cột `*_by` |  |
 | `teaching_assignments` | TeachingAssignment | `id` | `class_id` → `classes.id`; `lecturer_id` → `lecturer_profiles.user_id`; 1 cột `*_by` | (`class_id`, `lecturer_id`) khi `valid_to IS NULL`; `class_id` khi `teaching_role = 'responsible' AND valid_to IS NULL` |
 
-Từ 2026-11-12 (BR22) `users.password_hash` được NULL: sinh viên và giảng viên đăng nhập bằng tài khoản Microsoft của trường, khớp theo `email`, nên không có mật khẩu cục bộ. Cột mới `users.must_change_password` (`boolean NOT NULL DEFAULT false`) đánh dấu mật khẩu tạm của Admin và tài khoản thử; CHECK `ck_users_must_change_password` chỉ cho bật khi có `password_hash`. Khóa chính, khóa ngoại và UNIQUE của cả 37 bảng không đổi.
+Từ 2026-11-12 (BR22) `users.password_hash` được NULL: sinh viên và giảng viên đăng nhập bằng tài khoản Microsoft của trường, khớp theo `email`, nên không có mật khẩu cục bộ. Cột `users.must_change_password` (`boolean NOT NULL DEFAULT false`) đánh dấu mật khẩu tạm của Admin và tài khoản thử; CHECK `ck_users_must_change_password` chỉ cho bật khi có `password_hash`. Sprint 3 dùng nguyên các khóa hiện có của 38 bảng nghiệp vụ sau SCR-1.
 
 ### Lược đồ 2: học liệu và ngân hàng câu hỏi
 
@@ -170,6 +172,8 @@ Bảng đầy đủ ở mục 3.3 của `LMS_database_design.md`.
 
 ## Đã kiểm tra
 
+Ngày 2026-12-05 (task 3.5): nạp lại ba file SQL vào PostgreSQL 18.6 tạm; 200/200 ca smoke test đạt. Đối chiếu catalog với từ điển, Mermaid và các trang draw.io; giữ nguyên SQL, cập nhật chú thích và hình xuất phiên bản 3. Bảng kỹ thuật `session` ngoài ERD có 3 cột và 2 index; toàn database có 39 bảng và 110 index (108 index nghiệp vụ). Các mốc dưới đây là lịch sử; phần “chưa làm/chưa commit” của mốc cũ không mô tả bản hiện tại.
+
 Dựng lại 36 bảng trên một PostgreSQL 18.6 tạm ngày 2026-11-03:
 
 - Ba file SQL nạp không lỗi; 115/115 ca trong `tests/smoke_test.sql` đạt; ba kịch bản hai phiên chạy song song (autosave khi đang nộp, thêm câu khi đang công bố, bỏ giảng viên phụ trách khi lớp vừa kích hoạt) đều bị chặn đúng
@@ -206,4 +210,4 @@ Ngày 2026-11-24, thay đổi schema SCR-1 (dạng câu nhiều đáp án, `spec
 - Xuất lại `catalog.json` và sinh lại hình: script báo 0 lỗi cho cả 14 hình. Lược đồ 4 đổi (thêm `response_options`, hai stub dời xuống, hình rộng thêm 210 px); lược đồ 2 đổi (bảng `question_options` bớt dòng UQ); lược đồ 0 thêm bảng mới vào khung 4. Lược đồ 1, 3, 5, 6 giống hệt bản cũ
 - `backend/prisma/schema.prisma` được đọc lại từ database (`npm run db:pull`); `npm run db:check` đạt
 
-Chưa làm: nhóm chưa duyệt; chưa viết `schema.prisma` từ SQL; các thay đổi ngày 11/11 đã commit ở local trên nhánh `db/review-fixes` (commit `3baf52a`), chưa đẩy lên đâu; các thay đổi ngày 12/11 mới nằm ở working tree, chưa commit. File `.drawio` sinh lại ngày 12/11 chưa mở lại trong draw.io.
+Ghi chú lịch sử ngày 12/11: lúc đó nhóm chưa duyệt; chưa viết `schema.prisma` từ SQL; các thay đổi ngày 11/11 đã commit ở local trên nhánh `db/review-fixes` (commit `3baf52a`), chưa đẩy lên đâu; các thay đổi ngày 12/11 nằm ở working tree. Phần này đã được các lần tích hợp sau thay thế; xem trạng thái phiên bản 3 ở đầu tài liệu.

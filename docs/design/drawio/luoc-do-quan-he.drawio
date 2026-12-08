@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
-  <diagram name="0 Overview" id="rel0">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2152" pageHeight="1408" math="0" shadow="0">
+  <diagram name="0 Overview (v3)" id="rel0">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2152" pageHeight="1476" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -493,12 +493,14 @@
 <mxCell id="rel0_fk58" edge="1" parent="1" source="rel0_t_result_item_marks_r1" target="rel0_t_assessment_items_r0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;endSize=6;strokeColor=#444444;strokeWidth=1.1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2024" y="896" /><mxPoint x="2024" y="800" /><mxPoint x="1776" y="800" /><mxPoint x="1776" y="728" /><mxPoint x="1752" y="728" /><mxPoint x="1752" y="608" /><mxPoint x="1504" y="608" /><mxPoint x="1504" y="752" /><mxPoint x="1464" y="752" /><mxPoint x="1464" y="704" /></Array></mxGeometry></mxCell>
 <mxCell id="rel0_fk59" edge="1" parent="1" source="rel0_t_result_item_marks_r2" target="rel0_t_question_versions_r0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;endSize=6;strokeColor=#444444;strokeWidth=1.1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2056" y="920" /><mxPoint x="2056" y="776" /><mxPoint x="2064" y="776" /><mxPoint x="2064" y="752" /><mxPoint x="2128" y="752" /><mxPoint x="2128" y="400" /><mxPoint x="2112" y="400" /><mxPoint x="2112" y="280" /><mxPoint x="2064" y="280" /><mxPoint x="2064" y="216" /><mxPoint x="1808" y="216" /><mxPoint x="1808" y="296" /></Array></mxGeometry></mxCell>
 <mxCell id="rel0_fk60" edge="1" parent="1" source="rel0_t_result_item_marks_r0" target="rel0_t_results_r0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;endSize=6;strokeColor=#444444;strokeWidth=1.1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1752" y="872" /><mxPoint x="1752" y="848" /></Array></mxGeometry></mxCell>
-<mxCell id="rel0_n0" value="&lt;b&gt;How to read&lt;/b&gt;&lt;br&gt;All 37 business tables, key columns only&lt;br&gt;Underlined PK: primary key. Blue FK: foreign key column&lt;br&gt;Arrow: from the FK column to the referenced column&lt;br&gt;Dot: arrows to the same column join and share one line&lt;br&gt;Lines crossing without a dot are not connected&lt;br&gt;Composite FK: one arrow, from its first column&lt;br&gt;Blue header: table from an associative entity or N:M relationship&lt;br&gt;Frame: schema 1 - 6, where the full table is drawn&lt;br&gt;*_by → users.id columns: FK exists, not drawn here" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fillColor=#fafafa;strokeColor=#bbbbbb;fontColor=#111111;fontSize=13;" vertex="1" parent="1"><mxGeometry x="352" y="1140" width="460" height="236" as="geometry" /></mxCell>
-      </root>
+<mxCell id="rel0_n0" value="&lt;b&gt;How to read&lt;/b&gt;&lt;br&gt;All 38 business tables, key columns only&lt;br&gt;Underlined PK: primary key. Blue FK: foreign key column&lt;br&gt;Arrow: from the FK column to the referenced column&lt;br&gt;Dot: arrows to the same column join and share one line&lt;br&gt;Lines crossing without a dot are not connected&lt;br&gt;Composite FK: one arrow, from its first column&lt;br&gt;Blue header: table from an associative entity or N:M relationship&lt;br&gt;Frame: schema 1 - 6, where the full table is drawn&lt;br&gt;*_by → users.id columns: FK exists, not drawn here" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fillColor=#fafafa;strokeColor=#bbbbbb;fontColor=#111111;fontSize=13;" vertex="1" parent="1"><mxGeometry x="352" y="1140" width="460" height="236" as="geometry" /></mxCell>
+      <mxCell id="rel0_v3_0" value="Version 3 | Sprint 3 data review | 2026-12-08 | SRS v3 accepted 2026-12-05; SQL unchanged" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="30" y="1415" width="2092" height="22" as="geometry" /></mxCell>
+<mxCell id="rel0_v3_1" value="Business tables only; session and view outputs are listed in the data dictionary." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="30" y="1437" width="2092" height="22" as="geometry" /></mxCell>
+</root>
     </mxGraphModel>
   </diagram>
-  <diagram name="1 Users and classes" id="rel1">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1782" pageHeight="1110" math="0" shadow="0">
+  <diagram name="1 Users and classes (v3)" id="rel1">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1782" pageHeight="1178" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -875,11 +877,13 @@
 <mxCell id="rel1_fk13" edge="1" parent="1" source="rel1_t_courses_r4" target="rel1_t_departments_r0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;endSize=6;strokeColor=#444444;strokeWidth=1.1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1111" y="704" /><mxPoint x="1111" y="894" /></Array></mxGeometry></mxCell>
 <mxCell id="rel1_n0" value="&lt;b&gt;How to read&lt;/b&gt;&lt;br&gt;Underlined PK: primary key&lt;br&gt;Blue FK: comes from a relationship, not drawn on the ERD&lt;br&gt;UQ: UNIQUE constraint (&amp;quot;where&amp;quot;: only rows matching the condition)&lt;br&gt;? after a type: nullable&lt;br&gt;Arrow: from the FK column to the referenced column&lt;br&gt;Blue header: table from an associative entity or N:M relationship&lt;br&gt;Dashed table: drawn in full in another schema&lt;br&gt;*_by → users.id columns: FK exists, arrow not drawn" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fillColor=#fafafa;strokeColor=#bbbbbb;fontColor=#111111;fontSize=13;" vertex="1" parent="1"><mxGeometry x="30" y="40" width="450" height="214" as="geometry" /></mxCell>
 <mxCell id="rel1_n1" value="&lt;b&gt;Schema 1: 12 tables, 14 business foreign keys&lt;/b&gt;&lt;br&gt;Role ↔ User (N:M) becomes user_roles, keeping grant/revoke history&lt;br&gt;Student, Lecturer: 1-1 specializations of User, PK is also FK&lt;br&gt;departments.leader_id: composite FK to lecturer (user_id, department_id)&lt;br&gt;Enrollments, assignments: associative tables with status and dates" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fillColor=#fafafa;strokeColor=#bbbbbb;fontColor=#111111;fontSize=13;" vertex="1" parent="1"><mxGeometry x="1161" y="40" width="575" height="126" as="geometry" /></mxCell>
-      </root>
+      <mxCell id="rel1_v3_0" value="Version 3 | Sprint 3 data review | 2026-12-08 | SRS v3 accepted 2026-12-05; SQL unchanged" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="30" y="1117" width="1722" height="22" as="geometry" /></mxCell>
+<mxCell id="rel1_v3_1" value="Business tables only; session and view outputs are listed in the data dictionary." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="30" y="1139" width="1722" height="22" as="geometry" /></mxCell>
+</root>
     </mxGraphModel>
   </diagram>
-  <diagram name="2 Materials and question banks" id="rel2">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1220" math="0" shadow="0">
+  <diagram name="2 Materials and question banks (v3)" id="rel2">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1288" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -1292,11 +1296,13 @@
 <mxCell id="rel2_fk12" edge="1" parent="1" source="rel2_t_question_accepted_answers_r1" target="rel2_t_question_versions_r0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;endSize=6;strokeColor=#444444;strokeWidth=1.1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1385" y="772" /><mxPoint x="1385" y="534" /></Array></mxGeometry></mxCell>
 <mxCell id="rel2_n0" value="&lt;b&gt;How to read&lt;/b&gt;&lt;br&gt;Underlined PK: primary key&lt;br&gt;Blue FK: comes from a relationship, not drawn on the ERD&lt;br&gt;UQ: UNIQUE constraint (&amp;quot;where&amp;quot;: only rows matching the condition)&lt;br&gt;? after a type: nullable&lt;br&gt;Arrow: from the FK column to the referenced column&lt;br&gt;Blue header: table from an associative entity or N:M relationship&lt;br&gt;Dashed table: drawn in full in another schema&lt;br&gt;*_by → users.id columns: FK exists, arrow not drawn" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fillColor=#fafafa;strokeColor=#bbbbbb;fontColor=#111111;fontSize=13;" vertex="1" parent="1"><mxGeometry x="1000" y="920" width="450" height="214" as="geometry" /></mxCell>
 <mxCell id="rel2_n1" value="&lt;b&gt;Schema 2: 10 tables, 13 business foreign keys&lt;/b&gt;&lt;br&gt;Versions (weak entities): surrogate id + UQ (owner, version_no)&lt;br&gt;material_publications: composite FK (version, material) keeps&lt;br&gt;the right material; UQ (class_id, material_id) keeps identity&lt;br&gt;material_publication_versions: append-only history; its latest&lt;br&gt;row equals material_publications.material_version_id&lt;br&gt;Options and answers cascade when a draft version is deleted" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fillColor=#fafafa;strokeColor=#bbbbbb;fontColor=#111111;fontSize=13;" vertex="1" parent="1"><mxGeometry x="30" y="1000" width="620" height="170" as="geometry" /></mxCell>
-      </root>
+      <mxCell id="rel2_v3_0" value="Version 3 | Sprint 3 data review | 2026-12-08 | SRS v3 accepted 2026-12-05; SQL unchanged" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="30" y="1227" width="1740" height="22" as="geometry" /></mxCell>
+<mxCell id="rel2_v3_1" value="Business tables only; session and view outputs are listed in the data dictionary." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="30" y="1249" width="1740" height="22" as="geometry" /></mxCell>
+</root>
     </mxGraphModel>
   </diagram>
-  <diagram name="3 Assessments" id="rel3">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1040" math="0" shadow="0">
+  <diagram name="3 Assessments (v3)" id="rel3">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1108" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -1497,11 +1503,13 @@
 <mxCell id="rel3_fkl4" value="composite FK" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=nowrap;fontSize=12;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="1076.5" y="401" width="60" height="18" as="geometry" /></mxCell>
 <mxCell id="rel3_n0" value="&lt;b&gt;How to read&lt;/b&gt;&lt;br&gt;Underlined PK: primary key&lt;br&gt;Blue FK: comes from a relationship, not drawn on the ERD&lt;br&gt;UQ: UNIQUE constraint (&amp;quot;where&amp;quot;: only rows matching the condition)&lt;br&gt;? after a type: nullable&lt;br&gt;Arrow: from the FK column to the referenced column&lt;br&gt;Blue header: table from an associative entity or N:M relationship&lt;br&gt;Dashed table: drawn in full in another schema&lt;br&gt;*_by → users.id columns: FK exists, arrow not drawn" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fillColor=#fafafa;strokeColor=#bbbbbb;fontColor=#111111;fontSize=13;" vertex="1" parent="1"><mxGeometry x="783" y="680" width="450" height="214" as="geometry" /></mxCell>
 <mxCell id="rel3_n1" value="&lt;b&gt;Schema 3: 3 tables, 5 foreign keys&lt;/b&gt;&lt;br&gt;replaces_assessment_id: self-reference&lt;br&gt;(replacement assessment, UQ)&lt;br&gt;assessment_items: composite FK to&lt;br&gt;question_versions (id, question_id)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fillColor=#fafafa;strokeColor=#bbbbbb;fontColor=#111111;fontSize=13;" vertex="1" parent="1"><mxGeometry x="30" y="820" width="330" height="126" as="geometry" /></mxCell>
-      </root>
+      <mxCell id="rel3_v3_0" value="Version 3 | Sprint 3 data review | 2026-12-08 | SRS v3 accepted 2026-12-05; SQL unchanged" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="30" y="1047" width="1440" height="22" as="geometry" /></mxCell>
+<mxCell id="rel3_v3_1" value="Business tables only; session and view outputs are listed in the data dictionary." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="30" y="1069" width="1440" height="22" as="geometry" /></mxCell>
+</root>
     </mxGraphModel>
   </diagram>
-  <diagram name="4 Attempts" id="rel4">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1530" pageHeight="850" math="0" shadow="0">
+  <diagram name="4 Attempts (v3)" id="rel4">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1530" pageHeight="918" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -1672,11 +1680,13 @@
 <mxCell id="rel4_fk10" edge="1" parent="1" source="rel4_t_response_options_r2" target="rel4_t_question_options_r0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;endSize=6;strokeColor=#444444;strokeWidth=1.1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1468" y="130" /><mxPoint x="1468" y="310" /></Array></mxGeometry></mxCell>
 <mxCell id="rel4_n0" value="&lt;b&gt;How to read&lt;/b&gt;&lt;br&gt;Underlined PK: primary key&lt;br&gt;Blue FK: comes from a relationship, not drawn on the ERD&lt;br&gt;UQ: UNIQUE constraint (&amp;quot;where&amp;quot;: only rows matching the condition)&lt;br&gt;? after a type: nullable&lt;br&gt;Arrow: from the FK column to the referenced column&lt;br&gt;Blue header: table from an associative entity or N:M relationship&lt;br&gt;Dashed table: drawn in full in another schema&lt;br&gt;*_by → users.id columns: FK exists, arrow not drawn" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fillColor=#fafafa;strokeColor=#bbbbbb;fontColor=#111111;fontSize=13;" vertex="1" parent="1"><mxGeometry x="761" y="600" width="450" height="214" as="geometry" /></mxCell>
 <mxCell id="rel4_n1" value="&lt;b&gt;Schema 4: 5 tables, 11 FKs&lt;/b&gt;&lt;br&gt;responses: composite PK&lt;br&gt;(attempt_id, assessment_item_id)&lt;br&gt;response_options: ticked options&lt;br&gt;of a multiple-answers response&lt;br&gt;exception_attempts: optional&lt;br&gt;link, avoids a NULL column" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fillColor=#fafafa;strokeColor=#bbbbbb;fontColor=#111111;fontSize=13;" vertex="1" parent="1"><mxGeometry x="30" y="380" width="240" height="170" as="geometry" /></mxCell>
-      </root>
+      <mxCell id="rel4_v3_0" value="Version 3 | Sprint 3 data review | 2026-12-08 | SRS v3 accepted 2026-12-05; SQL unchanged" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="30" y="857" width="1470" height="22" as="geometry" /></mxCell>
+<mxCell id="rel4_v3_1" value="Business tables only; session and view outputs are listed in the data dictionary." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="30" y="879" width="1470" height="22" as="geometry" /></mxCell>
+</root>
     </mxGraphModel>
   </diagram>
-  <diagram name="5 Results and reviews" id="rel5">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="860" math="0" shadow="0">
+  <diagram name="5 Results and reviews (v3)" id="rel5">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="928" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -1864,11 +1874,13 @@
 <mxCell id="rel5_fk10" edge="1" parent="1" source="rel5_t_regrade_decisions_r3" target="rel5_t_question_versions_r0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;endSize=6;strokeColor=#444444;strokeWidth=1.1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1235" y="318" /><mxPoint x="1235" y="484" /></Array></mxGeometry></mxCell>
 <mxCell id="rel5_n0" value="&lt;b&gt;How to read&lt;/b&gt;&lt;br&gt;Underlined PK: primary key&lt;br&gt;Blue FK: comes from a relationship, not drawn on the ERD&lt;br&gt;UQ: UNIQUE constraint (&amp;quot;where&amp;quot;: only rows matching the condition)&lt;br&gt;? after a type: nullable&lt;br&gt;Arrow: from the FK column to the referenced column&lt;br&gt;Blue header: table from an associative entity or N:M relationship&lt;br&gt;Dashed table: drawn in full in another schema&lt;br&gt;*_by → users.id columns: FK exists, arrow not drawn" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fillColor=#fafafa;strokeColor=#bbbbbb;fontColor=#111111;fontSize=13;" vertex="1" parent="1"><mxGeometry x="30" y="610" width="450" height="214" as="geometry" /></mxCell>
 <mxCell id="rel5_n1" value="&lt;b&gt;Schema 5: 4 tables, 11 foreign keys&lt;/b&gt;&lt;br&gt;results: each grading is a version, UQ (attempt_id, version_no)&lt;br&gt;Recorded marks are never edited or deleted; regrade = new version&lt;br&gt;result_item_marks: composite PK (result_id, assessment_item_id)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fillColor=#fafafa;strokeColor=#bbbbbb;fontColor=#111111;fontSize=13;" vertex="1" parent="1"><mxGeometry x="520" y="610" width="560" height="104" as="geometry" /></mxCell>
-      </root>
+      <mxCell id="rel5_v3_0" value="Version 3 | Sprint 3 data review | 2026-12-08 | SRS v3 accepted 2026-12-05; SQL unchanged" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="30" y="867" width="1240" height="22" as="geometry" /></mxCell>
+<mxCell id="rel5_v3_1" value="Business tables only; session and view outputs are listed in the data dictionary." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="30" y="889" width="1240" height="22" as="geometry" /></mxCell>
+</root>
     </mxGraphModel>
   </diagram>
-  <diagram name="6 Notifications and audit" id="rel6">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1340" pageHeight="690" math="0" shadow="0">
+  <diagram name="6 Notifications and audit (v3)" id="rel6">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1340" pageHeight="758" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -2031,7 +2043,9 @@
 <mxCell id="rel6_fk6" edge="1" parent="1" source="rel6_t_notification_events_r5" target="rel6_t_users_r0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;endSize=6;strokeColor=#444444;strokeWidth=1.1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1312" y="294" /><mxPoint x="1312" y="34" /><mxPoint x="645" y="34" /><mxPoint x="645" y="126" /></Array></mxGeometry></mxCell>
 <mxCell id="rel6_n0" value="&lt;b&gt;How to read&lt;/b&gt;&lt;br&gt;Underlined PK: primary key&lt;br&gt;Blue FK: comes from a relationship, not drawn on the ERD&lt;br&gt;UQ: UNIQUE constraint (&amp;quot;where&amp;quot;: only rows matching the condition)&lt;br&gt;? after a type: nullable&lt;br&gt;Arrow: from the FK column to the referenced column&lt;br&gt;Blue header: table from an associative entity or N:M relationship&lt;br&gt;Dashed table: drawn in full in another schema&lt;br&gt;*_by → users.id columns: FK exists, arrow not drawn" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fillColor=#fafafa;strokeColor=#bbbbbb;fontColor=#111111;fontSize=13;" vertex="1" parent="1"><mxGeometry x="30" y="430" width="450" height="214" as="geometry" /></mxCell>
 <mxCell id="rel6_n1" value="&lt;b&gt;Schema 6: 4 tables, 7 foreign keys&lt;/b&gt;&lt;br&gt;notifications: CHECK exactly one source&lt;br&gt;(announcement_id or event_id)&lt;br&gt;audit_logs: append-only, triggers block UPDATE, DELETE" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fillColor=#fafafa;strokeColor=#bbbbbb;fontColor=#111111;fontSize=13;" vertex="1" parent="1"><mxGeometry x="520" y="430" width="420" height="104" as="geometry" /></mxCell>
-      </root>
+      <mxCell id="rel6_v3_0" value="Version 3 | Sprint 3 data review | 2026-12-08 | SRS v3 accepted 2026-12-05; SQL unchanged" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="30" y="697" width="1280" height="22" as="geometry" /></mxCell>
+<mxCell id="rel6_v3_1" value="Business tables only; session and view outputs are listed in the data dictionary." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="30" y="719" width="1280" height="22" as="geometry" /></mxCell>
+</root>
     </mxGraphModel>
   </diagram>
 </mxfile>
