@@ -203,6 +203,7 @@ export class ResultsService {
     const [assessment] = await tx.$queryRaw<{ id: string; title: string; status: string }[]>`
       SELECT id, title, status::text AS status FROM assessments
        WHERE id = ${assessmentId}::uuid FOR SHARE`;
+    if (!assessment) throw notAllowed();
     if (assessment.status !== 'published') {
       throw ruleRefused(
         'assessment_not_published',
