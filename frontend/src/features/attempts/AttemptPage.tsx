@@ -205,10 +205,15 @@ const ActiveAttemptWorkspace: React.FC<ActiveAttemptWorkspaceProps> = ({
     };
 
     const keepWorkingAtNewDeadline = async () => {
-      const refreshed = (await onRefetch()) as { data?: unknown } | undefined;
+      const refreshed = (await onRefetch()) as
+        | { data?: unknown; isError?: boolean; status?: string }
+        | undefined;
       if (unmountedRef.current) return;
+      // refetch() does not reject when the request fails: it resolves with the data cached
+      // from an earlier read. Only a successful re-read may set the new clock.
+      const readFailed = refreshed?.isError === true || refreshed?.status === 'error';
       const next = refreshed?.data as AttemptDetail | undefined;
-      if (!next || !isAttemptView(next)) {
+      if (readFailed || !next || !isAttemptView(next)) {
         scheduleRetry();
         return;
       }

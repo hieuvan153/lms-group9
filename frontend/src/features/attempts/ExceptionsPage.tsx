@@ -57,12 +57,12 @@ export function ExceptionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const cancelAttemptId = searchParams.get('cancel');
   const [page, setPage] = useState(1);
-  const [dialogOpen, setDialogOpen] = useState(cancelAttemptId !== null);
+  const canRecord = classDetail.myRole === 'responsible';
+  const [dialogOpen, setDialogOpen] = useState(cancelAttemptId !== null && canRecord);
 
   const query = useExceptions(assessmentId, page);
   const rows = query.data?.items ?? [];
   const meta = query.data?.meta;
-  const canRecord = classDetail.myRole === 'responsible';
   const backToResults = `/classes/${classDetail.id}/results/${assessmentId}`;
 
   const closeDialog = () => {
@@ -167,7 +167,7 @@ export function ExceptionsPage() {
         <ExceptionsPager meta={meta} shown={rows.length} onPageChange={setPage} />
       </div>
 
-      {dialogOpen && (
+      {dialogOpen && canRecord && (
         <RecordExceptionDialog
           assessmentId={assessmentId}
           classStatus={classDetail.status}

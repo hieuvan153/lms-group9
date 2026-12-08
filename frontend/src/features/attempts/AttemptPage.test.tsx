@@ -392,6 +392,71 @@ describe('AttemptPage', () => {
     }
   });
 
+  it('AC-010-US4-20 deadline_extended: a failed re-read keeps the answers locked, keeps the old clock, and retries after the retry interval', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const mutateAsync = vi
+        .fn()
+        .mockRejectedValueOnce(
+          new ApiError(409, 'deadline_extended', 'The deadline of this attempt was extended.'),
+        )
+        .mockResolvedValue({});
+      mockedUseSubmitAttempt.mockReturnValue({
+        mutateAsync,
+        isPending: false,
+      } as unknown as ReturnType<typeof api.useSubmitAttempt>);
+
+      const expiredView = makeAttemptView({
+        attempt: {
+          id: 'att-1',
+          attemptNo: 1,
+          status: 'in_progress',
+          startedAt: '2026-11-28T10:00:00.000Z',
+          deadlineAt: '2026-11-28T10:10:00.000Z',
+        },
+        serverNow: '2026-11-28T10:10:00.000Z',
+      });
+      // TanStack's refetch() does not reject when the request fails: it resolves with the
+      // data cached from the first read of the page (earlier serverNow) and isError true.
+      const cachedView = makeAttemptView({
+        attempt: expiredView.attempt,
+        serverNow: '2026-11-28T10:00:00.000Z',
+      });
+      const refetch = vi
+        .fn()
+        .mockResolvedValue({ data: cachedView, isError: true, status: 'error' });
+      mockedUseAttempt.mockReturnValue({
+        data: expiredView,
+        isLoading: false,
+        isError: false,
+        error: null,
+        refetch,
+      } as unknown as ReturnType<typeof api.useAttempt>);
+
+      renderAttemptRoute('att-1');
+
+      await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(refetch).toHaveBeenCalledTimes(1));
+
+      // The old data must not be taken as a new clock: the answers stay locked, no resubmit yet.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_000);
+      });
+      expect(mutateAsync).toHaveBeenCalledTimes(1);
+      expect(screen.getByDisplayValue('opt-3')).toBeDisabled();
+      expect(screen.getByRole('timer')).not.toHaveTextContent(/^(10:00|09:59)/);
+
+      // After the retry interval the automatic submission is sent again (existing retry path).
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(4_000);
+      });
+      await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(2));
+      expect(mutateAsync).toHaveBeenNthCalledWith(2, { attemptId: 'att-1', automatic: true });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('AC-007-US2-03 keeps the exam workspace mounted with local answers intact when a background refetch fails', async () => {
     const refetch = vi.fn();
     mockedSaveResponseRequest.mockRejectedValue(

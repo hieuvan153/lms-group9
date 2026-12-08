@@ -152,6 +152,12 @@ describe('ExceptionsPage', () => {
     expect(within(dialog).getByLabelText('Exception type')).toHaveDisplayValue('Cancellation');
   });
 
+  it('AC-010-US4-09 the address ?cancel=<attemptId> does not open the dialog for a supporting lecturer', () => {
+    renderPage({ cls: classDetail({ myRole: 'supporting' }), search: '?cancel=att-9' });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('AC-010-US4-19 a closed class says it is read-only; the dialog offers only a cancellation', () => {
     renderPage({ cls: classDetail({ status: 'closed', readOnly: true }) });
 

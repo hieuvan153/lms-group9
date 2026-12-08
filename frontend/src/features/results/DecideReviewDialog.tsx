@@ -42,11 +42,19 @@ function answerText(item: ResultItem): string {
   return response?.textAnswer ?? 'No answer';
 }
 
+/** True when `value` has more than two decimal places (the contract allows at most two). */
+function hasMoreThanTwoDecimals(value: number): boolean {
+  return Math.abs(value * 100 - Math.round(value * 100)) > 1e-9;
+}
+
 /** `null` when the typed value is a valid mark of the item, else the message of plan D9. */
 function markProblem(raw: string, item: ResultItem): string | null {
   const value = Number(raw);
   if (raw.trim() === '' || Number.isNaN(value) || value < 0 || value > item.maxMark) {
     return `The mark must be between 0 and ${formatMarks(item.maxMark)}.`;
+  }
+  if (hasMoreThanTwoDecimals(value)) {
+    return 'The mark can have at most two decimal places.';
   }
   return null;
 }

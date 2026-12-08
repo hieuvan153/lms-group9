@@ -1,9 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { http } from '../../shared/api/http';
-import { answersEqual, fetchMyAssessments, useSubmitAttempt, type StudentAssessment } from './api';
+import {
+  answersEqual,
+  fetchMyAssessments,
+  useRecordException,
+  useSubmitAttempt,
+  type StudentAssessment,
+} from './api';
 
 function makeAssessment(id: string): StudentAssessment {
   return {
@@ -125,5 +131,46 @@ describe('attempts api helpers', () => {
       const [, body] = postSpy.mock.calls[0] as [string, { automatic?: boolean } | undefined];
       expect(body?.automatic).not.toBe(true);
     });
+  });
+});
+
+describe('useRecordException', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('AC-010-US4-09 recording an exception invalidates the exceptions, the attempt lines and the results', async () => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    const postSpy = vi.spyOn(http, 'post').mockResolvedValue({ data: {} } as never);
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client }, children);
+    const { result } = renderHook(() => useRecordException('as3'), { wrapper });
+
+    await act(async () => {
+      await result.current.mutateAsync({
+        type: 'cancellation',
+        reason: 'Cheating.',
+        attemptId: 'att-9',
+      });
+    });
+
+    expect(postSpy).toHaveBeenCalledWith('/assessments/as3/exceptions', {
+      type: 'cancellation',
+      reason: 'Cheating.',
+      attemptId: 'att-9',
+    });
+    const keys = invalidate.mock.calls.map(([f]) => (f as { queryKey: unknown }).queryKey);
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        ['assessment-exceptions', 'as3'],
+        ['assessment-attempts', 'as3'],
+        ['assessment-results'],
+        ['class-results'],
+        ['attempt-result'],
+      ]),
+    );
   });
 });

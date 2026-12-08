@@ -213,6 +213,22 @@ describe('DecideReviewDialog', () => {
     expect(saveButton()).toBeDisabled();
   });
 
+  it('AC-010-US2-05 a mark with more than two decimal places shows a plain message under the field and keeps "Save decision" disabled', () => {
+    renderDialog();
+
+    setNote('Partial mark.');
+    setMark(3, '2.555');
+    choose('Accept');
+    expect(screen.getByText('The mark can have at most two decimal places.')).toBeInTheDocument();
+    expect(saveButton()).toBeDisabled();
+
+    setMark(3, '2.55');
+    expect(
+      screen.queryByText('The mark can have at most two decimal places.'),
+    ).not.toBeInTheDocument();
+    expect(saveButton()).toBeEnabled();
+  });
+
   it('AC-010-US2-03 "Reject" needs only the note and sends no itemMarks and no baseVersionNo', async () => {
     renderDialog(reviewRequest({ id: 'rr-9' }));
 
