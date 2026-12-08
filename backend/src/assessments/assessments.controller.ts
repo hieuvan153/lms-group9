@@ -135,6 +135,12 @@ export class AssessmentsController {
     return this.assessments.cancel(assessmentId, body.reason, user);
   }
 
+  @Roles('LECTURER')
+  @Post('assessments/:assessmentId/replacement')
+  replace(@Id('assessmentId') assessmentId: string, @CurrentUser() user: CurrentUser) {
+    return this.assessments.replace(assessmentId, user);
+  }
+
   @Roles('ADMIN')
   @Get('classes/:classId/exam-windows')
   listExamWindows(@AdminId('classId') classId: string) {

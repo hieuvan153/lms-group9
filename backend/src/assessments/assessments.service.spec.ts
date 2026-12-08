@@ -493,4 +493,91 @@ describe('AssessmentsService', () => {
       ).resolves.toBe(0);
     });
   });
+
+  describe('replace', () => {
+    const published = async (items = 2) => {
+      const quiz = await f.draft(items);
+      return publishAssessment(prisma, { assessmentId: quiz.id, publishedBy: f.responsible.id });
+    };
+
+    it('AC-006-US5-01 replace copies the settings and the items into a draft that points to the original, and writes one audit row', async () => {
+      const original = await published(2);
+      const { assessment, skippedItems } = await service.replace(original.id, f.responsible);
+      expect(skippedItems).toEqual([]);
+      expect(assessment).toMatchObject({
+        status: 'draft',
+        replacesAssessmentId: original.id,
+        title: original.title,
+        itemCount: 2,
+      });
+      await expect(
+        prisma.audit_logs.findMany({
+          where: { action: 'assessment.replace', entity_id: original.id },
+        }),
+      ).resolves.toMatchObject([{ new_data: { replacement_id: assessment.id } }]);
+      await expect(
+        service.detail(original.id, f.responsible, 'responsible'),
+      ).resolves.toMatchObject({
+        status: 'published',
+        replacedByAssessmentId: assessment.id,
+      });
+    });
+
+    it('AC-006-US5-06 an item whose version was retired is skipped and listed', async () => {
+      const original = await published(2);
+      const [, second] = await prisma.assessment_items.findMany({
+        where: { assessment_id: original.id },
+        orderBy: { position: 'asc' },
+      });
+      await prisma.$executeRaw`
+        UPDATE question_versions SET status = 'retired' WHERE id = ${second.question_version_id}::uuid`;
+      const { assessment, skippedItems } = await service.replace(original.id, f.responsible);
+      expect(assessment.itemCount).toBe(1);
+      expect(skippedItems).toMatchObject([{ position: second.position }]);
+    });
+
+    it('AC-006-US5-03 a second replacement of the same original is refused', async () => {
+      const original = await published(1);
+      await service.replace(original.id, f.responsible);
+      // The database raises the rule; the filter of feature 001 turns it into the 409.
+      await expect(service.replace(original.id, f.responsible)).rejects.toMatchObject({
+        meta: expect.anything(),
+      });
+      await expect(
+        prisma.assessments.count({ where: { replaces_assessment_id: original.id } }),
+      ).resolves.toBe(1);
+    });
+
+    it('AC-006-US5-04 AC-006-US5-05 a draft is refused with its message, the supporting lecturer is not allowed', async () => {
+      const draft = await f.draft(1);
+      await expect(service.replace(draft.id, f.responsible)).rejects.toEqual(
+        expect.objectContaining({
+          code: 'assessment_not_published',
+          message: 'Only a published assessment can be replaced.',
+          status: 409,
+        }),
+      );
+      const original = await published(1);
+      await expect(service.replace(original.id, f.supporting)).rejects.toEqual(
+        refused('not_allowed', 403),
+      );
+    });
+
+    it('AC-006-US5-02 publishing the replacement cancels the original with one audit row and no notification of its own', async () => {
+      const original = await published(1);
+      const { assessment } = await service.replace(original.id, f.responsible);
+      await service.publish(assessment.id, f.responsible);
+      await expect(
+        prisma.assessments.findUniqueOrThrow({ where: { id: original.id } }),
+      ).resolves.toMatchObject({ status: 'cancelled' });
+      await expect(
+        prisma.audit_logs.findMany({
+          where: { action: 'assessment.cancel', entity_id: original.id },
+        }),
+      ).resolves.toMatchObject([{ reason: 'Replaced by a corrected assessment' }]);
+      await expect(
+        prisma.notification_events.count({ where: { entity_id: original.id } }),
+      ).resolves.toBe(0);
+    });
+  });
 });

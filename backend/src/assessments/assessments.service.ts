@@ -43,7 +43,11 @@ const MESSAGES = {
   question_archived: 'This question is archived and can no longer be added to an assessment.',
   exam_window_exam_only: 'Only a midterm or final exam has an exam window.',
   exam_window_locked: 'The exam window of a published or cancelled exam cannot be changed.',
+  assessment_not_published: 'Only a published assessment can be replaced.',
 } as const;
+
+/** The reason written on the original that the publication of its replacement cancels (FR-031). */
+const REPLACED_REASON = 'Replaced by a corrected assessment';
 
 export const refuse = (code: keyof typeof MESSAGES) => ruleRefused(code, MESSAGES[code]);
 /** 409 with the id and message of a database rule that the service checks first. */
@@ -341,6 +345,95 @@ export class AssessmentsService {
     return rows.map(toAssessmentItem);
   }
 
+  /**
+   * D5 step 3: the published original of a replacement becomes `cancelled`. The audit row is
+   * written only when the update changed it; an original that was already cancelled is left
+   * as it is. No notification: the publication of the replacement carries `replacesAssessmentId`.
+   */
+  private async cancelReplaced(
+    tx: Prisma.TransactionClient,
+    originalId: string,
+    actor: AssessmentActor,
+    now: Date,
+  ) {
+    const { count } = await tx.assessments.updateMany({
+      where: { id: originalId, status: 'published' },
+      data: { status: 'cancelled', updated_at: now },
+    });
+    if (count === 0) return;
+    await auditAssessment(tx, actor, 'assessment.cancel', originalId, {
+      old_data: { status: 'published' },
+      new_data: { status: 'cancelled' },
+      reason: REPLACED_REASON,
+    });
+  }
+
+  /**
+   * D8: a new draft that copies the settings and the items of a published assessment. An item
+   * whose version is no longer approved is not copied and is listed in `skippedItems`; an item
+   * whose question was archived since is copied. The original is untouched until the
+   * replacement is published.
+   */
+  async replace(assessmentId: string, actor: AssessmentActor) {
+    const { classId } = await this.responsibleAccess(assessmentId, actor);
+    const { status } = await this.prisma.classes.findUniqueOrThrow({
+      where: { id: classId },
+      select: { status: true },
+    });
+    if (status === 'closed') throw refuseRule('assessments_class_closed');
+    const { newId, skippedItems } = await this.prisma.transaction(async (tx) => {
+      const original = await tx.assessments.findUniqueOrThrow({ where: { id: assessmentId } });
+      if (original.status !== 'published') throw refuse('assessment_not_published');
+      const { id } = await tx.assessments.create({
+        data: {
+          class_id: original.class_id,
+          title: original.title,
+          instructions: original.instructions,
+          kind: original.kind,
+          purpose: original.purpose,
+          open_at: original.open_at,
+          close_at: original.close_at,
+          duration_minutes: original.duration_minutes,
+          max_attempts: original.max_attempts,
+          score_policy: original.score_policy,
+          window_starts_at: original.window_starts_at,
+          window_ends_at: original.window_ends_at,
+          window_recorded_by: original.window_recorded_by,
+          replaces_assessment_id: original.id,
+          created_by: actor.id,
+        },
+        select: { id: true },
+      });
+      await tx.$executeRaw`
+        INSERT INTO assessment_items (assessment_id, question_id, question_version_id, position, max_mark)
+        SELECT ${id}::uuid, i.question_id, i.question_version_id, i.position, i.max_mark
+          FROM assessment_items i
+          JOIN question_versions v ON v.id = i.question_version_id
+         WHERE i.assessment_id = ${assessmentId}::uuid AND v.status = 'approved'`;
+      const skipped = await tx.$queryRaw<
+        { position: number; topic: string | null; version_no: number }[]
+      >`
+        SELECT i.position, q.topic, v.version_no
+          FROM assessment_items i
+          JOIN question_versions v ON v.id = i.question_version_id
+          JOIN questions q ON q.id = i.question_id
+         WHERE i.assessment_id = ${assessmentId}::uuid AND v.status <> 'approved'
+         ORDER BY i.position`;
+      await auditAssessment(tx, actor, 'assessment.replace', assessmentId, {
+        new_data: { replacement_id: id },
+      });
+      return {
+        newId: id,
+        skippedItems: skipped.map((row) => ({
+          position: row.position,
+          topic: row.topic,
+          versionNo: row.version_no,
+        })),
+      };
+    });
+    return { assessment: await this.detail(newId, actor, 'responsible'), skippedItems };
+  }
+
   /** The students with an active enrollment in the class (plan.md D5 step 4, D9). */
   private async activeStudents(tx: Prisma.TransactionClient, classId: string) {
     const rows = await tx.enrollments.findMany({
@@ -352,7 +445,8 @@ export class AssessmentsService {
 
   /**
    * One conditional update; the database refuses with the rule that fails and sets
-   * `published_at` (plan.md D5). Step 3, the original of a replacement, comes with story 5.
+   * `published_at` (plan.md D5). The original of a replacement is cancelled in the same
+   * transaction (step 3, `cancelReplaced`).
    */
   async publish(assessmentId: string, actor: AssessmentActor) {
     await this.responsibleAccess(assessmentId, actor);
@@ -369,6 +463,9 @@ export class AssessmentsService {
             ? 'assessments_need_approval'
             : 'assessments_status_transition',
         );
+      }
+      if (row.replaces_assessment_id) {
+        await this.cancelReplaced(tx, row.replaces_assessment_id, actor, now);
       }
       await this.notifications.notify(
         tx,
