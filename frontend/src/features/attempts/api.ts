@@ -27,6 +27,8 @@ export interface StudentAssessment {
   attemptsUsed: number;
   attemptsLeft: number;
   state: AssessmentState;
+  /** The end of the caller's make-up window that contains the database time (feature 010). */
+  makeupUntil?: string | null;
   inProgressAttempt: {
     id: string;
     attemptNo: number;
@@ -38,6 +40,37 @@ export interface StudentAssessment {
     status: Exclude<AttemptStatus, 'in_progress'>;
     finalizedAt: string;
   } | null;
+}
+
+// --- Feature 010: assessment exceptions (specs/010-review-regrade-exceptions/contracts/api.md) ---
+
+export type ExceptionType = 'time_extension' | 'extra_attempt' | 'cancellation';
+
+export interface AssessmentException {
+  id: string;
+  type: ExceptionType;
+  student: { id: string; studentCode: string; fullName: string };
+  reason: string;
+  extraMinutes: number | null;
+  scorePolicy: ScorePolicy | null;
+  effectiveFrom: string | null;
+  effectiveUntil: string | null;
+  /** The attempt extended, cancelled or replaced; null for a waiting extension or a plain extra attempt. */
+  attempt: { id: string; attemptNo: number; status: AttemptStatus; deadlineAt: string | null } | null;
+  approvedBy: { id: string; fullName: string };
+  approvedAt: string;
+}
+
+/** The body of `POST /api/assessments/:assessmentId/exceptions`; a field that is not for the type is left out. */
+export interface RecordExceptionBody {
+  type: ExceptionType;
+  reason: string;
+  studentCode?: string;
+  extraMinutes?: number;
+  scorePolicy?: ScorePolicy;
+  effectiveFrom?: string;
+  effectiveUntil?: string;
+  attemptId?: string;
 }
 
 export interface AttemptOption {

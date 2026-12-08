@@ -7,6 +7,7 @@ import { formatDateTime, getErrorMessage } from '../../shared/ui/format';
 import { marksOf, useMyResult, type MyResultDetail } from './api';
 import { HeadCard, NOTICE_AMBER, NOTICE_INFO, Pill, TABLE_CARD, TH } from './result-parts';
 import { ResultItemList } from './ResultItemList';
+import { ReviewPanel } from './ReviewPanel';
 
 /**
  * One published result of the signed-in student (/my-results/:attemptId), spec 009 story 3 and 5
@@ -72,6 +73,15 @@ function Detail({ detail }: { detail: MyResultDetail }) {
           <ResultItemList items={detail.items} mode="student" level={detail.level} />
         </>
       )}
+
+      <ReviewPanel
+        attemptId={detail.attemptId}
+        questions={detail.items.map(({ assessmentItemId, position }) => ({
+          assessmentItemId,
+          position,
+        }))}
+        cancelled={cancelled}
+      />
     </div>
   );
 }

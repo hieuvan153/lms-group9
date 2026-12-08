@@ -220,9 +220,134 @@ export function releaseStateLabel(state: {
   return 'Not released';
 }
 
+// --- Feature 010: review requests, regrading (specs/010-review-regrade-exceptions/contracts/api.md) ---
+
+export type ReviewStatus = 'open' | 'accepted' | 'rejected' | 'withdrawn';
+
+export interface ReviewRequest {
+  id: string;
+  attemptId: string;
+  attemptNo: number;
+  assessment: { id: string; title: string };
+  /** Present for a lecturer, absent for the student. */
+  student?: StudentRef;
+  /** `null` = the whole result. */
+  item: { assessmentItemId: string; position: number } | null;
+  reason: string;
+  status: ReviewStatus;
+  submittedAt: string;
+  closedAt: string | null;
+  decidedBy: PersonRef | null;
+  decisionNote: string | null;
+  resultingVersionNo: number | null;
+}
+
+export interface AttemptReviewState {
+  reviewDeadline: string;
+  windowOpen: boolean;
+  assessmentCancelled: boolean;
+  /** Newest first. */
+  requests: ReviewRequest[];
+}
+
+export interface RequestReviewBody {
+  reason: string;
+  assessmentItemId?: string;
+}
+
+export interface DecideReviewBody {
+  requestId: string;
+  decision: 'accepted' | 'rejected';
+  note: string;
+  /** Only the changed marks; required for `accepted`, absent for `rejected`. */
+  itemMarks?: { assessmentItemId: string; awardedMark: number }[];
+  /** The `versionNo` of the newest version whose marks the lecturer saw; only for `accepted`. */
+  baseVersionNo?: number;
+}
+
+export interface VersionKey {
+  questionVersionId: string;
+  versionNo: number;
+  questionType: QuestionType;
+  prompt: string;
+  options: { position: number; content: string; isCorrect: boolean }[];
+  acceptedAnswers: string[];
+  caseSensitive: boolean;
+  normalizeWhitespace: boolean;
+  reviewedAt: string;
+}
+
+export interface RegradeItem {
+  assessmentItemId: string;
+  position: number;
+  maxMark: number;
+  questionType: QuestionType;
+  /** The first 200 characters. */
+  prompt: string;
+  deliveredVersionNo: number;
+  versionInUseNo: number;
+}
+
+export interface RegradeDecision {
+  id: string;
+  item: { assessmentItemId: string; position: number };
+  fromVersionNo: number;
+  toVersionNo: number;
+  reason: string;
+  decidedBy: PersonRef;
+  decidedAt: string;
+  resultsCreated: number;
+}
+
+export interface RegradeOverview {
+  items: RegradeItem[];
+  /** Newest first. */
+  decisions: RegradeDecision[];
+}
+
+export interface RegradeOptions {
+  item: RegradeItem;
+  inUse: VersionKey;
+  candidates: VersionKey[];
+}
+
+export interface RegradeBody {
+  assessmentItemId: string;
+  toQuestionVersionId: string;
+  reason: string;
+}
+
+export interface RegradeOutcome {
+  decision: RegradeDecision;
+  resultsCreated: number;
+  totalsChanged: number;
+}
+
+export type ReviewFilter = 'open' | 'accepted' | 'rejected';
+
+export const REVIEW_STATUS_LABELS: Record<ReviewStatus, string> = {
+  open: 'Open',
+  accepted: 'Accepted',
+  rejected: 'Rejected',
+  withdrawn: 'Withdrawn',
+};
+
+/** "The whole result" or "Question 3". */
+export function reviewTargetLabel(item: ReviewRequest['item']): string {
+  return item === null ? 'The whole result' : `Question ${item.position}`;
+}
+
+/** "N result versions created, M totals changed." (singular "1 total changed"). */
+export function regradeOutcomeText(outcome: RegradeOutcome): string {
+  const versions = outcome.resultsCreated === 1 ? 'result version' : 'result versions';
+  const totals = outcome.totalsChanged === 1 ? 'total' : 'totals';
+  return `${outcome.resultsCreated} ${versions} created, ${outcome.totalsChanged} ${totals} changed.`;
+}
+
 // --- Hooks ---
 
 const LIST_LIMIT = 100;
+const REVIEW_LIST_LIMIT = 20;
 
 function buildQuery(params: Record<string, string | number | undefined>): string {
   const search = new URLSearchParams();
@@ -333,6 +458,112 @@ export function useMyResult(attemptId: string | undefined) {
     queryFn: async () => {
       const res = await http.get<MyResultDetail>(`/me/results/${attemptId}`);
       return res.data;
+    },
+  });
+}
+
+/** After a correction: every list and page that shows a total or a version reads again. */
+function invalidateEveryResult(qc: QueryClient): void {
+  void qc.invalidateQueries({ queryKey: ['class-results'] });
+  void qc.invalidateQueries({ queryKey: ['assessment-results'] });
+  void qc.invalidateQueries({ queryKey: ['attempt-result'] });
+  void qc.invalidateQueries({ queryKey: ['my-results'] });
+  void qc.invalidateQueries({ queryKey: ['my-result'] });
+}
+
+export function useAttemptReviewState(attemptId: string | undefined) {
+  return useQuery<AttemptReviewState>({
+    queryKey: ['attempt-review', attemptId],
+    enabled: Boolean(attemptId),
+    queryFn: async () => {
+      const res = await http.get<AttemptReviewState>(`/attempts/${attemptId}/review-requests`);
+      return res.data;
+    },
+  });
+}
+
+export function useRequestReview(attemptId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: RequestReviewBody) => {
+      const res = await http.post<ReviewRequest>(`/attempts/${attemptId}/review-requests`, body);
+      return res.data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['attempt-review', attemptId] });
+    },
+  });
+}
+
+/** `status` undefined = all states. */
+export function useClassReviewRequests(
+  classId: string | undefined,
+  status: ReviewFilter | undefined,
+  page = 1,
+) {
+  return useQuery<PagedResult<ReviewRequest>>({
+    queryKey: ['class-review-requests', classId, status ?? 'all', page],
+    enabled: Boolean(classId),
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const qs = buildQuery({ status, page, limit: REVIEW_LIST_LIMIT });
+      const res = await http.get<ReviewRequest[]>(`/classes/${classId}/review-requests${qs}`);
+      return {
+        items: res.data,
+        meta: res.meta ?? { total: res.data.length, page, limit: REVIEW_LIST_LIMIT },
+      };
+    },
+  });
+}
+
+export function useDecideReview() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ requestId, ...body }: DecideReviewBody) => {
+      const res = await http.post<ReviewRequest>(`/review-requests/${requestId}/decision`, body);
+      return res.data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['class-review-requests'] });
+      void qc.invalidateQueries({ queryKey: ['attempt-review'] });
+      invalidateEveryResult(qc);
+    },
+  });
+}
+
+export function useRegrades(assessmentId: string | undefined) {
+  return useQuery<RegradeOverview>({
+    queryKey: ['regrades', assessmentId],
+    enabled: Boolean(assessmentId),
+    queryFn: async () => {
+      const res = await http.get<RegradeOverview>(`/assessments/${assessmentId}/regrades`);
+      return res.data;
+    },
+  });
+}
+
+export function useRegradeOptions(itemId: string | undefined) {
+  return useQuery<RegradeOptions>({
+    queryKey: ['regrade-options', itemId],
+    enabled: Boolean(itemId),
+    queryFn: async () => {
+      const res = await http.get<RegradeOptions>(`/assessment-items/${itemId}/regrade-options`);
+      return res.data;
+    },
+  });
+}
+
+export function useRegrade(assessmentId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: RegradeBody) => {
+      const res = await http.post<RegradeOutcome>(`/assessments/${assessmentId}/regrades`, body);
+      return res.data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['regrades', assessmentId] });
+      void qc.invalidateQueries({ queryKey: ['regrade-options'] });
+      invalidateEveryResult(qc);
     },
   });
 }
