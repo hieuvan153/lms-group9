@@ -3,6 +3,7 @@ import { handleMockAttemptsRequest } from './mock-attempts';
 import { handleMockMaterialsRequest } from './mock-materials';
 import { handleMockAssessmentsRequest } from './mock-assessments';
 import { handleMockNotificationsRequest } from './mock-notifications';
+import { handleMockCorrectionsRequest } from './mock-corrections';
 import { handleMockResultsRequest } from './mock-results';
 
 /**
@@ -804,6 +805,21 @@ export function handleMockRequest<T>(
     return {
       data: resultsResult.data as T,
       ...(resultsResult.meta ? { meta: resultsResult.meta } : {}),
+    };
+  }
+
+  // Delegate the review, regrade and exception routes of feature 010
+  const correctionsResult = handleMockCorrectionsRequest(
+    upperMethod,
+    pathname,
+    searchParams,
+    body,
+    (classId) => classes.find((c) => c.id === classId)?.status === 'closed',
+  );
+  if (correctionsResult.matched) {
+    return {
+      data: correctionsResult.data as T,
+      ...(correctionsResult.meta ? { meta: correctionsResult.meta } : {}),
     };
   }
 
