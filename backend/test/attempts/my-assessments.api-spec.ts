@@ -5,6 +5,7 @@ import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { createTestApp } from '../helpers/app.js';
 import { loginAs, type SignedIn } from '../helpers/auth.js';
 import {
+  closeAssessmentWindow,
   createApprovedExam,
   createAssessment,
   createAttempt,
@@ -317,6 +318,90 @@ describe('my assessments (US-4.1)', () => {
           NOT_ALLOWED,
         );
       }
+    });
+  });
+  describe('make-up window (T065, feature 010)', () => {
+    type Listed = { id: string } & Record<string, unknown>;
+    const MINUTE = 60_000;
+    const entryOf = async (student: Student, assessmentId: string): Promise<Listed> => {
+      const body = await listOf(student, '?limit=100');
+      const entry = body.data.find(({ id }: Listed) => id === assessmentId);
+      if (!entry) throw new Error(`${assessmentId} is not listed`);
+      return entry;
+    };
+    const makeup = (assessmentId: string, student: Student, from: number, until: number) =>
+      prisma.assessment_exceptions.create({
+        data: {
+          assessment_id: assessmentId,
+          enrollment_id: student.enrollment.id,
+          exception_type: 'extra_attempt',
+          score_policy: 'latest',
+          reason: 'Test fixture',
+          approved_by: exam.lecturer.user.id,
+          effective_from: new Date(Date.now() + from * MINUTE),
+          effective_until: new Date(Date.now() + until * MINUTE),
+        },
+      });
+
+    it('AC-010-US4-05 a closed assessment is listed as open with makeupUntil and one attempt left for the student whose window contains now; for the others it is closed with makeupUntil null (make-up window)', async () => {
+      const assessment = await exam.publish({ maxAttempts: 1 });
+      const [inside, before, after, without] = [
+        await exam.student(),
+        await exam.student(),
+        await exam.student(),
+        await exam.student(),
+      ];
+      const first = await createAttempt(prisma, {
+        enrollmentId: inside.enrollment.id,
+        assessmentId: assessment.id,
+      });
+      await prisma.$executeRaw`UPDATE attempts SET status = 'submitted' WHERE id = ${first.id}::uuid`;
+      await closeAssessmentWindow(prisma, { assessmentId: assessment.id });
+      const window = await makeup(assessment.id, inside, -5, 30);
+      await makeup(assessment.id, before, 10, 40);
+      await makeup(assessment.id, after, -40, -10);
+
+      const listed = await entryOf(inside, assessment.id);
+      expect(listed).toMatchObject({
+        state: 'open',
+        makeupUntil: window.effective_until!.toISOString(),
+        attemptsAllowed: 2,
+        attemptsUsed: 1,
+        attemptsLeft: 1,
+      });
+      for (const student of [before, after, without]) {
+        expect(await entryOf(student, assessment.id)).toMatchObject({
+          state: 'closed',
+          makeupUntil: null,
+        });
+      }
+    });
+
+    it('AC-010-US4-05 the single assessment route gives the same state and makeupUntil as the list (single)', async () => {
+      const assessment = await exam.publish({ maxAttempts: 1 });
+      const student = await exam.student();
+      await closeAssessmentWindow(prisma, { assessmentId: assessment.id });
+      const window = await makeup(assessment.id, student, -5, 30);
+
+      const { body } = await student.session
+        .get(`/api/me/assessments/${assessment.id}`)
+        .expect(200);
+
+      expect(body.data).toMatchObject({
+        state: 'open',
+        makeupUntil: window.effective_until!.toISOString(),
+        attemptsLeft: 1,
+      });
+    });
+
+    it('AC-010-US4-05 an open assessment without a window has makeupUntil null (no window)', async () => {
+      const assessment = await exam.publish();
+      const student = await exam.student();
+
+      expect(await entryOf(student, assessment.id)).toMatchObject({
+        state: 'open',
+        makeupUntil: null,
+      });
     });
   });
 });

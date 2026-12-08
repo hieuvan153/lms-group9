@@ -226,4 +226,155 @@ describe('who may decide on review requests and regrade (BR13, BR16, feature 010
       await expect(decisionsOf(f.assessment.id)).resolves.toBe(0);
     });
   });
+  describe('every endpoint by role (T053)', () => {
+    type Role =
+      'responsible' | 'supporting' | 'ended' | 'otherLecturer' | 'owner' | 'otherStudent' | 'admin';
+    const ROLES: Role[] = [
+      'otherLecturer',
+      'ended',
+      'otherStudent',
+      'admin',
+      'supporting',
+      'owner',
+      'responsible',
+    ];
+    interface Fixture {
+      attemptId: string;
+      requestId: string;
+      itemId: string;
+      version: { id: string };
+      assessmentId: string;
+      classId: string;
+    }
+    /** One fixture for the whole table: a published result, an open request and a regrade candidate. */
+    const fixture = async () => {
+      const attempt = await publishedAttemptOf(prisma, cls, { marks: [0, 1, 0] });
+      const request = await createReviewRequest(prisma, { attemptId: attempt.attemptId });
+      const version = await furtherVersion(prisma, cls, attempt.assessment, 3, {
+        accepted: ['answer', 'stand up'],
+      });
+      const otherStudent = await cls.other.student();
+      const sessions: Record<Role, SignedIn> = {
+        responsible: cls.responsible.session,
+        supporting: cls.supporting.session,
+        ended: cls.ended.session,
+        otherLecturer: cls.other.lecturer.session,
+        owner: attempt.student.session,
+        otherStudent: otherStudent.session,
+        admin,
+      };
+      const f: Fixture = {
+        attemptId: attempt.attemptId,
+        requestId: request.id,
+        itemId: attempt.itemIds[2],
+        version,
+        assessmentId: attempt.assessment.id,
+        classId: cls.klass.id,
+      };
+      return { f, sessions };
+    };
+    interface Endpoint {
+      name: string;
+      allowed: Partial<Record<Role, number>>;
+      call: (session: SignedIn, f: Fixture) => ReturnType<SignedIn['get']>;
+    }
+    const ENDPOINTS: Endpoint[] = [
+      {
+        name: 'GET /api/classes/:classId/review-requests',
+        allowed: { responsible: 200, supporting: 200 },
+        call: (session, f) => session.get(`/api/classes/${f.classId}/review-requests`),
+      },
+      {
+        name: 'GET /api/attempts/:attemptId/review-requests',
+        allowed: { responsible: 200, supporting: 200, owner: 200 },
+        call: (session, f) => session.get(`/api/attempts/${f.attemptId}/review-requests`),
+      },
+      {
+        name: 'GET /api/assessments/:assessmentId/regrades',
+        allowed: { responsible: 200, supporting: 200 },
+        call: (session, f) => session.get(`/api/assessments/${f.assessmentId}/regrades`),
+      },
+      {
+        name: 'GET /api/assessment-items/:itemId/regrade-options',
+        allowed: { responsible: 200 },
+        call: (session, f) => session.get(`/api/assessment-items/${f.itemId}/regrade-options`),
+      },
+      {
+        name: 'POST /api/review-requests/:requestId/decision',
+        allowed: { responsible: 200 },
+        call: (session, f) =>
+          session.post(`/api/review-requests/${f.requestId}/decision`, {
+            decision: 'rejected',
+            note: 'The answer stays as it is.',
+          }),
+      },
+      {
+        name: 'POST /api/assessments/:assessmentId/regrades',
+        allowed: { responsible: 201 },
+        call: (session, f) =>
+          session.post(
+            `/api/assessments/${f.assessmentId}/regrades`,
+            regradeBody(f.itemId, f.version.id),
+          ),
+      },
+      {
+        name: 'POST /api/attempts/:attemptId/review-requests',
+        allowed: { owner: 201 },
+        call: (session, f) =>
+          session.post(`/api/attempts/${f.attemptId}/review-requests`, {
+            reason: 'Please look at my answer to question 3 again.',
+            assessmentItemId: f.itemId,
+          }),
+      },
+    ];
+
+    it('AC-010-US2-06 AC-010-US3-09 every endpoint answers its success to the allowed roles and 403 not_allowed to all the others, also to a lecturer whose assignment has ended (table)', async () => {
+      const { f, sessions } = await fixture();
+      const outcomes: Record<string, Record<string, number>> = {};
+      for (const endpoint of ENDPOINTS) {
+        outcomes[endpoint.name] = {};
+        for (const role of ROLES) {
+          // The allowed roles come last, so that a success never changes what a refusal sees.
+          const response = await endpoint.call(sessions[role], f);
+          outcomes[endpoint.name][role] = response.status;
+          if (!(role in endpoint.allowed)) expect(codeOf(response)).toBe('not_allowed');
+        }
+      }
+      const expected: Record<string, Record<string, number>> = {};
+      for (const endpoint of ENDPOINTS) {
+        expected[endpoint.name] = Object.fromEntries(
+          ROLES.map((role) => [role, endpoint.allowed[role] ?? 403]),
+        );
+      }
+      expect(outcomes).toEqual(expected);
+    });
+
+    it('AC-010-US2-06 the new responsible lecturer after a replacement can decide a request filed before, and the former one gets 403 (replacement)', async () => {
+      const replaced = await createResultsClass(app, prisma, admin);
+      const attempt = await publishedAttemptOf(prisma, replaced, { marks: [0, 1, 0] });
+      const request = await createReviewRequest(prisma, { attemptId: attempt.attemptId });
+      await admin
+        .put(`/api/classes/${replaced.klass.id}/responsible-lecturer`, {
+          lecturerId: replaced.supporting.user.id,
+        })
+        .expect(200);
+      const decision = {
+        decision: 'rejected',
+        note: 'The answer stays as it is.',
+      };
+
+      const former = await replaced.responsible.session.post(
+        `/api/review-requests/${request.id}/decision`,
+        decision,
+      );
+      const current = await replaced.supporting.session.post(
+        `/api/review-requests/${request.id}/decision`,
+        decision,
+      );
+
+      expect(former.status).toBe(403);
+      expect(codeOf(former)).toBe('not_allowed');
+      expect(current.status).toBe(200);
+    });
+  });
 });
