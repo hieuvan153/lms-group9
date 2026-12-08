@@ -1,10 +1,12 @@
-# Từ điển dữ liệu phiên bản 3
+# Từ điển dữ liệu
 
-Task 3.5 — Nguyễn Lê Minh Hoàng. Kiểm chứng SQL ngày 2026-12-05; cập nhật ngày 2026-12-08 theo `main` tại `7512218` và [SRS v3, mục 8](../requirements/srs-v3.md#8-data), được Product Owner chấp nhận ngày 05/12/2026 và đã merge trong PR #44. SQL giữ nguyên; ERD v3 và từ điển này được gửi nhóm review.
+Tài liệu sinh từ catalog PostgreSQL của schema hiện tại. Lịch sử task 3.5 và đối chiếu yêu cầu Sprint 3 nằm trong [bản đối chiếu ERD v3](erd-v3-review.md); thông tin tác giả, ngày review và trạng thái task không được suy ra từ catalog.
 
 Nguồn cấu trúc: [01_schema.sql](../../database/01_schema.sql), [02_business_rules.sql](../../database/02_business_rules.sql), [03_views.sql](../../database/03_views.sql). Xem [ERD v3](erd.md) và [đối chiếu Sprint 3](erd-v3-review.md) cho ý nghĩa quan hệ và phần service chịu trách nhiệm.
 
-Có **38 bảng nghiệp vụ, 291 cột (86 cột cho phép NULL), 21 ENUM, 91 FK, 108 index nghiệp vụ và 69 trigger**. Bảng kỹ thuật `session` được ghi riêng ở cuối; có 3 cột và 2 index. Sáu view chỉ tính khi đọc. Không thay đổi schema trong task này.
+Có **38 bảng nghiệp vụ, 291 cột (86 cột cho phép NULL), 21 ENUM, 91 FK nghiệp vụ, 108 index nghiệp vụ và 69 trigger nghiệp vụ**. Có 6 view tính khi đọc.
+
+Bảng kỹ thuật `session`: 3 cột, 0 FK, 2 index, 0 trigger; ghi riêng, không tính vào các tổng nghiệp vụ trên.
 
 ## Quy ước
 
@@ -268,7 +270,7 @@ Lớp mở của một học phần trong một học kỳ.
 | `term_id` | `uuid` | Không | — | FK, UQ | Học kỳ mở lớp. |
 | `class_code` | `character varying(20)` | Không | — | UQ | Mã lớp trong học kỳ. |
 | `status` | `class_status` | Không | `'draft'::class_status` | — | Trạng thái; xem ENUM và CHECK của bảng. |
-| `created_by` | `uuid` | Không | — | FK | Tài khoản tạo bản ghi; có thể NULL khi hệ thống tạo kết quả. |
+| `created_by` | `uuid` | Không | — | FK | Tài khoản tạo bản ghi. |
 | `created_at` | `timestamp with time zone` | Không | `now()` | — | Thời điểm tạo. |
 | `updated_at` | `timestamp with time zone` | Không | `now()` | — | Thời điểm cập nhật. |
 
@@ -299,7 +301,7 @@ Danh tính ghi danh duy nhất của sinh viên trong một lớp.
 | `class_id` | `uuid` | Không | — | FK, UQ | Lớp học liên quan. |
 | `student_id` | `uuid` | Không | — | FK, UQ | Sinh viên của ghi danh. |
 | `status` | `enrollment_status` | Không | `'active'::enrollment_status` | — | Trạng thái; xem ENUM và CHECK của bảng. |
-| `approved_by` | `uuid` | Không | — | FK | Tài khoản duyệt quyết định hoặc phiên bản. |
+| `approved_by` | `uuid` | Không | — | FK | Tài khoản phê duyệt ghi danh sinh viên vào lớp. |
 | `enrolled_at` | `timestamp with time zone` | Không | `now()` | — | Thời điểm ghi danh. |
 | `ended_at` | `timestamp with time zone` | Có | — | — | Thời điểm kết thúc ghi danh. |
 
@@ -402,7 +404,7 @@ Danh tính học liệu của học phần; nội dung nằm trong các phiên b
 | `title` | `character varying(200)` | Không | — | — | Tiêu đề. |
 | `category` | `material_category` | Không | `'lecture'::material_category` | — | Nhóm học liệu. |
 | `description` | `text` | Có | — | — | Mô tả. |
-| `created_by` | `uuid` | Không | — | FK | Tài khoản tạo bản ghi; có thể NULL khi hệ thống tạo kết quả. |
+| `created_by` | `uuid` | Không | — | FK | Tài khoản tạo bản ghi. |
 | `created_at` | `timestamp with time zone` | Không | `now()` | — | Thời điểm tạo. |
 | `archived_at` | `timestamp with time zone` | Có | — | — | Thời điểm lưu trữ; NULL khi chưa lưu trữ. |
 
@@ -435,7 +437,7 @@ Phiên bản học liệu bất biến: một tệp hoặc một liên kết ngo
 | `size_bytes` | `integer` | Có | — | — | Kích thước tệp theo byte. |
 | `external_url` | `character varying(2048)` | Có | — | — | URL liên kết ngoài thay cho tệp. |
 | `change_note` | `text` | Có | — | — | Ghi chú thay đổi phiên bản. |
-| `created_by` | `uuid` | Không | — | FK | Tài khoản tạo bản ghi; có thể NULL khi hệ thống tạo kết quả. |
+| `created_by` | `uuid` | Không | — | FK | Tài khoản tạo bản ghi. |
 | `created_at` | `timestamp with time zone` | Không | `now()` | — | Thời điểm tạo. |
 
 Ràng buộc:
@@ -540,7 +542,7 @@ Ngân hàng câu hỏi của học phần.
 | `course_id` | `uuid` | Không | — | FK, UQ | Học phần liên quan. |
 | `name` | `character varying(150)` | Không | — | UQ | Tên hiển thị. |
 | `description` | `text` | Có | — | — | Mô tả. |
-| `created_by` | `uuid` | Không | — | FK | Tài khoản tạo bản ghi; có thể NULL khi hệ thống tạo kết quả. |
+| `created_by` | `uuid` | Không | — | FK | Tài khoản tạo bản ghi. |
 | `created_at` | `timestamp with time zone` | Không | `now()` | — | Thời điểm tạo. |
 | `archived_at` | `timestamp with time zone` | Có | — | — | Thời điểm lưu trữ; NULL khi chưa lưu trữ. |
 
@@ -600,7 +602,7 @@ Danh tính câu hỏi; lưu trữ bằng archived_at, không xóa lịch sử.
 | `id` | `uuid` | Không | `uuidv7()` | PK | Định danh bản ghi. |
 | `bank_id` | `uuid` | Không | — | FK | Ngân hàng chứa câu hỏi hoặc quyền truy cập. |
 | `topic` | `character varying(150)` | Có | — | — | Chủ đề câu hỏi. |
-| `created_by` | `uuid` | Không | — | FK | Tài khoản tạo bản ghi; có thể NULL khi hệ thống tạo kết quả. |
+| `created_by` | `uuid` | Không | — | FK | Tài khoản tạo bản ghi. |
 | `created_at` | `timestamp with time zone` | Không | `now()` | — | Thời điểm tạo. |
 | `archived_at` | `timestamp with time zone` | Có | — | — | Thời điểm lưu trữ; NULL khi chưa lưu trữ. |
 
@@ -633,10 +635,10 @@ Nội dung, dạng câu, đáp án và trạng thái duyệt theo từng phiên 
 | `case_sensitive` | `boolean` | Không | `false` | — | So khớp phân biệt hoa thường. |
 | `normalize_whitespace` | `boolean` | Không | `true` | — | Chuẩn hóa khoảng trắng khi so khớp đáp án điền khuyết. |
 | `status` | `question_version_status` | Không | `'draft'::question_version_status` | — | Trạng thái; xem ENUM và CHECK của bảng. |
-| `created_by` | `uuid` | Không | — | FK | Tài khoản tạo bản ghi; có thể NULL khi hệ thống tạo kết quả. |
+| `created_by` | `uuid` | Không | — | FK | Tài khoản tạo bản ghi. |
 | `created_at` | `timestamp with time zone` | Không | `now()` | — | Thời điểm tạo. |
-| `reviewed_by` | `uuid` | Có | — | FK | Tài khoản duyệt phiên bản câu hỏi hoặc rà soát kết quả. |
-| `reviewed_at` | `timestamp with time zone` | Có | — | — | Thời điểm duyệt phiên bản câu hỏi hoặc rà soát kết quả. |
+| `reviewed_by` | `uuid` | Có | — | FK | Giảng viên duyệt phiên bản câu hỏi, khác người soạn. |
+| `reviewed_at` | `timestamp with time zone` | Có | — | — | Thời điểm duyệt phiên bản câu hỏi. |
 
 Ràng buộc:
 
@@ -720,7 +722,7 @@ Cấu hình đề, lịch mở, khung thi, chính sách lượt làm và liên k
 | `window_ends_at` | `timestamp with time zone` | Có | — | — | Kết thúc khung thi. |
 | `window_recorded_by` | `uuid` | Có | — | FK | Admin ghi nhận khung thi. |
 | `replaces_assessment_id` | `uuid` | Có | — | FK, UQ | Đề gốc mà đề này thay thế; tối đa một đề thay thế mỗi đề gốc. |
-| `created_by` | `uuid` | Không | — | FK | Tài khoản tạo bản ghi; có thể NULL khi hệ thống tạo kết quả. |
+| `created_by` | `uuid` | Không | — | FK | Tài khoản tạo bản ghi. |
 | `created_at` | `timestamp with time zone` | Không | `now()` | — | Thời điểm tạo. |
 | `updated_at` | `timestamp with time zone` | Không | `now()` | — | Thời điểm cập nhật. |
 | `published_by` | `uuid` | Có | — | FK | Tài khoản công bố. |
@@ -935,7 +937,7 @@ Quyết định thêm giờ, thêm lượt hoặc hủy lượt của một ghi 
 | `score_policy` | `score_policy` | Có | — | — | Chọn điểm cao nhất hoặc lượt mới nhất. |
 | `effective_from` | `timestamp with time zone` | Có | — | — | Mở khung thi bù của ngoại lệ thêm lượt. |
 | `effective_until` | `timestamp with time zone` | Có | — | — | Đóng khung thi bù. |
-| `approved_by` | `uuid` | Không | — | FK | Tài khoản duyệt quyết định hoặc phiên bản. |
+| `approved_by` | `uuid` | Không | — | FK | Tài khoản phê duyệt bản ghi. |
 | `approved_at` | `timestamp with time zone` | Không | `now()` | — | Thời điểm duyệt. |
 
 Ràng buộc:
@@ -1072,10 +1074,10 @@ Phiên bản kết quả của lượt làm; sửa điểm tạo dòng mới, gi
 | `regrade_decision_id` | `uuid` | Có | — | FK | Quyết định chấm lại dẫn tới phiên bản kết quả. |
 | `review_request_id` | `uuid` | Có | — | FK | Yêu cầu phúc khảo dẫn tới phiên bản kết quả. |
 | `change_reason` | `text` | Có | — | — | Lý do tạo phiên bản kết quả mới. |
-| `created_by` | `uuid` | Có | — | FK | Tài khoản tạo bản ghi; có thể NULL khi hệ thống tạo kết quả. |
+| `created_by` | `uuid` | Có | — | FK | Tài khoản tạo phiên bản kết quả; NULL khi hệ thống chấm tự động. |
 | `created_at` | `timestamp with time zone` | Không | `now()` | — | Thời điểm tạo. |
-| `reviewed_by` | `uuid` | Có | — | FK | Mốc hoặc tài khoản rà soát kết quả nếu có; Sprint 3 không ghi mới. |
-| `reviewed_at` | `timestamp with time zone` | Có | — | — | Mốc hoặc tài khoản rà soát kết quả nếu có; Sprint 3 không ghi mới. |
+| `reviewed_by` | `uuid` | Có | — | FK | Tài khoản rà soát kết quả nếu có; feature 009 không ghi cột này. |
+| `reviewed_at` | `timestamp with time zone` | Có | — | — | Thời điểm rà soát kết quả nếu có; feature 009 không ghi cột này. |
 | `published_by` | `uuid` | Có | — | FK | Tài khoản công bố. |
 | `published_at` | `timestamp with time zone` | Có | — | — | Thời điểm công bố; xem quy tắc riêng của bảng. |
 
@@ -1265,7 +1267,7 @@ Trigger nghiệp vụ:
 
 ### session
 
-Bảng kỹ thuật của connect-pg-simple, nằm ngoài 35 thực thể nghiệp vụ của ERD Chen.
+Bảng kỹ thuật của connect-pg-simple, nằm ngoài ERD nghiệp vụ.
 
 | Cột | Kiểu PostgreSQL | NULL | Mặc định | Khóa | Ý nghĩa |
 |---|---|---|---|---|---|
@@ -1322,10 +1324,10 @@ Phiên bản kết quả mới nhất của mỗi lượt, kể cả chưa công
 | `regrade_decision_id` | `uuid` | Quyết định chấm lại dẫn tới phiên bản kết quả. |
 | `review_request_id` | `uuid` | Yêu cầu phúc khảo dẫn tới phiên bản kết quả. |
 | `change_reason` | `text` | Lý do tạo phiên bản kết quả mới. |
-| `created_by` | `uuid` | Tài khoản tạo bản ghi; có thể NULL khi hệ thống tạo kết quả. |
+| `created_by` | `uuid` | Tài khoản tạo phiên bản kết quả; NULL khi hệ thống chấm tự động. |
 | `created_at` | `timestamp with time zone` | Thời điểm tạo. |
-| `reviewed_by` | `uuid` | Mốc hoặc tài khoản rà soát kết quả nếu có; Sprint 3 không ghi mới. |
-| `reviewed_at` | `timestamp with time zone` | Mốc hoặc tài khoản rà soát kết quả nếu có; Sprint 3 không ghi mới. |
+| `reviewed_by` | `uuid` | Tài khoản rà soát kết quả nếu có; feature 009 không ghi cột này. |
+| `reviewed_at` | `timestamp with time zone` | Thời điểm rà soát kết quả nếu có; feature 009 không ghi cột này. |
 | `published_by` | `uuid` | Tài khoản công bố. |
 | `published_at` | `timestamp with time zone` | Thời điểm công bố; xem quy tắc riêng của bảng. |
 
@@ -1368,12 +1370,62 @@ Phiên bản đã công bố mới nhất của mỗi lượt; bản sửa chưa
 | `regrade_decision_id` | `uuid` | Quyết định chấm lại dẫn tới phiên bản kết quả. |
 | `review_request_id` | `uuid` | Yêu cầu phúc khảo dẫn tới phiên bản kết quả. |
 | `change_reason` | `text` | Lý do tạo phiên bản kết quả mới. |
-| `created_by` | `uuid` | Tài khoản tạo bản ghi; có thể NULL khi hệ thống tạo kết quả. |
+| `created_by` | `uuid` | Tài khoản tạo phiên bản kết quả; NULL khi hệ thống chấm tự động. |
 | `created_at` | `timestamp with time zone` | Thời điểm tạo. |
-| `reviewed_by` | `uuid` | Mốc hoặc tài khoản rà soát kết quả nếu có; Sprint 3 không ghi mới. |
-| `reviewed_at` | `timestamp with time zone` | Mốc hoặc tài khoản rà soát kết quả nếu có; Sprint 3 không ghi mới. |
+| `reviewed_by` | `uuid` | Tài khoản rà soát kết quả nếu có; feature 009 không ghi cột này. |
+| `reviewed_at` | `timestamp with time zone` | Thời điểm rà soát kết quả nếu có; feature 009 không ghi cột này. |
 | `published_by` | `uuid` | Tài khoản công bố. |
 | `published_at` | `timestamp with time zone` | Thời điểm công bố; xem quy tắc riêng của bảng. |
+
+## Dấu vân tay nguồn và quy tắc
+
+SHA-256 chuẩn hóa CRLF thành LF, không ghi ngày giờ hoặc OID. Hash nguồn phát hiện thay đổi ba file SQL; hash catalog dùng toàn bộ `pg_get_viewdef` và `pg_get_functiondef`, gồm công thức view, thân hàm trigger và hàm hỗ trợ. `--check` vì vậy phát hiện cả thay đổi quy tắc không làm đổi cột hoặc chữ ký trigger. Nạp SQL từ checkout vào database riêng trước khi sinh hoặc kiểm tra.
+
+| Nguồn SQL | SHA-256 |
+|---|---|
+| `01_schema.sql` | `3a9f59fefe2a3860acdb385f78fd759f5817f854af46453bd029e2ccf83006ab` |
+| `02_business_rules.sql` | `e8ac22d6fecdd7924a3df917bb77b89ead541df51743c66eae4e2bf201edbd6c` |
+| `03_views.sql` | `12646436b5fb689255070a3bc35b09748034abf2a64b693c32246351faafb021` |
+
+| Đối tượng catalog | SHA-256 định nghĩa đầy đủ |
+|---|---|
+| View `v_assessment_scores` | `f4add01424aef980949fb4b6d01fb2845107fd1b15c28d0ff1ae7c9f006b88fe` |
+| View `v_assessment_totals` | `dd0d7ba8a98cfdabce947692b2740300efd53c04eacccc39fc8bf8d69e77a4eb` |
+| View `v_current_results` | `f3ac22e3daa0084a57f1b2589dccb6ecb273d57b6b07beb73a719110db6a4c56` |
+| View `v_enrollment_progress` | `2da0f988be245d86de35ff3a0d4d11c13c6bd815fd8d1b2a426fb873aaa326a4` |
+| View `v_published_assessment_scores` | `3d2bd19cfa152827d9687a5d130a4245d96b1371a198efb9f79366770ef2e85a` |
+| View `v_published_results` | `9f096cbc6a17f0ee6de159d5ee542956dbf7ddc5f7f9cf0e966a631cf1f081d3` |
+| Hàm `raise_rule(p_rule text, p_message text)` | `f1f388d4e9143f0d906f43a9ac7c2bbda9962e54e25863c705485d7ac03e16dc` |
+| Hàm `trg_answer_key_lock()` | `7e67d1570016c7cb45d7ffd6ceea447627899f0b48021fca9bfef9924bb955d0` |
+| Hàm `trg_append_only()` | `5dc391b5ef8c44209edf10cd21467f231048e3c13aa77f715be2b11da744dfd5` |
+| Hàm `trg_assessment_approvals_guard()` | `cd388ce0226b1802c847e69071383e9f19d002a81ea7fea9cec3177fbce62f6f` |
+| Hàm `trg_assessment_exceptions_guard()` | `d7d1f0d7365156da27cc8fe319b447361cd27fc3485e7283d8509235639a58c9` |
+| Hàm `trg_assessment_items_guard()` | `5edb82f2b500f28a866b67c154f5a462c798d881dac4c6e238d3b4b469d2a57c` |
+| Hàm `trg_assessments_guard()` | `a3d526bda87275d672a4b8ad7e89f2957614ccdc07d67884fcaaf33d1beb5154` |
+| Hàm `trg_attempts_apply_extensions()` | `3d8b3f5aa241f02f5dd06d09f2dccc2681dff530ba400d0816fe91349b1813ab` |
+| Hàm `trg_attempts_guard()` | `b798dbd6a72733574557ac77f29662c27fd8d9eceaa4b64efa5269fa04d0f881` |
+| Hàm `trg_class_has_responsible()` | `bda2afb9b0f7f6035b8cdf2cf8d9243ff97daf4ddfe7225af06f4443228dc453` |
+| Hàm `trg_enrollment_history_in_sync()` | `73d75949a54338cb584fae5bbbefcb4ae97c90f659676c95164e160681ac298f` |
+| Hàm `trg_enrollment_history_server_time()` | `3e53ee502614a256d28c0b4ba9d57e4ab874d33d9de669663ea06ad56fa7600d` |
+| Hàm `trg_enrollments_exclusive()` | `a5b9c2bec8adfd6e065c0b5e6a3952d3a960700f697ddb3972523d286c330d0d` |
+| Hàm `trg_exception_attempts_apply()` | `69a19ac442548218e978eaa770db129e942ece5608a7a77a389ee6e9334dcd9f` |
+| Hàm `trg_exception_attempts_guard()` | `eb7adb15f9f3b3a0b27b3b33750a06b37620892a1cdd6b63e7cd4210883d3bc3` |
+| Hàm `trg_immutable_columns()` | `ba5471c62f00ec12077096bdc44719821f323320ec4cb5bd3445003d48d2d70f` |
+| Hàm `trg_material_publication_history_in_sync()` | `82e543b9269f362d5cc06f623da95eebda6248236c0fb97747f7f6f59609cd00` |
+| Hàm `trg_material_publication_versions_guard()` | `c33c9633266e2b36fbf1a10e7a24956f062c78b81508dd112df7e92f573c80fd` |
+| Hàm `trg_material_publications_guard()` | `5ad3ea823c35788d4da57f6f729f2df25731646558375cb76d41f25aad83d91d` |
+| Hàm `trg_no_delete()` | `7f7ce237860c62e89cf044404c7903c932d095b0678aa69765ecdb64491abad3` |
+| Hàm `trg_question_versions_guard()` | `51a4376bee41e172cb0b26f746bedbcfef5ede1382f67e206ff36507a5c1d6c6` |
+| Hàm `trg_regrade_decisions_guard()` | `9415db5a6c41da8684bba23d9fcca76a254321ecd716a3b9785a12e68d4e5261` |
+| Hàm `trg_response_options_guard()` | `ebf158b098d2809c01dfc8f386618a6c543074667c7ec7d295830eb592d11cf6` |
+| Hàm `trg_responses_guard()` | `52e4a80e41a81aaae477c21117fab3b1d15e001c30fe57b675d2702c991c60f7` |
+| Hàm `trg_result_item_marks_guard()` | `3bb6348063637969a404f14fe8d7f09aa2cca6d5aa2a901304f29bfdb28ac044` |
+| Hàm `trg_results_consistent()` | `8e68ba120b9305cd3f3d8326cfe2bee3813db713852c29417b708b96f8589c6c` |
+| Hàm `trg_results_guard()` | `f9501d08fd4cb88ceb7ea2cd7b6b297320fa5d3228cb746f0223c295af650bce` |
+| Hàm `trg_results_release_once()` | `e7027ab8e1b5f12f081f59d0bf4d32e330fe1aacfda54e7238227a3ca5299114` |
+| Hàm `trg_review_requests_guard()` | `337dd767e6877bf6220ac0518e11295bbd1ea1dcbb3c01b0da1929c8926fdcc3` |
+| Hàm `trg_revoke_once()` | `8e7f49c19ee66807449a09e4a7eba33a4ed7df83382fd5815fadfb2b0b0f263d` |
+| Hàm `trg_teaching_assignments_guard()` | `1ceea6d2833cc29d256c8903e60103ef8c477f9e67c86e309a3ed878e0d03e4d` |
 
 ## Sinh lại và kiểm tra
 
@@ -1384,4 +1436,4 @@ node scripts/data-dictionary.mjs
 node scripts/data-dictionary.mjs --check
 ```
 
-Script chỉ đọc catalog trong transaction READ ONLY; không tạo/sửa bảng và không đọc dữ liệu người dùng. `--check` trả mã lỗi nếu tài liệu khác bản sinh từ catalog. Khi đổi schema, cập nhật mô tả, ERD và các tài liệu liên quan trong cùng PR.
+Script chỉ đọc catalog trong transaction READ ONLY; không tạo/sửa bảng và không đọc dữ liệu người dùng. `--check` trả mã lỗi nếu tài liệu khác bản sinh từ catalog. `--output <path>` chọn file xuất hoặc file cần kiểm tra. Khi đổi schema, cập nhật mô tả theo bảng, danh sách bảng kỹ thuật, ERD và tài liệu liên quan trong cùng PR; CI chạy lại kiểm tra từ điển.

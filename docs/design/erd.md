@@ -1,6 +1,6 @@
 # ERD phiên bản 3
 
-Task 3.5 — Nguyễn Lê Minh Hoàng, cập nhật ngày 2026-12-08 theo `main` tại `7512218`. SRS v3 được PO chấp nhận ngày 05/12/2026 và đã merge trong PR #44; ERD áp dụng các quyết định đó, giữ nguyên cấu trúc SQL. Xem [đối chiếu Sprint 3 và kết quả kiểm chứng](erd-v3-review.md), [từ điển dữ liệu v3](data-dictionary.md). Bộ ERD này được gửi nhóm review; không tự đặt tag baseline.
+Task 3.5 — Nguyễn Lê Minh Hoàng, cập nhật ngày 2026-12-08 theo `main` tại `7512218`. SRS v3 được PO chấp nhận ngày 05/12/2026 và đã merge trong PR #44; ERD áp dụng các quyết định đó, giữ nguyên cấu trúc SQL. Xem [đối chiếu Sprint 3 và kết quả kiểm chứng](erd-v3-review.md), [từ điển dữ liệu](data-dictionary.md) và [cách xuất hình từ nguồn draw.io](diagram-exports.md).
 
 Vẽ ngày 2026-11-03 từ tab Business Description (ER1–ER13), Doc "Pipeline và tech stack" và tab Notes (trưởng bộ môn duyệt đề). Ký hiệu Chen như slide *Entity Relationship Model* của môn Database, cùng cách vẽ với dự án Database Lab. Nhóm chưa duyệt. Bản để sửa bằng draw.io, mỗi sơ đồ một trang: [er-schema.drawio](drawio/er-schema.drawio). Mỗi sơ đồ có bản PNG cùng tên để chèn vào báo cáo. Mô hình quan hệ: [Lược đồ quan hệ](relational-schema.md).
 
@@ -98,9 +98,9 @@ Từ 2026-11-11 hình vẽ đúng ký hiệu trong slide *Entity Relationship Mo
 
 ## Đã kiểm tra
 
-Ngày 2026-12-05 (task 3.5): đối chiếu đủ sáu ERD, cập nhật chú thích Sprint 3, sinh PNG và đồng bộ SVG/draw.io. Schema giữ nguyên: 35 thực thể, 58 quan hệ, ánh xạ 38 bảng nghiệp vụ; có thêm một bảng session kỹ thuật ngoài ERD. Chi tiết kiểm chứng và các quyết định còn mở nằm trong [đối chiếu phiên bản 3](erd-v3-review.md). Các mốc dưới đây là lịch sử, không phải trạng thái hiện tại.
+Ngày 2026-12-05 (task 3.5): đối chiếu đủ sáu ERD, cập nhật chú thích Sprint 3, sinh PNG và đồng bộ SVG/draw.io. Schema giữ nguyên: 35 thực thể, 58 quan hệ, ánh xạ 38 bảng nghiệp vụ; có thêm một bảng session kỹ thuật ngoài ERD. Chi tiết kiểm chứng và các quyết định đã áp dụng nằm trong [đối chiếu phiên bản 3](erd-v3-review.md). Các mốc dưới đây là lịch sử, không phải trạng thái hiện tại.
 
-- Hình sinh bằng `database/diagrams/gen_diagrams.py` trong thư mục code, không vẽ tay; sửa schema thì chạy lại script để ra lại SVG, PNG và `.drawio`
+- Các hình ban đầu được tạo bằng tooling SQL-to-diagram ngoài repo. `database/diagrams/gen_diagrams.py` không được phân phối trong checkout này; không dùng đường dẫn đó như một lệnh có thể chạy. Nguồn draw.io đã commit là bản chỉnh sửa được; xem [hướng dẫn xuất SVG/PNG](diagram-exports.md) khi cập nhật sơ đồ.
 - Script đối chiếu từng ERD với catalog của database thật (PostgreSQL 18.6 tạm): mọi cột trừ FK, `*_by`, `created_at`, `updated_at` đều có thuộc tính trên ERD; ngược lại, mọi thuộc tính đều có cột, trừ `max_total` (dẫn xuất). Cột `id` thay thế của thực thể yếu và của `user_roles` cố ý không vẽ
 - Script kiểm bố cục: không có hình đè nhau, đường nối cắt nhau hay cắt qua hình, nhãn bản số đè nhau ở cả 6 sơ đồ
 - File `.drawio` hiển thị đúng cả 6 trang trong viewer của draw.io; chưa thử sửa trực tiếp trong app draw.io

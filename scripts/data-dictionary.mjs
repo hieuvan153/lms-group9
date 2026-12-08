@@ -3,14 +3,22 @@
 import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { parseArgs } from 'node:util';
+import { createHash } from 'node:crypto';
+import { resolve } from 'node:path';
 
 const require = createRequire(new URL('../backend/package.json', import.meta.url));
 const { Client } = require('pg');
-const { values } = parseArgs({ options: { check: { type: 'boolean' } } });
+const { values } = parseArgs({
+  options: { check: { type: 'boolean' }, output: { type: 'string' } },
+});
 if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL to the database to document.');
 const client = new Client({ connectionString: process.env.DATABASE_URL });
 const root = new URL('../', import.meta.url);
-const output = new URL('docs/design/data-dictionary.md', root);
+const output = values.output
+  ? resolve(values.output)
+  : new URL('docs/design/data-dictionary.md', root);
+// Explicit classification: adding a technical table requires reviewing this list and its meaning.
+const technicalTables = new Set(['session']);
 const tableMeaning = {
   users: 'Tài khoản dùng chung; đăng nhập Microsoft hoặc mật khẩu cục bộ theo BR22.',
   roles: 'Danh mục ba vai trò STUDENT, LECTURER, ADMIN.',
@@ -54,7 +62,7 @@ const tableMeaning = {
   notifications: 'Một thông báo cho một người nhận và đúng một nguồn; lưu trạng thái đọc riêng.',
   audit_logs:
     'Nhật ký kiểm toán chỉ ghi thêm. Payload có cấu trúc không chứa điểm, bài làm hoặc đáp án; reason được lưu nguyên văn theo G17.',
-  session: 'Bảng kỹ thuật của connect-pg-simple, nằm ngoài 35 thực thể nghiệp vụ của ERD Chen.',
+  session: 'Bảng kỹ thuật của connect-pg-simple, nằm ngoài ERD nghiệp vụ.',
 };
 const meanings = {
   id: 'Định danh bản ghi.',
@@ -173,8 +181,8 @@ const meanings = {
   attempt_id: 'Lượt làm bài liên quan.',
   class_id: 'Lớp học liên quan.',
   student_id: 'Sinh viên của ghi danh.',
-  created_by: 'Tài khoản tạo bản ghi; có thể NULL khi hệ thống tạo kết quả.',
-  approved_by: 'Tài khoản duyệt quyết định hoặc phiên bản.',
+  created_by: 'Tài khoản tạo bản ghi.',
+  approved_by: 'Tài khoản phê duyệt bản ghi.',
   published_by: 'Tài khoản công bố.',
   changed_by: 'Tài khoản thực hiện thay đổi lịch sử.',
   decided_by: 'Tài khoản ra quyết định.',
@@ -222,6 +230,19 @@ const meanings = {
   published_assessments: 'Số đề đang công bố trong lớp.',
   submitted_assessments: 'Số đề có lượt đã nộp.',
 };
+const columnMeanings = {
+  results: {
+    created_by: 'Tài khoản tạo phiên bản kết quả; NULL khi hệ thống chấm tự động.',
+    reviewed_by: 'Tài khoản rà soát kết quả nếu có; feature 009 không ghi cột này.',
+    reviewed_at: 'Thời điểm rà soát kết quả nếu có; feature 009 không ghi cột này.',
+  },
+  enrollments: { approved_by: 'Tài khoản phê duyệt ghi danh sinh viên vào lớp.' },
+  question_versions: {
+    reviewed_by: 'Giảng viên duyệt phiên bản câu hỏi, khác người soạn.',
+    reviewed_at: 'Thời điểm duyệt phiên bản câu hỏi.',
+  },
+};
+const viewSources = { v_current_results: 'results', v_published_results: 'results' };
 const viewMeaning = {
   v_current_results:
     'Phiên bản kết quả mới nhất của mỗi lượt, kể cả chưa công bố; dành cho giảng viên.',
@@ -259,12 +280,21 @@ const queries = {
   enums: `SELECT t.typname AS name, array_agg(e.enumlabel::text ORDER BY e.enumsortorder) AS labels
     FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace JOIN pg_enum e ON e.enumtypid=t.oid
     WHERE n.nspname='public' GROUP BY t.typname ORDER BY t.typname`,
+  views: `SELECT c.relname AS name, pg_get_viewdef(c.oid,false) AS definition
+    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relkind='v' ORDER BY c.relname`,
+  functions: `SELECT p.proname AS name, pg_get_function_identity_arguments(p.oid) AS arguments,
+    pg_get_functiondef(p.oid) AS definition
+    FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='public' AND p.prokind='f' ORDER BY p.proname,arguments`,
 };
+const hash = (value) => createHash('sha256').update(value.replaceAll('\r\n', '\n')).digest('hex');
 const code = (value) =>
   value == null ? '—' : '`' + String(value).replaceAll('|', '&#124;').replaceAll(/\s+/g, ' ') + '`';
 await client.connect();
 try {
   await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+  await client.query('SET LOCAL search_path = pg_catalog, public');
   const catalog = {};
   for (const [key, query] of Object.entries(queries))
     catalog[key] = (await client.query(query)).rows;
@@ -278,18 +308,30 @@ try {
       'Catalog tables differ from 01_schema.sql. Use a database loaded from this checkout.',
     );
   }
+  const businessTables = tables.filter((table) => !technicalTables.has(table));
+  const technical = tables.filter((table) => technicalTables.has(table));
+  const business = new Set(businessTables);
   const businessColumns = catalog.columns.filter(
-    (c) => c.relkind === 'r' && c.relation !== 'session',
+    (c) => c.relkind === 'r' && business.has(c.relation),
   );
   const count = (key, predicate = () => true) => catalog[key].filter(predicate).length;
+  const sourceHashes = [];
+  for (const file of ['01_schema.sql', '02_business_rules.sql', '03_views.sql']) {
+    sourceHashes.push([file, hash(await fs.readFile(new URL('database/' + file, root), 'utf8'))]);
+  }
   const lines = [
-    '# Từ điển dữ liệu phiên bản 3',
+    '# Từ điển dữ liệu',
     '',
-    'Task 3.5 — Nguyễn Lê Minh Hoàng. Kiểm chứng SQL ngày 2026-12-05; cập nhật ngày 2026-12-08 theo `main` tại `7512218` và [SRS v3, mục 8](../requirements/srs-v3.md#8-data), được Product Owner chấp nhận ngày 05/12/2026 và đã merge trong PR #44. SQL giữ nguyên; ERD v3 và từ điển này được gửi nhóm review.',
+    'Tài liệu sinh từ catalog PostgreSQL của schema hiện tại. Lịch sử task 3.5 và đối chiếu yêu cầu Sprint 3 nằm trong [bản đối chiếu ERD v3](erd-v3-review.md); thông tin tác giả, ngày review và trạng thái task không được suy ra từ catalog.',
     '',
     'Nguồn cấu trúc: [01_schema.sql](../../database/01_schema.sql), [02_business_rules.sql](../../database/02_business_rules.sql), [03_views.sql](../../database/03_views.sql). Xem [ERD v3](erd.md) và [đối chiếu Sprint 3](erd-v3-review.md) cho ý nghĩa quan hệ và phần service chịu trách nhiệm.',
     '',
-    `Có **${tables.length - 1} bảng nghiệp vụ, ${businessColumns.length} cột (${businessColumns.filter((c) => !c.required).length} cột cho phép NULL), ${count('enums')} ENUM, ${count('constraints', (c) => c.kind === 'f')} FK, ${count('indexes', (i) => i.relation !== 'session')} index nghiệp vụ và ${count('triggers')} trigger**. Bảng kỹ thuật \`session\` được ghi riêng ở cuối; có ${count('columns', (c) => c.relkind === 'r' && c.relation === 'session')} cột và ${count('indexes', (i) => i.relation === 'session')} index. Sáu view chỉ tính khi đọc. Không thay đổi schema trong task này.`,
+    `Có **${businessTables.length} bảng nghiệp vụ, ${businessColumns.length} cột (${businessColumns.filter((c) => !c.required).length} cột cho phép NULL), ${count('enums')} ENUM, ${count('constraints', (c) => c.kind === 'f' && business.has(c.relation))} FK nghiệp vụ, ${count('indexes', (i) => business.has(i.relation))} index nghiệp vụ và ${count('triggers', (t) => business.has(t.relation))} trigger nghiệp vụ**. Có ${catalog.views.length} view tính khi đọc.`,
+    '',
+    ...technical.map(
+      (table) =>
+        `Bảng kỹ thuật ${code(table)}: ${count('columns', (c) => c.relkind === 'r' && c.relation === table)} cột, ${count('constraints', (c) => c.kind === 'f' && c.relation === table)} FK, ${count('indexes', (i) => i.relation === table)} index, ${count('triggers', (t) => t.relation === table)} trigger; ghi riêng, không tính vào các tổng nghiệp vụ trên.`,
+    ),
     '',
     '## Quy ước',
     '',
@@ -311,15 +353,15 @@ try {
     '',
   ];
   function description(column) {
-    if (column.relation === 'results' && ['reviewed_at', 'reviewed_by'].includes(column.name)) {
-      return 'Mốc hoặc tài khoản rà soát kết quả nếu có; Sprint 3 không ghi mới.';
-    }
+    const source = viewSources[column.relation] ?? column.relation;
+    const override = columnMeanings[source]?.[column.name];
+    if (override) return override;
     if (meanings[column.name]) return meanings[column.name];
     const foreign = catalog.constraints.find(
-      (c) => c.relation === column.relation && c.kind === 'f' && c.columns.includes(column.name),
+      (c) => c.relation === source && c.kind === 'f' && c.columns.includes(column.name),
     );
     if (foreign)
-      return 'Tham chiếu theo ' + code(foreign.name) + '; xem đích và các cột ghép bên dưới.';
+      return 'Tham chiếu theo ' + code(foreign.name) + ' trong bảng ' + code(source) + '.';
     throw new Error(`Missing meaning for ${column.relation}.${column.name}`);
   }
   for (const table of tables) {
@@ -371,9 +413,7 @@ try {
     'View không lưu bản ghi riêng, không có PK/FK/DEFAULT riêng; khả năng NULL của đầu ra phụ thuộc phép join và dữ liệu nguồn, không suy từ `pg_attribute.attnotnull` của view. Công thức đầy đủ nằm trong `03_views.sql`. Không dùng view nội bộ của giảng viên để trả điểm cho sinh viên.',
     '',
   );
-  for (const view of [
-    ...new Set(catalog.columns.filter((c) => c.relkind === 'v').map((c) => c.relation)),
-  ]) {
+  for (const { name: view } of catalog.views) {
     if (!viewMeaning[view]) throw new Error(`Missing view meaning: ${view}`);
     lines.push(
       `### ${view}`,
@@ -384,14 +424,26 @@ try {
       '|---|---|---|',
     );
     for (const column of catalog.columns.filter((c) => c.relation === view)) {
-      // SELECT r.* retains the meanings and foreign-key references of results.
-      lines.push(
-        `| ${code(column.name)} | ${code(column.type)} | ${description({ ...column, relation: 'results' })} |`,
-      );
+      lines.push(`| ${code(column.name)} | ${code(column.type)} | ${description(column)} |`);
     }
     lines.push('');
   }
   lines.push(
+    '## Dấu vân tay nguồn và quy tắc',
+    '',
+    'SHA-256 chuẩn hóa CRLF thành LF, không ghi ngày giờ hoặc OID. Hash nguồn phát hiện thay đổi ba file SQL; hash catalog dùng toàn bộ `pg_get_viewdef` và `pg_get_functiondef`, gồm công thức view, thân hàm trigger và hàm hỗ trợ. `--check` vì vậy phát hiện cả thay đổi quy tắc không làm đổi cột hoặc chữ ký trigger. Nạp SQL từ checkout vào database riêng trước khi sinh hoặc kiểm tra.',
+    '',
+    '| Nguồn SQL | SHA-256 |',
+    '|---|---|',
+    ...sourceHashes.map(([file, fingerprint]) => `| ${code(file)} | ${code(fingerprint)} |`),
+    '',
+    '| Đối tượng catalog | SHA-256 định nghĩa đầy đủ |',
+    '|---|---|',
+    ...catalog.views.map((v) => `| View ${code(v.name)} | ${code(hash(v.definition))} |`),
+    ...catalog.functions.map(
+      (f) => `| Hàm ${code(f.name + '(' + f.arguments + ')')} | ${code(hash(f.definition))} |`,
+    ),
+    '',
     '## Sinh lại và kiểm tra',
     '',
     'Cài dependency backend, nạp ba file SQL theo thứ tự vào một database PostgreSQL 18 riêng, rồi chạy từ thư mục gốc repo với `DATABASE_URL` trỏ đến database đó:',
@@ -401,7 +453,7 @@ try {
     'node scripts/data-dictionary.mjs --check',
     '```',
     '',
-    'Script chỉ đọc catalog trong transaction READ ONLY; không tạo/sửa bảng và không đọc dữ liệu người dùng. `--check` trả mã lỗi nếu tài liệu khác bản sinh từ catalog. Khi đổi schema, cập nhật mô tả, ERD và các tài liệu liên quan trong cùng PR.',
+    'Script chỉ đọc catalog trong transaction READ ONLY; không tạo/sửa bảng và không đọc dữ liệu người dùng. `--check` trả mã lỗi nếu tài liệu khác bản sinh từ catalog. `--output <path>` chọn file xuất hoặc file cần kiểm tra. Khi đổi schema, cập nhật mô tả theo bảng, danh sách bảng kỹ thuật, ERD và tài liệu liên quan trong cùng PR; CI chạy lại kiểm tra từ điển.',
     '',
   );
   const content = lines.join('\n');
@@ -411,7 +463,7 @@ try {
     console.log('Data dictionary matches the database catalog.');
   } else {
     await fs.writeFile(output, content, 'utf8');
-    console.log(`Wrote ${tables.length} tables and ${Object.keys(viewMeaning).length} views.`);
+    console.log(`Wrote ${tables.length} tables and ${catalog.views.length} views.`);
   }
   await client.query('COMMIT');
 } finally {

@@ -24,12 +24,12 @@ Every pull request and every push to `main` runs the workflow `ci` (`.github/wor
 | Changed | Check | What it runs |
 |---|---|---|
 | `backend/` or `database/` | `backend / checks` | PostgreSQL 18, database setup and schema check, lint, format, types, unit tests, API tests, build |
-| `database/` | `database / smoke-test` | the three SQL scripts and `database/tests/smoke_test.sql` |
+| `database/`, `scripts/data-dictionary*.mjs` or `docs/design/data-dictionary.md` | `database / smoke-test` | the three SQL scripts, smoke tests, dictionary/catalog check and drift regression checks |
 | `frontend/` | `frontend / checks` | types, unit tests, build, no mock code in the bundle |
 | `specs/` or `docs/requirements/business-rules.md` | `specs / traceability` | `python scripts/spec_trace.py --check`: every acceptance criterion has its id and its business rules, and `specs/traceability.md` is up to date |
 | `.github/workflows/` or `.nvmrc` | all four | |
 
-The job **CI passed** sums them up; it is the check that `main` requires. A pull request that changes only documents runs no check and passes at once.
+The job **CI passed** sums them up; it is the check that `main` requires. Ordinary document changes run no application check; data dictionary changes still run the database checks.
 
 After a push to `main`, or a baseline tag (`sprint-N`, `vX.Y`), and once the checks pass:
 
@@ -102,6 +102,7 @@ Configuration items are everything in this repository: code, SQL scripts, docume
 - The files in `database/` are the baseline. Change them in a pull request; never alter a shared database by hand.
 - Load order is `01_schema.sql` → `02_business_rules.sql` → `03_views.sql`. Run `database/tests/smoke_test.sql` before pushing; CI runs it again.
 - When a table or column changes, update `database/erd.mmd` and `database/LMS_database_design.md` in the same pull request, and ask the Tech Lead to refresh the diagrams under `docs/design/`.
+- After any table, constraint, enum, index, view formula or trigger/helper function changes, load the three SQL files into an isolated PostgreSQL 18 database, regenerate `docs/design/data-dictionary.md` with `node scripts/data-dictionary.mjs`, then run `node scripts/data-dictionary.mjs --check` and `node --test scripts/data-dictionary.test.mjs` with `DATABASE_URL` pointing to that server. The regression checks create and remove their own uniquely named database and need an owner with CREATEDB. Review table-specific meanings and the explicit technical-table list in the generator. Dates, authors and task status belong in the review record, not the generated dictionary. See [diagram export instructions](docs/design/diagram-exports.md) for the editable diagrams and report images.
 - Schema changes are made only in the SQL scripts of `database/`. Prisma migrations and `prisma db push` are not used; after a schema change the Prisma schema is introspected again from the database (`prisma db pull`) and committed with the code that needs the change.
 
 ## Documents

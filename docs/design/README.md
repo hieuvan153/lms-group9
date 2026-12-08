@@ -1,6 +1,6 @@
 # Design
 
-Task 3.5 was checked on 5 Dec 2026 and refreshed on 8 Dec against main at `7512218`: ERD v3, relational schemas and the data dictionary describe the unchanged SQL against SRS v3, accepted by the Product Owner on 5 Dec and merged in PR #44. See [the data review](erd-v3-review.md) for evidence and the applied decisions; this design package is ready for team review.
+Task 3.5 was checked on 5 Dec 2026 and refreshed on 8 Dec against main at `7512218`: ERD v3, relational schemas and the data dictionary describe the unchanged SQL against SRS v3, accepted by the Product Owner on 5 Dec and merged in PR #44. See [the data review](erd-v3-review.md) for evidence, the applied decisions and the database/service boundary.
 
 Version 1 of the design (Sprint 1), updated on 12 Nov 2026 for the decided business rules and for the notation taught in the course. Draft until the team review. On 29 Nov 2026 the Sprint 2 diagrams were completed from the code of features 005 to 008 ("as built"): the design classes of Sprint 2, the activity diagrams of its three flows, and the sequence diagrams of question review, assessment setup, exam approval, exam taking and the timer jobs, so that Sprint 2 has the same set of diagrams as Sprint 1. Notes are in Vietnamese; text inside the diagrams is English. Order of work: use cases, class diagram, sequence diagrams, then the ERD and the relational schema.
 
@@ -20,5 +20,7 @@ Version 1 of the design (Sprint 1), updated on 12 Nov 2026 for the decided busin
 | [flows.md](flows.md) | Business flow and the exam-attempt sequence from the first draft |
 
 `images/` holds the SVG files shown in the notes and PNG exports of the ERDs and relational schemas for the report. `drawio/` holds editable copies, one page per diagram; open them at app.diagrams.net. The ERD v3 and data dictionary follow the SRS v3 decisions accepted on 5 Dec 2026; the review records the SQL checks separately from this documentation refresh.
+
+See [diagram-exports.md](diagram-exports.md) for the page-to-filename mapping and export workflow. The historical SQL-to-diagram generator is not included in this repository.
 
 The use case specifications are in the [SRS](../requirements/srs-v1.md); the architecture description is in [architecture.md](../architecture/architecture.md). The SQL that the ERD and the schema describe is in [`database/`](../../database/README.md). Business rules (BR1–BR23) and system functions (F codes) are in the team's working document (Google Doc).

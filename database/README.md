@@ -10,6 +10,7 @@ PostgreSQL 18 design for the LMS. Proposed design, pending team review.
 | `tests/smoke_test.sql` | Self-checking test cases; runs in one transaction and rolls back |
 | `erd.mmd` | Mermaid ERD of the whole schema |
 | `LMS_database_design.md` | Design document: entities, relationships, table details, rule-to-mechanism mapping (Vietnamese) |
+| [`../docs/design/data-dictionary.md`](../docs/design/data-dictionary.md) | Catalog-derived dictionary, including source/view/function fingerprints; checked in CI |
 
 ## Load and test
 
@@ -26,7 +27,7 @@ psql -d lms -v ON_ERROR_STOP=1 -f database/tests/smoke_test.sql
 
 ## Diagrams
 
-The ERDs and relational-schema diagrams are under [`docs/design/`](../docs/design/README.md). They are generated from the database catalog by tooling kept outside the repository; ask the Tech Lead to refresh them after a schema change.
+The ERDs and relational-schema diagrams are under [`docs/design/`](../docs/design/README.md). The original SQL-to-diagram tooling is outside this repository. The committed draw.io files are editable sources; update affected pages after schema changes and export SVG/PNG using the [diagram export workflow](../docs/design/diagram-exports.md). The catalog-derived data dictionary has its own reproducible generator and CI check; that check does not regenerate diagram layout.
 
 ## Rules for changes
 
