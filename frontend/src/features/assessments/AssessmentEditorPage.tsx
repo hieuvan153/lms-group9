@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Check, Lock, Plus, X } from 'lucide-react';
 import {
   ASSESSMENT_KIND_LABELS,
@@ -7,6 +7,7 @@ import {
   AssessmentDetail,
   AssessmentSettingsRequest,
   isExam,
+  type SkippedItem,
   useAssessment,
   usePendingAssessmentItemChanges,
   useUpdateAssessment,
@@ -17,6 +18,7 @@ import { AssessmentItemsTable } from './AssessmentItemsTable';
 import { AssessmentSettingsForm } from './AssessmentSettingsForm';
 import { AssessmentSettingsView } from './AssessmentSettingsView';
 import { AssessmentStatusBadge } from './badges';
+import { LinkedAssessmentLine } from './LinkedAssessmentLine';
 import { totalsText } from './marks';
 import { ExamWindowPanel } from './ExamWindowPanel';
 import { QuestionPickerDialog } from './QuestionPickerDialog';
@@ -96,11 +98,26 @@ function Editor({ assessment: a, classDetail }: EditorProps) {
               {totalsText(a.itemCount, a.maxTotal)}
             </span>
           </p>
+          {a.replacesAssessmentId && (
+            <LinkedAssessmentLine
+              label="Replaces"
+              assessmentId={a.replacesAssessmentId}
+              className="m-0 mt-1.5 text-xs text-gray-700"
+            />
+          )}
+          {a.replacedByAssessmentId && (
+            <LinkedAssessmentLine
+              label="Replaced by"
+              assessmentId={a.replacedByAssessmentId}
+              className="m-0 mt-1.5 text-xs text-gray-700"
+            />
+          )}
         </div>
         <AssessmentActions assessment={a} itemsBlocked={pendingItems || unsavedMarks.size > 0} />
       </div>
 
       <StateNotice assessment={a} />
+      <SkippedItemsNotice />
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">
         <div className="space-y-6 min-w-0">
@@ -223,6 +240,54 @@ function ReadinessPanel({ assessment }: { assessment: AssessmentDetail }) {
         Only the responsible lecturer publishes. The server checks the list again.
       </p>
     </section>
+  );
+}
+
+/** The `skippedItems` the page of a new replacement was opened with (navigation state). */
+function skippedItemsOf(state: unknown): SkippedItem[] {
+  const list = (state as { skippedItems?: unknown } | null)?.skippedItems;
+  return Array.isArray(list) ? (list as SkippedItem[]) : [];
+}
+
+/**
+ * The questions of the original that were not copied into this replacement because their version
+ * is no longer approved (plan 006 D10). The answer of the replacement request is the only place
+ * that lists them, so the list arrives in the navigation state; "Dismiss" clears it.
+ */
+function SkippedItemsNotice() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const skipped = skippedItemsOf(location.state);
+  if (skipped.length === 0) {
+    return null;
+  }
+  return (
+    <div
+      role="note"
+      className="bg-[#FEF3E2] border border-[#F6D9A8] text-[#8A4B0B] text-xs px-4 py-3 rounded-xl mb-6 shadow-xs"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <p className="m-0 font-semibold">
+          {skipped.length === 1
+            ? '1 question of the original was not copied, because its version is no longer approved:'
+            : `${skipped.length} questions of the original were not copied, because their versions are no longer approved:`}
+        </p>
+        <button
+          type="button"
+          className="link-btn !text-xs flex-shrink-0"
+          onClick={() => navigate(location.pathname, { replace: true, state: null })}
+        >
+          Dismiss
+        </button>
+      </div>
+      <ul className="m-0 mt-1.5 pl-5">
+        {skipped.map((item) => (
+          <li key={`${item.position}-${item.versionNo}`}>
+            {`Question ${item.position}: ${item.topic ?? 'No topic'} (version ${item.versionNo})`}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

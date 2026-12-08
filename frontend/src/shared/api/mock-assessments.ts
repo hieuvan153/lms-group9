@@ -403,6 +403,58 @@ export function handleMockAssessmentsRequest(
     return { matched: true, data: changed };
   }
 
+  // --- Replacement of a published assessment (feature 006 story 5, Sprint 3) ---
+
+  const replacementMatch = pathname.match(/^\/assessments\/([^/]+)\/replacement$/);
+  if (replacementMatch && upperMethod === 'POST') {
+    const original = findAssessment(replacementMatch[1]);
+    if (classRef(original.classId)?.status === 'closed') {
+      refuse(
+        'assessments_class_closed',
+        'The class is closed. Nothing new can be published in it.',
+      );
+    }
+    if (original.status !== 'published') {
+      refuse('assessment_not_published', 'Only a published assessment can be replaced.');
+    }
+    if (original.replacedByAssessmentId) {
+      refuse('uq_assessments_replaces', 'This assessment already has a replacement.');
+    }
+    const newAssessmentId = newId('as');
+    const kept = original.items.filter((i) => i.version.status === 'approved');
+    const skippedItems = original.items
+      .filter((i) => i.version.status !== 'approved')
+      .map((i) => ({
+        position: i.position,
+        topic: i.question.topic,
+        versionNo: i.version.versionNo,
+      }));
+    const replacement: StoredAssessment = {
+      ...original,
+      id: newAssessmentId,
+      status: 'draft',
+      replacesAssessmentId: original.id,
+      replacedByAssessmentId: null,
+      publishedAt: null,
+      publishedBy: null,
+      createdBy: actor,
+      createdAt: now(),
+      updatedAt: now(),
+      items: kept.map((i, index) => ({
+        ...i,
+        id: `${newAssessmentId}-item-${index + 1}`,
+        position: index + 1,
+      })),
+    };
+    assessments = [
+      ...assessments.map((x) =>
+        x.id === original.id ? { ...x, replacedByAssessmentId: newAssessmentId } : x,
+      ),
+      replacement,
+    ];
+    return { matched: true, data: { assessment: detail(replacement), skippedItems } };
+  }
+
   // --- Publication and cancellation ---
 
   const actionMatch = pathname.match(
