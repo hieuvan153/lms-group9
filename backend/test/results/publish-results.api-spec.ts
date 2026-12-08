@@ -42,7 +42,10 @@ describe('publishing the results of an assessment (US-5.3, feature 009)', () => 
       orderBy: { created_at: 'asc' },
     });
   const auditOf = (assessmentId: string) =>
-    prisma.audit_logs.findMany({ where: { entity_id: assessmentId, action: 'result.publish' } });
+    prisma.audit_logs.findMany({
+      where: { entity_id: assessmentId, action: 'result.publish' },
+      orderBy: [{ occurred_at: 'asc' }, { id: 'asc' }],
+    });
 
   /**
    * An assessment of three items (2 marks each) with four attempts of four students:
