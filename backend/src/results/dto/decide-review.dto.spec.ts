@@ -79,7 +79,7 @@ describe('DecideReviewDto (feature 010, T019)', () => {
   });
 
   it('AC-010-US2-04 AC-010-US2-05 a mark is a number from 0 with at most two decimals and each question appears once', async () => {
-    for (const awardedMark of [-1, 1.001, '2', null, Number.NaN, 10_000]) {
+    for (const awardedMark of [-1, 1.001, 1e-7, '2', null, Number.NaN, 10_000]) {
       const body = { ...accepted, itemMarks: [mark(awardedMark)] };
       expect({ awardedMark, bad: (await messages(DecideReviewDto, body)).length > 0 }).toEqual({
         awardedMark,

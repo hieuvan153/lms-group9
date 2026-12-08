@@ -16,6 +16,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { lowerCase } from '../../common/lower-case.js';
+import { AtMostTwoDecimals } from '../../common/two-decimals.js';
 import { trim } from './trim.js';
 
 export const REVIEW_DECISIONS = ['accepted', 'rejected'] as const;
@@ -30,7 +31,8 @@ export class ItemMarkDto {
   @IsUUID()
   assessmentItemId!: string;
 
-  @IsNumber({ allowNaN: false, allowInfinity: false, maxDecimalPlaces: 2 })
+  @IsNumber({ allowNaN: false, allowInfinity: false })
+  @AtMostTwoDecimals()
   @Min(0)
   @Max(MAX_MARK)
   awardedMark!: number;

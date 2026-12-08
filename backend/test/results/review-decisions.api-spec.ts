@@ -379,6 +379,7 @@ describe('deciding a review request and correcting the score (US-5.8, feature 01
         { decision: 'maybe', note: 'Ok' },
         { decision: 'accepted', note: 'Ok', itemMarks: [mark(2), mark(1)], baseVersionNo: 1 },
         { decision: 'accepted', note: 'Ok', itemMarks: [mark(1.001)], baseVersionNo: 1 },
+        { decision: 'accepted', note: 'Ok', itemMarks: [mark(0.0000001)], baseVersionNo: 1 },
         { decision: 'accepted', note: 'Ok', itemMarks: [mark('2')], baseVersionNo: 1 },
         {
           decision: 'accepted',
