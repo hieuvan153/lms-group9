@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LMS · Sprint 3 UI Prototype (Task 3.4 — Features 009–012)</title>
+<!--
+  Clickable UI prototype for Sprint 3 (Plan Task 3.4: 009 T065, 010 T066, 011 T066, 012 T042).
+  Not production code. All numbers and records are illustrative mock data.
+  Aligned with root DESIGN.md, frontend/src/index.css, and AppLayout.tsx.
+  Use the bottom-right "Prototype" panel (or ?screen=<id>&demo=<state>) to inspect every feature,
+  role view, dialog, and edge state.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+  :root {
+    --maroon: #79152E;
+    --maroon-dark: #621024;
+    --maroon-soft: #FAEDEF;
+    --maroon-softest: #FDF6F7;
+    --maroon-border: #F4D9DF;
+    --maroon-active: #912240;
+
+    --canvas-bg: #F8F7F5;
+    --card-border: #EBE8E3;
+    --border-strong: #D4CFCB;
+
+    --ink: #1F2937;
+    --ink-soft: #4B5563;
+    --muted: #6B7280;
+
+    --status-active-bg: #E3F3E8;
+    --status-active-text: #1F6B3B;
+    --status-suspended-bg: #FCEBD3;
+    --status-suspended-text: #8A4B0B;
+    --status-info-bg: #E3ECF7;
+    --status-info-text: #1F4B7A;
+    --status-withdrawn-bg: #FFE4E8;
+    --status-withdrawn-text: #BE123C;
+    --status-closed-bg: #F1F3F6;
+    --status-closed-text: #4B5563;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background-color: var(--canvas-bg);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .bg-canvas-dots {
+    background-color: #F8F7F5;
+    background-image: radial-gradient(#dfdbd7 1.25px, transparent 1.25px);
+    background-size: 18px 18px;
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background-color: #79152E; color: #FFFFFF; border: 1px solid #79152E;
+    border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background-color 0.15s ease;
+  }
+  .btn-primary:hover:not(:disabled) { background-color: #621024; border-color: #621024; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-secondary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background-color: #FFFFFF; color: #79152E; border: 1px solid #79152E;
+    border-radius: 10px; padding: 7px 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background-color 0.15s ease;
+  }
+  .btn-secondary:hover:not(:disabled) { background-color: #FAEDEF; }
+  .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-danger-outline {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background-color: #FFFFFF; color: #BE123C; border: 1px solid #F4B4C2;
+    border-radius: 10px; padding: 7px 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-danger-outline:hover:not(:disabled) { background-color: #FFF1F4; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600;
+    line-height: 1.2; white-space: nowrap; flex-shrink: 0;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 9999px; background: currentColor; }
+  .badge-active { background: var(--status-active-bg); color: var(--status-active-text); }
+  .badge-suspended { background: var(--status-suspended-bg); color: var(--status-suspended-text); }
+  .badge-info { background: var(--status-info-bg); color: var(--status-info-text); }
+  .badge-withdrawn { background: var(--status-withdrawn-bg); color: var(--status-withdrawn-text); }
+  .badge-closed { background: var(--status-closed-bg); color: var(--status-closed-text); }
+
+  input[type="text"], input[type="date"], input[type="datetime-local"], input[type="number"], input[type="search"], textarea, select {
+    font-family: inherit; font-size: 13px; padding: 8px 12px;
+    border: 1px solid #D4CFCB; border-radius: 10px; background: #FFFFFF; color: #1F2937;
+    outline: none; accent-color: #79152E;
+  }
+  input[type="radio"], input[type="checkbox"] { accent-color: #79152E; }
+  input:focus, textarea:focus, select:focus, button:focus-visible, a:focus-visible {
+    outline: 2px solid #79152E; outline-offset: 2px;
+  }
+  .dialog-backdrop {
+    position: fixed; inset: 0; background: rgba(30, 20, 24, 0.45);
+    backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center;
+    padding: 16px; z-index: 60;
+  }
+  .dialog-box {
+    width: 100%; max-height: calc(100dvh - 32px); display: flex; flex-direction: column;
+    background: #FFFFFF; border-radius: 16px; border: 1px solid #EBE8E3;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2); overflow: hidden;
+  }
+  .dialog-head {
+    background: #79152E; color: #FFFFFF; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 15px;
+  }
+  .dialog-body { padding: 20px; overflow-y: auto; }
+  .dialog-foot {
+    padding: 14px 20px; border-top: 1px solid #EBE8E3; background: #FAF9F7;
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+  pre.json-block {
+    background: #F8F7F5; border: 1px solid #EBE8E3; border-radius: 10px;
+    padding: 12px; font-size: 12px; line-height: 1.5; margin: 0;
+    white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: #1F2937;
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const SCREENS = {
+  // Feature 009
+  '009-class-results':      { feature: '009', role: 'LECTURER', breadcrumb: ['My classes', 'SE101-A', 'Results'], title: 'Results (Class tab)', classTab: 'results' },
+  '009-assessment-results': { feature: '009', role: 'LECTURER', breadcrumb: ['My classes', 'SE101-A', 'Results', 'Week 2 test'], title: 'Assessment results' },
+  '009-attempt-result':     { feature: '009', role: 'LECTURER', breadcrumb: ['My classes', 'SE101-A', 'Results', 'Attempt #1'], title: 'Attempt result (Lecturer)' },
+  '009-my-results':         { feature: '009', role: 'STUDENT',  breadcrumb: ['Home', 'My results'], title: 'My results' },
+  '009-my-result':          { feature: '009', role: 'STUDENT',  breadcrumb: ['Home', 'My results', 'Week 2 test'], title: 'My result & Review panel' },
+  // Feature 010
+  '010-review-requests':    { feature: '010', role: 'LECTURER', breadcrumb: ['My classes', 'SE101-A', 'Review requests'], title: 'Review requests (Class tab)', classTab: 'review-requests' },
+  '010-regrade':            { feature: '010', role: 'LECTURER', breadcrumb: ['My classes', 'SE101-A', 'Results', 'Regrade a question'], title: 'Regrade a question' },
+  '010-exceptions':         { feature: '010', role: 'LECTURER', breadcrumb: ['My classes', 'SE101-A', 'Results', 'Exceptions'], title: 'Exceptions' },
+  '010-makeup-row':         { feature: '010', role: 'STUDENT',  breadcrumb: ['Home', 'Assessments'], title: 'Assessments (Make-up row)' },
+  // Feature 011
+  '011-notifications':      { feature: '011', role: 'STUDENT',  breadcrumb: ['Home', 'Notifications'], title: 'Notifications' },
+  '011-announcements':      { feature: '011', role: 'LECTURER', breadcrumb: ['My classes', 'SE101-A', 'Announcements'], title: 'Announcements (Class tab)', classTab: 'announcements' },
+  '011-my-progress':        { feature: '011', role: 'STUDENT',  breadcrumb: ['Home', 'My progress'], title: 'My progress' },
+  '011-participation':      { feature: '011', role: 'LECTURER', breadcrumb: ['My classes', 'SE101-A', 'Participation'], title: 'Participation (Class tab)', classTab: 'participation' },
+  // Feature 012
+  '012-audit-log':          { feature: '012', role: 'ADMIN',    breadcrumb: ['Administration', 'Audit log'], title: 'Audit log' },
+  '012-backups':            { feature: '012', role: 'ADMIN',    breadcrumb: ['Administration', 'Backups'], title: 'Backups' },
+};
+
+const state = {
+  screen: '009-assessment-results',
+  role: 'LECTURER',
+  mobileMenuOpen: false,
+  protoOpen: false,
+  // Global header bell state (011)
+  unreadMode: '3', // '0' | '3' | '105'
+  // 009 states
+  classResultsEmpty: false,
+  assessmentCancelled: false,
+  supportingLecturer: false,
+  responsesReleased: false,
+  answersReleased: false,
+  resultsPublishedAll: false,
+  attemptCancelled: false,
+  myResultsEmpty: false,
+  studentReleaseLevel: 'answers', // 'marks' | 'responses' | 'answers'
+  studentCorrected: true,
+  studentAttemptCancelled: false,
+  // 010 states
+  reviewPanelState: 'open', // 'open' | 'ended' | 'attempt_cancelled' | 'assessment_cancelled' | 'decided'
+  reviewFilter: 'open',
+  regradeSelectedVersion: 'v2',
+  regradeConfirmed: false,
+  exceptionsClassClosed: false,
+  exceptionType: 'time_extension', // 'time_extension' | 'extra_attempt' | 'cancellation'
+  // 011 states
+  notificationsUnreadOnly: false,
+  notificationsEmpty: false,
+  notificationsList: [
+    { id: 'n1', read: false, text: 'Announcement: Welcome to SE101-A', classCode: 'SE101-A', time: '2026-12-12 09:00:00', target: '011-announcements' },
+    { id: 'n2', read: false, text: 'New material: Week 4 slides', classCode: 'SE101-A', time: '2026-12-12 08:30:00', target: null },
+    { id: 'n3', read: false, text: 'Deadline reminder: Week 3 quiz closes at 2026-12-13 23:59:00', classCode: 'SE101-A', time: '2026-12-12 08:00:00', target: '010-makeup-row' },
+    { id: 'n4', read: true,  text: 'Assessment replaced: Week 2 test (v2). The earlier version is cancelled.', classCode: 'SE101-A', time: '2026-12-11 16:10:00', target: '010-makeup-row' },
+    { id: 'n5', read: true,  text: 'Submission received: Week 2 test', classCode: 'SE101-A', time: '2026-12-10 15:42:00', target: '011-my-progress' },
+    { id: 'n6', read: true,  text: 'Results published: Week 2 test', classCode: 'SE101-A', time: '2026-12-10 18:00:00', target: '009-my-results' },
+    { id: 'n7', read: true,  text: 'Your review request was accepted: Week 2 test', classCode: 'SE101-A', time: '2026-12-11 11:20:00', target: '009-my-result' },
+    { id: 'n8', read: true,  text: 'An extra attempt was granted to you: Week 2 test', classCode: 'SE101-A', time: '2026-12-11 14:00:00', target: '010-makeup-row' },
+  ],
+  announcementsClosed: false,
+  announcementsEmpty: false,
+  announcementsList: [
+    { id: 'a1', title: 'Welcome to SE101-A', body: 'Materials are published every Monday.\nQuizzes close on Sunday evening.', author: 'Lecturer One', time: '2026-12-12 09:00:00' },
+    { id: 'a2', title: 'Midterm room change', body: 'Please check the exam window on your Assessments page before Friday.', author: 'Lecturer Two', time: '2026-12-10 14:15:00' },
+  ],
+  progressEmpty: false,
+  participationEmpty: false,
+  participationSelectedAssessment: 'as1',
+  participationEveryoneSubmitted: false,
+  // 012 states
+  auditArea: '',
+  auditActor: '',
+  auditEmptyMode: 'none', // 'none' | 'no_entries' | 'no_match'
+  backupRunning: false,
+  backupError: 'none', // 'none' | '409' | '500'
+  selectedBackupForRestore: '20261214-093000',
+  copiedRestore: false,
+  // Active dialog
+  dialog: null, // 'publish' | 'release-responses' | 'release-answers' | 'request-review' | 'decide-review' | 'record-exception' | 'post-announcement' | 'audit-details'
+  dialogPayload: null,
+  // Dialog form values
+  annTitle: '',
+  annBody: '',
+  annError409: false,
+  reviewScope: 'whole',
+  reviewReason: '',
+  decideAction: 'accept',
+  decideMarkQ3: '2',
+  decideNote: 'Accepted alternative spelling after reviewing rubric.',
+  toast: null,
+};
+
+function applyUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const s = params.get('screen');
+  if (s && SCREENS[s]) {
+    state.screen = s;
+    state.role = SCREENS[s].role;
+  }
+  const role = params.get('role');
+  if (role === 'STUDENT' || role === 'LECTURER' || role === 'ADMIN') state.role = role;
+  const demo = params.get('demo');
+  if (demo === 'publish-dialog') state.dialog = 'publish';
+  if (demo === 'release-dialog') state.dialog = 'release-answers';
+  if (demo === 'cancelled-assessment') state.assessmentCancelled = true;
+  if (demo === 'marks-only') state.studentReleaseLevel = 'marks';
+  if (demo === 'responses-only') state.studentReleaseLevel = 'responses';
+  if (demo === 'review-ended') state.reviewPanelState = 'ended';
+  if (demo === 'review-decided') state.reviewPanelState = 'decided';
+  if (demo === 'request-review') state.dialog = 'request-review';
+  if (demo === 'decide-dialog') state.dialog = 'decide-review';
+  if (demo === 'record-exception') state.dialog = 'record-exception';
+  if (demo === 'record-exception-closed') { state.exceptionsClassClosed = true; state.exceptionType = 'cancellation'; state.dialog = 'record-exception'; }
+  if (demo === 'post-announcement') state.dialog = 'post-announcement';
+  if (demo === 'audit-details') { state.dialog = 'audit-details'; state.dialogPayload = AUDIT_ENTRIES[0]; }
+  if (demo === 'backup-running') state.backupRunning = true;
+  if (demo === 'backup-error-409') state.backupError = '409';
+  if (demo === 'bell-99plus') state.unreadMode = '105';
+}
+
+const AUDIT_AREAS = [
+  { key: '', label: 'All areas' },
+  { key: 'accounts', label: 'Accounts and roles' },
+  { key: 'enrollment', label: 'Enrollment and teaching' },
+  { key: 'materials', label: 'Publication of materials' },
+  { key: 'banks', label: 'Question banks' },
+  { key: 'assessments', label: 'Assessments' },
+  { key: 'results', label: 'Results' },
+  { key: 'operations', label: 'Operations' },
+];
+
+const AUDIT_ENTRIES = [
+  {
+    id: 'au1', time: '2026-12-14 09:30:12', actor: 'Admin One', area: 'operations',
+    kind: 'Backup', action: 'backup.create', reason: '—',
+    oldData: null,
+    newData: { name: '20261214-093000', database_bytes: 15518924, files_bytes: 134637158 },
+  },
+  {
+    id: 'au2', time: '2026-12-13 18:10:04', actor: 'Lecturer One', area: 'results',
+    kind: 'Regrading', action: 'regrade.decide', reason: 'Updated Q3 accepted answer key from version 1 to version 2 after rubric review',
+    oldData: null,
+    newData: { assessment_item_id: '7d8c9a12-4b3e-4c9a-9f11-88a0c21b0041', from_question_version_id: '11a0b220-1c4f-4120-a8b1-9012f8a10001', to_question_version_id: '11a0b220-1c4f-4120-a8b1-9012f8a10002', results_created: 28 },
+  },
+  {
+    id: 'au3', time: '2026-12-13 14:02:51', actor: 'Lecturer One', area: 'assessments',
+    kind: 'Assessment exception', action: 'assessment_exception.record', reason: 'Medical certificate submitted to department office',
+    oldData: null,
+    newData: { exception_type: 'extra_attempt', assessment_id: 'as-week2', enrollment_id: 'enr-s2', attempt_id: null, extra_minutes: null, score_policy: 'latest', effective_from: '2026-12-13T14:00:00Z', effective_until: '2026-12-15T23:59:00Z' },
+  },
+  {
+    id: 'au4', time: '2026-12-12 22:00:01', actor: null, area: 'assessments',
+    kind: 'Attempt', action: 'attempt.finalized_enrollment_inactive', reason: '—',
+    oldData: null,
+    newData: { enrollment_id: 'enr-s4', enrollment_status: 'suspended', assessment_id: 'as-week2', attempt_status: 'auto_submitted' },
+  },
+  {
+    id: 'au5', time: '2026-12-12 17:45:00', actor: 'Lecturer One', area: 'results',
+    kind: 'Assessment', action: 'result.publish', reason: '—',
+    oldData: null,
+    newData: { results_published: 28 },
+  },
+  {
+    id: 'au6', time: '2026-12-11 10:15:33', actor: 'Admin One', area: 'accounts',
+    kind: 'Account', action: 'role.grant', reason: 'Assigned teaching duties for Term 2026.1',
+    oldData: { roles: ['STUDENT'] },
+    newData: { role_code: 'LECTURER' },
+  },
+];
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function showToast(msg) {
+  state.toast = msg;
+  render();
+  setTimeout(() => {
+    if (state.toast === msg) { state.toast = null; render(); }
+  }, 3200);
+}
+
+function navTo(screenId, overrideRole) {
+  state.screen = screenId;
+  state.role = overrideRole || SCREENS[screenId].role;
+  state.dialog = null;
+  state.mobileMenuOpen = false;
+  render();
+}
+
+function unreadCountDisplay() {
+  if (state.unreadMode === '0') return '';
+  if (state.unreadMode === '105') return '99+';
+  const actual = state.notificationsList.filter((n) => !n.read).length;
+  return actual > 0 ? String(actual) : '';
+}
+
+function badgeHtml(cls, text) {
+  return `<span class="badge ${cls}"><span class="badge-dot"></span>${esc(text)}</span>`;
+}
+
+function renderSidebar() {
+  const isAdmin = state.role === 'ADMIN';
+  const isStudent = state.role === 'STUDENT';
+  const isLecturer = state.role === 'LECTURER';
+
+  const link = (label, target, active, iconSvg) => `
+    <button type="button" onclick="navTo('${target}', '${state.role}')"
+      class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer text-left ${
+        active ? 'bg-[#912240] text-white' : 'text-white/85 hover:text-white hover:bg-white/10'
+      }">
+      ${iconSvg}
+      <span>${esc(label)}</span>
+    </button>
+  `;
+
+  const icBook = `<svg class="w-4 h-4 opacity-85 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`;
+  const icCheck = `<svg class="w-4 h-4 opacity-85 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m-6 9l2 2 4-4"/></svg>`;
+  const icChart = `<svg class="w-4 h-4 opacity-85 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`;
+  const icAward = `<svg class="w-4 h-4 opacity-85 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>`;
+  const icBell = `<svg class="w-4 h-4 opacity-85 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>`;
+  const icAudit = `<svg class="w-4 h-4 opacity-85 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`;
+  const icDb = `<svg class="w-4 h-4 opacity-85 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>`;
+
+  return `
+    <aside class="hidden md:flex w-[236px] shrink-0 bg-[#79152E] text-white flex-col justify-between select-none min-h-screen">
+      <div>
+        <div class="p-5 flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-white text-[#79152E] font-black text-lg flex items-center justify-center">L</div>
+          <div>
+            <div class="font-bold text-base leading-tight tracking-wide">LMS</div>
+            <div class="text-xs text-white/80 leading-tight">Learning &amp; Assessment</div>
+          </div>
+        </div>
+        <nav class="px-3 pt-2 space-y-5" aria-label="Sidebar navigation">
+          ${!isAdmin ? `
+            <div>
+              <div class="text-xs font-semibold text-white/80 uppercase tracking-wider px-3 mb-2">Workspace</div>
+              <div class="space-y-1">
+                ${link('My classes', isLecturer ? '009-class-results' : '011-announcements', ['009-class-results','009-assessment-results','009-attempt-result','010-review-requests','010-regrade','010-exceptions','011-announcements','011-participation'].includes(state.screen), icBook)}
+                ${isStudent ? link('Assessments', '010-makeup-row', state.screen === '010-makeup-row', icCheck) : ''}
+                ${isStudent ? link('My progress', '011-my-progress', state.screen === '011-my-progress', icChart) : ''}
+                ${isStudent ? link('My results', '009-my-results', ['009-my-results','009-my-result'].includes(state.screen), icAward) : ''}
+                ${link('Notifications', '011-notifications', state.screen === '011-notifications', icBell)}
+              </div>
+            </div>
+          ` : `
+            <div>
+              <div class="text-xs font-semibold text-white/80 uppercase tracking-wider px-3 mb-2">Administration</div>
+              <div class="space-y-1">
+                ${link('Audit log', '012-audit-log', state.screen === '012-audit-log', icAudit)}
+                ${link('Backups', '012-backups', state.screen === '012-backups', icDb)}
+                ${link('Notifications', '011-notifications', state.screen === '011-notifications', icBell)}
+              </div>
+            </div>
+          `}
+        </nav>
+      </div>
+      <div class="pointer-events-none w-full select-none mt-auto">
+        <svg viewBox="0 0 320 110" width="100%" class="h-auto" fill="none">
+          <rect x="0" y="100" width="320" height="10" fill="rgba(255,255,255,0.08)"/>
+          <rect x="14" y="32" width="66" height="68" fill="rgba(255,255,255,0.08)"/>
+          <rect x="24" y="44" width="10" height="10" fill="rgba(255,255,255,0.16)"/>
+          <rect x="44" y="44" width="10" height="10" fill="rgba(255,255,255,0.16)"/>
+          <rect x="62" y="44" width="10" height="10" fill="rgba(255,255,255,0.16)"/>
+          <polygon points="104,100 104,48 160,14 216,48 216,100" fill="rgba(255,255,255,0.10)"/>
+          <circle cx="160" cy="42" r="9" fill="rgba(255,255,255,0.18)"/>
+          <path d="M 144,100 L 144,72 A 16,16 0 0,1 176,72 L 176,100 Z" fill="rgba(0,0,0,0.22)"/>
+          <rect x="236" y="48" width="64" height="52" fill="rgba(255,255,255,0.08)"/>
+          <rect x="248" y="60" width="10" height="10" fill="rgba(255,255,255,0.16)"/>
+          <rect x="268" y="60" width="10" height="10" fill="rgba(255,255,255,0.16)"/>
+        </svg>
+      </div>
+    </aside>
+  `;
+}
+
+function renderHeader() {
+  const meta = SCREENS[state.screen];
+  const bellBadge = unreadCountDisplay();
+  const userName = state.role === 'ADMIN' ? 'Admin One' : state.role === 'STUDENT' ? 'Student One' : 'Lecturer One';
+
+  return `
+    <header class="h-14 px-4 sm:px-8 flex items-center justify-between gap-3 border-b border-[#EBE8E3] bg-[#F8F7F5]/90 sticky top-0 z-20">
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" onclick="state.protoOpen = !state.protoOpen; render();"
+          class="md:hidden px-2.5 py-1.5 rounded-lg border border-[#D4CFCB] bg-white text-xs font-semibold text-[#79152E]">
+          Screens
+        </button>
+        <nav aria-label="Header breadcrumb" class="text-xs text-[#4B5563] font-medium truncate">
+          ${meta.breadcrumb.map((seg, i) => `
+            ${i > 0 ? '<span class="mx-1 text-[#6B7280]">/</span>' : ''}
+            <span class="${i === meta.breadcrumb.length - 1 ? 'text-[#1F2937] font-semibold' : ''}">${esc(seg)}</span>
+          `).join('')}
+        </nav>
+      </div>
+      <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+        <!-- NotificationBell (Feature 011, before View as) -->
+        <button type="button" onclick="navTo('011-notifications', state.role)" aria-label="Notifications"
+          class="relative inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white border border-[#EBE8E3] text-[#4B5563] hover:text-[#79152E] hover:border-[#F4D9DF] cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+          ${bellBadge ? `<span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#79152E] text-white text-[11px] font-bold flex items-center justify-center leading-none">${esc(bellBadge)}</span>` : ''}
+        </button>
+
+        <select aria-label="View as" onchange="switchRole(this.value)"
+          class="bg-white border border-[#D4CFCB] rounded-xl px-2 sm:px-2.5 py-1.5 text-xs font-medium text-[#1F2937] cursor-pointer max-w-[116px] sm:max-w-none truncate">
+          <option value="ADMIN" ${state.role === 'ADMIN' ? 'selected' : ''}>View as Admin</option>
+          <option value="LECTURER" ${state.role === 'LECTURER' ? 'selected' : ''}>View as Lecturer</option>
+          <option value="STUDENT" ${state.role === 'STUDENT' ? 'selected' : ''}>View as Student</option>
+        </select>
+
+        <div class="hidden sm:flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-[#FAEDEF] border border-[#F4D9DF] flex items-center justify-center text-[#79152E] text-xs font-bold">
+            ${state.role[0]}
+          </div>
+          <span class="text-xs font-semibold text-[#1F2937]">${esc(userName)}</span>
+        </div>
+      </div>
+    </header>
+  `;
+}
+
+function switchRole(nextRole) {
+  state.role = nextRole;
+  if (nextRole === 'ADMIN') state.screen = '012-audit-log';
+  else if (nextRole === 'STUDENT') state.screen = '011-my-progress';
+  else state.screen = '009-class-results';
+  state.dialog = null;
+  render();
+}
+
+function renderClassBanner(activeTab) {
+  const isClosed = (activeTab === 'announcements' && state.announcementsClosed);
+  const tabs = [
+    { key: 'announcements', label: 'Announcements', screen: '011-announcements', show: true },
+    { key: 'results', label: 'Results', screen: '009-class-results', show: state.role === 'LECTURER' },
+    { key: 'review-requests', label: 'Review requests', screen: '010-review-requests', show: state.role === 'LECTURER' },
+    { key: 'participation', label: 'Participation', screen: '011-participation', show: state.role === 'LECTURER' },
+  ];
+
+  return `
+    <div class="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-5 sm:p-6 mb-5">
+      <div class="text-xs font-semibold text-[#79152E] mb-1">My classes / SE101-A</div>
+      <h1 class="text-2xl font-extrabold text-[#1F2937] tracking-tight m-0">SE101 Introduction to Software Engineering</h1>
+      <div class="mt-2 flex flex-wrap items-center gap-2.5 text-xs text-[#4B5563] font-medium">
+        ${isClosed ? badgeHtml('badge-closed', 'Closed') : badgeHtml('badge-active', 'Active')}
+        <span>Class SE101-A · Term 2026.1 · Responsible lecturer: Lecturer One</span>
+      </div>
+    </div>
+    ${isClosed ? `
+      <div class="bg-[#FCEBD3] border border-[#D9A441] text-[#8A4B0B] text-xs font-semibold px-4 py-3 rounded-xl mb-5">
+        This class is closed (read-only). Existing records stay visible; nothing new can be posted.
+      </div>
+    ` : ''}
+    <div class="flex items-center gap-5 border-b border-[#EBE8E3] mb-6 overflow-x-auto">
+      ${tabs.filter(t => t.show).map(t => `
+        <button type="button" onclick="navTo('${t.screen}', state.role)"
+          class="pb-2.5 text-xs font-bold border-b-2 whitespace-nowrap cursor-pointer ${
+            activeTab === t.key ? 'border-[#79152E] text-[#79152E]' : 'border-transparent text-[#4B5563] hover:text-[#1F2937]'
+          }">
+          ${esc(t.label)}
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+/* ==================== FEATURE 009 SCREENS ==================== */
+function screen009ClassResults() {
+  return `
+    ${renderClassBanner('results')}
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <p class="text-xs text-[#4B5563] m-0">Published assessments and class score overview. Draft and cancelled assessments without published results are excluded.</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-[#EBE8E3] overflow-hidden">
+      ${state.classResultsEmpty ? `
+        <div class="p-8 text-center text-sm text-[#4B5563]">No published assessment yet.</div>
+      ` : `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[#EBE8E3] bg-[#FAF9F7] text-xs uppercase tracking-wider text-[#4B5563]">
+                <th class="px-5 py-3 font-semibold">Assessment</th>
+                <th class="px-4 py-3 font-semibold">Published</th>
+                <th class="px-4 py-3 font-semibold">Graded / Submitted</th>
+                <th class="px-4 py-3 font-semibold">Average</th>
+                <th class="px-4 py-3 font-semibold">Highest / Lowest</th>
+                <th class="px-5 py-3 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#F0EDE9] text-xs">
+              <tr class="hover:bg-[#FDF6F7]/60">
+                <td class="px-5 py-3.5">
+                  <div class="font-bold text-[#1F2937]">Week 2 test</div>
+                  <div class="text-[#4B5563]">Assessed · Weekly quiz · 10 marks</div>
+                </td>
+                <td class="px-4 py-3.5">${badgeHtml('badge-suspended', '2 of 3 published')}</td>
+                <td class="px-4 py-3.5 text-[#1F2937] font-medium">3 graded · 4 submitted · 1 not graded</td>
+                <td class="px-4 py-3.5 font-semibold text-[#1F2937]">7.67 / 10</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">9 / 6</td>
+                <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                  <button type="button" onclick="navTo('009-assessment-results')" class="btn-secondary !py-1.5 !px-3 !text-xs mr-1.5">Open</button>
+                  <button type="button" onclick="showToast('Exported week-2-test-results.xlsx (simulated)')" class="btn-secondary !py-1.5 !px-3 !text-xs">Export to Excel</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-[#FDF6F7]/60">
+                <td class="px-5 py-3.5">
+                  <div class="font-bold text-[#1F2937]">Week 3 quiz</div>
+                  <div class="text-[#4B5563]">Practice · Weekly quiz · 12 marks</div>
+                </td>
+                <td class="px-4 py-3.5">${badgeHtml('badge-active', 'All published')}</td>
+                <td class="px-4 py-3.5 text-[#1F2937] font-medium">28 graded · 28 submitted</td>
+                <td class="px-4 py-3.5 font-semibold text-[#1F2937]">10.4 / 12</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">12 / 7</td>
+                <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                  <button type="button" onclick="navTo('009-assessment-results')" class="btn-secondary !py-1.5 !px-3 !text-xs mr-1.5">Open</button>
+                  <button type="button" onclick="showToast('Exported week-3-quiz-results.xlsx (simulated)')" class="btn-secondary !py-1.5 !px-3 !text-xs">Export to Excel</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="px-5 py-3 border-t border-[#EBE8E3] text-xs text-[#4B5563]">Showing 2 of 2 assessments</div>
+      `}
+    </div>
+  `;
+}
+
+function screen009AssessmentResults() {
+  const canPublish = !state.supportingLecturer && !state.assessmentCancelled;
+  return `
+    <div class="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-5 sm:p-6 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <div class="text-xs font-semibold text-[#79152E] mb-1">
+          <button type="button" onclick="navTo('009-class-results')" class="hover:underline cursor-pointer">SE101-A · Results</button> / Week 2 test
+        </div>
+        <h1 class="text-2xl font-extrabold text-[#1F2937] m-0">Week 2 test — Results</h1>
+        <p class="text-xs text-[#4B5563] mt-1 mb-0">Assessed · Highest attempt counts · Total 10 marks · Closes 2026-12-10 18:00:00</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        ${!state.supportingLecturer ? `
+          <button type="button" ${!canPublish ? 'disabled' : ''} onclick="state.dialog='publish'; render();" class="btn-primary">
+            Publish results
+          </button>
+        ` : ''}
+        ${state.responsesReleased
+          ? `<span class="badge badge-active py-2 px-3">Responses released 2026-12-10 18:05</span>`
+          : `<button type="button" ${!canPublish ? 'disabled' : ''} onclick="state.dialog='release-responses'; render();" class="btn-secondary">Release responses</button>`
+        }
+        ${state.answersReleased
+          ? `<span class="badge badge-active py-2 px-3">Answers released 2026-12-10 18:10</span>`
+          : `<button type="button" ${!canPublish ? 'disabled' : ''} onclick="state.dialog='release-answers'; render();" class="btn-secondary">Release answers</button>`
+        }
+        <button type="button" onclick="showToast('Exported week-2-test-results.xlsx (simulated)')" class="btn-secondary">Export to Excel</button>
+      </div>
+    </div>
+
+    ${state.assessmentCancelled ? `
+      <div class="bg-[#FFE4E8] border border-[#F4B4C2] text-[#BE123C] text-xs font-semibold px-4 py-3 rounded-xl mb-5">
+        This assessment was cancelled. New results cannot be published and responses or answers cannot be released.
+      </div>
+    ` : ''}
+
+    <!-- Quick links to Feature 010 tools -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1">
+        <div class="bg-white border border-[#EBE8E3] rounded-xl px-4 py-3">
+          <div class="text-xs text-[#4B5563]">Counted students</div>
+          <div class="text-lg font-extrabold text-[#1F2937]">3</div>
+        </div>
+        <div class="bg-white border border-[#EBE8E3] rounded-xl px-4 py-3">
+          <div class="text-xs text-[#4B5563]">Average</div>
+          <div class="text-lg font-extrabold text-[#1F2937]">7.67 / 10</div>
+        </div>
+        <div class="bg-white border border-[#EBE8E3] rounded-xl px-4 py-3">
+          <div class="text-xs text-[#4B5563]">Highest</div>
+          <div class="text-lg font-extrabold text-[#1F6B3B]">9 / 10</div>
+        </div>
+        <div class="bg-white border border-[#EBE8E3] rounded-xl px-4 py-3">
+          <div class="text-xs text-[#4B5563]">Lowest</div>
+          <div class="text-lg font-extrabold text-[#8A4B0B]">6 / 10</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="navTo('010-regrade')" class="btn-secondary">Regrade a question</button>
+        <button type="button" onclick="navTo('010-exceptions')" class="btn-secondary">Exceptions</button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[#EBE8E3] overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[#EBE8E3] bg-[#FAF9F7] text-xs uppercase tracking-wider text-[#4B5563]">
+              <th class="px-5 py-3 font-semibold">Student</th>
+              <th class="px-4 py-3 font-semibold">Attempt</th>
+              <th class="px-4 py-3 font-semibold">Score / State</th>
+              <th class="px-4 py-3 font-semibold">Policy</th>
+              <th class="px-4 py-3 font-semibold">Publication</th>
+              <th class="px-5 py-3 font-semibold text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#F0EDE9] text-xs">
+            <tr class="hover:bg-[#FDF6F7]/60">
+              <td class="px-5 py-3.5"><div class="font-bold text-[#1F2937]">Student One</div><div class="text-[#4B5563]">20260001</div></td>
+              <td class="px-4 py-3.5">#2 · Submitted</td>
+              <td class="px-4 py-3.5 font-bold text-[#1F2937]">8 / 10 <span class="text-[#4B5563] font-normal">(v2)</span></td>
+              <td class="px-4 py-3.5">${badgeHtml('badge-active', 'Counts')}</td>
+              <td class="px-4 py-3.5">
+                ${state.resultsPublishedAll
+                  ? badgeHtml('badge-active', 'Published')
+                  : `${badgeHtml('badge-suspended', 'Not published')} <span class="text-[#4B5563] ml-1">published: version 1</span>`
+                }
+              </td>
+              <td class="px-5 py-3.5 text-right"><button type="button" onclick="navTo('009-attempt-result')" class="btn-secondary !py-1.5 !px-3 !text-xs">Open</button></td>
+            </tr>
+            <tr class="hover:bg-[#FDF6F7]/60">
+              <td class="px-5 py-3.5"><div class="font-bold text-[#1F2937]">Student One</div><div class="text-[#4B5563]">20260001</div></td>
+              <td class="px-4 py-3.5">#1 · Submitted</td>
+              <td class="px-4 py-3.5 font-semibold text-[#1F2937]">7 / 10</td>
+              <td class="px-4 py-3.5">${badgeHtml('badge-closed', 'Replaced')}</td>
+              <td class="px-4 py-3.5">${badgeHtml('badge-active', 'Published')}</td>
+              <td class="px-5 py-3.5 text-right"><button type="button" onclick="navTo('009-attempt-result')" class="btn-secondary !py-1.5 !px-3 !text-xs">Open</button></td>
+            </tr>
+            <tr class="hover:bg-[#FDF6F7]/60">
+              <td class="px-5 py-3.5"><div class="font-bold text-[#1F2937]">Student Two</div><div class="text-[#4B5563]">20260002</div></td>
+              <td class="px-4 py-3.5">#1 · Auto-submitted</td>
+              <td class="px-4 py-3.5">${badgeHtml('badge-suspended', 'Not graded')}</td>
+              <td class="px-4 py-3.5 text-[#4B5563]">—</td>
+              <td class="px-4 py-3.5">${badgeHtml('badge-closed', 'Not published')}</td>
+              <td class="px-5 py-3.5 text-right"><button type="button" onclick="navTo('009-attempt-result')" class="btn-secondary !py-1.5 !px-3 !text-xs">Open</button></td>
+            </tr>
+            <tr class="hover:bg-[#FDF6F7]/60">
+              <td class="px-5 py-3.5"><div class="font-bold text-[#1F2937]">Student Three</div><div class="text-[#4B5563]">20260003</div></td>
+              <td class="px-4 py-3.5">#1 · Cancelled</td>
+              <td class="px-4 py-3.5">${badgeHtml('badge-withdrawn', 'Cancelled')}</td>
+              <td class="px-4 py-3.5 text-[#4B5563]">Excluded</td>
+              <td class="px-4 py-3.5">${badgeHtml('badge-closed', 'Not published')}</td>
+              <td class="px-5 py-3.5 text-right"><button type="button" onclick="state.attemptCancelled=true; navTo('009-attempt-result')" class="btn-secondary !py-1.5 !px-3 !text-xs">Open</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="px-5 py-3 border-t border-[#EBE8E3] text-xs text-[#4B5563]">Showing 4 of 4 attempts</div>
+    </div>
+  `;
+}
+
+function renderQuestionItems(showResponses, showAnswers) {
+  const items = [
+    {
+      no: 1, type: 'Single choice', mark: '2 / 2', correct: true,
+      prompt: 'Which UML diagram best captures actor goals and system boundaries?',
+      response: 'Use Case Diagram',
+      answerKey: 'Use Case Diagram',
+      feedback: 'Use case diagrams model actors, system boundary, and external goals.',
+    },
+    {
+      no: 2, type: 'True / False', mark: '2 / 2', correct: true,
+      prompt: 'Non-functional requirements describe system qualities such as latency and accessibility.',
+      response: 'True',
+      answerKey: 'True',
+      feedback: 'Correct — NFRs govern quality attributes rather than functional operations.',
+    },
+    {
+      no: 3, type: 'Multiple answers', mark: '2 / 3', correct: false,
+      prompt: 'Select all core Scrum artifacts.',
+      response: 'Selected: Product Backlog, Sprint Backlog (missed: Increment)',
+      answerKey: 'Product Backlog, Sprint Backlog, Increment',
+      feedback: 'Scrum defines three artifacts: Product Backlog, Sprint Backlog, and Increment.',
+    },
+    {
+      no: 4, type: 'Fill in the blank', mark: '2 / 3', correct: false,
+      prompt: 'Short name of the normal form that removes transitive dependencies on non-key attributes:',
+      response: '3NF',
+      answerKey: '3NF · Third Normal Form (ignore extra spaces)',
+      feedback: '3NF eliminates transitive dependencies.',
+    },
+  ];
+  return items.map(it => `
+    <div class="bg-white rounded-2xl border border-[#EBE8E3] p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-[#79152E]">Question ${it.no}</span>
+          <span class="badge badge-closed">${esc(it.type)}</span>
+        </div>
+        <span class="badge ${it.correct ? 'badge-active' : 'badge-suspended'}">${esc(it.mark)} marks</span>
+      </div>
+      ${showResponses ? `
+        <p class="text-sm font-medium text-[#1F2937] mb-3">${esc(it.prompt)}</p>
+        <div class="text-xs bg-[#F8F7F5] border border-[#EBE8E3] rounded-xl p-3 mb-2">
+          <span class="font-semibold text-[#4B5563]">Student response: </span>
+          <span class="text-[#1F2937]">${esc(it.response)}</span>
+        </div>
+      ` : ''}
+      ${showAnswers ? `
+        <div class="text-xs bg-[#E3F3E8]/70 border border-[#C6E6D0] rounded-xl p-3 mb-2">
+          <span class="font-semibold text-[#1F6B3B]">Correct answer: </span>
+          <span class="text-[#1F2937]">${esc(it.answerKey)}</span>
+        </div>
+        <div class="text-xs text-[#4B5563]"><strong>Feedback:</strong> ${esc(it.feedback)}</div>
+      ` : ''}
+    </div>
+  `).join('');
+}
+
+function screen009AttemptResult() {
+  return `
+    <div class="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-5 sm:p-6 mb-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="text-xs font-semibold text-[#79152E] mb-1">
+          <button type="button" onclick="navTo('009-assessment-results')" class="hover:underline cursor-pointer">Week 2 test · Results</button> / Student One (20260001)
+        </div>
+        <h1 class="text-2xl font-extrabold text-[#1F2937] m-0">Attempt #2 — 8 / 10</h1>
+        <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#4B5563]">
+          ${badgeHtml('badge-active', 'Counts')}
+          ${badgeHtml('badge-active', 'Published · Version 2')}
+          <span>Submitted 2026-12-10 15:42:00</span>
+        </div>
+      </div>
+      <button type="button" onclick="navTo('009-assessment-results')" class="btn-secondary">Back to results</button>
+    </div>
+
+    ${state.attemptCancelled ? `
+      <div class="bg-[#FFE4E8] border border-[#F4B4C2] text-[#BE123C] text-xs font-semibold px-4 py-3 rounded-xl mb-5">
+        This attempt was cancelled. Its result is excluded from class figures and does not count for the student.
+      </div>
+    ` : ''}
+
+    <div class="bg-white rounded-2xl border border-[#EBE8E3] p-5 mb-5">
+      <h2 class="text-sm font-bold text-[#1F2937] mt-0 mb-3">Result versions</h2>
+      <div class="space-y-2 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#FDF6F7] border border-[#F4D9DF]">
+          <div><strong>Version 2</strong> · 8 / 10 · Basis: <code>review</code> · Reason: Accepted rubric clarification on Q3</div>
+          <div>${badgeHtml('badge-active', 'Published 2026-12-11 11:20')}</div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#F8F7F5] border border-[#EBE8E3]">
+          <div><strong>Version 1</strong> · 7 / 10 · Basis: <code>auto</code></div>
+          <div class="text-[#4B5563]">Published 2026-12-10 18:00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-4">
+      ${renderQuestionItems(true, true)}
+    </div>
+  `;
+}
+
+function screen009MyResults() {
+  return `
+    <div class="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-5 sm:p-6 mb-5">
+      <div class="text-xs font-semibold text-[#79152E] mb-1">Workspace · Results</div>
+      <h1 class="text-2xl font-extrabold text-[#1F2937] m-0">My results</h1>
+      <p class="text-xs text-[#4B5563] mt-1 mb-0">Published assessment results across your enrolled classes.</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-[#EBE8E3] overflow-hidden">
+      ${state.myResultsEmpty ? `
+        <div class="p-8 text-center text-sm text-[#4B5563]">No published results yet.</div>
+      ` : `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[#EBE8E3] bg-[#FAF9F7] text-xs uppercase tracking-wider text-[#4B5563]">
+                <th class="px-5 py-3 font-semibold">Assessment</th>
+                <th class="px-4 py-3 font-semibold">Class</th>
+                <th class="px-4 py-3 font-semibold">Score</th>
+                <th class="px-4 py-3 font-semibold">Status</th>
+                <th class="px-4 py-3 font-semibold">Published</th>
+                <th class="px-5 py-3 font-semibold text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#F0EDE9] text-xs">
+              <tr class="hover:bg-[#FDF6F7]/60">
+                <td class="px-5 py-3.5 font-bold text-[#1F2937]">Week 2 test</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">SE101-A</td>
+                <td class="px-4 py-3.5 font-extrabold text-[#1F2937]">8 / 10</td>
+                <td class="px-4 py-3.5">${badgeHtml('badge-info', 'Corrected · v2')}</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-11 11:20:00</td>
+                <td class="px-5 py-3.5 text-right"><button type="button" onclick="navTo('009-my-result', 'STUDENT')" class="btn-secondary !py-1.5 !px-3 !text-xs">Open</button></td>
+              </tr>
+              <tr class="hover:bg-[#FDF6F7]/60">
+                <td class="px-5 py-3.5 font-bold text-[#1F2937]">Week 1 practice quiz</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">SE101-A</td>
+                <td class="px-4 py-3.5 font-extrabold text-[#1F2937]">9 / 10</td>
+                <td class="px-4 py-3.5">${badgeHtml('badge-active', 'Published')}</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-05 09:00:00</td>
+                <td class="px-5 py-3.5 text-right"><button type="button" onclick="state.studentCorrected=false; navTo('009-my-result', 'STUDENT')" class="btn-secondary !py-1.5 !px-3 !text-xs">Open</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="px-5 py-3 border-t border-[#EBE8E3] text-xs text-[#4B5563]">Showing 2 of 2 published results</div>
+      `}
+    </div>
+  `;
+}
+
+function renderReviewPanel010() {
+  const s = state.reviewPanelState;
+  const headerAction = (s === 'open')
+    ? `<button type="button" onclick="state.dialog='request-review'; render();" class="btn-primary !py-2 !px-3.5 !text-xs">Request a review</button>`
+    : '';
+  let notice = '';
+  if (s === 'open') {
+    notice = `<p class="text-xs text-[#4B5563] mt-0 mb-3">Review period is open until <strong>2026-12-17 18:00:00</strong> (7 days from first publication).</p>`;
+  } else if (s === 'ended') {
+    notice = `<div class="bg-[#F1F3F6] border border-[#D4CFCB] text-[#4B5563] text-xs font-medium px-3.5 py-2.5 rounded-xl mb-3">The 7-day review period ended on 2026-12-17 18:00:00.</div>`;
+  } else if (s === 'attempt_cancelled') {
+    notice = `<div class="bg-[#FFE4E8] border border-[#F4B4C2] text-[#BE123C] text-xs font-semibold px-3.5 py-2.5 rounded-xl mb-3">Review requests are not available because this attempt was cancelled.</div>`;
+  } else if (s === 'assessment_cancelled') {
+    notice = `<div class="bg-[#FFE4E8] border border-[#F4B4C2] text-[#BE123C] text-xs font-semibold px-3.5 py-2.5 rounded-xl mb-3">This assessment was cancelled. New review requests cannot be submitted.</div>`;
+  } else if (s === 'decided') {
+    notice = `<p class="text-xs text-[#4B5563] mt-0 mb-3">Review period is open until <strong>2026-12-17 18:00:00</strong>.</p>`;
+  }
+
+  return `
+    <section class="bg-white rounded-2xl border border-[#EBE8E3] p-5 mt-6" aria-label="Review panel">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <h2 class="text-base font-bold text-[#1F2937] m-0">Review</h2>
+        ${headerAction}
+      </div>
+      ${notice}
+      ${s === 'decided' ? `
+        <div class="p-4 rounded-xl border border-[#C6E6D0] bg-[#E3F3E8]/40 text-xs space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-[#1F2937]">Question 3 · Requested 2026-12-11 09:15:00</span>
+            ${badgeHtml('badge-active', 'Accepted')}
+          </div>
+          <div class="text-[#4B5563]"><strong>Your reason:</strong> Partial credit for selecting two of three Scrum artifacts.</div>
+          <div class="text-[#1F6B3B]"><strong>Lecturer decision note (2026-12-11 11:20:00):</strong> Accepted — rubric allows partial mark (Version 2 published).</div>
+        </div>
+      ` : s === 'open' || s === 'assessment_cancelled' ? `
+        <div class="p-4 rounded-xl border border-[#EBE8E3] bg-[#FAF9F7] text-xs space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-[#1F2937]">Question 4 · Requested 2026-12-12 10:05:00</span>
+            ${badgeHtml('badge-suspended', 'Open')}
+          </div>
+          <div class="text-[#4B5563]"><strong>Your reason:</strong> Please check whether "3NF" should earn full marks.</div>
+        </div>
+      ` : `<div class="text-xs text-[#4B5563]">No review requests for this attempt.</div>`}
+    </section>
+  `;
+}
+
+function screen009MyResult() {
+  const showResponses = state.studentReleaseLevel === 'responses' || state.studentReleaseLevel === 'answers';
+  const showAnswers = state.studentReleaseLevel === 'answers';
+  return `
+    <div class="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-5 sm:p-6 mb-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="text-xs font-semibold text-[#79152E] mb-1">
+          <button type="button" onclick="navTo('009-my-results', 'STUDENT')" class="hover:underline cursor-pointer">My results</button> / Week 2 test
+        </div>
+        <h1 class="text-2xl font-extrabold text-[#1F2937] m-0">Week 2 test — 8 / 10</h1>
+        <p class="text-xs text-[#4B5563] mt-1 mb-0">SE101-A · Attempt #2 · Published 2026-12-11 11:20:00</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="badge badge-info">Release level: ${state.studentReleaseLevel === 'marks' ? 'Marks only' : state.studentReleaseLevel === 'responses' ? 'Responses released' : 'Answers released'}</span>
+      </div>
+    </div>
+
+    ${state.studentAttemptCancelled ? `
+      <div class="bg-[#FFE4E8] border border-[#F4B4C2] text-[#BE123C] text-xs font-semibold px-4 py-3 rounded-xl mb-4">
+        This attempt was cancelled. It does not count towards your final score.
+      </div>
+    ` : ''}
+
+    ${state.studentCorrected ? `
+      <div class="bg-[#E3ECF7] border border-[#B8D0EC] text-[#1F4B7A] text-xs px-4 py-3 rounded-xl mb-4">
+        <strong>Your result was corrected (Version 2).</strong> Previous published version: Version 1 (7 / 10 on 2026-12-10 18:00:00). Reason: Accepted rubric clarification on Q3.
+      </div>
+    ` : ''}
+
+    ${state.studentReleaseLevel === 'marks' ? `
+      <div class="bg-white rounded-2xl border border-[#EBE8E3] p-5 mb-4 text-xs text-[#4B5563]">
+        Responses and correct answers have not been released yet. Only your total and per-question marks are shown.
+      </div>
+    ` : ''}
+
+    <div class="space-y-4">
+      ${renderQuestionItems(showResponses, showAnswers)}
+    </div>
+
+    ${renderReviewPanel010()}
+  `;
+}
+
+/* ==================== FEATURE 010 SCREENS ==================== */
+function screen010ReviewRequests() {
+  const rows = [
+    { id: 'rr1', student: 'Student One', code: '20260001', assessment: 'Week 2 test', scope: 'Question 4', reason: 'Please check whether "3NF" should earn full marks.', submitted: '2026-12-12 10:05:00', status: 'open', note: null },
+    { id: 'rr2', student: 'Student Two', code: '20260002', assessment: 'Week 2 test', scope: 'Whole result', reason: 'My auto-submitted attempt seems missing Q2 mark.', submitted: '2026-12-11 19:20:00', status: 'open', note: null },
+    { id: 'rr3', student: 'Student One', code: '20260001', assessment: 'Week 2 test', scope: 'Question 3', reason: 'Partial credit for selecting 2 of 3 Scrum artifacts.', submitted: '2026-12-11 09:15:00', status: 'accepted', note: 'Rubric allows partial mark (v2 published).' },
+    { id: 'rr4', student: 'Student Three', code: '20260003', assessment: 'Week 1 quiz', scope: 'Question 1', reason: 'Question wording ambiguity.', submitted: '2026-12-06 11:00:00', status: 'rejected', note: 'Answer key matches textbook definition.' },
+  ];
+  const filtered = state.reviewFilter === 'all' ? rows : rows.filter(r => r.status === state.reviewFilter);
+
+  return `
+    ${renderClassBanner('review-requests')}
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-2">
+        <label for="rr-filter" class="text-xs font-semibold text-[#4B5563]">Status:</label>
+        <select id="rr-filter" onchange="state.reviewFilter=this.value; render();">
+          <option value="open" ${state.reviewFilter==='open'?'selected':''}>Open</option>
+          <option value="accepted" ${state.reviewFilter==='accepted'?'selected':''}>Accepted</option>
+          <option value="rejected" ${state.reviewFilter==='rejected'?'selected':''}>Rejected</option>
+          <option value="all" ${state.reviewFilter==='all'?'selected':''}>All</option>
+        </select>
+      </div>
+      <div class="text-xs text-[#4B5563]">Deciding a request is restricted to the responsible lecturer.</div>
+    </div>
+    <div class="bg-white rounded-2xl border border-[#EBE8E3] overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[#EBE8E3] bg-[#FAF9F7] text-xs uppercase tracking-wider text-[#4B5563]">
+              <th class="px-5 py-3 font-semibold">Student</th>
+              <th class="px-4 py-3 font-semibold">Assessment / Scope</th>
+              <th class="px-4 py-3 font-semibold">Reason</th>
+              <th class="px-4 py-3 font-semibold">Submitted</th>
+              <th class="px-4 py-3 font-semibold">Status</th>
+              <th class="px-5 py-3 font-semibold text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#F0EDE9] text-xs">
+            ${filtered.map(r => `
+              <tr class="hover:bg-[#FDF6F7]/60">
+                <td class="px-5 py-3.5"><div class="font-bold text-[#1F2937]">${esc(r.student)}</div><div class="text-[#4B5563]">${esc(r.code)}</div></td>
+                <td class="px-4 py-3.5"><div class="font-semibold text-[#1F2937]">${esc(r.assessment)}</div><div class="text-[#4B5563]">${esc(r.scope)}</div></td>
+                <td class="px-4 py-3.5 max-w-[260px] text-[#1F2937]">${esc(r.reason)}${r.note ? `<div class="text-[#4B5563] mt-1"><em>Decision:</em> ${esc(r.note)}</div>` : ''}</td>
+                <td class="px-4 py-3.5 text-[#4B5563] whitespace-nowrap">${esc(r.submitted)}</td>
+                <td class="px-4 py-3.5">
+                  ${r.status === 'open' ? badgeHtml('badge-suspended', 'Open') : r.status === 'accepted' ? badgeHtml('badge-active', 'Accepted') : badgeHtml('badge-withdrawn', 'Rejected')}
+                </td>
+                <td class="px-5 py-3.5 text-right">
+                  ${r.status === 'open'
+                    ? `<button type="button" onclick="openDecideReview('${r.id}')" class="btn-primary !py-1.5 !px-3 !text-xs">Decide</button>`
+                    : `<span class="text-[#4B5563]">Closed</span>`
+                  }
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="px-5 py-3 border-t border-[#EBE8E3] text-xs text-[#4B5563]">Showing ${filtered.length} of ${filtered.length} review requests</div>
+    </div>
+  `;
+}
+
+function screen010Regrade() {
+  return `
+    <div class="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-5 sm:p-6 mb-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="text-xs font-semibold text-[#79152E] mb-1">
+          <button type="button" onclick="navTo('009-assessment-results')" class="hover:underline cursor-pointer">Week 2 test · Results</button> / Regrade a question
+        </div>
+        <h1 class="text-2xl font-extrabold text-[#1F2937] m-0">Regrade a question</h1>
+        <p class="text-xs text-[#4B5563] mt-1 mb-0">Apply another approved version's answer key across all graded attempts and create a new result version.</p>
+      </div>
+      <button type="button" onclick="navTo('009-assessment-results')" class="btn-secondary">Back to results</button>
+    </div>
+
+    ${state.regradeConfirmed ? `
+      <div class="bg-[#E3F3E8] border border-[#B7DFC5] text-[#1F6B3B] text-xs font-semibold px-4 py-3 rounded-xl mb-5">
+        Regrade completed: 28 new result versions created using Question 4 · Version 2. Publish results when ready to notify students.
+      </div>
+    ` : ''}
+
+    <div class="bg-white rounded-2xl border border-[#EBE8E3] p-5 mb-5">
+      <div class="mb-4">
+        <label for="regrade-q" class="block text-xs font-semibold text-[#79152E] mb-1.5">Assessment question</label>
+        <select id="regrade-q" class="w-full sm:w-96">
+          <option>Question 4 · Fill in the blank (3 marks) — 1 candidate key available</option>
+          <option>Question 1 · Single choice (2 marks) — No other approved version</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+        <div class="rounded-xl border border-[#EBE8E3] bg-[#FAF9F7] p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-[#1F2937]">Version in use · Version 1</span>
+            ${badgeHtml('badge-closed', 'Current key')}
+          </div>
+          <p class="text-xs text-[#1F2937] mb-2">Short name of the normal form that removes transitive dependencies on non-key attributes:</p>
+          <div class="text-xs bg-white border border-[#EBE8E3] rounded-lg p-2.5">
+            <strong>Accepted answers:</strong> <code>Third Normal Form</code><br/>
+            <span class="text-[#4B5563]">Ignore extra spaces · Case-insensitive</span>
+          </div>
+        </div>
+
+        <div class="rounded-xl border-2 border-[#79152E] bg-[#FDF6F7] p-4">
+          <div class="flex items-center justify-between mb-2">
+            <label class="flex items-center gap-2 text-xs font-bold text-[#79152E] cursor-pointer">
+              <input type="radio" name="cand" checked /> Candidate key · Version 2
+            </label>
+            ${badgeHtml('badge-active', 'Approved')}
+          </div>
+          <p class="text-xs text-[#1F2937] mb-2">Short name of the normal form that removes transitive dependencies on non-key attributes:</p>
+          <div class="text-xs bg-white border border-[#F4D9DF] rounded-lg p-2.5">
+            <strong>Accepted answers:</strong> <code>Third Normal Form</code>, <code>3NF</code><br/>
+            <span class="text-[#4B5563]">Ignore extra spaces · Case-insensitive</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="regrade-reason" class="block text-xs font-semibold text-[#79152E] mb-1.5">Reason for regrading (required)</label>
+        <input id="regrade-reason" type="text" class="w-full" value="Add standard abbreviation 3NF to accepted answers." />
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#EBE8E3]">
+        <span class="text-xs text-[#4B5563]">Affects <strong>28 graded attempts</strong>. Creates a new unpublished result version per changed attempt.</span>
+        <button type="button" onclick="state.regradeConfirmed=true; render();" class="btn-primary">Confirm regrade (28 attempts)</button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[#EBE8E3] overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#EBE8E3] font-bold text-sm text-[#1F2937]">Recorded regrade decisions</div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[#EBE8E3] bg-[#FAF9F7] uppercase tracking-wider text-[#4B5563]">
+              <th class="px-5 py-3 font-semibold">Question</th>
+              <th class="px-4 py-3 font-semibold">Key change</th>
+              <th class="px-4 py-3 font-semibold">Results created</th>
+              <th class="px-4 py-3 font-semibold">Reason</th>
+              <th class="px-4 py-3 font-semibold">Decided by &amp; time</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#F0EDE9]">
+            <tr>
+              <td class="px-5 py-3 font-semibold text-[#1F2937]">Question 4</td>
+              <td class="px-4 py-3">Version 1 → Version 2</td>
+              <td class="px-4 py-3 font-bold">28</td>
+              <td class="px-4 py-3 text-[#4B5563]">Add standard abbreviation 3NF to accepted answers.</td>
+              <td class="px-4 py-3 text-[#4B5563]">Lecturer One · 2026-12-13 18:10:04</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function screen010Exceptions() {
+  return `
+    <div class="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-5 sm:p-6 mb-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="text-xs font-semibold text-[#79152E] mb-1">
+          <button type="button" onclick="navTo('009-assessment-results')" class="hover:underline cursor-pointer">Week 2 test · Results</button> / Exceptions
+        </div>
+        <h1 class="text-2xl font-extrabold text-[#1F2937] m-0">Assessment exceptions</h1>
+        <p class="text-xs text-[#4B5563] mt-1 mb-0">Record time extensions, extra make-up attempts, or attempt cancellations for individual students.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="state.dialog='record-exception'; if(state.exceptionsClassClosed) state.exceptionType='cancellation'; render();" class="btn-primary">
+          + Record exception
+        </button>
+        <button type="button" onclick="navTo('009-assessment-results')" class="btn-secondary">Back to results</button>
+      </div>
+    </div>
+
+    ${state.exceptionsClassClosed ? `
+      <div class="bg-[#FCEBD3] border border-[#D9A441] text-[#8A4B0B] text-xs font-semibold px-4 py-3 rounded-xl mb-5">
+        This class is closed. Only attempt cancellation can be recorded.
+      </div>
+    ` : ''}
+
+    <div class="bg-white rounded-2xl border border-[#EBE8E3] overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[#EBE8E3] bg-[#FAF9F7] uppercase tracking-wider text-[#4B5563]">
+              <th class="px-5 py-3 font-semibold">Student</th>
+              <th class="px-4 py-3 font-semibold">Type</th>
+              <th class="px-4 py-3 font-semibold">Details</th>
+              <th class="px-4 py-3 font-semibold">Reason</th>
+              <th class="px-4 py-3 font-semibold">Recorded</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#F0EDE9]">
+            <tr>
+              <td class="px-5 py-3.5"><div class="font-bold text-[#1F2937]">Student One</div><div class="text-[#4B5563]">20260001</div></td>
+              <td class="px-4 py-3.5">${badgeHtml('badge-info', 'Time extension')}</td>
+              <td class="px-4 py-3.5">+15 minutes (Attempt #1)</td>
+              <td class="px-4 py-3.5 text-[#4B5563]">Approved disability accommodation</td>
+              <td class="px-4 py-3.5 text-[#4B5563]">Lecturer One · 2026-12-10 14:00</td>
+            </tr>
+            <tr>
+              <td class="px-5 py-3.5"><div class="font-bold text-[#1F2937]">Student Two</div><div class="text-[#4B5563]">20260002</div></td>
+              <td class="px-4 py-3.5">${badgeHtml('badge-active', 'Extra attempt')}</td>
+              <td class="px-4 py-3.5">Policy: Latest · Window: 2026-12-13 14:00 – 2026-12-15 23:59</td>
+              <td class="px-4 py-3.5 text-[#4B5563]">Medical certificate approved by department</td>
+              <td class="px-4 py-3.5 text-[#4B5563]">Lecturer One · 2026-12-13 14:02</td>
+            </tr>
+            <tr>
+              <td class="px-5 py-3.5"><div class="font-bold text-[#1F2937]">Student Three</div><div class="text-[#4B5563]">20260003</div></td>
+              <td class="px-4 py-3.5">${badgeHtml('badge-withdrawn', 'Cancellation')}</td>
+              <td class="px-4 py-3.5">Attempt #1 cancelled</td>
+              <td class="px-4 py-3.5 text-[#4B5563]">Academic integrity incident #2026-14</td>
+              <td class="px-4 py-3.5 text-[#4B5563]">Lecturer One · 2026-12-11 16:30</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="px-5 py-3 border-t border-[#EBE8E3] text-xs text-[#4B5563]">Showing 3 of 3 exceptions</div>
+    </div>
+  `;
+}
+
+function screen010MakeupRow() {
+  return `
+    <div class="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-5 sm:p-6 mb-5">
+      <div class="text-xs font-semibold text-[#79152E] mb-1">Workspace · Assessments</div>
+      <h1 class="text-2xl font-extrabold text-[#1F2937] m-0">Assessments</h1>
+      <p class="text-xs text-[#4B5563] mt-1 mb-0">Open and upcoming assessments across your active classes, including granted make-up windows.</p>
+    </div>
+
+    <div class="mb-3 text-xs font-bold uppercase tracking-wider text-[#4B5563]">Open now</div>
+    <div class="space-y-3">
+      <div class="bg-white rounded-2xl border-2 border-[#79152E]/30 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="text-sm font-extrabold text-[#1F2937]">Week 2 test</span>
+            ${badgeHtml('badge-info', 'Make-up attempt until 2026-12-15 23:59:00')}
+          </div>
+          <div class="text-xs text-[#4B5563]">SE101-A · Assessed · 30 min · 1 extra attempt remaining (Latest counts)</div>
+        </div>
+        <button type="button" onclick="showToast('Opens Assessment rules dialog → Start make-up attempt')" class="btn-primary">Start</button>
+      </div>
+      <div class="bg-white rounded-2xl border border-[#EBE8E3] p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="text-sm font-extrabold text-[#1F2937]">Week 3 quiz</span>
+            ${badgeHtml('badge-active', 'Open')}
+          </div>
+          <div class="text-xs text-[#4B5563]">SE101-A · Practice · 20 min · Closes 2026-12-20 23:59:00</div>
+        </div>
+        <button type="button" onclick="showToast('Opens Assessment rules dialog')" class="btn-primary">Start</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ==================== FEATURE 011 SCREENS ==================== */
+function screen011Notifications() {
+  const rows = state.notificationsEmpty ? [] : (
+    state.notificationsUnreadOnly ? state.notificationsList.filter(n => !n.read) : state.notificationsList
+  );
+  return `
+    <div class="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-5 sm:p-6 mb-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="text-xs font-semibold text-[#79152E] mb-1">Workspace · Notifications</div>
+        <h1 class="text-2xl font-extrabold text-[#1F2937] m-0">Notifications</h1>
+        <p class="text-xs text-[#4B5563] mt-1 mb-0">Announcements, material updates, assessments, results, and deadline reminders.</p>
+      </div>
+      <label class="inline-flex items-center gap-2 bg-white border border-[#F4D9DF] rounded-xl px-3.5 py-2 text-xs font-semibold text-[#1F2937] cursor-pointer">
+        <input type="checkbox" ${state.notificationsUnreadOnly ? 'checked' : ''} onchange="state.notificationsUnreadOnly=this.checked; render();" />
+        Unread only
+      </label>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[#EBE8E3] overflow-hidden">
+      ${rows.length === 0 ? `
+        <div class="p-8 text-center text-sm text-[#4B5563]">No notifications.</div>
+      ` : `
+        <ul class="divide-y divide-[#F0EDE9] m-0 p-0 list-none">
+          ${rows.map(n => `
+            <li class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 ${!n.read ? 'bg-[#FDF6F7]/70' : 'hover:bg-[#FAF9F7]'}">
+              <button type="button" onclick="openNotification('${n.id}')" class="text-left flex-1 min-w-[200px] bg-transparent border-0 p-0 cursor-pointer">
+                <div class="flex items-center gap-2">
+                  ${!n.read ? '<span class="w-2 h-2 rounded-full bg-[#79152E] shrink-0" aria-label="Unread"></span>' : ''}
+                  <span class="text-xs sm:text-sm ${!n.read ? 'font-bold text-[#1F2937]' : 'font-normal text-[#4B5563]'}">${esc(n.text)}</span>
+                </div>
+                <div class="text-xs text-[#4B5563] mt-1">${esc(n.classCode)} · ${esc(n.time)}</div>
+              </button>
+              ${!n.read ? `
+                <button type="button" onclick="markNotificationRead('${n.id}')" class="btn-secondary !py-1.5 !px-3 !text-xs">Mark as read</button>
+              ` : `<span class="text-xs text-[#6B7280]">Read</span>`}
+            </li>
+          `).join('')}
+        </ul>
+        <div class="px-5 py-3 border-t border-[#EBE8E3] flex items-center justify-between text-xs text-[#4B5563]">
+          <span>Showing ${rows.length} of ${rows.length} notifications</span>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function markNotificationRead(id) {
+  state.notificationsList = state.notificationsList.map(n => n.id === id ? { ...n, read: true } : n);
+  render();
+}
+
+function openNotification(id) {
+  const item = state.notificationsList.find(n => n.id === id);
+  if (!item) return;
+  markNotificationRead(id);
+  if (item.target) navTo(item.target, state.role);
+  else showToast('Notification marked as read.');
+}
+
+function screen011Announcements() {
+  const canPost = state.role === 'LECTURER' && !state.announcementsClosed;
+  const list = state.announcementsEmpty ? [] : state.announcementsList;
+  return `
+    ${renderClassBanner('announcements')}
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <p class="text-xs text-[#4B5563] m-0">Class announcements notify every active enrolled student once posted.</p>
+      ${canPost ? `
+        <button type="button" onclick="state.dialog='post-announcement'; state.annTitle=''; state.annBody=''; state.annError409=false; render();" class="btn-primary">
+          Post announcement
+        </button>
+      ` : ''}
+    </div>
+
+    ${list.length === 0 ? `
+      <div class="bg-white rounded-2xl border border-[#EBE8E3] p-8 text-center text-sm text-[#4B5563]">No announcements yet.</div>
+    ` : `
+      <div class="space-y-4">
+        ${list.map(a => `
+          <article class="bg-white rounded-2xl border border-[#EBE8E3] p-5">
+            <h2 class="text-base font-bold text-[#1F2937] m-0 mb-1.5">${esc(a.title)}</h2>
+            <p class="text-xs sm:text-sm text-[#1F2937] whitespace-pre-wrap m-0 mb-3">${esc(a.body)}</p>
+            <div class="text-xs text-[#4B5563]">Posted by <strong>${esc(a.author)}</strong> · ${esc(a.time)}</div>
+          </article>
+        `).join('')}
+      </div>
+      <div class="mt-4 text-xs text-[#4B5563]">Showing ${list.length} of ${list.length} announcements</div>
+    `}
+  `;
+}
+
+function screen011MyProgress() {
+  return `
+    <div class="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-5 sm:p-6 mb-5">
+      <div class="text-xs font-semibold text-[#79152E] mb-1">Workspace · Progress</div>
+      <h1 class="text-2xl font-extrabold text-[#1F2937] m-0">My progress</h1>
+      <p class="text-xs text-[#4B5563] mt-1 mb-0">Track deadlines, submission state, and published scores across your active classes.</p>
+    </div>
+
+    ${state.progressEmpty ? `
+      <div class="bg-white rounded-2xl border border-[#EBE8E3] p-8 text-center text-sm text-[#4B5563]">You are not enrolled in a class.</div>
+    ` : `
+      <section class="bg-white rounded-2xl border border-[#EBE8E3] overflow-hidden mb-5">
+        <div class="px-5 py-4 border-b border-[#EBE8E3] flex flex-wrap items-center justify-between gap-3 bg-[#FAF9F7]">
+          <div>
+            <h2 class="text-base font-extrabold text-[#1F2937] m-0">SE101 Introduction to Software Engineering</h2>
+            <div class="text-xs text-[#4B5563]">Class SE101-A · Term 2026.1</div>
+          </div>
+          <span class="badge badge-info">2 of 6 submitted</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[#EBE8E3] text-[#4B5563] uppercase tracking-wider">
+                <th class="px-5 py-3 font-semibold">Assessment</th>
+                <th class="px-4 py-3 font-semibold">State</th>
+                <th class="px-4 py-3 font-semibold">Opens</th>
+                <th class="px-4 py-3 font-semibold">Closes</th>
+                <th class="px-5 py-3 font-semibold text-right">Score</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#F0EDE9]">
+              <tr>
+                <td class="px-5 py-3.5 font-bold text-[#1F2937]">Week 3 quiz</td>
+                <td class="px-4 py-3.5">${badgeHtml('badge-suspended', 'In progress')}</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-10 08:00:00</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-14 23:59:00</td>
+                <td class="px-5 py-3.5 text-right text-[#6B7280]">—</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-bold text-[#1F2937]">Week 4 practice quiz</td>
+                <td class="px-4 py-3.5">${badgeHtml('badge-active', 'Open')}</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-12 08:00:00</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-20 23:59:00</td>
+                <td class="px-5 py-3.5 text-right text-[#6B7280]">—</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-bold text-[#1F2937]">Midterm exam</td>
+                <td class="px-4 py-3.5">${badgeHtml('badge-info', 'Upcoming')}</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-22 09:00:00</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-22 11:00:00</td>
+                <td class="px-5 py-3.5 text-right text-[#6B7280]">—</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-bold text-[#1F2937]">Week 1 quiz</td>
+                <td class="px-4 py-3.5">${badgeHtml('badge-withdrawn', 'Missing')}</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-01 08:00:00</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-04 23:59:00</td>
+                <td class="px-5 py-3.5 text-right text-[#6B7280]">—</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-bold text-[#1F2937]">Week 2 test</td>
+                <td class="px-4 py-3.5">${badgeHtml('badge-active', 'Submitted')}</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-08 08:00:00</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-10 18:00:00</td>
+                <td class="px-5 py-3.5 text-right font-extrabold text-[#1F2937]">8 / 10</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-bold text-[#1F2937]">Lab 2 check</td>
+                <td class="px-4 py-3.5">${badgeHtml('badge-active', 'Submitted')}</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-09 08:00:00</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-11 23:59:00</td>
+                <td class="px-5 py-3.5 text-right text-[#6B7280]"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `}
+  `;
+}
+
+function screen011Participation() {
+  return `
+    ${renderClassBanner('participation')}
+    <p class="text-xs text-[#4B5563] mt-0 mb-4">Submission counts over active enrolled students (no marks shown on this tab).</p>
+
+    <div class="bg-white rounded-2xl border border-[#EBE8E3] overflow-hidden mb-5">
+      ${state.participationEmpty ? `
+        <div class="p-8 text-center text-sm text-[#4B5563]">No published assessment yet.</div>
+      ` : `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[#EBE8E3] bg-[#FAF9F7] uppercase tracking-wider text-[#4B5563]">
+                <th class="px-5 py-3 font-semibold">Assessment</th>
+                <th class="px-4 py-3 font-semibold">Closes</th>
+                <th class="px-4 py-3 font-semibold">Submitted</th>
+                <th class="px-4 py-3 font-semibold">In progress</th>
+                <th class="px-4 py-3 font-semibold">Not submitted</th>
+                <th class="px-5 py-3 font-semibold text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#F0EDE9]">
+              <tr class="${state.participationSelectedAssessment === 'as1' ? 'bg-[#FDF6F7]' : ''}">
+                <td class="px-5 py-3.5 font-bold text-[#1F2937]">Week 3 quiz</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-14 23:59:00</td>
+                <td class="px-4 py-3.5 font-semibold text-[#1F6B3B]">2</td>
+                <td class="px-4 py-3.5 font-semibold text-[#8A4B0B]">1</td>
+                <td class="px-4 py-3.5 font-semibold text-[#BE123C]">1 <span class="text-[#4B5563] font-normal">of 4 students</span></td>
+                <td class="px-5 py-3.5 text-right">
+                  <button type="button" onclick="state.participationSelectedAssessment='as1'; state.participationEveryoneSubmitted=false; render();" class="btn-secondary !py-1.5 !px-3 !text-xs">Not submitted</button>
+                </td>
+              </tr>
+              <tr class="${state.participationSelectedAssessment === 'as2' ? 'bg-[#FDF6F7]' : ''}">
+                <td class="px-5 py-3.5 font-bold text-[#1F2937]">Week 2 test</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">2026-12-10 18:00:00</td>
+                <td class="px-4 py-3.5 font-semibold text-[#1F6B3B]">4</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">0</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">0 <span class="font-normal">of 4 students</span></td>
+                <td class="px-5 py-3.5 text-right">
+                  <button type="button" onclick="state.participationSelectedAssessment='as2'; state.participationEveryoneSubmitted=true; render();" class="btn-secondary !py-1.5 !px-3 !text-xs">Not submitted</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `}
+    </div>
+
+    ${!state.participationEmpty && state.participationSelectedAssessment ? `
+      <div class="bg-white rounded-2xl border border-[#EBE8E3] overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-[#EBE8E3] flex items-center justify-between bg-[#FAF9F7]">
+          <h2 class="text-sm font-bold text-[#1F2937] m-0">
+            Not submitted — ${state.participationSelectedAssessment === 'as1' ? 'Week 3 quiz' : 'Week 2 test'}
+          </h2>
+          <button type="button" onclick="state.participationSelectedAssessment=null; render();" class="text-xs font-semibold text-[#79152E] hover:underline cursor-pointer bg-transparent border-0">Close</button>
+        </div>
+        ${state.participationEveryoneSubmitted ? `
+          <div class="p-6 text-center text-sm text-[#4B5563]">Everyone has submitted.</div>
+        ` : `
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[#EBE8E3] text-[#4B5563] uppercase tracking-wider">
+                  <th class="px-5 py-3 font-semibold">Student code</th>
+                  <th class="px-4 py-3 font-semibold">Full name</th>
+                  <th class="px-4 py-3 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#F0EDE9]">
+                <tr>
+                  <td class="px-5 py-3 font-mono font-semibold text-[#1F2937]">20260003</td>
+                  <td class="px-4 py-3 font-semibold text-[#1F2937]">Student Three</td>
+                  <td class="px-4 py-3">${badgeHtml('badge-suspended', 'In progress')}</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3 font-mono font-semibold text-[#1F2937]">20260004</td>
+                  <td class="px-4 py-3 font-semibold text-[#1F2937]">Student Four</td>
+                  <td class="px-4 py-3">${badgeHtml('badge-closed', 'Not started')}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="px-5 py-3 border-t border-[#EBE8E3] text-xs text-[#4B5563]">Showing 2 of 2 students</div>
+        `}
+      </div>
+    ` : ''}
+  `;
+}
+
+/* ==================== FEATURE 012 SCREENS ==================== */
+function screen012AuditLog() {
+  let rows = AUDIT_ENTRIES;
+  if (state.auditEmptyMode === 'no_entries' || state.auditEmptyMode === 'no_match') rows = [];
+  else {
+    if (state.auditArea) rows = rows.filter(r => r.area === state.auditArea);
+    if (state.auditActor.trim()) {
+      const q = state.auditActor.trim().toLowerCase();
+      rows = rows.filter(r => (r.actor || 'System').toLowerCase().includes(q));
+    }
+  }
+  const hasFilter = Boolean(state.auditArea || state.auditActor.trim() || state.auditEmptyMode === 'no_match');
+
+  return `
+    <div class="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-5 sm:p-6 mb-5">
+      <div class="text-xs font-semibold text-[#79152E] mb-1">Administration · Security &amp; Compliance</div>
+      <h1 class="text-2xl font-extrabold text-[#1F2937] m-0">Audit log</h1>
+      <p class="text-xs text-[#4B5563] mt-1 mb-0">Append-only log of security, academic, result, and operational changes.</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[#EBE8E3] p-4 mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div>
+        <label for="audit-from" class="block text-xs font-semibold text-[#4B5563] mb-1">From</label>
+        <input id="audit-from" type="date" class="w-full" value="2026-12-01" />
+      </div>
+      <div>
+        <label for="audit-to" class="block text-xs font-semibold text-[#4B5563] mb-1">To</label>
+        <input id="audit-to" type="date" class="w-full" value="2026-12-14" />
+      </div>
+      <div>
+        <label for="audit-actor" class="block text-xs font-semibold text-[#4B5563] mb-1">Actor</label>
+        <input id="audit-actor" type="text" class="w-full" placeholder="Name, e-mail or System" value="${esc(state.auditActor)}" oninput="state.auditActor=this.value; state.auditEmptyMode='none'; render();" />
+      </div>
+      <div>
+        <label for="audit-area" class="block text-xs font-semibold text-[#4B5563] mb-1">Kind of change</label>
+        <select id="audit-area" class="w-full" onchange="state.auditArea=this.value; state.auditEmptyMode='none'; render();">
+          ${AUDIT_AREAS.map(a => `<option value="${a.key}" ${state.auditArea===a.key?'selected':''}>${esc(a.label)}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[#EBE8E3] overflow-hidden">
+      ${rows.length === 0 ? `
+        <div class="p-8 text-center text-sm text-[#4B5563]">
+          ${hasFilter ? 'No audit entry matches the filter.' : 'No audit entries yet.'}
+        </div>
+      ` : `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[#EBE8E3] bg-[#FAF9F7] uppercase tracking-wider text-[#4B5563]">
+                <th class="px-5 py-3 font-semibold">Time</th>
+                <th class="px-4 py-3 font-semibold">Actor</th>
+                <th class="px-4 py-3 font-semibold">Kind</th>
+                <th class="px-4 py-3 font-semibold">Action</th>
+                <th class="px-4 py-3 font-semibold">Reason</th>
+                <th class="px-5 py-3 font-semibold text-right">Details</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#F0EDE9]">
+              ${rows.map(r => `
+                <tr class="hover:bg-[#FDF6F7]/60">
+                  <td class="px-5 py-3.5 text-[#4B5563] whitespace-nowrap">${esc(r.time)}</td>
+                  <td class="px-4 py-3.5 font-semibold text-[#1F2937]">${r.actor ? esc(r.actor) : badgeHtml('badge-closed', 'System')}</td>
+                  <td class="px-4 py-3.5 text-[#4B5563]">${esc(r.kind)}</td>
+                  <td class="px-4 py-3.5 font-mono text-[#79152E]">${esc(r.action)}</td>
+                  <td class="px-4 py-3.5 text-[#4B5563] max-w-[240px] truncate">${esc(r.reason)}</td>
+                  <td class="px-5 py-3.5 text-right">
+                    <button type="button" onclick="openAuditDetails('${r.id}')" class="btn-secondary !py-1.5 !px-3 !text-xs">Details</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="px-5 py-3 border-t border-[#EBE8E3] text-xs text-[#4B5563]">Showing ${rows.length} of ${rows.length} audit entries</div>
+      `}
+    </div>
+  `;
+}
+
+function openAuditDetails(id) {
+  state.dialogPayload = AUDIT_ENTRIES.find(r => r.id === id) || AUDIT_ENTRIES[0];
+  state.dialog = 'audit-details';
+  render();
+}
+
+function openDecideReview() {
+  state.decideMarkQ3 = '2';
+  state.decideAction = 'accept';
+  state.dialog = 'decide-review';
+  render();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && state.dialog) {
+    state.dialog = null;
+    render();
+  }
+});
+
+function screen012Backups() {
+  const backups = [
+    { name: '20261214-093000', createdAt: '2026-12-14 09:30:00 UTC', dbMb: '14.8 MB', filesMb: '128.4 MB' },
+    { name: '20261213-220000', createdAt: '2026-12-13 22:00:00 UTC', dbMb: '14.2 MB', filesMb: '126.9 MB' },
+    { name: '20261210-181500', createdAt: '2026-12-10 18:15:00 UTC', dbMb: '12.9 MB', filesMb: '119.0 MB' },
+  ];
+  const cmd = `./scripts/restore.sh ${state.selectedBackupForRestore}`;
+
+  return `
+    <div class="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-5 sm:p-6 mb-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="text-xs font-semibold text-[#79152E] mb-1">Administration · Operations</div>
+        <h1 class="text-2xl font-extrabold text-[#1F2937] m-0">Backups</h1>
+        <p class="text-xs text-[#4B5563] mt-1 mb-0">Create on-demand snapshots of PostgreSQL and uploaded learning materials.</p>
+      </div>
+      <button type="button" ${state.backupRunning ? 'disabled' : ''} onclick="startMockBackup()" class="btn-primary">
+        ${state.backupRunning ? 'Backup running…' : 'Start backup'}
+      </button>
+    </div>
+
+    ${state.backupError === '409' ? `
+      <div role="alert" class="bg-[#FFE4E8] border border-[#F4B4C2] text-[#BE123C] text-xs font-semibold px-4 py-3 rounded-xl mb-4">
+        A backup is already running. Wait for it to finish before starting another.
+      </div>
+    ` : ''}
+    ${state.backupError === '500' ? `
+      <div role="alert" class="bg-[#FFE4E8] border border-[#F4B4C2] text-[#BE123C] text-xs font-semibold px-4 py-3 rounded-xl mb-4">
+        The backup could not be completed. Check server storage and logs, then try again.
+      </div>
+    ` : ''}
+
+    <div class="bg-white rounded-2xl border border-[#EBE8E3] overflow-hidden mb-5">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[#EBE8E3] bg-[#FAF9F7] uppercase tracking-wider text-[#4B5563]">
+              <th class="px-5 py-3 font-semibold">Backup name</th>
+              <th class="px-4 py-3 font-semibold">Created</th>
+              <th class="px-4 py-3 font-semibold">Database</th>
+              <th class="px-4 py-3 font-semibold">Files</th>
+              <th class="px-5 py-3 font-semibold text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#F0EDE9]">
+            ${backups.map(b => `
+              <tr class="${state.selectedBackupForRestore === b.name ? 'bg-[#FDF6F7]' : ''}">
+                <td class="px-5 py-3.5 font-mono font-bold text-[#1F2937]">${esc(b.name)}</td>
+                <td class="px-4 py-3.5 text-[#4B5563]">${esc(b.createdAt)}</td>
+                <td class="px-4 py-3.5 text-[#1F2937]">${esc(b.dbMb)}</td>
+                <td class="px-4 py-3.5 text-[#1F2937]">${esc(b.filesMb)}</td>
+                <td class="px-5 py-3.5 text-right">
+                  <button type="button" onclick="state.selectedBackupForRestore='${b.name}'; state.copiedRestore=false; render();" class="btn-secondary !py-1.5 !px-3 !text-xs">Restore</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="px-5 py-3 border-t border-[#EBE8E3] text-xs text-[#4B5563]">Showing ${backups.length} of ${backups.length} backups</div>
+    </div>
+
+    ${state.selectedBackupForRestore ? `
+      <section class="bg-white rounded-2xl border border-[#EBE8E3] p-5" aria-label="Restore instructions">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="text-base font-bold text-[#1F2937] m-0">Restore — ${esc(state.selectedBackupForRestore)}</h2>
+          ${badgeHtml('badge-suspended', 'Run on host')}
+        </div>
+        <p class="text-xs text-[#4B5563] mt-0 mb-3">
+          Restoring replaces the live database and uploaded files, after writing a safety copy in <code>backups/pre-restore-*</code>. Stop application traffic and run the command below on the server host:
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
+          <code class="flex-1 min-w-[220px] bg-[#F8F7F5] border border-[#EBE8E3] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#1F2937]">${esc(cmd)}</code>
+          <button type="button" onclick="copyRestoreCmd('${esc(cmd)}')" class="btn-secondary">
+            ${state.copiedRestore ? 'Copied' : 'Copy command'}
+          </button>
+        </div>
+      </section>
+    ` : ''}
+  `;
+}
+
+function startMockBackup() {
+  state.backupError = 'none';
+  state.backupRunning = true;
+  render();
+  setTimeout(() => {
+    state.backupRunning = false;
+    showToast('Backup completed.');
+  }, 2200);
+}
+
+function copyRestoreCmd(cmd) {
+  if (navigator.clipboard) navigator.clipboard.writeText(cmd).catch(() => {});
+  state.copiedRestore = true;
+  render();
+}
+
+/* ==================== DIALOGS ==================== */
+function renderDialog() {
+  if (!state.dialog) return '';
+  const close = `state.dialog=null; render();`;
+
+  if (state.dialog === 'publish') {
+    return `
+      <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-label="Publish results">
+        <div class="dialog-box max-w-[480px]">
+          <div class="dialog-head"><span>Publish results</span><button type="button" onclick="${close}" class="bg-transparent border-0 text-white text-xl cursor-pointer">&times;</button></div>
+          <div class="dialog-body text-xs text-[#1F2937] space-y-2">
+            <p class="m-0">Publish <strong>1 unpublished graded result</strong> for <strong>Week 2 test</strong>?</p>
+            <p class="m-0 text-[#4B5563]">Students whose results are published will receive a notification and can view their marks immediately. Ungraded and cancelled attempts are skipped.</p>
+          </div>
+          <div class="dialog-foot">
+            <button type="button" onclick="${close}" class="btn-secondary">Cancel</button>
+            <button type="button" onclick="state.resultsPublishedAll=true; ${close} showToast('1 result published.');" class="btn-primary">Publish results</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (state.dialog === 'release-responses' || state.dialog === 'release-answers') {
+    const isAns = state.dialog === 'release-answers';
+    return `
+      <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-label="${isAns ? 'Release answers' : 'Release responses'}">
+        <div class="dialog-box max-w-[480px]">
+          <div class="dialog-head"><span>${isAns ? 'Release correct answers' : 'Release student responses'}</span><button type="button" onclick="${close}" class="bg-transparent border-0 text-white text-xl cursor-pointer">&times;</button></div>
+          <div class="dialog-body text-xs text-[#1F2937] space-y-2">
+            <p class="m-0">${isAns
+              ? 'Release correct answers and feedback for <strong>Week 2 test</strong> to students with published results?'
+              : 'Release recorded student responses for <strong>Week 2 test</strong> to students with published results?'
+            }</p>
+            <p class="m-0 text-[#8A4B0B] font-semibold">This action cannot be undone once released.</p>
+          </div>
+          <div class="dialog-foot">
+            <button type="button" onclick="${close}" class="btn-secondary">Cancel</button>
+            <button type="button" onclick="${isAns ? 'state.answersReleased=true' : 'state.responsesReleased=true'}; ${close} showToast('Released.');" class="btn-primary">${isAns ? 'Release answers' : 'Release responses'}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (state.dialog === 'request-review') {
+    const disabled = state.reviewReason.trim().length === 0;
+    return `
+      <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-label="Request a review">
+        <div class="dialog-box max-w-[520px]">
+          <div class="dialog-head"><span>Request a review</span><button type="button" onclick="${close}" class="bg-transparent border-0 text-white text-xl cursor-pointer">&times;</button></div>
+          <div class="dialog-body space-y-4">
+            <div>
+              <label for="rev-scope" class="block text-xs font-semibold text-[#79152E] mb-1">What to review</label>
+              <select id="rev-scope" class="w-full" onchange="state.reviewScope=this.value">
+                <option value="whole">Whole result</option>
+                <option value="q1">Question 1 (2 / 2)</option>
+                <option value="q2">Question 2 (2 / 2)</option>
+                <option value="q3">Question 3 (2 / 3)</option>
+                <option value="q4">Question 4 (2 / 3)</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="rev-reason" class="font-semibold text-[#79152E]">Reason</label>
+                <span class="text-[#4B5563]">${state.reviewReason.length} / 2,000</span>
+              </div>
+              <textarea id="rev-reason" rows="4" maxlength="2000" class="w-full" placeholder="Explain clearly why this result or question should be reviewed." oninput="state.reviewReason=this.value; render();">${esc(state.reviewReason)}</textarea>
+            </div>
+          </div>
+          <div class="dialog-foot">
+            <button type="button" onclick="${close}" class="btn-secondary">Cancel</button>
+            <button type="button" ${disabled ? 'disabled' : ''} onclick="${close} showToast('Review request submitted.');" class="btn-primary">Submit request</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (state.dialog === 'decide-review') {
+    const markDiffers = Number(state.decideMarkQ3) !== 2;
+    const canSave = state.decideNote.trim().length > 0 && (state.decideAction === 'reject' || markDiffers);
+    return `
+      <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-label="Decide review request">
+        <div class="dialog-box max-w-[560px]">
+          <div class="dialog-head"><span>Decide review request</span><button type="button" onclick="${close}" class="bg-transparent border-0 text-white text-xl cursor-pointer">&times;</button></div>
+          <div class="dialog-body space-y-4 text-xs">
+            <div class="p-3 rounded-xl bg-[#FAF9F7] border border-[#EBE8E3]">
+              <strong>Student One (20260001)</strong> · Week 2 test · Question 4<br/>
+              <span class="text-[#4B5563]">Reason: Please check whether "3NF" should earn full marks.</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <label class="flex items-center gap-1.5 font-semibold cursor-pointer">
+                <input type="radio" name="dec" ${state.decideAction==='accept'?'checked':''} onchange="state.decideAction='accept'; render();" /> Accept and update marks
+              </label>
+              <label class="flex items-center gap-1.5 font-semibold cursor-pointer">
+                <input type="radio" name="dec" ${state.decideAction==='reject'?'checked':''} onchange="state.decideAction='reject'; render();" /> Reject
+              </label>
+            </div>
+            ${state.decideAction === 'accept' ? `
+              <div>
+                <div class="font-semibold text-[#79152E] mb-1.5">Question marks (change at least one mark to accept)</div>
+                <div class="flex items-center justify-between p-3 rounded-xl border border-[#EBE8E3]">
+                  <span>Question 4 (current: 2 / 3)</span>
+                  <div class="flex items-center gap-1.5">
+                    <input type="number" step="0.5" min="0" max="3" value="${esc(state.decideMarkQ3)}" oninput="state.decideMarkQ3=this.value; render();" class="w-20" />
+                    <span class="text-[#4B5563]">/ 3</span>
+                  </div>
+                </div>
+                ${!markDiffers ? `<div class="text-[#8A4B0B] mt-1 font-medium">Adjust at least one question mark to enable Accept.</div>` : ''}
+              </div>
+            ` : ''}
+            <div>
+              <label for="dec-note" class="block font-semibold text-[#79152E] mb-1">Decision note (required)</label>
+              <textarea id="dec-note" rows="3" class="w-full" oninput="state.decideNote=this.value; render();">${esc(state.decideNote)}</textarea>
+            </div>
+          </div>
+          <div class="dialog-foot">
+            <button type="button" onclick="${close}" class="btn-secondary">Cancel</button>
+            <button type="button" ${!canSave ? 'disabled' : ''} onclick="${close} showToast('Review decision saved.');" class="btn-primary">
+              ${state.decideAction === 'accept' ? 'Accept' : 'Reject'}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (state.dialog === 'record-exception') {
+    const closed = state.exceptionsClassClosed;
+    return `
+      <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-label="Record exception">
+        <div class="dialog-box max-w-[540px]">
+          <div class="dialog-head"><span>Record exception</span><button type="button" onclick="${close}" class="bg-transparent border-0 text-white text-xl cursor-pointer">&times;</button></div>
+          <div class="dialog-body space-y-4 text-xs">
+            ${closed ? `<div class="bg-[#FCEBD3] border border-[#D9A441] text-[#8A4B0B] font-semibold px-3 py-2 rounded-xl">Closed class: only Cancellation is available.</div>` : ''}
+            <div>
+              <label for="exc-student" class="block font-semibold text-[#79152E] mb-1">Student</label>
+              <select id="exc-student" class="w-full">
+                <option>Student One (20260001)</option>
+                <option>Student Two (20260002)</option>
+                <option>Student Three (20260003)</option>
+              </select>
+            </div>
+            <div>
+              <label for="exc-type" class="block font-semibold text-[#79152E] mb-1">Exception type</label>
+              <select id="exc-type" class="w-full" onchange="state.exceptionType=this.value; render();">
+                ${!closed ? `<option value="time_extension" ${state.exceptionType==='time_extension'?'selected':''}>Time extension</option>` : ''}
+                ${!closed ? `<option value="extra_attempt" ${state.exceptionType==='extra_attempt'?'selected':''}>Extra attempt</option>` : ''}
+                <option value="cancellation" ${state.exceptionType==='cancellation' || closed ? 'selected':''}>Cancellation</option>
+              </select>
+            </div>
+            ${state.exceptionType === 'time_extension' && !closed ? `
+              <div>
+                <label for="exc-mins" class="block font-semibold text-[#79152E] mb-1">Extra minutes</label>
+                <input id="exc-mins" type="number" min="1" max="180" value="15" class="w-36" />
+              </div>
+            ` : state.exceptionType === 'extra_attempt' && !closed ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-[#79152E] mb-1">Effective from</label>
+                  <input type="datetime-local" value="2026-12-14T08:00" class="w-full" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-[#79152E] mb-1">Effective until</label>
+                  <input type="datetime-local" value="2026-12-16T23:59" class="w-full" />
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-[#79152E] mb-1">Score policy</label>
+                <select class="w-full"><option>Highest</option><option selected>Latest</option></select>
+              </div>
+            ` : `
+              <div>
+                <label class="block font-semibold text-[#79152E] mb-1">Attempt to cancel</label>
+                <select class="w-full"><option>Attempt #1 · Submitted 2026-12-10 15:42</option></select>
+              </div>
+            `}
+            <div>
+              <label for="exc-reason" class="block font-semibold text-[#79152E] mb-1">Reason (required)</label>
+              <textarea id="exc-reason" rows="3" class="w-full" placeholder="Document the official reason for this exception."></textarea>
+            </div>
+          </div>
+          <div class="dialog-foot">
+            <button type="button" onclick="${close}" class="btn-secondary">Cancel</button>
+            <button type="button" onclick="${close} showToast('Exception recorded.');" class="btn-primary">Record exception</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (state.dialog === 'post-announcement') {
+    const disabled = !state.annTitle.trim() || !state.annBody.trim();
+    return `
+      <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-label="Post announcement">
+        <div class="dialog-box max-w-[540px]">
+          <div class="dialog-head"><span>Post announcement</span><button type="button" onclick="${close}" class="bg-transparent border-0 text-white text-xl cursor-pointer">&times;</button></div>
+          <div class="dialog-body space-y-4 text-xs">
+            ${state.annError409 ? `<div role="alert" class="bg-[#FFE4E8] border border-[#F4B4C2] text-[#BE123C] font-semibold px-3.5 py-2.5 rounded-xl">This class is closed and no longer accepts new announcements.</div>` : ''}
+            <div>
+              <div class="flex justify-between mb-1">
+                <label for="ann-title" class="font-semibold text-[#79152E]">Title</label>
+                <span class="text-[#4B5563]">${state.annTitle.length} / 200</span>
+              </div>
+              <input id="ann-title" type="text" maxlength="200" class="w-full" value="${esc(state.annTitle)}" placeholder="Short headline" oninput="state.annTitle=this.value; render();" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <label for="ann-body" class="font-semibold text-[#79152E]">Message</label>
+                <span class="text-[#4B5563]">${state.annBody.length} / 5,000</span>
+              </div>
+              <textarea id="ann-body" rows="5" maxlength="5000" class="w-full" placeholder="Write the announcement for all active students in this class." oninput="state.annBody=this.value; render();">${esc(state.annBody)}</textarea>
+            </div>
+          </div>
+          <div class="dialog-foot">
+            <button type="button" onclick="${close}" class="btn-secondary">Cancel</button>
+            <button type="button" ${disabled ? 'disabled' : ''} onclick="submitMockAnnouncement()" class="btn-primary">Post</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (state.dialog === 'audit-details') {
+    const row = state.dialogPayload || AUDIT_ENTRIES[0];
+    return `
+      <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-label="Audit entry details">
+        <div class="dialog-box max-w-[720px]">
+          <div class="dialog-head"><span>Audit entry details</span><button type="button" onclick="${close}" class="bg-transparent border-0 text-white text-xl cursor-pointer">&times;</button></div>
+          <div class="dialog-body space-y-4 text-xs">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#FAF9F7] border border-[#EBE8E3] rounded-xl p-3">
+              <div><div class="text-[#4B5563]">Time</div><div class="font-semibold text-[#1F2937]">${esc(row.time)}</div></div>
+              <div><div class="text-[#4B5563]">Actor</div><div class="font-semibold text-[#1F2937]">${esc(row.actor || 'System')}</div></div>
+              <div><div class="text-[#4B5563]">Kind</div><div class="font-semibold text-[#1F2937]">${esc(row.kind)}</div></div>
+              <div><div class="text-[#4B5563]">Action</div><div class="font-mono font-semibold text-[#79152E]">${esc(row.action)}</div></div>
+            </div>
+            ${row.reason && row.reason !== '—' ? `<div><span class="font-semibold text-[#4B5563]">Reason:</span> ${esc(row.reason)}</div>` : ''}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <div class="font-bold text-[#4B5563] mb-1.5">Old data</div>
+                <pre class="json-block">${esc(row.oldData ? JSON.stringify(row.oldData, null, 2) : 'null')}</pre>
+              </div>
+              <div>
+                <div class="font-bold text-[#4B5563] mb-1.5">New data</div>
+                <pre class="json-block">${esc(row.newData ? JSON.stringify(row.newData, null, 2) : 'null')}</pre>
+              </div>
+            </div>
+          </div>
+          <div class="dialog-foot">
+            <button type="button" onclick="${close}" class="btn-secondary">Close</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  return '';
+}
+
+function submitMockAnnouncement() {
+  state.announcementsList.unshift({
+    id: 'a-' + Date.now(),
+    title: state.annTitle.trim(),
+    body: state.annBody.trim(),
+    author: 'Lecturer One',
+    time: '2026-12-14 10:00:00',
+  });
+  state.dialog = null;
+  showToast('Announcement posted and active students notified.');
+}
+
+/* ==================== PROTOTYPE DRAWER ==================== */
+function renderProtoDrawer() {
+  const screenBtns = (feat, label) => `
+    <div class="mb-2.5">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-[#79152E] mb-1">${label}</div>
+      <div class="flex flex-wrap gap-1">
+        ${Object.entries(SCREENS).filter(([,v]) => v.feature === feat).map(([k, v]) => `
+          <button type="button" onclick="navTo('${k}')"
+            class="px-2 py-1 rounded-lg text-[11px] font-medium cursor-pointer border ${
+              state.screen === k ? 'bg-[#79152E] text-white border-[#79152E]' : 'bg-white text-[#1F2937] border-[#D4CFCB] hover:bg-[#FAEDEF]'
+            }">${esc(v.title)}</button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  return `
+    <div class="fixed bottom-4 right-4 z-50">
+      ${state.protoOpen ? `
+        <div class="mb-2 w-[340px] max-w-[92vw] max-h-[75vh] overflow-y-auto bg-white border border-[#D4CFCB] rounded-2xl shadow-xl p-4 text-xs">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#EBE8E3]">
+            <span class="font-bold text-[#1F2937]">Sprint 3 Prototype Controls</span>
+            <button type="button" onclick="state.protoOpen=false; render();" class="text-[#4B5563] font-bold cursor-pointer bg-transparent border-0">✕</button>
+          </div>
+          ${screenBtns('009', '009 · Results & Export')}
+          ${screenBtns('010', '010 · Reviews, Regrade & Exceptions')}
+          ${screenBtns('011', '011 · Notifications & Progress')}
+          ${screenBtns('012', '012 · Audit Log & Backups')}
+
+          <div class="pt-2 mt-2 border-t border-[#EBE8E3] space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">Edge state toggles</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="state.unreadMode = state.unreadMode==='0'?'3':state.unreadMode==='3'?'105':'0'; render();" class="px-2 py-1 rounded-lg border border-[#D4CFCB] bg-[#FAF9F7] cursor-pointer">Bell: ${state.unreadMode==='105'?'99+':state.unreadMode}</button>
+              <button type="button" onclick="state.assessmentCancelled=!state.assessmentCancelled; render();" class="px-2 py-1 rounded-lg border border-[#D4CFCB] bg-[#FAF9F7] cursor-pointer">009 Cancelled: ${state.assessmentCancelled?'ON':'OFF'}</button>
+              <button type="button" onclick="state.studentReleaseLevel = state.studentReleaseLevel==='marks'?'responses':state.studentReleaseLevel==='responses'?'answers':'marks'; render();" class="px-2 py-1 rounded-lg border border-[#D4CFCB] bg-[#FAF9F7] cursor-pointer">009 Level: ${state.studentReleaseLevel}</button>
+              <button type="button" onclick="const arr=['open','ended','attempt_cancelled','assessment_cancelled','decided']; state.reviewPanelState=arr[(arr.indexOf(state.reviewPanelState)+1)%arr.length]; render();" class="px-2 py-1 rounded-lg border border-[#D4CFCB] bg-[#FAF9F7] cursor-pointer">010 Review: ${state.reviewPanelState}</button>
+              <button type="button" onclick="state.exceptionsClassClosed=!state.exceptionsClassClosed; render();" class="px-2 py-1 rounded-lg border border-[#D4CFCB] bg-[#FAF9F7] cursor-pointer">010 Closed class: ${state.exceptionsClassClosed?'ON':'OFF'}</button>
+              <button type="button" onclick="state.announcementsClosed=!state.announcementsClosed; render();" class="px-2 py-1 rounded-lg border border-[#D4CFCB] bg-[#FAF9F7] cursor-pointer">011 Closed class: ${state.announcementsClosed?'ON':'OFF'}</button>
+              <button type="button" onclick="state.progressEmpty=!state.progressEmpty; render();" class="px-2 py-1 rounded-lg border border-[#D4CFCB] bg-[#FAF9F7] cursor-pointer">011 Progress empty: ${state.progressEmpty?'ON':'OFF'}</button>
+              <button type="button" onclick="const arr=['none','409','500']; state.backupError=arr[(arr.indexOf(state.backupError)+1)%arr.length]; render();" class="px-2 py-1 rounded-lg border border-[#D4CFCB] bg-[#FAF9F7] cursor-pointer">012 Backup err: ${state.backupError}</button>
+            </div>
+          </div>
+        </div>
+      ` : ''}
+      <button type="button" onclick="state.protoOpen=!state.protoOpen; render();"
+        class="px-3.5 py-2 rounded-full bg-[#1F2937] text-white text-xs font-semibold shadow-lg cursor-pointer border-0">
+        Prototype · ${SCREENS[state.screen].feature}
+      </button>
+    </div>
+  `;
+}
+
+function renderMainContent() {
+  switch (state.screen) {
+    case '009-class-results': return screen009ClassResults();
+    case '009-assessment-results': return screen009AssessmentResults();
+    case '009-attempt-result': return screen009AttemptResult();
+    case '009-my-results': return screen009MyResults();
+    case '009-my-result': return screen009MyResult();
+    case '010-review-requests': return screen010ReviewRequests();
+    case '010-regrade': return screen010Regrade();
+    case '010-exceptions': return screen010Exceptions();
+    case '010-makeup-row': return screen010MakeupRow();
+    case '011-notifications': return screen011Notifications();
+    case '011-announcements': return screen011Announcements();
+    case '011-my-progress': return screen011MyProgress();
+    case '011-participation': return screen011Participation();
+    case '012-audit-log': return screen012AuditLog();
+    case '012-backups': return screen012Backups();
+    default: return screen009AssessmentResults();
+  }
+}
+
+function render() {
+  document.getElementById('app').innerHTML = `
+    <div class="min-h-screen w-full max-w-[100vw] flex bg-[#F8F7F5] overflow-x-hidden">
+      ${renderSidebar()}
+      <div class="flex-1 w-0 min-w-0 flex flex-col bg-canvas-dots">
+        ${renderHeader()}
+        <main class="flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-8 py-6 min-w-0">
+          ${state.toast ? `<div class="mb-4 px-4 py-2.5 rounded-xl bg-[#E3F3E8] border border-[#B7DFC5] text-[#1F6B3B] text-xs font-semibold">${esc(state.toast)}</div>` : ''}
+          ${renderMainContent()}
+        </main>
+      </div>
+    </div>
+    ${renderDialog()}
+    ${renderProtoDrawer()}
+  `;
+}
+
+applyUrlParams();
+render();
+</script>
+</body>
+</html>
