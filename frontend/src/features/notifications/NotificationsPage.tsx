@@ -13,18 +13,32 @@ export const NotificationsPage: React.FC = () => {
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const { data: result, isLoading, error } = useNotifications(page, unreadOnly);
+  const {
+    data: result,
+    isLoading,
+    isPlaceholderData,
+    error,
+  } = useNotifications(page, unreadOnly);
   const markRead = useMarkRead();
 
   const notifications = result?.data ?? [];
   const meta = result?.meta;
 
   useEffect(() => {
-    if (!isLoading && !error && notifications.length === 0 && meta && meta.total > 0 && page > 1) {
+    // Wait for the requested page: while it loads, the previous page's rows are only placeholder data.
+    if (
+      !isLoading &&
+      !isPlaceholderData &&
+      !error &&
+      notifications.length === 0 &&
+      meta &&
+      meta.total > 0 &&
+      page > 1
+    ) {
       const lastPage = Math.max(1, Math.ceil(meta.total / Math.max(meta.limit || 20, 1)));
       setPage(Math.min(page - 1, lastPage));
     }
-  }, [isLoading, error, notifications.length, meta, page]);
+  }, [isLoading, isPlaceholderData, error, notifications.length, meta, page]);
 
   const handleToggleUnread = (checked: boolean) => {
     setUnreadOnly(checked);
@@ -84,7 +98,7 @@ export const NotificationsPage: React.FC = () => {
 
       <ErrorBanner message={error ? getErrorMessage(error, 'Unable to load notifications.') : actionError} />
 
-      {error && !result ? null : (
+      {error ? null : (
         <div className="bg-white rounded-2xl border border-[#EBE8E3] shadow-xs overflow-hidden">
           {isLoading ? (
             <div className="p-8 text-center text-xs text-gray-600">Loading notifications...</div>

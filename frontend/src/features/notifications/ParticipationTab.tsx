@@ -15,6 +15,7 @@ export const ParticipationTab: React.FC = () => {
   const {
     data: notSubmittedResult,
     isLoading: isLoadingNotSubmitted,
+    isPlaceholderData: isNotSubmittedPlaceholder,
     error: notSubmittedError,
   } = useNotSubmitted(selectedAssessmentId, notSubmittedPage);
 
@@ -27,6 +28,7 @@ export const ParticipationTab: React.FC = () => {
     if (
       selectedAssessmentId &&
       !isLoadingNotSubmitted &&
+      !isNotSubmittedPlaceholder &&
       !notSubmittedError &&
       notSubmittedStudents.length === 0 &&
       notSubmittedMeta &&
@@ -42,6 +44,7 @@ export const ParticipationTab: React.FC = () => {
   }, [
     selectedAssessmentId,
     isLoadingNotSubmitted,
+    isNotSubmittedPlaceholder,
     notSubmittedError,
     notSubmittedStudents.length,
     notSubmittedMeta,
@@ -63,7 +66,7 @@ export const ParticipationTab: React.FC = () => {
         message={error ? getErrorMessage(error, 'Unable to load participation.') : null}
       />
 
-      {error && !participation ? null : (
+      {error ? null : (
         <div className="bg-white rounded-2xl border border-[#EBE8E3] shadow-xs overflow-hidden mb-6">
           {isLoading ? (
             <div className="p-8 text-center text-xs text-gray-600">Loading participation...</div>
