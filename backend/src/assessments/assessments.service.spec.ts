@@ -17,7 +17,7 @@ type Fixture = Awaited<ReturnType<typeof createAssessmentFixture>>;
 describe('AssessmentsService', () => {
   const prisma = new PrismaService(new ConfigService({ DATABASE_URL: process.env.DATABASE_URL }));
   const clock = new DbClock(prisma);
-  const notifications = new NotificationsService();
+  const notifications = new NotificationsService(prisma, clock);
   const service = new AssessmentsService(
     prisma,
     clock,

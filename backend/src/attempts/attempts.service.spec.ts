@@ -20,11 +20,12 @@ import { AttemptsService } from './attempts.service.js';
 
 describe('AttemptsService', () => {
   const prisma = new PrismaService(new ConfigService({ DATABASE_URL: process.env.DATABASE_URL }));
+  const clock = new DbClock(prisma);
   const service = new AttemptsService(
     prisma,
-    new DbClock(prisma),
+    clock,
     new BankPolicy(prisma),
-    new NotificationsService(),
+    new NotificationsService(prisma, clock),
   );
   let adminId: string;
   let classId: string;

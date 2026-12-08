@@ -25,7 +25,7 @@ describe('AssessmentApprovalsService', () => {
     classes,
     new BankPolicy(prisma),
     leads,
-    new NotificationsService(),
+    new NotificationsService(prisma, clock),
   );
   const service = new AssessmentApprovalsService(prisma, clock, leads, assessments);
   const pendingOnly = { status: 'pending' as const, page: 1, limit: 100 };
