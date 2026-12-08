@@ -461,9 +461,9 @@ describe('Sprint 1 and 2 seed', () => {
 
     const attempts = await prisma.attempts.findMany({
       where: { assessment_id: assessment.id },
-      orderBy: { enrollments: { users: { email: 'asc' } } },
+      orderBy: { enrollments: { student_profiles: { users: { email: 'asc' } } } },
       include: {
-        enrollments: { include: { users: true } },
+        enrollments: { include: { student_profiles: { include: { users: true } } } },
         responses: {
           orderBy: { assessment_items: { position: 'asc' } },
           include: { question_options: true },
@@ -477,7 +477,7 @@ describe('Sprint 1 and 2 seed', () => {
     const items = assessment.assessment_items;
     expect(
       attempts.map((attempt) => ({
-        student: attempt.enrollments.users.email,
+        student: attempt.enrollments.student_profiles.users.email,
         attemptNo: attempt.attempt_no,
         status: attempt.status,
         finalized: attempt.finalized_at !== null,
