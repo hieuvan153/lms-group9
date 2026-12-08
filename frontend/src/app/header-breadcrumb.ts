@@ -54,8 +54,12 @@ export function headerBreadcrumb(
     seg(label, pathClassId ? `/classes/${pathClassId}/${tabPath}` : undefined);
 
   const isMaterialsRoute = path.includes('/materials');
+  const isAnnouncementsRoute = path.includes('/announcements');
+  const isParticipationRoute = path.includes('/participation');
   const isRosterRoute = path.includes('/roster') || isClassPath;
   const isAssessmentsRoute = path.startsWith('/my-assessments');
+  const isProgressRoute = path.startsWith('/my-progress');
+  const isNotificationsRoute = path.startsWith('/notifications');
   const isAccountsRoute = path.startsWith('/accounts') || path.startsWith('/admin/users');
   const isQuestionBankRoute = path.startsWith('/question-banks') || path.startsWith('/questions/');
   const isAssessmentRoute = path.includes('/assessments');
@@ -63,6 +67,9 @@ export function headerBreadcrumb(
 
   if (roleView === 'ADMIN') {
     if (isAccountsRoute) return [seg('Administration'), seg('Accounts', '/accounts')];
+    if (isNotificationsRoute) {
+      return [seg('Administration'), seg('Notifications', '/notifications')];
+    }
     const admin = adminSegments(path);
     if (admin) return admin;
     if (isRosterRoute) {
@@ -74,9 +81,13 @@ export function headerBreadcrumb(
   const home = seg('Home', '/classes');
   const myClasses = seg('My classes', '/classes');
   if (isAssessmentsRoute) return [home, seg('Assessments', '/my-assessments')];
+  if (isProgressRoute) return [home, seg('My progress', '/my-progress')];
+  if (isNotificationsRoute) return [home, seg('Notifications', '/notifications')];
   if (isQuestionBankRoute) return [home, seg('Question banks', '/question-banks')];
   if (isExamApprovalRoute) return [home, seg('Exam approvals', '/exam-approvals')];
   if (isAssessmentRoute) return [myClasses, classSegment, tab('Assessments', 'assessments')];
+  if (isAnnouncementsRoute) return [myClasses, classSegment, tab('Announcements', 'announcements')];
+  if (isParticipationRoute) return [myClasses, classSegment, tab('Participation', 'participation')];
   if (isMaterialsRoute) return [myClasses, classSegment, tab('Materials', 'materials')];
   if (isRosterRoute) return [myClasses, classSegment, tab('Roster', 'roster')];
   return [home, myClasses];

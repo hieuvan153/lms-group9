@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { RoleType, signOut, useSession } from '../shared/api/session';
 import { useClass } from '../features/classes/api';
+import { NotificationBell } from '../features/notifications/NotificationBell';
 import { headerBreadcrumb } from './header-breadcrumb';
 import { useRoleView } from './role-view';
 
@@ -19,6 +20,7 @@ export const AppLayout: React.FC = () => {
   const isMaterialsRoute = location.pathname.includes('/materials');
   const isRosterRoute = location.pathname.includes('/roster') || Boolean(classId);
   const isAssessmentsRoute = location.pathname.startsWith('/my-assessments');
+  const isProgressRoute = location.pathname.startsWith('/my-progress');
   const isAccountsRoute =
     location.pathname.startsWith('/accounts') || location.pathname.startsWith('/admin/users');
 
@@ -40,11 +42,21 @@ export const AppLayout: React.FC = () => {
     setRoleView(nextRole);
     if (nextRole !== 'ADMIN' && isAccountsRoute) {
       navigate('/classes');
-    } else if (nextRole !== 'STUDENT' && isAssessmentsRoute) {
+    } else if (nextRole !== 'STUDENT' && (isAssessmentsRoute || isProgressRoute)) {
       navigate('/classes');
-    } else if (nextRole === 'STUDENT' && location.pathname.includes('/roster') && classId) {
+    } else if (
+      nextRole === 'STUDENT' &&
+      (location.pathname.includes('/roster') || location.pathname.includes('/participation')) &&
+      classId
+    ) {
       navigate(`/classes/${classId}/materials`);
-    } else if (nextRole === 'ADMIN' && isMaterialsRoute && classId) {
+    } else if (
+      nextRole === 'ADMIN' &&
+      (isMaterialsRoute ||
+        location.pathname.includes('/announcements') ||
+        location.pathname.includes('/participation')) &&
+      classId
+    ) {
       navigate(`/classes/${classId}/roster`);
     }
   };
@@ -154,6 +166,40 @@ export const AppLayout: React.FC = () => {
                     <span>Assessments</span>
                   </NavLink>
                 )}
+
+                {isStudent && (
+                  <NavLink
+                    to="/my-progress"
+                    className={({ isActive }) =>
+                      `mt-0.5 flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                        isActive
+                          ? 'bg-[#912240] text-white shadow-xs'
+                          : 'text-white/80 hover:text-white hover:bg-white/10'
+                      }`
+                    }
+                  >
+                    <svg className="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                    <span>My progress</span>
+                  </NavLink>
+                )}
+
+                <NavLink
+                  to="/notifications"
+                  className={({ isActive }) =>
+                    `mt-0.5 flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                      isActive
+                        ? 'bg-[#912240] text-white shadow-xs'
+                        : 'text-white/80 hover:text-white hover:bg-white/10'
+                    }`
+                  }
+                >
+                  <svg className="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                  </svg>
+                  <span>Notifications</span>
+                </NavLink>
               </div>
             )}
 
@@ -263,6 +309,22 @@ export const AppLayout: React.FC = () => {
                     </svg>
                     <span>Exam windows</span>
                   </NavLink>
+
+                  <NavLink
+                    to="/notifications"
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                        isActive
+                          ? 'bg-[#912240] text-white shadow-xs'
+                          : 'text-white/80 hover:text-white hover:bg-white/10'
+                      }`
+                    }
+                  >
+                    <svg className="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <span>Notifications</span>
+                  </NavLink>
                 </div>
               </div>
             )}
@@ -350,6 +412,9 @@ export const AppLayout: React.FC = () => {
 
           {/* Right Header Controls */}
           <div className="flex items-center gap-4">
+            {/* Notification Bell (feature 011, T012) */}
+            <NotificationBell />
+
             {/* View as Dropdown */}
             {roleView && (
               <div className="relative inline-block">

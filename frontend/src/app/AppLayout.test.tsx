@@ -69,6 +69,8 @@ function renderAt(route: string): void {
         <Route path="/change-password" element={<LocationProbe />} />
         <Route path="/classes/:classId/roster" element={<div>Roster page</div>} />
         <Route path="/assessments/:assessmentId/edit" element={<div>Editor page</div>} />
+        <Route path="/my-progress" element={<div>My progress page</div>} />
+        <Route path="/notifications" element={<div>Notifications page</div>} />
         <Route path="/admin/classes" element={<div>Admin class list</div>} />
       </Route>
     </Routes>,
@@ -343,5 +345,31 @@ describe('AppLayout header breadcrumb', () => {
 
     await within(breadcrumb()).findByRole('link', { name: 'Materials' });
     expect(breadcrumb().querySelectorAll('[aria-current]')).toHaveLength(0);
+  });
+
+  it('AC-011-US1-02 AC-011-US4-01 shows Notifications in every role view, My progress only in Student view, and leaves /my-progress on role change', async () => {
+    window.localStorage.setItem('lms.roleView', 'STUDENT');
+    answerGet({
+      '/auth/me': user(['ADMIN', 'LECTURER', 'STUDENT']),
+      '/notifications/unread-count': { count: 2 },
+    });
+    renderAt('/my-progress');
+
+    expect(await screen.findByText('My progress page')).toBeInTheDocument();
+    const sidebar = screen.getByRole('complementary', { name: 'Sidebar navigation' });
+    expect(within(sidebar).getByRole('link', { name: 'My progress' })).toHaveAttribute('href', '/my-progress');
+    expect(within(sidebar).getByRole('link', { name: 'Notifications' })).toHaveAttribute('href', '/notifications');
+    expect(await screen.findByRole('link', { name: 'Notifications (2 unread)' })).toHaveAttribute(
+      'href',
+      '/notifications',
+    );
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'View as' }), {
+      target: { value: 'ADMIN' },
+    });
+
+    expect(await screen.findByText('Class list')).toBeInTheDocument();
+    expect(within(sidebar).queryByRole('link', { name: 'My progress' })).not.toBeInTheDocument();
+    expect(within(sidebar).getByRole('link', { name: 'Notifications' })).toHaveAttribute('href', '/notifications');
   });
 });
