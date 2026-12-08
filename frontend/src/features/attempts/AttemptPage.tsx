@@ -15,8 +15,10 @@ import {
   getTotalMarks,
   isAnswerFilled,
   isAttemptConfirmation,
+  isAttemptView,
   useAttempt,
   useSubmitAttempt,
+  type AttemptDetail,
   type AttemptView,
 } from './api';
 import { AttemptConfirmation } from './AttemptConfirmation';
@@ -186,29 +188,57 @@ const ActiveAttemptWorkspace: React.FC<ActiveAttemptWorkspaceProps> = ({
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [autosave.hasPendingWork, isAutoSubmitting]);
 
-  // Automatic submission when countdown reaches zero (T041, AC-007-US3-03).
+  // Automatic submission when countdown reaches zero (T041, AC-007-US3-03). A time extension
+  // recorded after this screen last read the attempt makes the server answer 409
+  // `deadline_extended`: the screen then reads the attempt again, takes the new deadline as its
+  // clock and stays open, and submits again at the new deadline (T069, AC-010-US4-20).
   useEffect(() => {
     if (!countdown.isExpired || autoSubmitTriggeredRef.current) return;
     autoSubmitTriggeredRef.current = true;
     setIsAutoSubmitting(true);
     setSubmitDialogOpen(false);
 
+    const scheduleRetry = () => {
+      autoSubmitRetryTimerRef.current = setTimeout(() => {
+        void runAutoSubmit();
+      }, AUTO_SUBMIT_RETRY_MS);
+    };
+
+    const keepWorkingAtNewDeadline = async () => {
+      const refreshed = (await onRefetch()) as { data?: unknown } | undefined;
+      if (unmountedRef.current) return;
+      const next = refreshed?.data as AttemptDetail | undefined;
+      if (!next || !isAttemptView(next)) {
+        scheduleRetry();
+        return;
+      }
+      setClockAnchor({ deadlineAt: next.attempt.deadlineAt, serverNow: next.serverNow });
+      autoSubmitTriggeredRef.current = false;
+      setIsAutoSubmitting(false);
+    };
+
     const runAutoSubmit = async () => {
       if (unmountedRef.current) return;
       try {
         await waitForInFlight(SUBMIT_INFLIGHT_WAIT_MS);
         if (unmountedRef.current) return;
-        await submitAttempt.mutateAsync(attempt.id);
-      } catch {
+        await submitAttempt.mutateAsync({ attemptId: attempt.id, automatic: true });
+      } catch (err) {
         if (unmountedRef.current) return;
-        autoSubmitRetryTimerRef.current = setTimeout(() => {
-          void runAutoSubmit();
-        }, AUTO_SUBMIT_RETRY_MS);
+        if (err instanceof ApiError && err.code === 'deadline_extended') {
+          try {
+            await keepWorkingAtNewDeadline();
+          } catch {
+            if (!unmountedRef.current) scheduleRetry();
+          }
+          return;
+        }
+        scheduleRetry();
       }
     };
 
     void runAutoSubmit();
-  }, [countdown.isExpired, attempt.id, waitForInFlight, submitAttempt]);
+  }, [countdown.isExpired, attempt.id, waitForInFlight, submitAttempt, onRefetch]);
 
   const mapItems: QuestionMapItem[] = useMemo(
     () =>
@@ -266,7 +296,7 @@ const ActiveAttemptWorkspace: React.FC<ActiveAttemptWorkspaceProps> = ({
         return;
       }
 
-      await submitAttempt.mutateAsync(attempt.id);
+      await submitAttempt.mutateAsync({ attemptId: attempt.id });
       setSubmitDialogOpen(false);
     } catch (err) {
       setSubmitError(getErrorMessage(err, 'Could not submit right now. Please try again.'));

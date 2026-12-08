@@ -104,6 +104,7 @@ export function ClassResultsPage() {
   const canAct = classDetail.myRole === 'responsible' && !closed && !cancelled;
   // The links of feature 010 stay shown in a closed class (G11); a cancelled assessment hides them (G4).
   const canCorrect = classDetail.myRole === 'responsible' && !cancelled;
+  const exceptionsPath = `/classes/${classDetail.id}/assessments/${assessmentId}/exceptions`;
 
   return (
     <div data-testid="class-results-page" className="w-full">
@@ -148,13 +149,18 @@ export function ClassResultsPage() {
 
       <Figures overview={overview} />
 
-      {canCorrect && (
+      {!cancelled && (
         <div className="flex flex-wrap items-center gap-2 mb-4">
-          <Link
-            to={`/classes/${classDetail.id}/results/${assessmentId}/regrade`}
-            className={BTN_OUTLINE}
-          >
-            Regrade a question
+          {canCorrect && (
+            <Link
+              to={`/classes/${classDetail.id}/results/${assessmentId}/regrade`}
+              className={BTN_OUTLINE}
+            >
+              Regrade a question
+            </Link>
+          )}
+          <Link to={exceptionsPath} className={BTN_OUTLINE}>
+            Exceptions
           </Link>
         </div>
       )}
@@ -209,6 +215,7 @@ export function ClassResultsPage() {
                     row={row}
                     classId={classDetail.id}
                     maxTotal={overview.maxTotal}
+                    cancelPath={canCorrect ? exceptionsPath : null}
                   />
                 ))}
               </tbody>
@@ -347,10 +354,13 @@ function AttemptLine({
   row,
   classId,
   maxTotal,
+  cancelPath,
 }: {
   row: AttemptResultRow;
   classId: string;
   maxTotal: number;
+  /** The page "Exceptions" when the lecturer may cancel an attempt; `null` hides the link. */
+  cancelPath: string | null;
 }) {
   const versionNote = row.result && row.result.versionNo > 1 ? `(v${row.result.versionNo})` : null;
   return (
@@ -383,6 +393,15 @@ function AttemptLine({
         >
           Open
         </Link>
+        {cancelPath !== null && row.attemptStatus !== 'cancelled' && (
+          <Link
+            to={`${cancelPath}?cancel=${row.attemptId}`}
+            aria-label={`Cancel attempt ${row.attemptNo} of ${row.student.fullName}`}
+            className="ml-1.5 inline-flex items-center justify-center px-4 min-h-9 text-xs font-semibold text-[#BE123C] bg-white border border-[#F4B4C2] hover:bg-[#FFE4E8] rounded-lg transition-colors"
+          >
+            Cancel attempt
+          </Link>
+        )}
       </td>
     </tr>
   );

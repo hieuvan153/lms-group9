@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { http } from '../../shared/api/http';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { http, type ApiMeta } from '../../shared/api/http';
 
 export type AssessmentState = 'upcoming' | 'open' | 'closed';
 export type ScorePolicy = 'highest' | 'latest';
@@ -372,16 +372,110 @@ export async function saveResponseRequest(
   return res.data;
 }
 
+export interface SubmitAttemptArgs {
+  attemptId: string;
+  /** `true` only when the exam screen submits because its timer reached zero (feature 010, T069). */
+  automatic?: boolean;
+}
+
 export function useSubmitAttempt() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (attemptId: string) => {
-      const res = await http.post<AttemptConfirmation>(`/attempts/${attemptId}/submit`);
+    mutationFn: async ({ attemptId, automatic }: SubmitAttemptArgs) => {
+      const res = automatic
+        ? await http.post<AttemptConfirmation>(`/attempts/${attemptId}/submit`, {
+            automatic: true,
+          })
+        : await http.post<AttemptConfirmation>(`/attempts/${attemptId}/submit`);
       return res.data;
     },
     onSuccess: (confirmation) => {
       queryClient.setQueryData(attemptKeys.detail(confirmation.attempt.id), confirmation);
       void queryClient.invalidateQueries({ queryKey: ['me', 'assessments'] });
+    },
+  });
+}
+
+// --- Feature 010: assessment exceptions ---
+
+const EXCEPTIONS_PAGE_LIMIT = 20;
+const ATTEMPT_ROWS_PAGE_LIMIT = 100;
+const MAX_ATTEMPT_ROW_PAGES = 50;
+
+export interface ExceptionList {
+  items: AssessmentException[];
+  meta: ApiMeta;
+}
+
+/** A row of `GET /api/assessments/:assessmentId/results` (feature 009), as far as the dialog reads it. */
+export interface AssessmentAttemptRow {
+  attemptId: string;
+  attemptNo: number;
+  attemptStatus: AttemptStatus;
+  finalizedAt: string | null;
+  student: { id: string; studentCode: string; fullName: string };
+}
+
+export function useExceptions(assessmentId: string | undefined, page = 1) {
+  return useQuery<ExceptionList>({
+    queryKey: ['assessment-exceptions', assessmentId, page],
+    enabled: Boolean(assessmentId),
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const res = await http.get<AssessmentException[]>(
+        `/assessments/${assessmentId}/exceptions?page=${page}&limit=${EXCEPTIONS_PAGE_LIMIT}`,
+      );
+      return {
+        items: res.data,
+        meta: res.meta ?? { total: res.data.length, page, limit: EXCEPTIONS_PAGE_LIMIT },
+      };
+    },
+  });
+}
+
+/**
+ * All attempts of an assessment (every page of the results list of feature 009, `limit=100`):
+ * the dialog "Record exception" takes `attemptId` from them. A folder imports only `shared`, so
+ * the hook of feature 009 is not used here.
+ */
+export function useAssessmentAttempts(assessmentId: string | undefined) {
+  return useQuery<AssessmentAttemptRow[]>({
+    queryKey: ['assessment-attempts', assessmentId],
+    enabled: Boolean(assessmentId),
+    queryFn: async () => {
+      const rows: AssessmentAttemptRow[] = [];
+      for (let page = 1; page <= MAX_ATTEMPT_ROW_PAGES; page += 1) {
+        const res = await http.get<AssessmentAttemptRow[]>(
+          `/assessments/${assessmentId}/results?page=${page}&limit=${ATTEMPT_ROWS_PAGE_LIMIT}`,
+        );
+        rows.push(...res.data);
+        const total = res.meta?.total ?? rows.length;
+        if (res.data.length === 0 || rows.length >= total) {
+          break;
+        }
+      }
+      return rows;
+    },
+  });
+}
+
+export function useRecordException(assessmentId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: RecordExceptionBody) => {
+      const res = await http.post<AssessmentException>(
+        `/assessments/${assessmentId}/exceptions`,
+        body,
+      );
+      return res.data;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['assessment-exceptions', assessmentId] });
+      void queryClient.invalidateQueries({ queryKey: ['assessment-attempts', assessmentId] });
+      // A cancellation changes the lines and the result of the attempt (feature 009).
+      void queryClient.invalidateQueries({ queryKey: ['assessment-results'] });
+      void queryClient.invalidateQueries({ queryKey: ['class-results'] });
+      void queryClient.invalidateQueries({ queryKey: ['attempt-result'] });
     },
   });
 }
