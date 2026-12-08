@@ -63,7 +63,7 @@ export const MyProgressPage: React.FC = () => {
 
       <ErrorBanner message={error ? getErrorMessage(error, 'Unable to load progress.') : null} />
 
-      {isLoading ? (
+      {error && !classes ? null : isLoading ? (
         <div className="bg-white rounded-2xl border border-[#EBE8E3] p-8 text-center text-xs text-gray-600 shadow-xs">
           Loading progress...
         </div>

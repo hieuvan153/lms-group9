@@ -793,6 +793,12 @@ export function handleMockRequest<T>(
   }
 
   // Delegate the notification, announcement and progress routes of feature 011
+  const storedRoleView =
+    typeof window !== 'undefined' ? window.localStorage?.getItem('lms.roleView') : null;
+  const activeRoleView: 'ADMIN' | 'LECTURER' | 'STUDENT' =
+    storedRoleView === 'ADMIN' || storedRoleView === 'LECTURER' || storedRoleView === 'STUDENT'
+      ? storedRoleView
+      : (currentSessionUser?.roles[0] ?? 'STUDENT');
   const notificationsResult = handleMockNotificationsRequest(
     upperMethod,
     pathname,
@@ -800,11 +806,19 @@ export function handleMockRequest<T>(
     body,
     (classId) => {
       const cls = classes.find((c) => c.id === classId);
-      return cls ? { id: cls.id, classCode: cls.classCode, status: cls.status } : undefined;
+      if (!cls) return undefined;
+      const detail = buildClassDetail(cls);
+      return {
+        id: detail.id,
+        classCode: detail.classCode,
+        status: detail.status,
+        myRole: detail.myRole,
+      };
     },
     currentSessionUser
       ? { id: currentSessionUser.id, fullName: currentSessionUser.fullName }
-      : { id: 'user-l1', fullName: 'Lecturer One' },
+      : { id: 'user-s1', fullName: 'Student One' },
+    activeRoleView,
   );
   if (notificationsResult.matched) {
     return {

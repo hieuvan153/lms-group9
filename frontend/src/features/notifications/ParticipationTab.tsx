@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import type { ClassDetail } from '../classes/api';
 import { ErrorBanner } from '../../shared/ui/FormField';
@@ -21,6 +21,32 @@ export const ParticipationTab: React.FC = () => {
   const rows = participation ?? [];
   const selectedRow = rows.find((r) => r.assessment.id === selectedAssessmentId) ?? null;
   const notSubmittedStudents = notSubmittedResult?.data ?? [];
+  const notSubmittedMeta = notSubmittedResult?.meta;
+
+  useEffect(() => {
+    if (
+      selectedAssessmentId &&
+      !isLoadingNotSubmitted &&
+      !notSubmittedError &&
+      notSubmittedStudents.length === 0 &&
+      notSubmittedMeta &&
+      notSubmittedMeta.total > 0 &&
+      notSubmittedPage > 1
+    ) {
+      const lastPage = Math.max(
+        1,
+        Math.ceil(notSubmittedMeta.total / Math.max(notSubmittedMeta.limit || 20, 1)),
+      );
+      setNotSubmittedPage(Math.min(notSubmittedPage - 1, lastPage));
+    }
+  }, [
+    selectedAssessmentId,
+    isLoadingNotSubmitted,
+    notSubmittedError,
+    notSubmittedStudents.length,
+    notSubmittedMeta,
+    notSubmittedPage,
+  ]);
 
   const handleShowNotSubmitted = (assessmentId: string) => {
     setSelectedAssessmentId(assessmentId);
@@ -37,69 +63,71 @@ export const ParticipationTab: React.FC = () => {
         message={error ? getErrorMessage(error, 'Unable to load participation.') : null}
       />
 
-      <div className="bg-white rounded-2xl border border-[#EBE8E3] shadow-xs overflow-hidden mb-6">
-        {isLoading ? (
-          <div className="p-8 text-center text-xs text-gray-600">Loading participation...</div>
-        ) : rows.length === 0 ? (
-          <div className="p-8 text-center text-xs text-gray-600">
-            No published assessment yet.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-[#EBE8E3] bg-[#FAF9F7] text-gray-600 uppercase tracking-wider">
-                  <th className="px-5 py-3 font-semibold">Assessment</th>
-                  <th className="px-4 py-3 font-semibold">Closes</th>
-                  <th className="px-4 py-3 font-semibold">Submitted</th>
-                  <th className="px-4 py-3 font-semibold">In progress</th>
-                  <th className="px-4 py-3 font-semibold">Not submitted</th>
-                  <th className="px-5 py-3 font-semibold text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#F0EDE9]">
-                {rows.map((row) => {
-                  const isSelected = row.assessment.id === selectedAssessmentId;
-                  return (
-                    <tr
-                      key={row.assessment.id}
-                      className={isSelected ? 'bg-[#FDF6F7]' : 'hover:bg-[#FDF6F7]/50'}
-                    >
-                      <td className="px-5 py-3.5 font-bold text-gray-900">
-                        {row.assessment.title}
-                      </td>
-                      <td className="px-4 py-3.5 text-gray-600 whitespace-nowrap">
-                        {formatDateTime(row.assessment.closeAt)}
-                      </td>
-                      <td className="px-4 py-3.5 font-semibold text-[#1F6B3B]">
-                        {row.submitted}
-                      </td>
-                      <td className="px-4 py-3.5 font-semibold text-[#8A4B0B]">
-                        {row.inProgress}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <span className="font-semibold text-[#BE123C]">{row.notSubmitted}</span>{' '}
-                        <span className="text-gray-600">
-                          of {row.activeStudents} {row.activeStudents === 1 ? 'student' : 'students'}
-                        </span>
-                      </td>
-                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          className="btn-secondary !py-1.5 !px-3 !text-xs"
-                          onClick={() => handleShowNotSubmitted(row.assessment.id)}
-                        >
-                          Not submitted
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      {error && !participation ? null : (
+        <div className="bg-white rounded-2xl border border-[#EBE8E3] shadow-xs overflow-hidden mb-6">
+          {isLoading ? (
+            <div className="p-8 text-center text-xs text-gray-600">Loading participation...</div>
+          ) : rows.length === 0 ? (
+            <div className="p-8 text-center text-xs text-gray-600">
+              No published assessment yet.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-[#EBE8E3] bg-[#FAF9F7] text-gray-600 uppercase tracking-wider">
+                    <th className="px-5 py-3 font-semibold">Assessment</th>
+                    <th className="px-4 py-3 font-semibold">Closes</th>
+                    <th className="px-4 py-3 font-semibold">Submitted</th>
+                    <th className="px-4 py-3 font-semibold">In progress</th>
+                    <th className="px-4 py-3 font-semibold">Not submitted</th>
+                    <th className="px-5 py-3 font-semibold text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F0EDE9]">
+                  {rows.map((row) => {
+                    const isSelected = row.assessment.id === selectedAssessmentId;
+                    return (
+                      <tr
+                        key={row.assessment.id}
+                        className={isSelected ? 'bg-[#FDF6F7]' : 'hover:bg-[#FDF6F7]/50'}
+                      >
+                        <td className="px-5 py-3.5 font-bold text-gray-900">
+                          {row.assessment.title}
+                        </td>
+                        <td className="px-4 py-3.5 text-gray-600 whitespace-nowrap">
+                          {formatDateTime(row.assessment.closeAt)}
+                        </td>
+                        <td className="px-4 py-3.5 font-semibold text-[#1F6B3B]">
+                          {row.submitted}
+                        </td>
+                        <td className="px-4 py-3.5 font-semibold text-[#8A4B0B]">
+                          {row.inProgress}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <span className="font-semibold text-[#BE123C]">{row.notSubmitted}</span>{' '}
+                          <span className="text-gray-600">
+                            of {row.activeStudents} {row.activeStudents === 1 ? 'student' : 'students'}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            className="btn-secondary !py-1.5 !px-3 !text-xs"
+                            onClick={() => handleShowNotSubmitted(row.assessment.id)}
+                          >
+                            Not submitted
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
 
       {selectedAssessmentId && (
         <section
@@ -119,15 +147,13 @@ export const ParticipationTab: React.FC = () => {
             </button>
           </div>
 
-          <ErrorBanner
-            message={
-              notSubmittedError
-                ? getErrorMessage(notSubmittedError, 'Unable to load student list.')
-                : null
-            }
-          />
-
-          {isLoadingNotSubmitted ? (
+          {notSubmittedError ? (
+            <div className="p-4">
+              <ErrorBanner
+                message={getErrorMessage(notSubmittedError, 'Unable to load student list.')}
+              />
+            </div>
+          ) : isLoadingNotSubmitted ? (
             <div className="p-6 text-center text-xs text-gray-600">Loading students...</div>
           ) : notSubmittedStudents.length === 0 ? (
             <div className="p-6 text-center text-xs text-gray-600">
@@ -172,7 +198,7 @@ export const ParticipationTab: React.FC = () => {
                 </table>
               </div>
               <ListPager
-                meta={notSubmittedResult?.meta}
+                meta={notSubmittedMeta}
                 shown={notSubmittedStudents.length}
                 noun="students"
                 onPageChange={setNotSubmittedPage}

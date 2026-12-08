@@ -70,4 +70,35 @@ describe('PostAnnouncementDialog', () => {
     expect(titleInput).toHaveValue('Final update');
     expect(bodyInput).toHaveValue('Grades are posted.');
   });
+
+  it('AC-011-US3-05 refuses a 201-character title and 5,001-character message without truncating and disables Post', () => {
+    renderWithProviders(
+      <PostAnnouncementDialog open classId="class-1" onClose={vi.fn()} />,
+    );
+
+    const titleInput = screen.getByLabelText('Title');
+    const bodyInput = screen.getByLabelText('Message');
+    const postButton = screen.getByRole('button', { name: 'Post' });
+
+    const longTitle = 'A'.repeat(201);
+    fireEvent.change(titleInput, { target: { value: longTitle } });
+    fireEvent.change(bodyInput, { target: { value: 'Valid body text' } });
+
+    expect(titleInput).toHaveValue(longTitle);
+    expect(titleInput).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText('201 / 200')).toBeInTheDocument();
+    expect(screen.getByText('Title must be 200 characters or fewer.')).toBeInTheDocument();
+    expect(postButton).toBeDisabled();
+
+    const longBody = 'B'.repeat(5001);
+    fireEvent.change(titleInput, { target: { value: 'Valid title' } });
+    fireEvent.change(bodyInput, { target: { value: longBody } });
+
+    expect(bodyInput).toHaveValue(longBody);
+    expect(bodyInput).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText('5,001 / 5,000')).toBeInTheDocument();
+    expect(screen.getByText('Message must be 5,000 characters or fewer.')).toBeInTheDocument();
+    expect(postButton).toBeDisabled();
+    expect(mutateAsync).not.toHaveBeenCalled();
+  });
 });

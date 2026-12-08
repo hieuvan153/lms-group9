@@ -168,4 +168,48 @@ describe('ParticipationTab', () => {
     fireEvent.click(within(row2).getByRole('button', { name: 'Not submitted' }));
     expect(within(panel).getByText('Everyone has submitted.')).toBeInTheDocument();
   });
+
+  it('AC-011-US5-01 AC-011-US5-02 hides empty states when participation or Not submitted fails to load', () => {
+    vi.mocked(useParticipation).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: new Error('Load failed'),
+    } as never);
+
+    const { unmount } = renderTab();
+    expect(screen.getByRole('alert')).toHaveTextContent('Load failed');
+    expect(screen.queryByText('No published assessment yet.')).not.toBeInTheDocument();
+    unmount();
+
+    vi.mocked(useParticipation).mockReturnValue({
+      data: [
+        {
+          assessment: {
+            id: 'as-1',
+            title: 'Week 3 quiz',
+            kind: 'practice',
+            openAt: '2026-12-06T02:00:00.000Z',
+            closeAt: '2026-12-14T23:59:00.000Z',
+          },
+          activeStudents: 4,
+          submitted: 2,
+          inProgress: 1,
+          notSubmitted: 1,
+        },
+      ],
+      isLoading: false,
+      error: null,
+    } as never);
+    vi.mocked(useNotSubmitted).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: new Error('Not allowed.'),
+    } as never);
+
+    renderTab();
+    fireEvent.click(screen.getByRole('button', { name: 'Not submitted' }));
+    const panel = screen.getByRole('region', { name: 'Not submitted students' });
+    expect(within(panel).getByRole('alert')).toHaveTextContent('Not allowed.');
+    expect(within(panel).queryByText('Everyone has submitted.')).not.toBeInTheDocument();
+  });
 });

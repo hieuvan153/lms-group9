@@ -40,7 +40,7 @@ export const AnnouncementsTab: React.FC = () => {
         message={error ? getErrorMessage(error, 'Unable to load announcements.') : null}
       />
 
-      {isLoading ? (
+      {error && !result ? null : isLoading ? (
         <div className="bg-white rounded-2xl border border-[#EBE8E3] p-8 text-center text-xs text-gray-600 shadow-xs">
           Loading announcements...
         </div>

@@ -98,4 +98,16 @@ describe('AnnouncementsTab', () => {
     expect(screen.getByText(/Line 1/)).toBeInTheDocument();
     expect(screen.getByText('Lecturer One')).toBeInTheDocument();
   });
+
+  it('AC-011-US3-02 shows ErrorBanner without "No announcements yet." when loading fails', () => {
+    vi.mocked(useAnnouncements).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: new Error('Unable to reach server'),
+    } as never);
+
+    renderTab(baseClass);
+    expect(screen.getByRole('alert')).toHaveTextContent('Unable to reach server');
+    expect(screen.queryByText('No announcements yet.')).not.toBeInTheDocument();
+  });
 });

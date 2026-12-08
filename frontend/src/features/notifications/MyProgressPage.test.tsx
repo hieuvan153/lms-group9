@@ -154,4 +154,16 @@ describe('MyProgressPage', () => {
     expect(cells[cells.length - 1]).toHaveTextContent('');
     expect(within(openRow).queryByText(/\//)).not.toBeInTheDocument();
   });
+
+  it('AC-011-US4-01 shows ErrorBanner without "You are not enrolled in a class." when loading fails', () => {
+    vi.mocked(useMyProgress).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: new Error('Progress failed'),
+    } as never);
+
+    renderWithProviders(<MyProgressPage />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Progress failed');
+    expect(screen.queryByText('You are not enrolled in a class.')).not.toBeInTheDocument();
+  });
 });

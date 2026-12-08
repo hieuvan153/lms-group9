@@ -81,4 +81,46 @@ describe('NotificationsPage', () => {
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith('n-1'));
     expect(await screen.findByText('Announcements target')).toBeInTheDocument();
   });
+
+  it('AC-011-US1-09 shows ErrorBanner without "No notifications." when loading fails', () => {
+    vi.mocked(useNotifications).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: new Error('Server unavailable'),
+    } as never);
+
+    renderWithProviders(<NotificationsPage />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Server unavailable');
+    expect(screen.queryByText('No notifications.')).not.toBeInTheDocument();
+  });
+
+  it('AC-011-US1-08 steps back to the previous page when Unread only empties the current page while meta.total > 0', async () => {
+    vi.mocked(useNotifications).mockImplementation((page) => {
+      if (page === 1) {
+        return {
+          data: {
+            data: [unreadAnnouncement],
+            meta: { total: 21, page: 1, limit: 20 },
+          },
+          isLoading: false,
+          error: null,
+        } as never;
+      }
+      return {
+        data: {
+          data: [],
+          meta: { total: 20, page: 2, limit: 20 },
+        },
+        isLoading: false,
+        error: null,
+      } as never;
+    });
+
+    renderWithProviders(<NotificationsPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    await waitFor(() => {
+      expect(vi.mocked(useNotifications)).toHaveBeenLastCalledWith(1, false);
+    });
+  });
 });

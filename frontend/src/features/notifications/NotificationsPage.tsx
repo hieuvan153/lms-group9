@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ErrorBanner } from '../../shared/ui/FormField';
 import { PageHeader } from '../../shared/ui/PageHeader';
@@ -17,6 +17,14 @@ export const NotificationsPage: React.FC = () => {
   const markRead = useMarkRead();
 
   const notifications = result?.data ?? [];
+  const meta = result?.meta;
+
+  useEffect(() => {
+    if (!isLoading && !error && notifications.length === 0 && meta && meta.total > 0 && page > 1) {
+      const lastPage = Math.max(1, Math.ceil(meta.total / Math.max(meta.limit || 20, 1)));
+      setPage(Math.min(page - 1, lastPage));
+    }
+  }, [isLoading, error, notifications.length, meta, page]);
 
   const handleToggleUnread = (checked: boolean) => {
     setUnreadOnly(checked);
@@ -76,80 +84,82 @@ export const NotificationsPage: React.FC = () => {
 
       <ErrorBanner message={error ? getErrorMessage(error, 'Unable to load notifications.') : actionError} />
 
-      <div className="bg-white rounded-2xl border border-[#EBE8E3] shadow-xs overflow-hidden">
-        {isLoading ? (
-          <div className="p-8 text-center text-xs text-gray-600">Loading notifications...</div>
-        ) : notifications.length === 0 ? (
-          <div className="p-8 text-center text-xs text-gray-600">No notifications.</div>
-        ) : (
-          <>
-            <ul className="divide-y divide-[#F0EDE9] m-0 p-0 list-none">
-              {notifications.map((notification) => {
-                const { text, to } = describe(notification);
-                const isUnread = notification.readAt === null;
-                const isInteractive = isUnread || to !== null;
+      {error && !result ? null : (
+        <div className="bg-white rounded-2xl border border-[#EBE8E3] shadow-xs overflow-hidden">
+          {isLoading ? (
+            <div className="p-8 text-center text-xs text-gray-600">Loading notifications...</div>
+          ) : notifications.length === 0 ? (
+            <div className="p-8 text-center text-xs text-gray-600">No notifications.</div>
+          ) : (
+            <>
+              <ul className="divide-y divide-[#F0EDE9] m-0 p-0 list-none">
+                {notifications.map((notification) => {
+                  const { text, to } = describe(notification);
+                  const isUnread = notification.readAt === null;
+                  const isInteractive = isUnread || to !== null;
 
-                return (
-                  <li
-                    key={notification.id}
-                    className={`px-5 py-4 flex flex-wrap items-center justify-between gap-3 transition-colors ${
-                      isUnread ? 'bg-[#FDF6F7]/80' : 'hover:bg-[#FAF9F7]'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      disabled={!isInteractive}
-                      onClick={() => void handleOpenTarget(notification, to)}
-                      className={`text-left flex-1 min-w-[200px] bg-transparent border-0 p-0 ${
-                        isInteractive ? 'cursor-pointer' : 'cursor-default'
+                  return (
+                    <li
+                      key={notification.id}
+                      className={`px-5 py-4 flex flex-wrap items-center justify-between gap-3 transition-colors ${
+                        isUnread ? 'bg-[#FDF6F7]/80' : 'hover:bg-[#FAF9F7]'
                       }`}
                     >
-                      <div className="flex items-center gap-2">
-                        {isUnread && (
-                          <span
-                            className="w-2 h-2 rounded-full bg-[#79152E] shrink-0"
-                            aria-label="Unread"
-                          />
-                        )}
-                        <span
-                          className={`text-xs sm:text-sm ${
-                            isUnread ? 'font-bold text-gray-900' : 'font-normal text-gray-700'
-                          }`}
-                        >
-                          {text}
-                        </span>
-                      </div>
-                      <div className="text-xs text-gray-600 mt-1">
-                        {notification.classCode ? `${notification.classCode} · ` : ''}
-                        {formatDateTime(notification.createdAt)}
-                      </div>
-                    </button>
-
-                    {isUnread ? (
                       <button
                         type="button"
-                        disabled={markRead.isPending}
-                        onClick={() => void handleMarkRead(notification)}
-                        className="btn-secondary !py-1.5 !px-3 !text-xs"
+                        disabled={!isInteractive}
+                        onClick={() => void handleOpenTarget(notification, to)}
+                        className={`text-left flex-1 min-w-[200px] bg-transparent border-0 p-0 ${
+                          isInteractive ? 'cursor-pointer' : 'cursor-default'
+                        }`}
                       >
-                        Mark as read
+                        <div className="flex items-center gap-2">
+                          {isUnread && (
+                            <span
+                              className="w-2 h-2 rounded-full bg-[#79152E] shrink-0"
+                              aria-label="Unread"
+                            />
+                          )}
+                          <span
+                            className={`text-xs sm:text-sm ${
+                              isUnread ? 'font-bold text-gray-900' : 'font-normal text-gray-700'
+                            }`}
+                          >
+                            {text}
+                          </span>
+                        </div>
+                        <div className="text-xs text-gray-600 mt-1">
+                          {notification.classCode ? `${notification.classCode} · ` : ''}
+                          {formatDateTime(notification.createdAt)}
+                        </div>
                       </button>
-                    ) : (
-                      <span className="text-xs text-gray-500">Read</span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-            <ListPager
-              meta={result?.meta}
-              shown={notifications.length}
-              noun="notifications"
-              onPageChange={setPage}
-            />
-          </>
-        )}
-      </div>
+
+                      {isUnread ? (
+                        <button
+                          type="button"
+                          disabled={markRead.isPending}
+                          onClick={() => void handleMarkRead(notification)}
+                          className="btn-secondary !py-1.5 !px-3 !text-xs"
+                        >
+                          Mark as read
+                        </button>
+                      ) : (
+                        <span className="text-xs text-gray-500">Read</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              <ListPager
+                meta={meta}
+                shown={notifications.length}
+                noun="notifications"
+                onPageChange={setPage}
+              />
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 };

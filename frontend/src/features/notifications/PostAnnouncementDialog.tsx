@@ -31,8 +31,14 @@ export const PostAnnouncementDialog: React.FC<PostAnnouncementDialogProps> = ({
 
   const trimmedTitle = title.trim();
   const trimmedBody = body.trim();
+  const titleTooLong = trimmedTitle.length > MAX_TITLE_LENGTH;
+  const bodyTooLong = trimmedBody.length > MAX_BODY_LENGTH;
   const canSubmit =
-    !postAnnouncement.isPending && trimmedTitle.length > 0 && trimmedBody.length > 0;
+    !postAnnouncement.isPending &&
+    trimmedTitle.length > 0 &&
+    trimmedBody.length > 0 &&
+    !titleTooLong &&
+    !bodyTooLong;
 
   const handleClose = () => {
     if (postAnnouncement.isPending) {
@@ -81,12 +87,17 @@ export const PostAnnouncementDialog: React.FC<PostAnnouncementDialogProps> = ({
           <input
             type="text"
             value={title}
-            maxLength={MAX_TITLE_LENGTH}
+            aria-invalid={titleTooLong || undefined}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Announcement headline"
-            className="w-full"
+            className={`w-full ${titleTooLong ? '!border-[#BE123C]' : ''}`}
           />
         </FormField>
+        {titleTooLong && (
+          <div role="alert" className="-mt-2.5 mb-3 text-[11px] font-medium text-[#BE123C]">
+            Title must be 200 characters or fewer.
+          </div>
+        )}
 
         <FormField
           label="Message"
@@ -95,12 +106,17 @@ export const PostAnnouncementDialog: React.FC<PostAnnouncementDialogProps> = ({
           <textarea
             rows={5}
             value={body}
-            maxLength={MAX_BODY_LENGTH}
+            aria-invalid={bodyTooLong || undefined}
             onChange={(e) => setBody(e.target.value)}
             placeholder="Write the message for all active students in this class."
-            className="w-full"
+            className={`w-full ${bodyTooLong ? '!border-[#BE123C]' : ''}`}
           />
         </FormField>
+        {bodyTooLong && (
+          <div role="alert" className="-mt-2.5 mb-3 text-[11px] font-medium text-[#BE123C]">
+            Message must be 5,000 characters or fewer.
+          </div>
+        )}
 
         <DialogActions
           onCancel={handleClose}

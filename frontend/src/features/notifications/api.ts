@@ -216,6 +216,12 @@ export function useNotSubmitted(assessmentId: string | null, page: number) {
         `/assessments/${assessmentId}/participation/not-submitted?${params.toString()}`,
       );
     },
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) => {
+      const prevKey = previousQuery?.queryKey;
+      if (Array.isArray(prevKey) && prevKey[2] === (assessmentId ?? '')) {
+        return previousData;
+      }
+      return undefined;
+    },
   });
 }

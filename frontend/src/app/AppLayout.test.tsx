@@ -68,6 +68,8 @@ function renderAt(route: string): void {
         <Route path="/question-banks/:bankId" element={<div>Bank page</div>} />
         <Route path="/change-password" element={<LocationProbe />} />
         <Route path="/classes/:classId/roster" element={<div>Roster page</div>} />
+        <Route path="/classes/:classId/announcements" element={<div>Announcements page</div>} />
+        <Route path="/classes/:classId/participation" element={<div>Participation page</div>} />
         <Route path="/assessments/:assessmentId/edit" element={<div>Editor page</div>} />
         <Route path="/my-progress" element={<div>My progress page</div>} />
         <Route path="/notifications" element={<div>Notifications page</div>} />
@@ -371,5 +373,47 @@ describe('AppLayout header breadcrumb', () => {
     expect(await screen.findByText('Class list')).toBeInTheDocument();
     expect(within(sidebar).queryByRole('link', { name: 'My progress' })).not.toBeInTheDocument();
     expect(within(sidebar).getByRole('link', { name: 'Notifications' })).toHaveAttribute('href', '/notifications');
+  });
+
+  it('AC-011-US5-04 View as Student on /classes/c1/participation goes to /classes/c1/materials', async () => {
+    window.localStorage.setItem('lms.roleView', 'LECTURER');
+    answerGet({ '/auth/me': user(['ADMIN', 'LECTURER', 'STUDENT']), '/classes/c1': classA });
+    renderAt('/classes/c1/participation');
+
+    expect(await screen.findByText('Participation page')).toBeInTheDocument();
+    await screen.findByText('Test User');
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'View as' })).toHaveValue('LECTURER'));
+    fireEvent.change(screen.getByRole('combobox', { name: 'View as' }), {
+      target: { value: 'STUDENT' },
+    });
+    expect(await screen.findByText('Materials page')).toBeInTheDocument();
+  });
+
+  it('AC-011-US3-06 View as Admin on /classes/c1/announcements goes to /classes/c1/roster', async () => {
+    window.localStorage.setItem('lms.roleView', 'LECTURER');
+    answerGet({ '/auth/me': user(['ADMIN', 'LECTURER']), '/classes/c1': classA });
+    renderAt('/classes/c1/announcements');
+
+    expect(await screen.findByText('Announcements page')).toBeInTheDocument();
+    await screen.findByText('Test User');
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'View as' })).toHaveValue('LECTURER'));
+    fireEvent.change(screen.getByRole('combobox', { name: 'View as' }), {
+      target: { value: 'ADMIN' },
+    });
+    expect(await screen.findByText('Roster page')).toBeInTheDocument();
+  });
+
+  it('AC-011-US5-04 View as Admin on /classes/c1/participation goes to /classes/c1/roster', async () => {
+    window.localStorage.setItem('lms.roleView', 'LECTURER');
+    answerGet({ '/auth/me': user(['ADMIN', 'LECTURER']), '/classes/c1': classA });
+    renderAt('/classes/c1/participation');
+
+    expect(await screen.findByText('Participation page')).toBeInTheDocument();
+    await screen.findByText('Test User');
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'View as' })).toHaveValue('LECTURER'));
+    fireEvent.change(screen.getByRole('combobox', { name: 'View as' }), {
+      target: { value: 'ADMIN' },
+    });
+    expect(await screen.findByText('Roster page')).toBeInTheDocument();
   });
 });
