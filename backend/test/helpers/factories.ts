@@ -638,6 +638,13 @@ const GRADING_KEYS: Record<question_type, GradingKey> = {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** The option texts of a version: the usual list of the type, or `count` generic ones. */
+function gradingOptionTexts(type: question_type, count?: number): string[] {
+  const usual = GRADING_OPTIONS[type] ?? [];
+  if (count === undefined || usual.length === 0) return usual;
+  return Array.from({ length: count }, (_, index) => `Option ${index + 1}`);
+}
+
 async function addGradingVersion(
   db: Db,
   options: {
@@ -647,6 +654,8 @@ async function addGradingVersion(
     key: GradingKey;
     authorId: string;
     reviewerId: string;
+    /** Another number of options than the type's usual list (feature 010). */
+    optionCount?: number;
   },
 ) {
   const { key } = options;
@@ -661,7 +670,7 @@ async function addGradingVersion(
       normalize_whitespace: 'accepted' in key ? key.normalizeWhitespace : undefined,
       created_by: options.authorId,
       question_options: {
-        create: (GRADING_OPTIONS[options.type] ?? []).map((content, index) => ({
+        create: gradingOptionTexts(options.type, options.optionCount).map((content, index) => ({
           position: index + 1,
           content,
           is_correct: correct.has(index + 1),
@@ -1060,4 +1069,85 @@ export async function createNotification(
     UPDATE notifications SET read_at = greatest(${options.readAt}::timestamptz, created_at)
      WHERE id = ${notification.id}::uuid`;
   return db.notifications.findUniqueOrThrow({ where: { id: notification.id } });
+}
+
+/*
+ * Feature 010: review requests and further versions of a question, built by direct inserts.
+ */
+
+/**
+ * Inserts an open review request of the attempt (`assessmentItemId` omitted = the whole result).
+ * The attempt must be submitted with a published result version (rule
+ * `review_requests_published_result`). `assignedTo` defaults to the current responsible
+ * lecturer of the attempt's class, as the service sets it.
+ */
+export async function createReviewRequest(
+  db: Db,
+  options: {
+    attemptId: string;
+    assessmentItemId?: string;
+    reason?: string;
+    assignedTo?: string | null;
+  },
+) {
+  let assignedTo = options.assignedTo;
+  if (assignedTo === undefined) {
+    const attempt = await db.attempts.findUniqueOrThrow({
+      where: { id: options.attemptId },
+      select: { assessments: { select: { class_id: true } } },
+    });
+    const responsible = await db.teaching_assignments.findFirst({
+      where: {
+        class_id: attempt.assessments.class_id,
+        teaching_role: 'responsible',
+        valid_to: null,
+      },
+      select: { lecturer_id: true },
+    });
+    assignedTo = responsible?.lecturer_id ?? null;
+  }
+  return db.review_requests.create({
+    data: {
+      attempt_id: options.attemptId,
+      assessment_item_id: options.assessmentItemId,
+      reason: options.reason ?? 'Please check my answer.',
+      assigned_to: assignedTo,
+    },
+  });
+}
+
+/**
+ * Inserts the next `version_no` of an existing question as a draft and approves it, the earlier
+ * versions staying `approved` (unlike `newerKey` of `createGradingAssessment`, which retires
+ * version 1). The version has the type of version 1 and the key of `key`; `type` gives it
+ * another type and `options` another number of options than the usual list of the type. Both
+ * are inserted directly, without the checks of the API of feature 005, for the cases
+ * `regrade_version_mismatch` of feature 010.
+ */
+export async function createQuestionVersionOf(
+  db: Db,
+  options: {
+    questionId: string;
+    authorId: string;
+    approvedBy: string;
+    key: GradingKey;
+    type?: question_type;
+    options?: number;
+  },
+) {
+  const versions = await db.question_versions.findMany({
+    where: { question_id: options.questionId },
+    orderBy: { version_no: 'asc' },
+    select: { version_no: true, question_type: true },
+  });
+  if (versions.length === 0) throw new Error('The question has no version yet.');
+  return addGradingVersion(db, {
+    questionId: options.questionId,
+    versionNo: versions[versions.length - 1].version_no + 1,
+    type: options.type ?? versions[0].question_type,
+    key: options.key,
+    authorId: options.authorId,
+    reviewerId: options.approvedBy,
+    optionCount: options.options,
+  });
 }

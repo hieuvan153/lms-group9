@@ -9,7 +9,12 @@
     { "email": "l3@lms.test", "name": "Lecturer Three", "role": "LECTURER", "staffCode": "GV003" },
     { "email": "s1@lms.test", "name": "Student One", "role": "STUDENT", "studentCode": "20260001" },
     { "email": "s2@lms.test", "name": "Student Two", "role": "STUDENT", "studentCode": "20260002" },
-    { "email": "s3@lms.test", "name": "Student Three", "role": "STUDENT", "studentCode": "20260003" }
+    {
+      "email": "s3@lms.test",
+      "name": "Student Three",
+      "role": "STUDENT",
+      "studentCode": "20260003"
+    }
   ],
   "departmentLeader": "l3@lms.test",
   "intakeYear": 2026,
@@ -111,7 +116,14 @@
       "acceptedAnswers": ["scrum", "stand-up", "standup"],
       "caseSensitive": false,
       "normalizeWhitespace": true,
-      "reviewer": "l1@lms.test"
+      "reviewer": "l1@lms.test",
+      "furtherVersions": [
+        {
+          "author": "l2@lms.test",
+          "acceptedAnswers": ["scrum", "stand-up", "standup", "stand up"],
+          "reviewer": "l1@lms.test"
+        }
+      ]
     },
     {
       "key": "Q4",

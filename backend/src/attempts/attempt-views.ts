@@ -177,16 +177,37 @@ export interface MyAttempt {
   finalized_at: Date | null;
 }
 
+/** The window of an extra-attempt exception: both ends, or neither. */
+export interface MakeupWindow {
+  effective_from: Date | null;
+  effective_until: Date | null;
+}
+
+/**
+ * The end of the make-up window that contains `now`, the latest if several do, else null
+ * (feature 010, T065; the database accepts a start only inside such a window, rule R7).
+ */
+export function makeupUntil(windows: readonly MakeupWindow[], now: Date): Date | null {
+  const ends = windows
+    .filter(
+      ({ effective_from, effective_until }) =>
+        effective_from && effective_until && effective_from <= now && now < effective_until,
+    )
+    .map(({ effective_until }) => effective_until!);
+  return ends.length ? new Date(Math.max(...ends.map((end) => end.getTime()))) : null;
+}
+
 /**
  * StudentAssessment (plan.md D13): allowed = the limit + the extra-attempt exceptions of the
  * caller; used = every attempt ever started; left never below 0; the state by `now`, the
- * database time.
+ * database time, and `open` while the caller's make-up window contains `now` (`makeupUntil`).
  */
 export function toStudentAssessment(
   row: StudentAssessmentRow,
   attempts: readonly MyAttempt[],
   extraAttempts: number,
   now: Date,
+  makeupEnd: Date | null = null,
 ) {
   const attemptsAllowed = row.max_attempts + extraAttempts;
   const inProgress = attempts.find((attempt) => attempt.status === 'in_progress');
@@ -196,8 +217,9 @@ export function toStudentAssessment(
       (a, b) =>
         b.finalized_at!.getTime() - a.finalized_at!.getTime() || b.attempt_no - a.attempt_no,
     );
-  const state =
-    row.open_at && now < row.open_at
+  const state = makeupEnd
+    ? 'open'
+    : row.open_at && now < row.open_at
       ? 'upcoming'
       : row.close_at && now >= row.close_at
         ? 'closed'
@@ -221,6 +243,7 @@ export function toStudentAssessment(
     attemptsUsed: attempts.length,
     attemptsLeft: Math.max(0, attemptsAllowed - attempts.length),
     state,
+    makeupUntil: makeupEnd,
     inProgressAttempt: inProgress
       ? { id: inProgress.id, attemptNo: inProgress.attempt_no, deadlineAt: inProgress.deadline_at }
       : null,

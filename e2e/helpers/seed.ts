@@ -41,6 +41,14 @@ export const questions = {
 } as const;
 
 /**
+ * Later versions of the seed questions (feature 010, data-model.md section 8). Q3 has an approved
+ * version 2 that also accepts "stand up"; AS1 and AS3 keep delivering version 1.
+ */
+export const questionVersions = {
+  q3Corrected: { versionNo: 2, acceptedAnswers: ['scrum', 'stand-up', 'standup', 'stand up'] },
+} as const;
+
+/**
  * Seed assessments of class SE101-A (feature 006, data-model.md section 6): AS1 published
  * (Q1 2 marks, Q2 1, Q3 2), AS2 a draft midterm (Q1 5 marks, Q2 5; no times, no window).
  * AS3 (feature 009, data-model.md section 7) is published and closed, with Q1 4 marks, Q2 3 and

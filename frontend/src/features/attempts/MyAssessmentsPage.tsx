@@ -269,6 +269,11 @@ export const MyAssessmentsPage: React.FC = () => {
                             >
                               {ASSESSMENT_STATE_LABELS[assessment.state]}
                             </span>
+                            {assessment.makeupUntil && (
+                              <span className="inline-flex items-center rounded-full bg-[#E3ECF7] px-2.5 py-0.5 text-xs font-semibold text-[#1F4B7A] tabular-nums">
+                                Make-up attempt until {formatDateTime(assessment.makeupUntil)}
+                              </span>
+                            )}
                           </div>
 
                           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#4B5563]">

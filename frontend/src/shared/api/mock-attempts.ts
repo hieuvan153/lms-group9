@@ -170,7 +170,9 @@ let mockAssessments: StudentAssessment[] = [
     attemptsAllowed: 3,
     attemptsUsed: 1,
     attemptsLeft: 2,
-    state: 'closed',
+    state: 'open',
+    // A make-up window of feature 010: the assessment has closed, the student may still start.
+    makeupUntil: hours(24),
     inProgressAttempt: null,
     lastAttempt: {
       id: 'att-closed-1',

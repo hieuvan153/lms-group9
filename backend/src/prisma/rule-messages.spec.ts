@@ -108,6 +108,49 @@ describe('BP1 rule messages', () => {
     expect(RULE_MESSAGES[ruleId]).toBe(message);
   });
 
+  it.each([
+    ['uq_review_requests_open', 'A review request for this result or question is already open.'],
+    [
+      'review_requests_published_result',
+      'A review can be requested only for a submitted attempt whose result is published.',
+    ],
+    ['review_requests_item_in_assessment', 'The question does not belong to this assessment.'],
+    ['review_requests_final', 'This review request has already been decided.'],
+    [
+      'result_item_marks_valid',
+      'A mark must belong to a question of this assessment and cannot be higher than its maximum.',
+    ],
+    ['uq_results_version', 'The result was changed at the same moment. Reload and try again.'],
+    [
+      'regrade_decisions_versions',
+      'The corrected version must be an approved version of the same question.',
+    ],
+    ['ck_regrade_decisions_versions', 'This version is already used for marking.'],
+    [
+      'regrade_decisions_from_version',
+      'Another regrading of this question was recorded at the same moment. Reload and try again.',
+    ],
+    [
+      'exception_attempts_state',
+      'The exception cannot be applied to the attempt in its present state.',
+    ],
+    ['exception_attempts_match', 'The attempt does not belong to this student and assessment.'],
+    ['ck_assessment_exceptions_period', 'The end of the time window must be after its start.'],
+    ['result_changed', 'The result was changed. Reload the page.'],
+    [
+      'concurrent_change',
+      'Another change was saved at the same moment. Reload the page and try again.',
+    ],
+  ])('has the message of plan.md for the rule of feature 010 %s', (ruleId, message) => {
+    expect(RULE_MESSAGES[ruleId]).toBe(message);
+  });
+
+  it('keeps the message that feature 007 gave attempts_answers_released', () => {
+    expect(RULE_MESSAGES.attempts_answers_released).toBe(
+      'The answers of this assessment have been released; it can no longer be taken.',
+    );
+  });
+
   it('gives the same archive advice regardless of what refers to a course', () => {
     const message = 'The course is in use and cannot be deleted. Archive it instead.';
     expect(RULE_MESSAGES.classes_course_id_fkey).toBe(message);

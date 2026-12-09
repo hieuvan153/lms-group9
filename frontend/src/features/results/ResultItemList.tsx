@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatMarks, marksOf, type ResultItem, type ResultLevel } from './api';
+import { formatMarks, keyOf, marksOf, type ResultItem, type ResultLevel } from './api';
 
 interface ResultItemListProps {
   items: ResultItem[];
@@ -136,22 +136,4 @@ function isCorrect(item: ResultItem, position: number): boolean {
     return item.correctPositions.includes(position);
   }
   return item.correctPosition === position;
-}
-
-/** The text after "Correct answer:": the correct option or options, or the accepted answers. */
-function keyOf(item: ResultItem): string {
-  const options = item.options ?? [];
-  const contentAt = (position: number) =>
-    options.find((option) => option.position === position)?.content;
-  const positions =
-    item.correctPositions !== undefined && item.correctPositions.length > 0
-      ? item.correctPositions
-      : item.correctPosition != null
-        ? [item.correctPosition]
-        : [];
-  const chosen = positions.map(contentAt).filter((text): text is string => text !== undefined);
-  if (chosen.length > 0) {
-    return chosen.join(', ');
-  }
-  return (item.acceptedAnswers ?? []).join(', ');
 }

@@ -94,10 +94,16 @@ export async function upsertResponse(
  * that state only then, by the same statement time), `submitted` before. Undefined when the
  * attempt was no longer in progress, or was cancelled with its assessment. Lock the attempt
  * before its assessment, so a cancellation committed during an attempt-lock wait is observed.
+ *
+ * With `automatic` (the exam screen's timer, feature 010 plan.md D8) the same statement
+ * finalizes the locked attempt only when its deadline has been reached, or cancels it with its
+ * assessment: a deadline that a time extension moved ahead leaves the attempt in progress and
+ * the statement returns nothing.
  */
 export async function finalizeAttempt(
   db: Db,
   attemptId: string,
+  { automatic = false }: { automatic?: boolean } = {},
 ): Promise<FinalizedAttempt | undefined> {
   const [row] = await db.$queryRaw<FinalizedAttempt[]>`
     WITH locked_attempt AS MATERIALIZED (
@@ -113,6 +119,8 @@ export async function finalizeAttempt(
                              ELSE 'submitted' END::attempt_status
           FROM locked_attempt l CROSS JOIN locked_assessment a
          WHERE t.id = l.id AND t.status = 'in_progress'
+           AND (${automatic ? 1 : 0}::int = 0 OR a.status = 'cancelled'
+                OR statement_timestamp() >= t.deadline_at)
         RETURNING t.id, t.enrollment_id, t.assessment_id, t.attempt_no, t.status, t.finalized_at)
     SELECT * FROM finalized WHERE status IN ('submitted', 'auto_submitted')`;
   return row;

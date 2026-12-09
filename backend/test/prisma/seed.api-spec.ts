@@ -205,7 +205,9 @@ describe('Sprint 1 and 2 seed', () => {
       orderBy: { id: 'asc' },
       include: {
         users: true,
+        // Version 1 only: Q3 has a second approved version since feature 010 (see its own test).
         question_versions: {
+          where: { version_no: 1 },
           include: {
             question_options: { orderBy: { position: 'asc' } },
             question_accepted_answers: { orderBy: { id: 'asc' } },
@@ -551,5 +553,65 @@ describe('Sprint 1 and 2 seed', () => {
     await expect(
       prisma.notification_events.count({ where: { entity_id: { in: seeded } } }),
     ).resolves.toBe(0);
+  });
+  it('loads Q3 version 2, approved with four accepted answers, and AS1 and AS3 still deliver version 1 (010 T003)', async () => {
+    const question = await prisma.questions.findFirstOrThrow({
+      where: {
+        question_banks: { name: 'SE101 question bank' },
+        question_versions: {
+          some: { prompt: { startsWith: 'The Scrum event held every working day' } },
+        },
+      },
+      include: {
+        users: true,
+        question_versions: {
+          orderBy: { version_no: 'asc' },
+          include: {
+            question_accepted_answers: { orderBy: { id: 'asc' } },
+            question_options: true,
+            users_question_versions_created_byTousers: true,
+            users_question_versions_reviewed_byTousers: true,
+          },
+        },
+      },
+    });
+    expect(question.question_versions.map((version) => version.version_no)).toEqual([1, 2]);
+    const [first, second] = question.question_versions;
+    expect(first).toMatchObject({ status: 'approved', question_type: 'fill_blank' });
+    expect(first.question_accepted_answers.map((answer) => answer.answer_text)).toEqual([
+      'scrum',
+      'stand-up',
+      'standup',
+    ]);
+    expect(second).toMatchObject({
+      status: 'approved',
+      question_type: 'fill_blank',
+      prompt: first.prompt,
+      case_sensitive: false,
+      normalize_whitespace: true,
+      users_question_versions_created_byTousers: { email: 'l2@lms.test' },
+      users_question_versions_reviewed_byTousers: { email: 'l1@lms.test' },
+    });
+    expect(second.reviewed_at).toBeInstanceOf(Date);
+    expect(second.question_options).toEqual([]);
+    expect(second.question_accepted_answers.map((answer) => answer.answer_text).sort()).toEqual(
+      ['scrum', 'stand up', 'stand-up', 'standup'].sort(),
+    );
+
+    // The assessments of the seed keep delivering version 1 (assessment_items are frozen).
+    const items = await prisma.assessment_items.findMany({
+      where: {
+        question_id: question.id,
+        assessments: { title: { in: ['Week 3 quiz', 'Week 2 test'] } },
+      },
+      include: { assessments: true, question_versions: true },
+    });
+    expect(
+      items.map((item) => [item.assessments.title, item.question_versions.version_no]).sort(),
+    ).toEqual([
+      ['Week 2 test', 1],
+      ['Week 3 quiz', 1],
+    ]);
+    for (const item of items) expect(item.question_version_id).toBe(first.id);
   });
 });
