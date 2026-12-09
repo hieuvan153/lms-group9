@@ -6,6 +6,7 @@ import type {
   bank_permission,
   class_status,
   enrollment_status,
+  notification_event_type,
   question_type,
   score_policy,
   teaching_role,
@@ -845,4 +846,63 @@ export async function createFinalizedAttempt(
     status: options.status,
   });
   return { attempt, assessment };
+}
+
+/** Feature 011: an announcement of a class, already published (`published_at` is the database's now). */
+export function createAnnouncement(
+  db: Db,
+  options: { classId: string; authorId: string; title: string; body?: string },
+) {
+  return db.announcements.create({
+    data: {
+      class_id: options.classId,
+      author_id: options.authorId,
+      title: options.title,
+      body: options.body ?? 'Test announcement body',
+      published_at: new Date(),
+    },
+  });
+}
+
+/**
+ * Feature 011: one notification for one recipient. With `announcementId` it points to that
+ * announcement. Otherwise it points to the event row of the same `eventType`, `entityType` and
+ * `entityId`, which is inserted when none exists yet, so two recipients of one event are two calls
+ * with the same entity. `readAt` is stored as given, raised to `created_at` when it would be earlier
+ * (`ck_notifications_read`).
+ */
+export async function createNotification(
+  db: Db,
+  options: { recipientId: string; readAt?: Date } & (
+    | {
+        eventType: notification_event_type;
+        entityType: string;
+        entityId: string;
+        payload: Prisma.InputJsonObject;
+      }
+    | { announcementId: string }
+  ),
+) {
+  let source: { announcement_id: string } | { event_id: string };
+  if ('announcementId' in options) {
+    source = { announcement_id: options.announcementId };
+  } else {
+    const where = {
+      event_type: options.eventType,
+      entity_type: options.entityType,
+      entity_id: options.entityId,
+    };
+    const event =
+      (await db.notification_events.findFirst({ where, orderBy: { id: 'asc' } })) ??
+      (await db.notification_events.create({ data: { ...where, payload: options.payload } }));
+    source = { event_id: event.id };
+  }
+  const notification = await db.notifications.create({
+    data: { recipient_id: options.recipientId, ...source },
+  });
+  if (!options.readAt) return notification;
+  await db.$executeRaw`
+    UPDATE notifications SET read_at = greatest(${options.readAt}::timestamptz, created_at)
+     WHERE id = ${notification.id}::uuid`;
+  return db.notifications.findUniqueOrThrow({ where: { id: notification.id } });
 }
