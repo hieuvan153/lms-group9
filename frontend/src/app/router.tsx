@@ -29,12 +29,14 @@ import {
   classRoutes as classRoutesNotifications,
   notificationRoutes,
 } from '../features/notifications/routes';
+import { classRoutes as classRoutesResults, resultRoutes } from '../features/results/routes';
 
 const classRoutes = [
   ...classRoutesClasses,
   ...classRoutesMaterials,
   ...classRoutesAssessments,
   ...classRoutesNotifications,
+  ...classRoutesResults,
 ];
 
 export const router = createBrowserRouter([
@@ -62,6 +64,7 @@ export const router = createBrowserRouter([
                 element: <Navigate to="/classes" replace />,
               },
               ...attemptAppLayoutRoutes,
+              ...resultRoutes,
               ...notificationRoutes,
               {
                 path: 'classes',

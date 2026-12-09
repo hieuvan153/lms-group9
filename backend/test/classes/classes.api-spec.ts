@@ -206,6 +206,25 @@ describe('classes (US-1.2)', () => {
       await request(app.getHttpServer()).get(`/api/classes/${classA}`).expect(401);
     });
 
+    it('reports the teaching assignment for an Admin who teaches the class', async () => {
+      const lecturerAdmin = await createUser(prisma, {
+        roles: ['ADMIN', 'LECTURER'],
+        passwordHash,
+        grantedBy: adminId,
+      });
+      const klass = await createClass(prisma, {
+        status: 'active',
+        responsibleLecturerId: lecturerAdmin.id,
+        createdBy: adminId,
+      });
+      const member = await loginAs(app, lecturerAdmin.email, PASSWORD);
+
+      expect((await member.get(`/api/classes/${klass.id}`).expect(200)).body.data.myRole).toBe(
+        'responsible',
+      );
+      expect((await admin.get(`/api/classes/${klass.id}`).expect(200)).body.data.myRole).toBeNull();
+    });
+
     it('hides a draft class from its lecturer and shows a closed class read-only', async () => {
       const lecturer = await factoryUser(['LECTURER']);
       const student = await factoryUser(['STUDENT']);

@@ -70,12 +70,21 @@ interface SeedData {
     purpose: assessment_purpose;
     openInDays?: number;
     closeInDays?: number;
+    /** Window while the attempts below are inserted; `openInDays` and `closeInDays` apply after. */
+    sittingHours?: { open: number; close: number };
     durationMinutes?: number;
     maxAttempts: number;
     scorePolicy: score_policy;
     author: string;
     publisher?: string;
     items: { question: string; maxMark: number }[];
+  }[];
+  /** Feature 009: submitted attempts with their answers and a first, graded result version. */
+  attempts: {
+    assessment: string;
+    student: string;
+    answers: { item: number; option?: string; text?: string }[];
+    marks: number[];
   }[];
 }
 
@@ -212,7 +221,7 @@ export async function seed(prisma: PrismaClient, options: SeedOptions) {
           student_id: seedReference(userIds, enrollment.student),
           approved_by: adminId,
         })),
-        select: { id: true, status: true },
+        select: { id: true, status: true, class_id: true, student_id: true },
       });
       await tx.enrollment_status_history.createMany({
         data: enrollments.map(({ id, status }) => ({
@@ -361,8 +370,10 @@ export async function seed(prisma: PrismaClient, options: SeedOptions) {
         data: { leader_id: seedReference(userIds, data.departmentLeader) },
       });
       const day = 24 * 60 * 60 * 1000;
+      const hour = 60 * 60 * 1000;
       const inDays = (days?: number) =>
         days === undefined ? null : new Date(now.getTime() + days * day);
+      const assessmentIds = new Map<string, string>();
       for (const assessment of data.assessments) {
         const { id: assessmentId } = await tx.assessments.create({
           data: {
@@ -370,8 +381,12 @@ export async function seed(prisma: PrismaClient, options: SeedOptions) {
             title: assessment.title,
             kind: assessment.kind,
             purpose: assessment.purpose,
-            open_at: inDays(assessment.openInDays),
-            close_at: inDays(assessment.closeInDays),
+            open_at: assessment.sittingHours
+              ? new Date(now.getTime() + assessment.sittingHours.open * hour)
+              : inDays(assessment.openInDays),
+            close_at: assessment.sittingHours
+              ? new Date(now.getTime() + assessment.sittingHours.close * hour)
+              : inDays(assessment.closeInDays),
             duration_minutes: assessment.durationMinutes,
             max_attempts: assessment.maxAttempts,
             score_policy: assessment.scorePolicy,
@@ -379,6 +394,7 @@ export async function seed(prisma: PrismaClient, options: SeedOptions) {
           },
           select: { id: true },
         });
+        assessmentIds.set(assessment.title, assessmentId);
         await tx.assessment_items.createMany({
           data: assessment.items.map((item, index) => {
             const version = seedReference(questionVersions, item.question);
@@ -400,6 +416,87 @@ export async function seed(prisma: PrismaClient, options: SeedOptions) {
             },
           });
         }
+      }
+
+      // Feature 009: attempts while the window of the assessment contains the seed time
+      // (attempts_window, attempts_active_enrollment); responses while they are in progress
+      // (responses_attempt_open); results after the finalization (results_attempt_finalized),
+      // with a mark per item that sums to the total (results_marks_consistent, checked at COMMIT).
+      for (const entry of data.attempts) {
+        const assessmentId = seedReference(assessmentIds, entry.assessment);
+        const studentId = seedReference(userIds, entry.student);
+        const assessment = seedReference(
+          new Map(data.assessments.map((candidate) => [candidate.title, candidate])),
+          entry.assessment,
+        );
+        const enrollment = enrollments.find(
+          (candidate) =>
+            candidate.student_id === studentId &&
+            candidate.class_id === seedReference(classIds, assessment.classCode),
+        );
+        if (!enrollment) throw new Error(`No enrollment for the seed attempt of ${entry.student}`);
+        const items = await tx.assessment_items.findMany({
+          where: { assessment_id: assessmentId },
+          orderBy: { position: 'asc' },
+          include: { question_versions: { include: { question_options: true } } },
+        });
+        if (entry.marks.length !== items.length) {
+          throw new Error(`The seed attempt of ${entry.student} needs ${items.length} marks.`);
+        }
+        const attempt = await tx.attempts.create({
+          data: { enrollment_id: enrollment.id, assessment_id: assessmentId, attempt_no: 1 },
+          select: { id: true },
+        });
+        for (const answer of entry.answers) {
+          const item = items[answer.item - 1];
+          if (!item) throw new Error(`The seed assessment has no item ${answer.item}.`);
+          const option = answer.option
+            ? item.question_versions.question_options.find(
+                ({ content }) => content === answer.option,
+              )
+            : undefined;
+          if (answer.option && !option) {
+            throw new Error(`Item ${answer.item} has no option "${answer.option}".`);
+          }
+          await tx.responses.create({
+            data: {
+              attempt_id: attempt.id,
+              assessment_item_id: item.id,
+              selected_option_id: option?.id ?? null,
+              text_answer: answer.text ?? null,
+            },
+          });
+        }
+        await tx.attempts.update({ where: { id: attempt.id }, data: { status: 'submitted' } });
+        const result = await tx.results.create({
+          data: {
+            attempt_id: attempt.id,
+            version_no: 1,
+            status: 'graded',
+            total_marks: entry.marks.reduce((sum, mark) => sum + mark, 0),
+            basis: 'auto',
+          },
+          select: { id: true },
+        });
+        await tx.result_item_marks.createMany({
+          data: items.map((item, index) => ({
+            result_id: result.id,
+            assessment_item_id: item.id,
+            awarded_mark: entry.marks[index],
+            marking_version_id: item.question_version_id,
+          })),
+        });
+      }
+      // The window moves into the past after the attempts exist, so that the answers can be released.
+      for (const assessment of data.assessments) {
+        if (!assessment.sittingHours) continue;
+        await tx.assessments.update({
+          where: { id: seedReference(assessmentIds, assessment.title) },
+          data: {
+            open_at: inDays(assessment.openInDays),
+            close_at: inDays(assessment.closeInDays),
+          },
+        });
       }
     });
   } catch (error) {

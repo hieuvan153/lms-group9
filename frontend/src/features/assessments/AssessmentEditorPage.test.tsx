@@ -50,6 +50,26 @@ function renderEditor(detail: AssessmentDetail): void {
   );
 }
 
+/** Answers `GET /api/assessments/:id` for every assessment in `details` (the page and the linked ones). */
+function renderEditorOf(details: AssessmentDetail[], route: string, state?: unknown): void {
+  vi.mocked(http.get).mockImplementation((path: string) => {
+    const found = details.find((detail) => path === `/assessments/${detail.id}`);
+    if (found) {
+      return Promise.resolve({ data: found }) as never;
+    }
+    if (path === `/classes/${details[0].classId}`) {
+      return Promise.resolve({ data: classDetail() }) as never;
+    }
+    return new Promise(() => undefined) as never;
+  });
+  renderWithProviders(
+    <Routes>
+      <Route path="/assessments/:assessmentId/edit" element={<AssessmentEditorPage />} />
+    </Routes>,
+    { route, state },
+  );
+}
+
 async function pageLoaded(title = 'Week 4 quiz'): Promise<void> {
   await screen.findByRole('heading', { level: 1, name: title });
 }
@@ -372,5 +392,157 @@ describe('AssessmentEditorPage', () => {
       screen.getByText('This assessment is cancelled. Nothing can be changed.'),
     ).toBeInTheDocument();
     expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it.each([
+    ['a published assessment without a replacement', assessment({ status: 'published' }), true],
+    ['a draft', assessment(), false],
+    ['an approved exam', midterm({ status: 'approved' }), false],
+    ['a cancelled assessment', assessment({ status: 'cancelled' }), false],
+    [
+      'a published assessment for a supporting lecturer',
+      assessment({ status: 'published', myClassRole: 'supporting' }),
+      false,
+    ],
+    [
+      'a published assessment that already has a replacement',
+      assessment({ status: 'published', replacedByAssessmentId: 'a9' }),
+      false,
+    ],
+  ])(
+    'AC-006-US5-01 AC-006-US5-03 AC-006-US5-04 AC-006-US5-05 replace: "Replace" is rendered only on %s',
+    async (_case, detail, shown) => {
+      renderEditorOf([detail], `/assessments/${detail.id}/edit`);
+      await pageLoaded(detail.title);
+
+      if (shown) {
+        expect(screen.getByRole('button', { name: 'Replace' })).toBeInTheDocument();
+      } else {
+        expect(screen.queryByRole('button', { name: 'Replace' })).not.toBeInTheDocument();
+      }
+    },
+  );
+
+  it('AC-006-US5-01 replace: pressing "Replace" shows the consequence and sends nothing until it is confirmed', async () => {
+    const original = assessment({ status: 'published' });
+    renderEditorOf([original], '/assessments/a1/edit');
+    vi.mocked(http.post).mockResolvedValue({
+      data: {
+        assessment: assessment({
+          id: 'a5',
+          title: 'Week 4 quiz again',
+          replacesAssessmentId: 'a1',
+        }),
+        skippedItems: [],
+      },
+    });
+    await pageLoaded();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Replace' }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(
+      within(dialog).getByText(
+        'A new draft is created with the same settings and questions. The current assessment stays open until the replacement is published; it is then cancelled, together with the attempts that are in progress on it.',
+      ),
+    ).toBeInTheDocument();
+    expect(http.post).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Replace' }));
+
+    await waitFor(() => expect(http.post).toHaveBeenCalledWith('/assessments/a1/replacement'));
+  });
+
+  it('AC-006-US5-01 AC-006-US5-06 replace: after the answer the replacement opens with "Replaces: …" and the notice of the skipped questions', async () => {
+    const original = assessment({ status: 'published' });
+    const replacement = assessment({
+      id: 'a5',
+      title: 'Week 4 quiz again',
+      replacesAssessmentId: 'a1',
+    });
+    renderEditorOf([original, replacement], '/assessments/a1/edit');
+    vi.mocked(http.post).mockResolvedValue({
+      data: {
+        assessment: replacement,
+        skippedItems: [{ position: 2, topic: 'Retired normal forms', versionNo: 1 }],
+      },
+    });
+    await pageLoaded();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Replace' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Replace' }));
+
+    await screen.findByRole('heading', { level: 1, name: 'Week 4 quiz again' });
+    expect(await screen.findByText(/Replaces:/)).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Week 4 quiz' })).toHaveAttribute(
+      'href',
+      '/assessments/a1/edit',
+    );
+    expect(await screen.findByText(/Retired normal forms/)).toBeInTheDocument();
+  });
+
+  it('AC-006-US5-01 AC-006-US5-03 replace: the lines "Replaces: …" and "Replaced by: …" appear only when the ids are set', async () => {
+    const plain = assessment({ status: 'published' });
+    renderEditorOf([plain], '/assessments/a1/edit');
+    await pageLoaded();
+
+    expect(screen.queryByText(/Replaces:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Replaced by:/)).not.toBeInTheDocument();
+  });
+
+  it('AC-006-US5-03 replace: "Replaced by: …" shows the title of the replacement and opens it', async () => {
+    const original = assessment({ status: 'published', replacedByAssessmentId: 'a5' });
+    const replacement = assessment({
+      id: 'a5',
+      title: 'Week 4 quiz again',
+      replacesAssessmentId: 'a1',
+    });
+    renderEditorOf([original, replacement], '/assessments/a1/edit');
+    await pageLoaded();
+
+    expect(await screen.findByText(/Replaced by:/)).toBeInTheDocument();
+    expect(screen.queryByText(/Replaces:/)).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Week 4 quiz again' })).toHaveAttribute(
+      'href',
+      '/assessments/a5/edit',
+    );
+  });
+
+  it('AC-006-US5-01 replace: "Replaces: …" shows the title of the original and opens it', async () => {
+    const original = assessment({ title: 'Week 3 quiz', id: 'a0', status: 'published' });
+    const replacement = assessment({ replacesAssessmentId: 'a0' });
+    renderEditorOf([replacement, original], '/assessments/a1/edit');
+    await pageLoaded();
+
+    expect(await screen.findByText(/Replaces:/)).toBeInTheDocument();
+    expect(screen.queryByText(/Replaced by:/)).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Week 3 quiz' })).toHaveAttribute(
+      'href',
+      '/assessments/a0/edit',
+    );
+  });
+
+  it('AC-006-US5-06 replace: the notice lists the questions of skippedItems in the navigation state', async () => {
+    const replacement = assessment({ replacesAssessmentId: 'a0' });
+    renderEditorOf([replacement], '/assessments/a1/edit', {
+      skippedItems: [
+        { position: 2, topic: 'Retired normal forms', versionNo: 1 },
+        { position: 5, topic: 'Retired joins', versionNo: 3 },
+      ],
+    });
+    await pageLoaded();
+
+    expect(await screen.findByText(/Retired normal forms/)).toBeInTheDocument();
+    expect(screen.getByText(/Retired joins/)).toBeInTheDocument();
+  });
+
+  it('AC-006-US5-06 replace: the notice is absent when skippedItems is empty', async () => {
+    const replacement = assessment({ replacesAssessmentId: 'a0' });
+    renderEditorOf([replacement], '/assessments/a1/edit', { skippedItems: [] });
+    await pageLoaded();
+
+    expect(screen.queryByText(/Retired/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/skipped|left out|not copied/i)).not.toBeInTheDocument();
   });
 });

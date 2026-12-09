@@ -12,6 +12,7 @@ import {
   createCourse,
   createDepartment,
   createTeachingAssignment,
+  publishAssessment,
   setDepartmentLeader,
 } from '../helpers/factories.js';
 import { createAssessmentScenario } from './helpers.js';
@@ -29,7 +30,7 @@ interface Ids {
   startsAt: string;
   endsAt: string;
 }
-type Kind = 'quiz' | 'submittable' | 'pending' | 'approved' | 'exam';
+type Kind = 'quiz' | 'submittable' | 'pending' | 'approved' | 'exam' | 'published';
 interface Endpoint {
   method: Method;
   route: string;
@@ -43,7 +44,7 @@ interface Endpoint {
 
 const lecturers = (status: number) => ({ responsible: status, supporting: status });
 
-/** The 17 endpoints of contracts/api.md built in Sprint 2 (replacement: Sprint 3, F2). */
+/** The 18 endpoints of contracts/api.md: 17 of Sprint 2 and the replacement of Sprint 3 (F2). */
 const ENDPOINTS: Endpoint[] = [
   {
     method: 'post',
@@ -127,6 +128,13 @@ const ENDPOINTS: Endpoint[] = [
     path: (ids) => `/api/assessments/${ids.assessmentId}/cancel`,
     body: () => ({ reason: 'Not needed' }),
     allowed: { responsible: 200 },
+  },
+  {
+    method: 'post',
+    route: 'POST /api/assessments/:assessmentId/replacement',
+    target: 'published',
+    path: (ids) => `/api/assessments/${ids.assessmentId}/replacement`,
+    allowed: { responsible: 201 },
   },
   {
     method: 'post',
@@ -214,18 +222,23 @@ describe('role matrix of feature 006 (T055, FR-034, FR-035)', () => {
     const assessment =
       kind === 'quiz'
         ? await scenario.draftWithItems(2)
-        : kind === 'approved'
-          ? await createApprovedExam(prisma, {
-              classId: scenario.klass.id,
-              lecturerId: scenario.supporting.user.id,
-              leaderId: scenario.lead.user.id,
+        : kind === 'published'
+          ? await publishAssessment(prisma, {
+              assessmentId: (await scenario.draftWithItems(2)).id,
+              publishedBy: scenario.responsible.user.id,
             })
-          : kind === 'pending'
-            ? await scenario.assessmentIn('pending_approval')
-            : await scenario.draftWithItems(1, {
-                purpose: 'midterm',
-                window: kind === 'submittable' ? window : undefined,
-              });
+          : kind === 'approved'
+            ? await createApprovedExam(prisma, {
+                classId: scenario.klass.id,
+                lecturerId: scenario.supporting.user.id,
+                leaderId: scenario.lead.user.id,
+              })
+            : kind === 'pending'
+              ? await scenario.assessmentIn('pending_approval')
+              : await scenario.draftWithItems(1, {
+                  purpose: 'midterm',
+                  window: kind === 'submittable' ? window : undefined,
+                });
     const items = await prisma.assessment_items.findMany({
       where: { assessment_id: assessment.id },
       orderBy: { position: 'asc' },
@@ -260,9 +273,9 @@ describe('role matrix of feature 006 (T055, FR-034, FR-035)', () => {
     return session[endpoint.method](path, endpoint.body?.(ids));
   };
 
-  it('lists the 17 endpoints of Sprint 2', () => {
+  it('lists the 18 endpoints of contracts/api.md', () => {
     const routes = ENDPOINTS.map(({ route }) => route.split(' (')[0]);
-    expect(new Set(routes).size).toBe(17);
+    expect(new Set(routes).size).toBe(18);
   });
 
   it.each(ENDPOINTS.map((endpoint) => [endpoint.route, endpoint] as const))(

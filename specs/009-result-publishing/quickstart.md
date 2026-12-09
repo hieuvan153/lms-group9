@@ -14,7 +14,7 @@ Seed rows used (data-model.md section 7): the assessed quiz AS3 "Week 2 test" (m
 
 | # | Step | Expected result |
 |---|---|---|
-| 1 | Sign in as `l2@lms.test`; open class `SE101-A` → tab "Results" | A line "Week 2 test": 2 submitted, 0 published, 2 not published; figures: 2 students, average 5, highest 7, lowest 3, of 10; responses and answers "Not released". A line "Week 3 quiz" with zeros and no figures |
+| 1 | Sign in as `l2@lms.test`; open class `SE101-A` → tab "Results" | A line "Week 2 test": 2 submitted, 0 published, 2 not published; figures: 2 students, average 5, highest 7, lowest 3, of 10; release state "Not released" (the four texts: "Not released", "Responses released", "Answers released", "Responses and answers released" (plan review of 9 Dec 2026)). A line "Week 3 quiz" with zeros and no figures |
 | 2 | "Open" of "Week 2 test" | Two lines: `20260001` Student One, attempt 1, "Submitted", "7 / 10", "Counts", "Not published"; `20260002` Student Two, attempt 1, "Submitted", "3 / 10", "Counts", "Not published". No "Publish results" button for L2 |
 | 3 | Open the attempt of Student One | Three questions: question 1 answered "Incremental development", correct answer the same, 4 / 4; question 2 answered "False", correct answer "True", 0 / 3; question 3 answered "Scrum", accepted answers "scrum", "stand-up", "standup", 3 / 3. One version: 1, Automatic, 7 |
 | 4 | Open the attempt of Student Two | Question 1 answered "Waterfall", 0 / 4; question 2 answered "True", 3 / 3; question 3 answered "stand up", 0 / 3; total 3 |

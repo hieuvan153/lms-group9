@@ -152,7 +152,7 @@ describe('notification-text describe()', () => {
     });
   });
 
-  it('AC-011-US2-07 describes result_published, result_corrected and review_decision with null target until feature 009 installs /my-results', () => {
+  it('AC-011-US2-07 AC-009-US3-01 describes result_published with the /my-results target', () => {
     expect(
       describeNotification(
         makeNotification({
@@ -162,9 +162,11 @@ describe('notification-text describe()', () => {
       ),
     ).toEqual({
       text: 'Results published: Week 2 test',
-      to: null,
+      to: '/my-results',
     });
+  });
 
+  it('AC-011-US2-07 AC-009-US3-05 describes result_corrected and review_decision with the /my-results/<attemptId> target', () => {
     expect(
       describeNotification(
         makeNotification({
@@ -175,7 +177,7 @@ describe('notification-text describe()', () => {
       ),
     ).toEqual({
       text: 'Your result was corrected: Week 2 test',
-      to: null,
+      to: '/my-results/att-1',
     });
 
     expect(
@@ -188,7 +190,7 @@ describe('notification-text describe()', () => {
       ),
     ).toEqual({
       text: 'Your review request was accepted: Week 2 test',
-      to: null,
+      to: '/my-results/att-1',
     });
 
     expect(
@@ -197,6 +199,47 @@ describe('notification-text describe()', () => {
           eventType: 'review_decision',
           title: 'Week 2 test',
           payload: { attemptId: 'att-1', decision: 'rejected' },
+        }),
+      ),
+    ).toEqual({
+      text: 'Your review request was rejected: Week 2 test',
+      to: '/my-results/att-1',
+    });
+  });
+
+  it('AC-011-US2-07 AC-009-US3-05 gives result_corrected and review_decision no target when the payload has no attemptId', () => {
+    expect(
+      describeNotification(
+        makeNotification({
+          eventType: 'result_corrected',
+          title: 'Week 2 test',
+          payload: { cause: 'regrade' },
+        }),
+      ),
+    ).toEqual({
+      text: 'Your result was corrected: Week 2 test',
+      to: null,
+    });
+
+    expect(
+      describeNotification(
+        makeNotification({
+          eventType: 'review_decision',
+          title: 'Week 2 test',
+          payload: { decision: 'accepted' },
+        }),
+      ),
+    ).toEqual({
+      text: 'Your review request was accepted: Week 2 test',
+      to: null,
+    });
+
+    expect(
+      describeNotification(
+        makeNotification({
+          eventType: 'review_decision',
+          title: 'Week 2 test',
+          payload: { attemptId: '', decision: 'rejected' },
         }),
       ),
     ).toEqual({

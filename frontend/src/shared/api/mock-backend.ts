@@ -3,6 +3,7 @@ import { handleMockAttemptsRequest } from './mock-attempts';
 import { handleMockMaterialsRequest } from './mock-materials';
 import { handleMockAssessmentsRequest } from './mock-assessments';
 import { handleMockNotificationsRequest } from './mock-notifications';
+import { handleMockResultsRequest } from './mock-results';
 
 /**
  * Interactive in-memory fallback used ONLY when the backend server (:3000) is not running,
@@ -790,6 +791,20 @@ export function handleMockRequest<T>(
   );
   if (assessmentsResult.matched) {
     return { data: assessmentsResult.data as T, meta: assessmentsResult.meta };
+  }
+
+  // Delegate the result routes of feature 009
+  const resultsResult = handleMockResultsRequest(
+    upperMethod,
+    pathname,
+    searchParams,
+    (classId) => classes.find((c) => c.id === classId)?.status === 'closed',
+  );
+  if (resultsResult.matched) {
+    return {
+      data: resultsResult.data as T,
+      ...(resultsResult.meta ? { meta: resultsResult.meta } : {}),
+    };
   }
 
   // Delegate the notification, announcement and progress routes of feature 011

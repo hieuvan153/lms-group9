@@ -401,4 +401,155 @@ describe('Sprint 1 and 2 seed', () => {
       prisma.notification_events.count({ where: { entity_id: { in: seeded } } }),
     ).resolves.toBe(0);
   });
+  it('AC-009-US1-05 loads AS3 "Week 2 test" published and closed with two submitted attempts and their unpublished results (009 T003)', async () => {
+    const assessment = await prisma.assessments.findFirstOrThrow({
+      where: { title: 'Week 2 test' },
+      include: {
+        classes: true,
+        users_assessments_created_byTousers: true,
+        users_assessments_published_byTousers: true,
+        assessment_items: {
+          orderBy: { position: 'asc' },
+          include: { question_versions: { include: { questions: true } } },
+        },
+      },
+    });
+    const [{ now }] = await prisma.$queryRaw<{ now: Date }[]>`SELECT now()`;
+    const days = (date: Date | null) =>
+      date && Math.round((date.getTime() - now.getTime()) / (24 * 60 * 60 * 1000));
+    expect({
+      classCode: assessment.classes.class_code,
+      kind: assessment.kind,
+      purpose: assessment.purpose,
+      status: assessment.status,
+      closed: assessment.close_at !== null && assessment.close_at < now,
+      opensInDays: days(assessment.open_at),
+      closesInDays: days(assessment.close_at),
+      durationMinutes: assessment.duration_minutes,
+      maxAttempts: assessment.max_attempts,
+      scorePolicy: assessment.score_policy,
+      author: assessment.users_assessments_created_byTousers.email,
+      publisher: assessment.users_assessments_published_byTousers?.email ?? null,
+      publishedAt: assessment.published_at !== null,
+      items: assessment.assessment_items.map((item) => [
+        item.position,
+        item.question_versions.questions.topic,
+        item.question_versions.question_type,
+        item.question_versions.version_no,
+        item.max_mark.toNumber(),
+      ]),
+    }).toEqual({
+      classCode: 'SE101-A',
+      kind: 'assessed',
+      purpose: 'weekly_quiz',
+      status: 'published',
+      closed: true,
+      opensInDays: -3,
+      closesInDays: -2,
+      durationMinutes: 30,
+      maxAttempts: 1,
+      scorePolicy: 'highest',
+      author: 'l2@lms.test',
+      publisher: 'l1@lms.test',
+      publishedAt: true,
+      items: [
+        [1, 'Process models', 'single_choice', 1, 4],
+        [2, 'Scrum', 'true_false', 1, 3],
+        [3, 'Scrum', 'fill_blank', 1, 3],
+      ],
+    });
+
+    const attempts = await prisma.attempts.findMany({
+      where: { assessment_id: assessment.id },
+      orderBy: { enrollments: { student_profiles: { users: { email: 'asc' } } } },
+      include: {
+        enrollments: { include: { student_profiles: { include: { users: true } } } },
+        responses: {
+          orderBy: { assessment_items: { position: 'asc' } },
+          include: { question_options: true },
+        },
+        results: {
+          orderBy: { version_no: 'asc' },
+          include: { result_item_marks: { orderBy: { assessment_items: { position: 'asc' } } } },
+        },
+      },
+    });
+    const items = assessment.assessment_items;
+    expect(
+      attempts.map((attempt) => ({
+        student: attempt.enrollments.student_profiles.users.email,
+        attemptNo: attempt.attempt_no,
+        status: attempt.status,
+        finalized: attempt.finalized_at !== null,
+        answers: attempt.responses.map((response) => [
+          response.question_options?.content ?? null,
+          response.text_answer,
+        ]),
+        results: attempt.results.map((result) => ({
+          versionNo: result.version_no,
+          status: result.status,
+          basis: result.basis,
+          totalMarks: result.total_marks?.toFixed(2),
+          createdBy: result.created_by,
+          published: result.published_at !== null || result.published_by !== null,
+          marks: result.result_item_marks.map((mark) => mark.awarded_mark.toFixed(2)),
+          markingVersionsAreDelivered: result.result_item_marks.every(
+            (mark, index) => mark.marking_version_id === items[index].question_version_id,
+          ),
+        })),
+      })),
+    ).toEqual([
+      {
+        student: 's1@lms.test',
+        attemptNo: 1,
+        status: 'submitted',
+        finalized: true,
+        answers: [
+          ['Incremental development', null],
+          ['False', null],
+          [null, 'Scrum'],
+        ],
+        results: [
+          {
+            versionNo: 1,
+            status: 'graded',
+            basis: 'auto',
+            totalMarks: '7.00',
+            createdBy: null,
+            published: false,
+            marks: ['4.00', '0.00', '3.00'],
+            markingVersionsAreDelivered: true,
+          },
+        ],
+      },
+      {
+        student: 's2@lms.test',
+        attemptNo: 1,
+        status: 'submitted',
+        finalized: true,
+        answers: [
+          ['Waterfall', null],
+          ['True', null],
+          [null, 'stand up'],
+        ],
+        results: [
+          {
+            versionNo: 1,
+            status: 'graded',
+            basis: 'auto',
+            totalMarks: '3.00',
+            createdBy: null,
+            published: false,
+            marks: ['0.00', '3.00', '0.00'],
+            markingVersionsAreDelivered: true,
+          },
+        ],
+      },
+    ]);
+
+    const seeded = [assessment.id];
+    await expect(
+      prisma.notification_events.count({ where: { entity_id: { in: seeded } } }),
+    ).resolves.toBe(0);
+  });
 });

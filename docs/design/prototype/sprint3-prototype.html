@@ -642,7 +642,7 @@ function screen009ClassResults() {
     </div>
     <div class="bg-white rounded-2xl border border-[#EBE8E3] overflow-hidden">
       ${state.classResultsEmpty ? `
-        <div class="p-8 text-center text-sm text-[#4B5563]">No published assessment yet.</div>
+        <div class="p-8 text-center text-sm text-[#4B5563]">No assessment with attempts yet.</div>
       ` : `
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
@@ -672,11 +672,13 @@ function screen009ClassResults() {
                   <div class="text-[#4B5563]">Highest 9 · Lowest 6</div>
                 </td>
                 <td class="px-4 py-3.5">
-                  ${state.answersReleased
+                  ${state.answersReleased && state.responsesReleased
+                    ? badgeHtml('badge-active', 'Responses and answers released')
+                    : state.answersReleased
                     ? badgeHtml('badge-active', 'Answers released')
                     : state.responsesReleased
                       ? badgeHtml('badge-info', 'Responses released')
-                      : badgeHtml('badge-closed', 'Marks only')
+                      : badgeHtml('badge-closed', 'Not released')
                   }
                 </td>
                 <td class="px-5 py-3.5 text-right whitespace-nowrap">
@@ -1114,7 +1116,7 @@ function screen009MyResult() {
       </div>
 
       <div class="bg-[#FFE4E8] border border-[#F4B4C2] text-[#BE123C] text-xs font-semibold px-4 py-3 rounded-xl mb-5">
-        This attempt was cancelled. Its result does not count.
+        This attempt was cancelled.
       </div>
 
       ${renderReviewPanel010()}

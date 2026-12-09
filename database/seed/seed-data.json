@@ -171,6 +171,47 @@
         { "question": "Q1", "maxMark": 5 },
         { "question": "Q2", "maxMark": 5 }
       ]
+    },
+    {
+      "title": "Week 2 test",
+      "classCode": "SE101-A",
+      "kind": "assessed",
+      "purpose": "weekly_quiz",
+      "sittingHours": { "open": -1, "close": 1 },
+      "openInDays": -3,
+      "closeInDays": -2,
+      "durationMinutes": 30,
+      "maxAttempts": 1,
+      "scorePolicy": "highest",
+      "author": "l2@lms.test",
+      "publisher": "l1@lms.test",
+      "items": [
+        { "question": "Q1", "maxMark": 4 },
+        { "question": "Q2", "maxMark": 3 },
+        { "question": "Q3", "maxMark": 3 }
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "assessment": "Week 2 test",
+      "student": "s1@lms.test",
+      "answers": [
+        { "item": 1, "option": "Incremental development" },
+        { "item": 2, "option": "False" },
+        { "item": 3, "text": "Scrum" }
+      ],
+      "marks": [4, 0, 3]
+    },
+    {
+      "assessment": "Week 2 test",
+      "student": "s2@lms.test",
+      "answers": [
+        { "item": 1, "option": "Waterfall" },
+        { "item": 2, "option": "True" },
+        { "item": 3, "text": "stand up" }
+      ],
+      "marks": [0, 3, 0]
     }
   ]
 }

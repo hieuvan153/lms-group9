@@ -72,6 +72,7 @@ function renderAt(route: string): void {
         <Route path="/classes/:classId/participation" element={<div>Participation page</div>} />
         <Route path="/assessments/:assessmentId/edit" element={<div>Editor page</div>} />
         <Route path="/my-progress" element={<div>My progress page</div>} />
+        <Route path="/my-results" element={<div>My results page</div>} />
         <Route path="/notifications" element={<div>Notifications page</div>} />
         <Route path="/admin/classes" element={<div>Admin class list</div>} />
       </Route>
@@ -415,5 +416,28 @@ describe('AppLayout header breadcrumb', () => {
       target: { value: 'ADMIN' },
     });
     expect(await screen.findByText('Roster page')).toBeInTheDocument();
+  });
+
+  it('AC-009-US3-01 shows My results only in Student view and leaves /my-results on role change', async () => {
+    window.localStorage.setItem('lms.roleView', 'STUDENT');
+    answerGet({
+      '/auth/me': user(['ADMIN', 'LECTURER', 'STUDENT']),
+      '/notifications/unread-count': { count: 0 },
+    });
+    renderAt('/my-results');
+
+    expect(await screen.findByText('My results page')).toBeInTheDocument();
+    const sidebar = screen.getByRole('complementary', { name: 'Sidebar navigation' });
+    expect(within(sidebar).getByRole('link', { name: 'My results' })).toHaveAttribute(
+      'href',
+      '/my-results',
+    );
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'View as' }), {
+      target: { value: 'LECTURER' },
+    });
+
+    expect(await screen.findByText('Class list')).toBeInTheDocument();
+    expect(within(sidebar).queryByRole('link', { name: 'My results' })).not.toBeInTheDocument();
   });
 });

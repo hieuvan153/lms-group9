@@ -23,7 +23,7 @@ Only decisions that had a real alternative.
 
 ## 4. How the student's visibility is enforced
 
-- **Decision**: the student's endpoints read only `v_published_results` and `v_published_assessment_scores`, restricted to the caller's own enrollments in the same query; the mapper adds fields by level and leaves the others out of the JSON.
+- **Decision**: the student's endpoints read only `v_published_results` and `v_published_assessment_scores`, restricted to the caller's own enrollments in the same query; the history of the published versions of one attempt is read from `results` with `published_at IS NOT NULL`, because the view keeps only the newest published version (plan.md D3) (plan review of 9 Dec 2026, second round); the mapper adds fields by level and leaves the others out of the JSON.
 - **Rationale**: the views are the database's definition of "what a student may see" (BR10), so an unpublished version cannot leak by a forgotten condition; absent keys can be asserted by tests, null values could hide a leak in another field.
 - **Alternatives considered**: reading `results` and filtering in TypeScript: re-implements the view; one endpoint for lecturer and student with a role switch: the two audiences need different fields and different checks, and a mistake in the switch would show keys to students.
 

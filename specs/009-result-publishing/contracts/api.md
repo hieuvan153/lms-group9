@@ -87,7 +87,7 @@ Multiple-answer questions (the type exists since the schema change SCR-1 was mer
 | GET `/api/assessments/:assessmentId/results` | Lecturer of the class | Query: `page`, `limit` | 200 AttemptResultRow[], ordered by `studentCode` then `attemptNo`; `meta` | 403 `not_allowed` |
 | GET `/api/attempts/:attemptId/result` | Lecturer of the class | none | 200 AttemptResultDetail | 403 `not_allowed` |
 | POST `/api/assessments/:assessmentId/results/publish` | Responsible lecturer | no body | 200 PublishOutcome. Publishes the current, unpublished result of every submitted attempt of the assessment; `publishedCount` 0 when there was nothing to publish | 403 `not_allowed`; 409 `assessment_not_published` ("Only the results of a published assessment can be published."); 409 `class_closed` ("The class is closed. It is read-only.") |
-| GET `/api/classes/:classId/results/export` | Responsible lecturer | none | 200 file, content type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, header `Content-Disposition: attachment; filename="results-<class code>-<YYYYMMDD>.xlsx"`; not wrapped in the envelope | 403 `not_allowed` (as an envelope) |
+| GET `/api/classes/:classId/results/export` | Responsible lecturer | none | 200 file, content type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, header `Content-Disposition: attachment; filename="results-<class code>-<YYYYMMDD>.xlsx"` (the date is the date of the database time in the time zone `Asia/Ho_Chi_Minh` (plan review of 9 Dec 2026)); not wrapped in the envelope | 403 `not_allowed` (as an envelope) |
 
 Notes:
 

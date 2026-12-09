@@ -88,6 +88,26 @@ describe('BP1 rule messages', () => {
     expect(RULE_MESSAGES[ruleId]).toEqual(expect.any(String));
   });
 
+  it.each(['ck_assessments_answers_after_close', 'assessments_answers_sittings_open'])(
+    'AC-009-US5-03 AC-009-US5-04 has a message for the release rule %s (feature 009)',
+    (ruleId) => {
+      expect(RULE_MESSAGES[ruleId]).toEqual(expect.any(String));
+    },
+  );
+
+  it.each([
+    [
+      'ck_assessments_answers_after_close',
+      'The correct answers of an assessed assessment can be released only after its closing time.',
+    ],
+    [
+      'assessments_answers_sittings_open',
+      'The answers cannot be released yet: an attempt is still in progress or a make-up sitting has not ended.',
+    ],
+  ])('AC-009-US5-03 AC-009-US5-04 words the message of %s as plan.md says', (ruleId, message) => {
+    expect(RULE_MESSAGES[ruleId]).toBe(message);
+  });
+
   it('gives the same archive advice regardless of what refers to a course', () => {
     const message = 'The course is in use and cannot be deleted. Archive it instead.';
     expect(RULE_MESSAGES.classes_course_id_fkey).toBe(message);

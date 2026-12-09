@@ -781,3 +781,37 @@ export function useCancelAssessment() {
     onSuccess: (data) => setAssessment(qc, data),
   });
 }
+
+// --- Feature 006 US5: replacement of a published assessment (Sprint 3) ---
+
+/** A question of the original that was not copied: its version is no longer approved. */
+export interface SkippedItem {
+  position: number;
+  topic: string | null;
+  versionNo: number;
+}
+
+export interface ReplacementResult {
+  assessment: AssessmentDetail;
+  skippedItems: SkippedItem[];
+}
+
+/**
+ * `POST /api/assessments/:assessmentId/replacement` without a body: a new draft with the same
+ * settings and the questions that are still approved. The original now has
+ * `replacedByAssessmentId`, so its detail and the lists of the class are read again.
+ */
+export function useReplaceAssessment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (assessmentId: string) => {
+      const res = await http.post<ReplacementResult>(`/assessments/${assessmentId}/replacement`);
+      return res.data;
+    },
+    onSuccess: (data, assessmentId) => {
+      qc.setQueryData(['assessment', data.assessment.id], data.assessment);
+      void qc.invalidateQueries({ queryKey: ['assessment', assessmentId] });
+      void qc.invalidateQueries({ queryKey: ['class-assessments'] });
+    },
+  });
+}
