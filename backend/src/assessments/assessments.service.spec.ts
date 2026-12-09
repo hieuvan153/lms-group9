@@ -18,10 +18,11 @@ describe('AssessmentsService', () => {
   const prisma = new PrismaService(new ConfigService({ DATABASE_URL: process.env.DATABASE_URL }));
   const clock = new DbClock(prisma);
   const notifications = new NotificationsService(prisma, clock);
+  const classes = new ClassPolicy(prisma, clock);
   const service = new AssessmentsService(
     prisma,
     clock,
-    new ClassPolicy(prisma, clock),
+    classes,
     new BankPolicy(prisma),
     new AssessmentPolicy(prisma),
     notifications,
@@ -499,6 +500,22 @@ describe('AssessmentsService', () => {
       const quiz = await f.draft(items);
       return publishAssessment(prisma, { assessmentId: quiz.id, publishedBy: f.responsible.id });
     };
+
+    it('uses the responsible lecturer check inside the replacement transaction', async () => {
+      const original = await published(1);
+      const check = jest.spyOn(classes, 'isResponsibleLecturer').mockResolvedValueOnce(false);
+      try {
+        await expect(service.replace(original.id, f.responsible)).rejects.toEqual(
+          refused('not_allowed', 403),
+        );
+        expect(check).toHaveBeenCalledWith(f.responsible, f.klass.id, expect.anything());
+        await expect(
+          prisma.assessments.count({ where: { replaces_assessment_id: original.id } }),
+        ).resolves.toBe(0);
+      } finally {
+        check.mockRestore();
+      }
+    });
 
     it('AC-006-US5-01 replace copies the settings and the items into a draft that points to the original, and writes one audit row', async () => {
       const original = await published(2);

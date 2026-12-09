@@ -376,12 +376,14 @@ export class AssessmentsService {
    */
   async replace(assessmentId: string, actor: AssessmentActor) {
     const { classId } = await this.responsibleAccess(assessmentId, actor);
-    const { status } = await this.prisma.classes.findUniqueOrThrow({
-      where: { id: classId },
-      select: { status: true },
-    });
-    if (status === 'closed') throw refuseRule('assessments_class_closed');
     const { newId, skippedItems } = await this.prisma.transaction(async (tx) => {
+      const [klass] = await tx.$queryRaw<{ status: string }[]>`
+        SELECT status::text AS status FROM classes WHERE id = ${classId}::uuid FOR SHARE`;
+      if (!klass || !(await this.classes.isResponsibleLecturer(actor, classId, tx))) {
+        throw notAllowed();
+      }
+      if (klass.status === 'closed') throw refuseRule('assessments_class_closed');
+      await tx.$queryRaw`SELECT id FROM assessments WHERE id = ${assessmentId}::uuid FOR SHARE`;
       const original = await tx.assessments.findUniqueOrThrow({ where: { id: assessmentId } });
       if (original.status !== 'published') throw refuse('assessment_not_published');
       const { id } = await tx.assessments.create({

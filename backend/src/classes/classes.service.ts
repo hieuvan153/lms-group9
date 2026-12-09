@@ -215,7 +215,7 @@ export class ClassesService {
     });
     if (!row) throw admin ? notFound() : notAllowed();
     if (!admin && row.status === 'draft') throw notAllowed();
-    const myRole = admin ? null : await access.classRoleOf(user, classId);
+    const myRole = await access.classRoleOf(user, classId);
     if (!admin && !myRole) throw notAllowed();
     const canManageRoster = await access.canManageRoster(user, classId);
     return this.toDetail(this.prisma, row, myRole, canManageRoster);

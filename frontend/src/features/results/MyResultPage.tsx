@@ -32,6 +32,7 @@ export function MyResultPage() {
 
 function Detail({ detail }: { detail: MyResultDetail }) {
   const cancelled = detail.cancelled;
+  const hasEarlierPublication = detail.history.some((entry) => entry.versionNo < detail.versionNo);
   const title =
     cancelled || detail.totalMarks === null
       ? detail.assessment.title
@@ -67,7 +68,7 @@ function Detail({ detail }: { detail: MyResultDetail }) {
         </div>
       ) : (
         <>
-          {detail.corrected && <CorrectedNotice detail={detail} />}
+          {hasEarlierPublication && <CorrectedNotice detail={detail} />}
           <ReleaseNotices level={detail.level} />
           <ResultItemList items={detail.items} mode="student" level={detail.level} />
         </>

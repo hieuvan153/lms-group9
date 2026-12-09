@@ -145,6 +145,27 @@ describe('MyResultPage', () => {
     expect(within(history).getAllByRole('row')).toHaveLength(3);
   });
 
+  it('does not report a correction when version 2 is the first published version', () => {
+    renderPage(
+      myResultDetail({
+        versionNo: 2,
+        totalMarks: 8,
+        corrected: true,
+        history: [
+          {
+            versionNo: 2,
+            totalMarks: 8,
+            publishedAt: '2026-12-09T05:20:00.000Z',
+            changeReason: 'Answer key corrected',
+          },
+        ],
+      }),
+    );
+
+    expect(screen.getByRole('heading', { name: /8 \/ 10/ })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Corrected result' })).not.toBeInTheDocument();
+  });
+
   it('AC-009-US3-08 cancelled: "This attempt was cancelled." and no total, no history and no question', () => {
     renderPage(
       myResultDetail({
