@@ -18,6 +18,8 @@ Documents change through pull requests, like code. Create a folder when its firs
 | Database scripts and design document | [`database/`](../database/README.md) | 1.6, 2.5, 3.5 |
 | ERD v3, relational schema, data dictionary and Sprint 3 database review | [design/erd-v3-review.md](design/erd-v3-review.md) | 3.5 |
 | Test plan and test cases, Sprint 1 | [testing/test-plan-sprint-1.md](testing/test-plan-sprint-1.md) | 1.8 |
+| Test plan and test cases, Sprint 2; test report of Sprint 2 | [testing/test-plan-sprint-2.md](testing/test-plan-sprint-2.md), [testing/test-report-sprint-2.md](testing/test-report-sprint-2.md) | 2.6, 2.11 |
+| Test plan of Sprint 3: regression journeys J1 to J5 and the acceptance test checklist (one line per requirement of SRS version 3) | [testing/test-plan-sprint-3.md](testing/test-plan-sprint-3.md), [testing/acceptance-checklist-sprint-3.md](testing/acceptance-checklist-sprint-3.md) | 3.10 |
 | API documentation | `docs/api/` | with each module |
 | User and installation guides, final report | `docs/reports/` | 4.x |
 
