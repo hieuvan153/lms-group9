@@ -81,7 +81,7 @@ Precondition: seed reloaded. Browser 1: S1. Browser 2: L1, then L2.
 |---|---|---|---|---|
 | J1.1 | Browser 1: sign in as S1 | "My classes" shows `SE101-A Software Engineering`; the notification symbol is in the header. Write down its number N (N = 0 when it shows no number) | regression 002, 003; AC-011-US1-02 | |
 | J1.2 | Open `SE101-A` → "Materials" → "Week 1 slides" | The PDF opens; "Week 2 slides" is not listed | regression 004 | |
-| J1.3 | Browser 2: as L1, `SE101-A` → "Materials" → publish "Week 2 slides" to week 2 without a release time. Browser 1: leave the page open and do not touch it | Within 60 seconds, without a reload, the symbol shows N + 1 | AC-011-US2-01, AC-011-US1-03 | |
+| J1.3 | Browser 2: as L1, `SE101-A` → "Materials" → publish "Week 2 slides" to week 2 without a release time. Browser 1: leave the page open and do not touch it | Within 60 seconds, without a reload, the symbol shows N + 1 | AC-011-US2-01, AC-011-US1-03, NFR3d | |
 | J1.4 | Browser 1: select the symbol | "Notifications" lists "New material: Week 2 slides" first, in bold, with class `SE101-A` and the time | AC-011-US1-01 | |
 | J1.5 | Select that line | It is marked as read, the symbol shows N, and the materials of `SE101-A` open with "Week 2 slides" | AC-011-US1-10, AC-011-US1-04 | |
 | J1.6 | Browser 2: sign in as L2 (supporting), `SE101-A` → "Announcements" → "Post announcement": title "Room change", text "Thursday in D9-301." on two lines | Posted; listed first with "Lecturer Two", the time and both lines | AC-011-US3-01 | |
@@ -105,7 +105,7 @@ Precondition: J1 done. Browser 1: S1. Browser 2: L2, then L1.
 | J2.7 | L1: "Results" → "Flow quiz" → "Exceptions" → "Record exception": "Time extension", student code `20260001`, 10 minutes, reason "Network failure in the room." (cut order) | Listed with type, Student One, reason, effect, Lecturer One and the time; the deadline of attempt 1 is 10 minutes later | AC-010-US4-01, AC-010-US4-14 | |
 | J2.8 | S1: answer "True" for the second question and wait for "Saved" (cut order) | Within 5 seconds of the save the time left is about 10 minutes longer than before | AC-010-US4-01, NFR1d | |
 | J2.9 | L1: "Participation" | "Flow quiz": 0 submitted, 1 in progress, 1 not submitted; Student One "In progress" | AC-011-US5-01, AC-011-US5-02 | |
-| J2.10 | S1: reload the exam page, then "Submit" and confirm | After the reload both answers are there; "Submitted", "2 of 2 answered". A new notification "Submission received: Flow quiz" | regression 007 (US-4.3, US-4.4); AC-011-US2-05 | |
+| J2.10 | S1: if J2.7–J2.8 were cut, answer "True" for the second question and wait for "Saved"; then reload the exam page, "Submit" and confirm | After the reload both answers are there; "Submitted", "2 of 2 answered". A new notification "Submission received: Flow quiz" | regression 007 (US-4.3, US-4.4); AC-011-US2-05 | |
 | J2.11 | S1: "My progress" | "Flow quiz" is "Submitted", without a score | AC-011-US4-02, AC-011-US4-05 | |
 | J2.12 | L1, 15 seconds later: "Results" → "Flow quiz" | One line: Student One, attempt 1, "Submitted", 3 / 3, not published. "Open" shows both questions with the answer, the key and the marks, in the order of the assessment | regression 008 (US-5.1); AC-009-US1-02, AC-009-US1-06 | |
 | J2.13 | S1: "My results" | "Flow quiz" is not listed | AC-009-US3-02, AC-009-US2-08 | |
@@ -154,7 +154,7 @@ Precondition: J1 to J4 done, without a seed reload. Sign in as A1.
 
 | # | Step | Expected result | Checks | Result |
 |---|---|---|---|---|
-| J5.1 | Menu "Audit log" | Newest first, each with time, actor (name and e-mail), action and kind: at least `regrade.decide`, `result.correct`, two `review_request.decide`, `assessment.release_answers`, `assessment.release_responses`, `result.publish`, `assessment_exception.record` (if J2.7 ran), `assessment.publish` and `publication.publish` from J1 to J4 | AC-012-US1-01, AC-012-US2-01 | |
+| J5.1 | Menu "Audit log" | Newest first, each with time, actor (name and e-mail), action and kind: at least `regrade.decide` (if J4.9 ran), `result.correct`, two `review_request.decide`, `assessment.release_answers`, `assessment.release_responses`, `result.publish`, `assessment_exception.record` (if J2.7 ran), `assessment.publish` and `publication.publish` from J1 to J4 | AC-012-US1-01, AC-012-US2-01 | |
 | J5.2 | "Kind of change": Results | `result.publish` is listed (although it names an assessment); with "Assessments" it is not | AC-012-US1-04, AC-012-US1-10 | |
 | J5.3 | Find the correction of J4.6 with the filters (today, actor `l1@`) and open its "Details"; time it | Found in under 1 minute: `result.correct`, version 1 → 2, the note of J4.6, Lecturer One; no mark, no key, no answer | AC-012-US1-09, AC-012-US2-04, NFR8c | |
 | J5.4 | Look for the announcement "Room change" and the notifications of J1 to J4 | None is in the audit log | NFR7d | |
@@ -173,7 +173,7 @@ Precondition: J1 to J4 done, without a seed reload. Sign in as A1.
 | Journey | Steps | Acceptance criteria checked | NFR statements checked |
 |---|---|---|---|
 | R0 Automated regression | 3 | all, through the automated suite | NFR11a |
-| J1 A student follows the class | 10 | 12 | – |
+| J1 A student follows the class | 10 | 12 | 1 |
 | J2 A quiz from the question to the submission | 13 | 16 | 1 |
 | J3 Results go out | 13 | 19 | 6 |
 | J4 A student questions a mark | 11 | 18 | 1 |

@@ -31,7 +31,7 @@ Where a bullet of the SRS has no criterion of its own, or two criteria state one
 | 7 | A supporting lecturer cannot start a replacement. | AC-006-US5-05 | BR16 | `assessment-replacement.api-spec.ts`, `AssessmentEditorPage.test.tsx` | – | |
 | 8 | A question whose version was retired after the original was published is not copied, and the lecturer is told which questions were left out. | AC-006-US5-06 | BR17 | `assessment-replacement.api-spec.ts`, `AssessmentEditorPage.test.tsx` | – | |
 | 9 | A replacement of a midterm or final exam needs its own approval by the lead lecturer before it is published. | AC-006-US5-07 | BR21 | `assessment-replacement.api-spec.ts` | – | |
-| 10 | No replacement is created in a closed class (decided 5 Dec 2026, G21). | AC-006-US1-10 (G21: refused as every new assessment in a closed class) | BR16 | `assessment-replacement.api-spec.ts` "closed since"; `assessment-drafts.api-spec.ts`, `assessment-replacement.api-spec.ts` | – | |
+| 10 | No replacement is created in a closed class (decided 5 Dec 2026, G21). | AC-006-US1-10 (G21: refused as every new assessment in a closed class) | BR16 | `assessment-replacement.api-spec.ts` "closed since", `assessment-drafts.api-spec.ts` | – | |
 
 **Retire a question version (UC-44, no story).** SRS rules: BR15, BR17.
 
@@ -61,7 +61,7 @@ Where a bullet of the SRS has no criterion of its own, or two criteria state one
 
 | # | Requirement (SRS v3) | Criterion | Rules | Automated tests | Journey | Result |
 |---|---|---|---|---|---|---|
-| 23 | A time extension for a student with an attempt in progress moves the deadline of that attempt by the given minutes; saving and automatic submission follow the new deadline; the student is notified. | AC-010-US4-01, AC-010-US4-20 | BR5, BR18 | `exceptions-extension.api-spec.ts`, `AttemptPage.test.tsx`, quickstart | J2.7, J2.8 | |
+| 23 | A time extension for a student with an attempt in progress moves the deadline of that attempt by the given minutes; saving and automatic submission follow the new deadline; the student is notified. | AC-010-US4-01, AC-010-US4-20 | BR5, BR18 | `exceptions-extension.api-spec.ts`, `AttemptPage.test.tsx`, quickstart | J2.7, J2.8 (AC-010-US4-01) | |
 | 24 | A time extension for a student without an attempt in progress is kept and added to the deadline of the student's next attempt of that assessment. | AC-010-US4-02 | BR18 | `exceptions-extension.api-spec.ts` | – | |
 | 25 | A time extension never lets an attempt start outside the availability window of the assessment. | AC-010-US4-03 | BR18 | `exceptions-extension.api-spec.ts` | – | |
 | 26 | An extra attempt, with a reason and a score rule, lets a student who has used all attempts start one more while the assessment is open. For a midterm or final exam it is the only way to a further attempt. | AC-010-US4-04 | BR6, BR18 | `exceptions-extra-attempt.api-spec.ts` | – | |
@@ -217,7 +217,7 @@ Where a bullet of the SRS has no criterion of its own, or two criteria state one
 | 127 | An assessment that is a draft, waiting for approval or cancelled is not listed; an attempt cancelled together with its assessment is never shown as "Missing". | AC-011-US4-06 | – | `progress.api-spec.ts` | – | |
 | 128 | A student sees only their own data and has no way to ask for the progress of another student. | AC-011-US4-07 | BR12 | `progress.api-spec.ts` | – | |
 | 129 | A lecturer or an Admin without the Student role gets "Not allowed". | AC-011-US4-08 | BR1 | `progress.api-spec.ts` | – | |
-| 130 | "My progress" shows no number of attempts and offers no start of an attempt; the student starts and resumes on "Assessments" (UC-36 to UC-38). | –No criterion; stated in the 011 spec under g16 | – | manual | J2.4 | |
+| 130 | "My progress" shows no number of attempts and offers no start of an attempt; the student starts and resumes on "Assessments" (UC-36 to UC-38). | – (no criterion; stated in the 011 spec under G16) | – | manual | J2.4 | |
 
 **US-6.2 Participation statistics of a class.** SRS rules: BR2, BR12.
 
@@ -328,7 +328,7 @@ One line per statement of the table of section 7, lettered in the order of the S
 | NFR3a | **NFR3 Timing.** Every period, deadline and state that depends on time is decided with the server time. | AC-010-US1-04, AC-011-US6-05 | `review-requests.api-spec.ts`, `review-window.spec.ts`, `deadline-reminders.api-spec.ts`, `notifications.service.spec.ts`, quickstart | The API tests move the server clock; no time from the browser is used. | – | |
 | NFR3b | **NFR3 Timing.** A review request sent exactly 7 × 24 hours after the first publication is refused. | AC-010-US1-04 | `review-requests.api-spec.ts`, `review-window.spec.ts` | API test "after 7 days" at exactly 7 × 24 hours. | – | |
 | NFR3c | **NFR3 Timing.** An extended attempt is not submitted automatically before its new deadline. | AC-010-US4-20 | `exceptions-extension.api-spec.ts`, `AttemptPage.test.tsx`, quickstart | Quickstart of 010, part D step 17. | – | |
-| NFR3d | **NFR3 Timing.** The unread count on an open page follows a new notification within 60 seconds. | AC-011-US1-03 | `notifications.spec.ts`, quickstart | Journey step. | – | |
+| NFR3d | **NFR3 Timing.** The unread count on an open page follows a new notification within 60 seconds. | AC-011-US1-03 | `notifications.spec.ts`, quickstart | Journey step. | J1.3 | |
 | NFR3e | **NFR3 Timing.** The check for deadline reminders runs at least every 5 minutes, so a reminder is created between 24 hours and 23 hours 55 minutes before the closing time. | AC-011-US6-01, AC-011-US6-08 | `deadline-reminders.api-spec.ts`, `notifications.service.spec.ts`, `deadline-reminder.job.spec.ts`, `notification-text.test.ts`, quickstart | Job interval 300000 ms by default; quickstart of 011, part F. | – | |
 | NFR3f | **NFR3 Timing.** Attempts in progress on a replaced original are cancelled at the student's next request and within 60 seconds in every other case, as after a direct cancellation. | AC-006-US5-02 | `assessment-replacement.api-spec.ts` | As T-FLOW-3 of Sprint 2, with a published replacement instead of a cancellation. | – | |
 | NFR4a | **NFR4 Correctness.** Each result is published once, also when two publications arrive at the same moment. | AC-009-US2-01 | `publish-results.api-spec.ts`, `results.service.spec.ts`, `results-review-publish.spec.ts` | `publish-results.api-spec.ts` "two publications at the same moment". | – | |
