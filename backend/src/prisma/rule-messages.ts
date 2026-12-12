@@ -89,4 +89,23 @@ export const RULE_MESSAGES: Readonly<Record<string, string>> = {
     'The correct answers of an assessed assessment can be released only after its closing time.',
   assessments_answers_sittings_open:
     'The answers cannot be released yet: an attempt is still in progress or a make-up sitting has not ended.',
+  // Feature 010 (plan.md "Database rules and API errors").
+  uq_review_requests_open: 'A review request for this result or question is already open.',
+  review_requests_published_result:
+    'A review can be requested only for a submitted attempt whose result is published.',
+  review_requests_item_in_assessment: 'The question does not belong to this assessment.',
+  review_requests_final: 'This review request has already been decided.',
+  result_item_marks_valid:
+    'A mark must belong to a question of this assessment and cannot be higher than its maximum.',
+  uq_results_version: 'The result was changed at the same moment. Reload and try again.',
+  regrade_decisions_versions:
+    'The corrected version must be an approved version of the same question.',
+  ck_regrade_decisions_versions: 'This version is already used for marking.',
+  regrade_decisions_from_version:
+    'Another regrading of this question was recorded at the same moment. Reload and try again.',
+  exception_attempts_state: 'The exception cannot be applied to the attempt in its present state.',
+  exception_attempts_match: 'The attempt does not belong to this student and assessment.',
+  ck_assessment_exceptions_period: 'The end of the time window must be after its start.',
+  result_changed: 'The result was changed. Reload the page.',
+  concurrent_change: 'Another change was saved at the same moment. Reload the page and try again.',
 };

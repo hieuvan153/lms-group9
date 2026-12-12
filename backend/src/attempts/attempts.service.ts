@@ -30,6 +30,7 @@ import {
   buildAttemptView,
   buildConfirmation,
   readResponses,
+  makeupUntil,
   studentAssessmentSelect,
   toStudentAssessment,
   type AttemptRow,
@@ -38,8 +39,11 @@ import {
 } from './attempt-views.js';
 import type { ListMyAssessmentsDto } from './dto/list-my-assessments.dto.js';
 import type { SaveResponseDto } from './dto/save-response.dto.js';
+import type { SubmitAttemptDto } from './dto/submit-attempt.dto.js';
 
 type Student = Pick<CurrentUser, 'id'>;
+
+const DEADLINE_EXTENDED = 'The deadline of this attempt was extended. Keep working.';
 
 /** An attempt of the caller, with the state of its assessment and the database time. */
 interface OwnAttempt extends AttemptRow {
@@ -172,13 +176,18 @@ export class AttemptsService {
    * transaction. Every later call returns the same confirmation and changes nothing. An attempt
    * of a cancelled assessment is cancelled by `findOwnAttempt` or S3, without a notification.
    */
-  async submit(attemptId: string, student: Student) {
+  async submit(attemptId: string, student: Student, { automatic = false }: SubmitAttemptDto = {}) {
     await this.findOwnAttempt(attemptId, student);
     await this.prisma.transaction(async (tx) => {
-      const finalized = await finalizeAttempt(tx, attemptId);
+      const finalized = await finalizeAttempt(tx, attemptId, { automatic });
       if (finalized) await this.afterFinalize(tx, [finalized], student.id);
     });
     const attempt = await this.findOwnAttempt(attemptId, student);
+    // An automatic submission that found the deadline still ahead (an extension was recorded
+    // after the screen last read it) changed nothing (feature 010 plan.md D8, T068).
+    if (automatic && attempt.status === 'in_progress') {
+      throw ruleRefused('deadline_extended', DEADLINE_EXTENDED);
+    }
     return buildConfirmation(this.prisma, attempt, attempt.now);
   }
 
@@ -434,24 +443,25 @@ export class AttemptsService {
           finalized_at: true,
         },
       }),
-      this.prisma.assessment_exceptions.groupBy({
-        by: ['assessment_id'],
+      this.prisma.assessment_exceptions.findMany({
         where: {
           assessment_id: { in: assessmentIds },
           exception_type: 'extra_attempt',
           enrollments: { student_id: student.id },
         },
-        _count: { _all: true },
+        select: { assessment_id: true, effective_from: true, effective_until: true },
       }),
       this.clock.now(),
     ]);
-    return rows.map((row) =>
-      toStudentAssessment(
+    return rows.map((row) => {
+      const own = extras.filter((extra) => extra.assessment_id === row.id);
+      return toStudentAssessment(
         row,
         attempts.filter((attempt) => attempt.assessment_id === row.id),
-        extras.find((extra) => extra.assessment_id === row.id)?._count._all ?? 0,
+        own.length,
         now,
-      ),
-    );
+        makeupUntil(own, now),
+      );
+    });
   }
 }

@@ -204,10 +204,10 @@ describe('assessment items (US-3.4, feature 006)', () => {
       await expect(detail(assessment.id)).resolves.toMatchObject({ itemCount: 0 });
     });
 
-    it('AC-006-US1-07 marks of 0, below 0, with three decimals, above 9999.99 or not a number are refused (400)', async () => {
+    it('AC-006-US1-07 marks of 0, below 0, with three decimals or in exponent notation, above 9999.99 or not a number are refused (400)', async () => {
       const assessment = await scenario.draft();
       const version = await scenario.approvedVersion();
-      for (const maxMark of [0, -1, 1.234, 10000, '2', null]) {
+      for (const maxMark of [0, -1, 1.234, 1e-7, 10000, '2', null]) {
         const response = await scenario.supporting.session
           .post(itemsOf(assessment.id), { questionVersionId: version.id, maxMark })
           .expect(400);

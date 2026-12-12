@@ -89,7 +89,7 @@ const LECTURER_ITEMS: ResultItem[] = [
   },
 ];
 
-interface StoredAttempt {
+export interface StoredAttempt {
   attemptId: string;
   studentId: string;
   student: AttemptResultRow['student'];
@@ -150,6 +150,9 @@ let attempts: StoredAttempt[] = [
     versions: [version(1, 2, null)],
   },
 ];
+
+/** The marks per question that a decision of feature 010 changed, by attempt (mock-corrections.ts). */
+let markOverrides: Record<string, Record<string, number>> = {};
 
 let responsesReleasedAt: string | null = null;
 let answersReleasedAt: string | null = null;
@@ -242,8 +245,13 @@ function detailOf(a: StoredAttempt): AttemptResultDetail {
     counts: row.counts,
     replaced: false,
     versions: a.versions,
-    items: LECTURER_ITEMS,
+    items: LECTURER_ITEMS.map((item) => withOverride(a.attemptId, item)),
   };
+}
+
+function withOverride(attemptId: string, item: ResultItem): ResultItem {
+  const changed = markOverrides[attemptId]?.[item.assessmentItemId];
+  return changed === undefined ? item : { ...item, awardedMark: changed };
 }
 
 /** The level the releases allow a student (plan D6). */
@@ -312,7 +320,9 @@ function myDetail(a: StoredAttempt): MyResultDetail {
     responsesReleasedAt,
     answersReleasedAt,
     history,
-    items: summary.cancelled ? [] : LECTURER_ITEMS.map((item) => studentItem(item, level)),
+    items: summary.cancelled
+      ? []
+      : LECTURER_ITEMS.map((item) => studentItem(withOverride(a.attemptId, item), level)),
   };
 }
 
@@ -401,4 +411,67 @@ export function handleMockResultsRequest(
   }
 
   return { matched: false };
+}
+
+// --- Used by mock-corrections.ts (feature 010) ---
+
+export const MOCK_CLASS_ID = CLASS_ID;
+export const MOCK_ASSESSMENT_ID = ASSESSMENT.id;
+export const MOCK_STUDENT_ONE_ID = STUDENT_ONE_ID;
+export const MOCK_ITEMS: readonly ResultItem[] = LECTURER_ITEMS;
+
+export function mockAttempt(attemptId: string): StoredAttempt | undefined {
+  return attempts.find((a) => a.attemptId === attemptId);
+}
+
+export function mockAttemptRows(): AttemptResultRow[] {
+  return attempts.map(toRow);
+}
+
+/** The mark a question has now in an attempt. */
+export function mockCurrentMark(attemptId: string, itemId: string): number {
+  const item = LECTURER_ITEMS.find((entry) => entry.assessmentItemId === itemId);
+  return markOverrides[attemptId]?.[itemId] ?? item?.awardedMark ?? 0;
+}
+
+/**
+ * Gives an attempt the next result version (published at once when the newest one was) with the
+ * changed marks; a version without a change keeps the total. Returns the new version number.
+ */
+export function mockCorrectAttempt(
+  attemptId: string,
+  basis: 'review' | 'regrade',
+  reason: string,
+  by: { id: string; fullName: string },
+  changes: Record<string, number>,
+): number {
+  const found = mockAttempt(attemptId);
+  const head = found?.versions[0];
+  if (!found || !head) return notAllowed();
+  const delta = Object.entries(changes).reduce(
+    (sum, [itemId, mark]) => sum + mark - mockCurrentMark(attemptId, itemId),
+    0,
+  );
+  markOverrides = { ...markOverrides, [attemptId]: { ...markOverrides[attemptId], ...changes } };
+  const next: ResultSummary = {
+    ...head,
+    id: `res-${attemptId}-${head.versionNo + 1}`,
+    versionNo: head.versionNo + 1,
+    totalMarks: Math.round(((head.totalMarks ?? 0) + delta) * 100) / 100,
+    basis,
+    changeReason: reason,
+    createdBy: by,
+    createdAt: nowIso(),
+    publishedAt: head.publishedAt ? nowIso() : null,
+  };
+  attempts = attempts.map((a) =>
+    a.attemptId === attemptId ? { ...a, versions: [next, ...a.versions] } : a,
+  );
+  return next.versionNo;
+}
+
+export function mockCancelAttempt(attemptId: string): void {
+  attempts = attempts.map((a) =>
+    a.attemptId === attemptId ? { ...a, attemptStatus: 'cancelled' } : a,
+  );
 }

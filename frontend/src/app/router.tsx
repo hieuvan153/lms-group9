@@ -24,6 +24,7 @@ import {
 import {
   attemptAppLayoutRoutes,
   attemptStandaloneRoutes,
+  classRoutes as classRoutesAttempts,
 } from '../features/attempts/routes';
 import {
   classRoutes as classRoutesNotifications,
@@ -37,6 +38,7 @@ const classRoutes = [
   ...classRoutesAssessments,
   ...classRoutesNotifications,
   ...classRoutesResults,
+  ...classRoutesAttempts,
 ];
 
 export const router = createBrowserRouter([

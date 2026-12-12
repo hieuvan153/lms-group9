@@ -92,7 +92,9 @@ export function attemptIdOf(page: Page): string {
 
 /** The id of an attempt, read from the address of its "Open" link in the results of an assessment. */
 export async function attemptIdOfRow(page: Page, studentName: string): Promise<string> {
-  const href = await attemptLine(page, studentName).getByRole('link').getAttribute('href');
+  const href = await attemptLine(page, studentName)
+    .getByRole('link', { name: /^Open attempt/ })
+    .getAttribute('href');
   const match = /attempts\/([0-9a-f-]{36})\/result$/.exec(href ?? '');
   if (!match) {
     throw new Error(`No attempt link for ${studentName}: ${href}`);

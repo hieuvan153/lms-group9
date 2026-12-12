@@ -27,8 +27,14 @@ function databaseCauseOf(error: unknown) {
   return { details, sqlState: typeof sqlState === 'string' ? sqlState : undefined };
 }
 
+// A deadlock (40P01), a serialization failure (40001) and an interactive transaction that ran past
+// its limit (Prisma P2028) all mean "another change came at the same moment" (feature 010 plan.md
+// "Lock order", safety net).
+const CONCURRENT_CHANGE_CODES = new Set(['40P01', '40001', 'P2028']);
+
 export function ruleIdOf(error: unknown): string | undefined {
   const { details, sqlState } = databaseCauseOf(error);
+  if (sqlState && CONCURRENT_CHANGE_CODES.has(sqlState)) return 'concurrent_change';
   if (!sqlState || !/^23[A-Z0-9]{3}$/.test(sqlState)) return undefined;
 
   const messageValue = details?.originalMessage ?? details?.message;

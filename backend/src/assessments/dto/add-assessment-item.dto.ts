@@ -1,5 +1,6 @@
 import { applyDecorators } from '@nestjs/common';
 import { IsNumber, IsPositive, IsUUID, Max } from 'class-validator';
+import { AtMostTwoDecimals } from '../../common/two-decimals.js';
 import { RULE_MESSAGES } from '../../prisma/rule-messages.js';
 
 const range =
@@ -8,7 +9,8 @@ const range =
 /** `numeric(6,2)` and `ck_assessment_items_max_mark`. */
 export const MaxMark = () =>
   applyDecorators(
-    IsNumber({ maxDecimalPlaces: 2 }, { message: range }),
+    IsNumber({}, { message: range }),
+    AtMostTwoDecimals({ message: range }),
     IsPositive({ message: RULE_MESSAGES.ck_assessment_items_max_mark }),
     Max(9999.99, { message: range }),
   );

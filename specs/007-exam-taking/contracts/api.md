@@ -26,7 +26,8 @@ No answer of this feature ever contains `isCorrect`, the number of correct optio
 | `attemptsAllowed` | integer | `max_attempts` + extra-attempt exceptions of this student. `max_attempts` is 1 for a midterm or final exam and the number set by the lecturer for a practice assessment (feature 006; decided 14 Nov 2026, C7) |
 | `attemptsUsed` | integer | attempts ever started, whatever their state |
 | `attemptsLeft` | integer | `attemptsAllowed − attemptsUsed`, not below 0 |
-| `state` | `'upcoming' \| 'open' \| 'closed'` | by the server time: before `openAt`, in `[openAt, closeAt)`, after |
+| `state` | `'upcoming' \| 'open' \| 'closed'` | by the server time: before `openAt`, in `[openAt, closeAt)`, after; `open` also while `makeupUntil` is set (feature 010, T065) |
+| `makeupUntil` | string \| null | the end of the caller's `extra_attempt` window that contains the server time; null when the caller has no such window (feature 010, T065) |
 | `inProgressAttempt` | `{ id, attemptNo, deadlineAt } \| null` | |
 | `lastAttempt` | `{ id, attemptNo, status, finalizedAt } \| null` | the newest finalized attempt |
 
