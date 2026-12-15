@@ -12,6 +12,8 @@ import { classRoutes as classRoutesMaterials } from '../features/materials/route
 import { SignInPage } from '../features/auth/SignInPage';
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage';
 import { AccountsPage } from '../features/admin/AccountsPage';
+import { AuditLogPage } from '../features/admin/AuditLogPage';
+import { BackupPage } from '../features/admin/BackupPage';
 import { ClassesAdminPage } from '../features/classes/ClassesAdminPage';
 import { CoursesPage } from '../features/classes/CoursesPage';
 import { TeachingAssignmentsPage } from '../features/classes/TeachingAssignmentsPage';
@@ -102,6 +104,8 @@ export const router = createBrowserRouter([
                 { path: 'admin/terms', element: <TermsPage /> },
                 { path: 'admin/classes', element: <ClassesAdminPage /> },
                 { path: 'admin/classes/:classId/lecturers', element: <TeachingAssignmentsPage /> },
+                { path: 'admin/audit-log', element: <AuditLogPage /> },
+                { path: 'admin/backups', element: <BackupPage /> },
               ].map(({ path, element }) => ({
                 path,
                 element: <RequireRole role="ADMIN">{element}</RequireRole>,

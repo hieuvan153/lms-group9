@@ -32,6 +32,8 @@ function adminSegments(path: string): BreadcrumbSegment[] | null {
   if (path.startsWith('/admin/exam-windows')) {
     return [admin, seg('Exam windows', '/admin/exam-windows')];
   }
+  if (path === '/admin/audit-log') return [admin, seg('Audit log', '/admin/audit-log')];
+  if (path === '/admin/backups') return [admin, seg('Backups', '/admin/backups')];
   return null;
 }
 

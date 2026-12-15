@@ -36,6 +36,10 @@ class Environment {
   @IsNotEmpty()
   FILES_DIR = './storage';
 
+  @IsString()
+  @IsNotEmpty()
+  BACKUP_DIR = '../backups';
+
   @Type(() => Number)
   @IsInt()
   @Min(1)

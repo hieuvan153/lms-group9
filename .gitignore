@@ -8,6 +8,8 @@
 # Node
 node_modules/
 dist/
+backups/*
+!backups/.gitkeep
 build/
 coverage/
 .vite/

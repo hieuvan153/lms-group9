@@ -104,6 +104,12 @@ describe('validateEnv', () => {
     );
   });
 
+  it('uses the repository backup folder by default and rejects an empty path', () => {
+    expect(validateEnv(required).BACKUP_DIR).toBe('../backups');
+    expect(validateEnv({ ...required, BACKUP_DIR: '/backups' }).BACKUP_DIR).toBe('/backups');
+    expect(() => validateEnv({ ...required, BACKUP_DIR: '' })).toThrow('BACKUP_DIR');
+  });
+
   it('runs the automatic submission every 30 seconds by default; 0 turns the job off', () => {
     expect(validateEnv(required).AUTO_SUBMIT_INTERVAL_MS).toBe(30_000);
     expect(validateEnv({ ...required, AUTO_SUBMIT_INTERVAL_MS: '0' }).AUTO_SUBMIT_INTERVAL_MS).toBe(
