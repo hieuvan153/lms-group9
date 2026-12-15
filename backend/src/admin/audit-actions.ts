@@ -1,0 +1,50 @@
+/** Action names in specs/012-audit-backup/data-model.md, grouped by audit area. */
+export const AUDIT_ACTIONS = [
+  'account.create',
+  'account.suspend',
+  'account.reactivate',
+  'account.reset_password',
+  'role.grant',
+  'role.revoke',
+
+  'enrollment.create',
+  'enrollment.status_change',
+  'teaching_assignment.assign',
+  'teaching_assignment.replace_responsible',
+  'teaching_assignment.end',
+  'roster_delegation.grant',
+  'roster_delegation.remove',
+
+  'publication.publish',
+  'publication.hide',
+  'publication.show',
+  'publication.switch_version',
+  'publication.update',
+
+  'question_bank.grant',
+  'question_bank.revoke',
+  'question_version.retire',
+  'question.archive',
+
+  'assessment.publish',
+  'assessment.cancel',
+  'assessment.replace',
+  'assessment.submit_for_approval',
+  'assessment.withdraw_from_approval',
+  'assessment.approve',
+  'assessment.reject',
+  'assessment.return_to_draft',
+  'assessment.exam_window',
+  'assessment_exception.record',
+  'attempt.finalized_enrollment_inactive',
+  'assessment.release_responses',
+  'assessment.release_answers',
+
+  'result.publish',
+  'result.correct',
+  'review_request.decide',
+  'regrade.decide',
+
+  'backup.create',
+  'backup.restore',
+] as const;
