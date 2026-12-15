@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="585" viewBox="0 0 1170 585" role="img" font-family="Arial,Helvetica,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="745" viewBox="0 0 1170 745" role="img" font-family="Arial,Helvetica,sans-serif">
 <title>State 8 — Review request</title>
-<rect width="1170" height="585" fill="#ffffff"/>
+<rect width="1170" height="745" fill="#ffffff"/>
 <text x="24" y="34" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="bold" fill="#1c1917">State 8 — Review request</text>
-<text x="24" y="56" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">review_requests.status: open, accepted, rejected (F5.7, F5.8; US-5.7, US-5.8; UC-52, UC-53; BR13); Sprint 3, as planned on 1 Dec 2026</text>
-<rect x="40" y="78" width="1090" height="482" rx="8" fill="#fafaf9" stroke="#78716c" stroke-width="1.0"/>
+<text x="24" y="56" text-anchor="start" dominant-baseline="central" font-size="12" fill="#57534e">review_requests.status: open, accepted, rejected (F5.7, F5.8; US-5.7, US-5.8; UC-52, UC-53; BR13); Sprint 3, as built on 15 Dec 2026 (main 718bccc)</text>
+<rect x="40" y="78" width="1090" height="642" rx="8" fill="#fafaf9" stroke="#78716c" stroke-width="1.0"/>
 <text x="585" y="100" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">Review request</text>
 <path d="M98 260L330 260" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
 <path d="M320.9 255.9L330 260L320.9 264.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
@@ -43,14 +43,31 @@
 <text x="130" y="414.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">from the first publication of a result of the attempt; a corrected</text>
 <text x="130" y="431.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">score does not restart it. One open request per target: the</text>
 <text x="130" y="448.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">whole result or one question.</text>
-<path d="M120 470H489L500 481V536H120ZM489 470V481H500" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
-<text x="130" y="486.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Withdrawn is not a state in use (decision D10)</text>
-<text x="130" y="503.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">review_status also has the value withdrawn. No operation</text>
-<text x="130" y="520.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">sets it: a student cannot withdraw a request.</text>
-<path d="M610 420H1029L1040 431V520H610ZM1029 420V431H1040" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
-<text x="620" y="436.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Decided (UC-53, UC-54)</text>
-<text x="620" y="453.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Accepted: a new result version with the corrected marks (State 9).</text>
-<text x="620" y="470.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Rejected: the result is unchanged. The student is notified of the</text>
-<text x="620" y="487.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">decision. A decided request never changes. A request sent in</text>
-<text x="620" y="504.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">time can be decided after the review period has ended.</text>
+<path d="M120 475H559L570 486V541H120ZM559 475V486H570" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="130" y="491.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Withdrawn is not a state in use (decision D10)</text>
+<text x="130" y="508.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">review_status also has the value withdrawn, and the database allows</text>
+<text x="130" y="525.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">open to withdrawn. No operation sets it: a student cannot withdraw.</text>
+<path d="M610 410H1029L1040 421V544H610ZM1029 410V421H1040" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="620" y="426.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">Decided (UC-53, UC-54)</text>
+<text x="620" y="443.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Accepted: a new result version with the corrected marks (State 9),</text>
+<text x="620" y="460.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">published at once when the version it replaces was published.</text>
+<text x="620" y="477.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Rejected: the result is unchanged. The student is notified of the</text>
+<text x="620" y="494.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">decision. A decided request never changes. A request sent in time</text>
+<text x="620" y="511.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">is decided after the review period has ended, and after its</text>
+<text x="620" y="528.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">assessment was cancelled or its class closed (G4).</text>
+<path d="M120 575H579L590 586V709H120ZM579 575V586H590" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="130" y="591.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">A request is refused (student)</text>
+<text x="130" y="608.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Not the owner, or no published result: 403 not_allowed.</text>
+<text x="130" y="625.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Assessment cancelled: 409 assessment_not_published.</text>
+<text x="130" y="642.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Period over (7 × 24 hours): 409 review_window_closed.</text>
+<text x="130" y="659.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Attempt cancelled: 409 review_requests_published_result.</text>
+<text x="130" y="676.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Target already open: 409 uq_review_requests_open.</text>
+<text x="130" y="693.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Question of another assessment: 409 review_requests_item_in_assessment.</text>
+<path d="M610 575H1039L1050 586V692H610ZM1039 575V586H1050" fill="#f5f5f4" stroke="#78716c" stroke-width="0.75" stroke-linejoin="round"/>
+<text x="620" y="591.5" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="bold" fill="#1c1917">A decision is refused (lecturer)</text>
+<text x="620" y="608.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Not the responsible lecturer: 403 not_allowed.</text>
+<text x="620" y="625.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Already decided: 409 review_requests_final.</text>
+<text x="620" y="642.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Accept, attempt cancelled: 409 attempt_cancelled.</text>
+<text x="620" y="659.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Accept, no mark changed: 409 review_no_change.</text>
+<text x="620" y="676.5" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1c1917">Accept, result changed since read: 409 result_changed.</text>
 </svg>
