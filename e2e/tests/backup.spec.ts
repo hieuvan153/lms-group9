@@ -4,7 +4,7 @@ import { accounts, reloadSeed } from '../helpers/seed';
 
 test.beforeAll(() => reloadSeed());
 
-test('an Admin creates a real backup, finds its audit entry and a Lecturer is refused', async ({ browser }) => {
+test('AC-012-US3-01 AC-012-US3-02 AC-012-US3-04 AC-012-US3-05 an Admin creates a real backup, finds its audit entry and a Lecturer is refused', async ({ browser }) => {
   const admin = await newSignedInPage(browser, accounts.a1.email);
   const lecturer = await newSignedInPage(browser, accounts.l1.email);
   try {

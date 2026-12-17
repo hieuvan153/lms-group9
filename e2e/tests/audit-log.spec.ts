@@ -4,7 +4,7 @@ import { accounts, reloadSeed } from '../helpers/seed';
 
 test.beforeAll(() => reloadSeed());
 
-test('an Admin can find and inspect an audit entry, and a Lecturer cannot open the log', async ({ browser }) => {
+test('AC-012-US1-01 AC-012-US1-03 AC-012-US1-04 AC-012-US1-05 AC-012-US1-06 an Admin can find and inspect an audit entry, and a Lecturer cannot open the log', async ({ browser }) => {
   const admin = await newSignedInPage(browser, accounts.a1.email);
   const lecturer = await newSignedInPage(browser, accounts.l1.email);
   try {

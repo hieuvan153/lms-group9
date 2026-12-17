@@ -10,7 +10,7 @@ const config = new ConfigService({ DATABASE_URL: process.env.DATABASE_URL });
 const db = new PrismaService(config);
 afterAll(() => db.$disconnect());
 
-it('rolls back an account status change when its audit insert fails', async () => {
+it('AC-012-US2-03 rolls back an account status change when its audit insert fails', async () => {
   const admin = await createUser(db, { roles: ['ADMIN'] });
   const target = await createUser(db);
   const failure = new Error('audit row failed');

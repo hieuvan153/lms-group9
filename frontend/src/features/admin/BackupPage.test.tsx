@@ -22,7 +22,7 @@ describe('BackupPage', () => {
     vi.mocked(http.get).mockResolvedValue({ data: [listed] });
   });
 
-  it('keeps the button disabled while the backup runs and formats file sizes', async () => {
+  it('AC-012-US3-01 AC-012-US3-04 keeps the button disabled while the backup runs and formats file sizes', async () => {
     let complete!: (value: ApiResult<Backup>) => void;
     vi.mocked(http.post).mockImplementation(
       () =>
@@ -40,11 +40,11 @@ describe('BackupPage', () => {
   });
 
   it.each([
-    [409, 'backup_in_progress', 'A backup is already running.'],
-    [500, 'backup_failed', 'The backup failed. Earlier backups are unchanged.'],
+    ['AC-012-US3-04', 409, 'backup_in_progress', 'A backup is already running.'],
+    ['AC-012-US3-03', 500, 'backup_failed', 'The backup failed. Earlier backups are unchanged.'],
   ] as const)(
-    'shows the %s response while keeping the existing list',
-    async (status, code, message) => {
+    '%s shows the %s response while keeping the existing list',
+    async (_criterion, status, code, message) => {
       vi.mocked(http.post).mockRejectedValue(new ApiError(status, code, message));
       renderWithProviders(<BackupPage />);
       await screen.findByText(listed.name);
@@ -54,7 +54,7 @@ describe('BackupPage', () => {
     },
   );
 
-  it('copies the command for the selected backup', async () => {
+  it('AC-012-US3-06 copies the command for the selected listed backup', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     const saved = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });

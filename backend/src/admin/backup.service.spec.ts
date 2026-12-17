@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { Logger } from '@nestjs/common';
@@ -41,7 +41,7 @@ describe('BackupService', () => {
   });
   afterAll(() => db.$disconnect());
 
-  it('writes the DB first, publishes the manifest and records the backup once', async () => {
+  it('AC-012-US3-01 AC-012-US3-02 AC-012-US3-06 writes the DB first, publishes the manifest and records the backup once', async () => {
     const backup = await service.create(actor);
     expect(backup).toEqual({
       name: '20600102-030405',
@@ -76,7 +76,7 @@ describe('BackupService', () => {
   });
 
   it.each(['dumpDatabase', 'archiveFiles'] as const)(
-    'cleans up after %s fails and allows a retry',
+    'AC-012-US3-03 cleans up after %s fails and allows a retry',
     async (step) => {
       const earlier = await service.create(actor);
       jest.mocked(clock.now).mockResolvedValue(new Date('2060-01-02T03:04:06Z'));
@@ -89,7 +89,7 @@ describe('BackupService', () => {
     },
   );
 
-  it('refuses a concurrent request while writing the first backup', async () => {
+  it('AC-012-US3-04 refuses a concurrent request while writing the first backup', async () => {
     let release!: () => void;
     const paused = new Promise<void>((resolve) => {
       release = resolve;
@@ -107,11 +107,37 @@ describe('BackupService', () => {
     }
   });
 
-  it('cleans up an archive if its audit row cannot be written', async () => {
+  it('AC-012-US3-03 cleans up an archive if its audit row cannot be written', async () => {
     await expect(service.create({ ...actor, ip: 'invalid-ip' })).rejects.toMatchObject({
       code: 'backup_failed',
     });
     await expect(readdir(root)).resolves.toEqual([]);
     await expect(db.audit_logs.count({ where: { actor_id: actor.id } })).resolves.toBe(0);
+  });
+
+  it('AC-012-US3-03 fails if the backup root is missing and permits a retry after it is mounted', async () => {
+    await rm(root, { recursive: true });
+    await expect(service.create(actor)).rejects.toMatchObject({ code: 'backup_failed' });
+    await expect(stat(root)).rejects.toMatchObject({ code: 'ENOENT' });
+    expect(runner.dumpDatabase).not.toHaveBeenCalled();
+    await expect(service.list()).resolves.toEqual([]);
+    await expect(db.audit_logs.count({ where: { actor_id: actor.id } })).resolves.toBe(0);
+    await mkdir(root);
+    await expect(service.create(actor)).resolves.toMatchObject({ name: '20600102-030405' });
+  });
+
+  // Windows does not report POSIX owner/group permissions in stat().
+  const posixIt = process.platform === 'win32' ? it.skip : it;
+  posixIt('AC-012-US3-01 keeps staging private and publishes owner-only backup files', async () => {
+    jest.mocked(runner.dumpDatabase).mockImplementationOnce(async (file) => {
+      expect((await stat(join(root, '20600102-030405.partial'))).mode & 0o777).toBe(0o700);
+      await writeFile(file, Buffer.alloc(10), { mode: 0o644 });
+    });
+    const backup = await service.create(actor);
+    const directory = join(root, backup.name);
+    expect((await stat(directory)).mode & 0o777).toBe(0o700);
+    for (const file of ['database.dump', 'files.tar.gz', 'manifest.json']) {
+      expect((await stat(join(directory, file))).mode & 0o777).toBe(0o600);
+    }
   });
 });

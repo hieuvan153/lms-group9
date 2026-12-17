@@ -13,7 +13,7 @@ describe('AuditLogPage', () => {
     vi.mocked(http.get).mockResolvedValue({ data: [], meta: { page: 1, limit: 20, total: 0 } });
   });
 
-  it('uses local day boundaries and avoids requests for a backwards range', async () => {
+  it('AC-012-US1-02 AC-012-US1-05 uses local day boundaries and avoids requests for a backwards range', async () => {
     renderWithProviders(<AuditLogPage />);
     await screen.findByText('No entries yet.');
     fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-12-14' } });
@@ -33,7 +33,25 @@ describe('AuditLogPage', () => {
     expect(http.get).not.toHaveBeenCalled();
   });
 
-  it('sends the Results actions as repeated action parameters and clears them with All', async () => {
+  it.each(['From', 'To'])(
+    'AC-012-US1-02 rejects an invalid year in %s and recovers after correction',
+    async (label) => {
+      renderWithProviders(<AuditLogPage />);
+      await screen.findByText('No entries yet.');
+      vi.mocked(http.get).mockClear();
+      const input = screen.getByLabelText(label);
+      fireEvent.change(input, { target: { value: '20266-01-01' } });
+      expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid date.');
+      expect(input).toHaveAttribute('aria-invalid', 'true');
+      expect(http.get).not.toHaveBeenCalled();
+      fireEvent.change(input, { target: { value: '2026-12-14' } });
+      await screen.findByText('No entries match.');
+      expect(input).toHaveAttribute('aria-invalid', 'false');
+      expect(http.get).toHaveBeenCalled();
+    },
+  );
+
+  it('AC-012-US1-04 AC-012-US1-10 sends the Results actions as repeated action parameters and clears them with All', async () => {
     renderWithProviders(<AuditLogPage />);
     await screen.findByText('No entries yet.');
     fireEvent.change(screen.getByLabelText('Kind of change'), { target: { value: 'Results' } });
@@ -47,13 +65,66 @@ describe('AuditLogPage', () => {
     await screen.findByText('No entries match.');
     fireEvent.change(screen.getByLabelText('Kind of change'), { target: { value: '' } });
     await screen.findByText('No entries yet.');
-    const areas = Object.values(AUDIT_AREAS);
-    expect(areas).toHaveLength(7);
-    expect(new Set(areas.flat()).size).toBe(41);
-    expect(areas.flat()).toHaveLength(41);
   });
 
-  it('shows System and opens the stored values in a dialog', async () => {
+  it('AC-012-US1-04 AC-012-US1-10 assigns every action to its specified area', () => {
+    // Spec 012, data-model.md section 2. Keep this expectation independent of the client mapping.
+    const expected = {
+      'Accounts and roles': [
+        'account.create',
+        'account.suspend',
+        'account.reactivate',
+        'account.reset_password',
+        'role.grant',
+        'role.revoke',
+      ],
+      'Enrollment and teaching': [
+        'enrollment.create',
+        'enrollment.status_change',
+        'teaching_assignment.assign',
+        'teaching_assignment.replace_responsible',
+        'teaching_assignment.end',
+        'roster_delegation.grant',
+        'roster_delegation.remove',
+      ],
+      'Publication of materials': [
+        'publication.publish',
+        'publication.update',
+        'publication.switch_version',
+        'publication.hide',
+        'publication.show',
+      ],
+      'Question banks': [
+        'question_bank.grant',
+        'question_bank.revoke',
+        'question_version.retire',
+        'question.archive',
+      ],
+      Assessments: [
+        'assessment.publish',
+        'assessment.cancel',
+        'assessment.replace',
+        'assessment.submit_for_approval',
+        'assessment.withdraw_from_approval',
+        'assessment.approve',
+        'assessment.reject',
+        'assessment.return_to_draft',
+        'assessment.exam_window',
+        'assessment_exception.record',
+        'attempt.finalized_enrollment_inactive',
+        'assessment.release_responses',
+        'assessment.release_answers',
+      ],
+      Results: ['result.publish', 'result.correct', 'review_request.decide', 'regrade.decide'],
+      Operations: ['backup.create', 'backup.restore'],
+    };
+    expect(Object.keys(AUDIT_AREAS)).toEqual(Object.keys(expected));
+    for (const area of Object.keys(expected) as (keyof typeof expected)[]) {
+      expect([...AUDIT_AREAS[area]].sort()).toEqual([...expected[area]].sort());
+    }
+  });
+
+  it('AC-012-US1-01 AC-012-US1-07 shows System and opens the stored values in a dialog', async () => {
     const entry: AuditEntry = {
       id: 'restore-entry',
       actor: null,
@@ -66,11 +137,23 @@ describe('AuditLogPage', () => {
       reason: null,
       ipAddress: null,
     };
-    vi.mocked(http.get).mockResolvedValue({ data: [entry] });
+    vi.mocked(http.get).mockResolvedValue({
+      data: [
+        entry,
+        {
+          ...entry,
+          id: 'exception-entry',
+          entityType: 'assessment_exception',
+          actor: { id: 'admin', fullName: 'Admin One', email: 'admin@lms.test' },
+          action: 'assessment_exception.record',
+        },
+      ],
+    });
     renderWithProviders(<AuditLogPage />);
     await screen.findByText('System');
     expect(screen.getByText('Backup', { exact: true })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    expect(screen.getByText('Assessment exception', { exact: true })).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Details' })[0]);
     expect(screen.getByRole('dialog')).toHaveTextContent('20261214-030000');
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();

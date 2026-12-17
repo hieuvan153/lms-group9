@@ -34,7 +34,7 @@ describe('audit log is append-only (012 US1)', () => {
   });
 
   it.each(['UPDATE', 'DELETE', 'TRUNCATE'])(
-    'refuses %s for both database roles',
+    'AC-012-US1-08 refuses %s for both database roles',
     async (method) => {
       const statements = {
         UPDATE: "UPDATE audit_logs SET reason = 'rewritten' WHERE id = $1",
@@ -60,7 +60,7 @@ describe('audit log is append-only (012 US1)', () => {
     },
   );
 
-  it('allows the application role to append an entry', async () => {
+  it('AC-012-US1-08 allows the application role to append an entry', async () => {
     await application.query('BEGIN');
     try {
       const result = await application.query(
@@ -73,7 +73,10 @@ describe('audit log is append-only (012 US1)', () => {
     }
   });
 
-  it.each(['post', 'put', 'patch', 'delete'] as const)('exposes no %s route', async (method) => {
-    await admin[method]('/api/audit-logs').expect(404);
-  });
+  it.each(['post', 'put', 'patch', 'delete'] as const)(
+    'AC-012-US1-08 exposes no %s route',
+    async (method) => {
+      await admin[method]('/api/audit-logs').expect(404);
+    },
+  );
 });

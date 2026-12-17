@@ -231,28 +231,30 @@ If the sprint falls behind, US-7.5 and US-7.6 are both "Should": US4 with its re
 
 ## Acceptance scenarios and their tests
 
+Automated test titles below omit their `AC-012-…` prefixes. Parameterized titles retain their placeholders.
+
 | Acceptance criterion | Scenario | Test |
 |---|---|---|
-| AC-012-US1-01 | list newest first with all fields | `audit-log.api-spec.ts` "default order"; `audit-log.service.spec.ts` |
-| AC-012-US1-02 | period filter | `audit-log.api-spec.ts` "from", "to"; `audit-log.service.spec.ts` "bounds"; `AuditLogPage.test.tsx` "dates" (T040) |
-| AC-012-US1-03 | actor filter | `audit-log.api-spec.ts` "actor" |
-| AC-012-US1-04 | kind-of-change filter (seven areas) | `audit-log.api-spec.ts` "action"; `audit-log.service.spec.ts` "list of actions"; `AuditLogPage.test.tsx` "areas" (T040); `audit-coverage.api-spec.ts` "known actions" (T016 c); `audit-log.spec.ts` |
-| AC-012-US1-05 | no match | `audit-log.api-spec.ts` "empty"; `AuditLogPage.test.tsx` "empty states" (T040); quickstart A7 |
-| AC-012-US1-06 | lecturer or student refused | `audit-log.api-spec.ts` "403"; `audit-log.spec.ts` "Not allowed" |
-| AC-012-US1-07 | system entry | `audit-log.api-spec.ts` "actor null"; `AuditLogPage.test.tsx` "System" (T040); quickstart D8 |
-| AC-012-US1-08 | cannot be changed or deleted | `audit-append-only.api-spec.ts`; quickstart A11, A12 (already on `main`: `backend/test/materials/app-role.api-spec.ts` for one statement as `lms_app`, `database/tests/smoke_test.sql` for the three statements as the owner) |
-| AC-012-US1-09 | no mark, key or response content | `audit-coverage.api-spec.ts` "forbidden keys" (T016 b, T020) |
-| AC-012-US1-10 | an entry is found under the area of its change | `audit-log.api-spec.ts` "result.publish" (T006); `AuditLogPage.test.tsx` "Results" (T040); quickstart D11 |
-| AC-012-US2-01 | one entry per listed change | `audit-coverage.api-spec.ts` cases of T014, T015 (with the retirement of a question version), T019 (with the withdrawal from approval), T020; network address: the same cases (T043) |
-| AC-012-US2-02 | refused change leaves no entry | `audit-coverage.api-spec.ts` "refused" (T016 a) |
-| AC-012-US2-03 | no change without its entry | `audit-rollback.spec.ts` (T017) |
-| AC-012-US2-04 | nothing forbidden in an entry | `audit-coverage.api-spec.ts` "forbidden keys"; quickstart B3 |
-| AC-012-US3-01 | backup created and listed | `backup.service.spec.ts` "create"; `backup.api-spec.ts` "201"; `backup.spec.ts`; quickstart C3–C6 |
-| AC-012-US3-02 | audit entry of the backup | `backup.service.spec.ts` "audit row"; `backup.spec.ts`; quickstart C7 |
-| AC-012-US3-03 | failed backup | `backup.service.spec.ts` "runner throws"; `backup.api-spec.ts` "500"; `BackupPage.test.tsx` "500 message" (T041); quickstart C8 |
-| AC-012-US3-04 | second backup refused | `backup.service.spec.ts` "in progress"; `BackupPage.test.tsx` "409 message" (T041) |
-| AC-012-US3-05 | non-Admin refused | `backup.api-spec.ts` "403"; `backup.spec.ts` "Not allowed" |
-| AC-012-US3-06 | all backups listed, also after a restore | `backup.service.spec.ts` "list"; quickstart D9 |
+| AC-012-US1-01 | list newest first with all fields | `audit-log.api-spec.ts` "defaults to newest first and paginates with the total before slicing", "filters by entity and action independently and combines them with AND"; `audit-log.service.spec.ts` "orders by timestamp and breaks ties by descending id", "returns the requested actions, actor fields and stored JSON"; `AuditLogPage.test.tsx` "shows System and opens the stored values in a dialog"; `audit-log.spec.ts` |
+| AC-012-US1-02 | period filter | `audit-log.api-spec.ts` "uses an inclusive start and exclusive end, including offsets", "rejects an invalid query (%s)"; `audit-log.service.spec.ts` "includes the start and excludes the end"; `AuditLogPage.test.tsx` "uses local day boundaries and avoids requests for a backwards range", "rejects an invalid year in %s and recovers after correction" (T040) |
+| AC-012-US1-03 | actor filter | `audit-log.api-spec.ts` "matches literal actor substrings by name or email, ignoring case and outer spaces", "rejects an invalid query (%s)"; `audit-log.spec.ts` |
+| AC-012-US1-04 | kind-of-change filter (seven areas) | `audit-log.api-spec.ts` "filters by entity and action independently and combines them with AND", "rejects an invalid query (%s)"; `audit-log.service.spec.ts` "returns the requested actions, actor fields and stored JSON"; `AuditLogPage.test.tsx` "assigns every action to its specified area", "sends the Results actions as repeated action parameters and clears them with All" (T040); `audit-coverage.api-spec.ts` "all written rows use known actions and contain no forbidden key at any depth"; `audit-log.spec.ts` |
+| AC-012-US1-05 | no match | `audit-log.api-spec.ts` "returns null for a system actor and empty data for unmatched filters or pages"; `AuditLogPage.test.tsx` "uses local day boundaries and avoids requests for a backwards range" (T040); `audit-log.spec.ts`; quickstart A7 |
+| AC-012-US1-06 | lecturer or student refused | `audit-log.api-spec.ts` "refuses access to %s", "requires a session"; `backup.api-spec.ts` "grants a dual-role user access until their admin role is revoked"; `audit-log.spec.ts` |
+| AC-012-US1-07 | system entry | `audit-log.api-spec.ts` "returns null for a system actor and empty data for unmatched filters or pages"; `AuditLogPage.test.tsx` "shows System and opens the stored values in a dialog" (T040); quickstart D8 |
+| AC-012-US1-08 | cannot be changed or deleted | `audit-append-only.api-spec.ts` "refuses %s for both database roles", "allows the application role to append an entry", "exposes no %s route"; quickstart A11, A12 (already on `main`: `backend/test/materials/app-role.api-spec.ts` for one statement as `lms_app`, `database/tests/smoke_test.sql` for the three statements as the owner) |
+| AC-012-US1-09 | no mark, key or response content | `audit-coverage.api-spec.ts` "publishes results and releases responses and answers (009)", "records a review decision and result correction, a regrade and an exception (010)", "all written rows use known actions and contain no forbidden key at any depth" (T016 b, T020) |
+| AC-012-US1-10 | an entry is found under the area of its change | `audit-log.api-spec.ts` "filters by entity and action independently and combines them with AND" (T006); `AuditLogPage.test.tsx` "sends the Results actions as repeated action parameters and clears them with All", "assigns every action to its specified area" (T040); quickstart D11 |
+| AC-012-US2-01 | one entry per listed change | `audit-coverage.api-spec.ts` all successful-change cases and "all written rows use known actions and contain no forbidden key at any depth" (T014, T015, T019, T020, T043; retirement remains a todo until feature 005 story 4) |
+| AC-012-US2-02 | refused change leaves no entry | `audit-coverage.api-spec.ts` "accounts, password reset and role changes (002)" (T016 a) |
+| AC-012-US2-03 | no change without its entry | `audit-rollback.spec.ts` "rolls back an account status change when its audit insert fails" (T017) |
+| AC-012-US2-04 | nothing forbidden in an entry | `audit-coverage.api-spec.ts` "all written rows use known actions and contain no forbidden key at any depth" and successful-change cases; quickstart B3 |
+| AC-012-US3-01 | backup created and listed | `backup-runner.spec.ts` "passes connection details to pg_dump in the environment", "keeps the Compose role and password if the URL omits them", "archives files with an argument list that excludes temporary uploads", "accepts only file-changed warnings from a concurrent upload"; `backup.service.spec.ts` "writes the DB first, publishes the manifest and records the backup once", "keeps staging private and publishes owner-only backup files"; `backup.api-spec.ts` "creates and lists a backup and keeps the list on failure", "offers only list and create"; `BackupPage.test.tsx` "keeps the button disabled while the backup runs and formats file sizes"; `backup.spec.ts`; quickstart C3–C6 |
+| AC-012-US3-02 | audit entry of the backup | `backup.service.spec.ts` "writes the DB first, publishes the manifest and records the backup once"; `backup.api-spec.ts` "creates and lists a backup and keeps the list on failure"; `backup.spec.ts`; quickstart C7 |
+| AC-012-US3-03 | failed backup | `backup-runner.spec.ts` "propagates other tar failures (code %s, stderr %j)"; `backup.service.spec.ts` "cleans up after %s fails and allows a retry", "cleans up an archive if its audit row cannot be written", "fails if the backup root is missing and permits a retry after it is mounted"; `backup.api-spec.ts` "creates and lists a backup and keeps the list on failure"; `BackupPage.test.tsx` "shows the 500 response while keeping the existing list" (T041); quickstart C8 |
+| AC-012-US3-04 | second backup refused | `backup.service.spec.ts` "refuses a concurrent request while writing the first backup"; `BackupPage.test.tsx` "keeps the button disabled while the backup runs and formats file sizes", "shows the 409 response while keeping the existing list" (T041); `backup.spec.ts` |
+| AC-012-US3-05 | non-Admin refused | `backup.api-spec.ts` "refuses %s", "requires a session and the CSRF token for backup creation", "grants a dual-role user access until their admin role is revoked"; `backup.spec.ts` |
+| AC-012-US3-06 | all backups listed, also after a restore | `backup.service.spec.ts` "writes the DB first, publishes the manifest and records the backup once"; `backup.api-spec.ts` "creates and lists a backup and keeps the list on failure"; `BackupPage.test.tsx` "copies the command for the selected listed backup"; quickstart D9 |
 | AC-012-US4-01 | restore brings back the state of the backup | quickstart D5–D7 (T035) |
 | AC-012-US4-02 | not confirmed | quickstart D3 (T035) |
 | AC-012-US4-03 | unreadable backup | quickstart D4 (T035) |

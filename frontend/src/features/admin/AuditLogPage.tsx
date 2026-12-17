@@ -6,9 +6,11 @@ import { AuditEntryDialog } from './AuditEntryDialog';
 import { AUDIT_AREAS, ENTITY_TYPE_LABELS, useAuditLog, type AuditEntry } from './api';
 
 function localBoundary(date: string, nextDay = false): string | undefined {
-  if (!date) return undefined;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return undefined;
   const boundary = new Date(date + 'T00:00:00');
+  if (!Number.isFinite(boundary.getTime())) return undefined;
   if (nextDay) boundary.setDate(boundary.getDate() + 1);
+  if (boundary.getFullYear() > 9999) return undefined;
   return boundary.toISOString();
 }
 
@@ -19,12 +21,19 @@ export function AuditLogPage() {
   const [area, setArea] = useState<keyof typeof AUDIT_AREAS | ''>('');
   const [page, setPage] = useState(1);
   const [entry, setEntry] = useState<AuditEntry | null>(null);
-  const dateError = Boolean(from && to && from > to);
+  const fromBoundary = localBoundary(from);
+  const toBoundary = localBoundary(to, true);
+  const invalidDate = (from && !fromBoundary) || (to && !toBoundary);
+  const dateError = invalidDate
+    ? 'Enter a valid date.'
+    : from && to && from > to
+      ? 'From must be on or before To.'
+      : undefined;
   const filter = dateError
     ? { actions: [] }
     : {
-        from: localBoundary(from),
-        to: localBoundary(to, true),
+        from: fromBoundary,
+        to: toBoundary,
         actor: actor.trim() || undefined,
         actions: area ? AUDIT_AREAS[area] : [],
       };
@@ -42,7 +51,7 @@ export function AuditLogPage() {
             className="w-full"
             type="date"
             value={from}
-            aria-invalid={dateError}
+            aria-invalid={Boolean(dateError)}
             onChange={(event) => {
               setFrom(event.target.value);
               setPage(1);
@@ -54,7 +63,7 @@ export function AuditLogPage() {
             className="w-full"
             type="date"
             value={to}
-            aria-invalid={dateError}
+            aria-invalid={Boolean(dateError)}
             onChange={(event) => {
               setTo(event.target.value);
               setPage(1);
@@ -89,7 +98,7 @@ export function AuditLogPage() {
         </FormField>
       </div>
       {dateError ? (
-        <ErrorBanner message="From must be on or before To." />
+        <ErrorBanner message={dateError} />
       ) : (
         <>
           <ErrorBanner message={query.error && getErrorMessage(query.error)} />

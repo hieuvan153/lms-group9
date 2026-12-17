@@ -80,7 +80,7 @@ describe('GET /api/audit-logs (012 US1)', () => {
 
   afterAll(() => app?.close());
 
-  it('defaults to newest first and paginates with the total before slicing', async () => {
+  it('AC-012-US1-01 defaults to newest first and paginates with the total before slicing', async () => {
     const response = await admin.get(endpoint).expect(200);
     expect(response.body.meta).toMatchObject({ page: 1, limit: 20 });
     expect(response.body.data.slice(0, 6).map(({ id }: { id: string }) => id)).toEqual(
@@ -95,7 +95,7 @@ describe('GET /api/audit-logs (012 US1)', () => {
     expect(page.body.data).toMatchObject([{ id: rows[3].id }, { id: rows[2].id }]);
   });
 
-  it('uses an inclusive start and exclusive end, including offsets', async () => {
+  it('AC-012-US1-02 uses an inclusive start and exclusive end, including offsets', async () => {
     const from = await admin.get(endpoint).query({ from: '2059-12-14T08:00:00+07:00' }).expect(200);
     expect(from.body.data).toContainEqual(expect.objectContaining({ id: rows[1].id }));
     expect(from.body.data).not.toContainEqual(expect.objectContaining({ id: rows[0].id }));
@@ -108,7 +108,7 @@ describe('GET /api/audit-logs (012 US1)', () => {
     expect(to.body.data).not.toContainEqual(expect.objectContaining({ id: rows[1].id }));
   });
 
-  it('matches literal actor substrings by name or email, ignoring case and outer spaces', async () => {
+  it('AC-012-US1-03 matches literal actor substrings by name or email, ignoring case and outer spaces', async () => {
     const byName = await admin
       .get(endpoint)
       .query({ ...period, actor: '  UNDER_SCORE  ' })
@@ -122,7 +122,7 @@ describe('GET /api/audit-logs (012 US1)', () => {
     expect(byEmail.body.data).toMatchObject([{ id: rows[5].id }, { id: rows[3].id }]);
   });
 
-  it('filters by entity and action independently and combines them with AND', async () => {
+  it('AC-012-US1-01 AC-012-US1-04 AC-012-US1-10 filters by entity and action independently and combines them with AND', async () => {
     const entity = await admin.get(endpoint).query({ entityId: assessmentId }).expect(200);
     expect(entity.body.data).toMatchObject([{ id: rows[2].id }, { id: rows[1].id }]);
 
@@ -156,9 +156,14 @@ describe('GET /api/audit-logs (012 US1)', () => {
       .query({ entityId: assessmentId })
       .expect(200);
     expect(combined.body.data).toMatchObject([{ id: rows[2].id }]);
+    const assessments = await admin
+      .get(endpoint)
+      .query({ entityId: assessmentId, action: 'assessment.publish' })
+      .expect(200);
+    expect(assessments.body.data).toMatchObject([{ id: rows[1].id }]);
   });
 
-  it('returns null for a system actor and empty data for unmatched filters or pages', async () => {
+  it('AC-012-US1-05 AC-012-US1-07 returns null for a system actor and empty data for unmatched filters or pages', async () => {
     const system = await admin
       .get(endpoint)
       .query({ ...period, action: 'backup.restore' })
@@ -178,31 +183,31 @@ describe('GET /api/audit-logs (012 US1)', () => {
   });
 
   it.each([
-    'from=not-a-date',
-    'from=2059-12-14',
-    'from=2059-02-29T00:00:00Z',
-    'to=2059-12-14T00:00:00',
-    `from=${instant(2)}&to=${instant(1)}`,
-    `from=${instant(2)}&to=${instant(2)}`,
-    'actor=%20%20',
-    `actor=${'a'.repeat(101)}`,
-    'entityId=not-a-uuid',
-    'entityType=assessment',
-    'action=nothing.here',
-    'action=assessment.',
-    Array(51).fill('action=result.publish').join('&'),
-  ])('rejects an invalid query (%s)', async (query) => {
+    ['AC-012-US1-02', 'from=not-a-date'],
+    ['AC-012-US1-02', 'from=2059-12-14'],
+    ['AC-012-US1-02', 'from=2059-02-29T00:00:00Z'],
+    ['AC-012-US1-02', 'to=2059-12-14T00:00:00'],
+    ['AC-012-US1-02', `from=${instant(2)}&to=${instant(1)}`],
+    ['AC-012-US1-02', `from=${instant(2)}&to=${instant(2)}`],
+    ['AC-012-US1-03', 'actor=%20%20'],
+    ['AC-012-US1-03', `actor=${'a'.repeat(101)}`],
+    ['AC-012-US1-01', 'entityId=not-a-uuid'],
+    ['AC-012-US1-04', 'entityType=assessment'],
+    ['AC-012-US1-04', 'action=nothing.here'],
+    ['AC-012-US1-04', 'action=assessment.'],
+    ['AC-012-US1-04', Array(51).fill('action=result.publish').join('&')],
+  ])('%s rejects an invalid query (%s)', async (_criterion, query) => {
     const response = await admin.get(`${endpoint}?${query}`).expect(400);
     expect(response.body.error.code).toBe('validation_failed');
   });
 
-  it.each(['l1@lms.test', 's1@lms.test'])('refuses access to %s', async (email) => {
+  it.each(['l1@lms.test', 's1@lms.test'])('AC-012-US1-06 refuses access to %s', async (email) => {
     const user = await loginAs(app, email);
     const response = await user.get(endpoint).expect(403);
     expect(response.body.error.code).toBe('not_allowed');
   });
 
-  it('requires a session', async () => {
+  it('AC-012-US1-06 requires a session', async () => {
     const response = await request(app.getHttpServer()).get(endpoint).expect(401);
     expect(response.body.error.code).toBe('unauthenticated');
   });

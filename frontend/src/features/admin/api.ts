@@ -99,7 +99,7 @@ export const ENTITY_TYPE_LABELS: Readonly<Record<string, string>> = {
   review_request: 'Review request',
   result: 'Result',
   regrade_decision: 'Regrading',
-  assessment_exception: 'Exception',
+  assessment_exception: 'Assessment exception',
   backup: 'Backup',
 };
 

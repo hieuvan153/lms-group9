@@ -97,7 +97,7 @@ describe('spec 012 audit coverage of HTTP operations', () => {
     return entityId;
   }
 
-  it('accounts, password reset and role changes (002)', async () => {
+  it('AC-012-US2-01 AC-012-US2-02 AC-012-US2-04 accounts, password reset and role changes (002)', async () => {
     const id = await expectOneAuditRow(
       'account.create',
       admin.user.id,
@@ -171,7 +171,7 @@ describe('spec 012 audit coverage of HTTP operations', () => {
     );
   });
 
-  it('roster import, enrollment status, assignments and delegation (003)', async () => {
+  it('AC-012-US2-01 AC-012-US2-04 roster import, enrollment status, assignments and delegation (003)', async () => {
     const setupLecturer = () => createUser(db, { roles: ['LECTURER'], grantedBy: admin.user.id });
     const [responsible, supporting, replacement] = await Promise.all([
       setupLecturer(),
@@ -289,7 +289,7 @@ describe('spec 012 audit coverage of HTTP operations', () => {
     );
   });
 
-  it('material publication changes and question-bank permissions (004–005)', async () => {
+  it('AC-012-US2-01 AC-012-US2-04 material publication changes and question-bank permissions (004–005)', async () => {
     const password = 'materials-coverage-password';
     const fixture = await createMaterialScenario(db, {
       passwordHash: await hashPassword(password),
@@ -396,9 +396,11 @@ describe('spec 012 audit coverage of HTTP operations', () => {
     );
   });
 
-  it.todo('question_version.retire — feature 005 story 4 has no endpoint in this branch');
+  it.todo(
+    'AC-012-US2-01 question_version.retire — feature 005 story 4 has no endpoint in this branch',
+  );
 
-  it('assessment publication, replacement, cancellation and approval transitions (006)', async () => {
+  it('AC-012-US2-01 AC-012-US2-04 assessment publication, replacement, cancellation and approval transitions (006)', async () => {
     const scenario = await createAssessmentScenario(app, db, admin);
     const { responsible, supporting, lead } = scenario;
     const version = await createQuestionVersion(db, {
@@ -412,8 +414,6 @@ describe('spec 012 audit coverage of HTTP operations', () => {
       createdBy: supporting.user.id,
       kind: 'assessed',
       purpose: 'midterm',
-      openAt: new Date('2026-11-01T08:00:00Z'),
-      closeAt: new Date('2027-01-01T08:00:00Z'),
     });
     await addAssessmentItem(db, {
       assessmentId: exam.id,
@@ -421,7 +421,11 @@ describe('spec 012 audit coverage of HTTP operations', () => {
       maxMark: 2,
     });
     const path = '/api/assessments/' + exam.id;
-    const window = { startsAt: '2026-10-31T08:00:00.000Z', endsAt: '2027-01-02T08:00:00.000Z' };
+    const hour = 60 * 60 * 1000;
+    const window = {
+      startsAt: new Date(exam.open_at!.getTime() - hour).toISOString(),
+      endsAt: new Date(exam.close_at!.getTime() + hour).toISOString(),
+    };
     await expectOneAuditRow(
       'assessment.exam_window',
       admin.user.id,
@@ -493,8 +497,6 @@ describe('spec 012 audit coverage of HTTP operations', () => {
     const practice = await createAssessment(db, {
       classId: scenario.klass.id,
       createdBy: supporting.user.id,
-      openAt: new Date('2026-11-01T08:00:00Z'),
-      closeAt: new Date('2027-01-01T08:00:00Z'),
     });
     await addAssessmentItem(db, {
       assessmentId: practice.id,
@@ -556,7 +558,7 @@ describe('spec 012 audit coverage of HTTP operations', () => {
     await expect(db.audit_logs.count({ where: { entity_id: sitting.id } })).resolves.toBe(0);
   });
 
-  it('finalizes an already-started attempt after the enrollment stops being active (007)', async () => {
+  it('AC-012-US2-01 AC-012-US2-04 finalizes an already-started attempt after the enrollment stops being active (007)', async () => {
     const cls = await createResultsClass(app, db, admin);
     const assessment = await cls.exam.publish();
     const student = await cls.student();
@@ -588,7 +590,7 @@ describe('spec 012 audit coverage of HTTP operations', () => {
     );
   }, 30_000);
 
-  it('publishes results and releases responses and answers (009)', async () => {
+  it('AC-012-US2-01 AC-012-US1-09 AC-012-US2-04 publishes results and releases responses and answers (009)', async () => {
     const cls = await createResultsClass(app, db, admin);
     const lecturer = cls.responsible.session;
     const { assessment } = await publishedAttemptOf(db, cls, { publish: false });
@@ -624,7 +626,7 @@ describe('spec 012 audit coverage of HTTP operations', () => {
     }
   }, 30_000);
 
-  it('records a review decision and result correction, a regrade and an exception (010)', async () => {
+  it('AC-012-US2-01 AC-012-US1-09 AC-012-US2-04 records a review decision and result correction, a regrade and an exception (010)', async () => {
     const cls = await createResultsClass(app, db, admin);
     const lecturer = cls.responsible.session;
     const published = await publishedAttemptOf(db, cls, { marks: [0, 1, 0] });
@@ -734,7 +736,7 @@ describe('spec 012 audit coverage of HTTP operations', () => {
     );
   }, 30_000);
 
-  it('all written rows use known actions and contain no forbidden key at any depth', async () => {
+  it('AC-012-US1-04 AC-012-US1-09 AC-012-US2-01 AC-012-US2-04 all written rows use known actions and contain no forbidden key at any depth', async () => {
     const written = (await db.audit_logs.findMany()).filter(({ id }) => !initialIds.has(id));
     const otherScenarios = [
       'question_version.retire',

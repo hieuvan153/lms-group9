@@ -45,7 +45,7 @@ describe('AuditLogService.list', () => {
 
   afterAll(() => prisma.$disconnect());
 
-  it('includes the start and excludes the end', async () => {
+  it('AC-012-US1-02 includes the start and excludes the end', async () => {
     const result = await service.list({
       ...page,
       from: start.toISOString(),
@@ -57,7 +57,7 @@ describe('AuditLogService.list', () => {
     );
   });
 
-  it('orders by timestamp and breaks ties by descending id', async () => {
+  it('AC-012-US1-01 orders by timestamp and breaks ties by descending id', async () => {
     const result = await service.list(page);
     expect(result.items.map(({ id }) => id)).toEqual([
       rowAtEnd.id,
@@ -65,7 +65,7 @@ describe('AuditLogService.list', () => {
     ]);
   });
 
-  it('returns the requested actions, actor fields and stored JSON', async () => {
+  it('AC-012-US1-01 AC-012-US1-04 returns the requested actions, actor fields and stored JSON', async () => {
     const result = await service.list({
       ...page,
       action: ['assessment.publish', 'result.publish'],

@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setStoredRoleView } from '../../app/role-view';
@@ -98,6 +98,12 @@ describe('RosterPage', () => {
   });
 
   it('shows the result the server returns for an imported file', async () => {
+    const scrollIntoView = vi.fn();
+    const originalScroll = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      configurable: true,
+      value: scrollIntoView,
+    });
     const summary: ImportSummary = {
       totalRows: 2,
       enrolled: 1,
@@ -114,16 +120,24 @@ describe('RosterPage', () => {
         },
       ],
     };
-    vi.mocked(http.upload).mockResolvedValue({ data: summary });
-    renderRoster();
-    await screen.findByRole('button', { name: /import from excel/i });
+    try {
+      vi.mocked(http.upload).mockResolvedValue({ data: summary });
+      renderRoster();
+      await screen.findByRole('button', { name: /import from excel/i });
 
-    const file = new File(['x'], 'class-a.xlsx');
-    fireEvent.change(screen.getByLabelText('Import from Excel file'), { target: { files: [file] } });
+      const file = new File(['x'], 'class-a.xlsx');
+      fireEvent.change(screen.getByLabelText('Import from Excel file'), { target: { files: [file] } });
 
-    const result = await screen.findByRole('region', { name: /import from excel - result/i });
-    expect(result).toHaveTextContent('class-a.xlsx');
-    expect(result).toHaveTextContent('Row 3: the e-mail differs from the account of this student code.');
+      const result = await screen.findByRole('region', { name: /import from excel - result/i });
+      expect(result).toHaveTextContent('class-a.xlsx');
+      expect(result).toHaveTextContent('Row 3: the e-mail differs from the account of this student code.');
+      await waitFor(() =>
+        expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' }),
+      );
+    } finally {
+      if (originalScroll) Object.defineProperty(Element.prototype, 'scrollIntoView', originalScroll);
+      else Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    }
   });
 
   it('does not offer the import while the class is still loading', async () => {

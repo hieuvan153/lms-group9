@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -84,14 +84,14 @@ export class BackupService {
       const name = createdAt.slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
       const target = join(this.backupDir, name);
       const staging = join(this.backupDir, name + '.partial');
-      await mkdir(this.backupDir, { recursive: true });
-      await mkdir(staging);
+      await mkdir(staging, { mode: 0o700 });
       cleanupPath = staging;
 
       const database = join(staging, 'database.dump');
       const files = join(staging, 'files.tar.gz');
       await this.runner.dumpDatabase(database);
       await this.runner.archiveFiles(this.filesDir, files);
+      await Promise.all([chmod(database, 0o600), chmod(files, 0o600)]);
       const [databaseStats, filesStats] = await Promise.all([stat(database), stat(files)]);
       if (!databaseStats.size || !filesStats.size) throw new Error('A backup file is empty.');
       const backup = {
@@ -103,6 +103,7 @@ export class BackupService {
       };
       await writeFile(join(staging, 'manifest.json'), JSON.stringify(backup) + '\n', {
         flag: 'wx',
+        mode: 0o600,
       });
       await rename(staging, target);
       cleanupPath = target;

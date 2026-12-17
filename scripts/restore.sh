@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -eu
+umask 077
 export MSYS_NO_PATHCONV=1
 
 if [ "$#" -ne 1 ] || [[ ! "$1" =~ ^[a-zA-Z0-9-]+$ ]]; then
@@ -25,7 +26,8 @@ fi
 printf 'Checking database dump and files archive.\n'
 if ! toc=$(docker compose exec -T db pg_restore --list < "$backup/database.dump") ||
    ! docker compose exec -T db pg_restore --file=/dev/null < "$backup/database.dump" ||
-   ! tar -tzf "$backup/files.tar.gz" > /dev/null; then
+   ! docker compose run --rm --no-deps -T api \
+     tar -tzf "/backups/$name/files.tar.gz" </dev/null > /dev/null; then
   printf 'The backup cannot be read. Nothing was changed.\n' >&2
   exit 1
 fi

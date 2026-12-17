@@ -23,7 +23,7 @@ describe('/api/backups (012 US3)', () => {
   });
   afterAll(() => app?.close());
 
-  it('creates and lists a backup and keeps the list on failure', async () => {
+  it('AC-012-US3-01 AC-012-US3-02 AC-012-US3-03 AC-012-US3-06 creates and lists a backup and keeps the list on failure', async () => {
     const { body } = await admin.post('/api/backups').expect(201);
     expect(body.data).toMatchObject({
       name: expect.stringMatching(/^\d{8}-\d{6}$/),
@@ -56,14 +56,14 @@ describe('/api/backups (012 US3)', () => {
       .expect(({ body }) => expect(body.data).toEqual(listed.body.data));
   });
 
-  it.each(['l1@lms.test', 's1@lms.test'])('refuses %s', async (email) => {
+  it.each(['l1@lms.test', 's1@lms.test'])('AC-012-US3-05 refuses %s', async (email) => {
     const member = await loginAs(app, email);
     for (const call of [member.get('/api/backups'), member.post('/api/backups')]) {
       await call.expect(403).expect(({ body }) => expect(body.error.code).toBe('not_allowed'));
     }
   });
 
-  it('requires a session and the CSRF token for backup creation', async () => {
+  it('AC-012-US3-05 requires a session and the CSRF token for backup creation', async () => {
     const guest = request(app.getHttpServer());
     await guest.get('/api/backups').expect(401);
     await guest.post('/api/backups').expect(401);
@@ -73,7 +73,7 @@ describe('/api/backups (012 US3)', () => {
       .expect(({ body }) => expect(body.error.code).toBe('csrf_token_invalid'));
   });
 
-  it('grants a dual-role user access until their admin role is revoked', async () => {
+  it('AC-012-US1-06 AC-012-US3-05 grants a dual-role user access until their admin role is revoked', async () => {
     const password = 'dual-role-test-password';
     const user = await createUser(app.get(PrismaService), {
       roles: ['ADMIN', 'LECTURER'],
@@ -88,7 +88,7 @@ describe('/api/backups (012 US3)', () => {
     await dual.post('/api/backups').expect(403);
   });
 
-  it('offers only list and create', async () => {
+  it('AC-012-US3-01 offers only list and create', async () => {
     await admin.get('/api/backups/20600102-030405/download').expect(404);
     await admin.delete('/api/backups/20600102-030405').expect(404);
   });

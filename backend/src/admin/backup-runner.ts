@@ -24,6 +24,27 @@ export class BackupRunner {
   }
 
   async archiveFiles(sourceDir: string, targetFile: string): Promise<void> {
-    await run('tar', ['-czf', targetFile, '--exclude=./tmp', '-C', sourceDir, '.']);
+    try {
+      await run('tar', ['-czf', targetFile, '--exclude=./tmp', '-C', sourceDir, '.'], {
+        env: { ...process.env, LC_ALL: 'C' },
+      });
+    } catch (error) {
+      // A concurrent upload can change a directory while GNU tar reads it.
+      // Accept only exit 1 with those diagnostics, never an unrelated archive error.
+      if (
+        !error ||
+        typeof error !== 'object' ||
+        !('code' in error) ||
+        error.code !== 1 ||
+        !('stderr' in error) ||
+        typeof error.stderr !== 'string' ||
+        !error.stderr
+          .trim()
+          .split(/\r?\n/)
+          .every((line) => /^tar: .+: file changed as we read it$/.test(line))
+      ) {
+        throw error;
+      }
+    }
   }
 }
