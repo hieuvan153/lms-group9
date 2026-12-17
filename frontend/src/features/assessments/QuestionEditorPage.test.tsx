@@ -140,4 +140,32 @@ describe('QuestionEditorPage', () => {
     expect(await screen.findByText('Access Denied (403)')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Save question' })).not.toBeInTheDocument();
   });
+
+  it('AC-005-US5-03 shows the 409 question_archived refusal message in the form without the Reload action', async () => {
+    const archivedMsg = 'This question is archived. It takes no new version and no approval.';
+    const v1 = version('v1', 1, 'A unit test checks one unit in isolation.');
+    vi.mocked(http.get).mockImplementation((path: string) => {
+      if (path === '/questions/q4') {
+        return Promise.resolve({ data: question([v1]) }) as never;
+      }
+      if (path === '/question-banks/b1') {
+        return Promise.resolve({ data: bank('author') }) as never;
+      }
+      return new Promise(() => undefined) as never;
+    });
+    vi.mocked(http.post).mockRejectedValue(new ApiError(409, 'question_archived', archivedMsg));
+    renderWithProviders(
+      <Routes>
+        <Route path="/questions/:questionId/edit" element={<QuestionEditorPage />} />
+      </Routes>,
+      { route: '/questions/q4/edit' },
+    );
+
+    const prompt = await screen.findByRole('textbox', { name: 'Prompt' });
+    fireEvent.change(prompt, { target: { value: 'Edited prompt' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save new version' }));
+
+    expect(await screen.findByText(archivedMsg)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reload' })).not.toBeInTheDocument();
+  });
 });

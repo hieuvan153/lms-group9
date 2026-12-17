@@ -283,6 +283,7 @@ export interface QuestionFilter {
   search?: string;
   type?: QuestionType;
   hasApproved?: boolean;
+  archived?: boolean;
   page?: number;
 }
 
@@ -345,6 +346,38 @@ export function useApproveQuestionVersion() {
   return useMutation({
     mutationFn: async (versionId: string) => {
       const res = await http.post<QuestionVersion>(`/question-versions/${versionId}/approve`);
+      return res.data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['question'] });
+      void qc.invalidateQueries({ queryKey: ['questions'] });
+    },
+  });
+}
+
+// --- US4: retire an approved version (Sprint 3, T042) ---
+
+export function useRetireQuestionVersion() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (versionId: string) => {
+      const res = await http.post<QuestionVersion>(`/question-versions/${versionId}/retire`);
+      return res.data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['question'] });
+      void qc.invalidateQueries({ queryKey: ['questions'] });
+    },
+  });
+}
+
+// --- US5: archive a question (Sprint 3, T060) ---
+
+export function useArchiveQuestion() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (questionId: string) => {
+      const res = await http.post<Question>(`/questions/${questionId}/archive`);
       return res.data;
     },
     onSuccess: () => {
