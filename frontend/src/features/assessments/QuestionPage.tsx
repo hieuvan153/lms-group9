@@ -196,11 +196,7 @@ function VersionCard({ version, mayApprove, isAuthor, isArchived }: VersionCardP
           </button>
         )}
         {isApproved && mayApprove && (
-          <button
-            type="button"
-            onClick={() => setRetireOpen(true)}
-            className="btn-secondary"
-          >
+          <button type="button" onClick={() => setRetireOpen(true)} className="btn-secondary">
             Retire
           </button>
         )}

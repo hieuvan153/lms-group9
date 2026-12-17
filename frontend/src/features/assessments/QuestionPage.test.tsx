@@ -267,9 +267,7 @@ describe('QuestionPage', () => {
     );
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Retire' }));
-    await waitFor(() =>
-      expect(http.post).toHaveBeenCalledWith('/question-versions/v2-app/retire'),
-    );
+    await waitFor(() => expect(http.post).toHaveBeenCalledWith('/question-versions/v2-app/retire'));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 

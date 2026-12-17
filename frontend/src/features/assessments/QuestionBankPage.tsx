@@ -215,9 +215,7 @@ export function QuestionBankPage() {
                   <tr key={q.id} className="hover:bg-[#FCFBF9] transition-colors">
                     <td className="py-3 px-5 min-w-[240px] max-w-[480px]">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold text-gray-900">
-                          {q.topic ?? 'No topic'}
-                        </span>
+                        <span className="font-semibold text-gray-900">{q.topic ?? 'No topic'}</span>
                         {q.archivedAt && (
                           <span className="badge badge-closed whitespace-nowrap">
                             <span className="text-[9px] leading-none" aria-hidden="true">
