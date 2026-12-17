@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1740" height="1420" viewBox="0 0 1740 1420" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#1c1917" role="img">
+<title>Class diagram 4f — Sprint 3 solution classes: publishing results, release, export, replacing an assessment</title>
+<rect width="1740" height="1420" fill="#ffffff"/>
+<text x="434" y="34" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="bold" fill="#1c1917">Class diagram 4f — Sprint 3 solution classes: publishing results, release, export, replacing an assessment</text>
+<text x="29" y="56" dominant-baseline="central" font-size="12" fill="#57534e">Sprint 3, as built on 15 Dec 2026 (main 718bccc)</text>
+<polyline points="111,134 111,350 300,350" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="345,134 345,310" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="535,134 535,310" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="760,134 760,262 596,262 596,310" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="960,206 960,282 646,282 646,310" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1083.5,206 1083.5,310" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1440,134 1440,310" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="634.5,482 634.5,590" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="320,482 320,562 209,562 209,590" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="1083.5,392 1083.5,590" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="1440,392 1440,590" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="1261,660 1310,660" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="189,726 189,880" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="460,816 460,860 368,860 368,880" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="581.5,816 581.5,880" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="729,816 729,978 699,978" fill="none" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="769,816 769,1058 607,1058" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1073,744 1073,880" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="1370,690 1370,898 1136,898" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="30" y="70" width="162" height="64" fill="#ffffff" stroke="#78716c"/>
+<rect x="30" y="70" width="162" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="111" y="85" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">ClassResultsTab</text>
+<line x1="30" y1="108" x2="192" y2="108" stroke="#78716c"/>
+<text x="38" y="121" dominant-baseline="central" font-size="12">+useClassResults(classId)</text>
+<rect x="255" y="70" width="180" height="64" fill="#ffffff" stroke="#78716c"/>
+<rect x="255" y="70" width="180" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="345" y="85" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AttemptResultPage</text>
+<line x1="255" y1="108" x2="435" y2="108" stroke="#78716c"/>
+<text x="263" y="121" dominant-baseline="central" font-size="12">+useAttemptResult(attemptId)</text>
+<rect x="500" y="70" width="181" height="64" fill="#ffffff" stroke="#78716c"/>
+<rect x="500" y="70" width="181" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="590.5" y="85" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">MyResultsPage</text>
+<line x1="500" y1="108" x2="681" y2="108" stroke="#78716c"/>
+<text x="508" y="121" dominant-baseline="central" font-size="12">+useMyResults(page, classId)</text>
+<rect x="725" y="70" width="154" height="64" fill="#ffffff" stroke="#78716c"/>
+<rect x="725" y="70" width="154" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="802" y="85" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">MyResultPage</text>
+<line x1="725" y1="108" x2="879" y2="108" stroke="#78716c"/>
+<text x="733" y="121" dominant-baseline="central" font-size="12">+useMyResult(attemptId)</text>
+<rect x="940" y="70" width="267" height="136" fill="#ffffff" stroke="#78716c"/>
+<rect x="940" y="70" width="267" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1073.5" y="85" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">ClassResultsPage</text>
+<line x1="940" y1="108" x2="1207" y2="108" stroke="#78716c"/>
+<text x="948" y="121" dominant-baseline="central" font-size="12">+useClassResults(classId)</text>
+<text x="948" y="139" dominant-baseline="central" font-size="12">+useAssessmentResults(assessmentId, page)</text>
+<text x="948" y="157" dominant-baseline="central" font-size="12">+usePublishResults(assessmentId)</text>
+<text x="948" y="175" dominant-baseline="central" font-size="12">+useReleaseResponses(assessmentId)</text>
+<text x="948" y="193" dominant-baseline="central" font-size="12">+useReleaseAnswers(assessmentId)</text>
+<rect x="1310" y="70" width="200" height="64" fill="#ffffff" stroke="#78716c"/>
+<rect x="1310" y="70" width="200" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1410" y="85" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AssessmentEditorPage</text>
+<line x1="1310" y1="108" x2="1510" y2="108" stroke="#78716c"/>
+<text x="1318" y="121" dominant-baseline="central" font-size="12">+useReplaceAssessment()</text>
+<rect x="300" y="310" width="356" height="172" fill="#ffffff" stroke="#78716c"/>
+<rect x="300" y="310" width="356" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="478" y="325" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">ResultsController</text>
+<line x1="300" y1="348" x2="656" y2="348" stroke="#78716c"/>
+<text x="308" y="361" dominant-baseline="central" font-size="12">+listForClass(classId): AssessmentResultsOverview[]</text>
+<text x="308" y="379" dominant-baseline="central" font-size="12">+listForAssessment(assessmentId, query): AttemptResultRow[]</text>
+<text x="308" y="397" dominant-baseline="central" font-size="12">+getAttemptResult(attemptId): AttemptResultDetail</text>
+<text x="308" y="415" dominant-baseline="central" font-size="12">+publish(assessmentId): PublishOutcome</text>
+<text x="308" y="433" dominant-baseline="central" font-size="12">+listOwnResults(query): MyResultSummary[]</text>
+<text x="308" y="451" dominant-baseline="central" font-size="12">+getOwnResult(attemptId): MyResultDetail</text>
+<text x="308" y="469" dominant-baseline="central" font-size="12">+exportClassResults(classId): StreamableFile</text>
+<rect x="940" y="310" width="287" height="82" fill="#ffffff" stroke="#78716c"/>
+<rect x="940" y="310" width="287" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1083.5" y="325" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AssessmentReleaseController</text>
+<line x1="940" y1="348" x2="1227" y2="348" stroke="#78716c"/>
+<text x="948" y="361" dominant-baseline="central" font-size="12">+releaseResponses(assessmentId): ReleaseState</text>
+<text x="948" y="379" dominant-baseline="central" font-size="12">+releaseAnswers(assessmentId): ReleaseState</text>
+<rect x="1310" y="310" width="260" height="82" fill="#ffffff" stroke="#78716c"/>
+<rect x="1310" y="310" width="260" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1440" y="325" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AssessmentsController</text>
+<line x1="1310" y1="348" x2="1570" y2="348" stroke="#78716c"/>
+<text x="1318" y="361" dominant-baseline="central" font-size="12">+replace(assessmentId): ReplacementResult</text>
+<text x="1318" y="379" dominant-baseline="central" font-size="12">+publish(assessmentId): AssessmentDetail</text>
+<rect x="30" y="590" width="318" height="136" fill="#ffffff" stroke="#78716c"/>
+<rect x="30" y="590" width="318" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="189" y="605" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">ResultsExportService</text>
+<text x="38" y="633" dominant-baseline="central" font-size="12">-prisma: PrismaService</text>
+<text x="38" y="651" dominant-baseline="central" font-size="12">-classes: ClassPolicy</text>
+<text x="38" y="669" dominant-baseline="central" font-size="12">-clock: DbClock</text>
+<line x1="30" y1="682" x2="348" y2="682" stroke="#78716c"/>
+<text x="38" y="695" dominant-baseline="central" font-size="12">+exportClassResults(classId, actor): ExportedWorkbook</text>
+<text x="38" y="713" dominant-baseline="central" font-size="12">-dateStamp(): String</text>
+<rect x="400" y="590" width="389" height="226" fill="#ffffff" stroke="#78716c"/>
+<rect x="400" y="590" width="389" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="594.5" y="605" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">ResultsService</text>
+<text x="408" y="633" dominant-baseline="central" font-size="12">-prisma: PrismaService</text>
+<text x="408" y="651" dominant-baseline="central" font-size="12">-classes: ClassPolicy</text>
+<line x1="400" y1="664" x2="789" y2="664" stroke="#78716c"/>
+<text x="408" y="677" dominant-baseline="central" font-size="12">+listForClass(classId, actor): AssessmentResultsOverview[]</text>
+<text x="408" y="695" dominant-baseline="central" font-size="12">+listForAssessment(assessmentId, actor, query): AttemptResultRow[]</text>
+<text x="408" y="713" dominant-baseline="central" font-size="12">+getAttemptResult(attemptId, actor): AttemptResultDetail</text>
+<text x="408" y="731" dominant-baseline="central" font-size="12">+listOwnResults(student, query): MyResultSummary[]</text>
+<text x="408" y="749" dominant-baseline="central" font-size="12">+getOwnResult(attemptId, student): MyResultDetail</text>
+<text x="408" y="767" dominant-baseline="central" font-size="12">+publish(assessmentId, actor): PublishOutcome</text>
+<text x="408" y="785" dominant-baseline="central" font-size="12">-publishIn(tx, assessmentId, classId, actor): PublishOutcome</text>
+<text x="408" y="803" dominant-baseline="central" font-size="12">-requireLecturer(classId, actor)</text>
+<rect x="940" y="590" width="321" height="154" fill="#ffffff" stroke="#78716c"/>
+<rect x="940" y="590" width="321" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1100.5" y="605" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AssessmentReleaseService</text>
+<text x="948" y="633" dominant-baseline="central" font-size="12">-prisma: PrismaService</text>
+<text x="948" y="651" dominant-baseline="central" font-size="12">-clock: DbClock</text>
+<text x="948" y="669" dominant-baseline="central" font-size="12">-classes: ClassPolicy</text>
+<line x1="940" y1="682" x2="1261" y2="682" stroke="#78716c"/>
+<text x="948" y="695" dominant-baseline="central" font-size="12">+releaseResponses(assessmentId, actor): ReleaseState</text>
+<text x="948" y="713" dominant-baseline="central" font-size="12">+releaseAnswers(assessmentId, actor): ReleaseState</text>
+<text x="948" y="731" dominant-baseline="central" font-size="12">-release(assessmentId, actor, which): ReleaseState</text>
+<rect x="1310" y="590" width="293" height="100" fill="#ffffff" stroke="#78716c"/>
+<rect x="1310" y="590" width="293" height="30" fill="#f5f5f4" stroke="#78716c"/>
+<text x="1456.5" y="605" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">AssessmentsService</text>
+<line x1="1310" y1="628" x2="1603" y2="628" stroke="#78716c"/>
+<text x="1318" y="641" dominant-baseline="central" font-size="12">+replace(assessmentId, actor): ReplacementResult</text>
+<text x="1318" y="659" dominant-baseline="central" font-size="12">+publish(assessmentId, actor): AssessmentDetail</text>
+<text x="1318" y="677" dominant-baseline="central" font-size="12">-cancelReplaced(tx, originalId, actor, now)</text>
+<rect x="30" y="880" width="378" height="186" fill="#ffffff" stroke="#78716c"/>
+<rect x="30" y="880" width="378" height="44" fill="#f5f5f4" stroke="#78716c"/>
+<text x="219" y="894" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1c1917">«utility»</text>
+<text x="219" y="911" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1c1917">result-queries</text>
+<line x1="30" y1="932" x2="408" y2="932" stroke="#78716c"/>
+<text x="38" y="945" dominant-baseline="central" font-size="12">+attemptRows(db, assessmentId, page): AttemptRows</text>
+<text x="38" y="963" dominant-baseline="central" font-size="12">+selectedAttemptIds(db, assessmentId): String[]</text>
+<text x="38" y="981" dominant-baseline="central" font-size="12">+figures(db, assessmentId): Figures</text>
+<text x="38" y="999" dominant-baseline="central" font-size="12">+overview(db, classId): OverviewRow[]</text>
+<text x="38" y="1017" dominant-baseline="central" font-size="12">+ownPublished(db, studentId, query): OwnResultRows</text>
+<text x="38" y="1035" dominant-baseline="central" font-size="12">+ownPublishedOne(db, studentId, attemptId): OwnResultRow [0..1]</text>
+<text x="38" y="1053" dominant-baseline="central" font-size="12">+exportRows(db, classId): ExportRows</text>
+<rect x="520" y="880" width="123" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="581.5" y="898" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">result-locks</text>
+<rect x="520" y="960" width="179" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="609.5" y="978" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">NotificationsService</text>
+<rect x="520" y="1040" width="87" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="563.5" y="1058" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">Result</text>
+<rect x="1010" y="880" width="126" height="36" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="1073" y="898" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#78716c">Assessment</text>
+<polyline points="290,354.5 300,350 290,345.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="340.5,300 345,310 349.5,300" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="530.5,300 535,310 539.5,300" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="591.5,300 596,310 600.5,300" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="641.5,300 646,310 650.5,300" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1079,300 1083.5,310 1088,300" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1435.5,300 1440,310 1444.5,300" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="630,580 634.5,590 639,580" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="644" y="570" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="204.5,580 209,590 213.5,580" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="218.5" y="570" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="1079,580 1083.5,590 1088,580" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="1093" y="570" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="1435.5,580 1440,590 1444.5,580" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="1449.5" y="570" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="1300,664.5 1310,660 1300,655.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="1292.5" y="650" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="184.5,870 189,880 193.5,870" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="363.5,870 368,880 372.5,870" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="577,870 581.5,880 586,870" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="709,982.5 699,978 709,973.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="716.5" y="968" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#57534e">1</text>
+<polyline points="617,1062.5 607,1058 617,1053.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1068.5,870 1073,880 1077.5,870" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="1146,902.5 1136,898 1146,893.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="200,1095 200,1066" fill="none" stroke="#0f6e56" stroke-dasharray="3 3"/>
+<polygon points="30,1095 430,1095 442,1107 442,1175 30,1175" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="430,1095 430,1107 442,1107" fill="none" stroke="#0f6e56"/>
+<text x="38" y="1109.5" dominant-baseline="central" font-size="12" fill="#085041">raw SQL on the views v_published_results, v_assessment_scores and</text>
+<text x="38" y="1126.5" dominant-baseline="central" font-size="12" fill="#085041">v_published_assessment_scores: the views, not TypeScript, choose the</text>
+<text x="38" y="1143.5" dominant-baseline="central" font-size="12" fill="#085041">attempt that counts (the highest total, then the latest attempt; a</text>
+<text x="38" y="1160.5" dominant-baseline="central" font-size="12" fill="#085041">cancelled or replaced attempt never)</text>
+<polygon points="800,960 1209,960 1221,972 1221,1057 800,1057" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="1209,960 1209,972 1221,972" fill="none" stroke="#0f6e56"/>
+<text x="808" y="974.5" dominant-baseline="central" font-size="12" fill="#085041">publish(): one transaction (limit 30 s). Locks in this order: class row,</text>
+<text x="808" y="991.5" dominant-baseline="central" font-size="12" fill="#085041">assessment row (both FOR SHARE), results lock, attempts FOR SHARE.</text>
+<text x="808" y="1008.5" dominant-baseline="central" font-size="12" fill="#085041">The service sets published_by; the trigger results_release_once sets</text>
+<text x="808" y="1025.5" dominant-baseline="central" font-size="12" fill="#085041">published_at (statement time of the database). One result_published</text>
+<text x="808" y="1042.5" dominant-baseline="central" font-size="12" fill="#085041">notification and one audit row in the same transaction</text>
+<polygon points="1260,960 1683,960 1695,972 1695,1040 1260,1040" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="1683,960 1683,972 1695,972" fill="none" stroke="#0f6e56"/>
+<text x="1268" y="974.5" dominant-baseline="central" font-size="12" fill="#085041">release: class row FOR SHARE, the responsible check again, then the</text>
+<text x="1268" y="991.5" dominant-baseline="central" font-size="12" fill="#085041">assessment row FOR NO KEY UPDATE. The service writes the release</text>
+<text x="1268" y="1008.5" dominant-baseline="central" font-size="12" fill="#085041">time (DbClock); the database sets none. No notification (decided</text>
+<text x="1268" y="1025.5" dominant-baseline="central" font-size="12" fill="#085041">14 Nov). The early 403 comes from AssessmentsService.responsibleAccess</text>
+<polygon points="800,1080 1211,1080 1223,1092 1223,1160 800,1160" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="1211,1080 1211,1092 1223,1092" fill="none" stroke="#0f6e56"/>
+<text x="808" y="1094.5" dominant-baseline="central" font-size="12" fill="#085041">replace(): a new draft with the settings and the items whose version</text>
+<text x="808" y="1111.5" dominant-baseline="central" font-size="12" fill="#085041">is still approved; the others come back in skippedItems. The original</text>
+<text x="808" y="1128.5" dominant-baseline="central" font-size="12" fill="#085041">stays published. publish() of the replacement then cancels the original</text>
+<text x="808" y="1145.5" dominant-baseline="central" font-size="12" fill="#085041">in the same transaction (cancelReplaced); only the replacement is notified</text>
+<polygon points="1260,1080 1676,1080 1688,1092 1688,1160 1260,1160" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="1676,1080 1676,1092 1688,1092" fill="none" stroke="#0f6e56"/>
+<text x="1268" y="1094.5" dominant-baseline="central" font-size="12" fill="#085041">AssessmentsController and AssessmentsService: only the Sprint 3</text>
+<text x="1268" y="1111.5" dominant-baseline="central" font-size="12" fill="#085041">operations are drawn, the others are in diagram 4d. ClassPolicy (4a):</text>
+<text x="1268" y="1128.5" dominant-baseline="central" font-size="12" fill="#085041">classRoleOf and isResponsibleLecturer take the transaction client as an</text>
+<text x="1268" y="1145.5" dominant-baseline="central" font-size="12" fill="#085041">optional last parameter, so a check inside a transaction uses its connection</text>
+<polygon points="800,1200 1224,1200 1236,1212 1236,1314 800,1314" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="1224,1200 1224,1212 1236,1212" fill="none" stroke="#0f6e56"/>
+<text x="808" y="1214.5" dominant-baseline="central" font-size="12" fill="#085041">a page lists the Sprint 3 hooks of api.ts that the page and the parts it</text>
+<text x="808" y="1231.5" dominant-baseline="central" font-size="12" fill="#085041">shows call; each hook sends one request to the controller that the page</text>
+<text x="808" y="1248.5" dominant-baseline="central" font-size="12" fill="#085041">depends on. ClassResultsPage shows PublishResultsDialog, ReleaseDialog</text>
+<text x="808" y="1265.5" dominant-baseline="central" font-size="12" fill="#085041">and ResultsPager. &quot;Export to Excel&quot; of ClassResultsTab is a link to GET</text>
+<text x="808" y="1282.5" dominant-baseline="central" font-size="12" fill="#085041">classes/:classId/results/export, not a hook. useReplaceAssessment() is</text>
+<text x="808" y="1299.5" dominant-baseline="central" font-size="12" fill="#085041">called by AssessmentActions, a part of AssessmentEditorPage (diagram 4d)</text>
+<polygon points="1260,1200 1636,1200 1648,1212 1648,1280 1260,1280" fill="#e1f5ee" stroke="#0f6e56"/>
+<polyline points="1636,1200 1636,1212 1648,1212" fill="none" stroke="#0f6e56"/>
+<text x="1268" y="1214.5" dominant-baseline="central" font-size="12" fill="#085041">every service gets PrismaService injected (attribute prisma; class</text>
+<text x="1268" y="1231.5" dominant-baseline="central" font-size="12" fill="#085041">in diagram 4a); -clock: DbClock returns now() of the database;</text>
+<text x="1268" y="1248.5" dominant-baseline="central" font-size="12" fill="#085041">-classes: ClassPolicy (4a) gives the class role; NotificationsService:</text>
+<text x="1268" y="1265.5" dominant-baseline="central" font-size="12" fill="#085041">see 4d (feature 011 is not drawn)</text>
+<rect x="30" y="1215" width="338" height="178" fill="#ffffff" stroke="#a8a29e"/>
+<text x="38" y="1230" dominant-baseline="central" font-size="12" font-weight="bold">Legend</text>
+<text x="55" y="1255" text-anchor="middle" dominant-baseline="central" font-size="12">-  +</text>
+<text x="84" y="1255" dominant-baseline="central" font-size="12" fill="#57534e">visibility: - private, + public</text>
+<line x1="38" y1="1279" x2="72" y2="1279" stroke="#57534e" stroke-width="1.2"/>
+<polyline points="62,1283.5 72,1279 62,1274.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="84" y="1279" dominant-baseline="central" font-size="12" fill="#57534e">association with navigation: holds a reference to</text>
+<line x1="38" y1="1303" x2="72" y2="1303" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polyline points="62,1307.5 72,1303 62,1298.5" fill="none" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="84" y="1303" dominant-baseline="central" font-size="12" fill="#57534e">dependency: uses (calls, creates, takes or returns)</text>
+<line x1="38" y1="1327" x2="72" y2="1327" stroke="#57534e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<polygon points="59,1334 72,1327 59,1320" fill="#ffffff" stroke="#57534e" stroke-width="1.2"/>
+<text x="84" y="1327" dominant-baseline="central" font-size="12" fill="#57534e">realization: the class implements the interface</text>
+<rect x="38" y="1343" width="34" height="16" fill="#e7e5e4" stroke="#a8a29e"/>
+<text x="84" y="1351" dominant-baseline="central" font-size="12" fill="#57534e">context class, detailed in another class diagram</text>
+<text x="55" y="1375" text-anchor="middle" dominant-baseline="central" font-size="12">[0..1]</text>
+<text x="84" y="1375" dominant-baseline="central" font-size="12" fill="#57534e">optional value (may be absent)</text>
+</svg>
