@@ -38,6 +38,7 @@ export function QuestionBankPage() {
   const [search, setSearch] = useState('');
   const [type, setType] = useState<QuestionType | ''>('');
   const [availableOnly, setAvailableOnly] = useState(false);
+  const [archivedOnly, setArchivedOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [accessOpen, setAccessOpen] = useState(false);
 
@@ -45,6 +46,7 @@ export function QuestionBankPage() {
     search: search.trim() || undefined,
     type: type || undefined,
     hasApproved: availableOnly || undefined,
+    archived: archivedOnly || undefined,
     page,
   };
   const questionsQuery = useQuestions(bankId, filter);
@@ -58,7 +60,7 @@ export function QuestionBankPage() {
   const mayWrite = permission === 'author' || permission === 'manage';
   const questions = questionsQuery.data?.items ?? [];
   const total = questionsQuery.data?.meta?.total ?? questions.length;
-  const filtered = Boolean(filter.search || filter.type || filter.hasApproved);
+  const filtered = Boolean(filter.search || filter.type || filter.hasApproved || filter.archived);
   const loadError = bankQuery.error ?? questionsQuery.error;
 
   return (
@@ -169,6 +171,19 @@ export function QuestionBankPage() {
             />
             Available for assessments
           </label>
+
+          <label className="inline-flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs font-medium text-gray-700 shadow-xs cursor-pointer">
+            <input
+              type="checkbox"
+              checked={archivedOnly}
+              onChange={(e) => {
+                setArchivedOnly(e.target.checked);
+                setPage(1);
+              }}
+              className="accent-[#79152E]"
+            />
+            Archived
+          </label>
         </div>
 
         <div className="text-xs font-semibold text-gray-500 whitespace-nowrap">
@@ -199,7 +214,19 @@ export function QuestionBankPage() {
                 {questions.map((q) => (
                   <tr key={q.id} className="hover:bg-[#FCFBF9] transition-colors">
                     <td className="py-3 px-5 min-w-[240px] max-w-[480px]">
-                      <div className="font-semibold text-gray-900">{q.topic ?? 'No topic'}</div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-semibold text-gray-900">
+                          {q.topic ?? 'No topic'}
+                        </span>
+                        {q.archivedAt && (
+                          <span className="badge badge-closed whitespace-nowrap">
+                            <span className="text-[9px] leading-none" aria-hidden="true">
+                              ●
+                            </span>
+                            <span>Archived</span>
+                          </span>
+                        )}
+                      </div>
                       <div className="text-[11px] text-gray-500 line-clamp-2 break-words">
                         {q.latestVersion.promptPreview}
                       </div>

@@ -1,19 +1,27 @@
 import React, { useId, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Check, Pencil } from 'lucide-react';
+import { Archive, Check, Pencil } from 'lucide-react';
 import {
   QUESTION_TYPE_LABELS,
   QuestionVersion,
   useApproveQuestionVersion,
+  useArchiveQuestion,
   useQuestion,
   useQuestionBank,
+  useRetireQuestionVersion,
 } from './api';
 import { VersionStatusBadge } from './badges';
+import { ConfirmActionDialog } from './ConfirmActionDialog';
 import { ApiError } from '../../shared/api/http';
 import { useSession } from '../../shared/api/session';
 import { NotAllowedPage } from '../../app/NotAllowedPage';
 import { ErrorBanner } from '../../shared/ui/FormField';
 import { formatDateTime, getErrorMessage } from '../../shared/ui/format';
+
+const RETIRE_CONFIRM_MESSAGE =
+  'A retired version can no longer be selected for new assessments. Assessments that already use it are not changed.';
+const ARCHIVE_CONFIRM_MESSAGE =
+  'This question will no longer be listed or offered for new assessments. Assessments that already use it are not changed. This cannot be undone.';
 
 function isForbidden(error: unknown): boolean {
   return error instanceof ApiError && error.status === 403;
@@ -31,6 +39,8 @@ export function QuestionPage() {
   const questionQuery = useQuestion(questionId);
   const question = questionQuery.data;
   const bankQuery = useQuestionBank(question?.bankId);
+  const archiveMutation = useArchiveQuestion();
+  const [archiveOpen, setArchiveOpen] = useState(false);
 
   if (isForbidden(questionQuery.error) || isForbidden(bankQuery.error)) {
     return <NotAllowedPage />;
@@ -47,6 +57,7 @@ export function QuestionPage() {
   const bank = bankQuery.data;
   const permission = bank?.myPermission ?? null;
   const mayWrite = permission === 'author' || permission === 'manage';
+  const isArchived = Boolean(question.archivedAt);
   const count = question.versions.length;
 
   return (
@@ -69,15 +80,38 @@ export function QuestionPage() {
             {QUESTION_TYPE_LABELS[question.questionType]} · {count}{' '}
             {count === 1 ? 'version' : 'versions'}
           </p>
+          {isArchived && (
+            <div className="mt-2 flex items-center gap-2 flex-wrap">
+              <span className="badge badge-closed whitespace-nowrap">
+                <span className="text-[9px] leading-none" aria-hidden="true">
+                  ●
+                </span>
+                <span>Archived</span>
+              </span>
+              <span className="text-xs text-gray-600">
+                Archived {formatDateTime(question.archivedAt)}
+              </span>
+            </div>
+          )}
         </div>
-        {mayWrite && (
-          <Link
-            to={`/questions/${question.id}/edit`}
-            className="self-start md:self-auto inline-flex items-center gap-1.5 bg-[#79152E] hover:bg-[#621024] text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-colors"
-          >
-            <Pencil className="w-4 h-4" />
-            <span>Edit (saves a new version)</span>
-          </Link>
+        {mayWrite && !isArchived && (
+          <div className="flex items-center gap-2 flex-wrap self-start md:self-auto">
+            <button
+              type="button"
+              onClick={() => setArchiveOpen(true)}
+              className="inline-flex items-center gap-1.5 bg-white border border-[#79152E]/40 text-[#79152E] hover:bg-[#FAEDEF] px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            >
+              <Archive className="w-4 h-4" aria-hidden="true" />
+              <span>Archive</span>
+            </button>
+            <Link
+              to={`/questions/${question.id}/edit`}
+              className="inline-flex items-center gap-1.5 bg-[#79152E] hover:bg-[#621024] text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-colors"
+            >
+              <Pencil className="w-4 h-4" />
+              <span>Edit (saves a new version)</span>
+            </Link>
+          </div>
         )}
       </div>
 
@@ -88,9 +122,21 @@ export function QuestionPage() {
             version={v}
             mayApprove={permission === 'manage' && Boolean(user)}
             isAuthor={user?.id === v.author.id}
+            isArchived={isArchived}
           />
         ))}
       </div>
+
+      {archiveOpen && (
+        <ConfirmActionDialog
+          title="Archive question"
+          message={ARCHIVE_CONFIRM_MESSAGE}
+          confirmLabel="Archive"
+          onConfirm={() => archiveMutation.mutateAsync(question.id)}
+          onClose={() => setArchiveOpen(false)}
+          isPending={archiveMutation.isPending}
+        />
+      )}
     </div>
   );
 }
@@ -101,13 +147,18 @@ interface VersionCardProps {
   mayApprove: boolean;
   /** The viewer wrote this version: the author never approves it (BR17). */
   isAuthor: boolean;
+  /** An archived question accepts no approval (spec 005 story 5). */
+  isArchived: boolean;
 }
 
-function VersionCard({ version, mayApprove, isAuthor }: VersionCardProps) {
+function VersionCard({ version, mayApprove, isAuthor, isArchived }: VersionCardProps) {
   const headingId = useId();
   const approveMutation = useApproveQuestionVersion();
+  const retireMutation = useRetireQuestionVersion();
   const [error, setError] = useState<string | null>(null);
+  const [retireOpen, setRetireOpen] = useState(false);
   const isDraft = version.status === 'draft';
+  const isApproved = version.status === 'approved';
 
   const handleApprove = async () => {
     if (approveMutation.isPending) {
@@ -133,7 +184,7 @@ function VersionCard({ version, mayApprove, isAuthor }: VersionCardProps) {
           </h2>
           <VersionStatusBadge status={version.status} />
         </div>
-        {isDraft && mayApprove && !isAuthor && (
+        {isDraft && !isArchived && mayApprove && !isAuthor && (
           <button
             type="button"
             onClick={handleApprove}
@@ -142,6 +193,15 @@ function VersionCard({ version, mayApprove, isAuthor }: VersionCardProps) {
           >
             <Check className="w-4 h-4" aria-hidden="true" />
             Approve
+          </button>
+        )}
+        {isApproved && mayApprove && (
+          <button
+            type="button"
+            onClick={() => setRetireOpen(true)}
+            className="btn-secondary"
+          >
+            Retire
           </button>
         )}
       </div>
@@ -156,7 +216,7 @@ function VersionCard({ version, mayApprove, isAuthor }: VersionCardProps) {
             Approved by {version.reviewer.fullName} · {formatDateTime(version.reviewedAt)}
           </div>
         )}
-        {isDraft && mayApprove && isAuthor && (
+        {isDraft && !isArchived && mayApprove && isAuthor && (
           <div className="mt-1 font-semibold text-[#B45309]">
             Written by you: another lecturer with the manage permission must approve it.
           </div>
@@ -176,6 +236,17 @@ function VersionCard({ version, mayApprove, isAuthor }: VersionCardProps) {
             {version.feedback}
           </p>
         </div>
+      )}
+
+      {retireOpen && (
+        <ConfirmActionDialog
+          title="Retire version"
+          message={RETIRE_CONFIRM_MESSAGE}
+          confirmLabel="Retire"
+          onConfirm={() => retireMutation.mutateAsync(version.id)}
+          onClose={() => setRetireOpen(false)}
+          isPending={retireMutation.isPending}
+        />
       )}
     </section>
   );

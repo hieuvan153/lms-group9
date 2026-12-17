@@ -246,4 +246,33 @@ describe('QuestionBankPage', () => {
     expect(screen.getByText('Process models')).toBeInTheDocument();
     expect(screen.queryByText('Loading questions...')).not.toBeInTheDocument();
   });
+
+  it('AC-005-US5-04 asks for archived questions with archived=true and marks archived rows', async () => {
+    const archivedQuestion: QuestionSummary = {
+      ...approvedQuestion,
+      id: 'q9',
+      topic: 'Legacy topic',
+      archivedAt: '2026-12-10T03:00:00.000Z',
+    };
+    answerGet('author', (path) =>
+      Promise.resolve(
+        path.includes('archived=true')
+          ? { data: [archivedQuestion], meta: { total: 1, page: 1, limit: 100 } }
+          : { data: [draftQuestion, approvedQuestion], meta: { total: 2, page: 1, limit: 100 } },
+      ),
+    );
+    renderPage();
+
+    await rowOf('Process models');
+    expect(http.get).not.toHaveBeenCalledWith(expect.stringMatching(/archived=/));
+
+    const checkbox = screen.getByRole('checkbox', { name: 'Archived' });
+    fireEvent.click(checkbox);
+
+    await waitFor(() =>
+      expect(http.get).toHaveBeenCalledWith(expect.stringMatching(/archived=true/)),
+    );
+    const archivedRow = await rowOf('Legacy topic');
+    expect(within(archivedRow).getByText('Archived')).toBeInTheDocument();
+  });
 });

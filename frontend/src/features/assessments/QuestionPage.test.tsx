@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { http } from '../../shared/api/http';
+import { ApiError, http } from '../../shared/api/http';
 import type { CurrentUser } from '../../shared/api/session';
 import { renderWithProviders } from '../../test/render';
 import type { BankPermission, Question, QuestionBank, QuestionVersion } from './api';
@@ -78,14 +78,14 @@ const approved = version({
 });
 const draft = version({ id: 'v2', versionNo: 2, prompt: 'Which UML diagram shows messages?' });
 
-function question(versions: QuestionVersion[]): Question {
+function question(versions: QuestionVersion[], archivedAt: string | null = null): Question {
   return {
     id: 'q4',
     bankId: 'b1',
     topic: 'UML',
     questionType: versions[0].questionType,
     createdAt: '2026-11-21T03:00:00.000Z',
-    archivedAt: null,
+    archivedAt,
     versions,
   };
 }
@@ -94,13 +94,14 @@ function answerGet(
   viewer: { id: string; fullName: string },
   permission: BankPermission,
   versions: QuestionVersion[],
+  archivedAt: string | null = null,
 ): void {
   vi.mocked(http.get).mockImplementation((path: string) => {
     if (path === '/auth/me') {
       return Promise.resolve({ data: session(viewer) }) as never;
     }
     if (path === '/questions/q4') {
-      return Promise.resolve({ data: question(versions) }) as never;
+      return Promise.resolve({ data: question(versions, archivedAt) }) as never;
     }
     if (path === '/question-banks/b1') {
       return Promise.resolve({ data: bank(permission) }) as never;
@@ -224,5 +225,128 @@ describe('QuestionPage', () => {
       within(card).getByText('Full mark only when exactly the marked options are ticked.'),
     ).toBeInTheDocument();
     expect(await within(card).findByRole('button', { name: 'Approve' })).toBeInTheDocument();
+  });
+
+  it('AC-005-US4-01 shows "Retire" only on approved versions for manage and asks for confirmation before sending', async () => {
+    const retired = version({
+      id: 'v0',
+      versionNo: 1,
+      status: 'retired',
+      reviewer: lecturerOne,
+      reviewedAt: '2026-11-21T05:00:00.000Z',
+    });
+    const approvedV2 = version({
+      id: 'v2-app',
+      versionNo: 2,
+      status: 'approved',
+      reviewer: lecturerOne,
+      reviewedAt: '2026-11-22T03:00:00.000Z',
+    });
+    const draftV3 = version({ id: 'v3-draft', versionNo: 3, status: 'draft' });
+
+    answerGet(lecturerOne, 'manage', [draftV3, approvedV2, retired]);
+    vi.mocked(http.post).mockResolvedValue({
+      data: { ...approvedV2, status: 'retired' },
+    });
+    renderPage();
+
+    const approvedCard = await versionCard(2);
+    const draftCard = await versionCard(3);
+    const retiredCard = await versionCard(1);
+
+    const retireBtn = await within(approvedCard).findByRole('button', { name: 'Retire' });
+    expect(within(draftCard).queryByRole('button', { name: 'Retire' })).not.toBeInTheDocument();
+    expect(within(retiredCard).queryByRole('button', { name: 'Retire' })).not.toBeInTheDocument();
+
+    fireEvent.click(retireBtn);
+    expect(http.post).not.toHaveBeenCalled();
+
+    const dialog = screen.getByRole('dialog', { name: 'Retire version' });
+    expect(dialog).toHaveTextContent(
+      'A retired version can no longer be selected for new assessments. Assessments that already use it are not changed.',
+    );
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Retire' }));
+    await waitFor(() =>
+      expect(http.post).toHaveBeenCalledWith('/question-versions/v2-app/retire'),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it.each(['author', 'use'] as const)(
+    'AC-005-US4-04 hides "Retire" with the permission %s',
+    async (permission) => {
+      answerGet(lecturerOne, permission, [approved]);
+      renderPage();
+
+      const card = await versionCard(1);
+      await screen.findByRole('link', { name: 'SE101 question bank' });
+      expect(within(card).queryByRole('button', { name: 'Retire' })).not.toBeInTheDocument();
+    },
+  );
+
+  it.each(['author', 'manage'] as const)(
+    'AC-005-US5-01 shows "Archive" with the permission %s and asks for confirmation before sending',
+    async (permission) => {
+      answerGet(lecturerOne, permission, [approved]);
+      vi.mocked(http.post).mockResolvedValue({
+        data: question([approved], '2026-12-10T03:00:00.000Z'),
+      });
+      renderPage();
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Archive' }));
+      expect(http.post).not.toHaveBeenCalled();
+
+      const dialog = screen.getByRole('dialog', { name: 'Archive question' });
+      expect(dialog).toHaveTextContent(
+        'This question will no longer be listed or offered for new assessments. Assessments that already use it are not changed. This cannot be undone.',
+      );
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Archive' }));
+      await waitFor(() => expect(http.post).toHaveBeenCalledWith('/questions/q4/archive'));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    },
+  );
+
+  it('AC-005-US5-05 hides "Archive" with the permission use', async () => {
+    answerGet(lecturerOne, 'use', [approved]);
+    renderPage();
+
+    await versionCard(1);
+    await screen.findByRole('link', { name: 'SE101 question bank' });
+    expect(screen.queryByRole('button', { name: 'Archive' })).not.toBeInTheDocument();
+  });
+
+  it('AC-005-US5-03 shows "Archived" with the time and hides "Edit", "Approve" and "Archive" for an archived question', async () => {
+    answerGet(lecturerOne, 'manage', [draft, approved], '2026-12-10T03:00:00.000Z');
+    renderPage();
+
+    await versionCard(2);
+    await screen.findByRole('link', { name: 'SE101 question bank' });
+
+    expect(screen.getByText('Archived')).toBeInTheDocument();
+    expect(screen.getByText(/2026-12-10/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Edit (saves a new version)' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Archive' })).not.toBeInTheDocument();
+  });
+
+  it('AC-005-US4-01 keeps the retire dialog open and shows a 409 refusal message inside it', async () => {
+    const refusal = 'This version is not in the right state for this action.';
+    answerGet(lecturerOne, 'manage', [approved]);
+    vi.mocked(http.post).mockRejectedValue(
+      new ApiError(409, 'question_versions_status_transition', refusal),
+    );
+    renderPage();
+
+    const card = await versionCard(1);
+    fireEvent.click(await within(card).findByRole('button', { name: 'Retire' }));
+    const dialog = screen.getByRole('dialog', { name: 'Retire version' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Retire' }));
+
+    expect(await within(dialog).findByText(refusal)).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Retire version' })).toBeInTheDocument();
   });
 });
