@@ -20,6 +20,7 @@ export type ClassRole = teaching_role | 'student';
 export interface ClassActor {
   id: string;
   roles: readonly string[];
+  ip?: string | null;
 }
 
 export interface ClassAccess {
@@ -243,7 +244,7 @@ export class ClassesService {
     classId: string,
     lecturerId: string,
     role: teaching_role,
-    actor: { id: string },
+    actor: { id: string; ip?: string | null },
     users: LecturerRoles,
   ) {
     return this.prisma.transaction(async (tx) => {
@@ -263,6 +264,7 @@ export class ClassesService {
         data: {
           actor_id: actor.id,
           action: 'teaching_assignment.assign',
+          ip_address: actor.ip ?? null,
           entity_type: 'teaching_assignment',
           entity_id: row.id,
           new_data: assignmentData(row),
@@ -275,7 +277,7 @@ export class ClassesService {
   replaceResponsible(
     classId: string,
     lecturerId: string,
-    actor: { id: string },
+    actor: { id: string; ip?: string | null },
     users: LecturerRoles,
   ) {
     return this.prisma.transaction(async (tx) => {
@@ -310,6 +312,7 @@ export class ClassesService {
         data: {
           actor_id: actor.id,
           action: 'teaching_assignment.replace_responsible',
+          ip_address: actor.ip ?? null,
           entity_type: 'teaching_assignment',
           entity_id: row.id,
           old_data: responsible ? assignmentData(responsible) : undefined,
@@ -320,7 +323,11 @@ export class ClassesService {
     });
   }
 
-  endAssignment(assignmentId: string, reason: string | undefined, actor: { id: string }) {
+  endAssignment(
+    assignmentId: string,
+    reason: string | undefined,
+    actor: { id: string; ip?: string | null },
+  ) {
     return this.prisma.transaction(async (tx) => {
       const assignment = await tx.teaching_assignments.findUnique({ where: { id: assignmentId } });
       if (!assignment) throw notFound();
@@ -336,6 +343,7 @@ export class ClassesService {
         data: {
           actor_id: actor.id,
           action: 'teaching_assignment.end',
+          ip_address: actor.ip ?? null,
           entity_type: 'teaching_assignment',
           entity_id: row.id,
           old_data: assignmentData(assignment),
@@ -346,7 +354,11 @@ export class ClassesService {
     });
   }
 
-  setRosterDelegation(classId: string, allowed: boolean, actor: { id: string }) {
+  setRosterDelegation(
+    classId: string,
+    allowed: boolean,
+    actor: { id: string; ip?: string | null },
+  ) {
     return this.prisma.transaction(async (tx) => {
       await lockClass(tx, classId);
       const responsible = await findResponsible(tx, classId);
@@ -373,6 +385,7 @@ export class ClassesService {
           data: {
             actor_id: actor.id,
             action: allowed ? 'roster_delegation.grant' : 'roster_delegation.remove',
+            ip_address: actor.ip ?? null,
             entity_type: 'teaching_assignment',
             entity_id: row.id,
             old_data: { can_manage_roster: responsible.can_manage_roster },

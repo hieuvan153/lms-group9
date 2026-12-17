@@ -7,6 +7,7 @@ Accounts are those of the seed (`database/seed/seed-data.json`): `admin@lms.test
 1. The system is running (`docker compose up -d --build`), with `OIDC_STUB=true` and `ALLOW_TEST_ACCOUNTS=true` in `.env`. Parts A and B need nothing else.
 2. Reset and reload the seed (quickstart of feature 001, part B step 7: `docker compose run --rm db-setup node dist/scripts/db-setup.js --reset --yes`, then `docker compose run --rm api npm run db:seed`). The reset empties the audit log; the seed writes no audit entry.
 3. The folder `backups/` exists at the repository root (it is in the repository with the file `.gitkeep`). On a Linux host the API, which runs as the user `node` (uid 1000), must be able to write to it: if your own uid is not 1000, run `chmod o+w backups` once.
+   On a filesystem with POSIX permissions, completed folders use mode `0700` and their files `0600`. When copying a backup for part E, preserve private permissions and ensure both the restore operator and uid 1000 can read it (for example by running with the matching uid on Linux).
 4. For the result check of part D step 6 and of part E: the seed holds no result, so make one before the backup of part C. As S1 take "Week 3 quiz" and submit it (quickstart of feature 007); as L1 publish its results (quickstart of feature 009). Without feature 009, skip that check.
 
 ## A. Read the audit log (story 1)
@@ -64,6 +65,7 @@ Write down the name of the backup of step 3: part D restores it.
 | 2 | On the server machine, in the repository root: `./scripts/restore.sh no-such-backup` | "Backup no-such-backup not found." Nothing changes |
 | 3 | `./scripts/restore.sh <name>`; at the question type `no` | "Cancelled. Nothing was changed." The site still shows `after@lms.test` |
 | 4 | Copy `backups/<name>` to `backups/broken` and cut the dump: `head -c 1000 backups/<name>/database.dump > backups/broken/database.dump`; run `./scripts/restore.sh broken` | "The backup cannot be read. Nothing was changed." The site still works. Remove `backups/broken` |
+| 4a | On a Linux host, make `files.tar.gz` in a separate copy inaccessible to the API container's uid 1000, then run the restore command for that copy. Restore permissions before deleting the test copy. | "The backup cannot be read. Nothing was changed." The database has not been replaced and the site still works. |
 | 5 | Close every other connection to the database that you opened yourself (a database tool, an API started with `npm run start:dev`). `./scripts/restore.sh <name>`; type the backup name | The script prints its steps: stop, safety copy `backups/pre-restore-…`, restore, files, start; ends with "Restored <name>. Check: sign in, open a material, open a published result." |
 | 6 | Sign in as `s1@lms.test`; open class `SE101-A` → "Materials" → "Week 1 slides"; open the result of "Week 3 quiz" (prerequisite 4; the page of feature 009) | Sign-in works; the PDF opens; the published result of backup time is shown |
 | 7 | As A1 open "Accounts" and search `after@` | No such account. As S1, "Week 2 slides" is not in the materials |

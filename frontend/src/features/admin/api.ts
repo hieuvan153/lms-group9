@@ -2,6 +2,137 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { http } from '../../shared/api/http';
 import { RoleType } from '../../shared/api/session';
 
+interface AuditActor {
+  id: string;
+  fullName: string;
+  email: string;
+}
+
+export interface AuditEntry {
+  id: string;
+  occurredAt: string;
+  actor: AuditActor | null;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  oldData: unknown;
+  newData: unknown;
+  reason: string | null;
+  ipAddress: string | null;
+}
+
+export interface AuditLogFilter {
+  from?: string;
+  to?: string;
+  actor?: string;
+  actions: readonly string[];
+}
+
+export interface Backup {
+  name: string;
+  createdAt: string;
+  createdBy: AuditActor;
+  databaseBytes: number;
+  filesBytes: number;
+}
+
+export const AUDIT_AREAS = {
+  'Accounts and roles': [
+    'account.create',
+    'account.suspend',
+    'account.reactivate',
+    'account.reset_password',
+    'role.grant',
+    'role.revoke',
+  ],
+  'Enrollment and teaching': [
+    'enrollment.create',
+    'enrollment.status_change',
+    'teaching_assignment.assign',
+    'teaching_assignment.replace_responsible',
+    'teaching_assignment.end',
+    'roster_delegation.grant',
+    'roster_delegation.remove',
+  ],
+  'Publication of materials': [
+    'publication.publish',
+    'publication.hide',
+    'publication.show',
+    'publication.switch_version',
+    'publication.update',
+  ],
+  'Question banks': [
+    'question_bank.grant',
+    'question_bank.revoke',
+    'question_version.retire',
+    'question.archive',
+  ],
+  Assessments: [
+    'assessment.publish',
+    'assessment.cancel',
+    'assessment.replace',
+    'assessment.submit_for_approval',
+    'assessment.withdraw_from_approval',
+    'assessment.approve',
+    'assessment.reject',
+    'assessment.return_to_draft',
+    'assessment.exam_window',
+    'assessment_exception.record',
+    'attempt.finalized_enrollment_inactive',
+    'assessment.release_responses',
+    'assessment.release_answers',
+  ],
+  Results: ['result.publish', 'result.correct', 'review_request.decide', 'regrade.decide'],
+  Operations: ['backup.create', 'backup.restore'],
+} as const;
+
+export const ENTITY_TYPE_LABELS: Readonly<Record<string, string>> = {
+  user: 'Account',
+  enrollment: 'Enrollment',
+  teaching_assignment: 'Teaching assignment',
+  material_publication: 'Material publication',
+  question_bank_grant: 'Question bank permission',
+  question_version: 'Question version',
+  question: 'Question',
+  assessment: 'Assessment',
+  attempt: 'Attempt',
+  review_request: 'Review request',
+  result: 'Result',
+  regrade_decision: 'Regrading',
+  assessment_exception: 'Assessment exception',
+  backup: 'Backup',
+};
+
+export function useAuditLog(filter: AuditLogFilter, page: number, enabled = true) {
+  return useQuery({
+    queryKey: ['audit-log', filter, page],
+    enabled,
+    queryFn: ({ signal }) => {
+      const query = new URLSearchParams({ page: String(page) });
+      if (filter.from) query.set('from', filter.from);
+      if (filter.to) query.set('to', filter.to);
+      if (filter.actor) query.set('actor', filter.actor);
+      filter.actions.forEach((action) => query.append('action', action));
+      return http.get<AuditEntry[]>('/audit-logs?' + query.toString(), { signal });
+    },
+  });
+}
+
+export function useBackups() {
+  return useQuery({
+    queryKey: ['backups'],
+    queryFn: async () => (await http.get<Backup[]>('/backups')).data,
+  });
+}
+
+export function useCreateBackup() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async () => (await http.post<Backup>('/backups')).data,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['backups'] }),
+  });
+}
+
 export interface RoleHistoryEntry {
   role: RoleType;
   grantedBy: { id: string; fullName: string } | null;

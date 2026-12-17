@@ -41,6 +41,7 @@ services:
       PGPASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
       SEED_DIR: /seed
       FILES_DIR: /data/files
+      BACKUP_DIR: /backups
       ROSTER_MAX_BYTES: ${ROSTER_MAX_BYTES:-5242880}
       MATERIAL_MAX_BYTES: ${MATERIAL_MAX_BYTES:-52428800}
       MATERIAL_ALLOWED_EXTENSIONS: ${MATERIAL_ALLOWED_EXTENSIONS:-pdf,doc,docx,ppt,pptx,xls,xlsx,png,jpg,jpeg,gif,webp,zip}
@@ -62,6 +63,7 @@ services:
     volumes:
       - ./database/seed:/seed:ro
       - material-files:/data/files
+      - ./backups:/backups
     depends_on:
       db-setup:
         condition: service_completed_successfully

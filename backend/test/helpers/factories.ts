@@ -32,6 +32,7 @@ export async function createUser(
     departmentId?: string;
     grantedBy?: string;
     email?: string;
+    fullName?: string;
     passwordHash?: string;
     mustChangePassword?: boolean;
     status?: user_status;
@@ -48,7 +49,7 @@ export async function createUser(
   return db.users.create({
     data: {
       email: options.email ?? `${code('u')}@example.test`,
-      full_name: 'Test user',
+      full_name: options.fullName ?? 'Test user',
       password_hash: options.passwordHash,
       must_change_password: options.mustChangePassword,
       status: options.status,
@@ -61,6 +62,35 @@ export async function createUser(
       lecturer_profiles: departmentId
         ? { create: { staff_code: options.staffCode ?? code('L'), department_id: departmentId } }
         : undefined,
+    },
+  });
+}
+
+export function createAuditRow(
+  db: Db,
+  options: {
+    actorId?: string;
+    action: string;
+    entityType: string;
+    entityId?: string;
+    oldData?: Prisma.InputJsonValue;
+    newData?: Prisma.InputJsonValue;
+    reason?: string;
+    ipAddress?: string;
+    occurredAt?: Date;
+  },
+) {
+  return db.audit_logs.create({
+    data: {
+      actor_id: options.actorId,
+      action: options.action,
+      entity_type: options.entityType,
+      entity_id: options.entityId,
+      old_data: options.oldData,
+      new_data: options.newData,
+      reason: options.reason,
+      ip_address: options.ipAddress,
+      occurred_at: options.occurredAt,
     },
   });
 }

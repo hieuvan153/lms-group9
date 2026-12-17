@@ -64,7 +64,7 @@ export class EnrollmentsService {
   enroll(
     classId: string,
     studentId: string,
-    actor: { id: string },
+    actor: { id: string; ip?: string | null },
     tx?: Prisma.TransactionClient,
   ): Promise<EnrollResult> {
     const write = async (db: Prisma.TransactionClient): Promise<EnrollResult> => {
@@ -86,6 +86,7 @@ export class EnrollmentsService {
       await db.audit_logs.create({
         data: {
           action: 'enrollment.create',
+          ip_address: actor.ip ?? null,
           entity_type: 'enrollment',
           entity_id: row.id,
           actor_id: actor.id,
@@ -190,6 +191,7 @@ export class EnrollmentsService {
       await tx.audit_logs.create({
         data: {
           action: 'enrollment.status_change',
+          ip_address: actor.ip ?? null,
           entity_type: 'enrollment',
           entity_id: enrollmentId,
           actor_id: actor.id,

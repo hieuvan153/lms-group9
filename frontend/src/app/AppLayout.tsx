@@ -41,7 +41,7 @@ export const AppLayout: React.FC = () => {
 
   const handleRoleChange = (nextRole: RoleType) => {
     setRoleView(nextRole);
-    if (nextRole !== 'ADMIN' && isAccountsRoute) {
+    if (nextRole !== 'ADMIN' && (isAccountsRoute || ['/admin/audit-log', '/admin/backups'].includes(path))) {
       navigate('/classes');
     } else if (
       nextRole !== 'STUDENT' &&
@@ -332,6 +332,22 @@ export const AppLayout: React.FC = () => {
                     </svg>
                     <span>Exam windows</span>
                   </NavLink>
+
+                  {[
+                    ['/admin/audit-log', 'Audit log'],
+                    ['/admin/backups', 'Backups'],
+                  ].map(([to, label]) => (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      className={({ isActive }) =>
+                        'block rounded-xl py-2 pl-10 pr-3 text-xs font-medium transition-colors ' +
+                        (isActive ? 'bg-[#912240] text-white shadow-xs' : 'text-white/80 hover:bg-white/10 hover:text-white')
+                      }
+                    >
+                      {label}
+                    </NavLink>
+                  ))}
 
                   <NavLink
                     to="/notifications"

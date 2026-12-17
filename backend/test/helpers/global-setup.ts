@@ -1,5 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { useSeedTestEnvironment } from './test-env.ts';
 
 const testUrl = process.env.TEST_DATABASE_URL;
@@ -11,6 +14,9 @@ if (!databaseName.endsWith('_test')) {
 
 process.env.DATABASE_URL = testUrl;
 process.env.NODE_ENV = 'test';
+const testBackupDir = mkdtempSync(join(tmpdir(), 'lms-backups-test-'));
+process.env.BACKUP_DIR = testBackupDir;
+process.once('exit', () => rmSync(testBackupDir, { recursive: true, force: true }));
 // Feature 002: required settings get throwaway values when the environment has none.
 process.env.SESSION_SECRET ||= randomBytes(32).toString('hex');
 process.env.UNIVERSITY_EMAIL_DOMAIN ||= 'lms.test';

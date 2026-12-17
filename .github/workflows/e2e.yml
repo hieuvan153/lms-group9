@@ -64,7 +64,9 @@ jobs:
         run: npx playwright install --with-deps chrome firefox msedge
 
       - name: Start the test system
-        run: docker compose up --build -d
+        run: |
+          chmod o+w backups
+          docker compose up --build -d
 
       - name: Wait for the API health endpoint
         run: >-

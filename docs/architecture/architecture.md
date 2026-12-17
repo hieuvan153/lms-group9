@@ -208,6 +208,7 @@ Containers and volumes on the server machine:
 | Database setup | Container, one-off job | Applies the scripts of `database/` in order, then exits | Not reachable; it connects to db |
 | Database data | Named volume (`db-data`) | The PostgreSQL data directory | Mounted in db |
 | Material files | Named volume | Uploaded material versions | Mounted in api |
+| Backups | Server folder (backups/) | Database dumps, material archives and manifests | Mounted at /backups in api |
 
 Connections:
 
@@ -232,14 +233,16 @@ What is backed up: the database and the material files. Everything else (contain
 
 | Step | Backup | Restore |
 |---|---|---|
-| 1 | Dump the database with `pg_dump` in custom format from the db container | Stop the api container |
-| 2 | Archive the material files volume | Restore the dump with `pg_restore` into an empty database |
+| 1 | Dump the database in custom format with `pg_dump` in the API container | Verify both files, confirm the name, then stop the API and proxy |
+| 2 | Archive the material files volume | Save a database safety copy, then have `pg_restore` recreate the database |
 | 3 | Store both under the same timestamp outside the Docker volumes, with a copy off the server machine | Unpack the archive into the files volume |
-| 4 | Record the backup in the audit trail | Start the api; sign in, open a material and a result as a check |
+| 4 | Record the backup in the audit trail | Record the restore as System and start the application |
 
 - Order. The database is dumped first, then the files are archived. A material version is never changed in place, so a file without a database row is harmless, while a row without its file would be a broken download.
-- When. Before every demo, before every change to the database schema, and on request of the Admin (F7.6). The Admin screen of F7.6 is designed with US-7.6; it runs the procedure above.
-- Restore test. A backup is restored on the second laptop once before the demo (NFR10).
+- An Admin starts a backup from **Backups**. The completed folder under `backups/<name>/` holds `database.dump`, `files.tar.gz` and `manifest.json`. Take a backup before each demo and schema change.
+- The backup destination must already exist. Completed backups use mode `0700` for the folder and `0600` for its files on filesystems with POSIX permissions. The operator and the API container's `node` user (uid 1000) must be able to read a copied backup. The restore checks the archive as that container user before replacing data and creates its safety dump with private permissions.
+- To restore, run `./scripts/restore.sh <name>` from the repository root, then type the backup name at the prompt. The script saves the current database in `backups/pre-restore-<time>/database.dump` before replacing it. After restart, sign in, open a material and open a published result.
+- Before the demo, repeat the restore on a second laptop (NFR10). Use the same `POSTGRES_USER`, `POSTGRES_DB` and `APP_DB_USER` as on the source. Start Compose once to create the roles and volumes, copy the backup folder into `backups/`, then run the restore command. Use the backed-up account credentials for the three checks.
 - Archiving. Nothing is deleted automatically. A closed class stays readable; history is kept by versions, validity periods and history tables (Database Design).
 
 ### 6.2 Audit trail

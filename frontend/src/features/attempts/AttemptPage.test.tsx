@@ -671,11 +671,10 @@ describe('AttemptPage', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent(/^Saved /);
+      const savedEvent = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(savedEvent);
+      expect(savedEvent.defaultPrevented).toBe(false);
     });
-
-    const savedEvent = new Event('beforeunload', { cancelable: true });
-    window.dispatchEvent(savedEvent);
-    expect(savedEvent.defaultPrevented).toBe(false);
   });
 
   it('AC-007-US2-04 AC-007-US2-13 reloads the attempt once when a save returns 409 attempt_assessment_cancelled', async () => {

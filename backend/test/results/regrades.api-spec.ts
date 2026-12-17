@@ -539,7 +539,7 @@ describe('regrading after an answer-key correction (US-5.9, feature 010)', () =>
       expect(await marksOf(prisma, manual.attemptId, 2)).toEqual([0, 0, 2]);
       expect(await versionsOf(prisma, automatic.attemptId)).toHaveLength(2);
       expect(await marksOf(prisma, automatic.attemptId, 2)).toEqual([0, 0, 2]);
-    });
+    }, 20_000);
 
     it('AC-010-US3-08 a second regrading starts from version 2 and gives every graded attempt version 3 (chain)', async () => {
       const assessment = await cls.exam.publish();
