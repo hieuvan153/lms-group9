@@ -411,9 +411,9 @@ export const AppLayout: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 bg-canvas-dots">
         {/* Top Header */}
-        <header className="h-14 px-6 sm:px-8 flex items-center justify-between border-b border-[#EBE8E3] bg-[#F8F7F5]/85 backdrop-blur-xs sticky top-0 z-20">
+        <header className="h-14 px-4 sm:px-8 flex items-center justify-between gap-3 border-b border-[#EBE8E3] bg-[#F8F7F5]/85 backdrop-blur-xs sticky top-0 z-20">
           {/* Breadcrumb */}
-          <nav aria-label="Header breadcrumb" className="text-xs text-gray-500 font-medium tracking-tight">
+          <nav aria-label="Header breadcrumb" className="min-w-0 truncate text-xs text-gray-500 font-medium tracking-tight">
             {breadcrumb.map((segment, index) => {
               const isLast = index === breadcrumb.length - 1;
               const isLink = Boolean(segment.to) && segment.to !== path;
@@ -434,7 +434,7 @@ export const AppLayout: React.FC = () => {
           </nav>
 
           {/* Right Header Controls */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             {/* Notification Bell (feature 011, T012) */}
             <NotificationBell />
 
@@ -458,11 +458,11 @@ export const AppLayout: React.FC = () => {
             )}
 
             {/* User Profile */}
-            <div className="flex items-center gap-2.5 pl-2">
-              <div className="w-8 h-8 rounded-full bg-[#FAEDEF] border border-[#F4D9DF] flex items-center justify-center text-[#79152E] font-semibold text-xs overflow-hidden">
+            <div className="flex items-center gap-2.5 pl-1 sm:pl-2">
+              <div className="w-8 h-8 shrink-0 rounded-full bg-[#FAEDEF] border border-[#F4D9DF] flex items-center justify-center text-[#79152E] font-semibold text-xs overflow-hidden">
                 <span role="img" aria-label="avatar">👩‍🏫</span>
               </div>
-              <span className="text-xs font-semibold text-gray-800 hidden sm:inline">
+              <span className="text-xs font-semibold text-gray-800 hidden sm:inline whitespace-nowrap">
                 {user?.fullName ?? 'Nguyen Tra My'}
               </span>
             </div>
@@ -471,7 +471,7 @@ export const AppLayout: React.FC = () => {
               <NavLink
                 to="/change-password"
                 state={{ from: location.pathname + location.search }}
-                className="text-xs font-medium text-gray-600 hover:text-[#79152E] hover:underline hidden md:inline"
+                className="text-xs font-medium text-gray-600 hover:text-[#79152E] hover:underline hidden md:inline whitespace-nowrap"
               >
                 Change password
               </NavLink>
@@ -480,7 +480,7 @@ export const AppLayout: React.FC = () => {
             {/* Sign out */}
             <button
               type="button"
-              className="text-xs font-medium text-[#79152E] hover:underline cursor-pointer pl-1"
+              className="text-xs font-medium text-[#79152E] hover:underline cursor-pointer pl-1 whitespace-nowrap"
               onClick={handleSignOut}
             >
               Sign out
