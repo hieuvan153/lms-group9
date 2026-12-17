@@ -36,7 +36,7 @@ export const NotificationBell: React.FC = () => {
       onClick={() => {
         void queryClient.invalidateQueries({ queryKey: ['notifications', 'list'] });
       }}
-      className="relative inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white border border-gray-200 text-gray-600 hover:text-[#79152E] hover:border-[#F4D9DF] shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-[#79152E]/20"
+      className="relative inline-flex items-center justify-center shrink-0 w-9 h-9 rounded-xl bg-white border border-gray-200 text-gray-600 hover:text-[#79152E] hover:border-[#F4D9DF] shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-[#79152E]/20"
     >
       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
         <path
