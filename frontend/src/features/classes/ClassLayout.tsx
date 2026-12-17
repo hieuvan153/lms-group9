@@ -127,7 +127,7 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
       )}
 
       {/* Navigation Tabs - Dynamically built from feature routes */}
-      <div className="flex items-center gap-6 border-b border-[#EBE8E3] mb-6">
+      <div className="flex items-center gap-6 border-b border-[#EBE8E3] mb-6 overflow-x-auto">
         {visibleTabs.map((tab) => {
           const isRoster = tab.path === 'roster';
           const isMaterials = tab.path === 'materials';
@@ -138,7 +138,7 @@ export const ClassLayout: React.FC<ClassLayoutProps> = ({ tabs }) => {
               key={tab.path}
               to={`/classes/${classDetail.id}/${tab.path}`}
               className={({ isActive }) =>
-                `pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+                `pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'border-[#79152E] text-[#79152E]'
                     : 'border-transparent text-gray-500 hover:text-gray-800'
