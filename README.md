@@ -20,9 +20,14 @@ State of `main` after Sprint 3 (features 001 to 010 and 012 are merged; feature 
 
 ```
 .
-├── database/            SQL schema (01 → 02 → 03), ERD, design document, tests
-├── docs/                Design diagrams and notes; requirements, architecture, API and reports
-├── specs/               Feature specifications, plans and task lists (Spec Kit), one folder per feature
+├── backend/             NestJS + Prisma API, unit and API tests, database seed script
+├── frontend/            React + TypeScript + Vite web client, unit tests, Caddy HTTPS proxy
+├── database/            SQL schema (01 → 02 → 03), ERD, design document, seed fixtures, smoke test
+├── e2e/                 Playwright browser journeys and k6 load test
+├── scripts/             Operational and check scripts (`restore.sh`, traceability, data dictionary)
+├── backups/             Local backup target mounted into the API container (backup folders are git-ignored)
+├── docs/                SRS, architecture, UML/ERD diagrams, test plans/reports, user & installation guides
+├── specs/               Feature specifications, plans, tasks and quickstarts (Spec Kit)
 ├── .specify/            Spec Kit templates and the project constitution
 ├── .github/             Pull request and issue templates, CI workflows
 ├── docker-compose.yml   Local PostgreSQL 18, database setup, API and HTTPS proxy with the client

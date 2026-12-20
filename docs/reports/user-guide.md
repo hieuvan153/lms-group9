@@ -148,7 +148,7 @@ In a closed class nothing can be changed. The Admin keeps the syllabus of a cour
 | Author | Also write questions and read every version |
 | Manage | Also approve versions |
 
-The Admin gives and takes away the permissions (section 4.3).
+The Admin gives and takes away the permissions (section 4.4).
 
 1. Open a bank: the questions with topic, type, newest version and state (Draft, Approved). Filters: type, "Available for assessments", "Archived".
 2. "New question": choose the type (Single choice, Multiple answers, True/false, Fill in the blank), write the prompt, the options and mark the correct ones, or the accepted answers of a fill-in question (with the rules "Match case" and "Ignore extra spaces"). An optional feedback is shown to students only after the answers are released. "Save question" creates version 1 as a draft.
@@ -183,7 +183,7 @@ Open the class, tab "Results". Each assessment has a line with the number submit
 
 1. "Open" shows one line per attempt: student, attempt, marks, "Counts", publication. "Open" on an attempt shows each question with the answer, the key and the mark.
 2. "Publish results" (responsible lecturer): the window says how many results students will see. After "Publish" the students can see their marks. This cannot be undone. Pressing it again says "There was nothing new to publish."
-3. "Release responses" lets students see their own answers. "Release answers" lets them see the correct answers, the marks per question and the explanations; it warns that no new attempt can be started afterwards. Both cannot be undone. For an assessed assessment "Release answers" works only after its closing time.
+3. "Release responses" lets students see their own answers. "Release answers" lets them see the correct answers, the marks per question and the explanations; it warns that no new attempt can be started afterwards. Both cannot be undone. For an assessed assessment "Release answers" works only after its closing time and after all attempts in progress and make-up windows have ended.
 4. "Export to Excel" (responsible lecturer) downloads `results-<class>-<date>.xlsx`: one row per student, one column per published assessment. A cell stays empty when the student has no published score.
 
 A result is graded automatically within a minute of the submission. Marks stay hidden from students until you publish them.

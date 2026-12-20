@@ -156,7 +156,7 @@ Accounts of the seed (password `SEED_PASSWORD` of `.env`, except `admin2`):
 | `admin2@lms.test` | Admin Two | Admin; temporary password `SEED_TEMP_PASSWORD` |
 | `l1@lms.test` | Lecturer One | Lecturer, responsible lecturer of class `SE101-A` |
 | `l2@lms.test` | Lecturer Two | Lecturer, supporting lecturer of `SE101-A` |
-| `l3@lms.test` | Lecturer Three | Lecturer, teaches no class |
+| `l3@lms.test` | Lecturer Three | Lead lecturer of the SE department (approves midterm and final exams); teaches no class |
 | `s1@lms.test` | Student One | Student of `SE101-A`, code `20260001` |
 | `s2@lms.test` | Student Two | Student of `SE101-A`, code `20260002` |
 | `s3@lms.test` | Student Three | Student, not enrolled |
@@ -273,7 +273,7 @@ This is the check the restore test of NFR10 uses. As `s1@lms.test` (or any accou
 
 1. Sign in.
 2. Open class `SE101-A` → "Materials" → "Week 1 slides" → "Open": the PDF opens.
-3. Open "My results": a published result is listed (in the test: "Week 2 test", 7 / 10).
+3. Open "My results": a published result is listed (in the test: "Week 2 test", 7 / 10 — if you started from a fresh seed, sign in as `l1@lms.test` and publish the results of "Week 2 test" before making the backup).
 4. As an Admin: "Audit log": the first entry is `backup.restore`. "Backups" still lists the backup. Accounts and classes made after the backup are gone.
 
 ### 6.4 Go back to the state before the restore
@@ -294,7 +294,7 @@ NFR10 asks for this test once before the demo: sign-in, opening a material and v
 
 | # | Step | Expected result |
 |---|---|---|
-| 1 | On the first machine: make a backup (section 5.2) and copy the folder `backups/<name>` to a USB stick (section 5.3). Note the name and the `SEED_PASSWORD` of the first machine | The stick holds the folder with three files |
+| 1 | On the first machine: if you started from a fresh seed, sign in as `l1@lms.test`, open `SE101-A` → "Results", and press "Publish results" for "Week 2 test" (the seed grades the attempts but does not publish them). Then make a backup (section 5.2) and copy the folder `backups/<name>` to a USB stick (section 5.3). Note the name and the `SEED_PASSWORD` of the first machine | The stick holds the folder with three files |
 | 2 | On the second machine: clone the repository at the same commit (section 2.1) | `git log -1 --oneline` shows the same commit as on the first machine |
 | 3 | Create `.env` (section 2.2) with the same `POSTGRES_USER`, `POSTGRES_DB` and `APP_DB_USER` as on the first machine. The passwords and the session secret may differ. Set `OIDC_STUB` as on the first machine (`ALLOW_TEST_ACCOUNTS` is not needed for the sign-in check). **Do not load the seed** | `.env` exists |
 | 4 | `docker compose up -d --build` | `docker compose ps -a` as in section 2.3; `docker compose logs db-setup` ends with `role lms_app ready` |
@@ -305,8 +305,9 @@ NFR10 asks for this test once before the demo: sign-in, opening a material and v
 
 The test of this guide ran on one host with a new clone, new random passwords and no seed: the whole sequence (clone, start, copy, restore, three checks) took 23 seconds with the Docker images already present. On a laptop that has to download the images, add the download time; reading and typing add a few minutes. The 15 minutes are kept.
 
-Two things that make step 7 fail:
+Three things that make step 6 or 7 fail:
 
+- The script says "The backup cannot be read. Nothing was changed." on a Linux host whose user id is not 1000: backup folders are private (`0700`/`0600`), and `scripts/restore.sh` checks and unpacks `files.tar.gz` as uid 1000 (`node`) inside the `api` container. Ensure both your user and uid 1000 can read the copied folder and its files before running `scripts/restore.sh`.
 - The sign-in is refused: you used the password of the second machine. The accounts and their password hashes come from the backup, so the password of the first machine counts.
 - The script says "The backup is for a different database": `POSTGRES_DB` differs between the machines. Set it as on the first machine, remove the volumes with `docker compose down -v`, and start again from step 4.
 
