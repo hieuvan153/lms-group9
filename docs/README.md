@@ -22,7 +22,9 @@ Documents change through pull requests, like code. Create a folder when its firs
 | Test plan of Sprint 3: regression journeys J1 to J5 and the acceptance test checklist (one line per requirement of SRS version 3) | [testing/test-plan-sprint-3.md](testing/test-plan-sprint-3.md), [testing/acceptance-checklist-sprint-3.md](testing/acceptance-checklist-sprint-3.md) | 3.10 |
 | Test report of Sprint 3 (pre-run of 14 Dec 2026; completed in the system test) | [testing/test-report-sprint-3.md](testing/test-report-sprint-3.md) | 3.11 |
 | API documentation | `docs/api/` | with each module |
-| User and installation guides, final report | `docs/reports/` | 4.x |
+| User guide: one part per role (Student, Lecturer, Admin) | [reports/user-guide.md](reports/user-guide.md) | 3.12 |
+| Installation guide: install, demo data, backup, restore, restore on a second machine | [reports/installation-guide.md](reports/installation-guide.md) | 3.12 |
+| Final report | `docs/reports/` | 4.3 |
 
 ## Source documents
 

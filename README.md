@@ -6,12 +6,15 @@ Software Engineering course project, Group 9. This is a **web application** (bro
 
 ## Status
 
+State of `main` after Sprint 3 (features 001 to 010 and 012 are merged; feature 011 is partly merged).
+
 | Part | State |
 |---|---|
-| `database/` | Schema, business-rule triggers, views and a self-checking smoke test for PostgreSQL 18. Proposed design, pending team review. |
-| `backend/` | NestJS + Prisma with shared sign-in/access control and learning-materials endpoints, tested against PostgreSQL. See [materials setup and integration](docs/api/learning-materials.md). |
-| `frontend/` | React + TypeScript + Vite class/roster, materials, sign-in and account screens with unit tests. |
-| `docs/` | Sprint 0 documents and the Sprint 1 drafts: SRS v1 with use case specifications, architecture, test plan, UI sketches, and version 1 of the UML diagrams and the ERD in [docs/design/](docs/design/README.md). Index in [docs/README.md](docs/README.md). |
+| `database/` | Schema, business-rule triggers, views and seed data for PostgreSQL 18, applied by the `db-setup` service; a self-checking smoke test. See [database/README.md](database/README.md). |
+| `backend/` | NestJS + Prisma API with sign-in and access control, classes and enrollment, learning materials, question banks, assessment setup and publishing, exam taking, automatic grading, result publishing and export, review requests, regrading and exceptions, the audit log, and backup (the restore is `scripts/restore.sh`). Not on `main`: the server part of feature 011 (notification list, announcements, "My progress", participation, deadline reminders) and the server part of "retire question version" and "archive question" of feature 005 (task 3.8). |
+| `frontend/` | React + TypeScript + Vite client with the screens of the three roles (Student, Lecturer, Admin), served by the `proxy` service over HTTPS. The pages of feature 011 and the buttons "Retire" and "Archive" exist but wait for their server part. |
+| `e2e/` | Playwright browser journeys and a k6 load test. |
+| `docs/` | SRS versions 1 to 3, architecture, UML and ERD (version 3, as built), test plans, reports and acceptance checklist of Sprints 1 to 3, and the [user guide](docs/reports/user-guide.md) and [installation guide](docs/reports/installation-guide.md). Index in [docs/README.md](docs/README.md). |
 
 ## Repository layout
 
@@ -30,6 +33,11 @@ Software Engineering course project, Group 9. This is a **web application** (bro
 `backend/` and `frontend/` exist. The remaining feature modules are filled by their owners according to `specs/`.
 
 ## Getting started
+
+- To install and run the whole system, load the demo data, make a backup and restore it, follow the [installation guide](docs/reports/installation-guide.md).
+- To learn what a Student, a Lecturer and an Admin can do in the system, read the [user guide](docs/reports/user-guide.md).
+
+The steps below are the short version for developers.
 
 ### 1. Clone
 
