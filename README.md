@@ -6,20 +6,28 @@ Software Engineering course project, Group 9. This is a **web application** (bro
 
 ## Status
 
+State of `main` after Sprint 3 (features 001 to 010 and 012 are merged; feature 011 is partly merged).
+
 | Part | State |
 |---|---|
-| `database/` | Schema, business-rule triggers, views and a self-checking smoke test for PostgreSQL 18. Proposed design, pending team review. |
-| `backend/` | NestJS + Prisma with shared sign-in/access control and learning-materials endpoints, tested against PostgreSQL. See [materials setup and integration](docs/api/learning-materials.md). |
-| `frontend/` | React + TypeScript + Vite class/roster, materials, sign-in and account screens with unit tests. |
-| `docs/` | Sprint 0 documents and the Sprint 1 drafts: SRS v1 with use case specifications, architecture, test plan, UI sketches, and version 1 of the UML diagrams and the ERD in [docs/design/](docs/design/README.md). Index in [docs/README.md](docs/README.md). |
+| `database/` | Schema, business-rule triggers, views and seed data for PostgreSQL 18, applied by the `db-setup` service; a self-checking smoke test. See [database/README.md](database/README.md). |
+| `backend/` | NestJS + Prisma API with sign-in and access control, classes and enrollment, learning materials, question banks, assessment setup and publishing, exam taking, automatic grading, result publishing and export, review requests, regrading and exceptions, the audit log, and backup (the restore is `scripts/restore.sh`). Not on `main`: the server part of feature 011 (notification list, announcements, "My progress", participation, deadline reminders) and the server part of "retire question version" and "archive question" of feature 005 (task 3.8). |
+| `frontend/` | React + TypeScript + Vite client with the screens of the three roles (Student, Lecturer, Admin), served by the `proxy` service over HTTPS. The pages of feature 011 and the buttons "Retire" and "Archive" exist but wait for their server part. |
+| `e2e/` | Playwright browser journeys and a k6 load test. |
+| `docs/` | SRS versions 1 to 3, architecture, UML and ERD (version 3, as built), test plans, reports and acceptance checklist of Sprints 1 to 3, and the [user guide](docs/reports/user-guide.md) and [installation guide](docs/reports/installation-guide.md). Index in [docs/README.md](docs/README.md). |
 
 ## Repository layout
 
 ```
 .
-├── database/            SQL schema (01 → 02 → 03), ERD, design document, tests
-├── docs/                Design diagrams and notes; requirements, architecture, API and reports
-├── specs/               Feature specifications, plans and task lists (Spec Kit), one folder per feature
+├── backend/             NestJS + Prisma API, unit and API tests, database seed script
+├── frontend/            React + TypeScript + Vite web client, unit tests, Caddy HTTPS proxy
+├── database/            SQL schema (01 → 02 → 03), ERD, design document, seed fixtures, smoke test
+├── e2e/                 Playwright browser journeys and k6 load test
+├── scripts/             Operational and check scripts (`restore.sh`, traceability, data dictionary)
+├── backups/             Local backup target mounted into the API container (backup folders are git-ignored)
+├── docs/                SRS, architecture, UML/ERD diagrams, test plans/reports, user & installation guides
+├── specs/               Feature specifications, plans, tasks and quickstarts (Spec Kit)
 ├── .specify/            Spec Kit templates and the project constitution
 ├── .github/             Pull request and issue templates, CI workflows
 ├── docker-compose.yml   Local PostgreSQL 18, database setup, API and HTTPS proxy with the client
@@ -27,9 +35,14 @@ Software Engineering course project, Group 9. This is a **web application** (bro
 └── CONTRIBUTING.md      Branching, pull requests, reviews, Definition of Done
 ```
 
-`backend/` and `frontend/` exist. The remaining feature modules are filled by their owners according to `specs/`.
+Each feature is specified in `specs/<number>-<name>/` (spec, plan, tasks, quickstart) and built in `backend/`, `frontend/` and `database/`.
 
 ## Getting started
+
+- To install and run the whole system, load the demo data, make a backup and restore it, follow the [installation guide](docs/reports/installation-guide.md).
+- To learn what a Student, a Lecturer and an Admin can do in the system, read the [user guide](docs/reports/user-guide.md).
+
+The steps below are the short version for developers.
 
 ### 1. Clone
 
