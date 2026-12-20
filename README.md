@@ -30,7 +30,7 @@ State of `main` after Sprint 3 (features 001 to 010 and 012 are merged; feature 
 └── CONTRIBUTING.md      Branching, pull requests, reviews, Definition of Done
 ```
 
-`backend/` and `frontend/` exist. The remaining feature modules are filled by their owners according to `specs/`.
+Each feature is specified in `specs/<number>-<name>/` (spec, plan, tasks, quickstart) and built in `backend/`, `frontend/` and `database/`.
 
 ## Getting started
 

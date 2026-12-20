@@ -296,7 +296,7 @@ NFR10 asks for this test once before the demo: sign-in, opening a material and v
 |---|---|---|
 | 1 | On the first machine: make a backup (section 5.2) and copy the folder `backups/<name>` to a USB stick (section 5.3). Note the name and the `SEED_PASSWORD` of the first machine | The stick holds the folder with three files |
 | 2 | On the second machine: clone the repository at the same commit (section 2.1) | `git log -1 --oneline` shows the same commit as on the first machine |
-| 3 | Create `.env` (section 2.2) with the same `POSTGRES_USER`, `POSTGRES_DB` and `APP_DB_USER` as on the first machine. The passwords and the session secret may differ. Set `OIDC_STUB=true` and `ALLOW_TEST_ACCOUNTS=true` as on the first machine. **Do not load the seed** | `.env` exists |
+| 3 | Create `.env` (section 2.2) with the same `POSTGRES_USER`, `POSTGRES_DB` and `APP_DB_USER` as on the first machine. The passwords and the session secret may differ. Set `OIDC_STUB` as on the first machine (`ALLOW_TEST_ACCOUNTS` is not needed for the sign-in check). **Do not load the seed** | `.env` exists |
 | 4 | `docker compose up -d --build` | `docker compose ps -a` as in section 2.3; `docker compose logs db-setup` ends with `role lms_app ready` |
 | 5 | Copy the folder from the stick into `backups/` of the second machine (`cp -a`) | `ls backups/<name>` shows `database.dump`, `files.tar.gz`, `manifest.json` |
 | 6 | `./scripts/restore.sh <name>`, type the name | The last line is `Restored <name>. …` |
