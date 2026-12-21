@@ -34,6 +34,7 @@ interface Ids {
   grantId: string;
   questionId: string;
   versionId: string;
+  approvedVersionId: string;
   lecturerId: string;
   courseId: string;
 }
@@ -55,7 +56,7 @@ const key = {
   ],
 };
 
-/** The 12 endpoints of contracts/api.md built in Sprint 2 (archive and retire: Sprint 3, F2). */
+/** The endpoints of contracts/api.md, including the Sprint 3 state changes. */
 const ENDPOINTS: Endpoint[] = [
   {
     method: 'get',
@@ -138,6 +139,18 @@ const ENDPOINTS: Endpoint[] = [
     route: 'POST /api/question-versions/:versionId/approve',
     path: (ids) => `/api/question-versions/${ids.versionId}/approve`,
     allowed: { manage: 200 },
+  },
+  {
+    method: 'post',
+    route: 'POST /api/question-versions/:versionId/retire',
+    path: (ids) => `/api/question-versions/${ids.approvedVersionId}/retire`,
+    allowed: { manage: 200 },
+  },
+  {
+    method: 'post',
+    route: 'POST /api/questions/:questionId/archive',
+    path: (ids) => `/api/questions/${ids.questionId}/archive`,
+    allowed: { manage: 200, author: 200 },
   },
 ];
 
@@ -225,6 +238,7 @@ describe('role and permission matrix of feature 005 (T043, T044)', () => {
       grantId: grant.id,
       questionId: approved.question_id,
       versionId: draft.id,
+      approvedVersionId: approved.id,
       lecturerId: target.id,
       courseId: (await createCourse(prisma, scenario.department.id)).id,
     };
@@ -235,15 +249,16 @@ describe('role and permission matrix of feature 005 (T043, T044)', () => {
     grantId: randomUUID(),
     questionId: randomUUID(),
     versionId: randomUUID(),
+    approvedVersionId: randomUUID(),
   });
   const send = (session: SignedIn, endpoint: Endpoint, ids: Ids) =>
     endpoint.method === 'get'
       ? session.get(endpoint.path(ids))
       : session.post(endpoint.path(ids), endpoint.body?.(ids));
 
-  it('lists the 12 endpoints of Sprint 2', () => {
+  it('lists the 14 endpoints of the question bank', () => {
     const routes = ENDPOINTS.map(({ route }) => route.split('?')[0]);
-    expect(new Set(routes).size).toBe(12);
+    expect(new Set(routes).size).toBe(14);
   });
 
   it.each(ENDPOINTS.map((endpoint) => [endpoint.route, endpoint] as const))(
@@ -287,12 +302,11 @@ describe('role and permission matrix of feature 005 (T043, T044)', () => {
     expect(created).toBeGreaterThan(0);
 
     const rows = await prisma.audit_logs.findMany({
-      where: { action: { startsWith: 'question' } },
+      where: { action: { in: ['question_bank.grant', 'question_bank.revoke'] } },
       select: { action: true, entity_type: true, old_data: true, new_data: true },
     });
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {
-      expect(['question_bank.grant', 'question_bank.revoke']).toContain(row.action);
       expect(row.entity_type).toBe('question_bank_grant');
       const data = (row.action === 'question_bank.grant' ? row.new_data : row.old_data) as object;
       expect(Object.keys(data).sort()).toEqual(['bank_id', 'lecturer_id', 'permission']);

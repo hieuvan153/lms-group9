@@ -7,6 +7,7 @@ import type { PolicyUser } from '../policy/class-policy.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RULE_MESSAGES } from '../prisma/rule-messages.js';
 import { type AnswerKeyInput, toKeyRows, validateAnswerKey } from './answer-key.js';
+import type { BankActor } from './question-banks.service.js';
 import {
   questionVersionInclude,
   summaryVersionSelect,
@@ -29,9 +30,29 @@ export interface QuestionFilter extends PageQueryDto {
   search?: string;
   type?: question_type;
   hasApproved?: 'true' | 'false';
+  archived?: 'true' | 'false';
 }
 
 const approvedOnly = { status: 'approved' } as const;
+const archivedQuestion = () =>
+  ruleRefused(
+    'question_archived',
+    'This question is archived. It takes no new version and no approval.',
+  );
+const stateTransition = () =>
+  ruleRefused(
+    'question_versions_status_transition',
+    RULE_MESSAGES.question_versions_status_transition,
+  );
+
+/** Hold the question open for a version write while an archive waits on the same row. */
+async function requireUnarchived(tx: Prisma.TransactionClient, questionId: string) {
+  const [question] = await tx.$queryRaw<{ archived_at: Date | null }[]>`
+    SELECT archived_at FROM questions WHERE id = ${questionId}::uuid FOR SHARE
+  `;
+  if (!question) throw notAllowed();
+  if (question.archived_at) throw archivedQuestion();
+}
 
 /** 400 with every reason why the key does not fit the type. */
 function checkKey(type: question_type, input: AnswerKeyInput) {
@@ -65,9 +86,11 @@ export class QuestionsService {
 
   /** With the permission use only approved versions are visible (decided 14 Nov 2026, C5). */
   async listForBank(bankId: string, user: PolicyUser, filter: QuestionFilter) {
-    const { search, type, hasApproved, page, limit } = filter;
+    const { search, type, hasApproved, archived, page, limit } = filter;
     const useOnly = (await this.policy.require(user, bankId, 'use')) === 'use';
-    const and: Prisma.questionsWhereInput[] = [{ bank_id: bankId }];
+    const and: Prisma.questionsWhereInput[] = [
+      { bank_id: bankId, archived_at: archived === 'true' ? { not: null } : null },
+    ];
     if (useOnly || hasApproved === 'true') and.push({ question_versions: { some: approvedOnly } });
     if (hasApproved === 'false') and.push({ question_versions: { none: approvedOnly } });
     if (type) and.push({ question_versions: { some: { question_type: type } } });
@@ -136,8 +159,9 @@ export class QuestionsService {
     });
     if (!question) throw notAllowed();
     await this.policy.require(actor, question.bank_id, 'author');
-    const version = versionData(question.question_versions[0].question_type, input, actor.id);
     const row = await this.prisma.transaction(async (tx) => {
+      await requireUnarchived(tx, questionId);
+      const version = versionData(question.question_versions[0].question_type, input, actor.id);
       const { _max } = await tx.question_versions.aggregate({
         where: { question_id: questionId },
         _max: { version_no: true },
@@ -158,24 +182,99 @@ export class QuestionsService {
   async approve(versionId: string, reviewer: PolicyUser) {
     const version = await this.prisma.question_versions.findUnique({
       where: { id: versionId },
-      select: { status: true, created_by: true, questions: { select: { bank_id: true } } },
+      select: { question_id: true, questions: { select: { bank_id: true } } },
     });
     if (!version) throw notAllowed();
     await this.policy.require(reviewer, version.questions.bank_id, 'manage');
-    const refuse = (rule: string) => ruleRefused(rule, RULE_MESSAGES[rule]);
-    // The state is reported first (AC-005-US3-04), also to the author of the version.
-    if (version.status !== 'draft') throw refuse('question_versions_status_transition');
-    if (version.created_by === reviewer.id)
-      throw refuse('ck_question_versions_reviewer_not_author');
-    const approved = await this.prisma.$executeRaw`
-      UPDATE question_versions
-         SET status = 'approved', reviewed_by = ${reviewer.id}::uuid,
-             reviewed_at = statement_timestamp()
-       WHERE id = ${versionId}::uuid AND status = 'draft'
-    `;
-    // A parallel approval came first.
-    if (approved === 0) throw refuse('question_versions_status_transition');
-    const row = await this.prisma.question_versions.findUniqueOrThrow({
+    return this.prisma.transaction(async (tx) => {
+      await requireUnarchived(tx, version.question_id);
+      const current = await tx.question_versions.findUniqueOrThrow({ where: { id: versionId } });
+      if (current.status !== 'draft') throw stateTransition();
+      if (current.created_by === reviewer.id)
+        throw ruleRefused(
+          'ck_question_versions_reviewer_not_author',
+          RULE_MESSAGES.ck_question_versions_reviewer_not_author,
+        );
+      const approved = await tx.$executeRaw`
+        UPDATE question_versions
+           SET status = 'approved', reviewed_by = ${reviewer.id}::uuid,
+               reviewed_at = statement_timestamp()
+         WHERE id = ${versionId}::uuid AND status = 'draft'
+      `;
+      if (approved === 0) throw stateTransition();
+      return this.readVersion(tx, versionId);
+    });
+  }
+
+  async retire(versionId: string, actor: BankActor) {
+    const version = await this.prisma.question_versions.findUnique({
+      where: { id: versionId },
+      select: { question_id: true, version_no: true, questions: { select: { bank_id: true } } },
+    });
+    if (!version) throw notAllowed();
+    const { bank_id } = version.questions;
+    await this.policy.require(actor, bank_id, 'manage');
+    return this.prisma.transaction(async (tx) => {
+      const { count } = await tx.question_versions.updateMany({
+        where: { id: versionId, status: 'approved' },
+        data: { status: 'retired' },
+      });
+      if (count === 0) throw stateTransition();
+      await tx.audit_logs.create({
+        data: {
+          actor_id: actor.id,
+          ip_address: actor.ip ?? null,
+          action: 'question_version.retire',
+          entity_type: 'question_version',
+          entity_id: versionId,
+          old_data: { status: 'approved' },
+          new_data: {
+            status: 'retired',
+            bank_id,
+            question_id: version.question_id,
+            version_no: version.version_no,
+          },
+        },
+      });
+      return this.readVersion(tx, versionId);
+    });
+  }
+
+  async archive(questionId: string, actor: BankActor) {
+    const question = await this.prisma.questions.findUnique({
+      where: { id: questionId },
+      select: { bank_id: true },
+    });
+    if (!question) throw notAllowed();
+    await this.policy.require(actor, question.bank_id, 'author');
+    return this.prisma.transaction(async (tx) => {
+      const archived = await tx.$executeRaw`
+        UPDATE questions SET archived_at = statement_timestamp()
+         WHERE id = ${questionId}::uuid AND archived_at IS NULL
+      `;
+      if (archived === 0) throw archivedQuestion();
+      await tx.audit_logs.create({
+        data: {
+          actor_id: actor.id,
+          ip_address: actor.ip ?? null,
+          action: 'question.archive',
+          entity_type: 'question',
+          entity_id: questionId,
+          new_data: { bank_id: question.bank_id },
+        },
+      });
+      const row = await tx.questions.findUniqueOrThrow({
+        where: { id: questionId },
+        include: {
+          question_versions: { include: questionVersionInclude, orderBy: { version_no: 'desc' } },
+        },
+      });
+      return toQuestion(row, row.question_versions);
+    });
+  }
+
+  private async readVersion(tx: Prisma.TransactionClient, versionId: string) {
+    const row = await tx.question_versions.findUniqueOrThrow({
       where: { id: versionId },
       include: questionVersionInclude,
     });

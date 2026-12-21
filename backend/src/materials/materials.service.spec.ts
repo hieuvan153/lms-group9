@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
 import { ConfigService } from '@nestjs/config';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { mkdtemp, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -36,6 +37,7 @@ describe('MaterialsService transactions and business decisions', () => {
       new ClassPolicy(prisma, clock),
       clock,
       new LocalVolumeStorage(new ConfigService({ FILES_DIR: root })),
+      new NotificationsService(prisma, clock),
     );
   });
   afterAll(async () => {
@@ -106,6 +108,7 @@ describe('MaterialsService transactions and business decisions', () => {
             throw new Error('Cleanup failed');
           },
         },
+        new NotificationsService(prisma, new DbClock(prisma)),
       );
       const original = new Error('Original database failure');
       const transaction = jest.spyOn(prisma, 'transaction').mockRejectedValueOnce(original);
@@ -146,6 +149,7 @@ describe('MaterialsService transactions and business decisions', () => {
       new ClassPolicy(racingDb, clock),
       clock,
       new LocalVolumeStorage(new ConfigService({ FILES_DIR: root })),
+      new NotificationsService(racingDb, clock),
     );
     let checked!: () => void;
     let resume!: () => void;

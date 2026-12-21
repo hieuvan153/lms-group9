@@ -90,6 +90,15 @@ describe('submit an attempt (US-4.4)', () => {
     expect(events[0].notifications.map(({ recipient_id }) => recipient_id)).toEqual([
       student.user.id,
     ]);
+    const inbox = await student.session.get('/api/notifications').expect(200);
+    expect(inbox.body.data).toContainEqual(
+      expect.objectContaining({
+        id: events[0].notifications[0].id,
+        eventType: 'submission_confirmed',
+        entityId: attemptId,
+        title: assessment.title,
+      }),
+    );
   });
 
   it('AC-007-US3-01 answeredCount: a text that is not null counts as an answer, also an empty or blank one', async () => {

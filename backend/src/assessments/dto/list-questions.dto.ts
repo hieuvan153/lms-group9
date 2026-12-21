@@ -19,4 +19,8 @@ export class ListQuestionsDto extends PageQueryDto {
   @ValidateIf(present)
   @IsIn(['true', 'false'])
   hasApproved?: 'true' | 'false';
+
+  @ValidateIf(present)
+  @IsIn(['true', 'false'])
+  archived?: 'true' | 'false';
 }

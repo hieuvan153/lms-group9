@@ -127,4 +127,15 @@ describe('validateEnv', () => {
       'GRADING_INTERVAL_MS',
     );
   });
+
+  it('runs deadline checks every five minutes by default and accepts zero to disable them', () => {
+    expect(validateEnv(required).DEADLINE_REMINDER_INTERVAL_MS).toBe(300_000);
+    expect(
+      validateEnv({ ...required, DEADLINE_REMINDER_INTERVAL_MS: '0' })
+        .DEADLINE_REMINDER_INTERVAL_MS,
+    ).toBe(0);
+    expect(() => validateEnv({ ...required, DEADLINE_REMINDER_INTERVAL_MS: '-1' })).toThrow(
+      'DEADLINE_REMINDER_INTERVAL_MS',
+    );
+  });
 });

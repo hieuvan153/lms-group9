@@ -4,13 +4,15 @@ import { ConfigService } from '@nestjs/config';
 import {
   createAnnouncement,
   createClass,
+  createEnrollment,
   createNotification,
   createUser,
+  setEnrollmentStatus,
 } from '../../test/helpers/factories.js';
 import { DbClock } from '../prisma/db-clock.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { NotificationsService } from './notifications.service.js';
+import { activeClassRecipients, NotificationsService } from './notifications.service.js';
 
 describe('NotificationsService', () => {
   const prisma = new PrismaService(new ConfigService({ DATABASE_URL: process.env.DATABASE_URL }));
@@ -41,6 +43,35 @@ describe('NotificationsService', () => {
     actorId,
   });
 
+  it('AC-011-US2-03 returns only active recipients and handles an empty class', async () => {
+    const klass = await createClass(prisma, { createdBy: actorId, status: 'active' });
+    const recipients = () => prisma.transaction((tx) => activeClassRecipients(tx, klass.id));
+    expect(await recipients()).toEqual([]);
+    for (const status of ['active', 'suspended', 'withdrawn', 'completed'] as const) {
+      const id =
+        status === 'active'
+          ? a
+          : (
+              await createUser(prisma, {
+                roles: ['STUDENT'],
+                grantedBy: actorId,
+              })
+            ).id;
+      const enrollment = await createEnrollment(prisma, {
+        classId: klass.id,
+        studentId: id,
+        approvedBy: actorId,
+      });
+      if (status !== 'active')
+        await setEnrollmentStatus(prisma, {
+          enrollmentId: enrollment.id,
+          status,
+          changedBy: actorId,
+        });
+    }
+    expect(await recipients()).toEqual([a]);
+  });
+
   it('AC-006-US2-01 notify writes one event and one notification per distinct recipient', async () => {
     const entityId = randomUUID();
     await prisma.transaction((tx) => notifications.notify(tx, event(entityId), [a, b, a]));
@@ -66,7 +97,7 @@ describe('NotificationsService', () => {
     ).resolves.toBe(0);
   });
 
-  it('AC-006-US2-01 a rollback of the transaction leaves no row', async () => {
+  it('AC-006-US2-01 AC-011-US2-06 a rollback of the transaction leaves no row', async () => {
     const entityId = randomUUID();
     await expect(
       prisma.transaction(async (tx) => {

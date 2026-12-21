@@ -57,4 +57,16 @@ export class QuestionsController {
   approve(@Id('versionId') versionId: string, @CurrentUser() user: CurrentUser) {
     return this.questions.approve(versionId, user);
   }
+
+  @Post('question-versions/:versionId/retire')
+  @HttpCode(200)
+  retire(@Id('versionId') versionId: string, @CurrentUser() user: CurrentUser) {
+    return this.questions.retire(versionId, user);
+  }
+
+  @Post('questions/:questionId/archive')
+  @HttpCode(200)
+  archive(@Id('questionId') questionId: string, @CurrentUser() user: CurrentUser) {
+    return this.questions.archive(questionId, user);
+  }
 }

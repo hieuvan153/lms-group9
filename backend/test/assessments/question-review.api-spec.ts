@@ -6,7 +6,12 @@ import { ruleIdOf } from '../../src/prisma/db-error.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { createTestApp } from '../helpers/app.js';
 import { loginAs, type SignedIn } from '../helpers/auth.js';
-import { createQuestionVersion } from '../helpers/factories.js';
+import {
+  addAssessmentItem,
+  createAssessment,
+  createClass,
+  createQuestionVersion,
+} from '../helpers/factories.js';
 import { codeOf, createBankScenario, type Person } from './helpers.js';
 
 type Scenario = Awaited<ReturnType<typeof createBankScenario>>;
@@ -29,6 +34,27 @@ describe('review and approval (US-3.3, feature 005)', () => {
     createQuestionVersion(prisma, { bankId: scenario.bank.id, authorId: author.user.id, type });
   const approve = (person: Person, versionId: string) =>
     person.session.post(`/api/question-versions/${versionId}/approve`);
+  const retire = (person: Person, versionId: string) =>
+    person.session.post(`/api/question-versions/${versionId}/retire`);
+  async function attachToDraft(versionId: string) {
+    const lecturer = scenario.manage.user.id;
+    const klass = await createClass(prisma, {
+      courseId: scenario.course.id,
+      createdBy: admin.user.id,
+      responsibleLecturerId: lecturer,
+      status: 'active',
+    });
+    const assessment = await createAssessment(prisma, { classId: klass.id, createdBy: lecturer });
+    return addAssessmentItem(prisma, {
+      assessmentId: assessment.id,
+      questionVersionId: versionId,
+      maxMark: 1,
+    });
+  }
+  async function versionStillAttached(id: string, versionId: string) {
+    const item = await prisma.assessment_items.findUniqueOrThrow({ where: { id } });
+    expect(item.question_version_id).toBe(versionId);
+  }
   const statusOf = async (versionId: string) =>
     (await prisma.question_versions.findUniqueOrThrow({ where: { id: versionId } })).status;
   const selectable = async () =>
@@ -45,6 +71,86 @@ describe('review and approval (US-3.3, feature 005)', () => {
     }
     return 'not refused';
   };
+
+  it('AC-005-US4-01/05 retires an approved version only once and audits only the successful change', async () => {
+    const draft = await draftBy(scenario.author);
+    expect(codeOf(await retire(scenario.manage, draft.id).expect(409))).toBe(
+      'question_versions_status_transition',
+    );
+    await approve(scenario.manage, draft.id).expect(200);
+    const item = await attachToDraft(draft.id);
+    await retire(scenario.author, draft.id).expect(403);
+    await retire(scenario.use, draft.id).expect(403);
+    const retired = await retire(scenario.manage, draft.id).expect(200);
+    expect(retired.body.data).toMatchObject({ id: draft.id, status: 'retired' });
+    await versionStillAttached(item.id, draft.id);
+    expect(codeOf(await retire(scenario.manage, draft.id).expect(409))).toBe(
+      'question_versions_status_transition',
+    );
+    expect(await selectable()).not.toContainEqual(
+      expect.objectContaining({ id: draft.question_id }),
+    );
+    const audits = await prisma.audit_logs.findMany({ where: { entity_id: draft.id } });
+    expect(audits).toHaveLength(1);
+    expect(audits[0]).toMatchObject({
+      actor_id: scenario.manage.user.id,
+      action: 'question_version.retire',
+      old_data: { status: 'approved' },
+    });
+    expect(audits[0].new_data).toEqual({
+      status: 'retired',
+      question_id: draft.question_id,
+      version_no: draft.version_no,
+      bank_id: scenario.bank.id,
+    });
+  });
+
+  it('AC-005-US5-01/03/04/06 archives without changing versions and refuses further writes', async () => {
+    const original = await draftBy(scenario.author, 'true_false');
+    await approve(scenario.manage, original.id).expect(200);
+    const item = await attachToDraft(original.id);
+    const path = `/api/questions/${original.question_id}`;
+    const versionInput = { prompt: 'A new statement', correctAnswer: true };
+    const second = await scenario.author.session.post(`${path}/versions`, versionInput).expect(201);
+    await scenario.use.session.post(`${path}/archive`).expect(403);
+    const archived = await scenario.author.session.post(`${path}/archive`).expect(200);
+    await versionStillAttached(item.id, original.id);
+    expect(archived.body.data.archivedAt).toEqual(expect.any(String));
+    expect(
+      archived.body.data.versions.map((version: { status: string }) => version.status),
+    ).toEqual(['draft', 'approved']);
+    expect(await selectable()).not.toContainEqual(
+      expect.objectContaining({ id: original.question_id }),
+    );
+    const bankPath = `/api/question-banks/${scenario.bank.id}/questions`;
+    const filtered = await scenario.use.session.get(`${bankPath}?archived=true`).expect(200);
+    expect(filtered.body.data.map((row: { id: string }) => row.id)).toContain(original.question_id);
+    const detail = await scenario.use.session.get(path).expect(200);
+    expect(detail.body.data.archivedAt).toBe(archived.body.data.archivedAt);
+    expect(detail.body.data.versions.map((row: { id: string }) => row.id)).toEqual([original.id]);
+    expect(codeOf(await scenario.author.session.post(`${path}/archive`).expect(409))).toBe(
+      'question_archived',
+    );
+    expect(codeOf(await approve(scenario.manage, second.body.data.id).expect(409))).toBe(
+      'question_archived',
+    );
+    const add = await scenario.author.session.post(`${path}/versions`, versionInput).expect(409);
+    expect(add.body.error).toEqual({
+      code: 'question_archived',
+      message: 'This question is archived. It takes no new version and no approval.',
+    });
+    await scenario.manage.session.delete(path).expect(404);
+    expect(
+      await prisma.question_versions.count({
+        where: { question_id: original.question_id },
+      }),
+    ).toBe(2);
+    const audits = await prisma.audit_logs.findMany({
+      where: { entity_id: original.question_id, action: 'question.archive' },
+    });
+    expect(audits).toHaveLength(1);
+    expect(audits[0].new_data).toEqual({ bank_id: scenario.bank.id });
+  });
 
   it('AC-005-US3-01 approve: the reviewer and the time are recorded and the version is offered', async () => {
     const draft = await draftBy(scenario.author);
@@ -102,7 +208,7 @@ describe('review and approval (US-3.3, feature 005)', () => {
       before,
     );
     // Retirement is built in Sprint 3 (F2); the state is set directly, as the database allows.
-    await prisma.$executeRaw`UPDATE question_versions SET status = 'retired' WHERE id = ${draft.id}::uuid`;
+    await retire(scenario.manage, draft.id).expect(200);
     expect(codeOf(await approve(scenario.manage, draft.id).expect(409))).toBe(
       'question_versions_status_transition',
     );
@@ -119,7 +225,7 @@ describe('review and approval (US-3.3, feature 005)', () => {
     expect(codeOf(await approve(scenario.manage, own.id).expect(409))).toBe(
       'question_versions_status_transition',
     );
-    await prisma.$executeRaw`UPDATE question_versions SET status = 'retired' WHERE id = ${own.id}::uuid`;
+    await retire(scenario.manage, own.id).expect(200);
     expect(codeOf(await approve(scenario.manage, own.id).expect(409))).toBe(
       'question_versions_status_transition',
     );

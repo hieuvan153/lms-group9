@@ -90,6 +90,14 @@ describe('automatic submission at the deadline (US-4.4, NFR3)', () => {
     expect(events[0].notifications.map(({ recipient_id }) => recipient_id)).toEqual([
       student.user.id,
     ]);
+    const inbox = await student.session.get('/api/notifications').expect(200);
+    expect(inbox.body.data).toContainEqual(
+      expect.objectContaining({
+        id: events[0].notifications[0].id,
+        eventType: 'submission_confirmed',
+        payload: events[0].payload,
+      }),
+    );
   }, 30_000);
 
   it('AC-007-US3-10 enrollment inactive: finalized too, with the audit row and a notification to the responsible lecturer', async () => {
@@ -140,6 +148,14 @@ describe('automatic submission at the deadline (US-4.4, NFR3)', () => {
     expect(changes[0].notifications.map(({ recipient_id }) => recipient_id)).toEqual([
       exam.lecturer.user.id,
     ]);
+    const inbox = await exam.lecturer.session.get('/api/notifications').expect(200);
+    expect(inbox.body.data).toContainEqual(
+      expect.objectContaining({
+        id: changes[0].notifications[0].id,
+        eventType: 'assessment_change',
+        payload: changes[0].payload,
+      }),
+    );
     expect(
       await prisma.notification_events.count({
         where: { event_type: 'assessment_change', entity_id: active.attempt.id },
