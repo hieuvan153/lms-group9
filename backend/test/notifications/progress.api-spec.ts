@@ -34,7 +34,7 @@ describe('class progress and participation', () => {
   });
   afterAll(() => app?.close());
 
-  it('AC-011-US4-01/02/03/04/05/06 uses enrollment, attempt state and published score visibility', async () => {
+  it('AC-011-US4-01 AC-011-US4-02 AC-011-US4-03 AC-011-US4-04 AC-011-US4-05 AC-011-US4-06 AC-011-US4-07 AC-011-US4-08 AC-011-US5-01 AC-011-US5-02 AC-011-US5-04 uses enrollment, attempt state and published score visibility', async () => {
     const klass = await createClass(db, {
       status: 'active',
       createdBy: admin.user.id,

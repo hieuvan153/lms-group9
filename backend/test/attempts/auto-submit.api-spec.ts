@@ -47,7 +47,7 @@ describe('automatic submission at the deadline (US-4.4, NFR3)', () => {
       include: { notifications: true },
     });
 
-  it('AC-007-US3-04 overdue: finalized as auto_submitted with the saved answers, once, with one notification', async () => {
+  it('AC-007-US3-04 AC-011-US2-05 overdue: finalized as auto_submitted with the saved answers, once, with one notification', async () => {
     await service.finalizeOverdueAttempts();
     const { assessment, sittings } = await attemptsOn(1, 3);
     const [{ student, attempt }] = sittings;

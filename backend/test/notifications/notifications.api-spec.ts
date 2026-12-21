@@ -33,7 +33,7 @@ describe('notifications and announcements over HTTP', () => {
   });
   afterAll(() => app?.close());
 
-  it('AC-011-US1-01/04/05 lists and counts only the recipient’s notifications and marks one read exactly once', async () => {
+  it('AC-011-US1-01 AC-011-US1-02 AC-011-US1-04 AC-011-US1-05 AC-011-US1-06 AC-011-US1-07 AC-011-US1-08 lists and counts only the recipient’s notifications and marks one read exactly once', async () => {
     const base = '/api/notifications';
     await request(app.getHttpServer()).get(base).expect(401);
     await request(app.getHttpServer()).get(`${base}/unread-count`).expect(401);
@@ -101,7 +101,7 @@ describe('notifications and announcements over HTTP', () => {
     createEnrollment(db, { classId, studentId, approvedBy: admin.user.id });
   const announcementPath = (classId: string) => `/api/classes/${classId}/announcements`;
 
-  it('AC-011-US3-01/03/05/06 allows a supporting lecturer to post and notifies only active members', async () => {
+  it('AC-011-US3-01 AC-011-US3-02 AC-011-US3-03 AC-011-US3-04 AC-011-US3-05 AC-011-US3-06 AC-011-US3-07 AC-011-US3-08 AC-011-US3-09 allows a supporting lecturer to post and notifies only active members', async () => {
     const klass = await classroom();
     await createTeachingAssignment(db, {
       classId: klass.id,

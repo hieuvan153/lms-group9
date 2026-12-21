@@ -103,9 +103,9 @@ The HTTP tests exercise announcement rollback, delivery to 30 active students, e
 
 ### Tests for User Story 2 (write first, must fail)
 
-- [x] T016 [P] [US2] Write the material cases of `backend/test/notifications/notification-events.api-spec.ts` on a test class with two active students and one suspended student: publishing a material without release time through the endpoint of feature 004 creates one `notification_events` row (`event_type` `material_update`, `entity_type` `material_publication`, `entity_id` = publication id, `payload` with `change: 'published'`, `title`, `classId`, `actor_id` = the lecturer) and one notification for each active student, none for the suspended one and none for the lecturer; switching the version creates a second event with `change: 'version_switched'`; a publication with `release_at` in the future creates none; hide, show and a change of release conditions create none; publishing again an entry that is hidden creates none, and publishing an entry that was only placed in a week (status `draft`) creates one; a publication refused with 403 (supporting lecturer) or 409 (closed class) creates none → verify: fails (no event rows)
-- [x] T017 [P] [US2] Write the cases for the events of feature 007 in the same file (plan.md D4): when a student submits an attempt through the endpoint of feature 007, one event `submission_confirmed` (`entity_type` `attempt`, `entity_id` = attempt id, `payload` with `title`, `classId`, `assessmentId`, `submittedAt`, `automatic: false`, `actor_id` = the student) and one notification for that student exist; a second submit request adds nothing; an attempt finalized by `AttemptsService.finalizeOverdueAttempts()` (the operation the auto-submit job calls) gives `automatic: true` and `actor_id` NULL; no other student is notified; when the student's enrollment was suspended before the attempt is finalized, the responsible lecturer of the class has one notification `assessment_change` with `payload.change` = `enrollment_changed_during_attempt`; both notifications appear in `GET /api/notifications` of their recipients → verify: passes at once (feature 007 is on `main` and writes these values, plan.md D4); a failing case names the difference
-- [ ] T018 [P] [US2] Add a case to `backend/test/notifications/notification-events.api-spec.ts` that no `payload` of any event written in the file contains the keys `total_marks`, `awarded_mark`, `is_correct`, `text_answer` → verify: passes once T019 and T020 are done
+- [x] T016 [P] [US2] Cover material notifications in `backend/test/materials/materials.api-spec.ts` on a test class with two active students and one suspended student: publishing a material without release time through the endpoint of feature 004 creates one `notification_events` row (`event_type` `material_update`, `entity_type` `material_publication`, `entity_id` = publication id, `payload` with `change: 'published'`, `title`, `classId`, `actor_id` = the lecturer) and one notification for each active student, none for the suspended one and none for the lecturer; switching the version creates a second event with `change: 'version_switched'`; a publication with `release_at` in the future creates none; hide, show and a change of release conditions create none; publishing again an entry that is hidden creates none, and publishing an entry that was only placed in a week (status `draft`) creates one; a publication refused with 403 (supporting lecturer) or 409 (closed class) creates none → verify: fails (no event rows)
+- [x] T017 [P] [US2] Check feature 007 notification events in `backend/test/attempts/attempt-submit.api-spec.ts` and `backend/test/attempts/auto-submit.api-spec.ts` (plan.md D4): when a student submits an attempt through the endpoint of feature 007, one event `submission_confirmed` (`entity_type` `attempt`, `entity_id` = attempt id, `payload` with `title`, `classId`, `assessmentId`, `submittedAt`, `automatic: false`, `actor_id` = the student) and one notification for that student exist; a second submit request adds nothing; an attempt finalized by `AttemptsService.finalizeOverdueAttempts()` (the operation the auto-submit job calls) gives `automatic: true` and `actor_id` NULL; no other student is notified; when the student's enrollment was suspended before the attempt is finalized, the responsible lecturer of the class has one notification `assessment_change` with `payload.change` = `enrollment_changed_during_attempt`; both notifications appear in `GET /api/notifications` of their recipients → verify: passes at once (feature 007 is on `main` and writes these values, plan.md D4); a failing case names the difference
+- [ ] T018 [P] [US2] Add a case to the material and submission tests from T016 and T017 that no `payload` of any event written in the file contains the keys `total_marks`, `awarded_mark`, `is_correct`, `text_answer` → verify: passes once T019 and T020 are done
 - [x] T053 [P] [US2] Extend the client unit tests in `frontend/src/features/notifications/notification-text.test.ts` with one case per line of data-model.md section 3 except the deadline reminder (T060): `material_update` with both changes; `assessment_change` with `change` `published` and `replacesAssessmentId` set, which returns "Assessment replaced: <title>. The earlier version is cancelled." with the target `/my-assessments` (AC-011-US2-08; Decided 5 Dec 2026, G25); `submission_confirmed` with and without `automatic`; `result_published`; `result_corrected`; `review_decision` accepted and rejected; `exception_decision` with its three types, each with the target `/my-assessments` (by analogy with G15); each returns its sentence with the title, `material_update` leads to `/classes/<classId>/materials`, and a kind whose route is not installed yet returns `to: null` → verify: `npx vitest run notification-text` in `frontend/` fails for the new kinds (they still fall back to the title)
 
 ### Implementation for User Story 2
@@ -128,7 +128,7 @@ The HTTP tests exercise announcement rollback, delivery to 30 active students, e
 
 ### Tests for User Story 3 (write first, must fail)
 
-- [ ] T024 [P] [US3] Write `backend/test/notifications/announcements.api-spec.ts` on a test class (responsible lecturer, supporting lecturer, two active students, one suspended student): `POST /api/classes/:classId/announcements` by the supporting lecturer answers 201 with `author`, `publishedAt`; `announcements` has the row with `author_id` and `published_at` set; each active student has one notification with that `announcement_id` and `read_at` NULL; the suspended student and the lecturers have none; `GET` as an active student and as each lecturer lists it first with title, body, author; pagination; empty title, empty body, title of 201 characters and body of 5,001 characters give 400 `validation_failed` and no row; post by a student, an Admin, a lecturer of another class gives 403 `not_allowed`; `GET` by a student not enrolled, the suspended student, a lecturer of another class and for a random class id gives 403 `not_allowed`; post in a closed class gives 409 `class_closed` while `GET` still works; a student enrolled after the post sees it in `GET` and has no notification for it; there is no route that changes or removes an announcement: `PATCH` and `DELETE /api/classes/:classId/announcements/:id` by the author answer 404 `not_found` and the row is unchanged (decided 14 Nov 2026, D18); no session gets 401 → verify: fails (404)
+- [ ] T024 [P] [US3] Cover announcements in `backend/test/notifications/notifications.api-spec.ts` on a test class (responsible lecturer, supporting lecturer, two active students, one suspended student): `POST /api/classes/:classId/announcements` by the supporting lecturer answers 201 with `author`, `publishedAt`; `announcements` has the row with `author_id` and `published_at` set; each active student has one notification with that `announcement_id` and `read_at` NULL; the suspended student and the lecturers have none; `GET` as an active student and as each lecturer lists it first with title, body, author; pagination; empty title, empty body, title of 201 characters and body of 5,001 characters give 400 `validation_failed` and no row; post by a student, an Admin, a lecturer of another class gives 403 `not_allowed`; `GET` by a student not enrolled, the suspended student, a lecturer of another class and for a random class id gives 403 `not_allowed`; post in a closed class gives 409 `class_closed` while `GET` still works; a student enrolled after the post sees it in `GET` and has no notification for it; there is no route that changes or removes an announcement: `PATCH` and `DELETE /api/classes/:classId/announcements/:id` by the author answer 404 `not_found` and the row is unchanged (decided 14 Nov 2026, D18); no session gets 401 → verify: fails (404)
 - [ ] T025 [P] [US3] Write unit cases in `backend/src/notifications/announcements.service.spec.ts`: `post` writes the announcement and the notifications in one transaction (a forced failure of the notification insert leaves no announcement); `published_at` comes from `DbClock`; title and body are stored trimmed; `listForClass` orders by `published_at DESC` → verify: fails
 - [x] T054 [P] [US3] Write the client unit tests `frontend/src/features/notifications/PostAnnouncementDialog.test.tsx` and `frontend/src/features/notifications/AnnouncementsTab.test.tsx` (Vitest and React Testing Library; the hooks `useAnnouncements` and `usePostAnnouncement` of `api.ts` replaced with `vi.mock`): "Post" is disabled while the title or the text is empty or only spaces and enabled when both are filled; the counters show the length against 200 and 5,000; a 409 `class_closed` answer of the hook shows its message in the dialog and keeps the typed text; the tab shows "Post announcement" for `myRole` `responsible` and `supporting`, not for `student` and not when the class is closed; an empty list shows "No announcements yet." → verify: `npx vitest run Announcement` in `frontend/` fails (the files of T030 and T031 do not exist yet)
 
@@ -179,7 +179,7 @@ The HTTP tests exercise announcement rollback, delivery to 30 active students, e
 
 ### Tests for User Story 5 (write first, must fail)
 
-- [ ] T041 [P] [US5] Write `backend/test/notifications/participation.api-spec.ts` on a test class with four active students and one suspended student and two published assessments (assessment 1: student a submitted, b auto-submitted, c in progress, d nothing, the suspended student submitted; assessment 2: nobody): `GET /api/classes/:classId/participation` as the responsible and as the supporting lecturer returns for assessment 1 `activeStudents` 4, `submitted` 2, `inProgress` 1, `notSubmitted` 1 and for assessment 2 `4, 0, 0, 4`, ordered by `closeAt` descending; a draft assessment is absent; `GET /api/assessments/:id/participation/not-submitted` for assessment 1 returns c (`in_progress`) and d (`not_started`) ordered by student code, with `meta`; a student with a submitted and a later cancelled attempt counts as submitted; lecturer of another class, a student of the class, an Admin get 403 `not_allowed` on both; a random assessment id and a draft assessment give 403 `not_allowed`; the answers contain no key named `marks`, `total_marks` or `awarded_mark`; no session gets 401 → verify: fails (404)
+- [ ] T041 [P] [US5] Cover participation in `backend/test/notifications/progress.api-spec.ts` on a test class with four active students and one suspended student and two published assessments (assessment 1: student a submitted, b auto-submitted, c in progress, d nothing, the suspended student submitted; assessment 2: nobody): `GET /api/classes/:classId/participation` as the responsible and as the supporting lecturer returns for assessment 1 `activeStudents` 4, `submitted` 2, `inProgress` 1, `notSubmitted` 1 and for assessment 2 `4, 0, 0, 4`, ordered by `closeAt` descending; a draft assessment is absent; `GET /api/assessments/:id/participation/not-submitted` for assessment 1 returns c (`in_progress`) and d (`not_started`) ordered by student code, with `meta`; a student with a submitted and a later cancelled attempt counts as submitted; lecturer of another class, a student of the class, an Admin get 403 `not_allowed` on both; a random assessment id and a draft assessment give 403 `not_allowed`; the answers contain no key named `marks`, `total_marks` or `awarded_mark`; no session gets 401 → verify: fails (404)
 - [ ] T042 [P] [US5] Write unit cases in `backend/src/notifications/progress.service.spec.ts` for `getClassParticipation`: the four numbers always sum to `activeStudents`; a class without students gives zeros; a closed class is still answered → verify: fails
 - [x] T056 [P] [US5] Write the client unit tests `frontend/src/features/notifications/ParticipationTab.test.tsx` (Vitest and React Testing Library; the hooks `useParticipation` and `useNotSubmitted` of `api.ts` replaced with `vi.mock`): an empty answer shows "No published assessment yet."; a line shows its three counts and "of 4 students"; the "Not submitted" list of an assessment shows "In progress" for the state `in_progress` and "Not started" for `not_started`, and "Everyone has submitted." when it is empty → verify: `npx vitest run ParticipationTab` in `frontend/` fails (the tab does not exist yet)
 
@@ -223,7 +223,7 @@ The HTTP tests exercise announcement rollback, delivery to 30 active students, e
 ## Phase 9: Polish & Cross-Cutting Concerns
 
 - [ ] T048 [P] Add the missing refused cases per role to the five API test files: a user who holds LECTURER and STUDENT gets "My progress" for their own enrollments only; a lecturer whose assignment has ended is refused on announcements and participation; every state-changing endpoint without CSRF token gets 403 `csrf_token_invalid` → verify: `npm run test:api -- notifications` passes
-- [x] T049 [P] Measure SC-003: in `backend/test/notifications/announcements.api-spec.ts`, a class with 30 active students built by the factories; one post creates 30 notifications and the request takes under 3 seconds → verify: the case passes in CI
+- [x] T049 [P] Measure SC-003: in `backend/test/notifications/notifications.api-spec.ts`, a class with 30 active students built by the factories; one post creates 30 notifications and the request takes under 3 seconds → verify: the case passes in CI
 - [ ] T050 [P] Check the pages and the symbol in Chrome, Edge and Firefox on a laptop screen (NFR8), and time SC-001 by hand ten times with quickstart.md part A steps 7 and 8 → verify: 10 of 10 within 60 seconds; no layout defect; findings filed as bugs
 - [ ] T051 Run quickstart.md parts A to E on a freshly seeded system (part F is T065) and `npm run lint && npm run typecheck && npm test && npm run test:api` in `backend/`, `npm run lint && npm run typecheck && npx vitest run && npm run build` in `frontend/` ; add `src/notifications/**/*.ts` to `collectCoverageFrom` of `backend/test/jest-coverage.config.ts` with a threshold of 80% of statements for the three service files, and run `npm run test:coverage` → verify: all green; coverage of `src/notifications/*.service.ts` is at least 80% of statements
 
@@ -308,55 +308,55 @@ Dropping US6 (deadline reminders) means:
 | Acceptance criterion | Scenario | Test |
 |---|---|---|
 | AC-011-US1-01 | list newest first | `notifications.api-spec.ts` "list"; `notifications.service.spec.ts` |
-| AC-011-US1-02 | unread count shown | `notifications.api-spec.ts` "unread-count"; `NotificationBell.test.tsx` (T052); `notifications.spec.ts` |
-| AC-011-US1-03 | count follows within 60 seconds | `notifications.spec.ts` "clock advanced"; quickstart A8 (T050) |
-| AC-011-US1-04 | mark as read persists | `notifications.api-spec.ts` "read"; `notifications.spec.ts` |
-| AC-011-US1-05 | read state per user | `notifications.api-spec.ts` "same event, other user"; `notifications.spec.ts` |
+| AC-011-US1-02 | unread count shown | `notifications.api-spec.ts`; `NotificationBell.test.tsx` (T052); planned browser journey (T015) |
+| AC-011-US1-03 | count follows within 60 seconds | `NotificationBell.refresh.test.tsx`; planned browser journey (T015); quickstart A8 (T050) |
+| AC-011-US1-04 | mark as read persists | `notifications.api-spec.ts`; planned browser journey (T015) |
+| AC-011-US1-05 | read state per user | `notifications.api-spec.ts`; `notifications.service.spec.ts`; planned browser journey (T015) |
 | AC-011-US1-06 | another user's notification | `notifications.api-spec.ts` "403" |
 | AC-011-US1-07 | mark twice | `notifications.api-spec.ts` "read again" |
-| AC-011-US1-08 | unread only | `notifications.api-spec.ts` "unread=true"; `notifications.spec.ts` |
-| AC-011-US1-09 | no notifications | `notifications.api-spec.ts` "lecturer, Admin"; quickstart A11 |
-| AC-011-US1-10 | select opens the page it concerns ("Assessments" for an assessment, G15) | `notifications.spec.ts` "opens target", "New assessment opens Assessments" (T015); `notification-text.test.ts` (T052); quickstart A9, F2, F4 |
-| AC-011-US2-01 | material published | `notification-events.api-spec.ts` "publish"; `notifications.spec.ts` |
-| AC-011-US2-02 | version switched | `notification-events.api-spec.ts` "switch" |
-| AC-011-US2-03 | not active, not notified | `notification-events.api-spec.ts` "suspended"; `notifications.service.spec.ts` "classRecipients" |
-| AC-011-US2-04 | later release or hidden | `notification-events.api-spec.ts` "future release", "hide, show", "hidden entry published again" (T016) |
-| AC-011-US2-05 | submission received | `notification-events.api-spec.ts` "submit", "auto-submit", "submit twice" (events of feature 007) |
-| AC-011-US2-06 | refused change | `notification-events.api-spec.ts` "refused"; `notifications.service.spec.ts` "rollback" (the case of feature 006, T021) |
-| AC-011-US2-07 | a sentence per kind | `notification-text.test.ts` (T052, T053); `notification-events.api-spec.ts` "enrollment changed"; quickstart B2–B4; kinds of 009 and 010 in their own journeys |
+| AC-011-US1-08 | unread only | `notifications.api-spec.ts`; planned browser journey (T015) |
+| AC-011-US1-09 | no notifications | `notifications.service.spec.ts` "countUnread"; quickstart A11 |
+| AC-011-US1-10 | select opens the page it concerns ("Assessments" for an assessment, G15) | `notification-text.test.ts` (T052); planned browser journey (T015); quickstart A9, F2, F4 |
+| AC-011-US2-01 | material published | `materials.api-spec.ts` "publishes, switches" and "places drafts"; planned browser journey (T023) |
+| AC-011-US2-02 | version switched | `materials.api-spec.ts` "publishes, switches" |
+| AC-011-US2-03 | not active, not notified | `materials.api-spec.ts` "publishes, switches"; `notifications.service.spec.ts` "active recipients" |
+| AC-011-US2-04 | later release or hidden | `materials.api-spec.ts` "release/expiry boundaries", "publishes, switches" and "places drafts" (T016) |
+| AC-011-US2-05 | submission received | `attempt-submit.api-spec.ts` "second submit"; `auto-submit.api-spec.ts` "overdue: finalized" |
+| AC-011-US2-06 | refused change | `materials.api-spec.ts` "places drafts"; `notifications.service.spec.ts` "rollback" (T021) |
+| AC-011-US2-07 | a sentence per kind | `notification-text.test.ts` (T052, T053); `auto-submit.api-spec.ts` "enrollment inactive" checks the inbox payload; quickstart B2–B4 |
 | AC-011-US2-08 | replacement published: one notification, worded as a replacement (G25) | `notification-text.test.ts` "replacement" (T053); the single event and the absence of a "cancelled" event are written and tested by feature 006 (006 T047, T049) |
-| AC-011-US3-01 | post and notify | `announcements.api-spec.ts` "post"; `announcements.spec.ts` |
-| AC-011-US3-02 | student reads | `announcements.api-spec.ts` "GET as student"; `announcements.spec.ts` |
-| AC-011-US3-03 | not a member | `announcements.api-spec.ts` "GET 403"; `announcements.spec.ts` "S3" |
-| AC-011-US3-04 | suspended student | `announcements.api-spec.ts` "suspended" |
-| AC-011-US3-05 | invalid title or text | `announcements.api-spec.ts` "400"; `PostAnnouncementDialog.test.tsx` (T054) |
-| AC-011-US3-06 | who may post | `announcements.api-spec.ts` "post 403"; `AnnouncementsTab.test.tsx` (T054) |
-| AC-011-US3-07 | closed class | `announcements.api-spec.ts` "closed"; quickstart C7 |
-| AC-011-US3-08 | enrolled later | `announcements.api-spec.ts` "enrolled later" |
-| AC-011-US3-09 | no change, no removal | `announcements.api-spec.ts` "no route to change or remove" |
+| AC-011-US3-01 | post and notify | `notifications.api-spec.ts`; planned browser journey (T032) |
+| AC-011-US3-02 | student reads | `notifications.api-spec.ts`; planned browser journey (T032) |
+| AC-011-US3-03 | not a member | `notifications.api-spec.ts`; planned browser journey (T032) |
+| AC-011-US3-04 | suspended student | `notifications.api-spec.ts` |
+| AC-011-US3-05 | invalid title or text | `notifications.api-spec.ts`; `PostAnnouncementDialog.test.tsx` (T054) |
+| AC-011-US3-06 | who may post | `notifications.api-spec.ts`; `AnnouncementsTab.test.tsx` (T054) |
+| AC-011-US3-07 | closed class | `notifications.api-spec.ts`; quickstart C7 |
+| AC-011-US3-08 | enrolled later | `notifications.api-spec.ts` |
+| AC-011-US3-09 | no change, no removal | `notifications.api-spec.ts` |
 | AC-011-US4-01 | card with numbers and list | `progress.api-spec.ts` "progress"; `MyProgressPage.test.tsx` (T055) |
 | AC-011-US4-02 | Submitted | `progress.api-spec.ts` "states"; `MyProgressPage.test.tsx` "labels" (T055) |
-| AC-011-US4-03 | Missing | `progress.api-spec.ts` "states"; `progress.service.spec.ts` "at close_at"; `progress.spec.ts` |
-| AC-011-US4-04 | Open, Upcoming, In progress, order (G14) | `progress.api-spec.ts` "states", "order"; `progress.service.spec.ts` "at open_at" (T036); `MyProgressPage.test.tsx` "Open and Upcoming" (T055); `progress.spec.ts`; quickstart D2, D8 |
+| AC-011-US4-03 | Missing | `progress.api-spec.ts`; planned clock boundary checks (T036) and browser journey (T040) |
+| AC-011-US4-04 | Open, Upcoming, In progress, order (G14) | `progress.api-spec.ts`; `MyProgressPage.test.tsx` (T055); planned clock boundary checks (T036) and browser journey (T040); quickstart D2, D8 |
 | AC-011-US4-05 | score only when published; the highest of several attempts | `progress.api-spec.ts` "score", "two attempts" (T035); `MyProgressPage.test.tsx` "score" (T055) |
 | AC-011-US4-06 | draft and cancelled not listed; cancelled attempt not missing | `progress.api-spec.ts` "absent" (T034) |
 | AC-011-US4-07 | own data only | `progress.api-spec.ts` "other student's result" |
 | AC-011-US4-08 | not a student | `progress.api-spec.ts` "403" |
-| AC-011-US5-01 | counts | `participation.api-spec.ts` "counts"; `progress.service.spec.ts` "sum"; `progress.spec.ts` |
-| AC-011-US5-02 | not-submitted list | `participation.api-spec.ts` "not-submitted"; `ParticipationTab.test.tsx` (T056); `progress.spec.ts` |
-| AC-011-US5-03 | not active not counted | `participation.api-spec.ts` "suspended" |
-| AC-011-US5-04 | who may see | `participation.api-spec.ts` "403" |
-| AC-011-US5-05 | no mark | `participation.api-spec.ts` "no marks" |
-| AC-011-US6-01 | reminder for a student who has not submitted | `deadline-reminders.api-spec.ts` "a" (T057); `notifications.service.spec.ts` "24 hours" (T059); `deadline-reminder.job.spec.ts` "interval" (T059); `notification-text.test.ts` (T060); quickstart F3 |
-| AC-011-US6-02 | submitted, no reminder | `deadline-reminders.api-spec.ts` "c, d" (T057); quickstart F8 |
-| AC-011-US6-03 | attempt in progress, reminder | `deadline-reminders.api-spec.ts` "b" (T057) |
-| AC-011-US6-04 | never a second reminder | `deadline-reminders.api-spec.ts` "second and third call" (T057); `deadline-reminder.job.spec.ts` "not re-entrant" (T059); quickstart F5 |
-| AC-011-US6-05 | more than 24 hours, or closed | `deadline-reminders.api-spec.ts` "25 hours", "closed 1 hour ago" (T058); `notifications.service.spec.ts` "limits" (T059); quickstart F1 |
-| AC-011-US6-06 | not published, cancelled, closed class | `deadline-reminders.api-spec.ts` "draft, cancelled", "class closed" (T058) |
-| AC-011-US6-07 | enrollment not active | `deadline-reminders.api-spec.ts` "e" (T057) |
-| AC-011-US6-08 | published less than 24 hours before closing | `deadline-reminders.api-spec.ts` "published through the endpoint" (T058); quickstart F2, F3 |
-| AC-011-US6-09 | same list, count, mark as read, opens "Assessments" (G15) | `deadline-reminders.api-spec.ts` "GET, unread-count, read" (T057); `notification-text.test.ts` (T060); quickstart F3, F4 |
-| AC-011-US6-10 | no reminder for lecturers and Admin | `deadline-reminders.api-spec.ts` "lecturers" (T057); quickstart F6 |
+| AC-011-US5-01 | counts | `progress.api-spec.ts`; planned browser journey (T047) |
+| AC-011-US5-02 | not-submitted list | `progress.api-spec.ts`; `ParticipationTab.test.tsx` (T056); planned browser journey (T047) |
+| AC-011-US5-03 | not active not counted | Planned inactive enrollment case (T041) |
+| AC-011-US5-04 | who may see | `progress.api-spec.ts` |
+| AC-011-US5-05 | no mark | Planned response field check (T041) |
+| AC-011-US6-01 | reminder for a student who has not submitted | `deadline-reminders.api-spec.ts` "reminds eligible students"; `deadline-reminder.job.spec.ts` (T059); `notification-text.test.ts` (T060); quickstart F3 |
+| AC-011-US6-02 | submitted, no reminder | `deadline-reminders.api-spec.ts` "reminds eligible students" and "skips an auto-submitted attempt"; quickstart F8 |
+| AC-011-US6-03 | attempt in progress, reminder | Planned in-progress case (T057) |
+| AC-011-US6-04 | never a second reminder | `deadline-reminders.api-spec.ts` "concurrent runs"; `deadline-reminder.job.spec.ts` "overlapping ticks" (T059); quickstart F5 |
+| AC-011-US6-05 | more than 24 hours, or closed | `deadline-reminders.api-spec.ts` "both boundaries" and "rechecks the database clock"; quickstart F1 |
+| AC-011-US6-06 | not published, cancelled, closed class | `deadline-reminders.api-spec.ts` "skips draft, cancelled and closed-class assessments" |
+| AC-011-US6-07 | enrollment not active | `deadline-reminders.api-spec.ts` "reminds eligible students" |
+| AC-011-US6-08 | published less than 24 hours before closing | Planned publication case (T058); quickstart F2, F3 |
+| AC-011-US6-09 | same list, count, mark as read, opens "Assessments" (G15) | `deadline-reminders.api-spec.ts` "reminds eligible students"; `notification-text.test.ts` (T060); quickstart F3, F4 |
+| AC-011-US6-10 | no reminder for lecturers and Admin | `deadline-reminders.api-spec.ts` "reminds eligible students"; quickstart F6 |
 
 ## Notes
 

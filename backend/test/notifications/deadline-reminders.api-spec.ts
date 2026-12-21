@@ -7,10 +7,12 @@ import { createTestApp } from '../helpers/app.js';
 import { loginAs, type SignedIn } from '../helpers/auth.js';
 import {
   createAssessment,
+  createAttempt,
   createClass,
   createEnrollment,
   createPublishedAssessment,
   createSubmittedAttempt,
+  finalizeAttemptRow,
   setEnrollmentStatus,
 } from '../helpers/factories.js';
 
@@ -63,7 +65,7 @@ describe('deadline reminders', () => {
       include: { notifications: true },
     });
 
-  it('AC-011-US6-01/04/05 reminds eligible students inside both boundaries once across concurrent runs', async () => {
+  it('AC-011-US6-01 AC-011-US6-02 AC-011-US6-04 AC-011-US6-05 AC-011-US6-07 AC-011-US6-09 AC-011-US6-10 reminds eligible students inside both boundaries once across concurrent runs', async () => {
     const klass = await classroom();
     await enroll(klass.id, student);
     const enrollment = await enroll(klass.id, other);
@@ -105,6 +107,40 @@ describe('deadline reminders', () => {
     expect(
       (await student.get('/api/notifications?unread=true').expect(200)).body.data,
     ).not.toContainEqual(expect.objectContaining({ id: first.notifications[0].id }));
+  });
+
+  it('AC-011-US6-02 skips an auto-submitted attempt while the assessment remains open', async () => {
+    const klass = await classroom();
+    await enroll(klass.id, student);
+    const enrollment = await enroll(klass.id, other);
+    const assessment = await assessmentAt(klass.id, 3_600_000);
+    const attempt = await db.transaction(async (tx) => {
+      // Start with a short attempt deadline, then extend the assessment window.
+      await tx.$executeRaw`
+        UPDATE assessments SET close_at = statement_timestamp() + interval '3 seconds'
+         WHERE id = ${assessment.id}::uuid
+      `;
+      const started = await createAttempt(tx, {
+        enrollmentId: enrollment.id,
+        assessmentId: assessment.id,
+      });
+      await tx.assessments.update({
+        where: { id: assessment.id },
+        data: { close_at: assessment.close_at },
+      });
+      return started;
+    });
+    const submitted = await finalizeAttemptRow(db, {
+      attemptId: attempt.id,
+      status: 'auto_submitted',
+    });
+    expect(submitted.status).toBe('auto_submitted');
+    expect(assessment.close_at!.getTime()).toBeGreaterThan(now.getTime());
+
+    expect(await app.get(NotificationsService).createDeadlineReminders()).toBe(1);
+    expect(await eventsOf([assessment.id])).toMatchObject([
+      { notifications: [{ recipient_id: student.user.id }] },
+    ]);
   });
 
   it('AC-011-US6-06 skips draft, cancelled and closed-class assessments and retries when a student enrolls', async () => {

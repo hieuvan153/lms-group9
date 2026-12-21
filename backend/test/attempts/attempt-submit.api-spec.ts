@@ -67,7 +67,7 @@ describe('submit an attempt (US-4.4)', () => {
     expect(row.finalized_at!.toISOString()).toBe(body.data.attempt.finalizedAt);
   });
 
-  it('AC-007-US3-02 second submit: the same confirmation, the same time, and one notification', async () => {
+  it('AC-007-US3-02 AC-011-US2-05 second submit: the same confirmation, the same time, and one notification', async () => {
     const { student, assessment, attemptId, submit } = await sitting();
     const first = (await submit().expect(200)).body.data;
     for (let round = 0; round < 2; round += 1) {

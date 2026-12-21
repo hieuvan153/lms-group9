@@ -72,7 +72,7 @@ describe('review and approval (US-3.3, feature 005)', () => {
     return 'not refused';
   };
 
-  it('AC-005-US4-01/05 retires an approved version only once and audits only the successful change', async () => {
+  it('AC-005-US4-01 AC-005-US4-02 AC-005-US4-04 AC-005-US4-05 retires an approved version only once and audits only the successful change', async () => {
     const draft = await draftBy(scenario.author);
     expect(codeOf(await retire(scenario.manage, draft.id).expect(409))).toBe(
       'question_versions_status_transition',
@@ -105,7 +105,7 @@ describe('review and approval (US-3.3, feature 005)', () => {
     });
   });
 
-  it('AC-005-US5-01/03/04/06 archives without changing versions and refuses further writes', async () => {
+  it('AC-005-US5-01 AC-005-US5-02 AC-005-US5-03 AC-005-US5-04 AC-005-US5-05 AC-005-US5-06 AC-005-US5-07 archives without changing versions and refuses further writes', async () => {
     const original = await draftBy(scenario.author, 'true_false');
     await approve(scenario.manage, original.id).expect(200);
     const item = await attachToDraft(original.id);
@@ -195,7 +195,7 @@ describe('review and approval (US-3.3, feature 005)', () => {
     expect(await statusOf(draft.id)).toBe('draft');
   });
 
-  it('AC-005-US3-04 question_versions_status_transition: an approved or retired version is not approved again', async () => {
+  it('AC-005-US3-04 AC-005-US4-03 question_versions_status_transition: an approved or retired version is not approved again', async () => {
     const draft = await draftBy(scenario.author);
     await approve(scenario.manage, draft.id).expect(200);
     const before = await prisma.question_versions.findUniqueOrThrow({ where: { id: draft.id } });

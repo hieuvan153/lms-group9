@@ -288,7 +288,7 @@ describe('Learning materials API (real PostgreSQL, shared sessions and ClassPoli
       .expect(400);
     expect(await prisma.material_versions.count({ where: { material_id: m.id } })).toBe(3);
   });
-  it('publishes, switches, hides, shows and audits while returning the smaller student shape', async () => {
+  it('AC-011-US2-01 AC-011-US2-02 AC-011-US2-03 AC-011-US2-04 publishes, switches, hides, shows and audits while returning the smaller student shape', async () => {
     const f = await fixture();
     await createEnrollment(prisma, {
       classId: f.cls.id,
@@ -361,7 +361,7 @@ describe('Learning materials API (real PostgreSQL, shared sessions and ClassPoli
       { actor_id: f.responsible.id, entity_type: 'material_publication' },
     ]);
   });
-  it('enforces release/expiry boundaries, hidden/draft states and staff access', async () => {
+  it('AC-011-US2-04 enforces release/expiry boundaries, hidden/draft states and staff access', async () => {
     const f = await fixture();
     const m = await upload(f);
     const p = await publish(f, m, { releaseAt: new Date(clock.getTime() + 1000).toISOString() });
@@ -465,7 +465,7 @@ describe('Learning materials API (real PostgreSQL, shared sessions and ClassPoli
     expect(list.body.data.map((r: { id: string }) => r.id)).toEqual([syllabus.body.data.id]);
     await call('get', `/materials/${m.id}`, f.adminSession).expect(403);
   });
-  it('places drafts, allows supporting placement updates and preserves closed-class reads', async () => {
+  it('AC-011-US2-01 AC-011-US2-04 AC-011-US2-06 places drafts, allows supporting placement updates and preserves closed-class reads', async () => {
     const f = await fixture();
     const m = await upload(f);
     const placement = await call('post', `/classes/${f.cls.id}/placements`, f.support)
