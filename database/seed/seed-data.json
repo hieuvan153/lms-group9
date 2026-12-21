@@ -202,6 +202,28 @@
         { "question": "Q2", "maxMark": 3 },
         { "question": "Q3", "maxMark": 3 }
       ]
+    },
+    {
+      "title": "Week 1 quiz",
+      "classCode": "SE101-A",
+      "kind": "practice",
+      "purpose": "weekly_quiz",
+      "openInDays": -10,
+      "closeInDays": -7,
+      "durationMinutes": 15,
+      "maxAttempts": 1,
+      "scorePolicy": "highest",
+      "author": "l2@lms.test",
+      "publisher": "l1@lms.test",
+      "items": [{ "question": "Q2", "maxMark": 1 }]
+    }
+  ],
+  "announcements": [
+    {
+      "classCode": "SE101-A",
+      "author": "l1@lms.test",
+      "title": "Welcome to SE101-A",
+      "body": "Materials are published every Monday. Quizzes close on Sunday evening."
     }
   ],
   "attempts": [

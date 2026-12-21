@@ -118,6 +118,12 @@ class Environment {
   @IsInt()
   @Min(0)
   GRADING_INTERVAL_MS = 10_000;
+
+  /** Pause between deadline reminder checks. Zero switches the job off. */
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  DEADLINE_REMINDER_INTERVAL_MS = 300_000;
 }
 
 export type AppEnvironment = Environment;

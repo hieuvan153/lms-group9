@@ -9,6 +9,10 @@ import {
   type material_publications,
 } from '../generated/prisma/client.js';
 import { ruleIdOf } from '../prisma/db-error.js';
+import {
+  activeClassRecipients,
+  NotificationsService,
+} from '../notifications/notifications.service.js';
 import { DbClock } from '../prisma/db-clock.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { FILE_STORAGE, type FileStorage } from './file-storage.js';
@@ -22,6 +26,7 @@ import {
   versionInclude,
   versionView,
   historyView,
+  visibility,
   type PublicationRow,
 } from './publication-view.js';
 import {
@@ -60,6 +65,7 @@ export class MaterialsService {
     @Inject(MATERIALS_ACCESS) private readonly policy: MaterialsAccess,
     private readonly clock: DbClock,
     @Inject(FILE_STORAGE) private readonly storage: FileStorage,
+    private readonly notifications: NotificationsService,
   ) {}
 
   private async courseAccess(
@@ -402,7 +408,31 @@ export class MaterialsService {
           include: publicationInclude,
         });
     await this.recordPublished(tx, row, existing, actor);
+    if (!existing || existing.status === 'draft') {
+      await this.notifyStudents(tx, row, actor, now, 'published');
+    }
     return { created: !existing, publication: publicationView(row, now) };
+  }
+
+  private async notifyStudents(
+    tx: Prisma.TransactionClient,
+    row: PublicationRow,
+    actor: MaterialActor,
+    now: Date,
+    change: 'published' | 'version_switched',
+  ) {
+    if (visibility(row, now) !== 'shown') return;
+    await this.notifications.notify(
+      tx,
+      {
+        eventType: 'material_update',
+        entityType: 'material_publication',
+        entityId: row.id,
+        actorId: actor.id,
+        payload: { change, title: row.material_versions.materials.title, classId: row.class_id },
+      },
+      await activeClassRecipients(tx, row.class_id),
+    );
   }
   private async writePublication(
     id: string,
@@ -507,6 +537,7 @@ export class MaterialsService {
         { material_version_id: version.id },
         dto.note,
       );
+      await this.notifyStudents(tx, updated, actor, now, 'version_switched');
       return updated;
     });
   }

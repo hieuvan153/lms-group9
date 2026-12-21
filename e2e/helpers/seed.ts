@@ -54,7 +54,10 @@ export const questionVersions = {
  * AS3 (feature 009, data-model.md section 7) is published and closed, with Q1 4 marks, Q2 3 and
  * Q3 3, and two submitted attempts: S1 (7 of 10) and S2 (3 of 10), neither result published.
  */
+export const announcements = { an1: 'Welcome to SE101-A' };
+
 export const assessments = {
+  as4: 'Week 1 quiz',
   as1: 'Week 3 quiz',
   as2: 'Midterm exam',
   as3: 'Week 2 test',

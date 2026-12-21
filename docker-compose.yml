@@ -60,6 +60,7 @@ services:
       ALLOW_TEST_ACCOUNTS: ${ALLOW_TEST_ACCOUNTS:-false}
       AUTO_SUBMIT_INTERVAL_MS: ${AUTO_SUBMIT_INTERVAL_MS:-30000}
       GRADING_INTERVAL_MS: ${GRADING_INTERVAL_MS:-10000}
+      DEADLINE_REMINDER_INTERVAL_MS: ${DEADLINE_REMINDER_INTERVAL_MS:-300000}
     volumes:
       - ./database/seed:/seed:ro
       - material-files:/data/files

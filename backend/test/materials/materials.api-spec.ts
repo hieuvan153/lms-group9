@@ -12,6 +12,7 @@ import request from 'supertest';
 import { createTestApp } from '../helpers/app.js';
 import { createScenario } from './helpers.js';
 import { loginAs as signIn, seedPassword } from '../helpers/auth.js';
+import { createEnrollment, createUser, setEnrollmentStatus } from '../helpers/factories.js';
 import { hashPassword } from '../../src/auth/password.js';
 import { MaterialUploadInterceptor } from '../../src/materials/upload.interceptor.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
@@ -287,8 +288,27 @@ describe('Learning materials API (real PostgreSQL, shared sessions and ClassPoli
       .expect(400);
     expect(await prisma.material_versions.count({ where: { material_id: m.id } })).toBe(3);
   });
-  it('publishes, switches, hides, shows and audits while returning the smaller student shape', async () => {
+  it('AC-011-US2-01 AC-011-US2-02 AC-011-US2-03 AC-011-US2-04 publishes, switches, hides, shows and audits while returning the smaller student shape', async () => {
     const f = await fixture();
+    await createEnrollment(prisma, {
+      classId: f.cls.id,
+      studentId: f.stranger.id,
+      approvedBy: f.admin.id,
+    });
+    const suspendedStudent = await createUser(prisma, {
+      roles: ['STUDENT'],
+      grantedBy: f.admin.id,
+    });
+    const suspended = await createEnrollment(prisma, {
+      classId: f.cls.id,
+      studentId: suspendedStudent.id,
+      approvedBy: f.admin.id,
+    });
+    await setEnrollmentStatus(prisma, {
+      enrollmentId: suspended.id,
+      status: 'suspended',
+      changedBy: f.admin.id,
+    });
     const m = await upload(f);
     const p = await publish(f, m);
     expect(p).toMatchObject({ status: 'published', visibility: 'shown' });
@@ -320,8 +340,28 @@ describe('Learning materials API (real PostgreSQL, shared sessions and ClassPoli
     await call('post', `/publications/${p.id}/show`, f.lead).expect(200);
     await call('get', `/publications/${p.id}/file`, f.learner).expect(404);
     expect(await prisma.audit_logs.count({ where: { entity_id: p.id } })).toBe(4);
+    const events = await prisma.notification_events.findMany({
+      where: { entity_id: p.id, event_type: 'material_update' },
+      orderBy: { id: 'asc' },
+      include: { notifications: true },
+    });
+    expect(events.map((event) => event.payload)).toEqual(
+      ['published', 'version_switched'].map((change) => ({
+        change,
+        title: 'Slides',
+        classId: f.cls.id,
+      })),
+    );
+    const expectedRecipients = [f.student.id, f.stranger.id].sort();
+    expect(
+      events.map((event) => event.notifications.map(({ recipient_id }) => recipient_id).sort()),
+    ).toEqual([expectedRecipients, expectedRecipients]);
+    expect(events.map(({ actor_id, entity_type }) => ({ actor_id, entity_type }))).toEqual([
+      { actor_id: f.responsible.id, entity_type: 'material_publication' },
+      { actor_id: f.responsible.id, entity_type: 'material_publication' },
+    ]);
   });
-  it('enforces release/expiry boundaries, hidden/draft states and staff access', async () => {
+  it('AC-011-US2-04 enforces release/expiry boundaries, hidden/draft states and staff access', async () => {
     const f = await fixture();
     const m = await upload(f);
     const p = await publish(f, m, { releaseAt: new Date(clock.getTime() + 1000).toISOString() });
@@ -340,6 +380,7 @@ describe('Learning materials API (real PostgreSQL, shared sessions and ClassPoli
       .send({ releaseAt: null, availableUntil: null })
       .expect(200);
     await call('get', `/publications/${p.id}/file`, f.learner).expect(200);
+    expect(await prisma.notification_events.count({ where: { entity_id: p.id } })).toBe(0);
   });
   it('enforces role, membership, CSRF and session checks and refuses unknown ids identically', async () => {
     const f = await fixture();
@@ -424,7 +465,7 @@ describe('Learning materials API (real PostgreSQL, shared sessions and ClassPoli
     expect(list.body.data.map((r: { id: string }) => r.id)).toEqual([syllabus.body.data.id]);
     await call('get', `/materials/${m.id}`, f.adminSession).expect(403);
   });
-  it('places drafts, allows supporting placement updates and preserves closed-class reads', async () => {
+  it('AC-011-US2-01 AC-011-US2-04 AC-011-US2-06 places drafts, allows supporting placement updates and preserves closed-class reads', async () => {
     const f = await fixture();
     const m = await upload(f);
     const placement = await call('post', `/classes/${f.cls.id}/placements`, f.support)
@@ -436,15 +477,27 @@ describe('Learning materials API (real PostgreSQL, shared sessions and ClassPoli
     await call('patch', `/publications/${id}`, f.support)
       .send({ allowDownload: false })
       .expect(403);
-    await call('post', `/classes/${f.cls.id}/publications`, f.lead)
-      .send({
-        materialId: m.id,
-        materialVersionId: m.latestVersion.id,
-        unitType: 'week',
-        unitNo: 4,
-      })
-      .expect(200);
+    const path = `/classes/${f.cls.id}/publications`;
+    const body = {
+      materialId: m.id,
+      materialVersionId: m.latestVersion.id,
+      unitType: 'week',
+      unitNo: 4,
+    };
+    const noticeCount = () =>
+      prisma.notification_events.count({
+        where: { entity_id: id, event_type: 'material_update' },
+      });
+    await call('post', path, f.support).send(body).expect(403);
+    expect(await noticeCount()).toBe(0);
+    await call('post', path, f.lead).send(body).expect(200);
+    expect(await noticeCount()).toBe(1);
+    await call('post', `/publications/${id}/hide`, f.lead).expect(200);
+    await call('post', path, f.lead).send(body).expect(200);
+    expect(await noticeCount()).toBe(1);
     await prisma.classes.update({ where: { id: f.cls.id }, data: { status: 'closed' } });
+    await call('post', path, f.lead).send(body).expect(409);
+    expect(await noticeCount()).toBe(1);
     await call('get', `/publications/${id}/file`, f.learner).expect(200);
     for (const action of ['hide', 'show'])
       await call('post', `/publications/${id}/${action}`, f.lead).expect(409);

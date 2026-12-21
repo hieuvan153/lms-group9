@@ -6,7 +6,7 @@ import { verify } from 'argon2';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { createTestApp } from '../helpers/app.js';
 
-describe('Sprint 1 and 2 seed', () => {
+describe('LMS seed', () => {
   let app: INestApplication;
   let prisma: PrismaService;
 
@@ -17,6 +17,28 @@ describe('Sprint 1 and 2 seed', () => {
 
   afterAll(async () => {
     await app?.close();
+  });
+
+  it('loads the closed Week 1 quiz and the opening announcement for both active students', async () => {
+    const klass = await prisma.classes.findFirstOrThrow({ where: { class_code: 'SE101-A' } });
+    const quiz = await prisma.assessments.findFirstOrThrow({
+      where: { class_id: klass.id, title: 'Week 1 quiz' },
+      include: { attempts: true, assessment_items: true },
+    });
+    expect(quiz.status).toBe('published');
+    expect(quiz.close_at?.getTime()).toBeLessThan(Date.now());
+    expect(quiz.assessment_items).toHaveLength(1);
+    expect(quiz.attempts).toHaveLength(0);
+    const announcement = await prisma.announcements.findFirstOrThrow({
+      where: { title: 'Welcome to SE101-A', class_id: klass.id },
+      include: { notifications: { include: { users: true } } },
+    });
+    expect(announcement.published_at).toBeInstanceOf(Date);
+    expect(announcement.notifications.every((row) => row.read_at === null)).toBe(true);
+    expect(announcement.notifications.map((row) => row.users.email).sort()).toEqual([
+      's1@lms.test',
+      's2@lms.test',
+    ]);
   });
 
   it('loads all eight active accounts with their roles and codes', async () => {

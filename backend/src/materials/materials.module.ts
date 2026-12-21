@@ -1,5 +1,6 @@
 import { Module, type DynamicModule, type Provider } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
 import { PolicyModule } from '../policy/policy.module.js';
 import { FILE_STORAGE } from './file-storage.js';
 import { LocalVolumeStorage } from './local-volume-storage.js';
@@ -10,7 +11,7 @@ import type { MaterialsAccess } from './materials-access.js';
 import { MaterialUploadGuard } from './materials.guard.js';
 
 @Module({
-  imports: [AuthModule, PolicyModule],
+  imports: [AuthModule, PolicyModule, NotificationsModule],
   controllers: [MaterialsController],
   providers: [
     MaterialsService,

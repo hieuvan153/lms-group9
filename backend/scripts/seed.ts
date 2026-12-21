@@ -96,6 +96,7 @@ interface SeedData {
     answers: { item: number; option?: string; text?: string }[];
     marks: number[];
   }[];
+  announcements: { classCode: string; author: string; title: string; body: string }[];
 }
 
 function seedReference<T>(values: Map<string, T>, key: string): T {
@@ -537,6 +538,29 @@ export async function seed(prisma: PrismaClient, options: SeedOptions) {
             open_at: inDays(assessment.openInDays),
             close_at: inDays(assessment.closeInDays),
           },
+        });
+      }
+
+      for (const entry of data.announcements) {
+        const classId = seedReference(classIds, entry.classCode);
+        const announcement = await tx.announcements.create({
+          data: {
+            class_id: classId,
+            author_id: seedReference(userIds, entry.author),
+            title: entry.title,
+            body: entry.body,
+            published_at: now,
+          },
+        });
+        const enrollments = await tx.enrollments.findMany({
+          where: { class_id: classId, status: 'active' },
+          select: { student_id: true },
+        });
+        await tx.notifications.createMany({
+          data: enrollments.map(({ student_id }) => ({
+            recipient_id: student_id,
+            announcement_id: announcement.id,
+          })),
         });
       }
     });

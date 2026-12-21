@@ -2,12 +2,13 @@
  * The write path of notifications (feature 006, plan.md D11). Feature 011 adds reading,
  * read state and the screen; features 007 and 009 to 011 call the same operation.
  */
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { notAllowed } from '../common/api-error.js';
 import type { Page } from '../common/pagination.js';
 import type { notification_event_type, Prisma } from '../generated/prisma/client.js';
 import { DbClock } from '../prisma/db-clock.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { dueReminderRecipients } from './deadline-reminder-queries.js';
 import type { ListNotificationsDto } from './dto/list-notifications.dto.js';
 import {
   classIdsOf,
@@ -25,8 +26,18 @@ export interface NotificationEvent {
   actorId: string | null;
 }
 
+export async function activeClassRecipients(tx: Prisma.TransactionClient, classId: string) {
+  const rows = await tx.enrollments.findMany({
+    where: { class_id: classId, status: 'active' },
+    select: { student_id: true },
+  });
+  return rows.map(({ student_id }) => student_id);
+}
+
 @Injectable()
 export class NotificationsService {
+  private readonly logger = new Logger(NotificationsService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly clock: DbClock,
@@ -103,6 +114,52 @@ export class NotificationsService {
     });
     if (!row) throw notAllowed();
     return toNotification(row, await this.classCodes([row]));
+  }
+
+  async createDeadlineReminders(): Promise<number> {
+    const due = await dueReminderRecipients(this.prisma, await this.clock.now());
+    let count = 0;
+    for (const assessmentId of new Set(due.map((row) => row.assessment_id))) {
+      try {
+        if (await this.writeReminder(assessmentId)) count++;
+      } catch (error) {
+        this.logger.error(`Deadline reminder for ${assessmentId} failed: ${String(error)}`);
+      }
+    }
+    return count;
+  }
+
+  private async writeReminder(assessmentId: string) {
+    return this.prisma.transaction(async (tx) => {
+      // Serialize the existence check and creation, including across concurrent job runs.
+      const [assessment] = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM assessments
+         WHERE id = ${assessmentId}::uuid AND status = 'published'
+         FOR NO KEY UPDATE
+      `;
+      if (!assessment) return false;
+      // The scan may be stale after the lock wait. Read eligibility again before sending.
+      const recipients = await dueReminderRecipients(tx, await this.clock.now(tx), assessmentId);
+      if (!recipients.length) return false;
+      const { title, class_id, open_at, close_at } = recipients[0];
+      await this.notify(
+        tx,
+        {
+          eventType: 'deadline_reminder',
+          entityType: 'assessment',
+          entityId: assessmentId,
+          actorId: null,
+          payload: {
+            title,
+            classId: class_id,
+            openAt: open_at.toISOString(),
+            closeAt: close_at.toISOString(),
+          },
+        },
+        recipients.map((row) => row.student_id),
+      );
+      return true;
+    });
   }
 
   /** Class id → class code for the classes the rows refer to, in one query. */
