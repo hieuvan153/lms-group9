@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
 import type { INestApplication } from '@nestjs/common';
+import { hashPassword } from '../../src/auth/password.js';
 import { DbClock } from '../../src/prisma/db-clock.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { NotificationsService } from '../../src/notifications/notifications.service.js';
@@ -12,6 +13,7 @@ import {
   createEnrollment,
   createPublishedAssessment,
   createSubmittedAttempt,
+  createUser,
   finalizeAttemptRow,
   setEnrollmentStatus,
 } from '../helpers/factories.js';
@@ -24,6 +26,7 @@ describe('deadline reminders', () => {
   let lead: SignedIn;
   let student: SignedIn;
   let other: SignedIn;
+  let suspendedStudent: SignedIn;
   const day = 86_400_000;
 
   beforeAll(async () => {
@@ -34,9 +37,21 @@ describe('deadline reminders', () => {
     const [clock] = await db.$queryRaw<{ now: Date }[]>`SELECT statement_timestamp() AS now`;
     now = new Date(clock.now.getTime() + 10 * day);
     admin = await loginAs(app, 'admin@lms.test');
-    lead = await loginAs(app, 'l1@lms.test');
-    student = await loginAs(app, 's1@lms.test');
-    other = await loginAs(app, 's2@lms.test');
+    const password = 'reminder-fixture-password';
+    const passwordHash = await hashPassword(password);
+    const signInFixture = async (role: 'LECTURER' | 'STUDENT') => {
+      const user = await createUser(db, {
+        roles: [role],
+        passwordHash,
+        grantedBy: admin.user.id,
+      });
+      return loginAs(app, user.email, password);
+    };
+    // Test suites share the seeded database. Keep class assignments and enrollments off seed users.
+    lead = await signInFixture('LECTURER');
+    student = await signInFixture('STUDENT');
+    other = await signInFixture('STUDENT');
+    suspendedStudent = await signInFixture('STUDENT');
   });
   afterAll(() => app?.close());
 
@@ -69,7 +84,7 @@ describe('deadline reminders', () => {
     const klass = await classroom();
     await enroll(klass.id, student);
     const enrollment = await enroll(klass.id, other);
-    const suspended = await enroll(klass.id, await loginAs(app, 's3@lms.test'));
+    const suspended = await enroll(klass.id, suspendedStudent);
     await setEnrollmentStatus(db, {
       enrollmentId: suspended.id,
       status: 'suspended',
