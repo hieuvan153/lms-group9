@@ -47,7 +47,7 @@ Open `.env` in an editor and change the values in this table. A random value is 
 | `SESSION_SECRET` | **Change.** At least 32 random characters; it signs the session cookie. The API refuses to start in production with the example value. |
 | `SEED_PASSWORD` | **Change** if you load the demo data (section 2.6). At least 10 characters. All demo accounts except the second Admin sign in with it. |
 | `SEED_TEMP_PASSWORD` | **Change** if you load the demo data. At least 10 characters and different from `SEED_PASSWORD`. It is the temporary password of the second Admin. |
-| `OIDC_STUB` | `true` for the demo and for tests: the button "Sign in with Microsoft" then leads to a stub page that asks for an e-mail. `false` (the default) when Microsoft sign-in is used. The API refuses `true` when `NODE_ENV=production`. |
+| `OIDC_STUB` | `false` (the default) for the demo and for real use. `true` only for tests: the button "Sign in with Microsoft" then leads to a stub page that asks for an e-mail and **no password**, so everyone who can open the site can sign in as any account, also as the Admin. Never use it on a machine that others can reach. The API refuses `true` when `NODE_ENV=production`. |
 | `ALLOW_TEST_ACCOUNTS` | `true` lets an Admin create or reset a local password for a Student or Lecturer account. The demo accounts already have a password and sign in whatever this setting is. Keep `false` on a real installation. |
 | `POSTGRES_PORT` | `5432` by default. Change it if another PostgreSQL already uses that port on the machine (section 8). |
 
@@ -324,7 +324,7 @@ Three things that make step 6 or 7 fail:
 | `docker compose ps -a` shows `db-setup` as Exited (1) or the `api` never gets healthy | Read `docker compose logs db-setup` and `docker compose logs api --tail 30`. `docker compose logs db-setup` ending with `password authentication failed for user "lms"` means that `POSTGRES_PASSWORD` in `.env` is not the password the database was created with: the existing volume keeps its password. Put the old value back in `.env`, or delete the volumes with `docker compose down -v` if the data does not matter |
 | `docker compose logs api` shows `SESSION_SECRET still has the value of .env.example; set a random secret` | `NODE_ENV=production` with the example secret. Set a random `SESSION_SECRET` |
 | `docker compose logs api` shows `OIDC_STUB must not be true when NODE_ENV is production` | Set `OIDC_STUB=false`, or `NODE_ENV=development` for the demo |
-| The sign-in page says "Microsoft sign-in is not available." | `OIDC_STUB=false` and no Microsoft settings. Use "Admin sign-in", or set `OIDC_STUB=true` for the demo |
+| The sign-in page says "Microsoft sign-in is not available." | `OIDC_STUB=false` and no Microsoft settings. Use "Admin sign-in"; the demo accounts work there |
 | "Sign-in failed. Check your details or contact your administrator." | Wrong e-mail or password, a suspended account, or no seed loaded (section 2.6). After 5 wrong passwords for one e-mail wait 15 minutes |
 | "Start backup" answers "The backup failed. Earlier backups are unchanged." | The folder `backups/` is not writable (section 5.1) |
 | `docker compose up -d --build` is slow or fails while downloading | Check the internet connection and run it again; finished layers are kept |

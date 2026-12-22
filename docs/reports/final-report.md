@@ -388,7 +388,7 @@ Only risks with evidence are listed.
 |---|---|
 | Exam timer or autosave loses answers | Not seen. The NFR2 and NFR3 tests passed |
 | Sprint 1 slips | Sprint 1 ended two days late. The cause is not recorded |
-| University tenant blocks sign-in | Unknown. No application was registered, so this was not tried. The local sign-in fallback works, and the demo uses the stub for Microsoft |
+| University tenant blocks sign-in | Unknown. No application was registered, so this was not tried. The local sign-in fallback works, and the demo uses it |
 | Demo machine fails | Not happened. The second laptop is not prepared yet |
 
 Problems that the risk list did not foresee were about integration: code merged into the wrong branch, a frontend merged before its backend, and tests that disturb each other.
@@ -452,4 +452,4 @@ These items come only from what the repository and the plan record. The team has
 | User guide | [reports/user-guide.md](user-guide.md) | Updated in #63 |
 | Installation guide | [reports/installation-guide.md](installation-guide.md) | Done; second-machine restore not run |
 | Final report | This file | Draft for the team to check |
-| Presentation | [Demo script](demo-script.md); no slide file in the repository | Rehearsal and presentation not held |
+| Presentation | [Demo script](demo-script.md); the slides and the backup video are kept outside the repository | Rehearsal and presentation not held |

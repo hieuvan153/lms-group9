@@ -22,6 +22,8 @@ Plan task 4.2, Online Learning & Assessment System (LMS), Group 9. Prepared on 2
 
 About 90 minutes on the demo machine with a freshly loaded seed ([installation guide](../reports/installation-guide.md), section 2.6). The Tester leads, the client does the steps, a member writes the results. Use one browser window per person.
 
+For US-7.1 only, set `OIDC_STUB=true` in `.env` and run `docker compose up -d`; afterwards set it back to `false` and run the command again. With the stub on, everyone who can open the site can sign in as any account without a password.
+
 Accounts: A1 `admin@lms.test`, A2 `admin2@lms.test`, L1 `l1@lms.test` (responsible lecturer of SE101-A), L2 `l2@lms.test` (supporting lecturer), L3 `l3@lms.test` (lead lecturer), S1 `s1@lms.test`, S2 `s2@lms.test` (students of SE101-A), S3 `s3@lms.test` (not enrolled). "Guide" is the section of the [user guide](../reports/user-guide.md). "Expected" is the "Done when" of the story in the backlog.
 
 Client result: **A** accepted, **R** accepted with a remark (write it in section 4), **N** not accepted.
