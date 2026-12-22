@@ -15,6 +15,7 @@ import {
   createTeachingAssignment,
   setEnrollmentStatus,
 } from '../helpers/factories.js';
+import { notificationTestLogin } from './helpers.js';
 
 describe('class progress and participation', () => {
   let app: INestApplication;
@@ -28,9 +29,14 @@ describe('class progress and participation', () => {
   beforeAll(async () => {
     app = await createTestApp();
     db = app.get(PrismaService);
-    [admin, lead, support, student, other] = await Promise.all(
-      ['admin', 'l1', 'l2', 's1', 's2'].map((account) => loginAs(app, `${account}@lms.test`)),
-    );
+    admin = await loginAs(app, 'admin@lms.test');
+    const signIn = await notificationTestLogin(app, db, admin.user.id);
+    [lead, support, student, other] = await Promise.all([
+      signIn('LECTURER'),
+      signIn('LECTURER'),
+      signIn('STUDENT'),
+      signIn('STUDENT'),
+    ]);
   });
   afterAll(() => app?.close());
 

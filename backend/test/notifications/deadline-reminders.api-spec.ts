@@ -15,6 +15,7 @@ import {
   finalizeAttemptRow,
   setEnrollmentStatus,
 } from '../helpers/factories.js';
+import { notificationTestLogin } from './helpers.js';
 
 describe('deadline reminders', () => {
   let app: INestApplication;
@@ -24,6 +25,7 @@ describe('deadline reminders', () => {
   let lead: SignedIn;
   let student: SignedIn;
   let other: SignedIn;
+  let suspendedStudent: SignedIn;
   const day = 86_400_000;
 
   beforeAll(async () => {
@@ -34,9 +36,11 @@ describe('deadline reminders', () => {
     const [clock] = await db.$queryRaw<{ now: Date }[]>`SELECT statement_timestamp() AS now`;
     now = new Date(clock.now.getTime() + 10 * day);
     admin = await loginAs(app, 'admin@lms.test');
-    lead = await loginAs(app, 'l1@lms.test');
-    student = await loginAs(app, 's1@lms.test');
-    other = await loginAs(app, 's2@lms.test');
+    const signIn = await notificationTestLogin(app, db, admin.user.id);
+    lead = await signIn('LECTURER');
+    student = await signIn('STUDENT');
+    other = await signIn('STUDENT');
+    suspendedStudent = await signIn('STUDENT');
   });
   afterAll(() => app?.close());
 
@@ -69,7 +73,7 @@ describe('deadline reminders', () => {
     const klass = await classroom();
     await enroll(klass.id, student);
     const enrollment = await enroll(klass.id, other);
-    const suspended = await enroll(klass.id, await loginAs(app, 's3@lms.test'));
+    const suspended = await enroll(klass.id, suspendedStudent);
     await setEnrollmentStatus(db, {
       enrollmentId: suspended.id,
       status: 'suspended',
