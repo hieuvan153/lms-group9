@@ -13,6 +13,7 @@ import {
   createResult,
   createSubmittedAttempt,
   createTeachingAssignment,
+  createUser,
   setEnrollmentStatus,
 } from '../helpers/factories.js';
 import { notificationTestLogin } from './helpers.js';
@@ -197,6 +198,69 @@ describe('class progress and participation', () => {
       changedBy: admin.user.id,
     });
     expect(await progress()).toBeUndefined();
+  });
+
+  it('AC-011-US5-03 AC-011-US5-05 leaves out students who are not active and shows no mark', async () => {
+    const klass = await createClass(db, {
+      status: 'active',
+      createdBy: admin.user.id,
+      responsibleLecturerId: lead.user.id,
+    });
+    const enroll = async (studentId: string) =>
+      createEnrollment(db, { classId: klass.id, studentId, approvedBy: admin.user.id });
+    const newStudent = async () => (await createUser(db, { roles: ['STUDENT'] })).id;
+    const submitted = await enroll(student.user.id);
+    const notStarted = await enroll(other.user.id);
+    const inactive = [await enroll(await newStudent()), await enroll(await newStudent())];
+    const assessment = await createPublishedAssessment(db, {
+      classId: klass.id,
+      singleChoiceItems: 1,
+    });
+    // One of the two inactive students submitted before the enrollment changed, the other did not.
+    for (const enrollment of [submitted, inactive[0]]) {
+      const attempt = await createSubmittedAttempt(db, {
+        assessmentId: assessment.id,
+        enrollmentId: enrollment.id,
+      });
+      await createResult(db, {
+        attemptId: attempt.id,
+        marksByPosition: [1.5],
+        publishedBy: lead.user.id,
+      });
+    }
+    for (const [index, status] of (['suspended', 'withdrawn'] as const).entries()) {
+      await setEnrollmentStatus(db, {
+        enrollmentId: inactive[index].id,
+        status,
+        changedBy: admin.user.id,
+      });
+    }
+
+    const stats = await lead.get(`/api/classes/${klass.id}/participation`).expect(200);
+    expect(stats.body.data).toMatchObject([
+      { activeStudents: 2, submitted: 1, inProgress: 0, notSubmitted: 1 },
+    ]);
+    const roster = await lead
+      .get(`/api/assessments/${assessment.id}/participation/not-submitted`)
+      .expect(200);
+    expect(roster.body).toMatchObject({
+      data: [{ enrollmentId: notStarted.id, state: 'not_started' }],
+      meta: { total: 1 },
+    });
+    // Exact keys: a mark or an answer under any name would fail here.
+    expect(Object.keys(stats.body.data[0]).sort()).toEqual([
+      'activeStudents',
+      'assessment',
+      'inProgress',
+      'notSubmitted',
+      'submitted',
+    ]);
+    expect(Object.keys(roster.body.data[0]).sort()).toEqual([
+      'enrollmentId',
+      'fullName',
+      'state',
+      'studentCode',
+    ]);
   });
 
   it('AC-011-US5-01 returns zero participation for an empty closed class and keeps its roster readable', async () => {

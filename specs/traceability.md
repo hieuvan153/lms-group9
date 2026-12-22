@@ -647,7 +647,7 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-005-US2-11 | US2 | BR8 | type fixed | `questions.api-spec.ts` "type of new version"; `questions.api-spec.ts` "multiple_choice: a new version keeps the type" | – |
 | AC-005-US2-12 | US2 | BR8 | multiple answers | `questions.api-spec.ts` "multiple_choice"; `answer-key.spec.ts` "multiple_choice"; `question-authoring.spec.ts` part G; `AnswerKeyFields.test.tsx` "several ticked options"; `QuestionBankPage.test.tsx` "Multiple answers" | – |
 | AC-005-US2-13 | US2 | – | invalid multiple-answers key | `answer-key.spec.ts` "multiple_choice"; `questions.api-spec.ts` "multiple_choice 400"; `AnswerKeyFields.test.tsx` "multiple answers" | – |
-| AC-005-US2-14 | US2 | BR8 | another type = new question, old one archived | `questions.api-spec.ts` "type of new version"; `question-review.api-spec.ts` "archives without changing versions"; `AnswerKeyFields.test.tsx` "type of a new version as fixed text"; planned browser journey (T056) | – |
+| AC-005-US2-14 | US2 | BR8 | another type = new question, old one archived | `questions.api-spec.ts` "type of new version"; `question-review.api-spec.ts` "archives without changing versions"; `AnswerKeyFields.test.tsx` "type of a new version as fixed text"; `question-archive.spec.ts` (T056) | – |
 | AC-005-US3-01 | US3 | BR17 | approve | `question-review.api-spec.ts` "approve"; `question-review.spec.ts`; `questions.service.spec.ts` "approve"; `QuestionPage.test.tsx` "Approve", "reviewer" | – |
 | AC-005-US3-02 | US3 | BR17 | author cannot approve | `question-review.api-spec.ts` "ck_question_versions_reviewer_not_author"; `question-review.spec.ts` step 3; `QuestionPage.test.tsx` "author hint"; `questions.service.spec.ts` "author refused" | – |
 | AC-005-US3-03 | US3 | BR17 | author or use level | `question-review.api-spec.ts` "403"; `bank-policy.service.spec.ts` "require"; `QuestionPage.test.tsx` "no Approve" | – |
@@ -660,10 +660,10 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 | AC-005-US4-03 | US4 | – | retired is final | `question-review.api-spec.ts` "approve retired", "question_versions_immutable" | – |
 | AC-005-US4-04 | US4 | BR17 | author or use level | `question-review.api-spec.ts` "retire 403"; `QuestionPage.test.tsx` "Retire" | – |
 | AC-005-US4-05 | US4 | BR15 | retirement in the audit trail | `question-review.api-spec.ts` "retire audit" (T040); quickstart D4; feature 012 `audit-coverage.api-spec.ts` "question_version.retire" | – |
-| AC-005-US5-01 | US5 | BR15 | archive | `question-review.api-spec.ts`; planned browser journey (T056) | – |
+| AC-005-US5-01 | US5 | BR15 | archive | `question-review.api-spec.ts`; `question-archive.spec.ts` (T056) | – |
 | AC-005-US5-02 | US5 | BR4 | assessment unchanged | `question-review.api-spec.ts` "archives without changing versions" | – |
 | AC-005-US5-03 | US5 | – | no new version, no approval | `question-review.api-spec.ts` "refuses further writes" | – |
-| AC-005-US5-04 | US5 | – | filter "Archived" | `question-review.api-spec.ts`; `QuestionBankPage.test.tsx` "Archived"; planned browser journey (T056) | – |
+| AC-005-US5-04 | US5 | – | filter "Archived" | `question-review.api-spec.ts`; `QuestionBankPage.test.tsx` "Archived"; `question-archive.spec.ts` (T056) | – |
 | AC-005-US5-05 | US5 | BR17 | use level | `question-review.api-spec.ts`; `question-bank-roles.api-spec.ts`; `QuestionPage.test.tsx` "Archive" | – |
 | AC-005-US5-06 | US5 | – | archive twice | `question-review.api-spec.ts` "refuses further writes" | – |
 | AC-005-US5-07 | US5 | BR15 | nothing is deleted | `question-review.api-spec.ts` "archives without changing versions" | – |
@@ -954,54 +954,54 @@ The scenario and the tests are the row of the criterion in the table "Acceptance
 
 | Criterion | Story | Rules | Scenario | Tests | Test plan |
 |---|---|---|---|---|---|
-| AC-011-US1-01 | US1 | BR20 | list newest first | `notifications.api-spec.ts` "list"; `notifications.service.spec.ts` | – |
-| AC-011-US1-02 | US1 | BR20 | unread count shown | `notifications.api-spec.ts`; `NotificationBell.test.tsx` (T052); planned browser journey (T015) | – |
-| AC-011-US1-03 | US1 | – | count follows within 60 seconds | `NotificationBell.refresh.test.tsx`; planned browser journey (T015); quickstart A8 (T050) | – |
-| AC-011-US1-04 | US1 | BR20 | mark as read persists | `notifications.api-spec.ts`; planned browser journey (T015) | – |
-| AC-011-US1-05 | US1 | BR20 | read state per user | `notifications.api-spec.ts`; `notifications.service.spec.ts`; planned browser journey (T015) | – |
+| AC-011-US1-01 | US1 | BR20 | list newest first | `notifications.api-spec.ts` "list"; `notifications.service.spec.ts`; `notifications.spec.ts` (T015) | – |
+| AC-011-US1-02 | US1 | BR20 | unread count shown | `notifications.api-spec.ts`; `NotificationBell.test.tsx` (T052); `notifications.spec.ts` (T015) | – |
+| AC-011-US1-03 | US1 | – | count follows within 60 seconds | `NotificationBell.refresh.test.tsx`; `notifications.spec.ts` (T015); quickstart A8 (T050) | – |
+| AC-011-US1-04 | US1 | BR20 | mark as read persists | `notifications.api-spec.ts`; `notifications.spec.ts` (T015) | – |
+| AC-011-US1-05 | US1 | BR20 | read state per user | `notifications.api-spec.ts`; `notifications.service.spec.ts`; `notifications.spec.ts` (T015) | – |
 | AC-011-US1-06 | US1 | BR12 | another user's notification | `notifications.api-spec.ts` "403" | – |
 | AC-011-US1-07 | US1 | – | mark twice | `notifications.api-spec.ts` "read again" | – |
-| AC-011-US1-08 | US1 | – | unread only | `notifications.api-spec.ts`; planned browser journey (T015) | – |
+| AC-011-US1-08 | US1 | – | unread only | `notifications.api-spec.ts`; `notifications.spec.ts` (T015) | – |
 | AC-011-US1-09 | US1 | – | no notifications | `notifications.service.spec.ts` "countUnread"; quickstart A11 | – |
-| AC-011-US1-10 | US1 | – | select opens the page it concerns ("Assessments" for an assessment, G15) | `notification-text.test.ts` (T052); planned browser journey (T015); quickstart A9, F2, F4 | – |
-| AC-011-US2-01 | US2 | BR20 | material published | `materials.api-spec.ts` "publishes, switches" and "places drafts"; planned browser journey (T023) | – |
+| AC-011-US1-10 | US1 | – | select opens the page it concerns ("Assessments" for an assessment, G15) | `notification-text.test.ts` (T052); `notifications.spec.ts` (T015); quickstart A9, F2, F4 | – |
+| AC-011-US2-01 | US2 | BR20 | material published | `materials.api-spec.ts` "publishes, switches" and "places drafts"; `notifications.spec.ts` (T023) | – |
 | AC-011-US2-02 | US2 | BR20 | version switched | `materials.api-spec.ts` "publishes, switches" | – |
 | AC-011-US2-03 | US2 | BR2 | not active, not notified | `materials.api-spec.ts` "publishes, switches"; `notifications.service.spec.ts` "active recipients" | – |
 | AC-011-US2-04 | US2 | BR20 | later release or hidden | `materials.api-spec.ts` "release/expiry boundaries", "publishes, switches" and "places drafts" (T016) | – |
-| AC-011-US2-05 | US2 | BR20 | submission received | `attempt-submit.api-spec.ts` "second submit"; `auto-submit.api-spec.ts` "overdue: finalized" | – |
+| AC-011-US2-05 | US2 | BR20 | submission received | `attempt-submit.api-spec.ts` "second submit"; `auto-submit.api-spec.ts` "overdue: finalized"; `notifications.spec.ts` (T023) | – |
 | AC-011-US2-06 | US2 | – | refused change | `materials.api-spec.ts` "places drafts"; `notifications.service.spec.ts` "rollback" (T021) | – |
 | AC-011-US2-07 | US2 | BR20 | a sentence per kind | `notification-text.test.ts` (T052, T053); `auto-submit.api-spec.ts` "enrollment inactive" checks the inbox payload; quickstart B2–B4 | – |
 | AC-011-US2-08 | US2 | BR20 | replacement published: one notification, worded as a replacement (G25) | `notification-text.test.ts` "replacement" (T053); the single event and the absence of a "cancelled" event are written and tested by feature 006 (006 T047, T049) | – |
-| AC-011-US3-01 | US3 | BR20 | post and notify | `notifications.api-spec.ts`; planned browser journey (T032) | – |
-| AC-011-US3-02 | US3 | – | student reads | `notifications.api-spec.ts`; planned browser journey (T032) | – |
-| AC-011-US3-03 | US3 | BR1, BR2 | not a member | `notifications.api-spec.ts`; planned browser journey (T032) | – |
+| AC-011-US3-01 | US3 | BR20 | post and notify | `notifications.api-spec.ts`; `announcements.spec.ts` (T032) | – |
+| AC-011-US3-02 | US3 | – | student reads | `notifications.api-spec.ts`; `announcements.spec.ts` (T032) | – |
+| AC-011-US3-03 | US3 | BR1, BR2 | not a member | `notifications.api-spec.ts`; `announcements.spec.ts` (T032) | – |
 | AC-011-US3-04 | US3 | BR2 | suspended student | `notifications.api-spec.ts` | – |
 | AC-011-US3-05 | US3 | – | invalid title or text | `notifications.api-spec.ts`; `PostAnnouncementDialog.test.tsx` (T054) | – |
-| AC-011-US3-06 | US3 | BR1 | who may post | `notifications.api-spec.ts`; `AnnouncementsTab.test.tsx` (T054) | – |
+| AC-011-US3-06 | US3 | BR1 | who may post | `notifications.api-spec.ts`; `AnnouncementsTab.test.tsx` (T054); `announcements.spec.ts` (T032) | – |
 | AC-011-US3-07 | US3 | BR16 | closed class | `notifications.api-spec.ts`; quickstart C7 | – |
 | AC-011-US3-08 | US3 | – | enrolled later | `notifications.api-spec.ts` | – |
 | AC-011-US3-09 | US3 | – | no change, no removal | `notifications.api-spec.ts` | – |
-| AC-011-US4-01 | US4 | – | card with numbers and list | `progress.api-spec.ts` "progress"; `MyProgressPage.test.tsx` (T055) | – |
-| AC-011-US4-02 | US4 | – | Submitted | `progress.api-spec.ts` "states"; `MyProgressPage.test.tsx` "labels" (T055) | – |
-| AC-011-US4-03 | US4 | – | Missing | `progress.api-spec.ts`; planned clock boundary checks (T036) and browser journey (T040) | – |
-| AC-011-US4-04 | US4 | – | Open, Upcoming, In progress, order (G14) | `progress.api-spec.ts`; `MyProgressPage.test.tsx` (T055); planned clock boundary checks (T036) and browser journey (T040); quickstart D2, D8 | – |
-| AC-011-US4-05 | US4 | BR10 | score only when published; the highest of several attempts | `progress.api-spec.ts` "score", "two attempts" (T035); `MyProgressPage.test.tsx` "score" (T055) | – |
+| AC-011-US4-01 | US4 | – | card with numbers and list | `progress.api-spec.ts` "progress"; `MyProgressPage.test.tsx` (T055); `progress.spec.ts` (T040) | – |
+| AC-011-US4-02 | US4 | – | Submitted | `progress.api-spec.ts` "states"; `MyProgressPage.test.tsx` "labels" (T055); `progress.spec.ts` (T040) | – |
+| AC-011-US4-03 | US4 | – | Missing | `progress.api-spec.ts`; `progress.spec.ts` (T040); planned clock boundary checks (T036) | – |
+| AC-011-US4-04 | US4 | – | Open, Upcoming, In progress, order (G14) | `progress.api-spec.ts`; `MyProgressPage.test.tsx` (T055); `progress.spec.ts` (T040); planned clock boundary checks (T036); quickstart D2, D8 | – |
+| AC-011-US4-05 | US4 | BR10 | score only when published; the highest of several attempts | `progress.api-spec.ts` "score", "two attempts" (T035); `MyProgressPage.test.tsx` "score" (T055); `progress.spec.ts` (T040) | – |
 | AC-011-US4-06 | US4 | – | draft and cancelled not listed; cancelled attempt not missing | `progress.api-spec.ts` "absent" (T034) | – |
 | AC-011-US4-07 | US4 | BR12 | own data only | `progress.api-spec.ts` "other student's result" | – |
 | AC-011-US4-08 | US4 | BR1 | not a student | `progress.api-spec.ts` "403" | – |
-| AC-011-US5-01 | US5 | – | counts | `progress.api-spec.ts`; planned browser journey (T047) | – |
-| AC-011-US5-02 | US5 | – | not-submitted list | `progress.api-spec.ts`; `ParticipationTab.test.tsx` (T056); planned browser journey (T047) | – |
-| AC-011-US5-03 | US5 | BR2 | not active not counted | Planned inactive enrollment case (T041) | – |
-| AC-011-US5-04 | US5 | BR12 | who may see | `progress.api-spec.ts` | – |
-| AC-011-US5-05 | US5 | BR12 | no mark | Planned response field check (T041) | – |
+| AC-011-US5-01 | US5 | – | counts | `progress.api-spec.ts`; `progress.spec.ts` (T047) | – |
+| AC-011-US5-02 | US5 | – | not-submitted list | `progress.api-spec.ts`; `ParticipationTab.test.tsx` (T056); `progress.spec.ts` (T047) | – |
+| AC-011-US5-03 | US5 | BR2 | not active not counted | `progress.api-spec.ts` "leaves out students who are not active" (T041) | – |
+| AC-011-US5-04 | US5 | BR12 | who may see | `progress.api-spec.ts`; `progress.spec.ts` (T047) | – |
+| AC-011-US5-05 | US5 | BR12 | no mark | `progress.api-spec.ts` "shows no mark" (T041) | – |
 | AC-011-US6-01 | US6 | BR20 | reminder for a student who has not submitted | `deadline-reminders.api-spec.ts` "reminds eligible students"; `deadline-reminder.job.spec.ts` (T059); `notification-text.test.ts` (T060); quickstart F3 | – |
 | AC-011-US6-02 | US6 | BR20 | submitted, no reminder | `deadline-reminders.api-spec.ts` "reminds eligible students" and "skips an auto-submitted attempt"; quickstart F8 | – |
-| AC-011-US6-03 | US6 | BR20 | attempt in progress, reminder | Planned in-progress case (T057) | – |
+| AC-011-US6-03 | US6 | BR20 | attempt in progress, reminder | `deadline-reminders.api-spec.ts` "attempt is in progress" (T057) | – |
 | AC-011-US6-04 | US6 | – | never a second reminder | `deadline-reminders.api-spec.ts` "concurrent runs"; `deadline-reminder.job.spec.ts` "overlapping ticks" (T059); quickstart F5 | – |
 | AC-011-US6-05 | US6 | BR20 | more than 24 hours, or closed | `deadline-reminders.api-spec.ts` "both boundaries" and "rechecks the database clock"; quickstart F1 | – |
 | AC-011-US6-06 | US6 | BR16 | not published, cancelled, closed class | `deadline-reminders.api-spec.ts` "skips draft, cancelled and closed-class assessments" | – |
 | AC-011-US6-07 | US6 | BR2 | enrollment not active | `deadline-reminders.api-spec.ts` "reminds eligible students" | – |
-| AC-011-US6-08 | US6 | BR20 | published less than 24 hours before closing | Planned publication case (T058); quickstart F2, F3 | – |
+| AC-011-US6-08 | US6 | BR20 | published less than 24 hours before closing | `deadline-reminders.api-spec.ts` "announced at once and reminded at the next check" (T058); quickstart F2, F3 | – |
 | AC-011-US6-09 | US6 | BR20 | same list, count, mark as read, opens "Assessments" (G15) | `deadline-reminders.api-spec.ts` "reminds eligible students"; `notification-text.test.ts` (T060); quickstart F3, F4 | – |
 | AC-011-US6-10 | US6 | – | no reminder for lecturers and Admin | `deadline-reminders.api-spec.ts` "reminds eligible students"; quickstart F6 | – |
 
