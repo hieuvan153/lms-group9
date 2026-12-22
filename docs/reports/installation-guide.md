@@ -115,7 +115,9 @@ A new system has no account. Before section 2.6, signing in answers "Sign-in fai
 docker compose run --rm api npm run db:seed
 ```
 
-Expected last line: `seed loaded: 8 accounts, 2 classes, 3 materials`. (The lines "../.env not found. Continuing without it." and "npm notice" before and after it are harmless.) The seed also adds a question bank, three assessments and two submitted attempts, so that every screen has something to show.
+Expected last line: `seed loaded: 8 accounts, 2 classes, 3 materials`. (The lines "../.env not found. Continuing without it." and "npm notice" before and after it are harmless.) The seed also adds a question bank, four assessments, two submitted attempts and the announcement "Welcome to SE101-A" with unread notifications for the two enrolled students.
+
+For the final demo (task 4.1), load a fresh seed close to the rehearsal or presentation so the assessment dates are relative to that day. Sign in as `l1@lms.test`, open `SE101-A` → "Results" → "Week 2 test", and publish its results. As `s1@lms.test`, check "My results" (7 / 10), "My progress", the published material "Week 1 slides", and "Notifications". As Admin, open "Audit log" and make a backup using section 5. These steps prepare the published result needed for the second-machine restore in section 7.
 
 The command refuses to run twice: it stops with "The database already holds accounts: reset first." To start again from the demo data:
 

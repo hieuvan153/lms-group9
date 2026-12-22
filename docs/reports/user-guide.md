@@ -4,7 +4,7 @@ Task 3.12, for the system as it is on `main` after Sprint 3. The guide has one p
 
 Screen names and button names are written as they appear on the screen, between quotation marks. The tasks are in the order in which a user meets them. The names of the demo accounts (`s1@lms.test`, `l1@lms.test`, `admin@lms.test`) are those of the seed; section 2.6 of the installation guide loads it.
 
-Some screens exist but do nothing yet because their server part is not in this version. Each is marked "Not available in this version (task 3.8)" and listed again in section 5.
+Notifications, announcements and progress are described in section 5.
 
 ## 1. For everyone
 
@@ -52,7 +52,7 @@ An account with a temporary password (for example `admin2@lms.test`) opens the p
 ### 2.1 My classes
 
 1. Sign in. "My classes" opens: the classes you are enrolled in, with course, term, status and "My role" (Student).
-2. Press "Open" on a class. The page shows the course, the term and the responsible lecturer, and the tab "Materials" (the tab "Announcements" is not available in this version, see section 5).
+2. Press "Open" on a class. The page shows the course, the term and the responsible lecturer, and the tabs "Materials" and "Announcements" (section 5).
 3. For a closed class the button reads "View only". The class page shows "This class is closed (read-only). You can still open and download published materials; nothing new will be published."
 
 You see a class only while your enrollment is active. If an Admin suspends or withdraws you, the class disappears from the list and its pages answer "Access Denied (403)". A result you already have published stays visible.
@@ -110,7 +110,7 @@ After the review period, or when the assessment was cancelled, the panel says so
 ### 3.1 My classes and the role in the class
 
 1. "My classes" lists the classes you teach, with "My role": "Responsible lecturer" or "Supporting".
-2. Press "Open". The class page has the tabs "Materials", "Assessments", "Announcements", "Participation", "Results" and "Review requests". "Announcements" and "Participation" are not available in this version (section 5). A "Roster" tab appears only when an Admin has delegated the roster to the responsible lecturer (section 3.9).
+2. Press "Open". The class page has the tabs "Materials", "Assessments", "Announcements", "Participation", "Results" and "Review requests". See section 5 for announcements and participation. A "Roster" tab appears only when an Admin has delegated the roster to the responsible lecturer (section 3.9).
 
 | Task | Responsible | Supporting |
 |---|---|---|
@@ -155,7 +155,7 @@ The Admin gives and takes away the permissions (section 4.4).
 3. "Edit (saves a new version)" never changes an old version: it makes a new draft. An approved version stays as it was.
 4. A lecturer with the manage permission presses "Approve" on a version. The author of a version cannot approve it: another lecturer must. Only approved versions can be put into an assessment.
 
-"Retire" a version and "Archive" a question: Not available in this version (task 3.8). The buttons are on the screen but the server does not answer them yet.
+With permission Manage, open an approved version and press "Retire", then confirm. The version remains in assessments that already use it and is unavailable for new selections. With permission Author or Manage, press "Archive" and confirm to hide the question from the usual list and new assessment selections. Use the "Archived" filter to find it again. Existing versions and assessments retain their content.
 
 ### 3.4 Prepare and publish an assessment
 
@@ -277,16 +277,25 @@ Menu "Backups". "Start backup" makes a backup of the database and the material f
 
 The Admin does not read questions, answer keys, assessments or the materials of a class, and does not publish results. These pages answer "Access Denied (403)" for an Admin, on purpose.
 
-## 5. Not available in this version (task 3.8)
+## 5. Notifications and progress
 
-| Screen | What you see |
-|---|---|
-| "Notifications" (menu and bell) | Not available in this version (task 3.8). The page shows "Not found" |
-| "My progress" (Student) | Not available in this version (task 3.8) |
-| Class tab "Announcements" (every role) | Not available in this version (task 3.8) |
-| Class tab "Participation" (Lecturer) | Not available in this version (task 3.8) |
-| Reminder before a deadline | Not available in this version (task 3.8) |
-| "Retire" a question version and "Archive" a question | Not available in this version (task 3.8). The buttons exist, the server answers "not found", and the filter "Archived" fails |
+### 5.1 Notifications
+
+Open "Notifications" from the menu or the bell. The number by the bell counts unread entries and refreshes automatically. Unread entries appear in bold. Press "Mark as read" or select a notification to open its related page. Use "Unread only" to show unread entries. Each recipient has their own read state.
+
+Students receive announcements, new and updated materials, new, replaced and cancelled assessments, submission confirmations, published and corrected results, decisions on their review requests, exceptions recorded for them (time extension, extra attempt, cancelled attempt), and reminders for published assessments that close within 24 hours and that they have not submitted. The responsible lecturer is notified when a student's enrollment changes during an attempt. The reminder job checks every five minutes. A notification contains no marks, answers or answer keys.
+
+### 5.2 Class announcements
+
+In a class, open "Announcements". A responsible or supporting lecturer can press "Post announcement", enter a title and text, and post it. Active students in the class receive a notification and can read the announcement. Closed classes are read-only.
+
+### 5.3 Student progress
+
+Open "My progress" to see the submitted count for each enrolled class and the state of each published assessment: Upcoming, Open, In progress, Submitted, or Missing. Published results also show the published score. Use "Assessments" to start or resume an attempt.
+
+### 5.4 Lecturer participation
+
+Open "Participation" in a class you teach. Each published assessment shows the counts submitted, in progress, and not submitted out of the active students. Press "Not submitted" on a line to list the active students without a submitted attempt, each with the student code, the name and "Not started" or "In progress". No mark is shown here. The responsible and supporting lecturers can read this page.
 
 ## 6. Rules at a glance
 
@@ -309,4 +318,4 @@ The Admin does not read questions, answer keys, assessments or the materials of 
 
 ## 7. Sources
 
-The tasks come from the quickstarts of the features: [002 sign-in](../../specs/002-sign-in-access-control/quickstart.md), [003 classes](../../specs/003-classes-enrollment/quickstart.md), [004 materials](../../specs/004-learning-materials/quickstart.md), [005 question bank](../../specs/005-question-bank/quickstart.md), [006 assessment setup](../../specs/006-assessment-setup/quickstart.md), [007 exam taking](../../specs/007-exam-taking/quickstart.md), [008 grading](../../specs/008-auto-grading/quickstart.md), [009 results](../../specs/009-result-publishing/quickstart.md), [010 reviews, regrading and exceptions](../../specs/010-review-regrade-exceptions/quickstart.md) and [012 audit log and backup](../../specs/012-audit-backup/quickstart.md). The screen names were checked against the client on `main`. Business rules: [business-rules.md](../requirements/business-rules.md).
+The tasks come from the quickstarts of the features: [002 sign-in](../../specs/002-sign-in-access-control/quickstart.md), [003 classes](../../specs/003-classes-enrollment/quickstart.md), [004 materials](../../specs/004-learning-materials/quickstart.md), [005 question bank](../../specs/005-question-bank/quickstart.md), [006 assessment setup](../../specs/006-assessment-setup/quickstart.md), [007 exam taking](../../specs/007-exam-taking/quickstart.md), [008 grading](../../specs/008-auto-grading/quickstart.md), [009 results](../../specs/009-result-publishing/quickstart.md), [010 reviews, regrading and exceptions](../../specs/010-review-regrade-exceptions/quickstart.md), [011 notifications and progress](../../specs/011-notifications-progress/quickstart.md) and [012 audit log and backup](../../specs/012-audit-backup/quickstart.md). The screen names were checked against the client. Business rules: [business-rules.md](../requirements/business-rules.md).

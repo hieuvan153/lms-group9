@@ -5,7 +5,7 @@ import type { Response } from 'supertest';
 import { AUDIT_ACTIONS } from '../../src/admin/audit-actions.js';
 import { hashPassword } from '../../src/auth/password.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
-import { createAssessmentScenario } from '../assessments/helpers.js';
+import { createAssessmentScenario, createBankScenario } from '../assessments/helpers.js';
 import { recordException, studentCodeOf } from '../attempts/exception-helpers.js';
 import { buildRoster } from '../classes/roster-fixtures.js';
 import { createTestApp } from '../helpers/app.js';
@@ -396,9 +396,43 @@ describe('spec 012 audit coverage of HTTP operations', () => {
     );
   });
 
-  it.todo(
-    'AC-012-US2-01 question_version.retire — feature 005 story 4 has no endpoint in this branch',
-  );
+  it('AC-012-US2-01 AC-012-US1-09 AC-012-US2-04 retires a question version and archives its question (005)', async () => {
+    const { bank, author, manage } = await createBankScenario(app, db, admin);
+    const version = await createQuestionVersion(db, {
+      bankId: bank.id,
+      authorId: author.user.id,
+      approvedBy: manage.user.id,
+      type: 'single_choice',
+    });
+    await expectOneAuditRow(
+      'question_version.retire',
+      manage.user.id,
+      'question_version',
+      async () => {
+        await manage.session.post('/api/question-versions/' + version.id + '/retire').expect(200);
+        return version.id;
+      },
+      {
+        old_data: { status: 'approved' },
+        new_data: {
+          status: 'retired',
+          bank_id: bank.id,
+          question_id: version.question_id,
+          version_no: version.version_no,
+        },
+      },
+    );
+    await expectOneAuditRow(
+      'question.archive',
+      author.user.id,
+      'question',
+      async () => {
+        await author.session.post('/api/questions/' + version.question_id + '/archive').expect(200);
+        return version.question_id;
+      },
+      { new_data: { bank_id: bank.id } },
+    );
+  });
 
   it('AC-012-US2-01 AC-012-US2-04 assessment publication, replacement, cancellation and approval transitions (006)', async () => {
     const scenario = await createAssessmentScenario(app, db, admin);
@@ -738,12 +772,7 @@ describe('spec 012 audit coverage of HTTP operations', () => {
 
   it('AC-012-US1-04 AC-012-US1-09 AC-012-US2-01 AC-012-US2-04 all written rows use known actions and contain no forbidden key at any depth', async () => {
     const written = (await db.audit_logs.findMany()).filter(({ id }) => !initialIds.has(id));
-    const otherScenarios = [
-      'question_version.retire',
-      'question.archive',
-      'backup.create',
-      'backup.restore',
-    ];
+    const otherScenarios = ['backup.create', 'backup.restore'];
     const expectedActions = AUDIT_ACTIONS.filter((action) => !otherScenarios.includes(action));
     expect(new Set(written.map(({ action }) => action))).toEqual(new Set(expectedActions));
     expect(
