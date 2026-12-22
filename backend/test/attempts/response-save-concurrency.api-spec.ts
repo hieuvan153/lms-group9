@@ -99,6 +99,7 @@ describe('saves at the same moment (US-4.3, BR7)', () => {
       ]);
       expect(submitted.status).toBe(200);
       const attempt = await prisma.attempts.findUniqueOrThrow({ where: { id: attemptId } });
+      expect(attempt.status).toBe('submitted');
       const stored = await prisma.responses.findUnique({
         where: {
           attempt_id_assessment_item_id: { attempt_id: attemptId, assessment_item_id: item.id },
@@ -106,7 +107,9 @@ describe('saves at the same moment (US-4.3, BR7)', () => {
       });
       if (saved.status === 200) {
         expect(stored).toMatchObject({ revision: 1, selected_option_id: option });
-        expect(stored!.saved_at.getTime()).toBeLessThanOrEqual(attempt.finalized_at!.getTime());
+        // The submission counted the answer, so it was stored first. `saved_at` and `finalized_at`
+        // are the start times of the two statements: a submission that starts first and waits for
+        // the row lock of the save has the earlier time, so they do not show the order.
         expect(submitted.body.data.answeredCount).toBe(1);
       } else {
         expect(saved.status).toBe(409);

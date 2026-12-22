@@ -2,6 +2,90 @@
 
 Tester: Dovydas Gelmanas. Plan: [test-plan-sprint-3.md](test-plan-sprint-3.md) (task 3.10) with the [acceptance checklist](acceptance-checklist-sprint-3.md).
 
+## System test after task 3.8, 22 Dec 2026
+
+- **Application under test:** `main` at `4035cbd` (after #59 the system test of 20 Dec, #60 the user and installation guides of task 3.12, #61 the backend of task 3.8: notifications, announcements, progress, participation, deadline reminders, retire version and archive question). The images were built from that checkout with `docker compose up -d --build`; the seed was reloaded before J1 and the five journeys ran in the order of the plan without a reload.
+- **Machine and settings:** as on 20 Dec; `DEADLINE_REMINDER_INTERVAL_MS` at its default (300000).
+- Everything that was "Blocked" on 20 Dec was run. The results of 20 Dec for the restore failures, NFR1a to NFR1c, NFR5e, NFR6h, NFR8f and NFR8g stand: the code they check did not change.
+
+### Summary
+
+| Check | Result |
+|---|---|
+| R0.1 Backend unit tests | 711 passed, 1 skipped, 0 failed (68 suites) |
+| R0.1 Backend API tests | 912 of 914 passed, 1 todo, with the settings of CI; 1 failed: `classes.api-spec.ts` "lists the own classes with the role in each" (B9) |
+| R0.1 Frontend tests | 619 of 619 passed (79 files) |
+| R0.2 Playwright journeys | Chrome and Edge 152 tests each, Firefox 149 passed; 3 skipped in each browser (two `test.fixme`, the opt-in load test), 0 failed. The run of the three browsers stopped at 328 of 456 when Docker Desktop stopped (Chrome and Edge complete, 0 failures); Firefox was run again on its own: 149 passed, 3 skipped, 12.8 minutes. The journeys of 011 have no Playwright file yet (011 T015, T023, T032, T040, T047 open), so J1 to J5 above stand in for them |
+| R0.3 `spec_trace.py --check` | 23 rules, 12 features, 543 criteria, 0 errors |
+| J1 A student follows the class | 14 of 14 checks passed through the API; the bell in the browser (NFR3d) below |
+| J2 A quiz from the question to the submission | 16 of 16 checks passed through the API |
+| J3 Results go out | 21 of 21 checks passed through the API, now with J3.5 and J3.9 |
+| J4 A student questions a mark | 19 of 19 checks passed through the API; S2 is notified "accepted", S1 "rejected", the regrading notifies nobody (totals unchanged) |
+| J5 The Admin checks the trail and keeps the data safe | 28 of 28 checks passed through the API and `scripts/restore.sh`, now with J5.4 and the announcement "After backup" |
+| Retire version and archive question (005 US4, US5) | 21 of 21 checks passed through the API |
+| Deadline reminder (011 US6) | Passed with the real 5-minute job (below) |
+| Fresh installation by the installation guide | Passed on the same laptop (below); a second machine is still to do |
+| Browser checks | The pages of 011 and the question bank in Chrome, Edge and Firefox (below) |
+| Acceptance checklist | 245 Pass, 0 Fail, 0 Blocked, 2 still open ([checklist](acceptance-checklist-sprint-3.md), section 3) |
+
+Open bugs: 0 critical, 0 high, 1 medium (B9), 1 low (B6).
+
+### J1, J2 through the API
+
+J1: S1's unread count rises by one when L1 publishes "Week 2 slides" ("New material: Week 2 slides", unread, `SE101-A`, the time); opening it marks it read. L2, a supporting lecturer, posts "Room change" with two lines (0.15 s); S1 marks it read and "Unread only" no longer lists it, while it stays unread for S2. S1 reads the announcement but cannot post (403); S3 is refused (403); S1 cannot mark S2's notification read.
+
+J2: L2 writes "Which role owns the sprint backlog?" and L1 approves it; L2 builds "Flow quiz" (2 attempts, 2 + 1 marks) and L1 publishes it. S1 gets "New assessment: Flow quiz"; "My progress" lists it as open with the opening and closing time and no number of attempts; "Participation" shows 0 submitted, 0 in progress, 2 not submitted and lists both students as "Not started", without any mark. S1 starts and saves an answer; L1 records a time extension of 10 minutes, and the deadline of the running attempt is 10 minutes later; "Participation" then shows 1 in progress. After the submission S1 gets "Submission received: Flow quiz" and "My progress" shows "Submitted" without a score; 15 seconds later L1 sees 3 / 3, not published, and S1's "My results" does not list "Flow quiz".
+
+Two first runs of the J2 script failed on mistakes of the script (the item id field and the first revision number); after the fix all 16 checks passed. In J4 the four checks that failed are the known points of the script (the results were already published by J3; the review deadline and the second decision are checked by the corrected script, 409 `review_requests_final`).
+
+### Retire and archive
+
+L1 (manage) retires an approved version: "retired", one audit entry with the lecturer and the version and no question text; L2 (author) and L3 (use) are refused, a draft cannot be retired, a retired version cannot be approved again, refused requests leave no entry. Retiring version 1 of Q1, which "Week 2 test" contains, leaves S1's 7 / 10 unchanged. L2 archives Q2: it leaves the question list and the questions offered for an assessment, the filter "Archived" lists it with the time, L3 can still read it, a new version is refused with the message that the question is archived, archiving again is refused, and "Week 2 test" is unchanged. No request deletes a question or a version. In the browser the bank shows "Retired" and the filter "Archived".
+
+### Deadline reminder
+
+With the real job (every 5 minutes): "Reminder quiz 12h" (closes in 12 hours, published at once, so AC-011-US6-08) and "Reminder quiz 30h". S1 submitted the first, S2 did not. S2 got the reminder for the 12-hour quiz 211 seconds after the setup; after 11 minutes (two runs) S2 still had exactly one reminder, S1 none, and the 30-hour quiz none. On a new seed: S1 with an attempt in progress (not submitted) of a quiz closing in 12 hours got the reminder 50 s later (AC-011-US6-03). After A1 suspended S2, "Participation" of "Week 3 quiz" counted 1 active student instead of 2 and listed only Student One (AC-011-US5-03); a first try as L1 was refused (403), since only an Admin changes an enrollment.
+
+### In the browser
+
+| Line | Check | Result |
+|---|---|---|
+| NFR8d | The bell is in the header of every page of S1 (My classes, Materials, Announcements, Notifications, My progress, My results, Assessments) and L1 (Participation, Announcements, the question bank), in Chrome, Edge and Firefox | Pass |
+| NFR3d | S1 stays on "My classes"; L1 posts "Bell check": the bell goes from "10 unread" to "11 unread" without a reload after 60 s | Pass, at the limit: the bell asks every 60 s (`refetchInterval: 60_000`), so the worst case is 60 s plus the time of the request. A shorter interval (for example 50 s) would give a margin |
+| NFR1f | The pages of S1 and L1 above load in 0.62 to 0.71 s in Chrome, 0.61 to 0.70 s in Edge and 0.72 to 1.02 s in Firefox (limit 3 s), without the load test | Pass |
+| 011 screens | "Notifications" lists the texts of the spec, read ones in grey; "My progress" shows Open, Missing, Submitted and "7 / 10" and has no "Start"; "Participation" shows the counts without marks; S1 has no "Post announcement", L1 has it | Pass |
+| NFR1e | Three announcements in `LOAD-A` (30 students): 0.09 s each, 30 notifications to 30 students each | Pass |
+
+### NFR8a to NFR8c: timed by a person, and the click paths
+
+The tester did each task once in Chrome, on a fresh seed with "Week 2 test" published, without practising first, timed with a stopwatch from the start page after sign-in. A Playwright script (not part of `e2e/`) did the same tasks through the screens only and counted the actions.
+
+| Line | Path | Actions | Limit | Time of the tester | Result |
+|---|---|---|---|---|---|
+| NFR8a | L1: "My classes" → "Open" on `SE101-A` → "Results" → "Open" on "Week 2 test" → "Open" on Student Two: 0 / 4, 3 / 3, 0 / 3 with the answers | 4 | 1 minute | just under 1 minute | Pass, close to the limit |
+| NFR8b | S2: "My results" → "Week 2 test" → "Request a review" → target "Question 3" → reason → "Send request": the request is listed as "Open" with the reason | 6 | 2 minutes | 50 s | Pass |
+| NFR8c | A1: "Audit log" → actor `l1@` → kind of change "Results" → "Details" on the publication of "Week 2 test" | 4 | 1 minute | 50 s | Pass |
+
+NFR8a passed with little margin. The tester knows the system; a lecturer who sees the pages for the first time may need longer, so a test with a person who has not used the system would be useful before the demo.
+
+### Fresh installation by the installation guide (NFR9, NFR11b; NFR10b on one machine)
+
+A new clone of `4035cbd` in an empty folder, `.env` from `.env.example` with new random passwords, sections 2.1 to 2.4 and 7 of the [installation guide](../reports/installation-guide.md), with the first system stopped (both use port 443). `docker compose up -d --build` took 23 s; the states, the four lines of `db-setup` and the health check are as written. On the empty system S1 cannot sign in (401). The backup `20261222-022124` of the first system (with "Week 2 test" published) was copied into `backups/` and restored (28 s for copy and restore): S1 signs in with the password of the first system (the password of the new system is refused, as the guide says), opens "Week 1 slides" (a PDF) and sees "Week 2 test" 7 / 10; the first audit entry is `backup.restore` by "System". A backup on the new installation took 0.5 s with no step beyond the guide (NFR9a). Clone, settings, start, copy, restore and checks took about 66 s in all. The second installation was then removed with `docker compose down -v`.
+
+This is not the run on a second machine that NFR10b and AC-012-US4-05 ask for; it shows that the written procedure works on a fresh installation. Documentation note: section 2.6 says the seed adds "three assessments"; since #61 it adds four ("Week 1 quiz").
+
+### Bugs
+
+| ID | Severity | Where | Steps | Expected | Actual | Owner |
+|---|---|---|---|---|---|---|
+| B9 | Medium | `backend/test/notifications/deadline-reminders.api-spec.ts` (new in #61) and `backend/test/classes/classes.api-spec.ts` | `npm run test:api` in `backend/` with the settings of CI; or the two files with the reminder file first (a test sequencer that puts it first) | Every API test passes in any order | The reminder test enrolls the seed accounts `s1`, `s2`, `s3` in new test classes and does not remove them; when it runs before `classes.api-spec.ts`, "lists the own classes with the role in each" finds S1 in those classes and fails. Alone, the classes file passes 12 of 12. The order of Jest decides whether `main` is red | Author of #61 |
+| B6 | Low | As on 20 Dec | | | Not seen in the full run of 22 Dec; no fix merged | Hieu (010), Kiên (009) |
+
+### Still to do
+
+1. NFR10b and checklist line 196: the restore on a second machine (installation guide, section 7).
+2. Retest B9 after its fix.
+
 ## System test, 20 Dec 2026
 
 - **Application under test:** `main` at `77e82de` (after #54, #55, #56 feature 012, #57 the retire and archive screens of 005, #58 frontend fixes). The images were built from that checkout with `docker compose up -d --build` (`lms-group9-api` created 20 Dec 2026 07:11 UTC), and the seed was reloaded before each journey.

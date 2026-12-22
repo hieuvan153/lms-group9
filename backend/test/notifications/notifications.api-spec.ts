@@ -14,6 +14,7 @@ import {
   createUser,
   setEnrollmentStatus,
 } from '../helpers/factories.js';
+import { notificationTestLogin } from './helpers.js';
 
 describe('notifications and announcements over HTTP', () => {
   let app: INestApplication;
@@ -23,13 +24,20 @@ describe('notifications and announcements over HTTP', () => {
   let support: SignedIn;
   let student: SignedIn;
   let other: SignedIn;
+  let lateStudent: SignedIn;
 
   beforeAll(async () => {
     app = await createTestApp();
     db = app.get(PrismaService);
-    [admin, lecturer, support, student, other] = await Promise.all(
-      ['admin', 'l1', 'l2', 's1', 's2'].map((account) => loginAs(app, `${account}@lms.test`)),
-    );
+    admin = await loginAs(app, 'admin@lms.test');
+    const signIn = await notificationTestLogin(app, db, admin.user.id);
+    [lecturer, support, student, other, lateStudent] = await Promise.all([
+      signIn('LECTURER'),
+      signIn('LECTURER'),
+      signIn('STUDENT'),
+      signIn('STUDENT'),
+      signIn('STUDENT'),
+    ]);
   });
   afterAll(() => app?.close());
 
@@ -148,12 +156,11 @@ describe('notifications and announcements over HTTP', () => {
     const list = await student.get(`${path}?page=1&limit=1`).expect(200);
     expect(list.body.data).toEqual([posted.body.data]);
     expect(list.body.meta).toEqual({ total: 1, page: 1, limit: 1 });
-    const late = await loginAs(app, 's3@lms.test');
-    await enroll(klass.id, late.user.id);
-    expect((await late.get(path).expect(200)).body.data).toEqual([posted.body.data]);
+    await enroll(klass.id, lateStudent.user.id);
+    expect((await lateStudent.get(path).expect(200)).body.data).toEqual([posted.body.data]);
     expect(
       await db.notifications.count({
-        where: { announcement_id: posted.body.data.id, recipient_id: late.user.id },
+        where: { announcement_id: posted.body.data.id, recipient_id: lateStudent.user.id },
       }),
     ).toBe(0);
     await support.patch(`${path}/${posted.body.data.id}`, body).expect(404);

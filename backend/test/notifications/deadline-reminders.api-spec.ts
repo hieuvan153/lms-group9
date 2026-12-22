@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
 import type { INestApplication } from '@nestjs/common';
-import { hashPassword } from '../../src/auth/password.js';
 import { DbClock } from '../../src/prisma/db-clock.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { NotificationsService } from '../../src/notifications/notifications.service.js';
+import { createAssessmentScenario } from '../assessments/helpers.js';
 import { createTestApp } from '../helpers/app.js';
 import { loginAs, type SignedIn } from '../helpers/auth.js';
 import {
@@ -13,10 +13,10 @@ import {
   createEnrollment,
   createPublishedAssessment,
   createSubmittedAttempt,
-  createUser,
   finalizeAttemptRow,
   setEnrollmentStatus,
 } from '../helpers/factories.js';
+import { notificationTestLogin } from './helpers.js';
 
 describe('deadline reminders', () => {
   let app: INestApplication;
@@ -37,21 +37,11 @@ describe('deadline reminders', () => {
     const [clock] = await db.$queryRaw<{ now: Date }[]>`SELECT statement_timestamp() AS now`;
     now = new Date(clock.now.getTime() + 10 * day);
     admin = await loginAs(app, 'admin@lms.test');
-    const password = 'reminder-fixture-password';
-    const passwordHash = await hashPassword(password);
-    const signInFixture = async (role: 'LECTURER' | 'STUDENT') => {
-      const user = await createUser(db, {
-        roles: [role],
-        passwordHash,
-        grantedBy: admin.user.id,
-      });
-      return loginAs(app, user.email, password);
-    };
-    // Test suites share the seeded database. Keep class assignments and enrollments off seed users.
-    lead = await signInFixture('LECTURER');
-    student = await signInFixture('STUDENT');
-    other = await signInFixture('STUDENT');
-    suspendedStudent = await signInFixture('STUDENT');
+    const signIn = await notificationTestLogin(app, db, admin.user.id);
+    lead = await signIn('LECTURER');
+    student = await signIn('STUDENT');
+    other = await signIn('STUDENT');
+    suspendedStudent = await signIn('STUDENT');
   });
   afterAll(() => app?.close());
 
@@ -189,6 +179,38 @@ describe('deadline reminders', () => {
         notifications: [{ recipient_id: other.user.id }],
       },
     ]);
+  });
+
+  it('AC-011-US6-03 reminds a student whose attempt is in progress', async () => {
+    const klass = await classroom();
+    const enrollment = await enroll(klass.id, student);
+    const assessment = await assessmentAt(klass.id, 7_200_000);
+    await createSubmittedAttempt(db, {
+      enrollmentId: enrollment.id,
+      assessmentId: assessment.id,
+      status: 'in_progress',
+    });
+
+    expect(await app.get(NotificationsService).createDeadlineReminders()).toBe(1);
+    expect(await eventsOf([assessment.id])).toMatchObject([
+      { notifications: [{ recipient_id: student.user.id, read_at: null }] },
+    ]);
+  });
+
+  it('AC-011-US6-08 an assessment published 2 hours before it closes is announced at once and reminded at the next check', async () => {
+    const scenario = await createAssessmentScenario(app, db, admin);
+    const quiz = await scenario.draftWithItems(1, {
+      closeAt: new Date(now.getTime() + 7_200_000),
+    });
+    const kindsForStudent = async () => {
+      const answer = await scenario.student.session.get('/api/notifications').expect(200);
+      return answer.body.data.map((row: { eventType: string }) => row.eventType);
+    };
+
+    await scenario.responsible.session.post(`/api/assessments/${quiz.id}/publish`).expect(200);
+    expect(await kindsForStudent()).toEqual(['assessment_change']);
+    expect(await app.get(NotificationsService).createDeadlineReminders()).toBe(1);
+    expect((await kindsForStudent()).sort()).toEqual(['assessment_change', 'deadline_reminder']);
   });
 
   it('rechecks the database clock after selecting a reminder candidate', async () => {

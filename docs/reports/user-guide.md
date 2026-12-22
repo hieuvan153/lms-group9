@@ -4,7 +4,7 @@ Task 3.12, for the system as it is on `main` after Sprint 3. The guide has one p
 
 Screen names and button names are written as they appear on the screen, between quotation marks. The tasks are in the order in which a user meets them. The names of the demo accounts (`s1@lms.test`, `l1@lms.test`, `admin@lms.test`) are those of the seed; section 2.6 of the installation guide loads it.
 
-Notifications, announcements and progress are available to the roles described in section 5.
+Notifications, announcements and progress are described in section 5.
 
 ## 1. For everyone
 
@@ -283,7 +283,7 @@ The Admin does not read questions, answer keys, assessments or the materials of 
 
 Open "Notifications" from the menu or the bell. The number by the bell counts unread entries and refreshes automatically. Unread entries appear in bold. Press "Mark as read" or select a notification to open its related page. Use "Unread only" to show unread entries. Each recipient has their own read state.
 
-Students receive announcements, new and updated materials, assessment changes, submission confirmations, and reminders for published assessments closing within 24 hours that they have yet to submit. The reminder job checks every five minutes. A notification contains no marks, answers or answer keys.
+Students receive announcements, new and updated materials, new, replaced and cancelled assessments, submission confirmations, published and corrected results, decisions on their review requests, exceptions recorded for them (time extension, extra attempt, cancelled attempt), and reminders for published assessments that close within 24 hours and that they have not submitted. The responsible lecturer is notified when a student's enrollment changes during an attempt. The reminder job checks every five minutes. A notification contains no marks, answers or answer keys.
 
 ### 5.2 Class announcements
 
@@ -295,7 +295,7 @@ Open "My progress" to see the submitted count for each enrolled class and the st
 
 ### 5.4 Lecturer participation
 
-Open "Participation" in a class you teach. Each published assessment shows the counts submitted, in progress, and not submitted out of the active students. Select a count to see the students in that group and their participation states. The responsible and supporting lecturers can read this page.
+Open "Participation" in a class you teach. Each published assessment shows the counts submitted, in progress, and not submitted out of the active students. Press "Not submitted" on a line to list the active students without a submitted attempt, each with the student code, the name and "Not started" or "In progress". No mark is shown here. The responsible and supporting lecturers can read this page.
 
 ## 6. Rules at a glance
 

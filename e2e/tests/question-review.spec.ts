@@ -107,10 +107,6 @@ test.describe('parts C and D. Review, approval and retirement', () => {
   });
 
   test('step D1: "Retire" on version 2 of Q4; with the filter "Available for assessments" Q4 is no longer listed', async () => {
-    test.fixme(
-      true,
-      '"Retire" is story 4 of Sprint 3 (T040 to T042, T054): the question page has no such action yet',
-    );
     await openQuestion(l1, questions.q4.prompt);
     await version(l1, 2).getByRole('button', { name: 'Retire' }).click();
     const dialog = l1.getByRole('dialog');
