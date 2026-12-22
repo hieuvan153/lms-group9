@@ -27,10 +27,11 @@ describe('automatic submission at the deadline (US-4.4, NFR3)', () => {
 
   /** `count` attempts of new students on one assessment that closes in `closeInSeconds`. */
   const attemptsOn = async (count: number, closeInSeconds: number) => {
+    const students = [];
+    for (let i = 0; i < count; i += 1) students.push(await exam.student());
     const assessment = await exam.publish({ closeInSeconds });
     const sittings = [];
-    for (let i = 0; i < count; i += 1) {
-      const student = await exam.student();
+    for (const student of students) {
       const attempt = await createAttempt(prisma, {
         enrollmentId: student.enrollment.id,
         assessmentId: assessment.id,
@@ -62,7 +63,8 @@ describe('automatic submission at the deadline (US-4.4, NFR3)', () => {
     });
     await pause(3100);
 
-    expect(await service.finalizeOverdueAttempts()).toBe(1);
+    // The sweep covers the shared test database, including overdue fixtures of other suites.
+    expect(await service.finalizeOverdueAttempts()).toBeGreaterThanOrEqual(1);
     const row = await rowOf(attempt.id);
     expect(row.status).toBe('auto_submitted');
     expect(row.finalized_at!.getTime()).toBeGreaterThanOrEqual(row.deadline_at.getTime());
@@ -71,7 +73,7 @@ describe('automatic submission at the deadline (US-4.4, NFR3)', () => {
       expect.objectContaining({ selected_option_id: option, revision: 4 }),
     ]);
 
-    expect(await service.finalizeOverdueAttempts()).toBe(0);
+    await service.finalizeOverdueAttempts();
     expect((await rowOf(attempt.id)).finalized_at).toEqual(row.finalized_at);
     const events = await eventsOf(attempt.id);
     expect(events).toHaveLength(1);
@@ -165,9 +167,11 @@ describe('automatic submission at the deadline (US-4.4, NFR3)', () => {
 
   it('AC-007-US3-04 overdue: five overdue attempts with a batch limit of 2 are all finalized', async () => {
     await service.finalizeOverdueAttempts();
+    const other = await attemptsOn(1, 4);
     const { sittings } = await attemptsOn(5, 4);
     await pause(4100);
-    expect(await service.finalizeOverdueAttempts(2)).toBe(5);
+    expect(await service.finalizeOverdueAttempts(2)).toBeGreaterThanOrEqual(6);
+    expect((await rowOf(other.sittings[0].attempt.id)).status).toBe('auto_submitted');
     for (const { attempt } of sittings) {
       expect((await rowOf(attempt.id)).status).toBe('auto_submitted');
     }
