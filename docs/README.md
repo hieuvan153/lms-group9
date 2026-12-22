@@ -20,11 +20,14 @@ Documents change through pull requests, like code. Create a folder when its firs
 | Test plan and test cases, Sprint 1 | [testing/test-plan-sprint-1.md](testing/test-plan-sprint-1.md) | 1.8 |
 | Test plan and test cases, Sprint 2; test report of Sprint 2 | [testing/test-plan-sprint-2.md](testing/test-plan-sprint-2.md), [testing/test-report-sprint-2.md](testing/test-report-sprint-2.md) | 2.6, 2.11 |
 | Test plan of Sprint 3: regression journeys J1 to J5 and the acceptance test checklist (one line per requirement of SRS version 3) | [testing/test-plan-sprint-3.md](testing/test-plan-sprint-3.md), [testing/acceptance-checklist-sprint-3.md](testing/acceptance-checklist-sprint-3.md) | 3.10 |
-| Test report of Sprint 3 (pre-run of 14 Dec 2026; completed in the system test) | [testing/test-report-sprint-3.md](testing/test-report-sprint-3.md) | 3.11 |
-| API documentation | `docs/api/` | with each module |
+| Test report of Sprint 3: pre-run of 14 Dec, system test of 20 Dec and system test after task 3.8 on 22 Dec 2026 | [testing/test-report-sprint-3.md](testing/test-report-sprint-3.md) | 3.11 |
+| Test report of audit log and backup (15 Dec 2026) | [testing/test-report-sprint-3-audit-backup.md](testing/test-report-sprint-3-audit-backup.md) | 3.9 |
+| API documentation: one contract per feature; extra notes on learning materials | `specs/*/contracts/api.md`, [api/learning-materials.md](api/learning-materials.md) | with each module |
 | User guide: one part per role (Student, Lecturer, Admin) | [reports/user-guide.md](reports/user-guide.md) | 3.12 |
 | Installation guide: install, demo data, backup, restore, restore on a second machine | [reports/installation-guide.md](reports/installation-guide.md) | 3.12 |
-| Final report | `docs/reports/` | 4.3 |
+| Acceptance report (prepared; the session is not held yet) | [testing/acceptance-report.md](testing/acceptance-report.md) | 4.2 |
+| Final report | [reports/final-report.md](reports/final-report.md) | 4.3 |
+| Demo script for the final presentation | [reports/demo-script.md](reports/demo-script.md) | 4.4 |
 
 ## Source documents
 
