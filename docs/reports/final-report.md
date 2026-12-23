@@ -29,7 +29,7 @@ The roles follow the plan Sheet. Hoàng Bảo Long has been the Product Owner si
 
 - All 12 features of [`specs/`](../../specs/README.md) are merged into `main`.
 - The [acceptance checklist](../testing/acceptance-checklist-sprint-3.md) has 247 lines: 245 Pass, 0 Fail, 0 Blocked and 2 open. It was run on `main` at `4035cbd`.
-- After pull requests #64 and #65 the whole API suite has 81 suites with 916 tests passed and 1 todo. The backend has 712 unit tests and the frontend has 619.
+- With pull requests #63, #64 and #65 the whole API suite has 81 suites with 917 tests passed and no todo (CI of 23 Dec). The backend has 712 unit tests and the frontend has 619.
 - The plan Sheet shows 175 of 184 story points done.
 
 **Still open.**
@@ -299,7 +299,7 @@ No Playwright file covers classes and rosters, learning materials, account manag
 | 1 ([report](../testing/test-report-sprint-1.md)) | 22 Nov, `70b12e3` | 64 of 64 cases passed | 180 backend unit, 213 API, 136 frontend; coverage 92.0% |
 | 2 ([report](../testing/test-report-sprint-2.md)) | 30 Nov, `2bb184d` | 23 cases: 20 passed, 1 failed, 2 incomplete; all passed in later retests | 534 unit, 550 API; 291 of 292 frontend; coverage 97.6% |
 | 3 ([report](../testing/test-report-sprint-3.md)) | 22 Dec, `4035cbd` | Journeys J1 to J5 passed through the API; browser journeys 149 passed and 3 skipped in each browser | 711 unit passed, 1 skipped; 912 of 914 API, 1 failed (B9), 1 todo; 619 frontend |
-| After #64 and #65 | 22 Dec | Not a new system test | 712 unit; 916 API in 81 suites, 1 todo; 619 frontend |
+| After #63, #64 and #65 | 23 Dec | Not a new system test | 712 unit; 917 API in 81 suites, no todo; 619 frontend |
 
 Sprint 3 had a pre-run on 14 Dec, a separate [test of audit and backup](../testing/test-report-sprint-3-audit-backup.md) on 15 Dec and a system test on 20 Dec, when feature 011 was still missing.
 

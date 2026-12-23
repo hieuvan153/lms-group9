@@ -86,8 +86,8 @@ Client result: **A** accepted, **R** accepted with a remark (write it in section
 | US-5.4 | Could | As L1: "Release responses", then "Release answers"; look as S1 after each. | Answers of an assessed exam cannot be released while an attempt is running | 3.5 | |
 | US-5.5 | Could | As L1: export the results and open the file in Excel. | The file opens in Excel with one row per student | 3.5 | |
 | US-5.7 | Should | As S2: request a review of question 3 with a reason; send the same request again. | Late or duplicate requests are refused with the reason; the 7 days count from the first publication of the result | 2.5 | |
-| US-5.8 | Should | As L1: accept the request with a new mark and a note. As S2: see the corrected result. | Acceptance creates a new result version with a reason; rejection keeps the result | 3.6 | |
-| US-5.9 | Should | As L1: regrade question 3 of "Week 2 test" with its version 2. | Affected attempts get a new result version; old scores are kept | 3.7 | |
+| US-5.8 | Should | As L1: accept the request with 2 marks (of 3) for question 3 and a note. As S2: see the corrected result, 5 of 10. | Acceptance creates a new result version with a reason; rejection keeps the result | 3.6 | |
+| US-5.9 | Should | As L1: regrade question 3 of "Week 2 test" with its version 2. Student Two now has the full 3 marks for it, 6 of 10. | Affected attempts get a new result version; old scores are kept | 3.7 | |
 
 ### Part 6. Notifications and progress (BP6)
 
