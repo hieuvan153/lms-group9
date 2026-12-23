@@ -356,7 +356,7 @@ Other problems found outside this list:
 
 - Pull request #57 put the retire and archive buttons on `main` on 17 Dec before their backend. For four days they answered 404, until #61.
 - A test compared two timestamps and failed CI by 1 ms. Pull request #65 corrected it.
-- Some CI runs on 22 Dec failed because port 443 was already in use on the GitHub runner. A re-run passed. The cause was not found.
+- Some CI runs on 22 and 23 Dec failed because port 443 was already in use on the GitHub runner. On 23 Dec the log showed the cause: a process of the runner (`outbound-proxy`) listens on `127.0.0.2:443`, and the test system published the port on every address. CI now publishes it only on `127.0.0.1` (#66).
 
 ## 8. Comparison with the feasibility report
 

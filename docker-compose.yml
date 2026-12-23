@@ -75,9 +75,11 @@ services:
     build: ./frontend
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    # Published on every address, so that other machines can open the site. PROXY_BIND_ADDRESS
+    # limits it to one address; CI uses 127.0.0.1.
     ports:
-      - "80:80"
-      - "443:443"
+      - "${PROXY_BIND_ADDRESS:+${PROXY_BIND_ADDRESS}:}80:80"
+      - "${PROXY_BIND_ADDRESS:+${PROXY_BIND_ADDRESS}:}443:443"
     depends_on:
       api:
         condition: service_healthy
