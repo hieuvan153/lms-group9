@@ -1,6 +1,6 @@
 # Demo Script
 
-Plan task 4.4. For the rehearsal on 24 Dec 2026 and the final presentation on 25 Dec 2026.
+Plan task 4.4. For the rehearsal on 30 Dec 2026 and the final presentation on 31 Dec 2026.
 
 **Time.** The length of the slot is not known. Earlier presentations of the team had 15 minutes with the demo. This script **assumes 15 minutes**: about 9 minutes of slides and 6 minutes of demo. Section 7 says what to cut if the slot is 10 minutes. Ask the lecturer for the real length.
 
