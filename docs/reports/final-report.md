@@ -19,7 +19,7 @@ Plan task 4.3, Course Milestone 4.
 | Nguyễn Hồng Quân | Frontend |
 | Dovydas Gelmanas | QA / Tester |
 
-The roles follow the plan Sheet as read on 22 Dec. The [Definition of Done](../process/definition-of-done.md) and the [feasibility report](feasibility-report.md) name the Tech Lead as Product Owner. The team should correct one of the two.
+The roles follow the plan Sheet. Hoàng Bảo Long has been the Product Owner since the start of the project.
 
 ## 1. Summary
 
@@ -46,7 +46,7 @@ The roles follow the plan Sheet as read on 22 Dec. The [Definition of Done](../p
 
 ### 2.1 Client and problem
 
-There is no external client. The team plays the client, from its own experience as students. The Product Owner speaks for this assumed client. The course lecturer evaluates the result in week 16.
+There is no external client. The team plays the client, from its own experience as students. The Product Owner speaks for this assumed client. The course lecturer evaluates the result at the final presentation on 31 Dec 2026.
 
 Classes today use separate tools for materials, quizzes, announcements and grades. Students look in several places for one class. Lecturers mark objective questions by hand or copy scores between tools. The LMS puts this work in one place and grades objective questions automatically. See the [feasibility report](feasibility-report.md) and the [stakeholder analysis](../requirements/stakeholder-analysis.md).
 
@@ -92,7 +92,7 @@ A story is done when its acceptance criteria pass, permission checks have negati
 
 ### 3.2 Sprints: planned and finished
 
-The plan has 184 story points from 22 Oct to 25 Dec 2026: 171 for tasks of one person and 13 for whole-team tasks. 84 of the points are the 40 user stories of the [product backlog](../requirements/product-backlog.md).
+The plan has 184 story points and was made for 22 Oct to 25 Dec 2026. The final presentation is now on 31 Dec, with the rehearsal planned for 30 Dec. Of the points, 171 are for tasks of one person and 13 for whole-team tasks. 84 of the points are the 40 user stories of the [product backlog](../requirements/product-backlog.md).
 
 | Sprint | Dates | Goal | Planned | Done on 22 Dec | Result |
 |---|---|---|---|---|---|
@@ -100,7 +100,7 @@ The plan has 184 story points from 22 Oct to 25 Dec 2026: 171 for tasks of one p
 | 1 | 9 to 20 Nov | Sign-in by role, class setup with roster, published material | 55 | 55 | Last pull requests and final test on 22 Nov, after the sprint end |
 | 2 | 23 Nov to 4 Dec | Timed assessment published, taken and graded | 57 | 57 | Features merged by 30 Nov; retests on 1 Dec |
 | 3 | 7 to 18 Dec | Results, reviews, notifications, audit and backup | 49 | 48 | **Late**: finished on 22 Dec; task 3.14 open |
-| Week 16 | 21 to 25 Dec | Acceptance, final report, presentation | 8 | 0 | In progress |
+| Week 16 | 21 to 25 Dec; presentation on 31 Dec | Acceptance, final report, presentation | 8 | 0 | In progress |
 | Total | | | 184 | 175 | |
 
 **Sprint 3 finished late.** Points left at the end of each working day:
@@ -114,7 +114,7 @@ On 18 Dec, the last planned day, 13 points were left. The user guide and install
 
 ### 3.3 Recorded blockers
 
-Seven blockers are recorded. Numbers 2 to 5, around 19 to 23 Nov, were Sprint 1 pull requests waiting. Number 6 (12 Dec): pull request #51 was merged into the branch of #50 just after #50 had been merged, so its code was missing on `main` until #53. Number 7 (17 Dec): the backend of task 3.8 was late. Pull request #61 resolved it on 21 Dec.
+Seven blockers are recorded. Numbers 2 to 4 (19 and 20 Nov) were Sprint 1 pull requests of BP2 and BP7 (#14, #11, #12) that waited for corrections after review or for each other. Number 5 (22 Nov): BP1 had no HTTP API on `main`, because #9 had brought only the services. This blocked 25 of the 64 cases of the Sprint 1 system test until #18 was merged on 22 Nov. Number 6 (12 Dec): pull request #51 was merged into the branch of #50 just after #50 had been merged, so its code was missing on `main` until #53. Number 7 (17 Dec): the backend of task 3.8 was late. Pull request #61 resolved it on 21 Dec.
 
 ### 3.4 Change control
 
@@ -130,7 +130,7 @@ Each feature has a folder in `specs/` with the specification, plan, data model, 
 
 CI runs on every pull request and on every push to `main`. It runs the backend, database, frontend, specification and browser checks that the changed folders need. The job "CI passed" sums them up.
 
-From 12 Nov to 22 Dec the repository got 260 commits, 198 without merge commits. There are 65 pull requests: 63 merged and 2 closed without merge. CONTRIBUTING asks for one approving review on each pull request, and a rule on `main` has required it since 19 Nov. An administrator can skip the rule. GitHub shows no approval for 17 of the 63 merged pull requests.
+From 12 Nov to 22 Dec the repository got 260 commits, 198 without merge commits. There are 65 pull requests: 63 merged and 2 closed without merge. CONTRIBUTING asks for one approving review on each pull request, and a rule on `main` has required it since 19 Nov. An administrator can skip the rule. GitHub shows no approval for 17 of the 63 merged pull requests; 5 of the 17 were merged before the rule existed.
 
 ## 4. Requirements
 
@@ -378,7 +378,7 @@ The budget was 448 person-hours of capacity and 276 planned hours. The repositor
 | SRS version 3 in Sprint 3 | Accepted early, on 5 Dec |
 | Release candidate and feature freeze on 18 Dec | Not met. Task 3.8 merged on 21 Dec, system test on 22 Dec |
 | Guides in week 16 | Merged on 20 Dec (#60) |
-| Acceptance and presentation in week 16 | Not done on the date of this report |
+| Acceptance and presentation in week 16 (21 to 25 Dec) | Acceptance not done on the date of this report. The presentation moved to 31 Dec |
 
 ### 8.3 Risks
 
@@ -387,7 +387,7 @@ Only risks with evidence are listed.
 | Risk in the report | What happened |
 |---|---|
 | Exam timer or autosave loses answers | Not seen. The NFR2 and NFR3 tests passed |
-| Sprint 1 slips | Sprint 1 ended two days late. The cause is not recorded |
+| Sprint 1 slips | Sprint 1 ended two days late. BP1 had no HTTP API on `main`, which blocked 25 of the 64 system test cases until 22 Nov (blocker 5, section 3.3) |
 | University tenant blocks sign-in | Unknown. No application was registered, so this was not tried. The local sign-in fallback works, and the demo uses it |
 | Demo machine fails | Not happened. The second laptop is not prepared yet |
 
@@ -432,7 +432,7 @@ These items come only from what the repository and the plan record. The team has
 2. **A frontend without its backend breaks `main`.** *What happened:* #57 was merged on 17 Dec, the backend came with #61 on 21 Dec. *Effect:* the buttons answered 404 for four days. *Next time:* merge the backend first, or keep the button hidden until both are merged.
 3. **A late dependency moves the test to the end.** *What happened:* the backend of task 3.8 was late (17 Dec) although its pages had been merged on 8 Dec (#46). *Effect:* on 20 Dec the system test had 76 checklist lines blocked, and Sprint 3 ended on 22 Dec. *Next time:* set a date in the sprint on which late work is cut or gets a second person, and start the backend that other tasks wait for first.
 4. **Tests must own their data.** *What happened:* B9, a test enrolled seed students and did not remove them (#61, fixed by #64). B6 and #65 show tests that depend on timing. *Effect:* `main` could turn red depending on the test order or speed. *Next time:* each test creates its own users and classes and does not compare timestamps for order.
-5. **A review rule that can be skipped is skipped under time pressure.** *What happened:* 17 of 63 merged pull requests have no approval on GitHub, the last one #65 on 22 Dec, although `main` has required one since 19 Nov. *Effect:* nobody else checked these changes before the merge. *Next time:* do not let administrators skip the rule, and name a reviewer when the pull request is opened.
+5. **A review rule that can be skipped is skipped under time pressure.** *What happened:* 17 of 63 merged pull requests have no approval on GitHub. Five of them (#1, #2, #4, #5, #6) were merged before the rule on `main` was created on 19 Nov at 15:20. The other 12 were merged after it, the last one #65 on 22 Dec. *Effect:* #1, #25 and #28 had review comments from other members before the merge. For the other 14, GitHub shows no review by another member before the merge. *Next time:* do not let administrators skip the rule, and name a reviewer when the pull request is opened.
 6. **Plan early for what needs other people or other hardware.** *What happened:* on 22 Dec the Microsoft application was not registered and no second laptop had run the restore. *Effect:* a Must story is tested only with a stub, and NFR10 is open in the last week. *Next time:* ask for the registration and book the second machine in Sprint 1.
 
 ## 11. Contents of the delivery package

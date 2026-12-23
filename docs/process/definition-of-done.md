@@ -4,9 +4,9 @@
 
 | Role | Who | Responsibility |
 |---|---|---|
-| Product Owner | The Tech Lead / Project Manager | Speaks for the assumed client. Writes the user stories, owns the order of the product backlog and keeps it up to date. Accepts or rejects stories in the sprint review |
-| Scrum Master | The Business Analyst | Runs the Scrum events, keeps the Trello board and the burndown chart current, follows up on blockers |
-| Development Team | All seven members, including the two above | Estimates the stories, selects the work of the sprint, designs, builds and tests it |
+| Product Owner | The Business Analyst (Hoàng Bảo Long) | Speaks for the assumed client. Writes the user stories, owns the order of the product backlog and keeps it up to date. Accepts or rejects stories in the sprint review |
+| Scrum Master | The Business Analyst (Hoàng Bảo Long) | Runs the Scrum events, keeps the Trello board and the burndown chart current, follows up on blockers |
+| Development Team | All seven members, including the member above | Estimates the stories, selects the work of the sprint, designs, builds and tests it |
 
 ## Definition of Done
 

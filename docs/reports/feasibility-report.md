@@ -78,8 +78,8 @@ These numbers are small for one PostgreSQL instance on one laptop, so no special
 
 | Role | Main work | Hours a week | Hours in 8 weeks |
 |---|---|---|---|
-| Tech Lead and Product Owner / Project Manager | Architecture, skeleton, code review, plan, backlog order | 8 | 64 |
-| Scrum Master and Business Analyst | Scrum events, requirements, SRS | 8 | 64 |
+| Tech Lead and Project Manager | Architecture, skeleton, code review, plan | 8 | 64 |
+| Product Owner, Scrum Master and Business Analyst | Backlog order, Scrum events, requirements, SRS | 8 | 64 |
 | UI/UX and Frontend | Screen design, web client | 8 | 64 |
 | Frontend | Web client | 8 | 64 |
 | Backend and Database | API, schema, database rules | 8 | 64 |

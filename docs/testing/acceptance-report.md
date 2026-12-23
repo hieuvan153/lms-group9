@@ -16,7 +16,9 @@ Plan task 4.2, Online Learning & Assessment System (LMS), Group 9. Prepared on 2
 |---|---|---|
 | Sprint 1 scope (BP1, BP2, sign-in and accounts of BP7) | 64 of 64 cases passed, no critical, high or medium bug open | [Test report, Sprint 1](test-report-sprint-1.md) |
 | Sprint 2 scope (BP3, BP4, automatic grading) | 20 of 23 cases passed on 30 Nov, 1 failed and 2 were incomplete; all three passed in the later retests | [Test report, Sprint 2](test-report-sprint-2.md) |
-| Sprint 3 scope and all non-functional requirements | 245 of 247 lines Pass, 0 Fail, 0 Blocked, 2 open (open point 2) | [Checklist](acceptance-checklist-sprint-3.md), [test report, Sprint 3](test-report-sprint-3.md) |
+| Sprint 3 scope and the non-functional requirements of SRS version 3 (NFR1 and NFR3 to NFR11) | 245 of 247 lines Pass, 0 Fail, 0 Blocked, 2 open (open point 2). The test of NFR8 with first-time users is not a line of the checklist (open point 4) | [Checklist](acceptance-checklist-sprint-3.md), [test report, Sprint 3](test-report-sprint-3.md) |
+| NFR2 (no saved answer is lost) | Not in the checklist. Passed in Sprint 2, after a retest | [Test report, Sprint 2](test-report-sprint-2.md), T-NFR2-1 and T-NFR2-2 |
+| NFR12 (sign-in with Microsoft) | Not in the checklist. Tested only with the stub page in Sprint 1, never with a real university account (open point 1) | [Test report, Sprint 1](test-report-sprint-1.md), T-7.1-1 to T-7.1-5 |
 
 ## 3. Session
 
@@ -57,8 +59,8 @@ Client result: **A** accepted, **R** accepted with a remark (write it in section
 | US-3.1 | Must | As A1: "Question banks", give L3 the permission "Use" and take it away. | Only granted lecturers see the bank; grants can be revoked | 4.4 | |
 | US-3.2 | Must | As L2: write a question of each type; edit one (a new version appears). | An approved version cannot be changed; each type validates its answer key; the type of a question is fixed when it is created | 3.3 | |
 | US-3.3 | Must | As L2: no "Approve" on the own version. As L1: approve it. | The author cannot approve their own version; only approved versions can be used | 3.3 | |
-| US-3.4 | Must | As L2: "New assessment", add approved questions with marks, change the order. | The same question cannot appear twice; totals are shown; the questions of a draft can be reordered | 3.4 | |
-| US-3.6 | Must | As L1: "Publish". The questions can no longer be changed. | Publishing checks the configuration and freezes the question set; students are notified | 3.4 | |
+| US-3.4 | Must | As L2: "New assessment" in SE101-A with the title "Acceptance quiz", "Opens" now, "Closes" tomorrow and "Duration (minutes)" 1 (US-4.4 needs it). Add approved questions with marks, change the order. | The same question cannot appear twice; totals are shown; the questions of a draft can be reordered | 3.4 | |
+| US-3.6 | Must | As L1: "Publish" the "Acceptance quiz". The questions can no longer be changed. | Publishing checks the configuration and freezes the question set; students are notified | 3.4 | |
 | US-3.7 | Must | As L2: give "Midterm exam" its times and duration and send it for approval. As L3 (lead lecturer): reject it with a reason; L2 sends it again; L3 approves. | A midterm or final cannot be published without approval; a rejection needs a reason; the lecturer can withdraw an exam that waits for approval | 3.10 | |
 | US-3.5 | Must | As A1: "Exam windows", record the window of the midterm. | The assessment must open and close inside the window | 4.4 | |
 | US-3.8 | Could | As L1: replace a published assessment; the original is cancelled when the replacement is published. | The replacement is linked to the original; existing attempts stay with the original | 3.4 | |
@@ -70,7 +72,7 @@ Client result: **A** accepted, **R** accepted with a remark (write it in section
 | US-4.1 | Must | As S1: "Assessments", read dates, duration and attempts of "Week 3 quiz". | Opening and closing times, duration and attempts left are shown | 2.3 | |
 | US-4.2 | Must | As S1: start, answer one question, close the tab, resume. Same order, same answer. | Start is refused outside the window, without enrollment or over the limit; a running attempt is resumed; questions and options are shown in a shuffled order that stays the same when the attempt is resumed | 2.3 | |
 | US-4.3 | Must | As S1: watch "Saving…" and "Saved"; switch the network off and on. | "Saved" appears only after the server confirms; answers survive a reload; late saves are refused | 2.3 | |
-| US-4.4 | Must | As S1: submit. As S2: leave a quiz of one minute open until it submits itself. | An attempt is finalized once; submitting twice gives the same confirmation | 2.3 | |
+| US-4.4 | Must | As S1: submit. As S2: start the "Acceptance quiz" of US-3.4 (one minute) and leave it open until it submits itself. If US-3.8 replaced this quiz, use the replacement; it keeps the duration. | An attempt is finalized once; submitting twice gives the same confirmation | 2.3 | |
 | US-4.5 | Could | As L1: record a time extension with a reason for a running attempt. | Each exception has a student, reason and effect; a cancelled attempt still counts as used | 3.8 | |
 
 ### Part 5. Grading and results (BP5)
@@ -112,6 +114,8 @@ Known before the session. The client decides on each one.
 | 1 | US-7.1 (Must) is tested with a stub page that takes the place of Microsoft. There is no registration of the application in the tenant of the university, so the real Microsoft sign-in has never been run. | Students and lecturers cannot sign in with their real university account until the university registers the application ([installation guide](../reports/installation-guide.md), section 2.8). | Accept with the condition that the real sign-in is tested when the registration exists. | |
 | 2 | The restore on a second machine (NFR10b, AC-012-US4-05) has not been run. A restore on the same machine and into a fresh installation on the same machine passed. | The proof for the case that the server machine is lost is missing. | Run section 7 of the installation guide on a second laptop before the final demo and add date, backup name and time to the test report. | |
 | 3 | Bug B6 (low): some automated concurrency tests depend on timing and can fail on a busy machine. | No effect for users. A red automatic check must be looked at before it is run again. | Accept. | |
+| 4 | NFR8 asks that 4 of 5 first-time users sign in and open a published material within 3 minutes without help. There is no record of this test. The times in the Sprint 3 report come from the tester, who knows the system. | It is not proven that a new user finds the way without help. | Run the test with five people who have not used the system, and add the times to the test report. | |
+| 5 | Bugs B1 to B3 (low, found in Sprint 1) are still in the code. B1: a user with one role still sees the menu "View as" with all three roles. B2: students read "Classes you teach or support" on "My classes". B3: the "Access Denied" page talks about class rosters, also when the page has nothing to do with them. | Wrong or confusing text on the screen. No user gets access to anything more. | Accept, and correct them after the release. | |
 
 Remarks from the session:
 
