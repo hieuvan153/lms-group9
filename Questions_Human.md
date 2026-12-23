@@ -15,7 +15,7 @@ Các câu hỏi này gom từ spec và plan của 12 feature (`specs/001` đến
 - Muốn trả lời khác các phương án, ghi vào dòng "Ghi chú" ngay dưới câu.
 - Dòng "Nếu chọn khác" cho biết phải sửa gì khi không chọn ★.
 - Số trong ngoặc là feature liên quan, ví dụ (003) là `specs/003-classes-enrollment`.
-- Phần A đến D: Văn (Product Owner) và Long (Scrum Master, BA) cùng trả lời. Phần E: chỉ Văn (Tech Lead), có thể hỏi thêm Minh Hoàng về database.
+- Phần A đến D: Long (Product Owner, Scrum Master, BA) và Văn (Tech Lead) cùng trả lời. Phần E: chỉ Văn (Tech Lead), có thể hỏi thêm Minh Hoàng về database.
 - Thứ tự cần trả lời: phần A và B trước khi code Sprint 1; phần C trước 23/11; phần D trước 07/12; phần F trước task ghi ở từng câu (F1 và F2 trước buổi sprint planning của Sprint 2); phần G trước task ghi ở từng câu (G1 đến G3 trước buổi sprint planning của Sprint 3, G8 và G20 trước khi chấp nhận SRS v3).
 
 ## A. Câu quan trọng nhất
@@ -590,7 +590,7 @@ Ghi chú: Văn chọn A ngày 22/11/2026; đã ghi vào business-rules.md và c�
 
 ## G. Sau Sprint 2: câu hỏi cho Sprint 3 (thêm ngày 01/12/2026)
 
-Các câu này sinh ra khi rà spec, plan và tasks của 009 đến 012 và ba story dời từ Sprint 2 (005 story 4 và 5, 006 story 5) sau khi Sprint 2 đã có code. G1 đến G3 cần trả lời ở buổi sprint planning của Sprint 3. G4 đến G20 cho Product Owner (Văn và Long). G21 đến G38 cho Tech Lead (Văn; G28, G29, G31 và G36 có thể hỏi thêm Minh Hoàng và Kiên). Phương án ★ là điều spec, plan hoặc bản nháp SRS v3 (`docs/requirements/srs-v3.md`) **đang ghi**; không tick nghĩa là giữ ★. Số task ghi ở cuối mỗi câu là task đầu tiên phụ thuộc vào câu trả lời.
+Các câu này sinh ra khi rà spec, plan và tasks của 009 đến 012 và ba story dời từ Sprint 2 (005 story 4 và 5, 006 story 5) sau khi Sprint 2 đã có code. G1 đến G3 cần trả lời ở buổi sprint planning của Sprint 3. G4 đến G20 cho Product Owner (Long, Văn cùng trả lời). G21 đến G38 cho Tech Lead (Văn; G28, G29, G31 và G36 có thể hỏi thêm Minh Hoàng và Kiên). Phương án ★ là điều spec, plan hoặc bản nháp SRS v3 (`docs/requirements/srs-v3.md`) **đang ghi**; không tick nghĩa là giữ ★. Số task ghi ở cuối mỗi câu là task đầu tiên phụ thuộc vào câu trả lời.
 
 **Đã trả lời ngày 05/12/2026** (trong Doc câu trả lời, phương án được chọn đánh dấu bằng gạch ngang; G21 đến G23 không đánh dấu nên giữ ★). Tám câu đổi khỏi ★: G4 B, G8 C, G11 C, G14 B, G15 B, G18 B, G19 B, và G13 giữ A nhưng cho phép cắt phần nhắc hạn nếu Sprint 3 trễ. Spec, plan, tasks của 005, 006, 009 đến 012, SRS v3 và sơ đồ đã sửa theo các câu trả lời này trên nhánh `docs/sprint-3-decisions`.
 

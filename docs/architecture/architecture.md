@@ -45,7 +45,7 @@ Components:
 | Web client | React, TypeScript, Vite, TanStack Query, shadcn/ui | Screens per role, forms, showing save status and time left | Deciding permissions or deadlines |
 | Reverse proxy | Caddy | Serving the built client, forwarding `/api` to the API | Any business logic |
 | API | NestJS on Node.js, Prisma | Authentication, permission checks, validation, business rules, scheduled auto-submit and deadline reminders, audit logging | Rendering pages |
-| Scheduler | Timers inside the API process | Starting the auto-submit job of the `attempts` module, so that an overdue attempt is submitted within 60 seconds (NFR3), and the deadline reminder job of the `notifications` module, which reminds students before an assessment closes (decided on 14 Nov 2026) | Deciding whether an attempt is overdue or a reminder is due; the services and the database rules decide |
+| Scheduler | Timers inside the API process | Starting the auto-submit job of the `attempts` module, so that an overdue attempt is submitted within 60 seconds (NFR3), the grading job of the `results` module, which grades submitted attempts, and the deadline reminder job of the `notifications` module, which reminds students before an assessment closes (decided on 14 Nov 2026) | Deciding whether an attempt is overdue or a reminder is due; the services and the database rules decide |
 | Database | PostgreSQL 18 | Persisting data; keys, constraints and the cross-table rules listed in Database Design | Permissions (who may do what) |
 | File storage | Docker volume, read through the API | Material files | Access decisions; every download goes through the API |
 | Identity provider | Microsoft Entra ID (OpenID Connect) | Proving who a student or lecturer is | Deciding what they may do in the LMS |
@@ -98,7 +98,7 @@ One NestJS application, a modular monolith. Each module owns its controllers, se
 | results (BP5) | Grading, results, review requests, regrading, export |
 | notifications (BP6) | Announcements, notification events, progress, deadline reminder job |
 
-Besides the modules there is one shared package, `prisma`: the Prisma client and the transaction helper. It is the only code that talks to PostgreSQL.
+Besides the modules there are three shared packages: `prisma` (the Prisma client and the transaction helper, the only code that talks to PostgreSQL), `common` (error format, pagination, request log) and `config` (the checked settings of `.env`).
 
 Rules for every module: controllers validate input and call a service; services call `policy` before touching data; multi-step changes run in one database transaction; an error raised by a database rule is mapped to a clear API error.
 
@@ -164,7 +164,7 @@ The requirements documents state what must hold (NFR5, NFR6); this section names
 |---|---|
 | Sign-in of students and lecturers | OpenID Connect, authorization code flow, with Microsoft Entra ID. The browser is redirected to the Microsoft sign-in page; the API exchanges the returned code for tokens with its client secret. The LMS never receives a Microsoft password |
 | Sign-in of Admin and test accounts | Email and local password. The password is stored only as an Argon2 hash; a temporary password must be changed at the first login |
-| Session | Server-side session stored in PostgreSQL. The browser holds only a session id in an HttpOnly, SameSite cookie, sent over HTTPS, so a script in the page cannot read it |
+| Session | Server-side session stored in PostgreSQL. The browser holds only a session id in an HttpOnly, SameSite cookie, so a script in the page cannot read it. The site is served over HTTPS only; with `NODE_ENV=production` the cookie is also marked Secure |
 | Cross-site request forgery | CSRF protection: every state-changing request carries a CSRF token that the API verifies, in addition to the SameSite cookie |
 | Authorization | Server-side checks on every request: `auth` verifies the session and that the account is active; `policy` checks role, class, teaching assignment or enrollment, and publication state. The client only hides what the user may not do; it decides nothing |
 | Files | No direct link to a file. Every download goes through the API and the same permission check |
@@ -260,10 +260,10 @@ Logs are technical and may be rotated; the audit trail is a business record and 
 | Source | Content | Where |
 |---|---|---|
 | api | One line per request: time, method, path, status, duration, user id, request id. Unexpected errors with the stack trace and the request id | Standard output of the container |
-| proxy | Access log of Caddy | Standard output of the container |
+| proxy | Start, certificate and error messages of Caddy; no access log is set up, the requests are in the log of the API | Standard output of the container |
 | db | PostgreSQL server log: errors, refused statements | Standard output of the container |
 
-- Reading: `docker compose logs` on the server machine. Docker keeps the log files; the compose file limits their size so that old lines are rotated out.
+- Reading: `docker compose logs` on the server machine. Docker keeps the log files of a container until the container is removed. The compose file sets no size limit, so on a server that runs for a long time a limit must be set in Docker.
 - Never logged: passwords, tokens, session ids, answer keys and the content of responses.
 - An error shown to the user is a neutral message; the detail stays in the log under the request id.
 

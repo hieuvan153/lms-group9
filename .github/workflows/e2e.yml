@@ -49,6 +49,9 @@ jobs:
             printf 'AUTO_SUBMIT_INTERVAL_MS=30000\n'
             printf 'GRADING_INTERVAL_MS=10000\n'
             printf 'SITE_ADDRESS=localhost\n'
+            # Some runners have a proxy of their own on 127.0.0.2:443, so port 443 cannot be
+            # published on every address there.
+            printf 'PROXY_BIND_ADDRESS=127.0.0.1\n'
           } > .env
           {
             printf 'E2E_SEED_PASSWORD=%s\n' "$seed_password"

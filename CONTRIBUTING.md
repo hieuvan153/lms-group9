@@ -27,14 +27,15 @@ Every pull request and every push to `main` runs the workflow `ci` (`.github/wor
 | `database/`, `scripts/data-dictionary*.mjs` or `docs/design/data-dictionary.md` | `database / smoke-test` | the three SQL scripts, smoke tests, dictionary/catalog check and drift regression checks |
 | `frontend/` | `frontend / checks` | types, unit tests, build, no mock code in the bundle |
 | `specs/` or `docs/requirements/business-rules.md` | `specs / traceability` | `python scripts/spec_trace.py --check`: every acceptance criterion has its id and its business rules, and `specs/traceability.md` is up to date |
-| `.github/workflows/` or `.nvmrc` | all four | |
+| `backend/`, `database/`, `frontend/`, `e2e/` or `docker-compose.yml` | `browser journeys` | the whole system with Docker Compose and the Playwright journeys in Chrome, Edge and Firefox |
+| `.github/workflows/` or `.nvmrc` | all five | |
 
 The job **CI passed** sums them up; it is the check that `main` requires. Ordinary document changes run no application check; data dictionary changes still run the database checks.
 
 After a push to `main`, or a baseline tag (`sprint-N`, `vX.Y`), and once the checks pass:
 
 - the API image is published to the GitHub Container Registry as `ghcr.io/hieuvan153/lms-group9-api`, tagged `sha-<commit>`, `main`, and the tag name (`latest` for `vX.Y`). Pull it with `docker pull ghcr.io/hieuvan153/lms-group9-api:main` after `docker login ghcr.io` with a token that can read packages;
-- the client build is kept as the artifact `frontend-dist-<commit>` of the run for 30 days, until the client has its own image (task T025 of feature 001).
+- the client build is kept as the artifact `frontend-dist-<commit>` of the run for 30 days. The image of the client (`frontend/Dockerfile`) is built by `docker compose` on the server and is not published.
 
 ## Branch names
 

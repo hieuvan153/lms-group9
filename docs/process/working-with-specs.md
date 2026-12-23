@@ -50,16 +50,16 @@ A member who does not use an assistant follows `DESIGN.md` and the existing scre
 
 ## 4. Who uses what
 
-### Nguyễn Lê Hiểu Văn — Tech Lead, Project Manager, Product Owner
+### Nguyễn Lê Hiểu Văn — Tech Lead, Project Manager
 
-- Approves every `spec.md` (as Product Owner) and every `plan.md` (as Tech Lead); answers `Questions_Human.md` with the Scrum Master.
+- Approves every `plan.md`; answers `Questions_Human.md` with the Product Owner.
 - Builds the backend of 002 Sign-in and access control (plan task 1.10), 007 Exam taking (2.9) and 010 Review requests, regrading and exceptions (3.7).
 - Reads first: `plan.md` and `data-model.md` of those features; the "Open questions" of all plans.
 - Reviews every pull request that touches sign-in, permissions, grading or `database/`.
 
-### Hoàng Bảo Long — Scrum Master, Business Analyst
+### Hoàng Bảo Long — Product Owner, Scrum Master, Business Analyst
 
-- Reviews every `spec.md` with the Product Owner against the SRS and the business rules; records the answers of `Questions_Human.md` in the SRS.
+- Checks every `spec.md` against the SRS and the business rules and approves it (as Product Owner); records the answers of `Questions_Human.md` in the SRS.
 - Turns each `tasks.md` into Trello cards and follows the "Depends on" order; uses the "Independent Test" of each user story as the demo script of the sprint review.
 - Reads first: `spec.md` of every feature; the phase list of every `tasks.md`.
 - Writes the acceptance checklist (3.10, with Dovydas) from the acceptance scenarios, and the user guides (3.12, with Kiên) from the `quickstart.md` files.
