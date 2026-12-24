@@ -6,7 +6,13 @@ Software Engineering course project, Group 9. This is a **web application** (bro
 
 ## Status
 
-State of `main` after Sprint 3 (features 001 to 012 are merged). Final system acceptance and demo preparation are tracked in tasks 3.11 and 4.1.
+State of `main` on 24 Dec 2026: the release candidate for `v1.0`. All 12 features (001 to 012) are merged.
+
+- **Tests:** 712 backend unit tests, 917 API tests and 619 frontend tests pass, plus Playwright journeys in Chrome, Firefox and Edge.
+- **Acceptance checklist:** 245 of 247 lines pass, none fail and 2 are open ([checklist](docs/testing/acceptance-checklist-sprint-3.md)).
+- **Still open:** the acceptance session, the restore on a second machine, sign-in with a real university Microsoft account (tested with a stub only) and the `v1.0` tag. The final presentation is on 31 Dec 2026.
+
+The [final report](docs/reports/final-report.md) has the details, the known limits and the open bugs.
 
 | Part | State |
 |---|---|
@@ -14,7 +20,7 @@ State of `main` after Sprint 3 (features 001 to 012 are merged). Final system ac
 | `backend/` | NestJS + Prisma API with sign-in and access control, classes and enrollment, learning materials, question banks (including retirement and archiving), assessment setup and publishing, exam taking, automatic grading, result publishing and export, review requests, regrading and exceptions, notifications, announcements, progress, participation, deadline reminders, the audit log, and backup (the restore is `scripts/restore.sh`). |
 | `frontend/` | React + TypeScript + Vite client with the screens of the three roles (Student, Lecturer, Admin), served by the `proxy` service over HTTPS. |
 | `e2e/` | Playwright browser journeys and a k6 load test. |
-| `docs/` | SRS versions 1 to 3, architecture, UML and ERD (version 3, as built), test plans, reports and acceptance checklist of Sprints 1 to 3, and the [user guide](docs/reports/user-guide.md) and [installation guide](docs/reports/installation-guide.md). Index in [docs/README.md](docs/README.md). |
+| `docs/` | SRS versions 1 to 3, architecture, UML and ERD (version 3, as built), test plans, reports and acceptance checklist of Sprints 1 to 3, the [final report](docs/reports/final-report.md), and the [user guide](docs/reports/user-guide.md) and [installation guide](docs/reports/installation-guide.md). Index in [docs/README.md](docs/README.md). |
 
 ## Repository layout
 
