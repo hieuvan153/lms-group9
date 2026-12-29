@@ -84,7 +84,7 @@ Theo câu trả lời phần G của `Questions_Human.md` (ngày 2026-12-05).
 
 ## Thay đổi ngày 2026-12-29
 
-Soát lại theo slide bài 10 của môn học và góp ý nhóm nhận được trước buổi thuyết trình. Mã UC và các bảng đặc tả trong SRS giữ nguyên; chỉ hình thay đổi.
+Soát lại theo slide bài 10 của môn học và góp ý nhóm nhận được trước buổi thuyết trình. Mã UC trong SRS giữ nguyên; bảng đặc tả chỉ đổi actor của UC-42 thành Scheduler, cho khớp với hình và code.
 
 - **Sơ đồ 0 (mới):** hình tổng quan 30 use case, gộp các thao tác tạo, sửa, xóa, xem của cùng một đối tượng. Bảng đối chiếu với mã UC ở mục "0 Tổng quan"
 - **Sơ đồ 1:** bỏ Sign in (UC-1), Sign out (UC-2), Change local password (UC-20) cùng actor User và Microsoft identity platform, vì hai actor này không còn use case nào trên hình. Đăng nhập là tiền điều kiện của mọi use case, như Take Exam ở slide trang 62 và 63, không phải mục tiêu của người dùng. Slide không thống nhất hoàn toàn: trang 26 của bài 10 và trang 50 của bài 16 vẫn gọi Login là use case. Chức năng F7.1, F7.2, đặc tả và test của đăng nhập giữ nguyên

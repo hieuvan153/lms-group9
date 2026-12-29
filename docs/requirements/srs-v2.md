@@ -34,9 +34,9 @@ Use Case Diagram 2 shows the use cases of assessment preparation and participati
 
 ![Use Case 2: assessment preparation and participation](../design/images/use-case-2-soan-de-va-lam-bai.svg)
 
-Note of 29 Dec 2026: the diagram shows UC-37 to UC-40 as one use case, "Take assessment", and draws UC-42 with the actor Scheduler, because grading runs as a timer job and not as part of the submission. The codes and the specifications below stay as they are.
+Note of 29 Dec 2026: the diagram shows UC-37 to UC-40 as one use case, "Take assessment", and draws UC-42 with the actor Scheduler, because grading runs as a timer job and not as part of the submission. The codes stay as they are; in the specifications below only the actor of UC-42 changed.
 
-Actors. Responsible Lecturer and Lead Lecturer specialize Lecturer; they are designations, not roles. "Lecturer of the class" is a lecturer with a current teaching assignment in the class, responsible or supporting. "Lecturer with the author permission" also covers a lecturer with the manage permission, because the levels are cumulative. Scheduler is a secondary actor: the system timer that starts UC-41. UC-42 has no actor of its own: it is included by UC-40 and UC-41.
+Actors. Responsible Lecturer and Lead Lecturer specialize Lecturer; they are designations, not roles. "Lecturer of the class" is a lecturer with a current teaching assignment in the class, responsible or supporting. "Lecturer with the author permission" also covers a lecturer with the manage permission, because the levels are cumulative. Scheduler is a secondary actor: the system timer that starts UC-41 and UC-42.
 
 | Code | Use case | Actors | Function | Stories |
 |---|---|---|---|---|
@@ -56,7 +56,7 @@ Actors. Responsible Lecturer and Lead Lecturer specialize Lecturer; they are des
 | UC-39 | Answer questions | Student | F4.3 | US-4.3 |
 | UC-40 | Submit attempt | Student | F4.4 | US-4.4 |
 | UC-41 | Submit overdue attempt | Scheduler (time) | F4.4 | US-4.4 |
-| UC-42 | Grade attempt automatically | none (included by UC-40 and UC-41) | F5.1 | US-5.1 |
+| UC-42 | Grade attempt automatically | Scheduler | F5.1 | US-5.1 |
 | UC-43 | Cancel assessment | Responsible Lecturer | none of its own | none (feature 006, story 6) |
 | UC-44 | Retire question version | Lecturer with the manage permission | F3.3 | none; Sprint 3 |
 | UC-45 | Archive question | Lecturer with the author permission | F3.2 | none; Sprint 3 |
@@ -270,7 +270,7 @@ One table per use case, in the format of version 1: goal, actors, trigger, preco
 | UC-42 | Grade attempt automatically (F5.1) |
 |---|---|
 | Goal | Give every finalized attempt a result without any action by a lecturer. |
-| Actors | None; the use case is included by UC-40 and UC-41. |
+| Actors | Scheduler |
 | Trigger | An attempt is finalized as submitted or submitted automatically. |
 | Preconditions | The attempt is finalized, is not cancelled and has no result. |
 | Postconditions | One result exists for the attempt within 60 seconds of its finalization: version 1, state graded, produced by the system, with one mark per question and a total equal to their sum. It is not published and the student does not see it. It can never be changed or deleted. |
