@@ -123,6 +123,40 @@ describe('UsersService', () => {
       await expect(users.findByStudentCode(code)).resolves.toMatchObject({ id: lecturer.id });
     });
 
+    it('refuses an Admin who does not hold the Student role and stores nothing', async () => {
+      const admin = await createUser(prisma, { roles: ['ADMIN'] });
+      const other = await createUser(prisma, { roles: ['ADMIN'] });
+      const code = unique('S');
+      await expect(
+        prisma.transaction((tx) => users.findOrCreateStudent(code, 'Name', other.email, admin, tx)),
+      ).rejects.toMatchObject({ code: 'admin_account' });
+      await expect(users.getActiveRoles(other.id)).resolves.toEqual(['ADMIN']);
+      await expect(users.findByStudentCode(code)).resolves.toBeNull();
+    });
+
+    it('accepts an Admin to whom an Admin granted the Student role', async () => {
+      const admin = await createUser(prisma, { roles: ['ADMIN'] });
+      const code = unique('S');
+      const both = await createUser(prisma, {
+        roles: ['ADMIN', 'STUDENT'],
+        studentCode: code,
+        grantedBy: admin.id,
+      });
+      await expect(
+        users.findOrCreateStudent(code, 'Name', both.email, admin),
+      ).resolves.toMatchObject({ user: { id: both.id }, created: false });
+    });
+
+    it('accepts an account whose Admin role was revoked', async () => {
+      const admin = await createUser(prisma, { roles: ['ADMIN'] });
+      const former = await createUser(prisma, { roles: ['ADMIN'] });
+      await users.revokeRole(former.id, 'ADMIN', admin);
+      await expect(
+        users.findOrCreateStudent(unique('S'), 'Name', former.email, admin),
+      ).resolves.toMatchObject({ user: { id: former.id }, created: false });
+      await expect(users.getActiveRoles(former.id)).resolves.toEqual(['STUDENT']);
+    });
+
     it('refuses an e-mail that belongs to another student code', async () => {
       const admin = await createUser(prisma, { roles: ['ADMIN'] });
       const email = `${unique('other')}@example.test`;

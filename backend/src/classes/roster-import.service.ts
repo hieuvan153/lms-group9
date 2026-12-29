@@ -11,6 +11,7 @@ import {
   type ImportDetail,
   type ImportSummary,
   type RosterRow,
+  isAccountRefusal,
   ROSTER_REASON_MESSAGES,
 } from './roster-row.js';
 import {
@@ -149,8 +150,8 @@ export class RosterImportService {
 
   private refusedDetail(row: RosterRow, error: unknown, requestId: string | undefined) {
     if (error instanceof RefusedRow) return summarize(row, error.result);
-    if (error instanceof ApiError && error.code === 'student_role_revoked') {
-      return summarize(row, { outcome: 'rejected', reason: 'student_role_revoked' });
+    if (error instanceof ApiError && isAccountRefusal(error.code)) {
+      return summarize(row, { outcome: 'rejected', reason: error.code });
     }
     const rule = ruleIdOf(error);
     if (rule === 'membership_exclusive') {
