@@ -20,6 +20,7 @@ Decisions:
 - 13 Nov 2026: a draft class is listed only for an Admin; students and lecturers do not see it in "My classes".
 - 13 Nov 2026: an Admin does not open the materials of a class; the Admin role opens the administration pages only (see also BR12).
 - 19 Nov 2026: at least one active Admin always remains. The last active Admin cannot be suspended and cannot lose the Admin role, also when two Admins act on each other at the same time.
+- 29 Dec 2026: a roster import never gives the Student role to an account that holds the Admin role; the row is rejected. An Admin who also studies gets the Student role from an Admin on the Accounts page first.
 
 ### BR2 Enrollment
 

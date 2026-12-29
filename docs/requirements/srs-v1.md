@@ -407,7 +407,7 @@ One table per use case: goal, actors, trigger, preconditions, postconditions, th
 **US-1.4 Import roster.** BR2, F1.4.
 - Admin, or the responsible lecturer when roster management has been delegated, uploads an .xlsx file with a header row and the columns student code, full name, email.
 - For each row: if no account has that student code, the system creates one with the Student role and the given email; then it creates an active enrollment in the class.
-- A row is rejected, with the reason shown, when the code or email is missing or badly formed, the email belongs to a different student code, the student code already has an account with a different email, or the user currently teaches the class. A student already enrolled is skipped and reported.
+- A row is rejected, with the reason shown, when the code or email is missing or badly formed, the email belongs to a different student code, the student code already has an account with a different email, the account is an Admin account without the Student role (decided 29 Dec 2026), or the user currently teaches the class. A student already enrolled is skipped and reported.
 - Valid rows are imported even if other rows fail. The result shows how many were enrolled, created, skipped and rejected, with the row numbers.
 
 **US-1.5 Enrollment status.** ER3, BR2.
