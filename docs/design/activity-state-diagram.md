@@ -17,7 +17,7 @@ Thêm ngày 2026-12-01 cho phạm vi Sprint 3: bốn state machine diagram mới
 - State machine diagram: mỗi hình bo tròn là một trạng thái của một đối tượng; nhãn trên mũi tên là sự kiện gây chuyển trạng thái, điều kiện đi kèm ghi trong ngoặc vuông
 - Ghi chú (hình tờ giấy gấp góc) ghi luật áp dụng cho trạng thái hoặc bước đó, kèm mã BR và mã F
 - Từ Activity 3, ghi chú cạnh một nhánh từ chối liệt kê mã luật (rule id) mà API trả trong câu trả lời 409. Phần lớn là tên trigger hoặc ràng buộc của CSDL; vài mã do service tự kiểm, ví dụ `attempt_conflict_of_interest`, `exam_window_locked`
-- Activity 5 có swimlane Timer jobs: hai job chạy định kỳ trong tiến trình API, không phải người dùng
+- Mỗi activity diagram chỉ có một swimlane System cho cả client, API và CSDL. Ở Activity 5, hai job chạy định kỳ cũng nằm trong System vì chúng chạy trong tiến trình API (từ 2026-12-29; trước đó có swimlane Timer jobs riêng)
 - Từ State 7 (bản ngày 2026-12-01), nhãn trên mũi tên ghi thêm mã use case của SRS v3 trong ngoặc tròn, và người thực hiện ghi trong ngoặc vuông cùng với điều kiện
 
 ## Mười sáu sơ đồ
@@ -85,7 +85,7 @@ Công bố đóng băng bộ câu hỏi và ghi thông báo cho sinh viên đang
 
 ![Activity 5 Làm bài và chấm điểm](images/activity-5-lam-bai-va-cham-diem.svg)
 
-Ba swimlane: Student; System, gồm API và CSDL; Timer jobs, hai job chạy định kỳ trong tiến trình API (`AutoSubmitJob` mỗi 30 giây, `GradingJob` mỗi 10 giây, theo `AUTO_SUBMIT_INTERVAL_MS` và `GRADING_INTERVAL_MS`). Các bước của Student là các trang của pull request #32 (`MyAssessmentsPage`, `AssessmentRulesDialog`, `AttemptPage`, `SaveStatus`, `SubmitDialog`, `AttemptConfirmation`), đang review và chưa có trên nhánh này.
+Hai swimlane: Student và System. Bên phải của System là hai job chạy định kỳ trong tiến trình API (`AutoSubmitJob` mỗi 30 giây, `GradingJob` mỗi 10 giây, theo `AUTO_SUBMIT_INTERVAL_MS` và `GRADING_INTERVAL_MS`). Các bước của Student là các trang `MyAssessmentsPage`, `AssessmentRulesDialog`, `AttemptPage`, `SaveStatus`, `SubmitDialog`, `AttemptConfirmation`.
 
 Khi sinh viên bấm Start, System trả lại lượt đang làm nếu có (cùng lượt, cùng deadline). Nếu không có, CSDL kiểm các luật bắt đầu (trong giờ mở, còn lượt, ghi danh và lớp còn hoạt động, đề còn công bố, đáp án chưa mở; service kiểm thêm xung đột quyền ngân hàng câu hỏi của BR17), rồi tạo lượt mới; giờ bắt đầu và deadline do CSDL đặt theo giờ máy chủ. Nút Resume của PR #32 mở thẳng trang của lượt đang làm, cũng ra cùng lượt đó.
 

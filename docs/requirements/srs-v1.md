@@ -30,6 +30,8 @@ Use Case Diagram 1 shows the use cases of this version. Each use case name is on
 
 ![Use Case 1: administration, classes and learning content](../design/images/use-case-1-quan-tri-lop-hoc-va-hoc-lieu.svg)
 
+Note of 29 Dec 2026: UC-1, UC-2 and UC-20 are no longer drawn on the diagram, because signing in is a precondition of the other use cases. Their codes, specifications and requirements stay as they are.
+
 Actors. User is the general actor that Student, Lecturer and Admin specialize; it carries the use cases open to all three. Responsible Lecturer specializes Lecturer: it is the lecturer who is responsible for one class. The Microsoft identity platform is a secondary actor of UC-1. "Responsible Lecturer when roster management is delegated" means that the use case is open to that actor only after UC-13.
 
 | Code | Use case | Actors | Function | Stories |

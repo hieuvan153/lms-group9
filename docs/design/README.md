@@ -6,7 +6,7 @@ Version 1 of the design (Sprint 1), updated on 12 Nov 2026 for the decided busin
 
 | Document | Content |
 |---|---|
-| [use-case.md](use-case.md) | 3 use case diagrams by business process (BP1–BP7) |
+| [use-case.md](use-case.md) | 4 use case diagrams: an overview of 30 use cases and 3 detailed diagrams by business process (BP1–BP7) |
 | [activity-state-diagram.md](activity-state-diagram.md) | 2 activity diagrams and 3 state diagrams for the Sprint 1 scope; 3 activity diagrams (write and review a question; prepare, approve and publish an assessment; take and grade an exam) and 4 state diagrams (question version, assessment, approval request, attempt) for the Sprint 2 scope |
 | [ui-sketch.md](ui-sketch.md) | 6 low-fidelity sketches of the Sprint 1 screens |
 | [prototype/](prototype/README.md) | Clickable prototype of the exam screens (Sprint 2, task 2.4) and the script for the test with two students |
