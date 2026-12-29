@@ -219,7 +219,7 @@ An exception cannot be changed or deleted. In a closed class only a cancellation
 
 ### 3.9 Roster (only when delegated)
 
-When the Admin has ticked "Responsible lecturer may manage this roster", the class has a tab "Roster". "Import from Excel" takes an `.xlsx` file of at most 5 MB. Row 1 holds the headings "Student code", "Full name" and "E-mail", in this order; each next row is one student. The summary shows "Enrolled", "Accounts created", "Skipped" and "Rejected" with the reason of each rejected row. Fix the rows and import the file again.
+When the Admin has ticked "Responsible lecturer may manage this roster", the class has a tab "Roster". "Import from Excel" takes an `.xlsx` file of at most 5 MB. Row 1 holds the headings "Student code", "Full name" and "E-mail", in this order; each next row is one student. The summary shows "Enrolled", "Accounts created", "Skipped" and "Rejected" with the reason of each rejected row. Fix the rows and import the file again. A row with the e-mail of an Admin account is rejected until an Admin gives that account the Student role.
 
 ### 3.10 Lead lecturer: approve an exam
 

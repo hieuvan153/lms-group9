@@ -251,6 +251,36 @@ describe('roster import (US-1.4)', () => {
     ).toBe(0);
   });
 
+  it('rejects the row of an Admin account sent by a delegated lecturer and imports the others', async () => {
+    const { classroom, responsible } = await scenario();
+    await admin
+      .put(`/api/classes/${classroom.id}/roster-delegation`, { allowed: true })
+      .expect(200);
+    const lecturer = await loginAs(app, responsible.email, PASSWORD);
+    const otherAdmin = await createUser(prisma, { roles: ['ADMIN'] });
+    const adminCode = studentCode();
+
+    const response = await upload(
+      lecturer,
+      classroom.id,
+      await buildRoster([
+        [adminCode, 'Some Admin', otherAdmin.email],
+        [studentCode(), 'New Student', email()],
+      ]),
+    ).expect(200);
+
+    expect(response.body.data).toMatchObject({
+      enrolled: 1,
+      created: 1,
+      rejected: 1,
+      details: [{ row: 2, outcome: 'rejected', reason: 'admin_account' }],
+    });
+    const roles = await prisma.user_roles.findMany({ where: { user_id: otherAdmin.id } });
+    expect(roles.map((row) => row.role_code)).toEqual(['ADMIN']);
+    expect(await prisma.student_profiles.count({ where: { student_code: adminCode } })).toBe(0);
+    expect(await prisma.enrollments.count({ where: { student_id: otherAdmin.id } })).toBe(0);
+  });
+
   it('imports into a draft class', async () => {
     const draft = await createClass(prisma, { createdBy: adminId });
     const response = await upload(

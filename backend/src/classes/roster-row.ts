@@ -10,12 +10,16 @@ export type RosterValidationReason =
   | 'email_mismatch';
 
 type SkippedReason = 'already_enrolled' | 'enrollment_not_active';
+/** Reasons with which `findOrCreateStudent` refuses an account. */
+const ACCOUNT_REFUSALS = ['student_role_revoked', 'admin_account'] as const;
+type AccountRefusal = (typeof ACCOUNT_REFUSALS)[number];
+
+export function isAccountRefusal(code: string): code is AccountRefusal {
+  return ACCOUNT_REFUSALS.some((refusal) => refusal === code);
+}
+
 type RejectedReason =
-  | RosterValidationReason
-  | 'teaches_class'
-  | 'class_closed'
-  | 'student_role_revoked'
-  | 'could_not_import';
+  RosterValidationReason | 'teaches_class' | 'class_closed' | AccountRefusal | 'could_not_import';
 
 export interface RosterRow {
   row: number;
@@ -60,6 +64,7 @@ export const ROSTER_REASON_MESSAGES: Record<SkippedReason | RejectedReason, stri
   class_closed: 'The class closed during import; this row was not imported.',
   student_role_revoked:
     'The Student role of this account was revoked; an Admin must grant it again.',
+  admin_account: 'This is an Admin account; an Admin must grant it the Student role first.',
   could_not_import: 'The row could not be imported.',
   already_enrolled: 'The student is already enrolled.',
   enrollment_not_active: 'The existing enrollment was not reactivated.',

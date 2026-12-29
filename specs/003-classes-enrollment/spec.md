@@ -151,6 +151,7 @@ An Admin, or the delegated responsible lecturer, suspends, withdraws, reactivate
 - A row whose student code already has an account, with a different e-mail in the file: the row is rejected with the reason "e-mail differs from the account of this student code". (Decided 13 Nov 2026)
 - A row whose e-mail belongs to an existing account without a student code (for example a lecturer who does not teach this class): that account gets the Student role and the student code of the row, and is enrolled.
 - A row whose account had its Student role revoked by an Admin: rejected with the reason "the Student role of this account was revoked"; the import does not grant the role again. (Decided 20 Nov 2026)
+- A row whose account holds the Admin role but not the Student role: rejected with the reason "this is an Admin account"; an Admin grants the Student role on the Accounts page first. This also stops a delegated lecturer from giving an Admin a role with a file. (Decided 29 Dec 2026; BR1)
 - A row whose student code has no account and whose full name is empty: rejected, because an account cannot be created without a name.
 - Completely empty rows in the file, and columns after the third: ignored.
 - A roster with a header only: accepted; the summary shows zeros.
@@ -194,7 +195,7 @@ An Admin, or the delegated responsible lecturer, suspends, withdraws, reactivate
 
 - **FR-015**: An Admin, and the responsible lecturer of the class while roster management is delegated, MUST be able to upload a roster as an .xlsx file with a header row and the columns student code, full name, e-mail; nobody else may. (US-1.4; UC-11; BR2)
 - **FR-016**: For each valid row the system MUST create an account with the Student role and the given e-mail when no account has that student code, and then an active enrollment in the class with a first history row. (US-1.4; UC-11 steps 4, 5)
-- **FR-017**: A row MUST be rejected, with its row number and reason, when the student code or e-mail is missing or badly formed, when the e-mail belongs to a different student code, when the student code already has an account with a different e-mail, or when the person currently teaches the class. A rejected row changes nothing. (US-1.4; UC-11 3a)
+- **FR-017**: A row MUST be rejected, with its row number and reason, when the student code or e-mail is missing or badly formed, when the e-mail belongs to a different student code, when the student code already has an account with a different e-mail, when the account holds the Admin role without the Student role (decided 29 Dec 2026), or when the person currently teaches the class. A rejected row changes nothing. (US-1.4; UC-11 3a)
 - **FR-018**: A row whose student already has an enrollment in the class MUST be skipped and reported: as "already enrolled" when it is active, otherwise with its current status and without reactivating it. (US-1.4; UC-11 5a; SRS assumption 1)
 - **FR-019**: Valid rows MUST be imported even when other rows are rejected or skipped. (US-1.4)
 - **FR-020**: The import MUST answer with the numbers of rows enrolled, accounts created, rows skipped and rows rejected, and with the list of skipped and rejected rows (row number of the file, student code, reason). (US-1.4; UI 4 notes 7, 8)
@@ -248,7 +249,7 @@ An Admin, or the delegated responsible lecturer, suspends, withdraws, reactivate
 - **Header row.** The first row of the first worksheet holds, in the first three columns and in this order, the headers "student code", "full name", "email" (capital letters and surrounding spaces do not matter; "e-mail" is also accepted).
 - **Well-formed student code**: 1 to 20 letters and digits without spaces. The SRS gives no format; the test data uses eight digits.
 - **Existing student code with another e-mail.** The student code identifies the student. When the code has an account and the e-mail of the file differs from the e-mail of that account, the row is rejected (decided 13 Nov 2026; FR-017), because a typing error in a code would otherwise enroll another student. The name of the file is not compared, and nothing of the file is written to an existing account.
-- **Account found by e-mail.** When the code has no account but the e-mail belongs to an account without a student code, that account receives the Student role and the code (one person, several roles; BR1, ER1).
+- **Account found by e-mail.** When the code has no account but the e-mail belongs to an account without a student code, that account receives the Student role and the code (one person, several roles; BR1, ER1). An account that holds the Admin role is the exception: the row is rejected (decided 29 Dec 2026).
 - **Full name** is needed only when an account is created.
 - **Roster file size** is limited to 5 MB (a setting); the SRS gives no limit.
 - **Delegation is personal.** It belongs to the responsible lecturer's assignment and does not pass to a successor.
