@@ -104,6 +104,13 @@ function keyLines(): string[] {
     .map((label) => (label.closest('div, li, p, dd') ?? label).textContent ?? '');
 }
 
+/** The options that carry the visible tag, by the name of their control. */
+function taggedOptions(tag: string): string[] {
+  return screen
+    .getAllByText(tag)
+    .map((node) => node.closest('li')?.querySelector('label')?.textContent ?? '');
+}
+
 describe('ResultItemList', () => {
   describe('lecturer mode', () => {
     it('AC-009-US1-06 prints the questions and the options in the order of the arrays, numbered', () => {
@@ -135,6 +142,12 @@ describe('ResultItemList', () => {
       expect(screen.getByRole('radio', { name: 'Sprint backlog' })).not.toBeChecked();
     });
 
+    it("labels the chosen option for the lecturer as the student's answer", () => {
+      renderWithProviders(<ResultItemList items={lecturerItems} mode="lecturer" />);
+
+      expect(taggedOptions("Student's answer")).toEqual(['Incremental development', 'False']);
+    });
+
     it('AC-009-US1-06 prints the typed answer and "No answer" when both answer fields are null', () => {
       renderWithProviders(<ResultItemList items={lecturerItems} mode="lecturer" />);
 
@@ -163,6 +176,12 @@ describe('ResultItemList', () => {
   });
 
   describe('student mode', () => {
+    it.each(['responses', 'answers'] as const)('labels the chosen option at level %s', (level) => {
+      renderWithProviders(<ResultItemList items={responsesItems} mode="student" level={level} />);
+
+      expect(taggedOptions('Your answer')).toEqual(['Incremental development', 'False']);
+    });
+
     it("AC-009-US5-01 level responses shows the text, the options and the student's choice, and no key or mark", () => {
       renderWithProviders(
         <ResultItemList items={responsesItems} mode="student" level="responses" />,

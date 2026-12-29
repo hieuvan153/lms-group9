@@ -4,13 +4,15 @@ import { RoleType, signOut, useSession } from '../shared/api/session';
 import { useClass } from '../features/classes/api';
 import { NotificationBell } from '../features/notifications/NotificationBell';
 import { headerBreadcrumb } from './header-breadcrumb';
-import { useRoleView } from './role-view';
+import { SYSTEM_ROLE_LABELS } from '../shared/ui/format';
+import { roleViewOptions, useRoleView } from './role-view';
 
 export const AppLayout: React.FC = () => {
   const { data: user } = useSession();
   const navigate = useNavigate();
   const roles = user?.roles ?? ['LECTURER', 'STUDENT', 'ADMIN'];
   const [roleView, setRoleView] = useRoleView(roles);
+  const viewOptions = roleViewOptions(user?.roles ?? []);
   const location = useLocation();
 
   const classMatch = useMatch('/classes/:classId/*');
@@ -454,8 +456,8 @@ export const AppLayout: React.FC = () => {
             {/* Notification Bell (feature 011, T012) */}
             <NotificationBell />
 
-            {/* View as Dropdown */}
-            {roleView && (
+            {/* View as: only for a user with several roles (AC-002-US4-07) */}
+            {roleView && viewOptions.length > 1 && (
               <div className="relative inline-block">
                 <select
                   aria-label="View as"
@@ -463,9 +465,9 @@ export const AppLayout: React.FC = () => {
                   onChange={(e) => handleRoleChange(e.target.value as RoleType)}
                   className="appearance-none bg-white border border-gray-200 rounded-xl px-3 py-1.5 pr-8 text-xs font-medium text-gray-700 shadow-xs cursor-pointer hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#79152E]/15"
                 >
-                  <option value="ADMIN">View as Admin</option>
-                  <option value="LECTURER">View as Lecturer</option>
-                  <option value="STUDENT">View as Student</option>
+                  {viewOptions.map((role) => (
+                    <option key={role} value={role}>{`View as ${SYSTEM_ROLE_LABELS[role]}`}</option>
+                  ))}
                 </select>
                 <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-gray-500 text-xs">
                   ▾

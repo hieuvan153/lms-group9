@@ -27,7 +27,7 @@ Hệ thống là client–server với ba layer logic (presentation, application
 
 ![Architecture 1 Thành phần](images/architecture-1-thanh-phan.svg)
 
-Web client (React) gọi Reverse proxy (Caddy) qua HTTPS; proxy chuyển các request `/api` tới API (NestJS) qua interface REST/JSON API. API dùng interface SQL của Database (PostgreSQL), File I/O của File storage và OpenID Connect của Microsoft identity platform để đăng nhập. Bên trong API là chín module theo nghiệp vụ, Scheduler chạy job tự nộp bài và `prisma` là lớp truy cập cơ sở dữ liệu.
+Web client (React) gọi Reverse proxy (Caddy) qua HTTPS; proxy chuyển các request `/api` tới API (NestJS) qua interface REST/JSON API. API dùng interface SQL của Database (PostgreSQL), File I/O của File storage và OpenID Connect của Microsoft identity platform để đăng nhập. Bên trong API là chín module theo nghiệp vụ, Scheduler chạy ba job theo giờ (tự nộp bài của `attempts`, chấm bài của `results`, nhắc hạn của `notifications`) và `prisma` là lớp truy cập cơ sở dữ liệu.
 
 ## 2 Triển khai
 
@@ -39,4 +39,4 @@ Có ba node: máy người dùng chạy trình duyệt, một máy server (lapto
 
 ![Architecture 3 Gói](images/architecture-3-goi.svg)
 
-Bên phải là API: các module nghiệp vụ (feature modules) chỉ phụ thuộc theo một chiều `results` → `attempts` → `assessments` → `classes`, `materials` → `classes`, và cùng gọi `notifications`. Mọi module nghiệp vụ được dùng `auth`, `policy` và `prisma`; `auth` và `policy` chỉ dùng `prisma`, nên không có vòng phụ thuộc. Bên trái là thư mục của Web client, chia theo đúng tên module của API: `app` dùng `features`, `features` dùng `shared/ui` và `shared/api`, và chỉ `shared/api` gọi REST/JSON API.
+Bên phải là API: các module nghiệp vụ (feature modules) không import lẫn nhau, trừ `materials`, `assessments`, `attempts` và `results` cùng gọi `notifications`. Khi cần dữ liệu của module khác, module đọc qua `prisma`. Mọi module nghiệp vụ được dùng `auth`, `policy` và `prisma`; `auth` và `policy` chỉ dùng `prisma`, nên không có vòng phụ thuộc. Bên trái là thư mục của Web client, chia theo đúng tên module của API: `app` dùng `features`, `features` dùng `shared/ui` và `shared/api`, và chỉ `shared/api` gọi REST/JSON API.

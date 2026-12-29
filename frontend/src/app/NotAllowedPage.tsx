@@ -11,7 +11,7 @@ export const NotAllowedPage: React.FC = () => {
       </div>
       <h1 className="text-xl font-extrabold text-gray-900 mb-2">Access Denied (403)</h1>
       <p className="text-xs text-gray-600 mb-6 leading-relaxed">
-        You do not have permission to view or manage this resource. Class rosters and administration functions are restricted to authorized instructors and administrators.
+        You do not have permission to open this page. If you think this is a mistake, contact your lecturer or an administrator.
       </p>
       <button
         type="button"

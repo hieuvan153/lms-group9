@@ -19,6 +19,8 @@ export const ImportSummaryPanel: React.FC<ImportSummaryPanelProps> = ({
     return null;
   }
 
+  const hasEnrolled = !errorMessage && (summary?.enrolled ?? 0) > 0;
+
   // Segment widths for the progress bar
   const total = summary?.totalRows ?? (summary ? summary.enrolled + summary.skipped + summary.rejected : 0);
   const enrolledPct = total > 0 ? ((summary?.enrolled ?? 0) / total) * 100 : 0;
@@ -56,9 +58,11 @@ export const ImportSummaryPanel: React.FC<ImportSummaryPanelProps> = ({
             <div className="w-7 h-7 rounded-full bg-[#FAEDEF] border-2 border-white -ml-2.5 flex items-center justify-center text-xs shadow-xs">
               👩🏻
             </div>
-            <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#009D57] text-white flex items-center justify-center text-[9px] font-bold">
-              ✓
-            </div>
+            {hasEnrolled && (
+              <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#009D57] text-white flex items-center justify-center text-[9px] font-bold">
+                ✓
+              </div>
+            )}
           </div>
 
           <button

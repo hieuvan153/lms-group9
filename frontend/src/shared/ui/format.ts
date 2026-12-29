@@ -62,3 +62,12 @@ export function getErrorMessage(error: unknown, fallback = 'Operation failed.'):
   return fallback;
 }
 
+const NOON = 12;
+const EVENING = 18;
+
+/** The greeting for the time of day on the user's own clock. */
+export function greetingFor(time: Date): string {
+  const hour = time.getHours();
+  if (hour < NOON) return 'Good morning';
+  return hour < EVENING ? 'Good afternoon' : 'Good evening';
+}

@@ -29,7 +29,7 @@ The roles follow the plan Sheet. Hoàng Bảo Long has been the Product Owner si
 
 - All 12 features of [`specs/`](../../specs/README.md) are merged into `main`.
 - The [acceptance checklist](../testing/acceptance-checklist-sprint-3.md) has 247 lines: 245 Pass, 0 Fail, 0 Blocked and 2 open. It was run on `main` at `4035cbd`.
-- With pull requests #63, #64 and #65 the whole API suite has 81 suites with 917 tests passed and no todo (CI of 23 Dec). The backend has 712 unit tests and the frontend has 619.
+- With pull requests #63, #64 and #65 the whole API suite has 81 suites with 917 tests passed and no todo (CI of 23 Dec). The backend has 712 unit tests and the frontend has 619 (635 after the fixes of 29 Dec).
 - The plan Sheet shows 175 of 184 story points done.
 
 **Still open.**
@@ -340,9 +340,9 @@ No critical or high bug is recorded in the system test reports.
 
 | Bug | Severity | Short description | State |
 |---|---|---|---|
-| B1 | Low | A user with one role still sees the "View as" menu | Reported in Sprint 1; no fix recorded. The menu in the code still offers all three roles |
-| B2 | Low | Students see "Classes you teach or support" on "My classes" | The Sprint 2 report says "not seen again"; the text is still in the code |
-| B3 | Low | The "Not allowed" page talks about class rosters | Same as B2 |
+| B1 | Low | A user with one role still sees the "View as" menu | Fixed on 29 Dec: the menu offers only the roles held and is hidden for one role |
+| B2 | Low | Students see "Classes you teach or support" on "My classes" | Fixed on 29 Dec |
+| B3 | Low | The "Not allowed" page talks about class rosters | Fixed on 29 Dec, with the breadcrumb |
 | B4 | Low | A browser test used a selector that was too broad | Fixed, retest on 1 Dec |
 | B5 | Low | One frontend test failed in full runs | Not reproduced, no change |
 | B6 | Low | Some concurrency tests depend on timing under load | **Open** |
@@ -350,7 +350,7 @@ No critical or high bug is recorded in the system test reports.
 | B8 | None | Seed data reported as wrong | Withdrawn on 16 Dec; the data was correct |
 | B9 | Medium | A test changed seed enrollments, so another test failed in some orders | Fixed by #64 |
 
-B1 to B3 were checked for this report by reading the code, not by running it.
+B1 to B3 have automated client tests since the fix.
 
 Other problems found outside this list:
 
@@ -418,7 +418,7 @@ Problems that the risk list did not foresee were about integration: code merged 
 
 - Run the load test on the release and measure 150 to 200 users.
 - Add browser journeys for classes, materials and accounts.
-- Fix B1 to B3 and look at B6.
+- Look at B6.
 - For more load, move the database and files to separate infrastructure ([architecture](../architecture/architecture.md), section 1).
 - Items marked "Later" or excluded, such as integrity monitoring, essay questions, AI help and e-mail.
 

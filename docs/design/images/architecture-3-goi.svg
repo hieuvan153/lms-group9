@@ -103,20 +103,12 @@
 <path d="M650.9 464.9L660 469L650.9 473.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
 <text x="610" y="444" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">REST/JSON API</text>
 <text x="610" y="457" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#57534e">over HTTPS</text>
-<polyline points="1038,195 994,195" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
-<path d="M1003.1 199.1L994 195L1003.1 190.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
-<polyline points="1202,195 1158,195" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
-<path d="M1167.1 199.1L1158 195L1167.1 190.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
-<polyline points="1366,195 1322,195" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
-<path d="M1331.1 199.1L1322 195L1331.1 190.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
 <polyline points="1098,218 1098,292" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
 <path d="M1102.1 282.9L1098 292L1093.9 282.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
 <polyline points="1262,218 1262,292" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
 <path d="M1266.1 282.9L1262 292L1257.9 282.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
 <polyline points="1426,218 1426,292" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
 <path d="M1430.1 282.9L1426 292L1421.9 282.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
-<polyline points="806,292 900,218" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
-<path d="M890.3 220.4L900 218L895.3 226.9" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
 <polyline points="830,315 874,315" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>
 <path d="M864.9 310.9L874 315L864.9 319.1" fill="none" stroke="#57534e" stroke-width="1.25" stroke-linejoin="round"/>
 <polyline points="852,360 852,416" fill="none" stroke="#57534e" stroke-width="1.25" stroke-dasharray="6 4"/>

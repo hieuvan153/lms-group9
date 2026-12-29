@@ -103,7 +103,7 @@ Lớp mới tạo ở trạng thái Draft. Admin kích hoạt khi lớp có đú
 
 ![State 2 Ghi danh](images/state-2-ghi-danh.svg)
 
-Ghi danh được tạo ở trạng thái Active khi nhập danh sách lớp hoặc ghi danh tay. Từ Active có thể chuyển sang Suspended, Withdrawn hoặc Completed; Suspended và Withdrawn quay lại Active được bằng thao tác tay (nhập lại danh sách lớp không tự kích hoạt lại, đây là giả định số 1 của SRS v1, chưa được nhóm chốt). Sinh viên Suspended hoặc Withdrawn mất quyền xem nội dung của lớp nhưng vẫn xem được kết quả đã công bố của mình. Không chuyển được về Active khi người đó đang dạy lớp.
+Ghi danh được tạo ở trạng thái Active khi nhập danh sách lớp hoặc ghi danh tay. Theo BR2, ghi danh đổi được từ trạng thái bất kỳ sang trạng thái bất kỳ khác, luôn kèm lý do, nên không có trạng thái cuối; hình chỉ vẽ các chuyển đổi thường gặp. Suspended, Withdrawn và Completed quay lại Active được bằng thao tác tay (nhập lại danh sách lớp không tự kích hoạt lại, đây là giả định số 1 của SRS v1, chưa được nhóm chốt). Sinh viên Suspended hoặc Withdrawn mất quyền xem nội dung của lớp nhưng vẫn xem được kết quả đã công bố của mình. Không chuyển được về Active khi người đó đang dạy lớp.
 
 ## State 3 Công bố học liệu
 
