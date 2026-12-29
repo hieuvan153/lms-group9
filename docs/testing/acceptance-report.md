@@ -2,7 +2,7 @@
 
 Plan task 4.2, Online Learning & Assessment System (LMS), Group 9. Prepared on 23 Dec 2026 by the Tech Lead and the Tester.
 
-**State: PO walkthrough completed on 29 Dec 2026; awaiting Tech Lead and Tester sign-off.** The Product Owner (Hoàng Bảo Long, standing in for the client per [Definition of Done](../process/definition-of-done.md), "Sprint events") ran all 40 user stories locally on a fresh seed on 29 Dec 2026 (including backup & restore of `20261229-145551`). All 40 stories are marked **A**. Section 4 records the conditions while open PRs (#69, #71) and remaining pre-demo checks are finalized; Tech Lead and Tester review and co-sign in section 5.
+**State: accepted with the conditions of section 4; signed by the Product Owner, the Tech Lead and the Tester on 29 Dec 2026.** The Product Owner (Hoàng Bảo Long, standing in for the client per [Definition of Done](../process/definition-of-done.md), "Sprint events") ran all 40 user stories locally on a fresh seed on 29 Dec 2026 (including backup & restore of `20261229-145551`). All 40 stories are marked **A**. Section 4 records the conditions while open PRs (#69, #71) and remaining pre-demo checks are finalized; the Tech Lead and the Tester co-signed in section 5.
 
 ## 1. What is accepted
 
@@ -131,5 +131,5 @@ Decision (mark one): accepted ☐  accepted with the conditions of section 4 ☑
 | Role | Name | Date | Signature |
 |---|---|---|---|
 | Client, or the Product Owner for the client | Hoàng Bảo Long | 29 Dec 2026 | Hoàng Bảo Long |
-| Tech Lead / Project Manager | | | |
-| Tester | | | |
+| Tech Lead / Project Manager | Nguyễn Lê Hiểu Văn | 29 Dec 2026 | Nguyễn Lê Hiểu Văn |
+| Tester | Dovydas Gelmanas | 29 Dec 2026 | Dovydas Gelmanas |
