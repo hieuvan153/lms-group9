@@ -2,19 +2,21 @@
 
 Vẽ ngày 2026-11-11 từ mục 6 Business Rules và mục 7 System Functions của Doc Business Description. Nhóm chưa duyệt. Đây là bước đầu của thứ tự thiết kế use case, class diagram, sequence diagram rồi ERD (Quyết định).
 
-Bản để sửa bằng draw.io, mỗi sơ đồ một trang: [use-case.drawio](drawio/use-case.drawio). Mỗi sơ đồ có bản PNG cùng tên. Chữ trên hình viết bằng tiếng Anh.
+Bản để sửa bằng draw.io, mỗi sơ đồ một trang: [use-case.drawio](drawio/use-case.drawio). Mỗi sơ đồ có bản SVG trong `images/`. Chữ trên hình viết bằng tiếng Anh.
 
 Sơ đồ 1 và 2 được vẽ lại ngày 2026-11-12 theo Quyết định. Cùng ngày, cả ba sơ đồ được chỉnh lần nữa cho đúng quy tắc trong slide bài 10 của môn học (Requirement modeling with scenarios and use cases): xem #Chỉnh theo slide ngày 2026-11-12.
 
 ## Cách đọc
 
 - Actor: Student, Lecturer, Admin. Responsible Lecturer (giảng viên phụ trách một lớp) và Lead Lecturer (trưởng nhóm chuyên môn) là Lecturer có thêm quyền trong một phạm vi, nên có mũi tên tổng quát hóa tới Lecturer; đây không phải role thứ tư hay thứ năm
-- User (chữ nghiêng) là actor trừu tượng mà Student, Lecturer và Admin kế thừa; nó giữ các use case chung về thông báo ở sơ đồ 3
-- Scheduler là actor phụ: job tự nộp bài khi hết giờ và job chấm bài (sơ đồ 2) và job nhắc hạn nộp (sơ đồ 3, từ 2026-12-01)
+- User (chữ nghiêng) là actor trừu tượng mà Student, Lecturer và Admin kế thừa; nó giữ các use case chung (Sign in, Sign out, xem thông báo) để các đường nối không cắt nhau
+- Microsoft identity platform là actor phụ của use case Sign in: sinh viên và giảng viên xác thực ở đó bằng tài khoản Microsoft của trường (OpenID Connect)
+- Scheduler là actor chính không phải người: nó là mốc thời gian từ bên ngoài, khởi động job tự nộp bài khi hết giờ và job chấm bài (sơ đồ 2), job nhắc hạn nộp (sơ đồ 3, từ 2026-12-01). Theo slide bài 10 trang 30 và 32, actor khởi động use case là actor chính. Phần việc của các job nằm trong hệ thống, nên Activity 5 vẽ chúng ở swimlane System
+- Khi hai actor cùng nối vào một use case thì mỗi actor tự khởi động được use case đó. Chỗ nào cả ba role dùng chung thì vẽ qua User (slide trang 33). Các cặp còn lại (ví dụ Admin và Lecturer ở Grant bank permission) nối thẳng, vì thêm một actor trừu tượng cho mỗi cặp sẽ làm hình rối hơn. Riêng Sign in có Microsoft identity platform là actor phụ, do hệ thống gọi tới
 - Tên use case là một động từ kèm một cụm danh từ; mã F ghi dưới tên trỏ tới chức năng ở mục 7 của Doc. Một chức năng F gồm nhiều thao tác thì tách thành nhiều use case mang cùng mã F
 - Elip tím: use case có actor gọi trực tiếp. Elip xanh lá: use case dùng chung, được «include» hoặc «extend» từ ít nhất hai use case khác (Correct score, Notify affected users)
 - Ghi chú (hình tờ giấy gấp góc) ghi điều kiện và bước xử lý bên trong của hệ thống: kiểm tra quyền truy cập, kiểm tra cấu hình đề, điều kiện duyệt đề. Các bước này không vẽ thành use case; chi tiết nằm ở đặc tả use case trong SRS v1
-- Mã UC không ghi trên hình. Bảng đối chiếu tên use case với mã UC nằm ở mục 3.1 của từng bản SRS: UC-1 tới UC-25 trong SRS v1, UC-26 tới UC-45 trong SRS v2, UC-46 tới UC-63 trong SRS v3
+- Mã UC chỉ ghi trên sơ đồ 0; ba sơ đồ chi tiết không ghi. Bảng đối chiếu tên use case với mã UC nằm ở mục 3.1 của từng bản SRS: UC-1 tới UC-25 trong SRS v1, UC-26 tới UC-45 trong SRS v2, UC-46 tới UC-63 trong SRS v3
 
 ## Thay đổi ngày 2026-11-12
 
@@ -86,17 +88,18 @@ Theo câu trả lời phần G của `Questions_Human.md` (ngày 2026-12-05).
 
 Soát lại theo slide bài 10 của môn học và góp ý nhóm nhận được trước buổi thuyết trình. Mã UC trong SRS giữ nguyên; bảng đặc tả chỉ đổi actor của UC-42 thành Scheduler, cho khớp với hình và code.
 
-- **Sơ đồ 0 (mới):** hình tổng quan 30 use case, gộp các thao tác tạo, sửa, xóa, xem của cùng một đối tượng. Bảng đối chiếu với mã UC ở mục "0 Tổng quan"
-- **Sơ đồ 1:** bỏ Sign in (UC-1), Sign out (UC-2), Change local password (UC-20) cùng actor User và Microsoft identity platform, vì hai actor này không còn use case nào trên hình. Đăng nhập là tiền điều kiện của mọi use case, như Take Exam ở slide trang 62 và 63, không phải mục tiêu của người dùng. Slide không thống nhất hoàn toàn: trang 26 của bài 10 và trang 50 của bài 16 vẫn gọi Login là use case. Chức năng F7.1, F7.2, đặc tả và test của đăng nhập giữ nguyên
+- **Sơ đồ 0 (mới):** hình tổng quan 34 use case, gộp các thao tác tạo, sửa, xóa, xem của cùng một đối tượng. Chỉ gộp những mã UC có cùng actor theo bảng ở mục 3.1 của SRS, để hình không cho actor nào quyền họ không có. Bảng đối chiếu với mã UC ở mục "0 Tổng quan"
+- **Sơ đồ 1:** nội dung không đổi, chỉ dời một nhãn {when delegated} lại gần Responsible Lecturer. Sign in, Sign out và Change local password vẫn là use case riêng: slide trang 26 xếp Login, Logout là use case, và đổi mật khẩu là một mục tiêu của người dùng. Hình không vẽ mũi tên «include» từ mọi use case tới Sign in; việc phải đăng nhập (BR22) ghi ở ghi chú của sơ đồ 0
 - **Sơ đồ 2:** Start attempt, Resume attempt, Answer questions và Submit attempt (UC-37 tới UC-40) gộp thành **Take assessment**. Slide trang 57 nêu cách tách một mục tiêu thành từng bước là lời giải sai. Bốn mã UC cũ là các bước của use case này và giữ đặc tả riêng trong SRS v2
 - **Sơ đồ 2:** Grade attempt automatically (UC-42) nối với Scheduler, bỏ hai mũi tên «include» từ việc nộp bài. Trong code, `GradingJob` chấm riêng, mỗi 10 giây một lần; việc nộp bài không gọi chấm
+- **Sơ đồ 3:** mũi tên «include» tới Notify affected users dời từ Correct score (UC-54) sang Regrade after answer-key correction (UC-55), khớp với danh sách ở đặc tả UC-61 trong SRS v3 và với code. «include» không có điều kiện, mà khi điểm được sửa qua phúc khảo thì thông báo do Decide review request gửi, không phải do Correct score
 
 ## Chia 4 sơ đồ
 
 | Sơ đồ | Nghiệp vụ | Nội dung |
 |---|---|---|
-| 0 Tổng quan | BP1 tới BP7 | 30 use case ở mức mục tiêu của từng actor |
-| 1 Quản trị, lớp học và học liệu | BP7, BP1, BP2 | Tài khoản và vai trò, học phần, học kỳ, lớp, phân công, roster, học liệu, audit log, sao lưu và khôi phục |
+| 0 Tổng quan | BP1 tới BP7 | 34 use case ở mức mục tiêu của từng actor |
+| 1 Quản trị, lớp học và học liệu | BP7, BP1, BP2 | Đăng nhập và đăng xuất (Microsoft hoặc mật khẩu riêng), đổi mật khẩu riêng, tài khoản và vai trò, học phần, học kỳ, lớp, phân công, roster, học liệu, audit log, sao lưu và khôi phục |
 | 2 Soạn đề và làm bài | BP3, BP4 | Tạo ngân hàng câu hỏi và cấp quyền, soạn và duyệt câu hỏi, soạn và công bố đề, duyệt đề giữa kỳ và cuối kỳ, khung thi, làm bài, tự nộp, chấm tự động, ngoại lệ |
 | 3 Kết quả và thông báo | BP5, BP6 | Rà kết quả, công bố điểm, mở đáp án, xuất điểm, phúc khảo, chấm lại, tiến độ, thông báo |
 
@@ -108,20 +111,26 @@ Hình này dùng khi trình bày; ba sơ đồ sau là bản chi tiết. Dòng n
 
 | Nghiệp vụ | Use case trên sơ đồ 0 (mã UC được gộp) |
 |---|---|
-| BP1 | Manage classes (13–16); Manage class roster (11, 12); Manage courses and terms (17–19, gồm đề cương học phần của BP2) |
-| BP2 | Manage materials (5–7); Publish materials (8–10); View class content (3, 4) |
-| BP3 | Manage question banks (26, 27); Manage questions (28, 29, 45); Review question versions (30, 44); Prepare assessment (31); Record exam window (32); Approve exam (35); Publish assessment (33, 34, 43) |
+| BP1 | Manage classes (13–16); Manage class roster (11, 12); Manage courses and terms (17–19, gồm đề cương học phần của BP2); View classes and announcements (4, và 63 của BP6) |
+| BP2 | Manage materials (5–7); Publish materials (8–10); View released materials (3) |
+| BP3 | Create question bank (26); Grant bank permission (27); Manage questions (28, 29, 45); Review question versions (30, 44); Prepare assessment (31); Record exam window (32); Approve exam (35); Publish assessment (33, 34, 43) |
 | BP4 | Take assessment (36–40); Submit overdue attempt (41); Record exception (46) |
-| BP5 | Grade attempt (42); View class performance (47, 57); Publish class results (48–50); View own results (51); Request result review (52); Decide review request (53, 54); Regrade assessment (55) |
-| BP6 | View own progress (56); Post announcement (58); View notifications (59, 60, 63); Send deadline reminder (62) |
-| BP7 | Manage accounts and roles (21, 22); View audit log (23); Manage backups (24, 25) |
-| Không vẽ | Sign in (1), Sign out (2), Change local password (20): tiền điều kiện; Notify affected users (61): bước bên trong của hệ thống |
+| BP5 | Grade attempt (42); View class performance (47, 57); Publish class results (48–50); View own results (51); Request result review (52); Decide review request (53, 54); Regrade assessment (54, 55) |
+| BP6 | View own progress (56); Post announcement (58); View notifications (59, 60); Send deadline reminder (62) |
+| BP7 | Sign in and out (1, 2); Change local password (20); Manage accounts and roles (21, 22); View audit log (23); Manage backups (24, 25) |
+| Không vẽ | Notify affected users (61): không có actor nào gọi trực tiếp |
+
+Ba chỗ hình tổng quan khác hình chi tiết:
+
+- **Take assessment** gộp cả View upcoming assessments (UC-36), vì sinh viên mở danh sách đề để vào làm bài. Sơ đồ 2 vẽ UC-36 riêng vì sinh viên cũng xem được lịch thi mà không làm bài
+- **Correct score (UC-54)** nằm trong cả Decide review request và Regrade assessment, đúng với hai mũi tên ở sơ đồ 3: «extend» UC-53 khi yêu cầu được chấp nhận, và được UC-55 «include»
+- **Notify affected users (UC-61)** chỉ vẽ ở sơ đồ 3, nơi năm use case dùng chung nó. Sơ đồ 1 và 2 ghi việc thông báo trong ghi chú (BR20), để không phải nối mũi tên giữa hai sơ đồ
 
 ## 1 Quản trị, lớp học và học liệu
 
 ![Use Case 1 Quản trị, lớp học và học liệu](images/use-case-1-quan-tri-lop-hoc-va-hoc-lieu.svg)
 
-Từ 2026-12-29 sơ đồ 1 có 22 use case. Đây là phạm vi của Sprint 1, cộng ba use case của Sprint 3. Các use case của sơ đồ này nằm trong dải mã UC-3 tới UC-25 và mỗi use case có một bảng đặc tả (mục tiêu, actor, trigger, tiền điều kiện, hậu điều kiện, luồng chính, luồng thay thế, ngoại lệ) trong SRS v1 ở thư mục code, `docs/requirements/srs-v1.md`. Ba use case làm ở Sprint 3 (View audit log UC-23, Back up data UC-24, Restore data UC-25) có đặc tả đầy đủ trong bản nháp SRS v3. Luồng hoạt động và trạng thái của các đối tượng chính: [Activity và State Diagram](activity-state-diagram.md).
+Đây là phạm vi của Sprint 1. Mỗi use case của sơ đồ này có mã UC-1 tới UC-25 và một bảng đặc tả (mục tiêu, actor, trigger, tiền điều kiện, hậu điều kiện, luồng chính, luồng thay thế, ngoại lệ) trong SRS v1 ở thư mục code, `docs/requirements/srs-v1.md`. Ba use case làm ở Sprint 3 (View audit log UC-23, Back up data UC-24, Restore data UC-25) có đặc tả đầy đủ trong bản nháp SRS v3. Luồng hoạt động và trạng thái của các đối tượng chính: [Activity và State Diagram](activity-state-diagram.md).
 
 ## 2 Soạn đề và làm bài
 

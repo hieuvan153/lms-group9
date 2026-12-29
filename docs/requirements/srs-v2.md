@@ -36,7 +36,7 @@ Use Case Diagram 2 shows the use cases of assessment preparation and participati
 
 Note of 29 Dec 2026: the diagram shows UC-37 to UC-40 as one use case, "Take assessment", and draws UC-42 with the actor Scheduler, because grading runs as a timer job and not as part of the submission. The codes stay as they are; in the specifications below only the actor of UC-42 changed.
 
-Actors. Responsible Lecturer and Lead Lecturer specialize Lecturer; they are designations, not roles. "Lecturer of the class" is a lecturer with a current teaching assignment in the class, responsible or supporting. "Lecturer with the author permission" also covers a lecturer with the manage permission, because the levels are cumulative. Scheduler is a secondary actor: the system timer that starts UC-41 and UC-42.
+Actors. Responsible Lecturer and Lead Lecturer specialize Lecturer; they are designations, not roles. "Lecturer of the class" is a lecturer with a current teaching assignment in the class, responsible or supporting. "Lecturer with the author permission" also covers a lecturer with the manage permission, because the levels are cumulative. Scheduler is a primary actor that is not a person: it stands for time and starts UC-41 and UC-42.
 
 | Code | Use case | Actors | Function | Stories |
 |---|---|---|---|---|
