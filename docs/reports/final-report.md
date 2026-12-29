@@ -34,7 +34,7 @@ The roles follow the plan Sheet. Hoàng Bảo Long has been the Product Owner si
 
 **Still open.**
 
-- The client acceptance session has not taken place. Nothing is signed. The [acceptance report](../testing/acceptance-report.md) is prepared for it.
+- The system was accepted with conditions on 29 Dec, on commit `f54c598`. The Product Owner, the Tech Lead and the Tester signed the [acceptance report](../testing/acceptance-report.md); its section 4 lists the conditions.
 - The restore on a second laptop is not done.
 - Sign-in with a real university Microsoft account was never run. Tests use a stub page.
 - The Sprint 3 review and retrospective (task 3.14) are not held.
@@ -378,7 +378,7 @@ The budget was 448 person-hours of capacity and 276 planned hours. The repositor
 | SRS version 3 in Sprint 3 | Accepted early, on 5 Dec |
 | Release candidate and feature freeze on 18 Dec | Not met. Task 3.8 merged on 21 Dec, system test on 22 Dec |
 | Guides in week 16 | Merged on 20 Dec (#60) |
-| Acceptance and presentation in week 16 (21 to 25 Dec) | Acceptance not done on the date of this report. The presentation moved to 31 Dec |
+| Acceptance and presentation in week 16 (21 to 25 Dec) | Accepted with conditions on 29 Dec. The presentation moved to 31 Dec |
 
 ### 8.3 Risks
 
@@ -397,7 +397,7 @@ Problems that the risk list did not foresee were about integration: code merged 
 
 **Before the demo**
 
-- Hold the acceptance session and sign the [acceptance report](../testing/acceptance-report.md).
+- Close the conditions in section 4 of the [acceptance report](../testing/acceptance-report.md).
 - Restore a backup on a second laptop ([installation guide](installation-guide.md), section 7).
 - Run the release check on `main` and tag `v1.0`.
 - Rehearse with the [demo script](demo-script.md).
@@ -448,7 +448,7 @@ These items come only from what the repository and the plan record. The team has
 | Test plans | [Sprint 1](../testing/test-plan-sprint-1.md), [Sprint 2](../testing/test-plan-sprint-2.md), [Sprint 3](../testing/test-plan-sprint-3.md) | Done |
 | Test reports | [Sprint 1](../testing/test-report-sprint-1.md), [Sprint 2](../testing/test-report-sprint-2.md), [Sprint 3](../testing/test-report-sprint-3.md), [audit and backup](../testing/test-report-sprint-3-audit-backup.md) | Done |
 | Acceptance checklist | [testing/acceptance-checklist-sprint-3.md](../testing/acceptance-checklist-sprint-3.md) | 245 of 247 Pass; not signed |
-| Acceptance report | [testing/acceptance-report.md](../testing/acceptance-report.md) | Prepared; session not held |
+| Acceptance report | [testing/acceptance-report.md](../testing/acceptance-report.md) | Accepted with conditions, signed on 29 Dec |
 | User guide | [reports/user-guide.md](user-guide.md) | Updated in #63 |
 | Installation guide | [reports/installation-guide.md](installation-guide.md) | Done; second-machine restore not run |
 | Final report | This file | Draft for the team to check |

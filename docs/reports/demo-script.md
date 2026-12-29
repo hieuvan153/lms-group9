@@ -211,7 +211,7 @@ The seconds of the steps add up to 360.
 | 12 | How did you test? | Unit, API and browser tests, and an acceptance checklist: 245 of 247 lines pass, 2 are still open. Each business rule has a test named by its acceptance criterion. | Dovydas Gelmanas | `docs/testing/test-report-sprint-3.md`, `scripts/spec_trace.py` |
 | 13 | Have you restored a backup on another machine? | Not yet on a second laptop. It passed on a fresh installation on the same laptop. | Phạm Trung Kiên | `scripts/restore.sh`, `docs/reports/installation-guide.md` section 7 |
 | 14 | Why do you not show Microsoft sign-in? | The code is there, but no application was registered with the university, so it was not run against the real service. | Phạm Trung Kiên | `backend/src/auth/microsoft-oidc.client.ts` |
-| 15 | Did the client accept the system? | There is no external client: the team plays the client. The acceptance has not taken place yet and nothing is signed. | Hoàng Bảo Long | `docs/reports/feasibility-report.md` section 1 |
+| 15 | Did the client accept the system? | There is no external client: the team plays the client. On 29 Dec the Product Owner ran all 40 user stories and accepted the system with conditions; the Tech Lead and the Tester signed too. Still open: the restore on a second laptop, the real Microsoft sign-in and the test with first-time users. | Hoàng Bảo Long | `docs/testing/acceptance-report.md` sections 4 and 5, `docs/reports/feasibility-report.md` section 1 |
 
 Before the rehearsal each person reads the own answers and opens the files.
 

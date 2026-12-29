@@ -2,7 +2,7 @@
 
 Plan task 4.2, Online Learning & Assessment System (LMS), Group 9. Prepared on 23 Dec 2026 by the Tech Lead and the Tester.
 
-**State: accepted with the conditions of section 4; signed by the Product Owner, the Tech Lead and the Tester on 29 Dec 2026.** The Product Owner (Hoàng Bảo Long, standing in for the client per [Definition of Done](../process/definition-of-done.md), "Sprint events") ran all 40 user stories locally on a fresh seed on 29 Dec 2026 (including backup & restore of `20261229-145551`). All 40 stories are marked **A**. Section 4 records the conditions while open PRs (#69, #71) and remaining pre-demo checks are finalized; the Tech Lead and the Tester co-signed in section 5.
+**State: accepted with the conditions of section 4; signed by the Product Owner, the Tech Lead and the Tester on 29 Dec 2026.** The Product Owner (Hoàng Bảo Long, standing in for the client per [Definition of Done](../process/definition-of-done.md), "Sprint events") ran all 40 user stories locally on a fresh seed on 29 Dec 2026 (including backup & restore of `20261229-145551`). 38 stories are marked **A**; US-7.1 and US-7.6 are marked **R**, because open points 1 and 2 set a condition for them. Section 4 records the conditions while open PRs (#69, #71) and remaining pre-demo checks are finalized; the Tech Lead and the Tester co-signed in section 5.
 
 ## 1. What is accepted
 
@@ -35,7 +35,7 @@ Client result: **A** accepted, **R** accepted with a remark (write it in section
 | Story | Priority | Steps | Expected | Guide | Client result |
 |---|---|---|---|---|---|
 | US-7.2 | Must | Sign in as A2 with the temporary password; try to open another page before changing it. Then a wrong password for A1. | Wrong password and suspended account give the same message; a temporary password forces a change before any other page | 4.1, 1.3 | A |
-| US-7.1 | Must | Sign in as S1 with "Sign in with Microsoft" (stub page), then "Sign out". See open point 1. | A Microsoft account whose email has an active LMS account opens the home page of its role; any other email is refused; sign-out ends the session | 1.2 | A |
+| US-7.1 | Must | Sign in as S1 with "Sign in with Microsoft" (stub page), then "Sign out". See open point 1. | A Microsoft account whose email has an active LMS account opens the home page of its role; any other email is refused; sign-out ends the session | 1.2 | R |
 | US-7.4 | Must | As A1: "Accounts", create a lecturer, suspend S2, try to sign in as S2, reactivate S2. | A suspended account cannot sign in by either method; role changes apply at once | 4.1 | A |
 | US-7.3 | Must | As S3: open the address of class SE101-A copied from S1. As L1: open "/accounts". | Each role is refused on the other roles' pages and on classes it does not belong to, including by direct URL | 1.5 | A |
 | US-1.1 | Must | As A1: "Courses" and "Terms", create one of each; repeat the same code. | Course codes and term codes are unique; a term has start and end dates | 4.2 | A |
@@ -103,7 +103,7 @@ Client result: **A** accepted, **R** accepted with a remark (write it in section
 | Story | Priority | Steps | Expected | Guide | Client result |
 |---|---|---|---|---|---|
 | US-7.5 | Should | As A1: "Audit log", find the publication and the correction of part 5; open "Details". | Entries show actor, time, action and old and new values; they cannot be edited | 4.5 | A |
-| US-7.6 | Should | As A1: "Backups", "Start backup". Then restore it with `scripts/restore.sh` (installation guide, section 6) and sign in again. See open point 2. | A restore from backup gives a working system (the backup is started on the page; the restore is run with a script on the server machine, decided 14 Nov 2026) | 4.6 | A |
+| US-7.6 | Should | As A1: "Backups", "Start backup". Then restore it with `scripts/restore.sh` (installation guide, section 6) and sign in again. See open point 2. | A restore from backup gives a working system (the backup is started on the page; the restore is run with a script on the server machine, decided 14 Nov 2026) | 4.6 | R |
 
 ## 4. Open points and remarks
 

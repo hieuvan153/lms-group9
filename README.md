@@ -10,7 +10,8 @@ State of `main` on 24 Dec 2026: the release candidate for `v1.0`. All 12 feature
 
 - **Tests:** 712 backend unit tests, 917 API tests and 619 frontend tests pass, plus Playwright journeys in Chrome, Firefox and Edge.
 - **Acceptance checklist:** 245 of 247 lines pass, none fail and 2 are open ([checklist](docs/testing/acceptance-checklist-sprint-3.md)).
-- **Still open:** the acceptance session, the restore on a second machine, sign-in with a real university Microsoft account (tested with a stub only) and the `v1.0` tag. The final presentation is on 31 Dec 2026.
+- **Acceptance:** accepted with conditions on 29 Dec 2026, on commit `f54c598` ([acceptance report](docs/testing/acceptance-report.md)).
+- **Still open:** the restore on a second machine, the test with first-time users (NFR8), sign-in with a real university Microsoft account (tested with a stub only) and the `v1.0` tag. The final presentation is on 31 Dec 2026.
 
 The [final report](docs/reports/final-report.md) has the details, the known limits and the open bugs.
 
