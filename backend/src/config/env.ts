@@ -12,6 +12,7 @@ import {
   Max,
   Min,
   MinLength,
+  ValidateIf,
   validateSync,
 } from 'class-validator';
 
@@ -93,11 +94,16 @@ class Environment {
   @IsString()
   MICROSOFT_REDIRECT_URI = '';
 
+  /**
+   * Empty accepts any confirmed Microsoft e-mail; a value closes sign-in to that domain only
+   * (the university-domain restriction of feature 002 is optional, kept as a closed-door switch).
+   */
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim().toLowerCase() : value,
+    typeof value === 'string' && value.trim() !== '' ? value.trim().toLowerCase() : '',
   )
+  @ValidateIf((env: Environment) => env.UNIVERSITY_EMAIL_DOMAIN !== '')
   @IsFQDN({ require_tld: false }, { message: 'UNIVERSITY_EMAIL_DOMAIN must be a domain name' })
-  UNIVERSITY_EMAIL_DOMAIN!: string;
+  UNIVERSITY_EMAIL_DOMAIN = '';
 
   @Transform(toBoolean)
   @IsBoolean()

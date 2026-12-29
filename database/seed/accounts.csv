@@ -1,0 +1,13 @@
+# Danh sách tài khoản nạp vào LMS — một dòng cho mỗi người.
+# Dòng bắt đầu bằng # và dòng trống sẽ được bỏ qua.
+# Cột: email, full_name, role, student_code, staff_code, department_code, intake_year
+#   - role     : STUDENT | LECTURER | ADMIN
+#   - STUDENT  : điền student_code (MSSV); intake_year tùy chọn
+#   - LECTURER : điền staff_code (mã GV) và department_code (mã bộ môn, ví dụ SE)
+#   - ADMIN    : không cần student_code/staff_code/department_code
+# Các tài khoản này đăng nhập bằng Microsoft nên không có mật khẩu cục bộ (password_hash = NULL).
+email,full_name,role,student_code,staff_code,department_code,intake_year
+sv.demo@sis.hust.edu.vn,Student Demo,STUDENT,20260001,,,2026
+gv.demo@sis.hust.edu.vn,Lecturer Demo,LECTURER,,GV100,SE,
+lmsdemo@demo-university.onmicrosoft.com,LMS Demo,LECTURER,,GV101,SE,
+guest.demo@demo-university.onmicrosoft.com,Guest Demo,LECTURER,,GV102,SE,

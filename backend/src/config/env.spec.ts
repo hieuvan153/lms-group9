@@ -37,10 +37,13 @@ describe('validateEnv', () => {
     );
   });
 
-  it('requires the university e-mail domain and lower-cases it', () => {
-    expect(() => validateEnv({ ...required, UNIVERSITY_EMAIL_DOMAIN: undefined })).toThrow(
-      'UNIVERSITY_EMAIL_DOMAIN',
-    );
+  it('treats the university e-mail domain as optional and lower-cases a value', () => {
+    expect(validateEnv({ ...required, UNIVERSITY_EMAIL_DOMAIN: undefined })).toMatchObject({
+      UNIVERSITY_EMAIL_DOMAIN: '',
+    });
+    expect(validateEnv({ ...required, UNIVERSITY_EMAIL_DOMAIN: '' })).toMatchObject({
+      UNIVERSITY_EMAIL_DOMAIN: '',
+    });
     expect(() => validateEnv({ ...required, UNIVERSITY_EMAIL_DOMAIN: 'not a domain' })).toThrow(
       'UNIVERSITY_EMAIL_DOMAIN',
     );

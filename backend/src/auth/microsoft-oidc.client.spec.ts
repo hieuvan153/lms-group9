@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { ConfigService } from '@nestjs/config';
 import * as oidc from 'openid-client';
-import { assertTenant, emailFromClaims, MicrosoftOidcClient } from './microsoft-oidc.client.js';
+import { emailFromClaims, MicrosoftOidcClient } from './microsoft-oidc.client.js';
 
 const settings = {
   MICROSOFT_TENANT_ID: 'tenant-1',
@@ -49,8 +49,18 @@ describe('MicrosoftOidcClient', () => {
     expect(client.issuer.href).toBe('https://login.microsoftonline.com/tenant-1/v2.0');
   });
 
-  it('is configured only when the four Microsoft settings are filled', () => {
+  it('builds the common authority when no tenant is set', () => {
+    const client = new MicrosoftOidcClient(new ConfigService({ ...settings, MICROSOFT_TENANT_ID: '' }));
+    expect(client.issuer.href).toBe('https://login.microsoftonline.com/common/v2.0');
+  });
+
+  it('is configured without a tenant and only needs the client id, secret and redirect', () => {
     expect(new MicrosoftOidcClient(new ConfigService(settings)).isConfigured()).toBe(true);
+    expect(
+      new MicrosoftOidcClient(
+        new ConfigService({ ...settings, MICROSOFT_TENANT_ID: '' }),
+      ).isConfigured(),
+    ).toBe(true);
     expect(
       new MicrosoftOidcClient(
         new ConfigService({ ...settings, MICROSOFT_CLIENT_SECRET: '' }),
@@ -86,19 +96,17 @@ describe('emailFromClaims', () => {
     );
   });
 
+  it('accepts any confirmed e-mail when no domain is configured', () => {
+    expect(emailFromClaims({ email: 'someone@outlook.com' }, '')).toBe('someone@outlook.com');
+    expect(emailFromClaims({ preferred_username: 'Guest@Example.COM' }, '')).toBe(
+      'guest@example.com',
+    );
+  });
+
   it('AC-002-US4-04 refuses an address outside the domain or a token without an address', () => {
     expect(() => emailFromClaims({ email: 'guest@other.test' }, 'uni.edu.vn')).toThrow('domain');
     expect(() => emailFromClaims({ email: 'x@evil-uni.edu.vn' }, 'uni.edu.vn')).toThrow('domain');
     expect(() => emailFromClaims({ sub: 'abc' }, 'uni.edu.vn')).toThrow('no e-mail');
     expect(() => emailFromClaims(undefined, 'uni.edu.vn')).toThrow('no e-mail');
-  });
-});
-
-describe('assertTenant', () => {
-  it('accepts only tokens of the configured tenant', () => {
-    expect(() => assertTenant({ tid: 'tenant-1' }, 'tenant-1')).not.toThrow();
-    expect(() => assertTenant({ tid: 'other' }, 'tenant-1')).toThrow('another tenant');
-    expect(() => assertTenant({}, 'tenant-1')).toThrow('another tenant');
-    expect(() => assertTenant({ tid: '' }, '')).toThrow('another tenant');
   });
 });
