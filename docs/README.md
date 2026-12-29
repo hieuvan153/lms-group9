@@ -25,7 +25,7 @@ Documents change through pull requests, like code. Create a folder when its firs
 | API documentation: one contract per feature; extra notes on learning materials | `specs/*/contracts/api.md`, [api/learning-materials.md](api/learning-materials.md) | with each module |
 | User guide: one part per role (Student, Lecturer, Admin) | [reports/user-guide.md](reports/user-guide.md) | 3.12 |
 | Installation guide: install, demo data, backup, restore, restore on a second machine | [reports/installation-guide.md](reports/installation-guide.md) | 3.12 |
-| Acceptance report (prepared; the session is not held yet) | [testing/acceptance-report.md](testing/acceptance-report.md) | 4.2 |
+| Acceptance report (accepted with conditions, signed on 29 Dec 2026) | [testing/acceptance-report.md](testing/acceptance-report.md) | 4.2 |
 | Final report | [reports/final-report.md](reports/final-report.md) | 4.3 |
 | Demo script for the final presentation | [reports/demo-script.md](reports/demo-script.md) | 4.4 |
 
