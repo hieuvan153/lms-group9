@@ -50,7 +50,9 @@ describe('MicrosoftOidcClient', () => {
   });
 
   it('builds the common authority when no tenant is set', () => {
-    const client = new MicrosoftOidcClient(new ConfigService({ ...settings, MICROSOFT_TENANT_ID: '' }));
+    const client = new MicrosoftOidcClient(
+      new ConfigService({ ...settings, MICROSOFT_TENANT_ID: '' }),
+    );
     expect(client.issuer.href).toBe('https://login.microsoftonline.com/common/v2.0');
   });
 
