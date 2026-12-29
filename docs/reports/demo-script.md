@@ -150,7 +150,7 @@ The answer `stand-up meeting` is not in the answer key on purpose. It gives the 
 | Signed in | Lecturer One |
 | Do | "My classes" → "Open" on `SE101-A` → tab "Review requests" → "Decide". Change the mark of the question with the answer "stand-up meeting" from 0 to 2. Choose "Accept". "Decision note (required)": `Accepted. "stand-up meeting" is a correct name of the Daily Scrum.` "Save decision". Then "Status": "Accepted". |
 | Say | "The responsible lecturer decides. The decision is final and creates a new version of the result. The old version stays." |
-| Expected | The window closes and the list of open requests is empty. Under "Accepted" the request is listed. On this tab the path in the top bar says "Roster": a known display fault. |
+| Expected | The window closes and the list of open requests is empty. Under "Accepted" the request is listed. |
 | If it fails | "Accept" is grey: the mark was not changed. |
 
 ### Step 9. The corrected result (20 s, video 4:29)
