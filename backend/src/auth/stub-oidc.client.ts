@@ -15,6 +15,6 @@ export class StubOidcClient extends MicrosoftOidcClient {
   }
 
   override exchangeCode(code: string): Promise<string> {
-    return Promise.resolve(this.verifyIdToken({ email: code }));
+    return Promise.resolve(this.verifyIdToken({ preferred_username: code }));
   }
 }

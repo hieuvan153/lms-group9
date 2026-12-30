@@ -7,33 +7,31 @@ const SCOPE = 'openid profile email';
 
 /**
  * The e-mail of an ID token: claim `preferred_username` (the sign-in name, set by the tenant),
- * else `email`; lower-cased; refused when it is not an address of the university domain.
- * `preferred_username` comes first because Entra ID does not verify `email` (security review
- * of 19 Nov 2026; plan.md D5 had `email` first).
+ * lower-cased. An empty `allowedDomain` accepts any address; a value refuses an address outside
+ * that domain. The claim `email` is never used: Entra ID does not verify it, so with the
+ * `common` authority another directory could put the address of an LMS account in it.
  */
 export function emailFromClaims(
   claims: Record<string, unknown> | undefined,
   allowedDomain: string,
 ): string {
-  const value = claims?.preferred_username ?? claims?.email;
-  if (typeof value !== 'string') throw new Error('The ID token carries no e-mail.');
+  const value = claims?.preferred_username;
+  if (typeof value !== 'string') throw new Error('The ID token carries no sign-in name.');
   const email = normalizeEmail(value);
-  if (!email.endsWith(`@${allowedDomain.toLowerCase()}`)) {
+  if (allowedDomain && !email.endsWith(`@${allowedDomain.toLowerCase()}`)) {
     throw new Error('The e-mail is outside the university domain.');
   }
   return email;
 }
 
-/** Only accounts of the university tenant; a guest carries the id of its home tenant. */
-export function assertTenant(claims: Record<string, unknown> | undefined, tenantId: string): void {
-  if (!tenantId || claims?.tid !== tenantId) {
-    throw new Error('The token belongs to another tenant.');
-  }
-}
-
 /**
- * OpenID Connect relying party for the university Microsoft tenant (plan.md D5). Discovery
- * runs at the first sign-in, not at start, so local login works without Microsoft.
+ * OpenID Connect relying party for Microsoft accounts. An empty `MICROSOFT_TENANT_ID` uses
+ * the `common` authority and accepts any Microsoft directory; a tenant id restricts sign-in
+ * to that directory. openid-client validates the issuer itself: with a tenant id the ID-token
+ * issuer must equal that directory, and with `common` it accepts the issuer of the directory
+ * the token came from (Microsoft's `{tenantid}` placeholder, Entra support of openid-client
+ * 6.8). Discovery runs at the first sign-in, not at start, so local login works without
+ * Microsoft.
  */
 @Injectable()
 export class MicrosoftOidcClient {
@@ -49,15 +47,16 @@ export class MicrosoftOidcClient {
     this.clientId = config.get<string>('MICROSOFT_CLIENT_ID') ?? '';
     this.clientSecret = config.get<string>('MICROSOFT_CLIENT_SECRET') ?? '';
     this.redirectUri = config.get<string>('MICROSOFT_REDIRECT_URI') ?? '';
-    this.allowedDomain = config.getOrThrow<string>('UNIVERSITY_EMAIL_DOMAIN');
+    this.allowedDomain = config.get<string>('UNIVERSITY_EMAIL_DOMAIN') ?? '';
   }
 
   isConfigured(): boolean {
-    return Boolean(this.tenantId && this.clientId && this.clientSecret && this.redirectUri);
+    return Boolean(this.clientId && this.clientSecret && this.redirectUri);
   }
 
   get issuer(): URL {
-    return new URL(`https://login.microsoftonline.com/${encodeURIComponent(this.tenantId)}/v2.0`);
+    const tenant = this.tenantId || 'common';
+    return new URL(`https://login.microsoftonline.com/${encodeURIComponent(tenant)}/v2.0`);
   }
 
   async buildAuthorizationUrl(state: string, nonce: string): Promise<string> {
@@ -82,7 +81,7 @@ export class MicrosoftOidcClient {
       idTokenExpected: true,
     });
     const claims = tokens.claims();
-    assertTenant(claims, this.tenantId);
+    // The library checks the issuer: a tenant id forces that directory, `common` accepts any.
     return this.verifyIdToken(claims);
   }
 
