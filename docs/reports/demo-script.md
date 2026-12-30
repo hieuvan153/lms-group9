@@ -53,19 +53,19 @@ The story works once on one seed: the student has one attempt, and the quiz must
 
 Prepare a second laptop in the same way (sections 1.1 and 1.2) with its own `.env`, seed, draft quiz and three windows, and keep it closed beside the first one. The restore of a backup on a second machine has **not** been run yet (NFR10b). Do not rely on a restore during the talk.
 
-## 2. Who presents (proposal for the team)
+## 2. Who presents
 
-The split follows the feature owners. One person drives the laptop, or each speaker drives the own steps. The team decides this at the rehearsal.
+Decided on 30 Dec 2026: Hoàng Bảo Long presents all slides and runs the whole demo. The feature owners do not present; they answer the questions about their part (section 5).
 
-| Part | Business process | Proposed speaker | Demo steps | Seconds |
+| Part | Business process | Presenter | Demo steps | Seconds |
 |---|---|---|---|---|
-| Question bank and publishing | BP3 Assessment preparation | Nguyễn Hồng Quân | 1, 2 | 55 |
-| Notification, attempt, autosave, submission | BP6, BP4 | Nguyễn Trà My | 3, 4, 5 | 75 |
-| Grading and publication of results | BP5 Grading and results | Nguyễn Lê Minh Hoàng | 6 | 55 |
-| Review request and decision | BP5 Grading and results | Phạm Trung Kiên | 7, 8, 9 | 120 |
-| Audit log and backup | BP7 Audit and operations | Nguyễn Lê Hiểu Văn | 10, 11 | 55 |
+| Question bank and publishing | BP3 Assessment preparation | Hoàng Bảo Long | 1, 2 | 55 |
+| Notification, attempt, autosave, submission | BP6, BP4 | Hoàng Bảo Long | 3, 4, 5 | 75 |
+| Grading and publication of results | BP5 Grading and results | Hoàng Bảo Long | 6 | 55 |
+| Review request and decision | BP5 Grading and results | Hoàng Bảo Long | 7, 8, 9 | 120 |
+| Audit log and backup | BP7 Audit and operations | Hoàng Bảo Long | 10, 11 | 55 |
 
-Slides: the speaker of each slide is in the speaker notes of the deck (also a proposal). Hoàng Bảo Long opens and closes, Dovydas Gelmanas presents testing.
+Slides: the text and the time of each slide are in the speaker notes of the deck.
 
 ## 3. The demo, step by step
 
