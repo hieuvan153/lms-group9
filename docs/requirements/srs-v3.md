@@ -42,7 +42,7 @@ The use cases of this version are on three diagrams. Use Case Diagram 3 shows re
 
 ![Use Case 3: results, progress and notifications](../design/images/use-case-3-ket-qua-va-thong-bao.svg)
 
-Actors. User is the general actor that Student, Lecturer and Admin specialize; it carries the use cases open to all three (UC-59, UC-60). Responsible Lecturer specializes Lecturer; it is a designation, not a role. "Lecturer of the class" is a lecturer with a current teaching assignment in the class, responsible or supporting. Scheduler is a secondary actor: the system timer that starts UC-62. UC-54 and UC-61 have no actor of their own: UC-54 extends UC-53 when a review is accepted and is included by UC-55; UC-61 is included by every use case that changes something a user must learn of (the list is in its specification).
+Actors. User is the general actor that Student, Lecturer and Admin specialize; it carries the use cases open to all three (UC-59, UC-60). Responsible Lecturer specializes Lecturer; it is a designation, not a role. "Lecturer of the class" is a lecturer with a current teaching assignment in the class, responsible or supporting. Scheduler is a primary actor that is not a person: it stands for time and starts UC-62. UC-54 and UC-61 have no actor of their own: UC-54 extends UC-53 when a review is accepted and is included by UC-55; UC-61 is included by every use case that changes something a user must learn of (the list is in its specification).
 
 | Code | Use case | Actors | Function | Stories |
 |---|---|---|---|---|
