@@ -91,6 +91,18 @@ describe('MyClassesPage', () => {
     expect(vi.mocked(http.get).mock.calls.some(([path]) => path.startsWith('/classes'))).toBe(false);
   });
 
+  it('B2 tells a lecturer about teaching and a student about enrollment', async () => {
+    answerGet(user(['LECTURER']));
+    const lecturerPage = renderWithProviders(<MyClassesPage />);
+    expect(await screen.findByText(/^Classes you teach or support\./)).toBeInTheDocument();
+    lecturerPage.unmount();
+
+    answerGet(user(['STUDENT']));
+    renderWithProviders(<MyClassesPage />);
+    expect(await screen.findByText(/^Classes you are enrolled in\./)).toBeInTheDocument();
+    expect(screen.queryByText(/teach or support/)).not.toBeInTheDocument();
+  });
+
   it('shows "loading", not "no classes", while the session is still unknown', () => {
     vi.mocked(http.get).mockImplementation(() => new Promise(() => undefined));
     renderWithProviders(<MyClassesPage />);

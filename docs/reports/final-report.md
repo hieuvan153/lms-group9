@@ -25,12 +25,12 @@ The roles follow the plan Sheet. Hoàng Bảo Long has been the Product Owner si
 
 **What was built.** A web application for university courses. An Admin sets up classes and rosters. Lecturers publish materials, write questions, build assessments and publish results. Students take timed assessments, see their results and ask for a review. The system also has notifications, progress pages, an audit log and backup. It consists of a React client, a NestJS API and a PostgreSQL database, started with Docker Compose on one machine.
 
-**State of the release on 22 Dec 2026.**
+**State of the release on 29 Dec 2026.**
 
 - All 12 features of [`specs/`](../../specs/README.md) are merged into `main`.
 - The [acceptance checklist](../testing/acceptance-checklist-sprint-3.md) has 247 lines: 245 Pass, 0 Fail, 0 Blocked and 2 open. It was run on `main` at `4035cbd`.
-- With pull requests #63, #64 and #65 the whole API suite has 81 suites with 917 tests passed and no todo (CI of 23 Dec). The backend has 712 unit tests and the frontend has 619.
-- The plan Sheet shows 175 of 184 story points done.
+- The whole API suite has 81 suites with 918 tests passed and no todo (CI of 29 Dec, `c0af1c6`). The backend has 715 unit tests and the frontend has 635.
+- 177 of the 184 story points of the plan are done.
 
 **Still open.**
 
@@ -40,7 +40,7 @@ The roles follow the plan Sheet. Hoàng Bảo Long has been the Product Owner si
 - The Sprint 3 review and retrospective (task 3.14) are not held.
 - `v1.0` is not tagged.
 - The rehearsal and the final presentation have not happened.
-- Bug B6 (low) is open. Section 7 also lists three small screen defects that are still in the code.
+- Bug B6 (low) is open.
 
 ## 2. The project
 
@@ -94,14 +94,14 @@ A story is done when its acceptance criteria pass, permission checks have negati
 
 The plan has 184 story points and was made for 22 Oct to 25 Dec 2026. The final presentation is now on 31 Dec, with the rehearsal planned for 30 Dec. Of the points, 171 are for tasks of one person and 13 for whole-team tasks. 84 of the points are the 40 user stories of the [product backlog](../requirements/product-backlog.md).
 
-| Sprint | Dates | Goal | Planned | Done on 22 Dec | Result |
+| Sprint | Dates | Goal | Planned | Done on 29 Dec | Result |
 |---|---|---|---|---|---|
 | 0 | 22 Oct to 6 Nov | Planning documents and set-up | 15 | 15 | Done |
 | 1 | 9 to 20 Nov | Sign-in by role, class setup with roster, published material | 55 | 55 | Last pull requests and final test on 22 Nov, after the sprint end |
 | 2 | 23 Nov to 4 Dec | Timed assessment published, taken and graded | 57 | 57 | Features merged by 30 Nov; retests on 1 Dec |
 | 3 | 7 to 18 Dec | Results, reviews, notifications, audit and backup | 49 | 48 | **Late**: finished on 22 Dec; task 3.14 open |
-| Week 16 | 21 to 25 Dec; presentation on 31 Dec | Acceptance, final report, presentation | 8 | 0 | In progress |
-| Total | | | 184 | 175 | |
+| Week 16 | 21 to 25 Dec; presentation on 31 Dec | Acceptance, final report, presentation | 8 | 2 | In progress; the acceptance is done |
+| Total | | | 184 | 177 | |
 
 **Sprint 3 finished late.** Points left at the end of each working day:
 
@@ -300,6 +300,7 @@ No Playwright file covers classes and rosters, learning materials, account manag
 | 2 ([report](../testing/test-report-sprint-2.md)) | 30 Nov, `2bb184d` | 23 cases: 20 passed, 1 failed, 2 incomplete; all passed in later retests | 534 unit, 550 API; 291 of 292 frontend; coverage 97.6% |
 | 3 ([report](../testing/test-report-sprint-3.md)) | 22 Dec, `4035cbd` | Journeys J1 to J5 passed through the API; browser journeys 149 passed and 3 skipped in each browser | 711 unit passed, 1 skipped; 912 of 914 API, 1 failed (B9), 1 todo; 619 frontend |
 | After #63, #64 and #65 | 23 Dec | Not a new system test | 712 unit; 917 API in 81 suites, no todo; 619 frontend |
+| After #69 and #70 | 29 Dec | Not a new system test | 715 unit; 918 API in 81 suites, no todo; 635 frontend |
 
 Sprint 3 had a pre-run on 14 Dec, a separate [test of audit and backup](../testing/test-report-sprint-3-audit-backup.md) on 15 Dec and a system test on 20 Dec, when feature 011 was still missing.
 
@@ -340,9 +341,9 @@ No critical or high bug is recorded in the system test reports.
 
 | Bug | Severity | Short description | State |
 |---|---|---|---|
-| B1 | Low | A user with one role still sees the "View as" menu | Reported in Sprint 1; no fix recorded. The menu in the code still offers all three roles |
-| B2 | Low | Students see "Classes you teach or support" on "My classes" | The Sprint 2 report says "not seen again"; the text is still in the code |
-| B3 | Low | The "Not allowed" page talks about class rosters | Same as B2 |
+| B1 | Low | A user with one role still sees the "View as" menu | Fixed on 29 Dec: the menu offers only the roles held and is hidden for one role |
+| B2 | Low | Students see "Classes you teach or support" on "My classes" | Fixed on 29 Dec |
+| B3 | Low | The "Not allowed" page talks about class rosters | Fixed on 29 Dec, with the breadcrumb |
 | B4 | Low | A browser test used a selector that was too broad | Fixed, retest on 1 Dec |
 | B5 | Low | One frontend test failed in full runs | Not reproduced, no change |
 | B6 | Low | Some concurrency tests depend on timing under load | **Open** |
@@ -350,7 +351,7 @@ No critical or high bug is recorded in the system test reports.
 | B8 | None | Seed data reported as wrong | Withdrawn on 16 Dec; the data was correct |
 | B9 | Medium | A test changed seed enrollments, so another test failed in some orders | Fixed by #64 |
 
-B1 to B3 were checked for this report by reading the code, not by running it.
+B1 to B3 have automated client tests since the fix.
 
 Other problems found outside this list:
 
@@ -418,7 +419,7 @@ Problems that the risk list did not foresee were about integration: code merged 
 
 - Run the load test on the release and measure 150 to 200 users.
 - Add browser journeys for classes, materials and accounts.
-- Fix B1 to B3 and look at B6.
+- Look at B6.
 - For more load, move the database and files to separate infrastructure ([architecture](../architecture/architecture.md), section 1).
 - Items marked "Later" or excluded, such as integrity monitoring, essay questions, AI help and e-mail.
 
@@ -444,7 +445,7 @@ These items come only from what the repository and the plan record. The team has
 | SRS version 2 | [requirements/srs-v2.md](../requirements/srs-v2.md) | Accepted 24 Nov |
 | SRS version 3 | [requirements/srs-v3.md](../requirements/srs-v3.md) | Accepted 5 Dec |
 | Design | [architecture](../architecture/architecture.md), [design/](../design/README.md), [database/](../../database/README.md) | Done |
-| Source code | [README](../../README.md): `backend/`, `frontend/`, `database/`, `e2e/`, `scripts/` | `main` with #63; `v1.0` not tagged |
+| Source code | [README](../../README.md): `backend/`, `frontend/`, `database/`, `e2e/`, `scripts/` | `main`; `v1.0` not tagged |
 | Test plans | [Sprint 1](../testing/test-plan-sprint-1.md), [Sprint 2](../testing/test-plan-sprint-2.md), [Sprint 3](../testing/test-plan-sprint-3.md) | Done |
 | Test reports | [Sprint 1](../testing/test-report-sprint-1.md), [Sprint 2](../testing/test-report-sprint-2.md), [Sprint 3](../testing/test-report-sprint-3.md), [audit and backup](../testing/test-report-sprint-3-audit-backup.md) | Done |
 | Acceptance checklist | [testing/acceptance-checklist-sprint-3.md](../testing/acceptance-checklist-sprint-3.md) | 245 of 247 Pass; not signed |

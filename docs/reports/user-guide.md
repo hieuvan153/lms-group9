@@ -17,7 +17,7 @@ Notifications, announcements and progress are described in section 5.
 | Lead lecturer | A lecturer who leads a subject group | Approves midterm and final exams of the group (section 3.10) |
 | Admin | The administrator | Keeps accounts, courses, terms, classes, rosters, question banks access, exam windows, the audit log and the backups. Does not read questions, answer keys or materials of a class |
 
-One person can have several roles. The header then shows the list "View as Admin", "View as Lecturer", "View as Student": choose the role whose menu you want.
+One person can have several roles. The header then shows the list "View as" with the roles of that person (Admin, Lecturer, Student): choose the role whose menu you want.
 
 ### 1.2 Sign in
 
@@ -36,7 +36,7 @@ An account with a temporary password (for example `admin2@lms.test`) opens the p
 ### 1.4 Header and menu
 
 - The menu on the left depends on the role. Student: "My classes", "Assessments", "My results", "My progress", "Notifications". Lecturer: "My classes", "Question banks", "Exam approvals", "Notifications". Admin: "Accounts", "Courses", "Terms", "Classes", "Question banks", "Exam windows", "Audit log", "Backups", "Notifications".
-- The header shows where you are (for example "My classes / SE101-A / Materials"), the list "View as", your name, "Change password" and "Sign out".
+- The header shows where you are (for example "My classes / SE101-A / Materials"), the list "View as" (only if you have several roles), your name, "Change password" and "Sign out".
 - "Change password" asks for the current password and the new one. Your other sessions end.
 
 ### 1.5 Messages you will meet

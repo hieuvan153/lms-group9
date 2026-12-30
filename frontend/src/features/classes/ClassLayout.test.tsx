@@ -150,6 +150,8 @@ describe('ClassLayout breadcrumb', () => {
     renderClass();
 
     expect(await screen.findByText('Access Denied (403)')).toBeInTheDocument();
+    expect(screen.getByText(/^You do not have permission to open this page\./)).toBeInTheDocument();
+    expect(screen.queryByText(/roster/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Class breadcrumb' })).not.toBeInTheDocument();
   });
 

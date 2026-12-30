@@ -58,7 +58,8 @@ export function headerBreadcrumb(
   const isMaterialsRoute = path.includes('/materials');
   const isAnnouncementsRoute = path.includes('/announcements');
   const isParticipationRoute = path.includes('/participation');
-  const isRosterRoute = path.includes('/roster') || isClassPath;
+  const isRosterRoute = path.includes('/roster');
+  const isReviewRequestsRoute = isClassPath && path.includes('/review-requests');
   const isAssessmentsRoute = path.startsWith('/my-assessments');
   const isProgressRoute = path.startsWith('/my-progress');
   const isNotificationsRoute = path.startsWith('/notifications');
@@ -78,7 +79,8 @@ export function headerBreadcrumb(
     }
     const admin = adminSegments(path);
     if (admin) return admin;
-    if (isRosterRoute) {
+    // The Admin view has one class page, the roster, so every class path shows it.
+    if (isClassPath) {
       return [seg('Classes', '/admin/classes'), classSegment, tab('Roster', 'roster')];
     }
     return [seg('Administration'), seg('Classes', '/admin/classes')];
@@ -97,6 +99,10 @@ export function headerBreadcrumb(
   if (isAnnouncementsRoute) return [myClasses, classSegment, tab('Announcements', 'announcements')];
   if (isParticipationRoute) return [myClasses, classSegment, tab('Participation', 'participation')];
   if (isMaterialsRoute) return [myClasses, classSegment, tab('Materials', 'materials')];
+  if (isReviewRequestsRoute) {
+    return [myClasses, classSegment, tab('Review requests', 'review-requests')];
+  }
   if (isRosterRoute) return [myClasses, classSegment, tab('Roster', 'roster')];
+  if (isClassPath) return [myClasses, classSegment];
   return [home, myClasses];
 }

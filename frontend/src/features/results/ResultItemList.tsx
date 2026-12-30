@@ -26,7 +26,13 @@ export function ResultItemList({ items, mode, level = 'marks' }: ResultItemListP
           className="bg-white rounded-2xl border border-[#EBE8E3] shadow-xs p-5"
         >
           <ItemHead item={item} showMark={showKey} />
-          {showContent && item.prompt !== undefined && <ItemBody item={item} showKey={showKey} />}
+          {showContent && item.prompt !== undefined && (
+            <ItemBody
+              item={item}
+              showKey={showKey}
+              chosenLabel={mode === 'lecturer' ? "Student's answer" : 'Your answer'}
+            />
+          )}
         </li>
       ))}
     </ol>
@@ -49,7 +55,14 @@ function ItemHead({ item, showMark }: { item: ResultItem; showMark: boolean }) {
   );
 }
 
-function ItemBody({ item, showKey }: { item: ResultItem; showKey: boolean }) {
+interface ItemBodyProps {
+  item: ResultItem;
+  showKey: boolean;
+  /** The tag beside a chosen option. */
+  chosenLabel: string;
+}
+
+function ItemBody({ item, showKey, chosenLabel }: ItemBodyProps) {
   const response = item.response;
   const options = item.options ?? [];
   const selected = new Set<number>(
@@ -73,6 +86,7 @@ function ItemBody({ item, showKey }: { item: ResultItem; showKey: boolean }) {
               kind={item.questionType === 'multiple_choice' ? 'checkbox' : 'radio'}
               content={option.content}
               checked={selected.has(option.position)}
+              chosenLabel={chosenLabel}
               correct={showKey && isCorrect(item, option.position)}
             />
           ))}
@@ -105,16 +119,24 @@ interface OptionRowProps {
   kind: 'radio' | 'checkbox';
   content: string;
   checked: boolean;
+  chosenLabel: string;
   correct: boolean;
 }
 
-/** A disabled native control: the student's choice is checked, the key is marked beside it. */
-function OptionRow({ groupName, kind, content, checked, correct }: OptionRowProps) {
+/** The frame of an option: the key is green, a choice that is not the key is maroon. */
+function optionFrame(checked: boolean, correct: boolean): string {
+  if (correct) return 'border-[#9AD3AF] bg-[#E3F3E8]/50';
+  return checked ? 'border-[#79152E] bg-[#FAEDEF]' : 'border-[#EBE8E3]';
+}
+
+/**
+ * A disabled native control. Browsers draw it pale grey, so the student's choice also has a tag;
+ * the key is marked beside it.
+ */
+function OptionRow({ groupName, kind, content, checked, chosenLabel, correct }: OptionRowProps) {
   return (
     <li
-      className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 min-h-11 ${
-        correct ? 'border-[#9AD3AF] bg-[#E3F3E8]/50' : 'border-[#EBE8E3]'
-      }`}
+      className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 min-h-11 ${optionFrame(checked, correct)}`}
     >
       <label className="flex items-center gap-2.5 py-2 text-xs text-gray-900 cursor-default">
         <input
@@ -126,7 +148,12 @@ function OptionRow({ groupName, kind, content, checked, correct }: OptionRowProp
         />
         <span>{content}</span>
       </label>
-      {correct && <span className="text-[11px] font-bold text-[#1F6B3B]">Correct</span>}
+      <span className="flex shrink-0 items-center gap-2 text-[11px] font-bold">
+        {checked && (
+          <span className="px-2 py-0.5 rounded-full bg-[#79152E] text-white">{chosenLabel}</span>
+        )}
+        {correct && <span className="text-[#1F6B3B]">Correct</span>}
+      </span>
     </li>
   );
 }

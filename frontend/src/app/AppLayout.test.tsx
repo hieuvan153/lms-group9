@@ -172,8 +172,28 @@ describe('AppLayout header breadcrumb', () => {
     expect(within(breadcrumb()).queryByRole('link')).not.toBeInTheDocument();
   });
 
+  it('AC-002-US4-07 a user with one role sees no "View as" menu', async () => {
+    answerGet({ '/auth/me': user(['STUDENT']) });
+    renderAt('/classes');
+
+    expect(await screen.findByText('Test User')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'View as' })).not.toBeInTheDocument();
+  });
+
+  it('AC-002-US4-07 "View as" offers only the roles the user holds', async () => {
+    answerGet({ '/auth/me': user(['STUDENT', 'LECTURER']) });
+    renderAt('/classes');
+
+    await screen.findByText('Test User');
+    const menu = screen.getByRole('combobox', { name: 'View as' });
+    expect(within(menu).getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'View as Lecturer',
+      'View as Student',
+    ]);
+  });
+
   it('AC-2.4 the other header controls are unchanged', async () => {
-    answerGet({ '/auth/me': user(['LECTURER']) });
+    answerGet({ '/auth/me': user(['LECTURER', 'STUDENT']) });
     renderAt('/classes');
 
     expect(await screen.findByRole('link', { name: 'Change password' })).toHaveAttribute(
@@ -181,7 +201,7 @@ describe('AppLayout header breadcrumb', () => {
       '/change-password',
     );
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'View as' })).toBeInTheDocument();
+    expect(await screen.findByRole('combobox', { name: 'View as' })).toBeInTheDocument();
   });
 
   it('R2-3 the header landmark is named "Header breadcrumb", so a page breadcrumb can be told apart', async () => {
@@ -433,7 +453,7 @@ describe('AppLayout header breadcrumb', () => {
       '/my-results',
     );
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'View as' }), {
+    fireEvent.change(await screen.findByRole('combobox', { name: 'View as' }), {
       target: { value: 'LECTURER' },
     });
 

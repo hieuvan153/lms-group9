@@ -5,7 +5,7 @@ import { useSession } from '../../shared/api/session';
 import { useRoleView } from '../../app/role-view';
 import { ErrorBanner } from '../../shared/ui/FormField';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
-import { CLASS_ROLE_LABELS, getErrorMessage } from '../../shared/ui/format';
+import { CLASS_ROLE_LABELS, getErrorMessage, greetingFor } from '../../shared/ui/format';
 
 /**
  * UI 2: MyClassesPage (or Admin Classes Management)
@@ -99,7 +99,7 @@ export const MyClassesPage: React.FC = () => {
       <div className="bg-[#FAEDEF] border border-[#F4D9DF] rounded-2xl p-6 sm:p-7 relative overflow-hidden mb-6 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xs">
         <div className="max-w-xl z-10">
           <div className="text-xs font-semibold text-[#79152E] mb-1">
-            Good morning{user ? `, ${user.fullName}` : ''}
+            {greetingFor(new Date())}{user ? `, ${user.fullName}` : ''}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight mb-2">
             {isAdmin ? 'Classes' : 'My classes'}
@@ -107,7 +107,7 @@ export const MyClassesPage: React.FC = () => {
           <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
             {isAdmin
               ? 'University-wide class administration and curriculum oversight.'
-              : 'Classes you teach or support. Closed classes open read-only.'}
+              : `${roleView === 'STUDENT' ? 'Classes you are enrolled in' : 'Classes you teach or support'}. Closed classes open read-only.`}
           </p>
         </div>
 

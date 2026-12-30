@@ -4,6 +4,11 @@ import { RoleType } from '../shared/api/session';
 const STORAGE_KEY = 'lms.roleView';
 const PRIORITY: RoleType[] = ['ADMIN', 'LECTURER', 'STUDENT'];
 
+/** The views "View as" offers: the roles held, in a fixed order. */
+export function roleViewOptions(roles: RoleType[]): RoleType[] {
+  return PRIORITY.filter((role) => roles.includes(role));
+}
+
 export function getDefaultRoleView(roles: RoleType[]): RoleType | null {
   for (const r of PRIORITY) {
     if (roles.includes(r)) {

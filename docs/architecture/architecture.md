@@ -121,17 +121,17 @@ Coupling. Modules are joined only by the dependencies below.
 | policy | prisma |
 | admin | auth, policy, prisma |
 | classes | auth, policy, prisma |
-| materials | classes, notifications, auth, policy, prisma |
-| assessments | classes, notifications, auth, policy, prisma |
-| attempts | assessments, notifications, auth, policy, prisma |
-| results | attempts, notifications, auth, policy, prisma |
+| materials | notifications, auth, policy, prisma |
+| assessments | notifications, auth, policy, prisma |
+| attempts | notifications, auth, policy, prisma |
+| results | notifications, auth, policy, prisma |
 | notifications | auth, policy, prisma |
 
 Rules:
 
 1. A module is used only through the services it exports from its NestJS module. No module imports a controller or an internal file of another module.
 2. Every feature module depends on `auth` (session guard, current user) and on `policy` (permission checks). `auth` and `policy` never depend on a feature module. `policy` reads roles, teaching assignments, enrollments and publication state through `prisma`, so it needs no feature module to answer.
-3. Between feature modules, dependencies follow the business flow in one direction: `results` → `attempts` → `assessments` → `classes`, and `materials` → `classes`.
+3. Feature modules do not import each other, except `notifications` (rule 4). The business flow `classes` → `assessments` → `attempts` → `results` is in the data: a module reads the tables of an earlier step through `prisma` (corrected on 29 Dec 2026 to match the code).
 4. `notifications` is a sink: `materials`, `assessments`, `attempts` and `results` call it to notify the affected users; it calls no feature module. Data that it shows about other processes (progress, deadlines) is read through `prisma`.
 5. There is no cycle. If a new need would close one, the module reads the data through `prisma` or the shared part moves down into `policy`; it does not import the module above it.
 6. Only `prisma` opens a database connection. Each table is written by one module, its owner; other modules read it.
@@ -283,7 +283,7 @@ Two differences from the textbook forms. In MVC the model notifies the view; her
 Styles not used:
 
 - Pipe: the system answers independent requests of many users; it is not a chain in which the output of one subsystem is the input of the next.
-- Master file update with batch processing: the data would not be up to date immediately. A saved answer must be confirmed within 1 second and a published result must be visible at once. The only timed work is the auto-submit job and the deadline reminder job, which run inside the API under the same rules.
+- Master file update with batch processing: the data would not be up to date immediately. A saved answer must be confirmed within 1 second and a published result must be visible at once. The only timed work is the auto-submit, grading and deadline reminder jobs, which run inside the API under the same rules.
 - Peer-to-peer: permissions, deadlines and grading need one authority, the server; a client cannot be trusted with them.
 - Several services or three physical tiers: one deployment target and 30 concurrent users do not need them (sections 1 and 8).
 

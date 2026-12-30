@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateTime, getErrorMessage } from './format';
+import { formatDate, formatDateTime, getErrorMessage, greetingFor } from './format';
 
 describe('formatDate', () => {
   it('returns — for nullish input', () => {
@@ -36,5 +36,20 @@ describe('getErrorMessage', () => {
 
   it('falls back to the provided default', () => {
     expect(getErrorMessage(undefined, 'nope')).toBe('nope');
+  });
+});
+
+const at = (hour: number, minute = 0) => new Date(2026, 11, 31, hour, minute);
+
+describe('greetingFor', () => {
+  it.each([
+    [at(0), 'Good morning'],
+    [at(11, 59), 'Good morning'],
+    [at(12), 'Good afternoon'],
+    [at(17, 59), 'Good afternoon'],
+    [at(18), 'Good evening'],
+    [at(23, 59), 'Good evening'],
+  ])('at %s says %s', (time, greeting) => {
+    expect(greetingFor(time)).toBe(greeting);
   });
 });

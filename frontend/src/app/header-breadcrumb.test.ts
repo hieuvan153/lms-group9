@@ -118,24 +118,29 @@ describe('headerBreadcrumb', () => {
       ]);
     });
 
-    it('R2-1 a class page without a tab is the Roster branch (as the old chain)', () => {
+    it('B3 a class page without a tab ends at the class and does not say Roster', () => {
       expect(headerBreadcrumb('/classes/c1', 'LECTURER', cls)).toEqual([
         { label: 'My classes', to: '/classes' },
         { label: 'CS101-01', to: '/classes/c1' },
-        { label: 'Roster', to: '/classes/c1/roster' },
       ]);
-      expect(headerBreadcrumb('/classes/c1', 'LECTURER')).toEqual([
+      expect(headerBreadcrumb('/classes/c1', 'STUDENT')).toEqual([
         { label: 'My classes', to: '/classes' },
         { label: 'Class' },
-        { label: 'Roster', to: '/classes/c1/roster' },
       ]);
     });
 
-    it('R2-1 a deeper class page that matches no earlier branch is also Roster', () => {
+    it('B3 an unknown class page ends at the class and does not say Roster', () => {
       expect(headerBreadcrumb('/classes/c1/something', 'STUDENT', cls)).toEqual([
         { label: 'My classes', to: '/classes' },
         { label: 'CS101-01', to: '/classes/c1' },
-        { label: 'Roster', to: '/classes/c1/roster' },
+      ]);
+    });
+
+    it('B3 the Review requests tab has its own segment', () => {
+      expect(headerBreadcrumb('/classes/c1/review-requests', 'LECTURER', cls)).toEqual([
+        { label: 'My classes', to: '/classes' },
+        { label: 'CS101-01', to: '/classes/c1' },
+        { label: 'Review requests', to: '/classes/c1/review-requests' },
       ]);
     });
 
