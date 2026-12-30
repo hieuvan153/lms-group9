@@ -84,9 +84,8 @@ describe('MicrosoftOidcClient', () => {
 });
 
 describe('emailFromClaims', () => {
-  it('takes preferred_username, else email, lower-cased', () => {
-    expect(emailFromClaims({ email: 'S1@Uni.Edu.VN' }, 'uni.edu.vn')).toBe('s1@uni.edu.vn');
-    // Entra ID does not verify `email`: the sign-in name wins.
+  it('takes preferred_username, lower-cased, and never the claim email', () => {
+    // Entra ID does not verify `email`: only the sign-in name counts.
     expect(
       emailFromClaims(
         { preferred_username: 'L1@uni.edu.vn', email: 'admin@uni.edu.vn' },
@@ -99,16 +98,29 @@ describe('emailFromClaims', () => {
   });
 
   it('accepts any confirmed e-mail when no domain is configured', () => {
-    expect(emailFromClaims({ email: 'someone@outlook.com' }, '')).toBe('someone@outlook.com');
+    expect(emailFromClaims({ preferred_username: 'someone@outlook.com' }, '')).toBe(
+      'someone@outlook.com',
+    );
     expect(emailFromClaims({ preferred_username: 'Guest@Example.COM' }, '')).toBe(
       'guest@example.com',
     );
   });
 
+  it('refuses a token that carries only the unverified claim email', () => {
+    expect(() => emailFromClaims({ email: 'admin@uni.edu.vn' }, '')).toThrow('no sign-in name');
+    expect(() => emailFromClaims({ email: 'admin@uni.edu.vn' }, 'uni.edu.vn')).toThrow(
+      'no sign-in name',
+    );
+  });
+
   it('AC-002-US4-04 refuses an address outside the domain or a token without an address', () => {
-    expect(() => emailFromClaims({ email: 'guest@other.test' }, 'uni.edu.vn')).toThrow('domain');
-    expect(() => emailFromClaims({ email: 'x@evil-uni.edu.vn' }, 'uni.edu.vn')).toThrow('domain');
-    expect(() => emailFromClaims({ sub: 'abc' }, 'uni.edu.vn')).toThrow('no e-mail');
-    expect(() => emailFromClaims(undefined, 'uni.edu.vn')).toThrow('no e-mail');
+    expect(() => emailFromClaims({ preferred_username: 'guest@other.test' }, 'uni.edu.vn')).toThrow(
+      'domain',
+    );
+    expect(() =>
+      emailFromClaims({ preferred_username: 'x@evil-uni.edu.vn' }, 'uni.edu.vn'),
+    ).toThrow('domain');
+    expect(() => emailFromClaims({ sub: 'abc' }, 'uni.edu.vn')).toThrow('no sign-in name');
+    expect(() => emailFromClaims(undefined, 'uni.edu.vn')).toThrow('no sign-in name');
   });
 });

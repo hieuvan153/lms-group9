@@ -7,16 +7,16 @@ const SCOPE = 'openid profile email';
 
 /**
  * The e-mail of an ID token: claim `preferred_username` (the sign-in name, set by the tenant),
- * else `email`; lower-cased. An empty `allowedDomain` accepts any confirmed e-mail; a value
- * refuses an address outside that domain. `preferred_username` comes first because Entra
- * ID does not verify `email` (security review of 19 Nov 2026; plan.md D5 had `email` first).
+ * lower-cased. An empty `allowedDomain` accepts any address; a value refuses an address outside
+ * that domain. The claim `email` is never used: Entra ID does not verify it, so with the
+ * `common` authority another directory could put the address of an LMS account in it.
  */
 export function emailFromClaims(
   claims: Record<string, unknown> | undefined,
   allowedDomain: string,
 ): string {
-  const value = claims?.preferred_username ?? claims?.email;
-  if (typeof value !== 'string') throw new Error('The ID token carries no e-mail.');
+  const value = claims?.preferred_username;
+  if (typeof value !== 'string') throw new Error('The ID token carries no sign-in name.');
   const email = normalizeEmail(value);
   if (allowedDomain && !email.endsWith(`@${allowedDomain.toLowerCase()}`)) {
     throw new Error('The e-mail is outside the university domain.');
