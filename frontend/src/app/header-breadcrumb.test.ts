@@ -194,6 +194,22 @@ describe('headerBreadcrumb', () => {
       },
     );
 
+    it('AC-010-US2-01 class Review requests tab: My classes / <code> / Review requests', () => {
+      expect(headerBreadcrumb('/classes/c1/review-requests', 'LECTURER', cls)).toEqual([
+        { label: 'My classes', to: '/classes' },
+        { label: 'CS101-01', to: '/classes/c1' },
+        { label: 'Review requests', to: '/classes/c1/review-requests' },
+      ]);
+    });
+
+    it('AC-010-US2-01 class Review requests tab while the class is not loaded: "Class" has no target', () => {
+      expect(headerBreadcrumb('/classes/c1/review-requests', 'LECTURER')).toEqual([
+        { label: 'My classes', to: '/classes' },
+        { label: 'Class' },
+        { label: 'Review requests', to: '/classes/c1/review-requests' },
+      ]);
+    });
+
     it('AC-2.1 assessment editor path has no class id: "Class" and the tab have no target', () => {
       expect(headerBreadcrumb('/assessments/x/edit', 'LECTURER')).toEqual([
         { label: 'My classes', to: '/classes' },
@@ -295,6 +311,19 @@ describe('headerBreadcrumb', () => {
         { label: 'Classes', to: '/admin/classes' },
         { label: 'CS101-01', to: '/classes/c1' },
         { label: 'Roster', to: '/classes/c1/roster' },
+      ]);
+    });
+
+    it('AC-010-US2-01 Admin Review requests tab: Classes / <code> / Review requests', () => {
+      expect(headerBreadcrumb('/classes/c1/review-requests', 'ADMIN', cls)).toEqual([
+        { label: 'Classes', to: '/admin/classes' },
+        { label: 'CS101-01', to: '/classes/c1' },
+        { label: 'Review requests', to: '/classes/c1/review-requests' },
+      ]);
+      expect(headerBreadcrumb('/classes/c1/review-requests', 'ADMIN')).toEqual([
+        { label: 'Classes', to: '/admin/classes' },
+        { label: 'Class' },
+        { label: 'Review requests', to: '/classes/c1/review-requests' },
       ]);
     });
 

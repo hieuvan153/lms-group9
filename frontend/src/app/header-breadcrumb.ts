@@ -70,6 +70,9 @@ export function headerBreadcrumb(
   // The tab "Results" and the pages inside it (feature 009): the assessment and an attempt.
   const isClassResultsRoute =
     isClassPath && (/\/results(\/|$)/.test(path) || /\/attempts\/[^/]+\/result$/.test(path));
+  // The tab "Review requests" of the class page (feature 010). Checked before the Roster fallback,
+  // which otherwise swallows any deeper class page.
+  const isReviewRequestsRoute = isClassPath && /\/review-requests(\/|$)/.test(path);
 
   if (roleView === 'ADMIN') {
     if (isAccountsRoute) return [seg('Administration'), seg('Accounts', '/accounts')];
@@ -78,6 +81,13 @@ export function headerBreadcrumb(
     }
     const admin = adminSegments(path);
     if (admin) return admin;
+    if (isReviewRequestsRoute) {
+      return [
+        seg('Classes', '/admin/classes'),
+        classSegment,
+        tab('Review requests', 'review-requests'),
+      ];
+    }
     if (isRosterRoute) {
       return [seg('Classes', '/admin/classes'), classSegment, tab('Roster', 'roster')];
     }
@@ -93,6 +103,8 @@ export function headerBreadcrumb(
   if (isExamApprovalRoute) return [home, seg('Exam approvals', '/exam-approvals')];
   if (isMyResultsRoute) return [home, seg('My results', '/my-results')];
   if (isClassResultsRoute) return [myClasses, classSegment, tab('Results', 'results')];
+  if (isReviewRequestsRoute)
+    return [myClasses, classSegment, tab('Review requests', 'review-requests')];
   if (isAssessmentRoute) return [myClasses, classSegment, tab('Assessments', 'assessments')];
   if (isAnnouncementsRoute) return [myClasses, classSegment, tab('Announcements', 'announcements')];
   if (isParticipationRoute) return [myClasses, classSegment, tab('Participation', 'participation')];
