@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hướng dẫn nghiệp vụ BP2 · BP3 · BP5</title>
+<style>
+  :root{
+    --maroon:#79152E; --maroon-2:#912240; --pink:#FAEDEF; --pink-bd:#F4D9DF;
+    --bd:#EBE8E3; --ink:#1F2937; --muted:#6B7280; --muted2:#4B5563;
+    --ok:#1F6B3B; --ok-bg:#E3F3E8; --warn:#8A4B0B; --warn-bg:#FCEBD3;
+    --info:#1F4B7A; --info-bg:#E3ECF7; --off:#4B5563; --off-bg:#F1F3F6;
+    --err:#BE123C; --err-bg:#FFE4E8;
+    --bg:#F8F7F5; --dot:#dfdbd7;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background-color:var(--bg);
+    background-image:radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size:18px 18px;
+    font-size:14px; line-height:1.5;
+  }
+  a{color:var(--maroon)}
+
+  /* ---------- App shell ---------- */
+  .topbar{background:var(--maroon);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:30}
+  .topbar h1{font-size:15px;margin:0;font-weight:700}
+  .topbar .sub{font-size:12px;opacity:.8}
+  .topbar .spacer{flex:1}
+  .topbar .chip{font-size:11px;background:rgba(255,255,255,.15);padding:3px 8px;border-radius:999px}
+  .layout{display:grid;grid-template-columns:248px minmax(0,1fr) 380px;gap:16px;padding:16px;align-items:start}
+  @media(max-width:1200px){.layout{grid-template-columns:220px minmax(0,1fr)} .right{grid-column:1 / -1}}
+  @media(max-width:820px){.layout{grid-template-columns:1fr} .left{position:static}}
+
+  /* Nav */
+  .left{position:sticky;top:64px}
+  .card{background:#fff;border:1px solid var(--bd);border-radius:16px}
+  .navpad{padding:10px}
+  .navgroup{margin-bottom:8px}
+  .navgroup .gtitle{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted2);padding:8px 10px 4px;font-weight:700}
+  .navitem{display:block;width:100%;text-align:left;background:none;border:0;cursor:pointer;padding:8px 10px;border-radius:10px;font-size:13px;color:var(--ink)}
+  .navitem:hover{background:var(--pink)}
+  .navitem.active{background:var(--maroon);color:#fff}
+  .navitem small{display:block;color:inherit;opacity:.65;font-size:11px}
+
+  /* Buttons */
+  .btn{font:inherit;font-size:12px;border-radius:8px;border:1px solid var(--bd);background:#fff;color:var(--ink);padding:6px 12px;cursor:pointer}
+  .btn.primary{background:var(--maroon);border-color:var(--maroon);color:#fff}
+  .btn.outline{background:#fff;border-color:var(--maroon);color:var(--maroon)}
+  .btn.danger{background:#fff;border-color:#F3C6CF;color:var(--err)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .btn.xs{padding:3px 8px;font-size:11px}
+  .tag{display:inline-block;background:var(--maroon);color:#fff;border-radius:999px;font-size:9px;line-height:1;padding:3px 5px;margin-left:4px;vertical-align:super;font-weight:700}
+
+  /* Mock app frame */
+  .frame{border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+  .frame .urlbar{background:#F1F3F6;color:var(--muted2);font-size:11px;padding:6px 12px;border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center}
+  .frame .urlbar .dot3{display:inline-flex;gap:4px}
+  .frame .urlbar .dot3 i{width:9px;height:9px;border-radius:50%;background:#d6d3ce;display:inline-block}
+  .appwrap{display:grid;grid-template-columns:196px minmax(0,1fr);min-height:460px}
+  .mini{background:var(--maroon);color:#fff;padding:12px 10px}
+  .mini .brand{font-weight:700;font-size:13px;margin-bottom:10px}
+  .mini .mi{padding:7px 9px;border-radius:8px;font-size:12px;opacity:.9;margin-bottom:2px;cursor:default}
+  .mini .mi.on{background:var(--maroon-2);opacity:1}
+  .mini .sect{font-size:10px;text-transform:uppercase;letter-spacing:.05em;opacity:.6;margin:12px 0 4px}
+  .content{padding:16px;background:#fff}
+  .crumb{font-size:11px;color:var(--muted2);margin-bottom:10px}
+  .viewas{float:right;font-size:11px;color:var(--muted2);border:1px solid var(--bd);border-radius:999px;padding:2px 10px}
+  .head{background:var(--pink);border:1px solid var(--pink-bd);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+  .head h2{margin:0 0 4px;font-size:16px}
+  .head .eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--maroon);font-weight:700;margin-bottom:4px}
+  .head .hint{font-size:11px;color:var(--muted)}
+  .head .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .panel{background:#fff;border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+  .panel .ptitle{padding:8px 12px;border-bottom:1px solid var(--bd);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted2);font-weight:700}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted2);text-align:left;padding:8px 12px;border-bottom:1px solid var(--bd)}
+  td{font-size:12px;padding:9px 12px;border-bottom:1px solid #F4F1ED;vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  .empty{font-size:12px;color:var(--muted);padding:14px 12px}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600;border-radius:999px;padding:2px 8px}
+  .badge i{width:6px;height:6px;border-radius:50%;display:inline-block;background:currentColor}
+  .b-draft{background:var(--off-bg);color:var(--off)}
+  .b-ok{background:var(--ok-bg);color:var(--ok)}
+  .b-susp{background:var(--warn-bg);color:var(--warn)}
+  .b-info{background:var(--info-bg);color:var(--info)}
+  .b-err{background:var(--err-bg);color:var(--err)}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px}
+  @media(max-width:1000px){.cols{grid-template-columns:1fr}}
+  .muted{color:var(--muted)}
+  .note{font-size:11px;color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:6px 9px;margin:8px 0}
+  .note-ok{font-size:11px;color:var(--ok);background:var(--ok-bg);border-radius:8px;padding:6px 9px;margin:8px 0}
+  .checkline{font-size:12px;display:flex;gap:8px;padding:3px 0}
+  .yes{color:var(--ok);font-weight:700}
+  .no{color:var(--err);font-weight:700}
+  .radio{display:inline-flex;gap:6px;align-items:center;font-size:12px;margin-right:10px}
+  input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;font-size:12px;border:1px solid var(--bd);border-radius:8px;padding:5px 8px;background:#fff;color:var(--ink)}
+  .field{margin:8px 0}
+  .field label{display:block;font-size:11px;color:var(--muted2);margin-bottom:3px}
+  .itemrow{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+  .itemrow .qt{font-size:12px;font-weight:600}
+  .itemrow .qm{font-size:11px;color:var(--muted)}
+  .kv{font-size:11px;color:var(--muted)}
+  .mock-stack>*{margin-bottom:10px}
+  .ico{display:inline-block;width:14px;height:14px;border:1px solid currentColor;border-radius:3px;vertical-align:-2px}
+
+  /* interactive hotspot */
+  .hs{outline-offset:2px;transition:box-shadow .12s, transform .12s}
+  .hs:hover{box-shadow:0 0 0 2px rgba(121,21,46,.35)}
+  .hs.sel{box-shadow:0 0 0 2px var(--maroon);transform:translateY(-1px)}
+  .hsspan{cursor:pointer;border-bottom:1px dotted var(--maroon)}
+  .hsspan.sel{background:#FFF1F4}
+
+  /* right detail */
+  .right{position:sticky;top:64px;display:flex;flex-direction:column;gap:12px}
+  .detail{padding:12px}
+  .detail h3{margin:0 0 2px;font-size:14px}
+  .detail .badge-lbl{font-size:11px;color:var(--maroon);font-weight:700}
+  .drow{display:flex;gap:8px;margin:7px 0;font-size:12px}
+  .drow .k{flex:0 0 92px;color:var(--muted2);font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding-top:1px}
+  .drow .v{flex:1}
+  .brpill{display:inline-block;background:var(--pink);border:1px solid var(--pink-bd);color:var(--maroon);border-radius:6px;font-size:11px;font-weight:700;padding:1px 6px;margin:0 4px 4px 0}
+  .codespan{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:#F1F3F6;border-radius:6px;padding:1px 5px}
+  .accordion .arow{border-bottom:1px solid #F4F1ED}
+  .accordion button{width:100%;background:none;border:0;text-align:left;padding:9px 12px;cursor:pointer;font-size:12px;display:flex;gap:8px;align-items:flex-start}
+  .accordion button:hover{background:var(--pink)}
+  .accordion .num{flex:0 0 18px;height:18px;border-radius:50%;background:var(--maroon);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700;margin-top:1px}
+  .accordion .arow.active button{background:var(--pink)}
+  .images .imgwrap{border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin-bottom:8px;background:#fff}
+  .images img{display:block;width:100%;height:auto}
+  .images .cap{font-size:11px;color:var(--muted);padding:6px 9px;border-top:1px solid var(--bd)}
+  .imgwrap.rich{border-color:var(--maroon)}
+  .diagdet{border-top:1px solid var(--bd);background:var(--pink)}
+  .diagdet summary{cursor:pointer;list-style:none;font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:700;color:var(--maroon);padding:8px 9px}
+  .diagdet summary::-webkit-details-marker{display:none}
+  .diagdet summary:before{content:"▾ "}
+  .diagdet:not([open]) summary:before{content:"▸ "}
+  .diagdet .diag-b{padding:2px 10px 10px;font-size:12px;color:var(--ink);background:#fff}
+  .diagdet .diag-b p{margin:0 0 7px}
+  .diagdet .diag-b ul{margin:0 0 7px;padding-left:16px}
+  .diagdet .diag-b li{margin-bottom:3px}
+  .diagdet .diag-b .k2{color:var(--maroon);font-weight:700}
+  .diagdet .diag-b code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:#F1F3F6;border-radius:5px;padding:1px 4px}
+  .tabs{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--bd)}
+  .tabs button{font:inherit;font-size:12px;border:1px solid var(--bd);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+  .tabs button.on{background:var(--maroon);border-color:var(--maroon);color:#fff}
+  .sect-h{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted2);font-weight:700;margin:16px 0 8px}
+  .flow{font-size:12px;margin:6px 0}
+  .flow b{color:var(--maroon)}
+  .kvline{font-size:12px;padding:4px 0;border-bottom:1px dashed #EFEBE6}
+  .kvline:last-child{border-bottom:0}
+  .gloss{font-size:12px;padding:6px 0;border-bottom:1px solid #F4F1ED;display:flex;gap:10px}
+  .gloss .g{flex:0 0 54px;font-weight:700;color:var(--maroon)}
+  .hintbar{font-size:12px;color:var(--muted);padding:8px 0}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Hướng dẫn nghiệp vụ LMS · BP2 · BP3 · BP5</h1>
+  <span class="sub">Bấm vào từng nút trên giao diện mô phỏng để xem nghiệp vụ chi tiết</span>
+  <span class="spacer"></span>
+  <span class="chip">Quân · Nhóm 9</span>
+</div>
+
+<div class="layout">
+  <!-- LEFT NAV -->
+  <aside class="left">
+    <div class="card navpad" id="nav"></div>
+  </aside>
+
+  <!-- CENTER -->
+  <main>
+    <div id="center"></div>
+  </main>
+
+  <!-- RIGHT -->
+  <aside class="right">
+    <div class="card">
+      <div class="ptitle">Nghiệp vụ của nút đang chọn</div>
+      <div class="detail" id="detail">
+        <div class="hintbar">Bấm một nút có gắn số (ví dụ <span class="tag">1</span>) trên giao diện mô phỏng, hoặc bấm một dòng trong danh sách "Tất cả nút" ở dưới, để xem giải thích nghiệp vụ.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ptitle">Tất cả nút của màn này</div>
+      <div class="accordion" id="accordion"></div>
+    </div>
+    <div class="card">
+      <div class="ptitle">Ảnh thật &amp; sơ đồ</div>
+      <div class="images" id="images" style="padding:10px"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const IMG = "../lms-group9/docs/design/";
+const S3 = IMG + "prototype/screenshots-sprint3/";
+
+/* ============================================================
+   DỮ LIỆU: mỗi màn = 1 object gồm mock HTML + danh sách hotspot
+   ============================================================ */
+const SCREENS = [
+
+/* ----------------------------- BP2 ----------------------------- */
+{
+  id:"bp2-student", bp:"BP2", bpTitle:"BP2 · Học liệu (materials)",
+  title:"Học liệu của lớp — góc nhìn sinh viên", route:"/classes/:classId/materials", roles:"Student",
+  goal:"Sinh viên xem/tải học liệu đã phát hành, nhóm theo chương/tuần. Server trả ReleasedMaterial[] cho sinh viên và Publication[] cho giảng viên trên cùng endpoint.",
+  nav:"myclasses", crumb:"My classes / SE101-A / Materials",
+  mock: `
+    <div class="head">
+      <div class="eyebrow">Class materials</div>
+      <h2>SE101-A · Materials</h2>
+      <div class="hint">Tài liệu đã được giảng viên phát hành cho lớp này.</div>
+    </div>
+    <div class="head" style="background:#fff;border-color:var(--bd)">
+      <div class="row">
+        <button class="btn hs" data-hot="1">Chapter 1 <span class="tag">1</span></button>
+        <button class="btn hs" data-hot="1">Chapter 2 <span class="tag">1</span></button>
+        <span class="muted" style="font-size:11px">Chuyển nhóm theo chương hoặc tuần</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Chapter 1</div>
+      <table>
+        <thead><tr><th>Material</th><th>Category</th><th>File</th><th style="text-align:right">Actions</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Lecture 01 — Introduction</td>
+            <td class="muted">Lecture</td>
+            <td class="muted">lecture01.pdf · 1.2 MB</td>
+            <td style="text-align:right">
+              <button class="btn xs hs" data-hot="2">Open <span class="tag">2</span></button>
+              <button class="btn xs hs" data-hot="3">Download <span class="tag">3</span></button>
+            </td>
+          </tr>
+          <tr>
+            <td>Syllabus</td>
+            <td class="muted">Syllabus</td>
+            <td class="muted">syllabus.pdf · 640 KB</td>
+            <td style="text-align:right">
+              <button class="btn xs hs" data-hot="2">Open <span class="tag">2</span></button>
+              <span class="badge b-draft hs hsspan" data-hot="4">View only <span class="tag">4</span></span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>`,
+  hots:[
+    {n:1,label:"Chuyển nhóm theo chương/tuần",who:"Sinh viên",what:"Đổi cách nhóm danh sách học liệu theo Chapter hoặc Week (đơn vị phân phối giảng viên đặt lúc công bố).",server:"Không đổi dữ liệu; chỉ là cách gom nhóm trường unitType/unitNo trong câu trả lời.",br:"—",code:"api.ts ReleasedMaterial.unitType/unitNo (materials)",edge:"Học liệu chưa gán chương/tuần vẫn hiển thị nhóm riêng."},
+    {n:2,label:"Open",who:"Sinh viên",what:"Mở học liệu ngay trong trình duyệt (chỉ với PDF & ảnh — INLINE_EXTENSIONS).",server:"GET /api/publications/:id/file → kiểm quyền + khung thời gian rồi mới đọc file từ LocalVolumeStorage.",br:"BR3 (chỉ PDF/ảnh mở inline), BR16 (lớp closed vẫn xem được bản cũ)",code:"materials.service.ts openFile (~:614), publicationFileUrl()",edge:"Dán link trực tiếp vẫn bị chặn nếu chưa phát hành / hết hạn / sai lớp / ghi danh không active."},
+    {n:3,label:"Download",who:"Sinh viên",what:"Tải file về máy (với loại không mở inline: Office, zip…).",server:"Cùng endpoint file, thêm ?download=1; luôn kiểm quyền trước khi trả nhị phân.",br:"BR3",code:"publicationFileUrl(id, true)",edge:"Nếu giảng viên tắt tải → nút Download không còn, chỉ thấy nhãn View only."},
+    {n:4,label:"View only (nhãn)",who:"—",what:"Nhãn cho biết giảng viên đã TẮT tải xuống cho học liệu này. Sinh viên chỉ xem được, không tải.",server:"allowDownload=false trong bản ghi publication.",br:"BR3 (tùy chọn “không cho tải” chỉ bật được với PDF & ảnh)",code:"materials/publication-view.ts",edge:"Chỉ PDF/ảnh mới có thể bị đặt View only; các loại khác luôn cho tải."}
+  ],
+  images:[
+    {src:IMG+"images/ui-3-hoc-lieu-cua-lop.svg",cap:"UI 3 — Học liệu của lớp (sinh viên)"},
+    {src:IMG+"images/activity-2-cong-bo-va-xem-hoc-lieu.svg",cap:"Activity 2 — Công bố & xem học liệu"},
+    {src:IMG+"images/sequence-3-cong-bo-va-tai-hoc-lieu.svg",cap:"Sequence 3 — Công bố và tải học liệu"}
+  ]
+},
+{
+  id:"bp2-lecturer", bp:"BP2", bpTitle:"BP2 · Học liệu (materials)",
+  title:"Công bố học liệu — góc nhìn giảng viên", route:"/classes/:classId/materials", roles:"Responsible / Supporting Lecturer",
+  goal:"Giảng viên phụ trách công bố học liệu của học phần vào lớp, chọn chương/tuần & khung thời gian, đổi phiên bản, ẩn/hiện. Giảng viên hỗ trợ chỉ xem, không có nút công bố.",
+  nav:"myclasses", crumb:"My classes / SE101-A / Materials",
+  mock: `
+    <div class="head">
+      <div class="eyebrow">Class materials</div>
+      <h2>SE101-A · Publish materials</h2>
+      <div class="hint">Responsible lecturer công bố học liệu; mỗi học liệu chỉ công bố một lần trong một lớp.</div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Course materials</div>
+      <table>
+        <thead><tr><th>Material</th><th>Latest version</th><th>Published version</th><th style="text-align:right">Actions</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Lecture 01 — Introduction</td>
+            <td class="muted">v2</td>
+            <td class="muted">v1 · shown</td>
+            <td style="text-align:right">
+              <button class="btn xs primary hs" data-hot="1">Publish <span class="tag">1</span></button>
+              <button class="btn xs hs" data-hot="4">Upload version <span class="tag">4</span></button>
+              <button class="btn xs hs" data-hot="7">History <span class="tag">7</span></button>
+            </td>
+          </tr>
+          <tr>
+            <td>Reading — Chapter 2</td>
+            <td class="muted">v1</td>
+            <td><span class="badge b-ok">published</span></td>
+            <td style="text-align:right">
+              <button class="btn xs hs" data-hot="2">Hide <span class="tag">2</span></button>
+              <button class="btn xs hs" data-hot="3">Show <span class="tag">3</span></button>
+              <button class="btn xs hs" data-hot="6">Move <span class="tag">6</span></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="empty">No materials have been released yet.</div>
+    </div>`,
+  hots:[
+    {n:1,label:"Publish",who:"Responsible Lecturer",what:"Công bố học liệu vào lớp: chọn chương/tuần, giờ phát hành, giờ kết thúc, tùy chọn cho tải.",server:"POST /api/classes/:classId/publications → MaterialsService.publish kiểm isResponsibleLecturer, học liệu phải cùng học phần với lớp (material_publications_same_course), lớp chưa closed; ghi bản ghi + lịch sử + thông báo.",br:"BR3, BR16, BR20 (gửi thông báo khi công bố ngay)",code:"materials.service.ts publish (~:323)",edge:"Công bố ngay (không hẹn giờ tương lai) mới phát thông báo; lớp closed → chặn."},
+    {n:2,label:"Hide",who:"Responsible Lecturer",what:"Tạm ẩn học liệu đã công bố khỏi sinh viên.",server:"POST /api/publications/:id/hide → đổi status sang hidden.",br:"BR16",code:"materials.controller publish/hide",edge:"Bản ghi không bị xóa; có thể Show lại."},
+    {n:3,label:"Show",who:"Responsible Lecturer",what:"Hiện lại học liệu đã ẩn.",server:"POST /api/publications/:id/show.",br:"BR16",code:"useShowPublication()",edge:"Nếu đã qua availableUntil thì visibility = expired, không hiện lại cho SV."},
+    {n:4,label:"Upload version",who:"Lecturer",what:"Tải lên một phiên bản mới của học liệu (không ghi đè bản cũ).",server:"POST /api/materials/:id/versions → tạo MaterialVersion mới với versionNo+1.",br:"BR3 (giới hạn loại file & 50 MB)",code:"useUploadVersion(), file-types.ts",edge:"Bản đã công bố vẫn trỏ version cũ tới khi bấm đổi phiên bản (tường minh)."},
+    {n:5,label:"Release settings (dialog)",who:"Responsible Lecturer",what:"Đặt unitType (chapter/week), giờ phát hành, giờ kết thúc, allowDownload.",server:"PUT /api/publications/:id → MaterialsService kiểm quyền.",br:"BR3",code:"PublishDialog.tsx, useUpdatePublication()",edge:"allowDownload chỉ bật được với PDF & ảnh."},
+    {n:6,label:"Move",who:"Responsible Lecturer",what:"Đổi vị trí học liệu sang chương/tuần khác.",server:"PUT /api/publications/:id → đổi unitType/unitNo/sortOrder.",br:"—",code:"PlaceDialog.tsx, usePlaceMaterial()",edge:"Giữ nguyên danh tính (class, material) nên không tạo bản ghi mới."},
+    {n:7,label:"History",who:"Lecturer",what:"Xem lịch sử đổi phiên bản đang công bố.",server:"GET /api/publications/:id/history → trả PublicationVersion[] (mới nhất = đang công bố).",br:"—",code:"HistoryDialog.tsx, usePublicationHistory()",edge:"Chứng minh không mất bản cũ; hỗ trợ truy vết."}
+  ],
+  images:[
+    {src:IMG+"images/ui-5-cong-bo-hoc-lieu.svg",cap:"UI 5 — Công bố học liệu (giảng viên)"},
+    {src:IMG+"images/state-3-cong-bo-hoc-lieu.svg",cap:"State 3 — Vòng đời công bố học liệu (draft → published ↔ hidden)"}
+  ]
+},
+
+/* ----------------------------- BP3 ----------------------------- */
+{
+  id:"bp3-bank", bp:"BP3", bpTitle:"BP3 · Câu hỏi & đề (assessments)",
+  title:"Ngân hàng câu hỏi — danh sách câu hỏi", route:"/question-banks/:bankId", roles:"Lecturer (có quyền trên bank)",
+  goal:"Quản lý câu hỏi trong một ngân hàng của học phần. Quyền theo ngân hàng có 3 mức: use < author < manage.",
+  nav:"banks", crumb:"Home / Question banks / SE101 question bank",
+  mock: `
+    <div class="head">
+      <div class="eyebrow">Question bank</div>
+      <div class="row"><h2 style="margin:0">SE101 question bank</h2>
+        <span class="badge b-info">Your permission: manage</span>
+        <span class="spacer" style="flex:1"></span>
+        <button class="btn hs" data-hot="2">Access <span class="tag">2</span></button>
+        <button class="btn primary hs" data-hot="1">New question <span class="tag">1</span></button>
+      </div>
+      <div class="hint">use: dùng câu hỏi trong đề · author: soạn/sửa câu hỏi · manage: duyệt câu hỏi &amp; cấp quyền.</div>
+    </div>
+    <div class="head" style="background:#fff;border-color:var(--bd)">
+      <div class="row">
+        <input type="search" placeholder="Search question" size="22">
+        <select><option>All types</option><option>Single choice</option><option>Multiple answers</option><option>True/False</option><option>Fill in the blank</option></select>
+        <label class="radio"><input type="checkbox"> Available for assessments</label>
+        <span class="spacer" style="flex:1"></span>
+        <span class="muted" style="font-size:11px">12 questions</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Questions</div>
+      <table>
+        <thead><tr><th>Topic / prompt</th><th>Type</th><th>Version</th><th>Versions</th><th style="text-align:right"></th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>Scrum events</b><br><span class="muted">Which meeting is time-boxed to 15 minutes?</span></td>
+            <td class="muted">Single choice</td>
+            <td><span class="badge b-ok">Version 1 · Approved</span></td>
+            <td class="muted">1</td>
+            <td style="text-align:right"><button class="btn xs hs" data-hot="3">Open <span class="tag">3</span></button></td>
+          </tr>
+          <tr>
+            <td><b>Agile roles</b><br><span class="muted">Select all Scrum accountabilities.</span></td>
+            <td class="muted">Multiple answers</td>
+            <td><span class="badge b-draft">Version 2 · Draft</span></td>
+            <td class="muted">2</td>
+            <td style="text-align:right"><button class="btn xs hs" data-hot="3">Open <span class="tag">3</span></button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>`,
+  hots:[
+    {n:1,label:"New question",who:"Lecturer (author/manage)",what:"Soạn câu hỏi mới; mỗi lần Save tạo phiên bản v1 (draft). Dạng câu hỏi cố định từ v1.",server:"POST /api/question-banks/:bankId/questions → QuestionsService.create kiểm BankPolicy.require(actor, bankId,'author') rồi validateAnswerKey.",br:"BR17 (nền tảng cho four-eyes)",code:"questions.service.ts create (:132), answer-key.ts",edge:"Hỗ trợ 4 dạng: single, multiple (2–5 đáp án), true/false, fill-in-the-blank."},
+    {n:2,label:"Access",who:"Admin hoặc Lecturer có quyền manage",what:"Cấp/thu quyền trên ngân hàng theo 3 mức use < author < manage.",server:"POST/DELETE /api/question-banks/:id/grants.",br:"—",code:"BankGrantsDialog.tsx, question-banks.service.ts",edge:"Khoa nhỏ chỉ 1 GV: Admin cấp manage cho GV khác để có người review chéo (BR17)."},
+    {n:3,label:"Open",who:"Lecturer",what:"Mở chi tiết câu hỏi để xem các phiên bản và (nếu có quyền manage) duyệt.",server:"GET /api/questions/:id.",br:"—",code:"QuestionPage.tsx",edge:"Câu đã archived vẫn xem được nhưng không thêm vào đề mới."}
+  ],
+  images:[
+    {src:IMG+"images/state-4-phien-ban-cau-hoi.svg",cap:"State 4 — Vòng đời phiên bản câu hỏi: draft → approved → retired"},
+    {src:IMG+"images/activity-3-soan-va-duyet-cau-hoi.svg",cap:"Activity 3 — Soạn & duyệt câu hỏi"},
+    {src:IMG+"images/sequence-7-soan-va-duyet-cau-hoi.svg",cap:"Sequence 7 — Soạn và duyệt câu hỏi"},
+    {src:IMG+"images/er-schema-2-hoc-lieu-va-ngan-hang-cau-hoi.svg",cap:"ERD 2 — Học liệu & ngân hàng câu hỏi"}
+  ]
+},
+{
+  id:"bp3-question", bp:"BP3", bpTitle:"BP3 · Câu hỏi & đề (assessments)",
+  title:"Duyệt câu hỏi (four-eyes)", route:"/questions/:questionId", roles:"Lecturer có quyền manage, KHÁC tác giả",
+  goal:"Mọi câu hỏi phải được một giảng viên khác tác giả có quyền manage duyệt thì mới dùng được trong đề. Sau khi duyệt, nội dung bị khóa cứng.",
+  nav:"banks", crumb:"Home / Question banks / SE101 question bank / Question",
+  mock: `
+    <div class="head">
+      <div class="eyebrow">Question</div>
+      <h2>Scrum events · Single choice · 1 version</h2>
+      <div class="row">
+        <span class="spacer" style="flex:1"></span>
+        <button class="btn hs" data-hot="2">Edit (saves a new version) <span class="tag">2</span></button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle" style="display:flex;align-items:center;gap:8px">
+        <span>Version 1</span><span class="badge b-ok">Approved</span>
+        <span style="flex:1"></span>
+        <button class="btn xs primary hs" data-hot="1">Approve <span class="tag">1</span></button>
+      </div>
+      <div style="padding:12px">
+        <div class="kv">Written by: Nguyen Van A &nbsp;·&nbsp; Approved by: —</div>
+        <div class="note">Written by you: another lecturer with the manage permission must approve it.</div>
+        <p style="font-size:13px"><b>Which meeting is time-boxed to 15 minutes?</b></p>
+        <div class="checkline"><span class="yes">●</span> Daily Scrum <span class="muted">(Correct)</span></div>
+        <div class="checkline"><span class="muted">○</span> Sprint Review</div>
+        <div class="checkline"><span class="muted">○</span> Sprint Planning</div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:10px">
+      <div class="ptitle">Version 2 <span class="badge b-draft">Draft</span></div>
+      <div style="padding:12px"><span class="muted">Bản nháp mới — chưa được duyệt, chưa dùng được trong đề.</span></div>
+    </div>`,
+  hots:[
+    {n:1,label:"Approve",who:"Lecturer quyền manage & KHÁC tác giả",what:"Duyệt phiên bản đang draft → approved; khóa cứng nội dung/đáp án.",server:"QuestionsService.approve kiểm 3 điều: quyền manage · status draft · reviewer_id !== created_by.",br:"BR17 (four-eyes)",code:"questions.service.ts approve (:182); trigger ck_question_versions_reviewer_not_author",edge:"Tác giả tự approve bị chặn 409; nút Approve bị ẩn nếu bạn là tác giả."},
+    {n:2,label:"Edit (saves a new version)",who:"Lecturer (author/manage)",what:"Sửa câu hỏi = tạo phiên bản nháp MỚI (không ghi đè).",server:"QuestionsService.addVersion lấy _max.version_no + 1 và tạo bản draft.",br:"BR17 (bảo toàn đề/đáp án cũ)",code:"questions.service.ts addVersion (:152)",edge:"2 người lưu cùng lúc → CSDL chặn bằng 409 uq_question_versions_no."}
+  ],
+  images:[
+    {src:IMG+"images/sequence-8-duyet-de-thi.svg",cap:"Sequence 8 — Duyệt đề thi (cùng họ cơ chế duyệt 4 mắt)"},
+    {src:IMG+"images/state-4-phien-ban-cau-hoi.svg",cap:"State 4 — Phiên bản câu hỏi là một chiều"}
+  ]
+},
+{
+  id:"bp3-editor", bp:"BP3", bpTitle:"BP3 · Câu hỏi & đề (assessments)",
+  title:"Soạn đề & công bố", route:"/assessments/:assessmentId/edit", roles:"Lecturer của lớp (+ Lead Lecturer/Admin nếu midterm/final)",
+  goal:"Soạn đề từ các câu đã duyệt, trình duyệt (nếu midterm/final), rồi Responsible Lecturer công bố. Công bố = đóng băng.",
+  nav:"myclasses", crumb:"My classes / SE101-A / Assessments / Week 4 quiz",
+  mock: `
+    <div class="head">
+      <div class="eyebrow">Assessment</div>
+      <div class="row"><h2 style="margin:0">Week 4 quiz</h2>
+        <span class="badge b-draft">Draft</span>
+        <span class="muted" style="font-size:11px">assessed · weekly · 3 questions, 5 marks</span>
+        <span style="flex:1"></span>
+        <button class="btn hs" data-hot="5">Withdraw from approval <span class="tag">5</span></button>
+        <button class="btn hs" data-hot="4">Return to draft <span class="tag">4</span></button>
+        <button class="btn outline hs" data-hot="1">Submit for approval <span class="tag">1</span></button>
+        <button class="btn primary hs" data-hot="2">Publish <span class="tag">2</span></button>
+        <button class="btn danger hs" data-hot="3">Cancel assessment <span class="tag">3</span></button>
+      </div>
+    </div>
+    <div class="cols">
+      <div>
+        <div class="panel">
+          <div class="ptitle" style="display:flex;align-items:center;gap:8px">Questions <span style="flex:1"></span><button class="btn xs hs" data-hot="6">Add questions <span class="tag">6</span></button></div>
+          <div style="padding:12px">
+            <div class="itemrow"><div class="qt">1. Which meeting is time-boxed to 15 minutes?</div><div class="qm">Single choice · Version 1 &nbsp; <input type="number" value="2" style="width:64px"> marks</div></div>
+            <div class="itemrow"><div class="qt">2. Select all Scrum accountabilities.</div><div class="qm">Multiple answers · Version 2 &nbsp; <input type="number" value="1" style="width:64px"> marks</div></div>
+            <div class="itemrow"><div class="qt">3. Daily meeting is called the ______ meeting.</div><div class="qm">Fill in the blank · Version 1 &nbsp; <input type="number" value="2" style="width:64px"> marks</div></div>
+            <div class="muted" style="font-size:11px">3 questions, 5 marks. Câu hỏi và phương án được xáo trộn riêng cho từng sinh viên.</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="ptitle">Before publishing</div>
+          <div style="padding:10px 12px">
+            <div class="checkline"><span class="yes">✓</span> Opens and closes set</div>
+            <div class="checkline"><span class="yes">✓</span> Duration set</div>
+            <div class="checkline"><span class="yes">✓</span> At least one question</div>
+            <div class="checkline"><span class="no">✕</span> Approved by the lead lecturer (midterm/final only)</div>
+            <div class="checkline"><span class="no">✕</span> Exam window recorded (midterm/final only)</div>
+            <div class="hint">Only the responsible lecturer publishes. The server checks the list again.</div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:10px">
+          <div class="ptitle">Exam window</div>
+          <div style="padding:10px 12px" class="muted">Not recorded yet. An administrator records it before the exam can be published.</div>
+        </div>
+        <div class="panel" style="margin-top:10px">
+          <div class="ptitle">Approval history</div>
+          <div style="padding:10px 12px" class="muted">Not submitted for approval yet.</div>
+        </div>
+      </div>
+    </div>`,
+  hots:[
+    {n:1,label:"Submit for approval",who:"Lecturer của lớp",what:"Gửi đề midterm/final cho Lead Lecturer duyệt: draft → pending_approval.",server:"AssessmentApprovalsService.submitForApproval khóa dòng đề rồi mở approval_request.",br:"BR21",code:"assessment-approvals.service.ts submitForApproval (:54)",edge:"Quiz tuần/luyện tập không cần bước này."},
+    {n:2,label:"Publish",who:"Responsible Lecturer",what:"Công bố đề → ĐÓNG BĂNG bộ câu hỏi, thang điểm, cấu hình; gửi thông báo + Audit Log.",server:"AssessmentsService.publish chạy transaction: updateMany (draft/approved) → cancelReplaced nếu là đề thay thế → notify SV active → AuditLog.",br:"BR4, BR16, BR20, BR21",code:"assessments.service.ts publish (:453)",edge:"Nút Publish hiển thị nhưng disabled (kèm lý do) tới khi 'Before publishing' đủ; vi phạm luật DB → 409 kèm mã luật."},
+    {n:3,label:"Cancel assessment",who:"Responsible Lecturer",what:"Hủy đề; mọi lượt đang làm dở cũng bị hủy.",server:"POST cancel → assessment-release.service; cần lý do.",br:"BR4 (đề hủy không sửa thẳng, dùng đề thay thế)",code:"CancelAssessmentDialog.tsx, assessment-release.service.ts",edge:"Sau hủy, các nút publish/release/regrade bị ẩn ở màn Results (G4)."},
+    {n:4,label:"Return to draft",who:"Lecturer của lớp",what:"Trả đề đã approved (midterm/final) về draft để sửa — nhưng phải duyệt lại từ đầu.",server:"Đổi trạng thái approved → draft.",br:"BR21",code:"assessment-approvals.service.ts",edge:"Không áp dụng cho đề đã published (đã đóng băng)."},
+    {n:5,label:"Withdraw from approval",who:"Lecturer của lớp",what:"Rút đề đang pending_approval về draft.",server:"Đổi pending_approval → draft.",br:"BR21",code:"assessment-approvals.service.ts",edge:"Màn duyệt của Lead Lecturer sẽ hiện 'The lecturer withdrew this exam from approval.'"},
+    {n:6,label:"Add questions",who:"Lecturer của lớp",what:"Thêm câu hỏi đã approved từ ngân hàng của học phần vào đề, kèm điểm từng câu.",server:"AssessmentsService.addItem kiểm BankPolicy (use) + từ chối câu archived; DB chặn câu chưa duyệt & trùng câu.",br:"BR17",code:"assessments.service.ts addItem (:259); uq_assessment_items_question",edge:"Câu đã có trong đề hiển thị 'Added'; đề published thì không sửa được nữa."}
+  ],
+  images:[
+    {src:IMG+"images/state-5-de-kiem-tra.svg",cap:"State 5 — Vòng đời đề kiểm tra"},
+    {src:IMG+"images/state-6-yeu-cau-duyet-de.svg",cap:"State 6 — Yêu cầu duyệt đề"},
+    {src:IMG+"images/activity-4-soan-duyet-va-cong-bo-de.svg",cap:"Activity 4 — Soạn, duyệt & công bố đề"},
+    {src:IMG+"images/sequence-4-soan-va-cong-bo-de.svg",cap:"Sequence 4 — Soạn và công bố đề"}
+  ]
+},
+{
+  id:"bp3-approvals", bp:"BP3", bpTitle:"BP3 · Câu hỏi & đề (assessments)",
+  title:"Duyệt đề giữa kỳ / cuối kỳ (Lead Lecturer)", route:"/exam-approvals/:assessmentId", roles:"Lead Lecturer (trưởng nhóm chuyên môn)",
+  goal:"Lead Lecturer đọc toàn bộ đề kèm đáp án (ngoại lệ hợp lệ của BR21 dù không dạy lớp đó) rồi Approve hoặc Reject kèm lý do.",
+  nav:"approvals", crumb:"Home / Exam approvals / SE101-A midterm",
+  mock: `
+    <div class="head">
+      <div class="eyebrow">Exam review</div>
+      <h2>SE101-A · Midterm</h2>
+      <div class="row"><span class="badge b-susp">Pending approval</span><span class="muted" style="font-size:11px">midterm · 8 questions, 20 marks · SE101</span></div>
+    </div>
+    <div class="cols">
+      <div>
+        <div class="panel">
+          <div class="ptitle">Settings (read-only)</div>
+          <div style="padding:10px 12px" class="muted">Opens 10:00 · Closes 11:00 · Duration 60 min · 1 attempt · Highest</div>
+        </div>
+        <div class="panel" style="margin-top:10px">
+          <div class="ptitle">Questions and answer keys</div>
+          <div style="padding:12px">
+            <div class="itemrow"><div class="qt">1. Which meeting is time-boxed to 15 minutes? <span class="muted">· 2 marks</span></div><div class="qm">Single choice · Version 1</div><div class="checkline"><span class="yes">●</span> Daily Scrum</div></div>
+            <div class="itemrow"><div class="qt">2. Select all Scrum accountabilities. <span class="muted">· 3 marks</span></div><div class="qm">Multiple answers · Version 2</div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="ptitle">Your decision</div>
+          <div style="padding:10px 12px">
+            <div class="field"><label>Reason (required when rejecting)</label><textarea rows="3" style="width:100%" placeholder="Lý do…"></textarea></div>
+            <div class="row" style="display:flex;gap:8px">
+              <button class="btn hs" data-hot="2">Reject <span class="tag">2</span></button>
+              <button class="btn primary hs" data-hot="1">Approve <span class="tag">1</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:10px"><div class="ptitle">Exam window</div><div style="padding:10px 12px" class="muted">Not recorded yet.</div></div>
+      </div>
+    </div>`,
+  hots:[
+    {n:1,label:"Approve",who:"Lead Lecturer",what:"Duyệt đề → approved, cho phép công bố (sau khi Admin ghi khung giờ thi).",server:"AssessmentApprovalsService.decide kiểm AssessmentPolicy.isLeadLecturerOfClass, ghi approval_requests TRƯỚC rồi đổi trạng thái đề + AuditLog.",br:"BR21",code:"assessment-approvals.service.ts decide (:139)",edge:"Lead Lecturer xem được đáp án dù không dạy lớp / không có quyền ngân hàng (ngoại lệ BR21)."},
+    {n:2,label:"Reject",who:"Lead Lecturer",what:"Từ chối đề → về draft; lý do bắt buộc.",server:"Ghi quyết định rejected + trạng thái đề draft.",br:"BR21",code:"assessment-approvals.service.ts decide (:139)",edge:"Giảng viên lớp sửa rồi phải trình duyệt lại từ đầu."}
+  ],
+  images:[
+    {src:IMG+"images/state-6-yeu-cau-duyet-de.svg",cap:"State 6 — Yêu cầu duyệt đề"},
+    {src:IMG+"images/sequence-8-duyet-de-thi.svg",cap:"Sequence 8 — Duyệt đề thi"}
+  ]
+},
+{
+  id:"bp3-windows", bp:"BP3", bpTitle:"BP3 · Câu hỏi & đề (assessments)",
+  title:"Ghi khung giờ thi (Admin)", route:"/admin/exam-windows", roles:"Admin",
+  goal:"Admin ghi khung giờ thi cho đề midterm/final — khung phải bao trọn open_at/close_at của đề. Admin TUYỆT ĐỐI không đọc nội dung câu hỏi/đáp án.",
+  nav:"windows", crumb:"Administration / Exam windows",
+  mock: `
+    <div class="head">
+      <div class="eyebrow">Administration · Assessment preparation</div>
+      <h2>Exam windows</h2>
+      <div class="row"><select><option>SE101-A</option></select><span class="muted" style="font-size:11px">Admin chỉ thấy thời gian, không thấy câu hỏi.</span></div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Midterm and final exams</div>
+      <table>
+        <thead><tr><th>Exam</th><th>Purpose</th><th>State</th><th>Opens</th><th>Closes</th><th>Window</th><th style="text-align:right"></th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Midterm</td><td class="muted">midterm</td><td><span class="badge b-info">Approved</span></td>
+            <td class="muted">10:00 12/05</td><td class="muted">11:00 12/05</td>
+            <td><span class="badge b-susp">Not recorded</span></td>
+            <td style="text-align:right"><button class="btn xs primary hs" data-hot="1">Record window <span class="tag">1</span></button></td>
+          </tr>
+          <tr>
+            <td>Final</td><td class="muted">final</td><td><span class="badge b-info">Approved</span></td>
+            <td class="muted">09:00 20/06</td><td class="muted">10:30 20/06</td>
+            <td class="muted">08:30–10:30 20/06</td>
+            <td style="text-align:right"><button class="btn xs hs" data-hot="2">Change window <span class="tag">2</span></button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>`,
+  hots:[
+    {n:1,label:"Record window",who:"Admin",what:"Ghi khung giờ thi cho đề; khung phải bao trọn open/close của đề.",server:"POST record window → kiểm bằng trigger ck_assessments_in_window.",br:"BR21, BR12 (Admin không thấy đề/đáp án)",code:"ExamWindowsPage.tsx, RecordWindowDialog.tsx",edge:"Sau khi đề công bố, khung bị khóa (exam_window_locked)."},
+    {n:2,label:"Change window",who:"Admin",what:"Sửa khung giờ đã ghi (khi đề chưa công bố).",server:"PUT window — cùng kiểm tra bao trọn open/close.",br:"BR12, BR21",code:"RecordWindowDialog.tsx",edge:"Đề đã công bố → không đổi được."}
+  ],
+  images:[
+    {src:IMG+"images/state-6-yeu-cau-duyet-de.svg",cap:"State 6 — Kiểm duyệt & khung giờ thi"}
+  ]
+},
+
+/* ----------------------------- BP5 ----------------------------- */
+{
+  id:"bp5-classresults", bp:"BP5", bpTitle:"BP5 · Kết quả (results)",
+  title:"Tab Results của lớp", route:"/classes/:classId/results", roles:"Responsible / Supporting Lecturer",
+  goal:"Danh sách kết quả theo từng đề + nút xuất Excel toàn lớp (chỉ Responsible). Không có nút export lẻ theo đề.",
+  nav:"myclasses", crumb:"My classes / SE101-A / Results",
+  mock: `
+    <div class="head">
+      <div class="eyebrow">Results</div>
+      <div class="row"><h2 style="margin:0">SE101-A · Results</h2><span style="flex:1"></span>
+        <a class="btn hs" data-hot="1" href="#" onclick="return false">Export to Excel <span class="tag">1</span></a>
+      </div>
+      <div class="hint">Tổng hợp theo đề. Chỉ giảng viên phụ trách xuất được Excel.</div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Assessments</div>
+      <table>
+        <thead><tr><th>Assessment</th><th>Kind</th><th>Closes</th><th>Submitted</th><th>Published</th><th>Figures</th><th>Release</th><th style="text-align:right"></th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Week 4 quiz</td><td class="muted">assessed</td><td class="muted">12/05 11:00</td>
+            <td class="muted">28</td><td class="muted">28 / 0</td>
+            <td class="muted">avg 6.4 · 9 / 3 of 10</td>
+            <td><span class="badge b-ok">Responses released</span></td>
+            <td style="text-align:right"><button class="btn xs hs" data-hot="2">Open <span class="tag">2</span></button></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="empty">No assessment with attempts yet.</div>
+    </div>`,
+  hots:[
+    {n:1,label:"Export to Excel",who:"Responsible Lecturer",what:"Tải file kết quả toàn lớp dạng Excel: results-<class code>-<YYYYMMDD>.xlsx.",server:"GET /api/classes/:classId/results/export → ResultsExportService.",br:"BR12 (chỉ GV, không phải Admin)",code:"results-export.service.ts",edge:"Đây là link <a> tải trực tiếp, không phải nút mở trang; Supporting không thấy."},
+    {n:2,label:"Open",who:"Responsible / Supporting",what:"Mở trang kết quả chi tiết của một đề.",server:"GET assessment results.",br:"—",code:"ClassResultsPage.tsx",edge:"Đề đã hủy vẫn xem được số liệu nhưng ẩn hết nút hành động (G4)."}
+  ],
+  images:[
+    {src:S3+"01-009-assessment-results.png",cap:"Ảnh thật — 009 Assessment results (1280px)"}
+  ]
+},
+{
+  id:"bp5-results", bp:"BP5", bpTitle:"BP5 · Kết quả (results)",
+  title:"Kết quả 1 đề — công bố 3 nấc & hành động", route:"/classes/:classId/results/:assessmentId", roles:"Responsible (hành động) · Supporting (chỉ xem)",
+  goal:"Công bố điểm, mở bài làm, mở đáp án (3 nấc độc lập); chấm lại 1 câu; ghi ngoại lệ; hủy lượt.",
+  nav:"myclasses", crumb:"My classes / SE101-A / Results / Week 4 quiz",
+  mock: `
+    <div class="head">
+      <div class="eyebrow">Assessment results</div>
+      <div class="row"><h2 style="margin:0">Week 4 quiz</h2><span style="flex:1"></span>
+        <button class="btn primary hs" data-hot="1">Publish results <span class="tag">1</span></button>
+        <button class="btn hs" data-hot="2">Release responses <span class="tag">2</span></button>
+        <button class="btn hs" data-hot="3">Release answers <span class="tag">3</span></button>
+        <button class="btn hs" data-hot="4">Regrade a question <span class="tag">4</span></button>
+        <button class="btn hs" data-hot="5">Exceptions <span class="tag">5</span></button>
+      </div>
+      <div class="hint">Counted 28 · Average 6.4 · Highest 9.0 · Lowest 3.0</div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Attempts</div>
+      <table>
+        <thead><tr><th>Student</th><th>Attempt</th><th>State</th><th>Marks</th><th>Counts</th><th>Published</th><th style="text-align:right"></th></tr></thead>
+        <tbody>
+          <tr><td>s1 · Tran Thi B</td><td class="muted">1</td><td><span class="badge b-ok">submitted</span></td><td>3 / 5</td><td class="muted">✓</td><td class="muted">published: version 1</td><td style="text-align:right"><button class="btn xs hs" data-hot="6">Cancel attempt <span class="tag">6</span></button></td></tr>
+          <tr><td>s2 · Le Van C</td><td class="muted">1</td><td><span class="badge b-err">cancelled</span></td><td class="muted">Cancelled</td><td class="muted">—</td><td class="muted">—</td><td style="text-align:right"><span class="muted" style="font-size:11px">—</span></td></tr>
+        </tbody>
+      </table>
+      <div class="note-ok">There was nothing new to publish.</div>
+    </div>`,
+  hots:[
+    {n:1,label:"Publish results",who:"Responsible Lecturer",what:"Công bố điểm → sinh viên thấy tổng điểm. published_at chỉ ghi MỘT lần, không gỡ được.",server:"ResultsService.publish chạy transaction theo thứ tự khóa chống deadlock (lớp FOR SHARE → đề FOR SHARE → advisory lock → lượt FOR SHARE → UPDATE).",br:"BR10, BR16 (lớp closed không công bố được)",code:"results.service.ts publish (:267), result-locks.ts",edge:"Nếu 0 kết quả mới chưa công bố → hiện 'There was nothing new to publish.'; đề cancelled → ẩn nút (G4)."},
+    {n:2,label:"Release responses",who:"Responsible Lecturer",what:"Cho sinh viên xem lại câu hỏi & bài làm của mình (chưa thấy đáp án).",server:"POST release responses.",br:"BR10 (nấc 2)",code:"ReleaseDialog.tsx, useReleaseResponses()",edge:"Sau khi mở, nút đổi thành timestamp không bấm được."},
+    {n:3,label:"Release answers",who:"Responsible Lecturer",what:"Cho sinh viên xem đáp án đúng + điểm từng câu + giải thích.",server:"POST release answers.",br:"BR10 (nấc 3 — chỉ mở được sau khi TẤT CẢ ca thi, kể cả gia hạn/thi bù, đã kết thúc)",code:"ReleaseDialog.tsx, useReleaseAnswers()",edge:"Với đề assessed, không mở lượt mới được sau khi mở đáp án."},
+    {n:4,label:"Regrade a question",who:"Responsible Lecturer",what:"Chấm lại toàn bộ lượt đã nộp khi phát hiện đáp án gốc sai.",server:"RegradeService.regrade tạo version kết quả mới cho mọi lượt đã nộp.",br:"BR19",code:"regrade.service.ts regrade (:180)",edge:"Vẫn hiện ở lớp closed (G11) nhưng ẩn khi đề cancelled (G4)."},
+    {n:5,label:"Exceptions",who:"Responsible (ghi) & Supporting (đọc)",what:"Ghi/đọc ngoại lệ thi: gia hạn giờ, thêm lượt, hủy lượt.",server:"ExceptionsService; lớp closed chỉ còn Cancellation.",br:"BR18",code:"ExceptionsPage.tsx, RecordExceptionDialog.tsx",edge:"Chỉ Responsible thấy nút 'Record exception'."},
+    {n:6,label:"Cancel attempt",who:"Responsible Lecturer",what:"Hủy một lượt làm bài (kể cả đã chốt / lớp đóng). Lượt vẫn tính là đã dùng, kết quả không còn hiệu lực.",server:"ExceptionsService.cancellation.",br:"BR18, BR16",code:"RecordExceptionDialog.tsx (cancellation)",edge:"Ẩn khi đề cancelled (G4)."}
+  ],
+  images:[
+    {src:S3+"01-009-assessment-results.png",cap:"Ảnh thật — ClassResultsPage: figures + 3 nút công bố"},
+    {src:IMG+"images/state-9-ket-qua.svg",cap:"State 9 — Kết quả & phiên bản"},
+    {src:IMG+"images/sequence-6-cong-bo-diem-va-phuc-khao.svg",cap:"Sequence 6 — Công bố điểm"}
+  ]
+},
+{
+  id:"bp5-myresult", bp:"BP5", bpTitle:"BP5 · Kết quả (results)",
+  title:"Kết quả của tôi (sinh viên) + panel Review", route:"/my-results/:attemptId", roles:"Student",
+  goal:"Sinh viên xem tổng điểm & bài làm theo 3 nấc; gửi yêu cầu phúc khảo trong 7×24h; thấy nhãn 'Corrected' khi điểm đã sửa.",
+  nav:"myresults", crumb:"Home / My results / Week 4 quiz",
+  mock: `
+    <div class="head">
+      <div class="eyebrow">My result</div>
+      <div class="row"><h2 style="margin:0">Week 4 quiz</h2><span style="flex:1"></span><span class="badge b-info">Corrected · version 2</span></div>
+      <div class="hint">Total 5 / 5 · Published history: v1 (3/5) → v2 (5/5)</div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Your answers</div>
+      <div style="padding:12px">
+        <div class="itemrow"><div class="qt">Question 1 · max 2</div><div class="qm">Your response: Daily Scrum</div><div class="checkline"><span class="yes">●</span> Correct · 2 / 2</div></div>
+        <div class="itemrow"><div class="qt">Question 3 · max 2</div><div class="qm">Your response: stand-up meeting</div><div class="checkline"><span class="yes">●</span> Correct · 2 / 2</div></div>
+        <div class="note">The correct answers have not been released.</div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:10px">
+      <div class="ptitle">Review <span class="badge b-ok">Period open</span></div>
+      <div style="padding:12px">
+        <div style="font-size:12px">You can request a review until 19/05 11:00.</div>
+        <div class="itemrow" style="margin-top:8px"><div class="qt">Accepted · Question 3</div><div class="qm">"Đáp án thiếu biến thể" · decided 12/05 15:20</div></div>
+        <div style="margin-top:8px"><button class="btn primary hs" data-hot="1">Request a review <span class="tag">1</span></button></div>
+      </div>
+    </div>`,
+  hots:[
+    {n:1,label:"Request a review",who:"Student",what:"Gửi yêu cầu phúc khảo cho cả bài hoặc 1 câu cụ thể, kèm lý do, trong hạn 7×24h.",server:"ReviewRequestsService.requestReview kiểm quyền qua view v_published_results, đề chưa hủy, hạn 7 ngày bằng DbClock.now(tx).",br:"BR13 (hạn tính từ lần công bố ĐẦU TIÊN, không reset khi sửa điểm)",code:"review-requests.service.ts requestReview (:56), review-window.ts",edge:"Mỗi mục tiêu tối đa 1 yêu cầu open (uq_review_requests_open); không có thao tác rút lại."},
+    {n:2,label:"Nhãn 'Corrected · version n'",who:"—",what:"Cho biết điểm đã được sửa và đang ở phiên bản thứ n.",server:"Result version n+1 (basis = review/regrade); bản cũ giữ làm lịch sử.",br:"BR11",code:"result-correction.service.ts correct (:51)",edge:"Sinh viên xem được lịch sử cả 2 phiên bản."},
+    {n:3,label:"3 nấc hiển thị",who:"Student",what:"marks → responses → answers. Mỗi nấc mở dần thông tin.",server:"ResultLevel theo releaseState.",br:"BR10",code:"ResultItemList.tsx, result-parts.tsx",edge:"Nấc marks chỉ hiện 'Question n · max m', KHÔNG có đề bài/điểm từng câu."}
+  ],
+  images:[
+    {src:S3+"02-009-my-result-review.png",cap:"Ảnh thật — My result (Marks only) + panel Review"}
+  ]
+},
+{
+  id:"bp5-reviewreq", bp:"BP5", bpTitle:"BP5 · Kết quả (results)",
+  title:"Tab Review requests (giảng viên)", route:"/classes/:classId/review-requests", roles:"Responsible (quyết định) · Supporting (chỉ xem)",
+  goal:"Danh sách yêu cầu phúc khảo, lọc theo trạng thái; Responsible bấm Decide để quyết định.",
+  nav:"myclasses", crumb:"My classes / SE101-A / Review requests",
+  mock: `
+    <div class="head">
+      <div class="eyebrow">Review requests</div>
+      <div class="row"><h2 style="margin:0">SE101-A · Review requests</h2><span style="flex:1"></span>
+        <select><option>Open</option><option>Accepted</option><option>Rejected</option><option>All</option></select>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Requests</div>
+      <table>
+        <thead><tr><th>Student</th><th>Assessment</th><th>Target</th><th>Reason</th><th>Requested</th><th>State</th><th style="text-align:right"></th></tr></thead>
+        <tbody>
+          <tr>
+            <td>s1 · Tran Thi B</td><td class="muted">Week 4 quiz</td><td class="muted">Question 3</td>
+            <td class="muted">Đáp án thiếu biến thể…</td><td class="muted">12/05 08:10</td>
+            <td><span class="badge b-susp">Open</span></td>
+            <td style="text-align:right">
+              <button class="btn xs hs" data-hot="1">Open attempt <span class="tag">1</span></button>
+              <button class="btn xs primary hs" data-hot="2">Decide <span class="tag">2</span></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="empty">No request matches the filter.</div>
+    </div>`,
+  hots:[
+    {n:1,label:"Open attempt",who:"Responsible / Supporting",what:"Mở trang kết quả của lượt để xem bài làm & đáp án.",server:"GET /api/attempts/:attemptId/result.",br:"BR12 (không phải Admin)",code:"AttemptResultPage.tsx",edge:"Dữ liệu còn dùng để prefill điểm trong dialog Decide."},
+    {n:2,label:"Decide",who:"Responsible Lecturer",what:"Mở dialog quyết định phúc khảo (chấp nhận/từ chối + ghi chú).",server:"Chỉ Responsible thấy nút; quyết định ghi vào review_requests.",br:"BR11, BR13",code:"ReviewRequestsTab.tsx, DecideReviewDialog.tsx",edge:"Quyết định xong là cuối cùng: open → accepted|rejected, không đổi lại."}
+  ],
+  images:[
+    {src:S3+"03-010-decide-dialog.png",cap:"Ảnh thật — Review requests + Decide dialog"}
+  ]
+},
+{
+  id:"bp5-decide", bp:"BP5", bpTitle:"BP5 · Kết quả (results)",
+  title:"Dialog quyết định phúc khảo", route:"(dialog trên Review requests)", roles:"Responsible Lecturer",
+  goal:"Hiện từng câu với bài làm, đáp án, điểm hiện tại; chấp nhận thì tạo version kết quả mới; chống ghi đè bằng baseVersionNo.",
+  nav:"myclasses", crumb:"My classes / SE101-A / Review requests / Decide",
+  mock: `
+    <div class="panel" style="max-width:560px">
+      <div class="ptitle" style="background:var(--maroon);color:#fff">Decide review — s1 · Week 4 quiz</div>
+      <div style="padding:12px">
+        <div class="itemrow">
+          <div class="qt">Question 3 · max 2</div>
+          <div class="qm">Student answer: stand-up meeting &nbsp;·&nbsp; Key: stand-up meeting | daily meeting</div>
+          <div class="field" style="margin-top:6px"><label>Mark</label><input type="number" value="2" step="0.01" style="width:100px"> <span class="muted">(hiện tại 0)</span></div>
+        </div>
+        <div class="field"><label>Decision</label>
+          <label class="radio"><input type="radio" name="d" checked> Accept</label>
+          <label class="radio"><input type="radio" name="d"> Reject</label>
+        </div>
+        <div class="field"><label>Decision note (required)</label><textarea rows="2" style="width:100%">Chấp nhận biến thể "stand-up meeting".</textarea></div>
+        <div class="row" style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn">Cancel</button>
+          <button class="btn primary hs" data-hot="1">Save decision <span class="tag">1</span></button>
+        </div>
+        <div class="note">Accept disabled tới khi có ít nhất 1 câu đổi điểm (review_no_change).</div>
+      </div>
+    </div>`,
+  hots:[
+    {n:1,label:"Save decision",who:"Responsible Lecturer",what:"Ghi quyết định; nếu Accept → tạo Result version n+1 (basis=review), công bố ngay nếu v đã công bố, gửi thông báo.",server:"ReviewRequestsService.decideReview: khóa theo lock order; UPDATE ... WHERE status='open' chống 2 lần bấm (409 review_requests_final); gọi ResultCorrectionService.correct kiểm baseVersionNo.",br:"BR11, BR13",code:"review-requests.service.ts decideReview (:166), result-correction.service.ts correct (:51)",edge:"Nếu có đợt Regrade chen vào → 409 result_changed, buộc tải lại; điểm phải trong [0, max]."}
+  ],
+  images:[
+    {src:S3+"03-010-decide-dialog.png",cap:"Ảnh thật — Decide dialog: từng câu, điểm, Accept/Reject"},
+    {src:IMG+"images/state-8-yeu-cau-phuc-khao.svg",cap:"State 8 — Yêu cầu phúc khảo (open → accepted | rejected)"}
+  ]
+},
+{
+  id:"bp5-regrade", bp:"BP5", bpTitle:"BP5 · Kết quả (results)",
+  title:"Chấm lại một câu (Regrade)", route:"/classes/:classId/results/:assessmentId/regrade", roles:"Responsible Lecturer",
+  goal:"Khi đáp án gốc sai: chọn phiên bản câu hỏi sửa → chấm lại TOÀN BỘ lượt đã nộp, tạo version kết quả mới; chỉ thông báo SV có tổng điểm đổi.",
+  nav:"myclasses", crumb:"My classes / SE101-A / Results / Week 4 quiz / Regrade",
+  mock: `
+    <div class="head">
+      <div class="eyebrow">Regrade a question</div>
+      <h2>Week 4 quiz</h2>
+      <div class="hint">Chọn phiên bản câu hỏi sửa; mọi lượt đã chấm nhận một version kết quả mới.</div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Questions</div>
+      <div style="padding:12px">
+        <div class="itemrow">
+          <div class="qt">Question 3 · đang dùng Version 1</div>
+          <div class="qm">Chọn phiên bản thay thế:</div>
+          <label class="radio"><input type="radio" name="v" checked> Version 2 (Approved) — key: stand-up meeting | daily meeting</label>
+        </div>
+        <div class="field"><label>Reason (required)</label><input type="text" value="Bổ sung biến thể đáp án đúng" style="width:100%"></div>
+        <div class="row" style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn">Cancel</button>
+          <button class="btn primary hs" data-hot="1">Confirm regrade <span class="tag">1</span></button>
+        </div>
+        <div class="note">Every graded attempt gets a new result version. Published results change at once and the students concerned are notified.</div>
+      </div>
+    </div>`,
+  hots:[
+    {n:1,label:"Confirm regrade",who:"Responsible Lecturer",what:"Chấm lại hàng loạt: mọi lượt đã nộp nhận version kết quả mới; bản đã công bố cập nhật ngay + thông báo cho SV có tổng điểm đổi.",server:"RegradeService.regrade kiểm quyền qua results + khóa theo lock order; ghi RegradeDecision + result version mới.",br:"BR19, BR11",code:"regrade.service.ts regrade (:180), regrades.controller.ts",edge:"Đổi TẤT CẢ lượt đã chấm kể cả khi tổng điểm không đổi; chỉ thông báo cho người bị đổi điểm."}
+  ],
+  images:[
+    {src:S3+"04-010-regrade.png",cap:"Ảnh thật — Regrade a question + confirm dialog"},
+    {src:IMG+"images/sequence-10-phuc-khao-va-sua-diem.svg",cap:"Sequence 10 — Phúc khảo và sửa điểm"}
+  ]
+},
+
+/* ----------------------------- TỔNG QUAN ----------------------------- */
+{
+  id:"overview", bp:"OV", bpTitle:"Tổng quan",
+  title:"Bức tranh tổng thể & luật nghiệp vụ", route:"—", roles:"—",
+  goal:"Nắm mạch xuyên suốt: ngân hàng câu hỏi → công bố đề → sinh viên làm & tự chấm → công bố điểm → phúc khảo & sửa điểm.",
+  nav:"", crumb:"",
+  mock: `
+    <div class="head"><div class="eyebrow">End-to-end</div><h2>Vòng đời một bài kiểm tra</h2></div>
+    <div class="panel"><div style="padding:12px">
+      <div class="flow"><b>BP3</b> · Soạn câu hỏi (draft) → <b>duyệt 4 mắt</b> (approved) → thêm vào đề → <b>trình duyệt</b> (midterm/final) → Admin ghi khung giờ → <b>công bố (đóng băng)</b></div>
+      <div class="flow"><b>BP4</b> · Sinh viên <b>làm bài</b> (autosave, deadline theo giờ server) → <b>nộp</b> → <b>GradingJob</b> chấm nền ra Result v1 (chưa công bố)</div>
+      <div class="flow"><b>BP5</b> · Công bố điểm → mở bài làm → mở đáp án → <b>phúc khảo 7×24h</b> → quyết định → <b>Result v(n+1)</b> → Regrade khi đáp án gốc sai</div>
+      <div class="flow"><b>BP2</b> · Học liệu công bố theo phiên bản, có khung thời gian, chặn truy cập trái phép</div>
+    </div></div>`,
+  hots:[],
+  images:[
+    {src:IMG+"images/luong-tong-the.svg",cap:"Luồng tổng thể"},
+    {src:IMG+"images/er-schema-0-tong-quan.svg",cap:"ERD 0 — Tổng quan"}
+  ]
+}
+];
+
+const BR_GLOSSARY = [
+  ["BR3","Học liệu: chỉ nhận PDF/Office/ảnh/zip (≤50MB) hoặc link; “không cho tải” chỉ bật với PDF & ảnh."],
+  ["BR4","Công bố đề = đóng băng; đề sai thì công bố đề thay thế, không sửa thẳng."],
+  ["BR8","Nộp bài và chấm điểm tách rời (GradingJob chạy nền)."],
+  ["BR10","3 nấc công bố điểm độc lập: results → responses → answers."],
+  ["BR11","Sửa điểm = tạo version kết quả n+1, giữ nguyên bản cũ."],
+  ["BR12","Admin không đọc nội dung/điểm; chỉ ghi khung giờ thi, không thấy đề/đáp án."],
+  ["BR13","Hạn phúc khảo đúng 7×24h kể từ lần công bố đầu tiên, không reset."],
+  ["BR15","Dữ liệu học thuật append-only, không xóa cứng (kể cả audit_logs)."],
+  ["BR16","Lớp closed là chỉ đọc cho mọi thao tác tạo mới."],
+  ["BR17","Four-eyes: người duyệt câu hỏi khác tác giả; chặn xung đột lợi ích."],
+  ["BR18","Ngoại lệ thi: gia hạn giờ, thêm lượt, hủy lượt."],
+  ["BR19","Regrade: chấm lại hàng loạt khi đáp án gốc sai."],
+  ["BR20","Thông báo khi công bố học liệu / đề / điểm."],
+  ["BR21","Midterm/final: Lead Lecturer duyệt đề + Admin ghi khung giờ thi."]
+];
+
+/* ============================================================
+   GIẢI THÍCH CHI TIẾT SƠ ĐỒ (key = tên file hình)
+   ============================================================ */
+const DIAG = {
+"ui-3-hoc-lieu-cua-lop.svg": `
+  <p><span class="k2">Loại:</span> Wireframe UI mức thấp (low-fidelity) màn <b>Materials</b> phía <b>sinh viên</b>. Chữ nghiêng xám trong hình = chú thích thiết kế (không phải chữ trên giao diện thật); vòng tròn số 1–7 = callout để đối chiếu với danh sách "nút" ở trên.</p>
+  <p><span class="k2">Đọc theo thứ tự:</span> sidebar (My classes · Results · Notifications) → breadcrumb <code>/classes/157324/materials</code> → khối tiêu đề lớp (mã lớp, học kỳ, giảng viên) → danh sách học liệu <b>gom nhóm theo tuần/chương</b>. Mỗi dòng gồm: nhãn loại (PDF/PPT/LINK/IMG/ZIP) · tên · dòng meta <i>định dạng · dung lượng · phiên bản · ngày phát hành</i> · nút hành động.</p>
+  <p><span class="k2">Quy tắc cần thấy:</span></p>
+  <ul>
+    <li>Chỉ liệt kê học liệu <b>đã phát hành &amp; đã tới giờ</b>; học liệu ẩn / chưa tới giờ / hết hạn <b>không xuất hiện</b> (ví dụ "Quiz 1 preparation guide" chưa tới 21 Sep 08:00 nên không có trong danh sách).</li>
+    <li>Nút <b>Open</b> chỉ có với PDF &amp; ảnh; loại khác chỉ có <b>Download</b>; có nhãn <b>View only</b> khi giảng viên tắt tải (BR3).</li>
+    <li>Dán link trực tiếp tới học liệu bị ẩn → server trả <b>"Not allowed"</b> mà không tiết lộ học liệu có tồn tại hay không (BR2, BR3).</li>
+    <li>Biến thể <b>lớp closed</b> (khung dưới): banner đọc-only, nhưng vẫn mở/tải được học liệu đã công bố; bố cục giữ nguyên, chỉ đổi banner &amp; trạng thái (BR16).</li>
+  </ul>`,
+"ui-5-cong-bo-hoc-lieu.svg": `
+  <p><span class="k2">Loại:</span> Wireframe UI mức thấp màn <b>công bố học liệu</b> phía <b>giảng viên</b> (URL .../materials/manage). Vòng tròn 1–8 = callout.</p>
+  <p><span class="k2">Bố cục:</span> sidebar (My classes · Course materials · Question bank · Assessments) + badge "You are the responsible lecturer" → tab Overview/Materials/Roster/Assessments/Results và nút <b>+ New material</b> → bảng <b>Material · Category · Latest version · Published in this class · Visibility · Actions</b>; mỗi dòng có các nút: Publish · Upload version · Hide · Show · Move · History.</p>
+  <p><span class="k2">Ba hộp thoại ở cuối hình:</span></p>
+  <ul>
+    <li><b>Upload new version:</b> tải file hoặc link ngoài; có ví dụ lỗi "File is larger than 50 MB – not uploaded"; các phiên bản trước giữ nguyên.</li>
+    <li><b>Publish to class:</b> chọn Version · Chapter/Week · Order in the week · Allow download · Release time · End time. <i>Mỗi học liệu chỉ công bố một lần trong một lớp.</i></li>
+    <li><b>Version history:</b> v3 latest / v2 published / v1 first + "Publication changes in this class" → chứng minh bản cũ không mất và không sửa được.</li>
+  </ul>
+  <p><span class="k2">Khác biệt vai trò:</span> giảng viên <b>hỗ trợ</b> thấy danh sách nhưng <b>không có</b> Publish / Hide / Show (BR16).</p>`,
+"activity-2-cong-bo-va-xem-hoc-lieu.svg": `
+  <p><span class="k2">Loại:</span> Activity diagram (UML) — luồng công bố &amp; xem học liệu. Phạm vi F2.1/F2.3/F2.4 (US-2.1 → US-2.3).</p>
+  <p><span class="k2">Cách đọc:</span> 4 làn (swimlane) theo vai trò — <b>Lecturer</b> · <b>Responsible Lecturer</b> · <b>System</b> · <b>Student</b>. Hình thoi = điểm rẽ nhánh; <code>[else]</code> = nhánh thất bại.</p>
+  <p><span class="k2">Trình tự:</span></p>
+  <ul>
+    <li><b>Lecturer:</b> tạo học liệu (tiêu đề/loại/mô tả) → tải file hoặc nhập link → <b>System</b> kiểm loại file &amp; dung lượng → [sai] từ chối tải lên; [đúng] lưu phiên bản mới (bản cũ giữ nguyên).</li>
+    <li><b>Responsible Lecturer:</b> chọn phiên bản + chương/tuần + khung phát hành → công bố vào lớp → <b>System</b> kiểm (đúng học phần, lớp chưa closed) → [sai] từ chối; [đúng] đặt published + ghi phiên bản vào lịch sử.</li>
+    <li><b>Student:</b> mở học liệu (danh sách hoặc link trực tiếp) → <b>System</b> kiểm (đã ghi danh, đã công bố, tới giờ) → [không đạt] trả "Not allowed"; [đạt] trả file (xem trong trình duyệt với PDF/ảnh, hoặc tải về).</li>
+  </ul>
+  <p><span class="k2">Luật:</span> chỉ nhận PDF/Word/PPT/Excel/ảnh/zip ≤ 50 MB hoặc link ngoài; <b>chỉ Responsible Lecturer</b> công bố (BR16); kiểm tra chạy lại <b>mọi request</b> kể cả link trực tiếp (BR2, BR3).</p>`,
+"sequence-3-cong-bo-va-tai-hoc-lieu.svg": `
+  <p><span class="k2">Loại:</span> Sequence diagram — chi tiết lời gọi giữa các lớp khi công bố và khi tải học liệu.</p>
+  <p><span class="k2">Ký hiệu (chú giải cuối hình):</span> mũi tên liền = gọi hàm; mũi tên đứt = giá trị trả về; mũi tên tự thân = self-call; thanh dọc = khoảng lớp "đang chạy" (activation); khung <code>alt</code> = các nhánh rẽ theo điều kiện.</p>
+  <p><span class="k2">Đường đời (lifeline):</span> <b>Responsible Lecturer</b> :PublishMaterialPage · <b>Student</b> :ClassMaterialsPage · :MaterialsController · :MaterialsService · :ClassPolicy · :PrismaService (PostgreSQL) · :FileStorage (LocalVolumeStorage).</p>
+  <p><span class="k2">Phần 1 — công bố:</span> <code>publish(versionId, unit, releaseAt)</code> → controller → service → <code>isResponsibleLecturer(actor, classId)</code> = true → <code>findUnique(MaterialVersion)</code> → <code>transaction</code> tạo <b>MaterialPublication + lịch sử phiên bản + NotificationEvent</b> → publication xuất hiện trong danh sách.</p>
+  <p><span class="k2">Phần 2 — sinh viên mở/tải:</span> <code>openFile(publicationId, user)</code> → <code>canViewMaterial(user, publication)</code> = true khi <b>đang ghi danh + đã công bố + tới giờ</b> → [allowed] đọc luồng file (preview hoặc download); [not allowed] <b>access denied</b> (áp dụng cả link trực tiếp).</p>
+  <p><span class="k2">Lưu ý:</span> mọi request đều qua <code>SessionGuard</code> + <code>RolesGuard</code> trước khi vào controller. Code: <code>materials.service.ts</code> · <code>materials.controller.ts</code> · <code>class-policy.ts</code>.</p>`,
+"state-3-cong-bo-hoc-lieu.svg": `
+  <p><span class="k2">Loại:</span> State machine — vòng đời <b>material_publications.status</b> = <code>draft · published · hidden</code> (F2.2, F2.3).</p>
+  <p><span class="k2">Ba trạng thái:</span> <b>Draft</b> (đã tạo bản ghi, chưa cho sinh viên thấy) → <b>Published</b> (hiển thị theo khung phát hành) ⇄ <b>Hidden</b> (tạm ẩn).</p>
+  <p><span class="k2">Chuyển tiếp trên hình:</span> <b>place</b> (đặt vào chương/tuần) → Draft; <b>publish</b> [lớp chưa closed] → Published; <b>switch version</b> (đổi phiên bản đang công bố); <b>hide</b> → Hidden; <b>show again</b> [lớp chưa closed] → Published.</p>
+  <p><span class="k2">Luật:</span></p>
+  <ul>
+    <li>Chỉ <b>Responsible Lecturer</b> được publish / hide / show / switch version (BR16).</li>
+    <li>Khi Published, sinh viên thấy từ <b>release_at</b> (trống = thấy ngay) tới <b>available_until</b> (trống = không hết hạn), với ghi danh đang hoạt động.</li>
+    <li>Ở Draft hoặc Hidden: sinh viên <b>không mở được</b>, kể cả bằng link trực tiếp.</li>
+    <li>Bản ghi <b>không bao giờ bị xóa</b>.</li>
+  </ul>`,
+"state-4-phien-ban-cau-hoi.svg": `
+  <p><span class="k2">Loại:</span> State machine — vòng đời <b>question_versions.status</b> = <code>draft · approved · retired</code>. Đặc điểm: <b>đi một chiều, không quay lại</b> (F3.2, F3.3; UC-28→30, UC-44).</p>
+  <p><span class="k2">Chuyển tiếp:</span></p>
+  <ul>
+    <li><b>save question</b> (tạo mới hoặc sửa) → sinh <b>phiên bản draft MỚI</b>.</li>
+    <li><b>approve</b> [có quyền <i>manage</i> &amp; <b>khác tác giả</b>] → Approved.</li>
+    <li><b>retire</b> (Sprint 3) [quyền <i>manage</i>] → Retired.</li>
+  </ul>
+  <p><span class="k2">Ba trạng thái:</span> <b>Draft</b> — mỗi lần lưu là một draft mới; draft không bị xóa và <b>không bao giờ</b> được đưa vào đề. <b>Approved (BR17)</b> — nội dung &amp; đáp án <b>đóng băng</b>; chỉ phiên bản approved mới được chọn vào đề. <b>Retired</b> — không dùng cho đề mới, nhưng đề/kết quả đang dùng nó vẫn giữ nguyên.</p>
+  <p><span class="k2">Code:</span> <code>questions.service.ts</code> (create · addVersion · approve) + trigger DB <code>question_versions_immutable</code>. Nút Approve bị ẩn nếu bạn là tác giả.</p>`,
+"activity-3-soan-va-duyet-cau-hoi.svg": `
+  <p><span class="k2">Loại:</span> Activity diagram — soạn &amp; duyệt câu hỏi (F3.1→F3.3, UC-28→30, BR17).</p>
+  <p><span class="k2">Ba làn:</span> Author · Reviewer · System.</p>
+  <p><span class="k2">Giảng viên soạn:</span> chọn <b>New question</b> hoặc <b>Edit</b> (lưu = phiên bản mới) → viết đề bài &amp; đáp án → Save → System kiểm [tác giả/manage trên bank] và [đáp án khớp kiểu câu] → sai thì <b>từ chối kèm liệt kê mọi lý do</b>; đúng thì lưu <b>phiên bản n+1 ở dạng draft</b> (bản cũ không đổi).</p>
+  <p><span class="k2">Giảng viên duyệt:</span> mở câu hỏi, đọc bản draft → Approve → System kiểm [quyền manage] · [phiên bản là draft] · [người duyệt không phải tác giả] → từ chối "không phải draft" / "tác giả không thể tự duyệt" / hoặc đặt approved + ghi người duyệt &amp; thời điểm.</p>
+  <p><span class="k2">Luật &amp; mã lỗi:</span> 4 kiểu câu (single, multiple, true/false, fill-in-the-blank) — kiểu cố định từ lúc tạo; mỗi lần lưu là draft mới (BR17); hai người lưu cùng lúc → một người nhận 409. Mã lỗi trong 409: <code>question_versions_status_transition</code> · <code>ck_question_versions_reviewer_not_author</code> · <code>question_versions_answer_key</code>. Approved = đề bài / phương án / đáp án bị khóa.</p>`,
+"sequence-7-soan-va-duyet-cau-hoi.svg": `
+  <p><span class="k2">Loại:</span> Sequence diagram — chi tiết lời gọi khi soạn &amp; duyệt câu hỏi.</p>
+  <p><span class="k2">Lifeline:</span> Author :QuestionEditorPage · Reviewer :QuestionPage · :QuestionsController · :QuestionsService · :BankPolicy · :PrismaService (PostgreSQL).</p>
+  <p><span class="k2">Phần 1 — tạo/sửa:</span> <code>useCreateQuestion(bankId)</code> → <code>create</code> → <code>require(actor, bankId, author)</code> (không có → 403 <code>not_allowed</code>) → tạo <b>Question + version 1 (draft) + answer key</b>. Khi sửa: <code>useAddQuestionVersion</code> → <code>addVersion</code> → <code>findUnique(Question)</code> → <code>require(author)</code> → <code>transaction</code> (lấy max version_no → tạo phiên bản n+1 draft); hai người lưu song song → <b>409 <code>uq_question_versions_no</code></b>.</p>
+  <p><span class="k2">Phần 2 — duyệt:</span> <code>useApproveQuestionVersion</code> → <code>approve(versionId, reviewer)</code> → <code>findUnique(QuestionVersion)</code> → <code>require(reviewer, bankId, manage)</code> → <code>$executeRaw(UPDATE draft → approved, reviewed_by, reviewed_at = giờ DB)</code> → 1 dòng; 0 dòng → 409.</p>
+  <p><span class="k2">Lỗi:</span> 409 <code>question_versions_status_transition</code> hoặc <code>ck_question_versions_reviewer_not_author</code>. Đáp án được kiểm bằng <code>validateAnswerKey</code> trước mỗi lần lưu (400 <code>validation_failed</code>). Phiên bản approved <b>không bao giờ bị sửa</b> (<code>question_versions_immutable</code>).</p>`,
+"er-schema-2-hoc-lieu-va-ngan-hang-cau-hoi.svg": `
+  <p><span class="k2">Loại:</span> ERD (Entity-Relationship) — mô hình dữ liệu <b>học liệu</b> và <b>ngân hàng câu hỏi</b> (BP2, BP3).</p>
+  <p><span class="k2">Ký hiệu (chú giải cuối hình):</span> chữ nhật = thực thể · hình thoi = quan hệ · oval = thuộc tính · <b>gạch chân</b> = khóa (vd <code>version_no</code>, <code>position</code>, <code>answer_text</code> — khóa trong phạm vi chủ sở hữu) · oval lồng = thuộc tính phức hợp · ký hiệu <b>1 / n / m</b> = bản số. Hộp xanh = phần bổ sung, hộp xám đứt = đã vẽ chi tiết ở ERD khác.</p>
+  <p><span class="k2">Nhánh học liệu:</span> <b>Material</b> (id, title, category, description, archived_at) —has→ nhiều <b>MaterialVersion</b> (<code>version_no</code>, storage_key/file_name/mime_type/size_bytes, external_url, change_note) —published as→ <b>MaterialPublication</b> (<code>unit_type/unit_no/sort_order</code>, access, release_at, available_until, allow_download, status, published_at) —published to→ <b>Class</b>; MaterialPublication —has history→ <b>PublicationVersion</b> (changed_at, note).</p>
+  <p><span class="k2">Nhánh ngân hàng:</span> <b>QuestionBank</b> (id, name, description, archived_at) —shared via→ <b>QuestionBankGrant</b> (permission, granted_at, revoked_at) —granted to→ <b>Lecturer</b>; QuestionBank —contains→ <b>Question</b> (id, topic, archived_at) —has version→ <b>QuestionVersion</b> (version_no, question_type, content, prompt, feedback, matching/case_sensitive/normalize_whitespace, status, reviewed_at) —has option→ <b>QuestionOption</b> (is_correct, content, position) —has answer→ <b>AcceptedAnswer</b> (answer_text).</p>
+  <p><span class="k2">Ràng buộc ERD không thể hiện (ghi ở cuối hình):</span> (1) phiên bản đã công bố phải thuộc học liệu của <b>đúng học phần</b> của lớp; (2) phiên bản câu hỏi được <b>giảng viên khác</b> duyệt rồi bất biến; (3) quy tắc đáp án đúng theo kiểu câu (single = 1, multiple = 1+, true/false = 2); (4) quyền truy cập bank được <b>cấp tường minh</b>, không suy ra từ phân công lớp; (5) publication là <b>append-only</b>, dòng mới nhất (theo changed_at rồi id) là phiên bản đang công bố.</p>`,
+"sequence-8-duyet-de-thi.svg": `
+  <p><span class="k2">Loại:</span> Sequence diagram — duyệt đề giữa kỳ/cuối kỳ (F3.8, BR21), nằm giữa lúc tạo đề và công bố (Sequence 4).</p>
+  <p><span class="k2">Lifeline:</span> Lecturer :AssessmentEditorPage · Lead Lecturer :ExamReviewPage · :AssessmentApprovalsController · :AssessmentApprovalsService · :AssessmentsService · :AssessmentPolicy · :PrismaService (PostgreSQL).</p>
+  <p><span class="k2">Phần 1 — trình duyệt:</span> <code>useSubmitForApproval</code> → <code>submitForApproval(assessmentId, actor)</code> → <code>lecturerAccess</code> → <code>transaction</code> (khóa Assessment; tạo AssessmentApproval hoặc tái dùng bản đã rút; <code>draft → pending_approval</code>; AuditLog) → yêu cầu ở trạng thái <b>pending</b>.</p>
+  <p><span class="k2">Phần 2 — quyết định:</span> <code>useDecideApproval</code> → <code>decide</code> → <code>findUnique(AssessmentApproval)</code> → <code>isLeadLecturerOfClass(actor, classId)</code> → <code>transaction</code> (<code>$executeRaw</code>: request pending → quyết định; đề <code>pending_approval → approved</code> hoặc <code>draft</code>; AuditLog).</p>
+  <p><span class="k2">Mã lỗi:</span> khi trình duyệt — 409 <code>assessments_status_transition</code>, <code>assessment_approvals_exam_only</code>, <code>ck_assessments_publish_ready</code>, <code>uq_assessment_approvals_pending</code>; khi quyết định — 409 <code>assessment_approvals_final</code> (đã quyết) hoặc <code>assessment_approvals_state</code> (đề đã bị rút); DB kiểm lại Lead Lecturer (<code>assessment_approvals_leader</code>).</p>
+  <p><span class="k2">Kết quả:</span> Approved → Responsible Lecturer được công bố (Sequence 4, Phần 3). Rejected → đề về Draft, sửa rồi trình duyệt lại.</p>`,
+"state-5-de-kiem-tra.svg": `
+  <p><span class="k2">Loại:</span> State machine — vòng đời <b>assessments.status</b> (F3.4, F3.6, F3.8).</p>
+  <p><span class="k2">Năm trạng thái:</span> Draft · Pending approval · Approved · Published · Cancelled.</p>
+  <p><span class="k2">Chuyển tiếp:</span> <b>create</b> [lớp chưa closed] → Draft; <b>submit for approval</b> [midterm/final] → Pending approval; <b>withdraw</b> hoặc Lead Lecturer từ chối → về Draft; <b>lead lecturer approves</b> → Approved; <b>return to draft</b> (phải duyệt lại từ đầu); <b>publish</b> [không phải đề thi] → Published; <b>publish</b> [đã ghi khung giờ thi] → Published; <b>cancel</b> (từ Draft/Approved/Published) → Cancelled.</p>
+  <p><span class="k2">Luật:</span> cấu hình &amp; câu hỏi chỉ sửa được khi ở <b>Draft</b> (bởi giảng viên của lớp). Pending/Approved chỉ dành cho <b>midterm/final</b> (BR21). <b>Published (BR4)</b> = câu hỏi/phiên bản/điểm đóng băng; sinh viên thấy và bắt đầu làm trong giờ mở. <b>Cancelled là cuối cùng (BR4)</b>: các lượt đang làm bị hủy theo, không có gì bị xóa.</p>`,
+"state-6-yeu-cau-duyet-de.svg": `
+  <p><span class="k2">Loại:</span> State machine — vòng đời <b>assessment_approvals.status</b> = <code>pending · approved · rejected</code> (F3.8, BR21; chỉ midterm/final).</p>
+  <p><span class="k2">Chuyển tiếp:</span> submit exam for approval → Pending; withdraw rồi submit lại (dùng lại cùng request); <b>approve</b> [Lead Lecturer; đề đang pending] → Approved; <b>reject</b> [Lead Lecturer; kèm lý do] → Rejected.</p>
+  <p><span class="k2">Điểm dễ nhầm:</span> <b>"Withdrawn" KHÔNG phải trạng thái được lưu.</b> Một request đang pending mà đề đã quay về Draft sẽ được <b>hiển thị như "withdrawn"</b> và không quyết định được; lần trình duyệt sau dùng lại chính nó.</p>
+  <p><span class="k2">Ảnh hưởng lên đề (State 5):</span> Approved → đề thành Approved, công bố được. Rejected → đề về Draft. Một request <b>đã quyết thì không đổi</b>.</p>`,
+"activity-4-soan-duyet-va-cong-bo-de.svg": `
+  <p><span class="k2">Loại:</span> Activity diagram — soạn, duyệt &amp; công bố đề (F3.4→F3.6, F3.8; BR4, BR16, BR21).</p>
+  <p><span class="k2">Bốn làn:</span> Responsible Lecturer · System · Lead Lecturer · Admin.</p>
+  <p><span class="k2">Trình tự:</span> tạo Draft (cấu hình &amp; giờ) → thêm câu hỏi đã duyệt + điểm → (nếu midterm/final) <b>Submit for approval</b> → [System từ chối kèm mã luật] / mở request, đặt <b>pending approval</b> → <b>Lead Lecturer</b> đọc đề + đáp án → Reject (kèm lý do → về Draft) hoặc Approve (request &amp; đề = approved) → <b>Admin</b> ghi <b>khung giờ thi</b> (start/end), từ chối nếu giờ nằm ngoài → lưu khung &amp; người ghi → <b>Publish</b> → [System từ chối kèm mã luật] / đặt Published, <b>đóng băng câu hỏi</b>, thông báo sinh viên → Cancel (kèm lý do) → đặt Cancelled, thông báo nếu trước đó đã công bố.</p>
+  <p><span class="k2">Luật:</span> mọi giảng viên của lớp có thể tạo draft/trình duyệt/rút/sửa, nhưng <b>chỉ Responsible Lecturer</b> được công bố &amp; hủy (BR16). Rút đề → về Draft, request vẫn pending và hiển thị "withdrawn"; đề đã approved cũng có thể về Draft nhưng phải duyệt lại. Chỉ <b>midterm/final</b> cần duyệt (BR21). Khung giờ bị <b>khóa sau khi công bố</b> (<code>exam_window_locked</code>).</p>
+  <p><span class="k2">Mã luật (một phần):</span> từ chối trình duyệt — <code>assessments_status_transition</code> · <code>assessment_approvals_exam_only</code> · <code>ck_assessments_publish_ready</code> · <code>uq_assessment_approvals_pending</code>; từ chối công bố — <code>assessments_have_items</code> · <code>ck_assessments_exam_window</code> · <code>assessments_need_approval</code> · <code>assessments_class_closed</code>.</p>`,
+"sequence-4-soan-va-cong-bo-de.svg": `
+  <p><span class="k2">Loại:</span> Sequence diagram — soạn &amp; công bố đề (F3.4, F3.6; BR4, BR16, BR17, BR20, BR21).</p>
+  <p><span class="k2">Lifeline:</span> Lecturer :ClassAssessmentsPage · :AssessmentEditorPage · :AssessmentsController · :AssessmentsService · :ClassPolicy · :BankPolicy · :NotificationsService · :PrismaService (PostgreSQL).</p>
+  <p><span class="k2">Phần 1 — tạo draft &amp; thêm câu:</span> <code>useCreateAssessment</code> → <code>createDraft</code> → <code>classRoleOf</code> (responsible/supporting, không có → 403) → <code>findUniqueOrThrow(Class.status)</code> (closed → 409 <code>assessments_class_closed</code>) → tạo Assessment draft. Vòng lặp mỗi câu: <code>useAddAssessmentItem</code> → <code>addItem</code> → <code>findUnique(QuestionVersion)</code> → <code>require(actor, bankId, use)</code> → tạo AssessmentItem (bị từ chối: <code>question_archived</code> · <code>assessment_items_version</code> · <code>uq_assessment_items_question</code> · <code>assessment_items_locked</code>).</p>
+  <p><span class="k2">Phần 2 — duyệt (chỉ midterm/final):</span> khung <code>opt</code> → <code>ref Sequence 8</code>.</p>
+  <p><span class="k2">Phần 3 — công bố:</span> <code>usePublishAssessment</code> → <code>publish</code> → <code>findUniqueOrThrow(Assessment)</code> → <code>updateMany(draft|approved → published, published_by)</code> (published_at = giờ DB) → <code>notify(tx, active students)</code> tạo NotificationEvent/Notification → <code>create(AuditLog)</code> → Published, câu hỏi đóng băng. 0 dòng → 409 <code>assessments_need_approval</code> / <code>assessments_status_transition</code>.</p>
+  <p><span class="k2">Then chốt:</span> DB là nơi quyết luật — <code>assessments_have_items</code> · <code>ck_assessments_publish_ready</code> · <code>ck_assessments_exam_window</code> · <code>assessments_class_closed</code>; service chỉ kiểm <b>ai</b> được hành động (ClassPolicy/BankPolicy).</p>`,
+"state-9-ket-qua.svg": `
+  <p><span class="k2">Loại:</span> State machine — vòng đời <b>results</b>: mỗi phiên bản là một dòng, <code>published_at</code> trống hoặc đã đặt (F5.1, F5.3, F5.8, F5.9; BR10, BR11).</p>
+  <p><span class="k2">Hai trạng thái:</span> <b>Graded, not published</b> (đã chấm, SV chưa thấy) → <b>Graded, published</b> (SV thấy điểm).</p>
+  <p><span class="k2">Chuyển tiếp:</span> <b>grade the attempt</b> (UC-42, tự động) hoặc <b>correct</b> [khi bản bị thay CHƯA công bố] → tạo bản chưa công bố; <b>publish results</b> (UC-48) [Responsible, lượt đã nộp, lớp chưa closed, đề đã công bố] → Published; <b>correct</b> [khi bản bị thay ĐÃ công bố → bản mới được công bố luôn trong cùng bước].</p>
+  <p><span class="k2">Luật:</span></p>
+  <ul>
+    <li>Phiên bản <b>không đổi điểm</b> và <b>không bị xóa</b> (BR11). v1 do <b>grading job</b> ghi cho lượt đã nộp.</li>
+    <li>Sửa điểm = thêm <b>version n+1 kèm lý do</b>: review được chấp nhận (UC-53) hoặc quyết định regrade (UC-55 — thêm phiên bản cho <b>mọi</b> lượt đã chấm, kể cả khi tổng điểm không đổi). Version cao nhất là bản hiện hành.</li>
+    <li><b>Published là cuối (BR10)</b>: người công bố &amp; giờ server ghi <b>một lần</b>, không thu hồi. Lần công bố đầu tiên mở <b>hạn phúc khảo 7 ngày</b> (State 8). SV chỉ thấy bản công bố mới nhất.</li>
+    <li><b>Cancelled không phải trạng thái được lưu</b>: <code>results.status</code> luôn là <code>graded</code>. Khi lượt bị Cancelled → kết quả hiển thị "Cancelled", không công bố, regrade bỏ qua, review được chấp nhận bị từ chối (<code>attempt_cancelled</code>); các phiên bản vẫn được lưu.</li>
+    <li>Đề bị hủy (G4): không công bố gì thêm (409 <code>assessment_not_published</code>); bản đã công bố trước đó vẫn xem được; review gửi trước khi hủy vẫn được quyết định.</li>
+  </ul>`,
+"sequence-6-cong-bo-diem-va-phuc-khao.svg": `
+  <p><span class="k2">Loại:</span> Sequence diagram — công bố điểm &amp; xử lý phúc khảo (F5.2, F5.3, F5.6; BR10, BR12, BR16).</p>
+  <p><span class="k2">Lifeline:</span> Lecturer :ClassResultsPage · Student :MyResultPage · :ResultsController · :ResultsService · :ClassPolicy · :NotificationsService · :PrismaService.</p>
+  <p><span class="k2">Phần 1 — danh sách:</span> <code>useAssessmentResults</code> → <code>listForAssessment</code> → <code>findUnique(Assessment)</code> → <code>classRoleOf</code> → <code>$queryRaw(attemptRows)</code> → trả trang (Page).</p>
+  <p><span class="k2">Phần 1 — công bố:</span> <code>usePublishResults</code> → <code>publish</code> → <code>isResponsibleLecturer</code> (403 nếu không) → <b>thứ tự khóa chống deadlock</b>: lớp <code>FOR SHARE</code> → đề <code>FOR SHARE</code> → khóa results của đề → các lượt <code>FOR SHARE</code> (ORDER BY id) → <code>UPDATE Result SET published_by</code> (phiên bản mới nhất chưa công bố) → <code>notify</code> → <code>create(AuditLog)</code>. <code>published_at</code> do trigger <code>results_release_once</code> đặt <b>một lần</b>.</p>
+  <p><span class="k2">Phần 2 — SV xem kết quả:</span> <code>useMyResult</code> → <code>getOwnResult</code> → đọc từ view <code>v_published_results</code> (chỉ kết quả công bố của ghi danh của mình) → lịch sử phiên bản → câu hỏi/bài làm/điểm → trả <code>MyResultDetail</code> theo <b>3 nấc</b> marks → responses → answers (BR10).</p>
+  <p><span class="k2">Điểm nhấn:</span> gọi lần hai tìm 0 dòng → <code>publishedCount 0</code>, không thông báo, không AuditLog ("There was nothing new to publish."). Sai/không tồn tại/không phải UUID đều trả <b>cùng 403 <code>not_allowed</code></b> (BR12 — không rò rỉ thông tin).</p>
+  <p><span class="k2">Phần 3:</span> <code>ref Sequence 10</code> — SV xin phúc khảo trong 7 ngày, Responsible Lecturer quyết định.</p>`,
+"state-8-yeu-cau-phuc-khao.svg": `
+  <p><span class="k2">Loại:</span> State machine — vòng đời <b>review_requests.status</b> = <code>open · accepted · rejected</code> (F5.7, F5.8; BR13).</p>
+  <p><span class="k2">Chuyển tiếp:</span> <b>request a review</b> [SV; trong hạn; chưa có request open cho mục tiêu đó] → Open; <b>accept</b> [Responsible; kèm ghi chú; ≥ 1 câu đổi điểm; lượt chưa bị hủy] → Accepted; <b>reject</b> [Responsible; kèm ghi chú] → Rejected.</p>
+  <p><span class="k2">Open (BR13):</span> phải là lượt của chính SV, đã nộp, có kết quả đã công bố; lượt bị hủy / đề bị hủy bị từ chối (G4). Hạn phúc khảo = <b>7 × 24 giờ</b> kể từ <b>lần công bố ĐẦU TIÊN</b>; sửa điểm <b>không</b> làm mới hạn. Mỗi mục tiêu tối đa <b>1</b> request open (cả bài hoặc 1 câu).</p>
+  <p><span class="k2">"Withdrawn" không dùng:</span> DB có giá trị <code>withdrawn</code> nhưng <b>không thao tác nào</b> đặt nó — SV không thể tự rút (decision D10).</p>
+  <p><span class="k2">Đã quyết:</span> Accepted → tạo phiên bản kết quả mới (State 9), công bố ngay nếu bản bị thay đã công bố; Rejected → kết quả không đổi; SV được thông báo; request đã quyết <b>không đổi</b>. Request gửi đúng hạn vẫn được quyết sau khi hết hạn / sau khi đề bị hủy / lớp đóng (G4).</p>
+  <p><span class="k2">Mã lỗi:</span> SV — 403 <code>not_allowed</code>; 409 <code>review_window_closed</code> · <code>review_requests_published_result</code> · <code>uq_review_requests_open</code> · <code>review_requests_item_in_assessment</code> · <code>assessment_not_published</code>. Quyết định — 403 <code>not_allowed</code>; 409 <code>review_requests_final</code> · <code>attempt_cancelled</code> · <code>review_no_change</code> · <code>result_changed</code>.</p>`,
+"sequence-10-phuc-khao-va-sua-diem.svg": `
+  <p><span class="k2">Loại:</span> Sequence diagram — SV yêu cầu phúc khảo &amp; giảng viên quyết định/sửa điểm (F5.7, F5.8; BR11, BR13).</p>
+  <p><span class="k2">Lifeline:</span> Student :RequestReviewDialog · Responsible Lecturer :DecideReviewDialog · :ReviewRequestsController · :ReviewRequestsService · :ResultCorrectionService · :NotificationsService · :PrismaService.</p>
+  <p><span class="k2">Phần 1 — SV yêu cầu:</span> <code>useRequestReview</code> → <code>requestReview</code> → đọc lượt của mình từ <code>v_published_results</code> → <code>SELECT Assessment FOR SHARE</code> → <code>aggregate(Result: min published_at)</code> = <b>firstPublishedAt</b> → tìm Responsible Lecturer của lớp → <code>create(ReviewRequest open)</code> → <b>201</b> hoặc 409.</p>
+  <p><span class="k2">Hạn:</span> <code>DbClock.now(tx) &lt; firstPublishedAt + 7×24h</code>; phiên bản sửa công bố sau đó <b>không</b> dịch hạn. Không đọc trước các request open — DB tự chặn bằng <code>uq_review_requests_open</code> · <code>review_requests_published_result</code> · <code>review_requests_item_in_assessment</code>. <b>Không</b> thông báo giảng viên &amp; không AuditLog cho request mới (decision D9).</p>
+  <p><span class="k2">Phần 2 — quyết định:</span> <code>useDecideReview</code> → <code>decideReview</code> → <code>findUnique(ReviewRequest)</code> → <code>SELECT Class FOR SHARE</code> → khóa results của đề → <code>SELECT Attempt FOR SHARE</code> (hủy → 409 <code>attempt_cancelled</code>) → <code>updateMany(open → accepted|rejected)</code> 1 dòng (0 dòng → 409 <code>review_requests_final</code>) → <code>correct(tx, {…, baseVersionNo, basis: review, requireChange})</code> → tạo <b>Result version n+1</b> → thông báo <code>review_decision</code> → AuditLog.</p>
+  <p><span class="k2">Then chốt:</span> dialog đọc lượt trước để lấy điểm; gửi kèm <code>baseVersionNo</code> khi Accept (chống ghi đè — sai số → 409 <code>result_changed</code>); Reject không gửi điểm. <code>decideReview</code> kiểm quyền trước &amp; trong transaction. Câu update có điều kiện = khóa chống 2 lần quyết. Bản n+1 công bố ngay nếu n đã công bố; SV chỉ nhận <code>review_decision</code> (regrade mới gửi <code>result_corrected</code>). Deadlock/quá 30 s → 409 <code>concurrent_change</code>.</p>`
+};
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const el = (h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstChild;};
+const esc = (s)=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function shell(screen, inner){
+  const nav = {
+    banks:[["My classes"],["Question banks","on"],["Exam approvals"]],
+    approvals:[["My classes"],["Question banks"],["Exam approvals","on"]],
+    windows:[["My classes"],["Question banks"],["Exam approvals"],["Administration","sec"],["Question banks"],["Exam windows","on"]],
+    myclasses:[["Workspace","sec"],["My classes","on"],["Question banks"],["Exam approvals"]],
+    myresults:[["Workspace","sec"],["My classes"],["Assessments"],["My results","on"]],
+    "" :[]
+  }[screen.nav] || [];
+  let mi = "";
+  for(const it of nav){
+    if(it[1]==="sec"){ mi += `<div class="sect">${esc(it[0])}</div>`; }
+    else { mi += `<div class="mi ${it[1]==="on"?"on":""}">${esc(it[0])}</div>`; }
+  }
+  const viewas = screen.roles && screen.roles!=="—" ? `<span class="viewas">View as: ${esc(screen.roles.split("·")[0].trim())}</span>` : "";
+  return `
+    <div class="frame">
+      <div class="urlbar"><span class="dot3"><i></i><i></i><i></i></span><span>https://localhost${esc(screen.route.replace(/:classId|:bankId|:questionId|:assessmentId|:attemptId/g,"123"))}</span></div>
+      <div class="appwrap">
+        <div class="mini"><div class="brand">LMS · Group 9</div>${mi||'<div class="mi">—</div>'}</div>
+        <div class="content">${viewas}<div class="crumb">${esc(screen.crumb)}</div>${inner}</div>
+      </div>
+    </div>`;
+}
+
+function renderCenter(screen){
+  const c = document.getElementById("center");
+  const inner = screen.mock;
+  c.innerHTML = `
+    <div class="card" style="padding:14px;margin-bottom:14px">
+      <h2 style="margin:0 0 6px;font-size:17px">${esc(screen.title)}</h2>
+      <div class="muted" style="font-size:12px;margin-bottom:6px">
+        <b>Route:</b> ${esc(screen.route)} &nbsp;·&nbsp; <b>Vai trò:</b> ${esc(screen.roles)}
+      </div>
+      <div style="font-size:13px">${esc(screen.goal)}</div>
+    </div>
+    ${shell(screen, inner)}
+    <div class="sect-h">Giải thích nhanh</div>
+    <div class="card" style="padding:12px">
+      <div class="flow">① Bấm một nút có gắn số (ví dụ <span class="tag">1</span>) ngay trên giao diện mô phỏng.</div>
+      <div class="flow">② Cột phải hiện <b>nghiệp vụ của nút đó</b>: ai bấm · làm gì · server kiểm gì · luật BR · code ở đâu · lỗi/biên.</div>
+      <div class="flow">③ Hoặc bấm một dòng trong danh sách <b>“Tất cả nút của màn này”</b> ở cột phải.</div>
+      <div class="flow">④ Xem <b>ảnh thật & sơ đồ</b> ở cuối cột phải để đối chiếu trực quan.</div>
+    </div>`;
+  // bind hotspots
+  c.querySelectorAll("[data-hot]").forEach(node=>{
+    const n = node.getAttribute("data-hot");
+    node.addEventListener("click", (e)=>{ e.preventDefault(); selectHot(screen, n); });
+  });
+}
+
+function detailHTML(h){
+  if(!h) return "";
+  return `
+    <div class="badge-lbl">Nút #${h.n}</div>
+    <h3>${esc(h.label)}</h3>
+    <div class="drow"><div class="k">Ai bấm</div><div class="v">${esc(h.who)}</div></div>
+    <div class="drow"><div class="k">Làm gì</div><div class="v">${esc(h.what)}</div></div>
+    <div class="drow"><div class="k">Server kiểm</div><div class="v">${esc(h.server)}</div></div>
+    <div class="drow"><div class="k">Luật</div><div class="v">${esc(h.br).split(/,|·/).map(x=>x.trim()).filter(x=>x && x!=="—").map(x=>`<span class="brpill">${esc(x)}</span>`).join(" ")||"<span class='muted'>—</span>"}</div></div>
+    <div class="drow"><div class="k">Code</div><div class="v">${esc(h.code).split(",").map(x=>`<span class="codespan">${esc(x.trim())}</span>`).join(" ")}</div></div>
+    <div class="drow"><div class="k">Lỗi / biên</div><div class="v">${esc(h.edge)}</div></div>`;
+}
+
+function renderAccordion(screen){
+  const a = document.getElementById("accordion");
+  if(!screen.hots.length){ a.innerHTML = `<div class="empty">Màn này không có nút hành động.</div>`; return; }
+  a.innerHTML = screen.hots.map(h=>`
+    <div class="arow" data-row="${h.n}">
+      <button><span class="num">${h.n}</span><span><b>${esc(h.label)}</b><br><span class="muted" style="font-size:11px">${esc(h.who)}</span></span></button>
+    </div>`).join("");
+  a.querySelectorAll("[data-row]").forEach(row=>{
+    row.querySelector("button").addEventListener("click",()=>selectHot(screen,row.getAttribute("data-row")));
+  });
+}
+
+function baseName(src){ return String(src).split("?")[0].split("/").pop(); }
+
+function renderImages(screen){
+  const box = document.getElementById("images");
+  if(!screen.images || !screen.images.length){ box.innerHTML = `<div class="empty">Không có ảnh cho màn này.</div>`; return; }
+  box.innerHTML = screen.images.map(im=>{
+    const dn = DIAG[baseName(im.src)];
+    const rich = dn ? " rich" : "";
+    const det = dn ? `<details class="diagdet"><summary>Giải thích chi tiết sơ đồ</summary><div class="diag-b">${dn}</div></details>` : "";
+    return `<div class="imgwrap${rich}"><img src="${im.src}" alt="${esc(im.cap)}" loading="lazy"><div class="cap">${esc(im.cap)}</div>${det}</div>`;
+  }).join("");
+}
+
+function selectHot(screen, n){
+  n = String(n);
+  const h = screen.hots.find(x=>String(x.n)===n);
+  document.getElementById("detail").innerHTML = detailHTML(h);
+  document.querySelectorAll("#center [data-hot]").forEach(node=>{
+    node.classList.toggle("sel", node.getAttribute("data-hot")===n);
+  });
+  document.querySelectorAll("#accordion .arow").forEach(r=>{
+    const on = r.getAttribute("data-row")===n;
+    r.classList.toggle("active", on);
+    if(on) r.querySelector("button").scrollIntoView({block:"nearest"});
+  });
+}
+
+function renderScreen(id){
+  const screen = SCREENS.find(s=>s.id===id);
+  document.querySelectorAll("#nav .navitem").forEach(b=>b.classList.toggle("active", b.dataset.id===id));
+  renderCenter(screen);
+  renderAccordion(screen);
+  renderImages(screen);
+  if(screen.hots.length) selectHot(screen, 1);
+  else document.getElementById("detail").innerHTML = `<div class="hintbar">Màn tổng quan — không có nút. Xem các màn khác ở cột trái.</div>`;
+  window.scrollTo({top:0,behavior:"instant"});
+}
+
+function renderNav(){
+  const nav = document.getElementById("nav");
+  const groups = {};
+  for(const s of SCREENS){ (groups[s.bpTitle] ||= []).push(s); }
+  let html = "";
+  for(const title of Object.keys(groups)){
+    html += `<div class="navgroup"><div class="gtitle">${esc(title)}</div>`;
+    for(const s of groups[title]){
+      html += `<button class="navitem" data-id="${s.id}">${esc(s.title)}<small>${esc(s.route)}</small></button>`;
+    }
+    html += `</div>`;
+  }
+  html += `<div class="navgroup"><div class="gtitle">Bảng luật nghiệp vụ</div>
+    <div style="padding:4px 8px">${BR_GLOSSARY.map(g=>`<div class="gloss"><div class="g">${esc(g[0])}</div><div>${esc(g[1])}</div></div>`).join("")}</div>
+  </div>`;
+  nav.innerHTML = html;
+  nav.querySelectorAll(".navitem").forEach(b=>b.addEventListener("click",()=>renderScreen(b.dataset.id)));
+}
+
+renderNav();
+renderScreen("overview");
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+DANH SÁCH MAIL ĐĂNG NHẬP ĐƯỢC
+=====================================================
+
+LINK VÀO WEB: https://localhost
+(Chứng chỉ tự ký nội bộ — trình duyệt có thể cảnh báo, chọn "Advanced / Nâng cao" > "Proceed / Tiếp tục".
+ Đăng nhập Microsoft bắt buộc dùng đúng https://localhost — dùng IP LAN sẽ lỗi callback.)
+
+LỆNH CHẠY 
+- Reset database: 
+docker compose run --rm db-setup node dist/scripts/db-setup.js --reset --yes
+docker compose exec -T api node dist/scripts/seed.js
+- Full:
+cd /Users/nguyenthithuy/Desktop/SE_PROJECT/lms-group9
+# 1) Build & khởi động toàn bộ stack (db, db-setup, api, proxy)
+docker compose up -d --build
+# 2) Reset DB về schema trắng rồi seed lại dữ liệu mẫu
+docker compose run --rm db-setup node dist/scripts/db-setup.js --reset --yes
+docker compose exec -T api node dist/scripts/seed.js
+
+A. TÀI KHOẢN MICROSOFT (Entra ID) — đăng nhập bằng nút Microsoft
+- "Trong seed": tài khoản đã có sẵn trong DB (password_hash = NULL).
+- "Thêm sau": tài khoản Microsoft có thật nhưng CHƯA nằm trong seed, sẽ thêm sau.
+
+EMAIL                                             VAI TRÒ    TRẠNG THÁI      GHI CHÚ
+my12062006@gmail.com                              LECTURER   trong seed      My
+lmsdemo@quan21thanhgmail.onmicrosoft.com          STUDENT    trong seed      LMS Demo
+Tlmsdemo@quan21thanhgmail.onmicrosoft.com         LECTURER   thêm sau        Nguyễn Lê Hiếu Văn
+lmsdemo2@quan21thanhgmail.onmicrosoft.com         STUDENT    thêm sau        Phạm Trung Kiên
+
+B. TÀI KHOẢN LOCAL (.test) — đăng nhập bằng mật khẩu
+Mật khẩu mặc định cho tất cả: change-seed-password
+Riêng admin2@lms.test (tài khoản tạm): change-temp-password (bắt đổi khi đăng nhập lần đầu)
+
+EMAIL                     VAI TRÒ    MÃ        MẬT KHẨU              GHI CHÚ
+admin@lms.test            ADMIN                change-seed-password  Quản trị viên chính
+admin2@lms.test           ADMIN                change-temp-password  Tài khoản tạm, bắt đổi khi đăng nhập
+l1@lms.test               LECTURER   GV001     change-seed-password  GV phụ trách lớp SE101-A
+l2@lms.test               LECTURER   GV002     change-seed-password  GV hỗ trợ lớp SE101-A
+l3@lms.test               LECTURER   GV003     change-seed-password  Trưởng bộ môn
+s1@lms.test               STUDENT    20260001   change-seed-password  Đã học lớp SE101-A
+s2@lms.test               STUDENT    20260002   change-seed-password  Đã học lớp SE101-A
+s3@lms.test               STUDENT    20260003   change-seed-password  Chưa vào lớp
+
+GHI CHÚ
+- Login Microsoft chỉ cần email khớp 1 user đang active trong bảng users (không bắt buộc password_hash = NULL).
+- my và lmsdemo@ đã đặt password_hash = NULL → CHỈ đăng nhập bằng Microsoft (không còn mật khẩu local).
+- Văn và Kiên: tài khoản Microsoft có thật, chưa có trong seed → sẽ thêm sau (bổ sung seed hoặc dùng chức năng thêm tài khoản của admin).
+- Lớp SE101-A: s1, s2 đã enroll; my và lmsdemo@ chưa enroll (dùng để test chức năng add student của admin).
